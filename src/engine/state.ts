@@ -2,6 +2,7 @@
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
 import type { StartupAirline } from './startups';
 import type { FlightSpec } from './schedule';
+import type { Lever, Levers, ModelId } from '../data/businessModels';
 import type { Currency, FxRates, Money } from './money';
 import type { SimTime } from './time';
 import type { Command } from './commands';
@@ -58,6 +59,8 @@ export interface Airline {
   partners?: string[];
   /** Partners that are airlines of companies the player controls (Phase 10.5). */
   subsidiaryPartners?: string[];
+  /** Business model (Phase 11.2; absent = the network way, as before). */
+  business?: BusinessSetup;
   /** Alliance membership, an own alliance and codeshare agreements (Phase 11.1). */
   allianceMembership?: AllianceMembership;
   ownAlliance?: OwnAlliance;
@@ -163,6 +166,13 @@ export interface Shareholder {
   kind: HolderKind;
   name: string;
   shares: number;
+}
+
+/** How the airline is run (Phase 11.2): the model chosen, its nine levers, and lever changes still to take effect. */
+export interface BusinessSetup {
+  model: ModelId;
+  levers: Levers;
+  pending: { lever: Lever; value: string; at: SimTime }[];
 }
 
 /** The player's alliance (Phase 11.1): a global one applied for, invited to, joining or joined, or an own one. */
@@ -756,6 +766,8 @@ export interface PnlLines {
   hedging?: number;
   /** Other airlines: dividends and subsidiaries' results (income negative), integration costs (Phase 10.5). */
   investments?: number;
+  /** Part of the revenue: extras sold (bags, seats, food; Phase 11.2). Not a cost. */
+  ancillary?: number;
 }
 
 /** One flight of the day as it really goes (Phase 9.1): scheduled UTC times, delays, what happened. */
@@ -1010,7 +1022,7 @@ export interface GameMessage {
   at: SimTime;
   airlineId: string | null;
   kind:
-    | 'founded' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'timetableApplied' | 'timetableFailed' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'managerHired' | 'managerLeft' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
+    | 'founded' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'managerHired' | 'managerLeft' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt'
     // Cabins (Phase 2).
@@ -1059,6 +1071,8 @@ export type LedgerKind =
   | 'investment'
   // Alliance fees, own alliance, codeshare set-up and running costs (Phase 11.1).
   | 'alliance'
+  // Business model: rebranding, severance for head-office cuts (Phase 11.2).
+  | 'business'
   | 'collateral'
   // Shares: money raised, dividends, buybacks (Phase 10.3).
   | 'shares'

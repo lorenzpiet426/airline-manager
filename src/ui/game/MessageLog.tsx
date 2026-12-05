@@ -144,6 +144,10 @@ export function MessageLog({ messages, world, limit = 30 }: { messages: GameMess
         return t('msg.capitalInjection', { amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }), owner: p.owner });
       case 'ceoDismissed':
         return t(p.reason === 'bankrupt' ? 'msg.ceoBankrupt' : 'msg.ceoDismissed');
+      case 'modelSwitch':
+        return t('msg.modelSwitch', { model: t(`business.model.${p.model}`) });
+      case 'leverChanged':
+        return t('msg.leverChanged', { levers: String(p.levers).split(',').map((l) => t(`business.lever.${l}`)).join(', ') });
       case 'timetableApplied':
       case 'timetableFailed':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.routes ?? 0) });

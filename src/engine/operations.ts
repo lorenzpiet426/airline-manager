@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
 import { ensureHubFacilities, gateRentPerDayUsd, groundContext, loungeRunPerDayUsd } from './hub';
 import { baseRunPerDayUsd, stationOf } from './bases';
@@ -128,6 +129,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   alliancesDailyStep(state, world);
   // Timetable packages approved for a later day (the next season, network planning).
   plannedTimetablesDailyStep(state, world);
+  // Business model lever changes taking effect (Phase 11.2).
+  businessDailyStep(state);
   // Flights open for sale and today's bookings (Phase 9.3).
   bookingsDailyStep(state, world);
   if (startOfWeek(state.time) === state.time) {
@@ -169,7 +172,8 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const transfer = routeTransfers(world, state, route);
     const ground = groundContext(state, world, airline.id);
     const loyalty = loyaltyPull(state, airline);
-    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}) });
+    const model = modelContext(state, world, airline);
+    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}) });
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
     if (rep) addExperience(rep, week.experience);
@@ -178,6 +182,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     if (opsByKey.size) recordFlightEcon(opsByKey, week, k, state.time - 1, [from, to]);
     const lines = dayOf(airline.id).lines;
     lines.revenue += week.revenue * k;
+    if (week.ancillary) lines.ancillary = (lines.ancillary ?? 0) + week.ancillary * k;
     lines.fuel += week.costs.fuel * k;
     lines.maintenance += week.costs.maintenance * k;
     lines.airport += week.costs.airport * k;
@@ -236,7 +241,8 @@ function bookDay(state: GameState, world: EngineWorld): void {
     if (!hub) continue;
     const active = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
     // Running the bases (Phase 7.4) is part of the overheads.
-    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs + baseRunPerDayUsd(airline, state.time - 1)) * usdTo(state.fx, airline.currency);
+    // A lean or minimal head office (business model, Phase 11.2) costs less.
+    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs * overheadFactor(airline) + baseRunPerDayUsd(airline, state.time - 1)) * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.overhead += overhead;
     // Pilots and cabin crew employed (Phase 8.1), incl. those still in training.
     if (airline.crew) {

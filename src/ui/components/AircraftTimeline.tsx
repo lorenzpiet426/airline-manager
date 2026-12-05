@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { getAircraftType, TURNAROUND_MIN } from '../../data/aircraft';
+import { getAircraftType } from '../../data/aircraft';
+import { minTurn } from '../../engine/businessModel';
 import { pairBlocks, type FlightSpec } from '../../engine/schedule';
 import type { GameState, Route } from '../../engine/state';
 import { hasDay } from '../../engine/timetable';
@@ -51,7 +52,7 @@ export function AircraftTimeline({
   const { language } = useSettings();
   const aircraft = game.aircraft[aircraftId];
   if (!aircraft) return null;
-  const turn = TURNAROUND_MIN[getAircraftType(aircraft.typeId).category];
+  const turn = minTurn(game, aircraft.airlineId, getAircraftType(aircraft.typeId).category);
 
   const items: Item[] = [
     ...Object.values(game.flights)

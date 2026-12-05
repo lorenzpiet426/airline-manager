@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { minTurn, modelContext } from './businessModel';
 import { getAircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
 import {
@@ -45,7 +46,6 @@ import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type P
 import { closureAt, conditionsOf } from './worldEvents';
 import { loyaltyPull } from './loyalty';
 import type { EngineWorld } from './world';
-import { TURNAROUND_MIN } from '../data/aircraft';
 
 const DAY = MINUTES_PER_DAY;
 const WEEK = 7 * DAY;
@@ -258,8 +258,10 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   const rep = state.reputation[route.airlineId];
   const ground = groundContext(state, world, route.airlineId);
   const loyalty = loyaltyPull(state, state.airlines[route.airlineId]);
+  const model = modelContext(state, world, state.airlines[route.airlineId]);
   const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(state.time), {
     ...(loyalty ? { loyalty } : {}),
+    ...(model ? { model } : {}),
     ai: state.ai,
     brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     checksSeparate: true,
@@ -327,12 +329,13 @@ const NEW_ROUTE_DAYS = [0b1111111, 0b0011111, 0b1110001, 0b0010101, 0b0101010, 0
  */
 function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Aircraft, maxRotations: number, m: Manager): FlightSpec[] | null {
   const type = getAircraftType(a.typeId);
-  const turn = TURNAROUND_MIN[type.category];
+  const turn = minTurn(state, route.airlineId, type.category);
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   if (!from || !to) return null;
   const date = toDate(state.time);
   const conditions = conditionsOf(state, world);
+  const model = modelContext(state, world, state.airlines[route.airlineId]);
   const age = Math.max(0, yearOf(state.time) - a.builtYear);
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   // Crews cost by the hour flown: a pattern with more flights must earn its crews.
@@ -343,7 +346,7 @@ function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Ai
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor: 1, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor: 1, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -485,11 +488,12 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     .sort((x, y) => y.d.marketPop - x.d.marketPop)
     .slice(0, 30);
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
+  const modelCtx = modelContext(state, world, airline);
   let best: { d: (typeof options)[number]['d']; freq: number; est: number } | null = null;
   for (const { d, km } of options) {
     const freq = Math.min(14, Math.floor(idle.free / roundTripHours(type, km)));
     if (freq < 3) continue;
-    const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: 1, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions });
+    const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: 1, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}) });
     const est = w.revenue - totalCosts(w.costs) + gauss(`open|${d.id}|${state.time}`) * sigma * 0.12 * w.revenue;
     if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, freq, est };
   }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MODELS, type ModelId } from '../../data/businessModels';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
@@ -70,6 +71,8 @@ export function NewGameScreen() {
   const [colors, setColors] = useState<[string, string]>(LIVERY_PRESETS[0]!);
   const [hubId, setHubId] = useState('LOWW');
   const [capitalEur, setCapitalEur] = useState<number>(CAPITAL_OPTIONS_EUR[1]);
+  // Business model (Phase 11.2): how the new airline is run.
+  const [model, setModel] = useState<ModelId>('network');
   const [timeMode, setTimeMode] = useState<TimeMode>(careerGame?.options.timeMode ?? 'realtime');
   const [schedulingChoice, setScheduling] = useState<Scheduling>('simple');
   // A taken-over airline flies several aircraft per route: its timetable is Detailed from the start.
@@ -131,7 +134,7 @@ export function NewGameScreen() {
       options,
       takeover
         ? { type: 'TakeOverAirline', payload: { realId: takeover.realId } }
-        : { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur, controller: 'human' } },
+        : { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur, controller: 'human', model } },
     );
     setBusy(false);
     if (result.ok) window.location.hash = hrefFor('ops');
@@ -339,6 +342,18 @@ export function NewGameScreen() {
             </button>
           ))}
         </div>
+      </Panel>
+
+      <Panel title={t('business.wizardTitle')} code="5b">
+        <div className="choices" role="radiogroup" aria-label={t('business.wizardTitle')}>
+          {MODELS.map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={model === m} className="choice" onClick={() => setModel(m)}>
+              <span className="choice__title">{t(`business.model.${m}`)}</span>
+              <span className="muted small">{t(`business.modelHint.${m}`)}</span>
+            </button>
+          ))}
+        </div>
+        <p className="muted small">{t('business.wizardNote')}</p>
       </Panel>
       </>
       )}

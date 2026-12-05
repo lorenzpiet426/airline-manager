@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
 import { curfewAtTime } from '../data/curfews';
 import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
@@ -582,6 +583,8 @@ export interface FlightResult {
   /** Local arrival time, minutes after the departure day's midnight at the arrival airport. */
   arr: number;
   blockMin: number;
+  /** Extras bought per economy passenger (USD; Phase 11.2 business model). */
+  ancillaryPerPax?: number;
 }
 
 /** One class of one flight (all its days together): seats, passengers carried, revenue, and the demand behind it. */
@@ -609,6 +612,8 @@ export interface ClassResult {
 }
 
 export interface RouteWeek {
+  /** Extras sold (USD; included in revenue; Phase 11.2). */
+  ancillary?: number;
   flights: number;
   seats: number;
   demand: number;
@@ -677,6 +682,8 @@ export interface RouteContext {
   transfer?: readonly [LegTransfers | null, LegTransfers | null];
   /** The player on the ground (Phase 7.3): contact gate or bus per hub flight, own lounge at the hub, partners' lounges. */
   ground?: GroundContext;
+  /** The player's business model (Phase 11.2): extras, how prices are seen, sales channels, catering, airport deals. */
+  model?: ModelContext;
 }
 
 export interface GroundContext {
@@ -910,18 +917,24 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       // Holidaymakers react much more strongly to price than business travellers; cheaper fares also make more
       // people fly at all ("stimulation").
       const pull = (x: number) => Math.max(0.3, x) ** (segment === 'business' ? -1.2 : -2.6);
-      const myBrandAppeal = brandAppeal(segment, myBrand.reputation, myBrand.awareness) * (ctx.loyalty?.[segment] ?? 1);
+      // Business model (Phase 11.2): travellers compare the ticket price plus the extras they count (holidaymakers about
+      // half, business travellers all and more), and business travellers book through agents (an airline selling only
+      // on its website reaches fewer of them).
+      const md = ctx.model;
+      const extrasShare = md ? md.ancillaryUsd[longHaul ? 'long' : 'short'] / Math.max(1, marketFare('Y') * myFactor('Y')) : 0;
+      const seen = md ? 1 + md.counted[segment] * extrasShare : 1;
+      const myBrandAppeal = brandAppeal(segment, myBrand.reputation, myBrand.awareness) * (ctx.loyalty?.[segment] ?? 1) * (md && segment === 'business' ? md.businessReach : 1);
       for (const wanted of CLASSES) {
         const classShare = classDemandShare(segment, wanted, t);
         if (classShare < 1e-4) continue;
         // Each flight's best class for these travellers, and its appeal (class, seat, price, brand, speed).
         // Each flight can be priced above or below the route's fares (by its time of day, Phase 9.3 per-flight fares).
-        const mine = mineIdx.map((i) => bestClass(timetable[i]!.cabin, wanted, segment, t, (c) => relative(myFactor(c) * (timetable[i]!.fare ?? 1)), pull));
+        const mine = mineIdx.map((i) => bestClass(timetable[i]!.cabin, wanted, segment, t, (c) => relative(myFactor(c) * (timetable[i]!.fare ?? 1) * (c === 'Y' || c === 'W' ? seen : 1)), pull));
         const theirs = others.map((o) => bestClass(o.cabin, wanted, segment, t, o.fare, pull)?.appeal ?? 0);
         const theirBrand = others.map((o) => brandAppeal(segment, o.brand.reputation, o.brand.awareness));
         const firstClass = mine.find(Boolean)?.cls ?? 'Y';
         // Cheaper fares make more people fly at all, flight by flight (each flight's own fare level).
-        const stimulation = mineIdx.map((i) => Math.max(0.3, myFactor(firstClass) * (timetable[i]!.fare ?? 1)) ** (segment === 'business' ? -0.6 : -1.6));
+        const stimulation = mineIdx.map((i) => Math.max(0.3, myFactor(firstClass) * (timetable[i]!.fare ?? 1) * seen) ** (segment === 'business' ? -0.6 : -1.6));
         const cache = new Map<string, number[]>();
         for (let day = 0; day < 7; day++) {
           if (!hasDay(days, day)) continue;
@@ -997,6 +1010,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   let pax = 0;
   let transferPax = 0;
   let revenue = 0;
+  let ancillary = 0;
   let totalDemand = 0;
   let block = 0;
   const byFlight: FlightResult[] = timetable.map((f, i) => {
@@ -1035,6 +1049,14 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         transferPax += p * transferShare;
         result.transferPax += p * transferShare;
         result.revenue += p * paid;
+        // Extras bought by economy passengers (Phase 11.2).
+        const extras = ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.ancillaryUsd[longHaul ? 'long' : 'short'] : 0;
+        if (extras) {
+          result.revenue += p * extras;
+          revenue += p * extras;
+          ancillary += p * extras;
+          result.ancillaryPerPax = extras;
+        }
         const rc = (result.classes[s.cls] ??= { seats: 0, pax: 0, revenue: 0, demand: 0, business: 0, transfer: 0, fareUsd, transferYield: ctx.transfer?.[f.dir]?.yield ?? 1 });
         rc.seats += seatsToday;
         rc.pax += p;
@@ -1046,7 +1068,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         result.pax += p;
         revenue += p * paid;
         totalDemand += d;
-        costs.service += p * serviceCostUsd(s.cls, t) * lv.costs;
+        costs.service += p * serviceCostUsd(s.cls, t) * lv.costs * (ctx.model && s.cls === 'Y' ? ctx.model.cateringCost : 1);
         // What these passengers will tell others: their seat, the aircraft's age, the price and how full it was.
         const e = (experience[s.cls] ??= { pax: 0, product: 0, age: 0, value: 0, crowd: 0 });
         // On the ground (Phase 7.3): a bus to a remote stand at the hub; an own or a partner's lounge for business and first.
@@ -1065,7 +1087,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         }
         const lf = p / seatsToday;
         e.pax += p;
-        e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t));
+        e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0));
         e.age += p * (f.ageYears <= 3 ? 3 : -Math.min(8, 0.5 * Math.max(0, f.ageYears - 8)));
         e.value += p * Math.min(8, Math.max(-10, (1 - factor) * 20));
         e.crowd += p * (lf > 0.85 ? -(lf - 0.85) * 40 : 0);
@@ -1084,8 +1106,11 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // landings in a night quota period pay double landing fees (night noise charges, Phase 7.2).
     const year = date.getUTCFullYear();
     const night = curfewAtTime(A.id, f.dep, year)?.kind === 'quota' || curfewAtTime(B.id, info[i]!.arr, year)?.kind === 'quota' ? 2 : 1;
-    costs.airport += ((6 * mtowT * n * airportFactor(world, B) * night) + 13 * result.pax * airportFactor(world, A)) * lv.costs;
-    costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs;
+    // Low-cost airlines get deals at secondary airports (Phase 11.2): a share off charges and handling.
+    const offA = ctx.model?.airportDiscount(A) ?? 0;
+    const offB = ctx.model?.airportDiscount(B) ?? 0;
+    costs.airport += ((6 * mtowT * n * airportFactor(world, B) * night) * (1 - offB) + 13 * result.pax * airportFactor(world, A) * (1 - offA)) * lv.costs;
+    costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
     // Buses to and from a remote stand at the hub (Phase 7.3).
     if (ctx.ground?.gateOf && f.key && ctx.ground.gateOf.get(f.key) === 'remote') costs.handling += BUS_USD_PER_FLIGHT * n * lv.costs;
     const navKey = `${f.type.id}|${f.dir}`;
@@ -1096,10 +1121,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     pax += result.pax;
     block += h * n;
     for (const k of Object.keys(costs) as (keyof RouteCosts)[]) result.costs[k] = costs[k] - before[k];
-    result.costs.distribution = 0.05 * result.revenue;
+    result.costs.distribution = (ctx.model?.distribution ?? 0.05) * result.revenue;
     return result;
   });
-  costs.distribution = 0.05 * revenue;
+  costs.distribution = (ctx.model?.distribution ?? 0.05) * revenue;
 
   return {
     flights,
@@ -1110,6 +1135,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     transferPax,
     loadFactor: seats > 0 ? pax / seats : 0,
     fareUsd: marketFare('Y') * myFactor('Y'),
+    ...(ancillary ? { ancillary } : {}),
     revenue,
     costs,
     blockHours: block,

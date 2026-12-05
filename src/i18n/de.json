@@ -26,7 +26,8 @@
     "shares": "Aktien",
     "board": "Aufsichtsrat",
     "investments": "Andere Airlines",
-    "alliances": "Allianzen"
+    "alliances": "Allianzen",
+    "business": "Geschäftsmodell"
   },
   "status": {
     "sim": "SIM",
@@ -309,7 +310,9 @@
     "ownAllianceJoined": "{{airline}} tritt {{alliance}} bei.",
     "codeshareSigned": "Codeshare mit {{airline}} abgeschlossen.",
     "timetableApplied": "Neuer Flugplan in Kraft: {{label}} ({{count}} Strecken geändert).",
-    "timetableFailed": "Der geplante Flugplan für {{label}} konnte nicht in Kraft gesetzt werden (Flugzeuge oder Slots passen nicht mehr)."
+    "timetableFailed": "Der geplante Flugplan für {{label}} konnte nicht in Kraft gesetzt werden (Flugzeuge oder Slots passen nicht mehr).",
+    "modelSwitch": "Modellwechsel begonnen: {{model}}. Die Hebel folgen nach ihren Vorlaufzeiten.",
+    "leverChanged": "Änderung am Geschäftsmodell in Kraft: {{levers}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1974,6 +1977,118 @@
       "news": "Weltnachrichten",
       "world": "Welt und Ruf",
       "airline": "Airline"
+    }
+  },
+  "business": {
+    "title": "Geschäftsmodell",
+    "wizardTitle": "Geschäftsmodell",
+    "wizardNote": "Einzelne Hebel oder das ganze Modell kannst du später ändern (Bildschirm Geschäftsmodell); Änderungen brauchen Zeit.",
+    "model": {
+      "network": "Netzwerk-Airline",
+      "regional": "Regional-Airline",
+      "leisure": "Ferien-Airline",
+      "lowcost": "Billig-Airline",
+      "ultralowcost": "Ultra-Billig-Airline"
+    },
+    "modelHint": {
+      "network": "Alles inklusive, Verkauf überall inkl. Reisebüros, voller Service und volle Verwaltung, normale Bodenzeiten (Austrian, Lufthansa).",
+      "regional": "Wie eine Netzwerk-Airline mit schlankeren Kosten und niedrigeren Löhnen, kleine Flugzeuge zu Regionalflughäfen (Widerøe, Air Dolomiti).",
+      "leisure": "Urlaubsstrecken: Extras kosten, gemischter Verkauf inkl. Reiseveranstaltern, kurze Bodenzeiten, schlanke Verwaltung (Condor, Jet2).",
+      "lowcost": "Extras kosten, nur eigene Website und App, kurze Bodenzeiten, mehr Flugstunden pro Crew, schlanke Verwaltung (easyJet).",
+      "ultralowcost": "Alles extra und hohe Gebühren, nur online, 25-Minuten-Bodenzeiten, niedrige Löhne, minimale Verwaltung, Deals an Nebenflughäfen (Ryanair, Wizz Air)."
+    },
+    "intro": "Wie deine Airline geführt wird. Das Modell stellt neun Hebel ein; jeden kannst du ändern. Bezahlte Extras bringen Geld pro Passagier, aber Reisende rechnen einen Teil davon in den Preis ein – sie lohnen sich also mit niedrigeren Ticketpreisen, auf Billig-Art. Geschäftsreisende mögen keine Gebühren und buchen über Reisebüros.",
+    "modelTitle": "Modell",
+    "chosen": "Dein Modell:",
+    "addsUpTo": "deine Hebel ergeben: {{model}}",
+    "current": "Aktuell",
+    "switch": "Wechseln ({{cost}})",
+    "switchConfirm": "Zu {{model}} wechseln? Das neue Auftreten kostet jetzt {{cost}}; jeder Hebel geht nach seiner Vorlaufzeit auf das neue Modell (Kürzungen bis zu 6 Monate).",
+    "ownerRefuses": "Deine Eigentümer lehnen ab (das ist eine Aufgabe für eine Tochter).",
+    "leversTitle": "Hebel",
+    "leversIntro": "Jede Änderung gilt nach ihrer Vorlaufzeit: Verbesserungen schnell, Kürzungen langsam (Verträge, Gewerkschaften, Kündigungsfristen).",
+    "lever": {
+      "bag": "Aufgabegepäck",
+      "seats": "Sitzplatzwahl und Priorität",
+      "catering": "Essen auf Kurzstrecken",
+      "fees": "Gebührenhöhe",
+      "sales": "Wo Tickets verkauft werden",
+      "turnaround": "Bodenzeiten",
+      "crewPay": "Crew-Gehälter",
+      "crewHours": "Flugstunden der Crews",
+      "overhead": "Verwaltung"
+    },
+    "value": {
+      "bag": {
+        "included": "Inklusive",
+        "paid": "Gegen Gebühr"
+      },
+      "seats": {
+        "free": "Kostenlos",
+        "paid": "Gegen Gebühr"
+      },
+      "catering": {
+        "free": "Kostenlos",
+        "paid": "An Bord verkauft"
+      },
+      "fees": {
+        "normal": "Normal",
+        "aggressive": "Hoch"
+      },
+      "sales": {
+        "agents": "Reisebüros + Buchungssysteme",
+        "mixed": "Gemischt",
+        "direct": "Nur eigene Website"
+      },
+      "turnaround": {
+        "standard": "Normal",
+        "quick": "Kurz (25 Min.)"
+      },
+      "crewPay": {
+        "high": "Hoch (+10 %)",
+        "standard": "Marktüblich",
+        "low": "Niedrig (−10 %)",
+        "veryLow": "Sehr niedrig (−20 %)"
+      },
+      "crewHours": {
+        "standard": "Normal (750–800 h)",
+        "high": "Hoch (≈ 850–900 h)"
+      },
+      "overhead": {
+        "full": "Voll",
+        "lean": "Schlank (−30 %)",
+        "minimal": "Minimal (−50 %)"
+      }
+    },
+    "leverHint": {
+      "bag": "Aufgabegepäck gegen Gebühr: ≈ 9 € pro Passagier (mehr mit hohen Gebühren).",
+      "seats": "Sitzplatzwahl und Priority Boarding gegen Gebühr: ≈ 6 € pro Passagier.",
+      "catering": "Essen an Bord verkaufen: ≈ 2,50 € pro Passagier, Catering kostet ein Viertel.",
+      "fees": "Hohe Gebühren bringen 60 % mehr aus Gepäck und Sitzen und kosten mehr Ruf.",
+      "sales": "Reisebüros und Buchungssysteme kosten ≈ 5 % des Umsatzes; die eigene Website ≈ 1,5 % und bringt Provisionen (≈ 2 €), aber weniger Geschäftsreisende finden dich.",
+      "turnaround": "Kurze Bodenzeiten bringen mehr Flüge in den Tag; Verspätungen pflanzen sich leichter fort.",
+      "crewPay": "Niedrigere Gehälter: weniger Bewerber und mehr Kündigungen.",
+      "crewHours": "Mehr Blockstunden pro Person: weniger Crews nötig (EU-Grenze 900 h im Jahr).",
+      "overhead": "Eine kleinere Verwaltung kostet weniger; der Abbau kostet Abfindungen (ein halbes Jahr der Einsparung)."
+    },
+    "pending": "→ {{value}} ab {{date}}",
+    "lead": "Dauert {{up}} Tage (Kürzung: {{down}} Tage).",
+    "severanceConfirm": "Der Abbau der Verwaltung kostet jetzt Abfindungen (ein halbes Jahr der Einsparung). Weiter?",
+    "effectsTitle": "Was es bringt",
+    "extrasPerPax": "Extras pro Passagier",
+    "longHaul": "Langstrecke",
+    "extrasLastWeek": "Extras letzte Woche",
+    "pax": "Passagier",
+    "salesCost": "Vertriebskosten (Anteil am Umsatz)",
+    "reach": "Erreichte Geschäftsreisende",
+    "reputation": "Bewertung der Passagiere (Economy)",
+    "deals": "Strecken mit Flughafen-Deals",
+    "effectsNote": "Einsparungen bei Verwaltung und Crews zeigen sich unter Finanzen in den Zeilen „Gemeinkosten“ und „Crew“. Flughafen-Deals: Billig-Airlines bekommen Rabatte an Nebenflughäfen (nahe einem viel größeren) und mittelgroßen Flughäfen.",
+    "err": {
+      "ownerRefuses": "Deine Eigentümer lehnen dieses Modell ab.",
+      "leverInvalid": "Wähle eine der Möglichkeiten.",
+      "modelInvalid": "Unbekanntes Modell.",
+      "insufficientCash": "Nicht genug Geld für das neue Auftreten."
     }
   },
   "maint": {

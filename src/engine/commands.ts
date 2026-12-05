@@ -1,5 +1,7 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
+import type { Lever, ModelId } from '../data/businessModels';
 import type { CrewRole, LoungeQuality } from './state';
 import { setBucketLimits, setFareBuckets, type FareError } from './bookings';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
@@ -63,6 +65,8 @@ export interface FoundAirline {
     hubId: string;
     capitalEur: number;
     controller: Controller;
+    /** Business model to start with (Phase 11.2; default: network). */
+    model?: ModelId;
   };
 }
 
@@ -429,6 +433,17 @@ export interface MergeAirline {
   airlineId: string;
   payload: { listedId: string; memberId: string };
 }
+/** Business model (Phase 11.2): one lever, or a whole model. */
+export interface SetLever {
+  type: 'SetLever';
+  airlineId: string;
+  payload: { lever: Lever; value: string };
+}
+export interface SwitchModel {
+  type: 'SwitchModel';
+  airlineId: string;
+  payload: { model: ModelId };
+}
 /** Alliances and codeshares (Phase 11.1). */
 export interface AllianceCommand {
   type: 'ApplyAlliance' | 'AcceptAlliance' | 'LeaveAlliance' | 'FoundAlliance' | 'InviteToAlliance' | 'RemoveFromAlliance' | 'SignCodeshare' | 'EndCodeshare';
@@ -447,7 +462,7 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
-export type Command = UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -513,7 +528,8 @@ export type CommandError =
   | HedgeError
   | ShareError
   | InvestError
-  | AllianceError;
+  | AllianceError
+  | BusinessError;
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
 export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall };
@@ -573,6 +589,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const r = foundAirline(state, world, command.payload);
       // Its owners: the founder and the investors (Phase 10.3), and their board (Phase 10.4).
       if (r.ok) {
+        if (command.payload.model && r.id) startModel(state.airlines[r.id]!, command.payload.model);
         ensureEquity(state);
         ensureBoard(state);
       }
@@ -590,6 +607,15 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId));
     case 'OpenRoute':
       return withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload));
+    case 'SetLever':
+    case 'SwitchModel': {
+      if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
+      const error =
+        command.type === 'SetLever'
+          ? setLever(state, world, command.airlineId, command.payload.lever, command.payload.value as never)
+          : switchModel(state, world, command.airlineId, command.payload.model);
+      return error ? fail(error) : { ok: true };
+    }
     case 'UpdateTimetable': {
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');

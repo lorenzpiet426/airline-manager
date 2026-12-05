@@ -3045,3 +3045,11 @@ a.button {
 .ops-tabs {
   overflow-x: auto;
 }
+
+/* Business model: levers and the chosen model */
+.lever {
+  margin-bottom: 14px;
+}
+.choice--active {
+  border-color: var(--cyan);
+}

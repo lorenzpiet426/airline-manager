@@ -6,6 +6,7 @@
 // and strikes — how readily and with how much notice depends on the country (data/unions.ts). Mediation brings a
 // proposal both sides can accept. Strikes cancel a share of the flights from the country's stations; since the SAS
 // ruling (2021) passengers get EU 261 compensation unless told 14 days ahead.
+import { crewPayFactor } from './businessModel';
 import { CLAIM_SHARE, careEur, EU261_COUNTRIES, eu261Eur } from '../data/maintenance';
 import { pilotMarket } from '../data/crews';
 import {
@@ -55,7 +56,8 @@ function hash01(text: string): number {
 /** Pay of a group at a station relative to the market: the agreement × the station's extra pay. */
 export function groupPay(world: EngineWorld, airline: Airline, station: string, group: UnionGroup): number {
   const agreed = airline.labour?.[agreementKey(countryOf(world, station), group)]?.pay ?? 1;
-  return agreed * (airline.crew?.stations[station]?.pay ?? 1);
+  // The business model's pay level (Phase 11.2): lower pay, fewer applicants and more leaving.
+  return agreed * (airline.crew?.stations[station]?.pay ?? 1) * crewPayFactor(airline);
 }
 
 /** The crews' mood for a station's group (0 without an agreement). */

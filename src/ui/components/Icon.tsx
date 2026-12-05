@@ -1,5 +1,5 @@
 // Small line icons drawn for this game (24×24 grid, colour follows the text colour).
-export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance';
+export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase';
 
 const PATHS: Record<IconName, string[]> = {
   // Radar scope
@@ -36,6 +36,8 @@ const PATHS: Record<IconName, string[]> = {
   // Clock turning back: world history
   history: ['M4 12a8 8 0 1 0 2.4-5.7', 'M3.5 3.5v3.8h3.8', 'M12 7.5V12l3 2'],
   shares: ['M4 19h16', 'M5 15l4-4 3 3 6-7', 'M15 7h3v3'],
+  // Briefcase: the business model
+  briefcase: ['M4 8h16v11H4z', 'M9 8V5.5h6V8', 'M4 13h16'],
   // Two linked rings: an alliance
   alliance: ['M9 12a5 5 0 1 0 0.01 0', 'M15 12a5 5 0 1 0 0.01 0'],
   // Pie chart: a stake in a company

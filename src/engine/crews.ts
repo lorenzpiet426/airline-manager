@@ -5,6 +5,7 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { crewHoursFactor } from './businessModel';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import {
   CABIN_HOURS_YEAR,
@@ -131,10 +132,11 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
   for (const [key, h] of hours) {
     const [station, family] = key.split('|') as [string, string];
     const n = needs.get(station) ?? needs.set(station, { pilots: new Map(), cabin: 0 }).get(station)!;
-    const perYear = h.long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short;
+    // More block hours a year per crew member at low-cost airlines (business model, Phase 11.2).
+    const perYear = (h.long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * crewHoursFactor(airline);
     const crew = (weekly: number, yearly: number) => Math.ceil(((weekly * 52) / yearly) * (1 + CREW_RESERVE));
     n.pilots.set(family, { captains: crew(h.capt, perYear), firstOfficers: crew(h.fo, perYear), long: h.long });
-    n.cabin += (h.cabin * 52) / CABIN_HOURS_YEAR;
+    n.cabin += (h.cabin * 52) / (CABIN_HOURS_YEAR * crewHoursFactor(airline));
   }
   for (const n of needs.values()) n.cabin = Math.ceil(n.cabin * (1 + CREW_RESERVE));
   return needs;

@@ -6,6 +6,8 @@
 // will have in the end comes from the route's market model (economics.ts: competition, timetable, fares, brand),
 // worked out once a week; bookings are expected numbers (fractions of passengers), like the rest of the market model.
 // When the flight has flown, its bookings replace the market model's passengers and revenue.
+import { SALES } from '../data/businessModels';
+import { modelContext, setupOf } from './businessModel';
 import {
   BOOKING_DAYS,
   BUSINESS_NEEDS_FLEX,
@@ -98,8 +100,10 @@ export function routeForecast(state: GameState, world: EngineWorld, route: Route
     const rep = state.reputation[route.airlineId];
     const ground = groundContext(state, world, route.airlineId);
     const loyalty = loyaltyPull(state, state.airlines[route.airlineId]);
+    const model = modelContext(state, world, state.airlines[route.airlineId]);
     const week = routeWeek(world, from, to, { ...plan, rampUp: 1 }, toDate(state.time), {
       ...(loyalty ? { loyalty } : {}),
+      ...(model ? { model } : {}),
       ai: state.ai,
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
       checksSeparate: true,
@@ -301,10 +305,17 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     week.costs.service += r.costs.service * (scale - 1);
     r.costs.service *= scale;
     week.pax += pax - r.pax;
-    week.revenue += revenue - r.revenue;
     week.transferPax += transfer - r.transferPax;
-    week.costs.distribution += 0.05 * (revenue - r.revenue);
-    r.costs.distribution = 0.05 * revenue;
+    // Extras bought by the booked passengers, and the sales channels' cost (Phase 11.2).
+    const extras = pax * (r.ancillaryPerPax ?? 0);
+    if (extras) {
+      revenue += extras;
+      week.ancillary = (week.ancillary ?? 0) + extras - (r.ancillaryPerPax ?? 0) * r.pax;
+    }
+    week.revenue += revenue - r.revenue;
+    const share = SALES[setupOf(state.airlines[route.airlineId]).levers.sales].cost;
+    week.costs.distribution += share * revenue - r.costs.distribution;
+    r.costs.distribution = share * revenue;
     r.pax = pax;
     r.revenue = revenue;
     r.transferPax = transfer;

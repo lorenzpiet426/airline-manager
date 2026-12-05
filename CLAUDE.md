@@ -321,7 +321,7 @@ share price, shareholders; **10.4** ✅ board, targets, getting fired; **10.5** 
 ### Phase 11 — Business models and partnerships
 Low-cost, regional, charter + tour operator contracts, cargo (freighters + belly), subsidiaries; alliances
 and codeshares (real or fictional).
-Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** business model; **11.3** own subsidiaries (LCC/regional
+Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** own subsidiaries (LCC/regional
 brands); **11.4** charter + tour operators; **11.5** cargo (belly + freighters).
 
 ### Phase 12 — Regulation and Hardcore depth
@@ -545,6 +545,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-10-30 | 11.1: alliances/codeshares bring **feed + sales + loyalty** (partners: no attacks, feed, lounges; codeshare feed ×1.25; alliance pull on travellers) | Owner choice (recommended) |
 | 2026-10-30 | **Network planning packages** (owner interview: "everything realistic"): any day patterns and other times on some days; several aircraft per route, gauge swaps, bigger aircraft on peak days; moving to another aircraft, tail swaps, chain shifts, wave rebuilds; one package with a preview, approved whole; small fixes at once, wave rebuilds from the next IATA season | Owner request; how network planning departments work |
 | 2026-10-30 | **Ops = cockpit overview** (owner): "Action needed" list first (each with a jump link), then four tiles (money, today's operation, network, fleet and people); long lists in tabs (key figures, departures, messages, news, world + reputation, airline); phone: action list + 4 key numbers + clock, tiles in an "Overview" tab | Owner: too much switching between screens |
+| 2026-12-05 | 11.2: **model + fine-tuning** (5 presets: network, regional, leisure, low-cost, ultra-low-cost; 9 levers; the screen shows what the levers add up to) | Owner choice (recommended) |
+| 2026-12-05 | 11.2: **realistic extras** (per passenger by lever, drip pricing: holidaymakers count half, business travellers all + dislike; reputation cost) | Owner choice (recommended) |
+| 2026-12-05 | 11.2: model changes **overheads + sales, turnarounds, crew pay + hours, airport deals** | Owner choice (all four) |
+| 2026-12-05 | 11.2: **realistic transition** (lead times per lever, severance, rebranding; group/state owners refuse low-cost/leisure for the main brand); no levers set = network as before (calibration unchanged) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1616,6 +1620,32 @@ education", forbid making the data available to others (§3 iii) and require a w
   times (by design).
 - Example (test): VIE–ALG 08:00 + 15:00 daily on OE-LT2.
 - Tests: 260.
+
+### 2026-12-05 — Session 47 (Phase 11.2: business model) ✅
+- Owner decisions (all recommended / all cost areas) in §7.
+- Data `src/data/businessModels.ts`; engine `src/engine/businessModel.ts`: `setupOf` (absent = network, as before),
+  `effectiveModel`, `modelContext` (extras per passenger, counted shares, sales cost and business reach, catering factor,
+  rating penalty, `airportDiscount` with secondary airports by real route counts), `minTurn`, `crewPayFactor` (in
+  `groupPay`), `crewHoursFactor` (in `crewNeeds`), `overheadFactor` (operations), `setLever` (lead times, severance),
+  `switchModel` (owner check, rebranding), `startModel` (wizard), `businessDailyStep`. `routeWeek` takes `ctx.model`
+  (perceived fares per segment, business reach, extras revenue `RouteWeek.ancillary`/`FlightResult.ancillaryPerPax`,
+  distribution share, catering, product rating, airport/handling discounts); passed by daily booking, booking forecast,
+  manager outlooks and new-route planning; `applyBookings` keeps extras and the sales share. `busyIntervals` takes the
+  airline's turn; `validateSpecs`, Simple auto-plan, delays, managers and the timetable UI use `minTurn`. State
+  `Airline.business` (`BusinessSetup`), P&L `ancillary` (part of revenue), ledger `business`, messages `modelSwitch`/
+  `leverChanged`; commands `SetLever`, `SwitchModel`; `FoundAirline.model`.
+- UI: **Business model** screen (`#/business`, rail + More, briefcase icon): model cards (switch with cost, owner refusal),
+  "your levers add up to", effects (extras per passenger, last week's extras, sales cost, business reach, rating, routes
+  with airport deals), nine levers with hints, lead times and pending changes; wizard model choice; EN/DE.
+- Calibration fix during the session: first version made extras look like a discount (ULCC 45–55 % route margins); fixed
+  to drip pricing (travellers add counted extras to the ticket) — same fare is worse, the low-cost way needs low fares.
+- Tests: 264 (`businessModel.test.ts`: network unchanged, ULCC extras/drip pricing/sales/business/airport deals, lead
+  times + severance + owner refusal + switch, quick turns + crew hours + pay).
+- Verified in browser (Austrian save): Lufthansa refuses low-cost/leisure, regional allowed; bag fee planned for 3 weeks
+  later; wizard model cards; phone 375 px.
+- Known: AI airlines' models unchanged (their calibrated profiles); no long-haul low-cost specifics; extras don't depend on
+  the route's traveller mix beyond haul.
+- **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

@@ -2,6 +2,7 @@
 // departure time on certain weekdays, a ground time at the destination, and the return flight. In Simple scheduling
 // the game plans the pairs itself from the weekly frequency; in Detailed scheduling the player sets every pair.
 // Times are hub local time, like published timetables; the airports' time zones turn them into UTC.
+import { minTurn } from './businessModel';
 import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
 import { strikeCancelsPair } from './unions';
@@ -166,10 +167,10 @@ export function aircraftHours(state: GameState, aircraftId: string, exceptRouteI
 }
 
 /** The time an aircraft is busy with a pair, per weekday: [start, end) in hub local minutes of the week. */
-export function busyIntervals(world: EngineWorld, typeId: string, route: Route, spec: Pick<FlightSpec, 'dep' | 'days' | 'groundMin'>): [number, number][] {
+export function busyIntervals(world: EngineWorld, typeId: string, route: Route, spec: Pick<FlightSpec, 'dep' | 'days' | 'groundMin'>, turn = TURNAROUND_MIN[getAircraftType(typeId).category]): [number, number][] {
   const { out, back } = pairBlocks(world, typeId, route);
   // After landing back at the hub the aircraft needs its turnaround before the next departure.
-  const span = out + spec.groundMin + back + TURNAROUND_MIN[getAircraftType(typeId).category];
+  const span = out + spec.groundMin + back + turn;
   const result: [number, number][] = [];
   for (let d = 0; d < 7; d++) if (hasDay(spec.days, d)) result.push([d * 1440 + spec.dep, d * 1440 + spec.dep + span]);
   return result;
@@ -194,7 +195,7 @@ export function validateSpecs(
   const hours = new Map<string, number>();
   const busy = specs.map((spec) => {
     const aircraft = state.aircraft[spec.aircraftId];
-    return aircraft ? busyIntervals(world, aircraft.typeId, route, spec) : [];
+    return aircraft ? busyIntervals(world, aircraft.typeId, route, spec, minTurn(state, route.airlineId, getAircraftType(aircraft.typeId).category)) : [];
   });
   for (let i = 0; i < specs.length; i++) {
     const spec = specs[i]!;
@@ -205,7 +206,7 @@ export function validateSpecs(
     if (!Number.isInteger(spec.dep) || spec.dep < 0 || spec.dep >= 1440 || spec.dep % 5 !== 0) return { error: 'timeInvalid', index: i };
     if (!Number.isInteger(spec.days) || spec.days < 1 || spec.days > DAYS_ALL) return { error: 'daysInvalid', index: i };
     const type = getAircraftType(aircraft.typeId);
-    if (!Number.isInteger(spec.groundMin) || spec.groundMin < TURNAROUND_MIN[type.category]) return { error: 'groundTooShort', index: i };
+    if (!Number.isInteger(spec.groundMin) || spec.groundMin < minTurn(state, route.airlineId, type.category)) return { error: 'groundTooShort', index: i };
     if (spec.groundMin > MAX_GROUND_MIN) return { error: 'groundTooLong', index: i };
     const problem = checkRoute(world, type, hub, dest);
     if (problem) return { error: problem, index: i };
@@ -216,7 +217,7 @@ export function validateSpecs(
       .filter((p) => p.routeId !== route.id)
       .flatMap((p) => {
         const r = state.routes[p.routeId];
-        return r ? busyIntervals(world, aircraft.typeId, r, p) : [];
+        return r ? busyIntervals(world, aircraft.typeId, r, p, minTurn(state, route.airlineId, getAircraftType(aircraft.typeId).category)) : [];
       });
     const mineOther = specs.flatMap((s, j) => (j !== i && s.aircraftId === spec.aircraftId ? busy[j]! : []));
     if (busy[i]!.some((a) => [...others, ...mineOther].some((b) => overlaps(a, b)))) return { error: 'overlap', index: i };
@@ -283,7 +284,7 @@ export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftI
     .filter((r) => r.aircraftId === aircraftId)
     .sort((a, b) => a.flightNumber - b.flightNumber);
   if (!routes.length) return;
-  const turn = TURNAROUND_MIN[getAircraftType(aircraft.typeId).category];
+  const turn = minTurn(state, aircraft.airlineId, getAircraftType(aircraft.typeId).category);
 
   // Interleave the routes: per pass, a route with three times the frequency of the smallest gets three round trips.
   const queue: Route[] = [];

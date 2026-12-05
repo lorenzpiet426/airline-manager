@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { stationOf } from '../../engine/bases';
-import { getAircraftType, TURNAROUND_MIN } from '../../data/aircraft';
+import { getAircraftType } from '../../data/aircraft';
+import { minTurn } from '../../engine/businessModel';
 import { MAX_GROUND_MIN, pairTimes, type FlightSpec } from '../../engine/schedule';
 import type { GameState, Route } from '../../engine/state';
 import { DAYS_ALL } from '../../engine/timetable';
@@ -14,7 +15,7 @@ export function nextSpec(game: GameState, world: EngineWorld, route: Route, spec
   const last = specs.at(-1);
   const aircraftId = last?.aircraftId ?? fleet[0] ?? '';
   const aircraft = game.aircraft[aircraftId];
-  const turn = aircraft ? TURNAROUND_MIN[getAircraftType(aircraft.typeId).category] : 40;
+  const turn = aircraft ? minTurn(game, aircraft.airlineId, getAircraftType(aircraft.typeId).category) : 40;
   if (last && aircraft) {
     const back = pairTimes(world, aircraft.typeId, route, last, game.time).backArr + turn;
     const dep = Math.ceil(back / 5) * 5;
@@ -61,7 +62,7 @@ export function TimetableEditor({
         {specs.map((spec, i) => {
           const aircraft = game.aircraft[spec.aircraftId];
           const times = aircraft ? pairTimes(world, aircraft.typeId, route, spec, game.time) : null;
-          const minGround = aircraft ? TURNAROUND_MIN[getAircraftType(aircraft.typeId).category] : 0;
+          const minGround = aircraft ? minTurn(game, aircraft.airlineId, getAircraftType(aircraft.typeId).category) : 0;
           const number = spec.id ? numbers.get(spec.id) : undefined;
           return (
             <li key={i} className={`tt-row${errorIndex === i ? ' tt-row--error' : ''}`}>

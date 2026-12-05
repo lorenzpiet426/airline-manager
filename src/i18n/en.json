@@ -26,7 +26,8 @@
     "shares": "Shares",
     "board": "Board",
     "investments": "Other airlines",
-    "alliances": "Alliances"
+    "alliances": "Alliances",
+    "business": "Business model"
   },
   "status": {
     "sim": "SIM",
@@ -309,7 +310,9 @@
     "ownAllianceJoined": "{{airline}} joins {{alliance}}.",
     "codeshareSigned": "Codeshare signed with {{airline}}.",
     "timetableApplied": "New timetable in force: {{label}} ({{count}} routes changed).",
-    "timetableFailed": "The planned timetable for {{label}} could not be put in force (aircraft or slots no longer fit)."
+    "timetableFailed": "The planned timetable for {{label}} could not be put in force (aircraft or slots no longer fit).",
+    "modelSwitch": "Model switch started: {{model}}. The levers follow after their lead times.",
+    "leverChanged": "Business model change in force: {{levers}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1974,6 +1977,118 @@
       "news": "World news",
       "world": "World and reputation",
       "airline": "Airline"
+    }
+  },
+  "business": {
+    "title": "Business model",
+    "wizardTitle": "Business model",
+    "wizardNote": "You can change single levers or switch the whole model later (Business model screen); changes take time.",
+    "model": {
+      "network": "Network airline",
+      "regional": "Regional airline",
+      "leisure": "Leisure airline",
+      "lowcost": "Low-cost airline",
+      "ultralowcost": "Ultra-low-cost airline"
+    },
+    "modelHint": {
+      "network": "Everything included, sold everywhere incl. travel agents, full service and head office, standard turnarounds (Austrian, Lufthansa).",
+      "regional": "Like a network airline with leaner costs and lower pay, small aircraft to regional airports (Widerøe, Air Dolomiti).",
+      "leisure": "Holiday routes: extras paid, mixed sales incl. tour operators, quick turns, lean office (Condor, Jet2).",
+      "lowcost": "Extras paid, only own website and app, quick turns, more flying per crew, lean office (easyJet).",
+      "ultralowcost": "Everything extra and high fees, web only, 25-minute turns, low pay, minimal office, deals at secondary airports (Ryanair, Wizz Air)."
+    },
+    "intro": "How your airline is run. The model sets nine levers; you can change each one. Unbundled extras bring money per passenger, but travellers count part of them in the price, so they pay off with lower ticket prices — the low-cost way. Business travellers dislike fees and book through travel agents.",
+    "modelTitle": "Model",
+    "chosen": "Your model:",
+    "addsUpTo": "your levers add up to: {{model}}",
+    "current": "Current",
+    "switch": "Switch ({{cost}})",
+    "switchConfirm": "Switch to {{model}}? Rebranding costs {{cost}} now; every lever moves to the new model after its lead time (cuts up to 6 months).",
+    "ownerRefuses": "Your owners refuse (that's a job for a subsidiary).",
+    "leversTitle": "Levers",
+    "leversIntro": "Each change takes effect after its lead time: improvements quickly, cuts slowly (contracts, unions, notice periods).",
+    "lever": {
+      "bag": "Checked bag",
+      "seats": "Seat choice and priority",
+      "catering": "Food on short flights",
+      "fees": "Fee level",
+      "sales": "Where tickets are sold",
+      "turnaround": "Turnarounds",
+      "crewPay": "Crew pay",
+      "crewHours": "Crew flying hours",
+      "overhead": "Head office"
+    },
+    "value": {
+      "bag": {
+        "included": "Included",
+        "paid": "For a fee"
+      },
+      "seats": {
+        "free": "Free",
+        "paid": "For a fee"
+      },
+      "catering": {
+        "free": "Free",
+        "paid": "Sold on board"
+      },
+      "fees": {
+        "normal": "Normal",
+        "aggressive": "High"
+      },
+      "sales": {
+        "agents": "Agents + booking systems",
+        "mixed": "Mixed",
+        "direct": "Own website only"
+      },
+      "turnaround": {
+        "standard": "Standard",
+        "quick": "Quick (25 min)"
+      },
+      "crewPay": {
+        "high": "High (+10 %)",
+        "standard": "Market",
+        "low": "Low (−10 %)",
+        "veryLow": "Very low (−20 %)"
+      },
+      "crewHours": {
+        "standard": "Standard (750–800 h)",
+        "high": "High (≈ 850–900 h)"
+      },
+      "overhead": {
+        "full": "Full",
+        "lean": "Lean (−30 %)",
+        "minimal": "Minimal (−50 %)"
+      }
+    },
+    "leverHint": {
+      "bag": "A checked bag for a fee: ≈ €9 per passenger (more with high fees).",
+      "seats": "Seat choice and priority boarding for a fee: ≈ €6 per passenger.",
+      "catering": "Selling food on board: ≈ €2.50 per passenger, catering costs a quarter.",
+      "fees": "High fees raise bag and seat income by 60 %, and cost more reputation.",
+      "sales": "Travel agents and booking systems cost ≈ 5 % of revenue; your own website ≈ 1.5 % and brings commissions (≈ €2), but fewer business travellers find you.",
+      "turnaround": "Quick turnarounds fit more flights into the day; delays carry over more easily.",
+      "crewPay": "Lower pay: fewer applicants and more people leaving.",
+      "crewHours": "More block hours per person: fewer crews needed (EU limit 900 h a year).",
+      "overhead": "A smaller head office costs less; cutting it pays severance (half a year of the saving)."
+    },
+    "pending": "→ {{value}} from {{date}}",
+    "lead": "Takes {{up}} days (cutting: {{down}} days).",
+    "severanceConfirm": "Cutting the head office pays severance now (half a year of what it saves). Continue?",
+    "effectsTitle": "What it brings",
+    "extrasPerPax": "Extras per passenger",
+    "longHaul": "long haul",
+    "extrasLastWeek": "Extras last week",
+    "pax": "passenger",
+    "salesCost": "Sales costs (share of revenue)",
+    "reach": "Business travellers reached",
+    "reputation": "Passengers' rating (economy)",
+    "deals": "Routes with airport deals",
+    "effectsNote": "Head-office and crew savings show in the Finance lines \"Overheads\" and \"Crew\". Airport deals: low-cost airlines get discounts at secondary airports (near a much busier one) and medium-sized airports.",
+    "err": {
+      "ownerRefuses": "Your owners refuse this model.",
+      "leverInvalid": "Choose one of the options.",
+      "modelInvalid": "Unknown model.",
+      "insufficientCash": "Not enough cash for the rebranding."
     }
   },
   "maint": {

@@ -950,6 +950,25 @@ Owner decisions: targets by owner, confidence score with warnings, career contin
   codeshare (Ryanair, Wizz, easyJet), rival alliances' airlines don't codeshare with a member, the hub's big airline
   refuses as a competitor.
 
+## Business models (Phase 11.2, 2026-12-05)
+- **Figures (rounded, 2024 reports; facts):** ancillary revenue per passenger Ryanair ≈ €24 (FY25), Wizz Air ≈ €40,
+  easyJet ≈ £23 incl. bags, network carriers ≈ €5–10 on short haul; distribution via travel agents and GDS ≈ 4–6 % of
+  revenue, own website ≈ 1–2 %; low-cost turnarounds 25 min (Ryanair) against 40–50 min; EU flight-time limit 900 block
+  hours a year (EASA ORO.FTL); low-cost overheads about half of a network airline's per seat; incentive deals at secondary
+  airports (Charleroi, Beauvais, Bratislava, Luton).
+- **Model (`src/data/businessModels.ts`):** 5 presets × 9 levers. Extras per passenger (2024 euros, × price level): bag 9,
+  seats/priority 6, food 2.5, web commissions 2; aggressive fees × 1.6 on bag and seats; long haul × 1.5. Drip pricing:
+  travellers compare ticket + counted extras (holidaymakers 50 %, business travellers 130 %). Sales: agents 5 % / mixed
+  3.5 % / direct 1.5 % of revenue, business travellers reached 100 / 96 / 88 %. Paid food: a quarter of economy catering.
+  Product rating −1.2 per paid extra, −2 more with high fees. Quick turns 20/25/25/75 min (turboprop/regional/narrow/wide).
+  Crew pay 1.1/1/0.9/0.8 (through `groupPay`: salaries, recruiting, attrition), crew hours × 1.12. Head office × 1 / 0.7 /
+  0.5. Airport deals (share off charges, half of it off handling) at secondary airports (≥ 2× the real routes at a large
+  airport within 100 km) and medium airports: low-cost 35 %, ultra-low-cost 50 %, leisure 15 %. Lead times 2 weeks … 6
+  months (cuts slower), head-office cut severance = 26 weeks of the saving, model switch rebranding US$ 1.5 m × √(aircraft/25).
+- **Check (VIE, A320 186 seats, routeWeek direct result):** same fare → ultra-low-cost worse than network (travellers count
+  the extras); VIE–PMI in July network best ≈ +$89k/week (fare 0.8), ultra-low-cost at 0.65 ≈ +$144k with extras ≈ 50 % of
+  the ticket (Ryanair: €46 fare + €24 extras).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH
