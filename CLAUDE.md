@@ -1707,6 +1707,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   use the same aircraft (taking two marks the other as no longer fitting); AI airlines don't order fleets.
 - **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-06 — Session 51 (fix: load factor over 100 %) ✅
+- Owner saw load factors above 100 %. Cause: with European business (movable curtain) the booking system (9.3) added the
+  spare business rows to economy's seats but still sold them as business too. `bookings.ts` `capacity`: business gives up
+  the rows economy takes; `applyBookings`: a flight never carries more passengers than its seats (bookings made for
+  another aircraft or cabin are cut in proportion; also repairs flights already on sale in old saves).
+- Tests: 273 (new: curtain route in summer stays ≤ 100 %; fails on the old code at 100.4 %).
+
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,
   map toggle, in-game "Data sources" screen with all credits and source tags), save size → IndexedDB.

@@ -10,7 +10,7 @@ import eurostatJson from '../data/generated/routes-eurostat.json';
 import { getAircraftType } from '../data/aircraft';
 import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
-import { economyCabin } from './cabins';
+import { economyCabin, standardCabin, totalSeats } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { bookedWithin, willingToPay } from './bookings';
@@ -101,4 +101,22 @@ describe('booking classes and live bookings (9.3)', () => {
     const r = Object.values(state.bookings!).find((x) => x.dep - state.time > 30 * DAY)!;
     expect(Object.keys(r.sold.Y ?? {})).toContain('early');
   }, slow(180_000));
+
+  it('European business: the rows behind the curtain are sold once, so no flight carries more people than seats', () => {
+    const { state } = airline();
+    // A busy holiday route in summer, with a movable curtain (European business) and a cheap fare.
+    state.aircraft.T1!.cabin = standardCabin(A320, 'twoShort');
+    state.aircraft.T1!.seats = totalSeats(state.aircraft.T1!.cabin);
+    expect(state.aircraft.T1!.cabin.some((c) => c.product === 'euro')).toBe(true);
+    Object.values(state.routes)[0]!.fareFactor = 0.6;
+    advance(state, world, simTime(2026, 7, 20));
+    const weeks = state.finance[Object.values(state.routes)[0]!.airlineId]!.history.slice(-6);
+    for (const w of weeks) for (const r of Object.values(w.routes)) expect(r.pax).toBeLessThanOrEqual(r.seats * 1.0001);
+    // Every booking: business and economy together never more than the cabin (economy may use the curtain rows).
+    for (const rec of Object.values(state.bookings ?? {})) {
+      const j = rec.cap[1]!;
+      expect(j).toBeGreaterThanOrEqual(0);
+      expect(j + rec.cap[3]! / 1.5).toBeLessThanOrEqual(state.aircraft.T1!.seats + 1e-6);
+    }
+  }, slow(240_000));
 });
