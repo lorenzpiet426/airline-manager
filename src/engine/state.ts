@@ -6,6 +6,7 @@ import type { Lever, Levers, ModelId } from '../data/businessModels';
 import type { Currency, FxRates, Money } from './money';
 import type { SimTime } from './time';
 import type { Command } from './commands';
+import type { CabinStyle } from './cabins';
 import type { Delegation, Department } from '../data/managers';
 import type { DelayCause } from '../data/delays';
 import type { FareBucket } from '../data/fares';
@@ -34,6 +35,20 @@ export interface GameOptions {
   startYear?: number;
 }
 
+/** A purchase option from an order (fleet plan): the right to order one more aircraft at the agreed price for a delivery
+ * position, until a deadline. */
+export interface PurchaseOption {
+  id: string;
+  typeId: string;
+  cabin: CabinStyle;
+  /** Agreed price (USD) and the fee paid for the option (counts as the deposit when firmed). */
+  priceUsd: number;
+  feeUsd: number;
+  /** Delivery position, and the last day to firm it up. */
+  slotAt: SimTime;
+  deadline: SimTime;
+}
+
 export interface Airline {
   id: string;
   name: string;
@@ -43,6 +58,8 @@ export interface Airline {
   icao: string;
   controller: Controller;
   hubId: string;
+  /** Purchase options from fleet-plan orders. */
+  purchaseOptions?: PurchaseOption[];
   colors: { primary: string; secondary: string };
   /** The airline keeps its books in this currency. */
   currency: Currency;
@@ -374,6 +391,40 @@ export interface Proposal {
   changes?: TimetableChangeView[];
   /** The package takes effect on this day (the next IATA season); otherwise at once. */
   effectiveAt?: SimTime;
+  /** A choice: the manager's options (best first; the fields above are the first one's). */
+  options?: ProposalOption[];
+  /** Only one option can be taken (fares, timetable changes of one route); otherwise one or more. */
+  exclusive?: boolean;
+  /** How many alternatives the manager turned down (decisions taken alone). */
+  alternatives?: number;
+}
+
+/** One option of a choice, with the numbers of a decision memo. */
+export interface ProposalOption {
+  id: string;
+  kind: string;
+  params: Record<string, string | number>;
+  command: Command;
+  forecastUsd: number | null;
+  actualUsd: number | null;
+  changes?: TimetableChangeView[];
+  effectiveAt?: SimTime;
+  memo: OptionMemo;
+  /** Why it can't be taken any more (after another option of the choice was taken), as an error code. */
+  unavailable?: string;
+}
+
+/** A decision memo: the manager's estimate with its range, the cash it needs now, when it starts, and facts to compare. */
+export interface OptionMemo {
+  /** The manager's range for the weekly effect (USD; about 8 in 10 outcomes fall inside). */
+  low: number;
+  high: number;
+  /** Cash needed now (USD): deposits, purchase prices, payments due. */
+  cashNowUsd: number;
+  /** When it starts (arrival, first flight, effective day). */
+  startAt: SimTime;
+  /** Facts for comparing (keys are labels in the screen: seats, fuelPerSeat, distanceKm …). */
+  facts: Record<string, string | number>;
 }
 
 /** One line of a timetable package's preview: a flight before and after (empty = new or dropped). */
@@ -1049,7 +1100,7 @@ export interface GameMessage {
     // Cabins (Phase 2).
     | 'cabinChanged' | 'refitStarted' | 'refitDone'
     // Buying and selling (Phase 4.1).
-    | 'ordered' | 'orderPayment' | 'orderCancelled' | 'bought' | 'sold' | 'scrapped' | 'leaseEnding' | 'leaseEnded' | 'leaseExtended'
+    | 'ordered' | 'orderPayment' | 'orderCancelled' | 'fleetOrdered' | 'optionFirmed' | 'optionLapsed' | 'bought' | 'sold' | 'scrapped' | 'leaseEnding' | 'leaseEnded' | 'leaseExtended'
     | 'leaseReturned'
     // Historical games (Phase 5.3): the euro or a re-based currency, an airport closing.
     | 'currencyChanged' | 'airportMoved'

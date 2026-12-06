@@ -129,6 +129,7 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
   });
   return (
     <>
+      <PurchaseOptions game={game} airline={airline} />
       <p className="muted">{t('fleet.orderIntro')}</p>
       <CategoryFilter value={filter} onChange={setFilter} />
       <ul className="cards">
@@ -144,6 +145,45 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
       )}
       <p className="muted small">{t('fleet.orderNote')}</p>
     </>
+  );
+}
+
+/** Purchase options from fleet-plan orders: firm one up before its deadline, or it lapses with its fee. */
+function PurchaseOptions({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [error, setError] = useState<CommandError | null>(null);
+  const list = [...(airline.purchaseOptions ?? [])].sort((a, b) => a.slotAt - b.slotAt);
+  if (!list.length) return null;
+  const date = (time: number) => formatGameDate(language, toDate(time), false);
+  const usd = (v: number) => formatMoney(language, convert(money(v, 'USD'), airline.currency, game.fx), false);
+  return (
+    <section className="notice">
+      <p>
+        <strong>{t('fleet.options.title', { count: list.length })}</strong>
+      </p>
+      <p className="small muted">{t('fleet.options.intro')}</p>
+      <ul className="plain-list">
+        {list.map((o) => (
+          <li key={o.id} className="toolbar-row">
+            <span className="small">
+              {t('fleet.options.line', { type: getAircraftType(o.typeId).name, delivery: date(o.slotAt), price: usd(o.priceUsd), deadline: date(o.deadline) })}
+            </span>
+            <button
+              type="button"
+              className="button button--small"
+              onClick={async () => {
+                const r = await sendCommand({ type: 'ExerciseOption', airlineId: airline.id, payload: { optionId: o.id } });
+                setError(r.ok ? null : r.error);
+              }}
+            >
+              {t('fleet.options.firm')}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
+    </section>
   );
 }
 

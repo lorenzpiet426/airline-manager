@@ -3053,3 +3053,46 @@ a.button {
 .choice--active {
   border-color: var(--cyan);
 }
+
+/* ---------- Manager choices (options with a decision memo) ---------- */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  min-width: 0;
+}
+
+.option--pick {
+  border-color: var(--accent);
+}
+
+.option--off {
+  opacity: 0.55;
+}
+
+.option__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.option .facts {
+  font-size: 0.8125rem;
+}
+
+.option .button {
+  align-self: flex-start;
+  margin-top: auto;
+}

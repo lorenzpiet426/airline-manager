@@ -31,7 +31,7 @@ import { book, postMessage } from './core';
 import { bookAgency, crewGaps, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { crewCostPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor } from './economics';
+import { competitorsOn, crewCostPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor } from './economics';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
@@ -39,7 +39,7 @@ import { checkOffer } from './maintenance';
 import { convert, money } from './money';
 import { planFor } from './operations';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, validateSpecs, type FlightSpec } from './schedule';
-import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, Proposal, Route, WageTalks } from './state';
+import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, OptionMemo, Proposal, ProposalOption, Route, WageTalks } from './state';
 import { MINUTES_PER_DAY, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
@@ -200,7 +200,7 @@ export function leaseRentFactor(airline: Airline | undefined): number {
 let actedToday = 0;
 let proposedToday = 0;
 
-type Idea = Pick<Proposal, 'kind' | 'params' | 'target' | 'command' | 'forecastUsd' | 'actualUsd' | 'changes' | 'effectiveAt'>;
+type Idea = Pick<Proposal, 'kind' | 'params' | 'target' | 'command' | 'forecastUsd' | 'actualUsd' | 'changes' | 'effectiveAt'> & Partial<Pick<Proposal, 'options' | 'exclusive' | 'alternatives'>>;
 
 function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | 'player'): void {
   mg.decisions.push({ ...p, by, decidedAt: state.time, revealAt: state.time + REVEAL_DAYS * DAY });
@@ -223,11 +223,74 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
   proposedToday++;
 }
 
-export function approveProposal(state: GameState, world: EngineWorld, airlineId: string, id: string): { error: string } | null {
+/** One option of a choice, as the manager builds it (estimate, true effect, memo). */
+export type ChoiceIdea = Idea & { memo: OptionMemo };
+
+/** How many options a head puts in front of the player: better heads find more good ones (2 for 1 star … 5). */
+export const optionCount = (m: Manager) => clamp(m.skill + 1, 2, 5);
+
+/**
+ * A choice: the head's best options (by their estimate, best first). A department deciding alone takes the first and
+ * reports how many it turned down; otherwise the player picks one (`exclusive`) or one or more.
+ */
+export function proposeChoice(state: GameState, world: EngineWorld, airline: Airline, dept: Department, m: Manager, ideas: ChoiceIdea[], exclusive: boolean): void {
+  const ranked = [...ideas].sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0)).slice(0, optionCount(m));
+  const first = ranked[0];
+  if (!first) return;
+  const options: ProposalOption[] = ranked.map((o, i) => ({
+    id: String.fromCharCode(97 + i),
+    kind: o.kind,
+    params: o.params,
+    command: o.command,
+    forecastUsd: o.forecastUsd,
+    actualUsd: o.actualUsd,
+    memo: o.memo,
+    ...(o.changes ? { changes: o.changes } : {}),
+    ...(o.effectiveAt !== undefined ? { effectiveAt: o.effectiveAt } : {}),
+  }));
+  const { memo: _memo, ...idea } = first;
+  void _memo;
+  if (airline.mgmt!.delegation[dept] === 'auto') {
+    propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { alternatives: ranked.length - 1 } : {}) });
+    return;
+  }
+  propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { options, exclusive } : {}) });
+}
+
+export function approveProposal(state: GameState, world: EngineWorld, airlineId: string, id: string, optionId?: string): { error: string } | null {
   const mg = state.airlines[airlineId]!.mgmt!;
   const p = mg.proposals.find((x) => x.id === id);
   if (!p) return { error: 'proposalUnknown' };
   if (p.advice) return { error: 'adviceOnly' };
+  if (p.options?.length) {
+    const o = p.options.find((x) => x.id === (optionId ?? p.options![0]!.id));
+    if (!o) return { error: 'proposalUnknown' };
+    const r = applyCommand(state, world, o.command);
+    if (!r.ok) return { error: r.error };
+    const { options, exclusive, ...rest } = p;
+    const taken = { ...rest, id: `${p.id}${o.id}`, kind: o.kind, params: o.params, command: o.command, forecastUsd: o.forecastUsd, actualUsd: o.actualUsd, alternatives: options.length - 1 };
+    delete taken.changes;
+    delete taken.effectiveAt;
+    record(state, mg, { ...taken, ...(o.changes ? { changes: o.changes } : {}), ...(o.effectiveAt !== undefined ? { effectiveAt: o.effectiveAt } : {}) }, 'player');
+    // One per route: the others go. Otherwise the rest stay to be taken too (the first of them shown on top).
+    const left = exclusive ? [] : options.filter((x) => x.id !== o.id);
+    // The others may no longer fit (the aircraft's hours, the cash): tried on a copy of the game and marked.
+    for (const x of left) {
+      const r2 = applyCommand(structuredClone(state), world, x.command);
+      if (r2.ok) delete x.unavailable;
+      else x.unavailable = r2.error;
+    }
+    if (!left.length) mg.proposals = mg.proposals.filter((x) => x.id !== id);
+    else {
+      const next = left[0]!;
+      Object.assign(p, { options: left, kind: next.kind, params: next.params, command: next.command, forecastUsd: next.forecastUsd, actualUsd: next.actualUsd });
+      if (next.changes) p.changes = next.changes;
+      else delete p.changes;
+      if (next.effectiveAt !== undefined) p.effectiveAt = next.effectiveAt;
+      else delete p.effectiveAt;
+    }
+    return null;
+  }
   mg.proposals = mg.proposals.filter((x) => x.id !== id);
   const r = applyCommand(state, world, p.command);
   if (!r.ok) return { error: r.error };
@@ -297,14 +360,21 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
     const pick = o[best]!;
     const gain = est[best]! - est[2]!;
     if (best === 2 || gain < 0.004 * rev || Math.abs(pick.fareFactor - route.fareFactor) < 0.005) continue;
-    propose(state, world, airline, 'revenue', {
-      kind: 'fares',
-      target: `fares|${route.id}`,
-      params: { route: routeName(world, route), from: Math.round(route.fareFactor * 100), to: Math.round(pick.fareFactor * 100) },
-      command: { type: 'SetFares', airlineId: airline.id, payload: { routeId: route.id, fareFactor: pick.fareFactor, classFares: pick.classFares } },
-      forecastUsd: Math.round(gain),
-      actualUsd: Math.round(pick.result - now.result),
-    });
+    // A choice of fare levels (one can be taken): each that the head expects to earn more than today's.
+    const spread = 1.3 * sigma * 0.06 * rev * Math.SQRT2;
+    const ideas: ChoiceIdea[] = o
+      .map((x, i) => ({ x, i, g: est[i]! - est[2]! }))
+      .filter(({ i, g, x }) => i !== 2 && g > 0 && Math.abs(x.fareFactor - route.fareFactor) >= 0.005)
+      .map(({ x, g }) => ({
+        kind: 'fares',
+        target: `fares|${route.id}`,
+        params: { route: routeName(world, route), from: Math.round(route.fareFactor * 100), to: Math.round(x.fareFactor * 100) },
+        command: { type: 'SetFares', airlineId: airline.id, payload: { routeId: route.id, fareFactor: x.fareFactor, classFares: x.classFares } },
+        forecastUsd: Math.round(g),
+        actualUsd: Math.round(x.result - now.result),
+        memo: { low: Math.round(g - spread), high: Math.round(g + spread), cashNowUsd: 0, startAt: state.time, facts: { fare: `${Math.round(x.fareFactor * 100)} %`, revenueUsd: Math.round(x.revenue - now.revenue) } },
+      }));
+    proposeChoice(state, world, airline, 'revenue', m, ideas, true);
   }
 }
 
@@ -409,8 +479,29 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
     const outlook = routeOutlook(state, world, route);
     if (!outlook) continue;
     const options = routeOptions(state, world, airline, route, recentLoad(state, airline, route.id, 4));
-    const best = options.map((o) => offer(o, `tt|${route.id}`, outlook.revenue)).sort((x, y) => y.est - x.est)[0];
-    if (best && best.est >= Math.max(0.01 * outlook.revenue, 500)) picks.push(best);
+    const ranked = options.map((o) => offer(o, `tt|${route.id}`, outlook.revenue)).sort((x, y) => y.est - x.est);
+    const min = Math.max(0.01 * outlook.revenue, 500);
+    if (!ranked[0] || ranked[0].est < min) continue;
+    // A choice for the route (one can be taken): the best package of each kind that looks worth doing.
+    const kinds = new Set<string>();
+    const spread = 1.3 * noiseOf(m, false) * 0.04 * outlook.revenue;
+    const ideas: ChoiceIdea[] = [];
+    for (const pick of ranked) {
+      if (pick.est < min / 2 || kinds.has(pick.o.kind)) continue;
+      kinds.add(pick.o.kind);
+      const { o } = pick;
+      ideas.push({
+        kind: o.kind,
+        target: pick.target,
+        params: o.params,
+        command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: [...o.pkg].map(([routeId, flights]) => ({ routeId, flights })) } },
+        forecastUsd: Math.round(pick.est),
+        actualUsd: Math.round(o.gain),
+        changes: preview(state, world, airline, o.pkg),
+        memo: { low: Math.round(pick.est - spread), high: Math.round(pick.est + spread), cashNowUsd: 0, startAt: state.time, facts: { flightsChanged: preview(state, world, airline, o.pkg).length } },
+      });
+    }
+    proposeChoice(state, world, airline, 'network', m, ideas, true);
   }
   // Before the next season: a rebuild of the hub's flights around its waves (once per season and station).
   const season = seasonAhead(state.time);
@@ -497,55 +588,75 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     .slice(0, 30);
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
-  let best: { d: (typeof options)[number]['d']; freq: number; est: number } | null = null;
+  // The destinations that look best for it (more than the head will show: some fail on slots, curfews or crews).
+  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; est: number; w: ReturnType<typeof routeWeek> }[] = [];
   for (const { d, km } of options) {
     const freq = Math.min(14, Math.floor(idle.free / roundTripHours(type, km)));
     if (freq < 3) continue;
     const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: 1, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}) });
     const est = w.revenue - totalCosts(w.costs) + gauss(`open|${d.id}|${state.time}`) * sigma * 0.12 * w.revenue;
-    if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, freq, est };
+    if (est > 0.02 * w.revenue) ranked.push({ d, km, freq, est, w });
   }
-  if (!best) return;
+  ranked.sort((x, y) => y.est - x.est);
   const detailed = state.options.scheduling === 'detailed';
-  let command: Command;
-  let freq = best.freq;
-  let planned: FlightSpec[] | null = null;
-  if (detailed) {
-    planned = newRouteSpecs(state, world, draftRoute(airline.id, origin, best.d), a, best.freq, m);
-    if (!planned) return;
-    freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
-    command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1, flights: planned } };
-  } else {
-    command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1 } };
+  const ideas: ChoiceIdea[] = [];
+  let crewBlocked: GameState | null = null;
+  const crewNow = crewShortWithin(state, world, airline.id, 2 * DAY);
+  for (const best of ranked.slice(0, optionCount(m) + 2)) {
+    if (ideas.length >= optionCount(m)) break;
+    let command: Command;
+    let freq = best.freq;
+    let planned: FlightSpec[] | null = null;
+    if (detailed) {
+      planned = newRouteSpecs(state, world, draftRoute(airline.id, origin, best.d), a, best.freq, m);
+      if (!planned) continue;
+      freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1, flights: planned } };
+    } else {
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1 } };
+    }
+    // Try it on a copy of the game: slots, curfews and the timetable must work, and it gives the true effect.
+    const sim = structuredClone(state);
+    const r = applyCommand(sim, world, command);
+    const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
+    const truth = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
+    if (!truth) continue;
+    // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
+    // crews would be cancelled and passengers compensated. The head waits until HR has the people.
+    if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewNow) {
+      crewBlocked ??= sim;
+      continue;
+    }
+    const name = `${code(world, originId)}–${code(world, best.d.id)}`;
+    const spread = 1.3 * sigma * 0.12 * best.w.revenue;
+    const rivals = competitorsOn(world, origin, best.d, undefined, state.ai)?.length ?? 0;
+    ideas.push({
+      kind: 'openRoute',
+      target: `open|${a.id}`,
+      params: { route: name, frequency: freq, registration: a.registration },
+      command,
+      forecastUsd: Math.round(best.est),
+      actualUsd: Math.round(truth.result),
+      // The planned flights, as in a timetable package's preview.
+      ...(planned ? { changes: planned.map((sp) => ({ route: name, flight: `${airline.iata} …`, before: '', after: `${hhmm(sp.dep)} ${daysText(sp.days)} ${a.registration}` })) } : {}),
+      memo: {
+        low: Math.round(best.est - spread),
+        high: Math.round(best.est + spread),
+        cashNowUsd: 0,
+        startAt: state.time + DAY,
+        facts: { distanceKm: Math.round(best.km), frequency: freq, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
+      },
+    });
   }
-  // Try it on a copy of the game: slots, curfews and the timetable must work, and it gives the true effect.
-  const sim = structuredClone(state);
-  const r = applyCommand(sim, world, command);
-  const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
-  const truth = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
-  if (!truth) return;
-  // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
-  // crews would be cancelled and passengers compensated. The head waits until HR has the people.
-  if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewShortWithin(state, world, airline.id, 2 * DAY)) {
-    // HR (deciding alone) books contract crews for it from an agency; the head looks again when they arrive.
-    if (airline.crew?.auto && !airline.mgmt!.recheckOpen) {
-      const ready = bookAgency(state, crewGaps(sim, world, airline.id, 2 * DAY), airline.id);
+  if (!ideas.length) {
+    // HR (deciding alone) books contract crews for the best one from an agency; the head looks again when they arrive.
+    if (crewBlocked && airline.crew?.auto && !airline.mgmt!.recheckOpen) {
+      const ready = bookAgency(state, crewGaps(crewBlocked, world, airline.id, 2 * DAY), airline.id);
       if (ready) airline.mgmt!.recheckOpen = ready + DAY;
     }
     return;
   }
-  propose(state, world, airline, 'network', {
-    kind: 'openRoute',
-    target: `open|${a.id}`,
-    params: { route: `${code(world, originId)}–${code(world, best.d.id)}`, frequency: freq, registration: a.registration },
-    command,
-    forecastUsd: Math.round(best.est),
-    actualUsd: Math.round(truth.result),
-    // The planned flights, as in a timetable package's preview.
-    ...(planned
-      ? { changes: planned.map((sp) => ({ route: `${code(world, originId)}–${code(world, best!.d.id)}`, flight: `${airline.iata} …`, before: '', after: `${hhmm(sp.dep)} ${daysText(sp.days)} ${a.registration}` })) }
-      : {}),
-  });
+  proposeChoice(state, world, airline, 'network', m, ideas, false);
 }
 
 // ─── Fleet: lease extensions and idle aircraft ──────────────────────────────────

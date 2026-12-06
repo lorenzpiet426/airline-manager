@@ -315,7 +315,11 @@
     "leverChanged": "Änderung am Geschäftsmodell in Kraft: {{levers}}.",
     "planArrived": "{{registration}} ist angekommen (von deiner Flottenleitung geplant). Deine Netzplanung plant die Flüge, oder du planst sie selbst.",
     "replacementDone": "{{registration}} hat die Flüge von {{old}} übernommen, das alte Flugzeug hat die Flotte verlassen.",
-    "replacementFailed": "{{registration}} konnte die Flüge von {{old}} nicht übernehmen (der Flugplan passt nicht): beide bleiben in der Flotte, plane sie selbst."
+    "replacementFailed": "{{registration}} konnte die Flüge von {{old}} nicht übernehmen (der Flugplan passt nicht): beide bleiben in der Flotte, plane sie selbst.",
+    "fleetOrdered": "Flottenbestellung unterschrieben: {{firm}} {{type}} fest und {{options}} Kaufoptionen.",
+    "optionFirmed": "Kaufoption eingelöst: eine {{type}} zur Auslieferung am {{date}}.",
+    "optionLapsed_one": "{{count}} Kaufoption für {{type}} ist verfallen (nicht rechtzeitig eingelöst); die Gebühr ist verloren.",
+    "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -625,7 +629,14 @@
     "nextHeavy": "Nächster großer Check",
     "nextHeavyValue": "{{check}}-Check fällig in {{months}} Monaten",
     "airlineLessor": "Eine andere Airline (Unterleasing)",
-    "tabCrew": "Crews"
+    "tabCrew": "Crews",
+    "options": {
+      "title_one": "{{count}} Kaufoption",
+      "title_other": "{{count}} Kaufoptionen",
+      "intro": "Aus deinen Flottenplan-Bestellungen: das Recht, ein weiteres Flugzeug zum vereinbarten Preis für eine reservierte Auslieferung zu bestellen. Löse sie vor der Frist ein (die Gebühr von 1 % zählt als Anzahlung), sonst verfällt sie samt Gebühr.",
+      "line": "{{type}} · Auslieferung {{delivery}} · {{price}} · einlösen bis {{deadline}}",
+      "firm": "Einlösen"
+    }
   },
   "network": {
     "title": "Netz",
@@ -1295,7 +1306,8 @@
       "peakAircraft": "Die größere {{registration}} freitags und sonntags auf {{flight}} ({{route}}) einsetzen.",
       "gaugeSwap": "Flugzeuge tauschen: Die größere {{registration}} übernimmt {{flight}} ({{route}}), ihr bisheriges Flugzeug einen ruhigeren Flug.",
       "waveRebuild_one": "Nächste Saison in {{station}}: {{count}} Flug rund um die Wellen am Drehkreuz neu planen, damit mehr Passagiere umsteigen.",
-      "waveRebuild_other": "Nächste Saison in {{station}}: {{count}} Flüge rund um die Wellen am Drehkreuz neu planen, damit mehr Passagiere umsteigen."
+      "waveRebuild_other": "Nächste Saison in {{station}}: {{count}} Flüge rund um die Wellen am Drehkreuz neu planen, damit mehr Passagiere umsteigen.",
+      "fleetOrder": "Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, jedes ersetzt eines deiner ältesten Flugzeuge, dazu {{options}} Kaufoptionen für Wachstum."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1306,7 +1318,8 @@
     "acquire": {
       "lease": "Lease eine {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}} im Monat, Ankunft {{arrival}}.",
       "buy": "Kaufe eine gebrauchte {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}}, Ankunft {{arrival}}.",
-      "order": "Bestelle eine neue {{type}} ({{seats}} Sitze) beim Hersteller für {{price}}, Auslieferung {{arrival}}."
+      "order": "Bestelle eine neue {{type}} ({{seats}} Sitze) beim Hersteller für {{price}}, Auslieferung {{arrival}}.",
+      "option": "Löse eine Kaufoption für eine {{type}} ({{seats}} Sitze) zum vereinbarten Preis von {{price}} ein, Auslieferung {{arrival}}."
     },
     "acquirePurpose": {
       "more": "Für mehr Flüge auf {{route}}: die Strecke ist voll und ihre Flugzeuge sind ausgelastet. Bei Ankunft plant deine Netzplanung die Flüge.",
@@ -1316,7 +1329,61 @@
       "renewal": "Zur Erneuerung von {{registration}} (alt, oder ihr Leasing endet). Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte."
     },
     "acquireFee": "Die vorzeitige Rückgabe von {{registration}} kostet {{fee}}.",
-    "acquireNewFamily": "Eine neue Flugzeugfamilie für deine Piloten: Musterberechtigungen, Ersatzteile und Technik sind eingerechnet."
+    "acquireNewFamily": "Eine neue Flugzeugfamilie für deine Piloten: Musterberechtigungen, Ersatzteile und Technik sind eingerechnet.",
+    "choiceOne": "Deine Leitung hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
+    "choiceMany": "Deine Leitung hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere, soweit Flugzeuge und Geld reichen.",
+    "pick": "Empfohlen",
+    "chooseThis": "Diese wählen",
+    "takeThis": "Diese nehmen",
+    "declineAll": "Alle ablehnen",
+    "showFlights_one": "{{count}} Flug zeigen",
+    "showFlights_other": "{{count}} Flüge zeigen",
+    "unavailable": "Nicht mehr möglich: {{reason}}",
+    "alternatives_one": "({{count}} andere Möglichkeit abgelehnt)",
+    "alternatives_other": "({{count}} andere Möglichkeiten abgelehnt)",
+    "yes": "ja",
+    "no": "nein",
+    "how": {
+      "lease": "Leasing",
+      "buy": "gebraucht kaufen",
+      "order": "Bestellung beim Hersteller",
+      "option": "Kaufoption"
+    },
+    "memo": {
+      "week": "Ergebnis pro Woche",
+      "year": "Pro Jahr",
+      "range": "Wahrscheinlicher Bereich (Woche)",
+      "cash": "Geld nötig jetzt",
+      "start": "Beginnt",
+      "payback": "Geld zurück nach",
+      "paybackMonths_one": "{{count}} Monat",
+      "paybackMonths_other": "{{count}} Monaten",
+      "paybackYears": "{{years}} Jahren"
+    },
+    "fact": {
+      "type": "Flugzeug",
+      "how": "Wie",
+      "seats": "Sitze",
+      "built": "Baujahr",
+      "rentUsd": "Miete pro Monat",
+      "priceUsd": "Preis pro Stück",
+      "costWeekUsd": "Besitzkosten pro Woche",
+      "fuelPerSeat": "Treibstoff pro Sitz und Stunde",
+      "newFamily": "Neue Familie für Piloten",
+      "firm": "Feste Bestellungen",
+      "options": "Kaufoptionen",
+      "discount": "Mengenrabatt",
+      "totalUsd": "Feste Bestellungen zusammen",
+      "lastDelivery": "Letzte feste Auslieferung",
+      "distanceKm": "Entfernung",
+      "frequency": "Flüge pro Woche",
+      "rivals": "Airlines auf der Strecke",
+      "loadFactor": "Erwartete Auslastung",
+      "marketPax": "Reisende pro Woche",
+      "fare": "Tarif (vom Markt)",
+      "revenueUsd": "Umsatzänderung pro Woche",
+      "flightsChanged": "Geänderte Flüge"
+    }
   },
   "board": {
     "title": "Abflüge heute",

@@ -9,7 +9,7 @@
 // the head of network when they arrive.
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { ratingFamily, TYPE_RATING_USD } from '../data/crews';
-import { newPriceUsd, orderBlock, PAYMENT_PLAN } from '../data/factory';
+import { newPriceUsd, OPTION_FEE_SHARE, orderBlock, PAYMENT_PLAN } from '../data/factory';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
 import { stationOf } from './bases';
@@ -24,7 +24,7 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { gauss, noiseOf, openRouteIdea, propose, routeOutlook } from './managers';
+import { gauss, noiseOf, openRouteIdea, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
@@ -39,7 +39,7 @@ const DAY = MINUTES_PER_DAY;
 /** The aircraft being tried on the timetable (never saved: removed right after). */
 const TEMP = '__plan';
 
-export type Acquisition = 'lease' | 'buy' | 'order';
+export type Acquisition = 'lease' | 'buy' | 'order' | 'option';
 
 /** One way to get an aircraft. */
 interface FleetOption {
@@ -56,6 +56,8 @@ interface FleetOption {
   /** Shown price: monthly rent (lease) or price (buy/order). */
   priceUsd: number;
   offerId?: string;
+  /** A purchase option the airline holds. */
+  optionId?: string;
   style?: CabinStyle;
 }
 
@@ -154,8 +156,18 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
     const dueNow = PAYMENT_PLAN.filter((p) => p.monthsBefore === 'signing' || (typeof p.monthsBefore === 'number' && addMonths(arrival, -p.monthsBefore) <= state.time)).reduce((n, p) => n + p.share, 0);
     orders.push({ how: 'order', type, seats, cabin, builtYear: yearOf(arrival), arrival, weeklyUsd: ownWeeklyUsd(price, 0), upfrontUsd: price * dueNow, priceUsd: price, style });
   }
+  // Purchase options the airline holds: the agreed price and delivery position (the fee already counts as the deposit).
+  const held: FleetOption[] = [];
+  for (const po of airline.purchaseOptions ?? []) {
+    const type = getAircraftType(po.typeId);
+    const cabin = standardCabin(type, po.cabin);
+    const seats = totalSeats(cabin);
+    if (po.deadline < state.time || !fits(type, seats, po.slotAt)) continue;
+    const dueNow = PAYMENT_PLAN.filter((p) => typeof p.monthsBefore === 'number' && addMonths(po.slotAt, -p.monthsBefore) <= state.time).reduce((n, p) => n + p.share, 0);
+    held.push({ how: 'option', type, seats, cabin, builtYear: yearOf(po.slotAt), arrival: po.slotAt, weeklyUsd: ownWeeklyUsd(po.priceUsd, 0), upfrontUsd: po.priceUsd * dueNow, priceUsd: po.priceUsd, optionId: po.id, style: po.cabin });
+  }
   const best = (list: FleetOption[]) => list.sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats).slice(0, P.optionsPerKind);
-  return [...best(leases), ...best(used), ...best(orders)];
+  return [...best(held), ...best(leases), ...best(used), ...best(orders)];
 }
 
 /** Extra weekly cost of a licence family the airline doesn't fly yet (type ratings, spares, engineering). */
@@ -409,7 +421,6 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     .slice(0, P.needsPerReview)
     .map((x) => x.n);
   for (const n of needs) seen[`f|${n.key}`] = state.time;
-  if (!needs.length) return;
   // Money: a reserve of some months' costs stays in the bank; weak ratings only lease.
   const week = state.finance[airline.id]?.history.at(-1);
   const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks);
@@ -420,57 +431,179 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   const max = 1 + (m.skill >= 4 ? 1 : 0);
   const hub = world.airportById.get(airline.hubId);
   const dests = hub ? destinationsFrom(state, world, airline, hub) : [];
+  // Airlines that may only lease don't order from the factory.
+  if (!onlyLease) spare -= fleetPlanOrders(state, world, airline, m, spare, dests);
   for (const need of needs) {
     if (proposals >= max) break;
     const options = optionsFor(state, airline, need).filter((o) => (!onlyLease || o.how === 'lease') && o.upfrontUsd * toBook <= spare);
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (need.category === 'widebody' ? 'widebody' : 'narrowbody'));
-    let pick: { w: Weighed; est: number } | null = null;
+    const spreadOf = (o: FleetOption, w: Weighed) => 1.3 * sigma * 0.25 * Math.max(o.weeklyUsd, Math.abs(w.truth));
+    const picks: { w: Weighed; est: number }[] = [];
     for (const o of options) {
       const w = weigh(state, world, airline, need, o, dests);
       if (!w) continue;
-      const est = w.truth + gauss(`fleet|${need.key}|${o.how}|${o.type.id}|${o.offerId ?? ''}|${state.time}`) * sigma * 0.25 * Math.max(o.weeklyUsd, Math.abs(w.truth));
-      if (!pick || est > pick.est) pick = { w, est };
+      const est = w.truth + (gauss(`fleet|${need.key}|${o.how}|${o.type.id}|${o.offerId ?? ''}|${state.time}`) * spreadOf(o, w)) / 1.3;
+      // Only clear gains: at least a share of what the aircraft costs a week (changing the fleet has its risks).
+      if (est > P.minGainShare * o.weeklyUsd) picks.push({ w, est });
     }
-    // Only clear gains: at least a share of what the aircraft costs a week (changing the fleet has its risks).
-    if (!pick || pick.est <= P.minGainShare * pick.w.o.weeklyUsd) continue;
-    const { o } = pick.w;
-    const plan: AircraftPlan = {
-      reason: need.reason,
-      station: need.station,
-      ...(need.old ? { replaces: need.old.id } : {}),
-      ...(need.route ? { routeId: need.route.id } : {}),
-      ...(pick.w.destinationId ? { destinationId: pick.w.destinationId } : {}),
-    };
-    const command: Command = {
-      type: 'AcquireAircraft',
-      airlineId: airline.id,
-      payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId } : {}), ...(o.how === 'order' ? { typeId: o.type.id, cabin: o.style! } : {}), plan },
-    };
+    if (!picks.length) continue;
+    // A choice of aircraft for the need: the best of each way and type (lease, used, new).
+    picks.sort((x, y) => y.est - x.est);
+    const seen = new Set<string>();
     const code = (id: string) => world.airportById.get(id)?.iata ?? id;
-    propose(state, world, airline, 'fleet', {
-      kind: 'acquire',
-      target: `fleet|${need.key}`,
-      params: {
-        how: o.how,
+    const ideas: ChoiceIdea[] = [];
+    for (const pick of picks) {
+      const { o } = pick.w;
+      const key = `${o.how}|${o.type.id}|${o.optionId ?? ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const plan: AircraftPlan = {
         reason: need.reason,
-        type: o.type.name,
-        seats: o.seats,
-        built: o.builtYear,
-        price: millions(o.priceUsd),
-        arrival: MONTHS(o.arrival),
-        ...(need.old ? { registration: need.old.registration, oldSeats: need.old.seats } : {}),
-        ...(need.route ? { route: `${code(need.route.originId)}–${code(need.route.destinationId)}` } : {}),
-        ...(pick.w.destinationId ? { route: `${code(need.station)}–${code(pick.w.destinationId)}` } : {}),
-        ...(pick.w.fee ? { fee: millions(pick.w.fee) } : {}),
-        ...(familyExtraUsd(state, airline, o.type) > 0 ? { newFamily: 1 } : {}),
-      },
-      command,
-      forecastUsd: Math.round(pick.est),
-      actualUsd: Math.round(pick.w.truth),
-    });
-    spare -= o.upfrontUsd * toBook;
+        station: need.station,
+        ...(need.old ? { replaces: need.old.id } : {}),
+        ...(need.route ? { routeId: need.route.id } : {}),
+        ...(pick.w.destinationId ? { destinationId: pick.w.destinationId } : {}),
+      };
+      const command: Command = {
+        type: 'AcquireAircraft',
+        airlineId: airline.id,
+        payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), ...(o.how === 'order' ? { typeId: o.type.id, cabin: o.style! } : {}), plan },
+      };
+      const newFamily = familyExtraUsd(state, airline, o.type) > 0;
+      const spread = spreadOf(o, pick.w);
+      ideas.push({
+        kind: 'acquire',
+        target: `fleet|${need.key}`,
+        params: {
+          how: o.how,
+          reason: need.reason,
+          type: o.type.name,
+          seats: o.seats,
+          built: o.builtYear,
+          price: millions(o.priceUsd),
+          arrival: MONTHS(o.arrival),
+          ...(need.old ? { registration: need.old.registration, oldSeats: need.old.seats } : {}),
+          ...(need.route ? { route: `${code(need.route.originId)}–${code(need.route.destinationId)}` } : {}),
+          ...(pick.w.destinationId ? { route: `${code(need.station)}–${code(pick.w.destinationId)}` } : {}),
+          ...(pick.w.fee ? { fee: millions(pick.w.fee) } : {}),
+          ...(newFamily ? { newFamily: 1 } : {}),
+        },
+        command,
+        forecastUsd: Math.round(pick.est),
+        actualUsd: Math.round(pick.w.truth),
+        memo: {
+          low: Math.round(pick.est - spread),
+          high: Math.round(pick.est + spread),
+          cashNowUsd: Math.round(o.upfrontUsd),
+          startAt: o.arrival,
+          facts: {
+            type: o.type.name,
+            how: o.how,
+            seats: o.seats,
+            built: o.builtYear,
+            ...(o.how === 'lease' ? { rentUsd: Math.round(o.priceUsd) } : { priceUsd: Math.round(o.priceUsd) }),
+            costWeekUsd: Math.round(o.weeklyUsd),
+            fuelPerSeat: Math.round((o.type.fuelKgPerHour / o.seats) * 10) / 10,
+            newFamily: newFamily ? 1 : 0,
+          },
+        },
+      });
+    }
+    // A replacement is one aircraft (one option); another aircraft for growth can be taken more than once.
+    proposeChoice(state, world, airline, 'fleet', m, ideas, !!need.old);
+    spare -= picks[0]!.w.o.upfrontUsd * toBook;
     proposals++;
   }
+}
+
+// ─── Fleet plan orders ──────────────────────────────────────────────────────────
+
+/**
+ * Twice a year: when several owned aircraft of a category reach their replacement age within the planning horizon, the
+ * head proposes a fleet-plan order — firm aircraft for those renewals (each replacing the oldest in turn) plus purchase
+ * options for growth — one option per suitable type, at the volume price, with the delivery stream the factory can give.
+ */
+function fleetPlanOrders(state: GameState, world: EngineWorld, airline: Airline, m: Manager, spare: number, dests: Airport[]): number {
+  const mg = airline.mgmt!;
+  const year = yearOf(state.time);
+  const toBook = usdToBook(state, airline.currency);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
+  let used = 0;
+  for (const cat of ['narrowbody', 'widebody', 'regional', 'turboprop'] as AircraftCategory[]) {
+    const key = `fleetplan|${cat}`;
+    if (state.time - (mg.reviewed[key] ?? -Infinity) < 182 * DAY) continue;
+    const aging = fleet
+      .filter((a) => a.status === 'active' && a.owned && getAircraftType(a.typeId).category === cat && !replacing.has(a.id) && year - a.builtYear >= P.renewAge - P.renewLookYears && pairsOfAircraft(state, a.id).length)
+      .sort((x, y) => x.builtYear - y.builtYear);
+    // Orders already coming for the category cover part of it.
+    const coming = fleet.filter((a) => a.order && getAircraftType(a.typeId).category === cat).length;
+    const firm = Math.min(20, aging.length - coming);
+    if (firm < 3) continue;
+    mg.reviewed[key] = state.time;
+    const options = Math.max(2, Math.round(firm / 2));
+    const avgSeats = aging.reduce((n, a) => n + a.seats, 0) / aging.length;
+    const km = Math.max(...aging.map((a) => routeNeeds(state, world, a).km));
+    const runway = Math.min(...aging.map((a) => routeNeeds(state, world, a).runway));
+    // Valued on the oldest aircraft whose flights the new type can take over (the next ones if not).
+    const needFor = (a: Aircraft): Need => ({ key: `renew|${a.id}`, reason: 'renewal', station: stationOf(airline, a), old: a, minSeats: avgSeats * 0.8, maxSeats: avgSeats * 1.3, rangeKm: km, runwayM: runway, category: cat, from: 0, to: Infinity });
+    const need = needFor(aging[0]!);
+    const sigma = noiseOf(m, m.specialty === (cat === 'widebody' ? 'widebody' : 'narrowbody'));
+    const ideas: ChoiceIdea[] = [];
+    for (const type of AIRCRAFT_TYPES) {
+      if (isFreighter(type) || type.category !== cat || orderBlock(type, year) || type.rangeKm * 0.9 < km || type.takeoffM > runway) continue;
+      const style = orderStyle(airline, type);
+      const cabin = standardCabin(type, style);
+      const seats = totalSeats(cabin);
+      if (seats < need.minSeats || seats > need.maxSeats) continue;
+      const slots = deliverySlots(state, airline.id, type.id, firm + options);
+      const price = newPriceUsd(type, firm + options, year);
+      const listOne = newPriceUsd(type, 1, year);
+      const o: FleetOption = { how: 'order', type, seats, cabin, builtYear: yearOf(slots[0]!), arrival: slots[0]!, weeklyUsd: ownWeeklyUsd(price, 0), upfrontUsd: 0, priceUsd: price, style };
+      let w: Weighed | null = null;
+      for (const a of aging.slice(0, 3)) if ((w = weigh(state, world, airline, needFor(a), o, dests))) break;
+      if (!w) continue;
+      // Cash now: deposits and pre-delivery payments already due for the firm aircraft, and the option fees.
+      const dueNow = slots.slice(0, firm).reduce((n, at) => n + PAYMENT_PLAN.filter((p) => p.monthsBefore === 'signing' || (typeof p.monthsBefore === 'number' && addMonths(at, -p.monthsBefore) <= state.time)).reduce((x, p) => x + p.share, 0) * price, 0) + options * price * OPTION_FEE_SHARE;
+      if (dueNow * toBook > spare) continue;
+      const spread = 1.3 * sigma * 0.25 * Math.max(o.weeklyUsd, Math.abs(w.truth));
+      const est = w.truth + (gauss(`fleetplan|${type.id}|${state.time}`) * spread) / 1.3;
+      if (est <= P.minGainShare * o.weeklyUsd) continue;
+      const plans = aging.slice(0, firm).map((a): AircraftPlan => ({ reason: 'renewal', station: stationOf(airline, a), replaces: a.id }));
+      const newFamily = familyExtraUsd(state, airline, type) > 0;
+      ideas.push({
+        kind: 'fleetOrder',
+        target: key,
+        params: { type: type.name, firm, options, first: MONTHS(slots[0]!), last: MONTHS(slots[firm - 1]!), price: millions(price), total: millions(price * firm) },
+        command: { type: 'OrderFleet', airlineId: airline.id, payload: { typeId: type.id, cabin: style, firm, options, plans } },
+        // Per aircraft and week, for all firm aircraft together.
+        forecastUsd: Math.round(est * firm),
+        actualUsd: Math.round(w.truth * firm),
+        memo: {
+          low: Math.round((est - spread) * firm),
+          high: Math.round((est + spread) * firm),
+          cashNowUsd: Math.round(dueNow),
+          startAt: slots[0]!,
+          facts: {
+            type: type.name,
+            firm,
+            options,
+            seats,
+            priceUsd: price,
+            discount: `${Math.round((1 - price / listOne) * 100)} %`,
+            totalUsd: price * firm,
+            lastDelivery: MONTHS(slots[firm - 1]!),
+            fuelPerSeat: Math.round((type.fuelKgPerHour / seats) * 10) / 10,
+            newFamily: newFamily ? 1 : 0,
+          },
+        },
+      });
+    }
+    if (!ideas.length) continue;
+    proposeChoice(state, world, airline, 'fleet', m, ideas, true);
+    used += ideas[0]!.memo.cashNowUsd * toBook;
+  }
+  return used;
 }
 
 // ─── On arrival ─────────────────────────────────────────────────────────────────

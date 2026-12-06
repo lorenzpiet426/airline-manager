@@ -315,7 +315,11 @@
     "leverChanged": "Business model change in force: {{levers}}.",
     "planArrived": "{{registration}} has arrived (planned by your head of fleet). Your head of network plans its flights, or plan them yourself.",
     "replacementDone": "{{registration}} has taken over the flights of {{old}}, which has left the fleet.",
-    "replacementFailed": "{{registration}} could not take over the flights of {{old}} (the timetable does not fit): both stay in the fleet, plan them yourself."
+    "replacementFailed": "{{registration}} could not take over the flights of {{old}} (the timetable does not fit): both stay in the fleet, plan them yourself.",
+    "fleetOrdered": "Fleet order signed: {{firm}} {{type}} firm and {{options}} purchase options.",
+    "optionFirmed": "Purchase option firmed up: a {{type}} for delivery on {{date}}.",
+    "optionLapsed_one": "{{count}} purchase option for {{type}} lapsed (not firmed up in time); its fee is lost.",
+    "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -625,7 +629,14 @@
     "nextHeavy": "Next heavy check",
     "nextHeavyValue": "{{check}}-check due in {{months}} months",
     "airlineLessor": "Another airline (sublease)",
-    "tabCrew": "Crews"
+    "tabCrew": "Crews",
+    "options": {
+      "title_one": "{{count}} purchase option",
+      "title_other": "{{count}} purchase options",
+      "intro": "From your fleet-plan orders: the right to order one more aircraft at the agreed price for a reserved delivery. Firm it up before the deadline (the 1 % fee counts as the deposit), or it lapses and the fee is lost.",
+      "line": "{{type}} · delivery {{delivery}} · {{price}} · firm up by {{deadline}}",
+      "firm": "Firm up"
+    }
   },
   "network": {
     "title": "Network",
@@ -1295,7 +1306,8 @@
       "peakAircraft": "Put the bigger {{registration}} on {{flight}} ({{route}}) on Fridays and Sundays.",
       "gaugeSwap": "Swap aircraft: the bigger {{registration}} takes {{flight}} ({{route}}), its old aircraft takes a quieter flight.",
       "waveRebuild_one": "Next season at {{station}}: re-plan {{count}} flight around the hub's waves so more passengers connect.",
-      "waveRebuild_other": "Next season at {{station}}: re-plan {{count}} flights around the hub's waves so more passengers connect."
+      "waveRebuild_other": "Next season at {{station}}: re-plan {{count}} flights around the hub's waves so more passengers connect.",
+      "fleetOrder": "Fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, each replacing one of your oldest aircraft, plus {{options}} purchase options for growth."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1306,7 +1318,8 @@
     "acquire": {
       "lease": "Lease a {{type}} ({{seats}} seats, built {{built}}) for {{price}} a month, arriving {{arrival}}.",
       "buy": "Buy a used {{type}} ({{seats}} seats, built {{built}}) for {{price}}, arriving {{arrival}}.",
-      "order": "Order a new {{type}} ({{seats}} seats) from the factory for {{price}}, delivered {{arrival}}."
+      "order": "Order a new {{type}} ({{seats}} seats) from the factory for {{price}}, delivered {{arrival}}.",
+      "option": "Firm up a purchase option for a {{type}} ({{seats}} seats) at the agreed {{price}}, delivered {{arrival}}."
     },
     "acquirePurpose": {
       "more": "For more flights on {{route}}: it is full and its aircraft are busy. On arrival your head of network plans the flights.",
@@ -1316,7 +1329,61 @@
       "renewal": "To renew {{registration}} (old, or its lease ends). On arrival it takes over all of its flights and {{registration}} leaves the fleet."
     },
     "acquireFee": "Giving {{registration}} back early costs {{fee}}.",
-    "acquireNewFamily": "A new aircraft family for your pilots: type ratings, spare parts and engineering are counted in."
+    "acquireNewFamily": "A new aircraft family for your pilots: type ratings, spare parts and engineering are counted in.",
+    "choiceOne": "Your head found {{count}} options. Pick one (the others are then dropped).",
+    "choiceMany": "Your head found {{count}} options. Take one or more, as far as aircraft and money allow.",
+    "pick": "Recommended",
+    "chooseThis": "Choose this",
+    "takeThis": "Take this",
+    "declineAll": "Decline all",
+    "showFlights_one": "Show {{count}} flight",
+    "showFlights_other": "Show {{count}} flights",
+    "unavailable": "No longer possible: {{reason}}",
+    "alternatives_one": "({{count}} other option turned down)",
+    "alternatives_other": "({{count}} other options turned down)",
+    "yes": "yes",
+    "no": "no",
+    "how": {
+      "lease": "lease",
+      "buy": "buy used",
+      "order": "factory order",
+      "option": "purchase option"
+    },
+    "memo": {
+      "week": "Result a week",
+      "year": "A year",
+      "range": "Likely range (week)",
+      "cash": "Cash needed now",
+      "start": "Starts",
+      "payback": "Cash back after",
+      "paybackMonths_one": "{{count}} month",
+      "paybackMonths_other": "{{count}} months",
+      "paybackYears": "{{years}} years"
+    },
+    "fact": {
+      "type": "Aircraft",
+      "how": "How",
+      "seats": "Seats",
+      "built": "Built",
+      "rentUsd": "Rent a month",
+      "priceUsd": "Price each",
+      "costWeekUsd": "Ownership a week",
+      "fuelPerSeat": "Fuel per seat and hour",
+      "newFamily": "New family for pilots",
+      "firm": "Firm orders",
+      "options": "Purchase options",
+      "discount": "Volume discount",
+      "totalUsd": "Firm orders together",
+      "lastDelivery": "Last firm delivery",
+      "distanceKm": "Distance",
+      "frequency": "Flights a week",
+      "rivals": "Airlines flying it",
+      "loadFactor": "Expected load",
+      "marketPax": "Travellers a week",
+      "fare": "Fare (of market)",
+      "revenueUsd": "Revenue change a week",
+      "flightsChanged": "Flights changed"
+    }
   },
   "board": {
     "title": "Departures today",

@@ -106,4 +106,61 @@ describe('fleet planning (head of fleet)', () => {
     advance(state, world, simTime(2026, 7, 12));
     expect(mg().proposals.some((x) => x.kind === 'acquire')).toBe(false);
   }, slow(300_000));
+
+  it('fleet plan order: firm aircraft with what they replace, purchase options to firm up or let lapse', () => {
+    const { state, airlineId } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
+    const a = () => state.airlines[airlineId]!;
+    const r = applyCommand(state, world, {
+      type: 'OrderFleet',
+      airlineId,
+      payload: { typeId: 'A20N', cabin: 'single', firm: 2, options: 2, plans: [{ reason: 'renewal', station: 'LOWW', replaces: 'T1' }, null] },
+    });
+    expect(r.ok).toBe(true);
+    const ordered = Object.values(state.aircraft).filter((x) => x.order).sort((x, y) => x.deliveryAt - y.deliveryAt);
+    expect(ordered.length).toBe(2);
+    expect(ordered[0]!.plan?.replaces).toBe('T1');
+    expect(ordered[1]!.plan).toBeUndefined();
+    // Two options at the same (volume) price, later delivery positions, deadlines 18 months before.
+    const opts = a().purchaseOptions!;
+    expect(opts.length).toBe(2);
+    expect(opts[0]!.priceUsd).toBe(ordered[0]!.order!.priceUsd);
+    expect(opts[0]!.slotAt).toBeGreaterThan(ordered[1]!.deliveryAt);
+    // Firming one up orders it at the agreed price (the fee counts as its deposit).
+    expect(applyCommand(state, world, { type: 'ExerciseOption', airlineId, payload: { optionId: opts[0]!.id } }).ok).toBe(true);
+    const firmed = Object.values(state.aircraft).filter((x) => x.order).sort((x, y) => x.deliveryAt - y.deliveryAt);
+    expect(firmed.length).toBe(3);
+    expect(firmed[2]!.order!.priceUsd).toBe(opts[0]!.priceUsd);
+    expect(a().purchaseOptions!.length).toBe(1);
+    // The other lapses at its deadline.
+    const last = a().purchaseOptions![0]!;
+    advance(state, world, last.deadline + 2 * 24 * 60);
+    expect(a().purchaseOptions!.length).toBe(0);
+    expect(state.messages.some((m) => m.kind === 'optionLapsed')).toBe(true);
+  }, slow(300_000));
+
+  it('several old aircraft of a kind: the head proposes a fleet plan order as a choice of types', () => {
+    const { state, airlineId, mg } = airline('A320', 170, 2003, [6 * 60, 12 * 60], true, 1);
+    const type = getAircraftType('A320');
+    // Three more old A320s, each with its own route.
+    for (const [id, dest] of [['T2', 'LEMG'], ['T3', 'LIRF'], ['T4', 'LFPG']] as const) {
+      state.aircraft[id] = {
+        id, typeId: 'A320', airlineId, registration: `OE-L${id}`, builtYear: 2003, seats: 170, cabin: economyCabin(type, 170), status: 'active', deliveryAt: 0, locationId: 'LOWW',
+        owned: { price: 40_000_000, boughtAt: 0, residual: 4_000_000, writtenOffAt: simTime(2026, 1, 1) },
+      };
+      expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: dest, aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: id, dep: 7 * 60, days: DAYS_ALL, groundMin: 45 }] } }).ok).toBe(true);
+    }
+    hire(state, airlineId, 'fleet', 5);
+    // Owned old aircraft: a credit rating good enough to order (a new airline's own rating would only allow leases).
+    state.airlines[airlineId]!.parentRating = 'A';
+    // The fleet review on the 10th of the month.
+    advance(state, world, simTime(2026, 5, 11));
+    const p = mg().proposals.find((x) => x.kind === 'fleetOrder');
+    expect(p).toBeDefined();
+    expect(p!.exclusive || !p!.options).toBeTruthy();
+    const o = p!.options?.[0] ?? { command: p!.command, memo: null };
+    const cmd = o.command as { type: string; payload: { firm: number; options: number; plans: unknown[] } };
+    expect(cmd.type).toBe('OrderFleet');
+    expect(cmd.payload.firm).toBeGreaterThanOrEqual(3);
+    expect(cmd.payload.plans.length).toBe(cmd.payload.firm);
+  }, slow(300_000));
 });

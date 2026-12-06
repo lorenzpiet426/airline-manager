@@ -39,7 +39,7 @@ import { newFinance } from './operations';
 import { randomInt } from './rng';
 import { cabinCode, DEFAULT_CLASS_FARES, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { newReputation } from './reputation';
-import { buyAircraft, cancelOrder, disposeAircraft, extendLease, orderAircraft, returnLeased, type FleetError } from './fleet';
+import { buyAircraft, cancelOrder, disposeAircraft, exerciseOption, extendLease, orderAircraft, orderFleet, returnLeased, type FleetError } from './fleet';
 import type { CabinStyle } from './cabins';
 import type { HangarSize } from '../data/maintenance';
 import { buildHangar, moveCheck, type MaintError } from './maintenance';
@@ -155,7 +155,20 @@ export interface CancelOrder {
 export interface AcquireAircraft {
   type: 'AcquireAircraft';
   airlineId: string;
-  payload: { how: 'lease' | 'buy' | 'order'; offerId?: string; typeId?: string; cabin?: CabinStyle; plan?: AircraftPlan };
+  /** `option`: firm up a purchase option (`optionId`). */
+  payload: { how: 'lease' | 'buy' | 'order' | 'option'; offerId?: string; typeId?: string; cabin?: CabinStyle; optionId?: string; plan?: AircraftPlan };
+}
+/** A fleet-plan order: firm aircraft (each with what it is for) and purchase options of one type. */
+export interface OrderFleet {
+  type: 'OrderFleet';
+  airlineId: string;
+  payload: { typeId: string; cabin: CabinStyle; firm: number; options: number; plans?: (AircraftPlan | null)[] };
+}
+/** Firms up a purchase option. */
+export interface ExerciseOption {
+  type: 'ExerciseOption';
+  airlineId: string;
+  payload: { optionId: string };
 }
 export interface BuyAircraft {
   type: 'BuyAircraft';
@@ -319,7 +332,8 @@ export interface SetDelegation {
 export interface ApproveProposal {
   type: 'ApproveProposal';
   airlineId: string;
-  payload: { id: string };
+  /** With `optionId`, that option of a choice (else the manager's pick). */
+  payload: { id: string; optionId?: string };
 }
 export interface DeclineProposal {
   type: 'DeclineProposal';
@@ -470,7 +484,7 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
-export type Command = AcquireAircraft | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -614,7 +628,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'AcquireAircraft': {
       const { how, offerId, typeId, cabin, plan } = command.payload;
       const sub: Command =
-        how === 'order'
+        how === 'option'
+          ? { type: 'ExerciseOption', airlineId: command.airlineId, payload: { optionId: command.payload.optionId ?? '' } }
+          : how === 'order'
           ? { type: 'OrderAircraft', airlineId: command.airlineId, payload: { typeId: typeId ?? '', count: 1, cabin: cabin ?? 'single' } }
           : { type: how === 'lease' ? 'LeaseAircraft' : 'BuyAircraft', airlineId: command.airlineId, payload: { offerId: offerId ?? '' } };
       if (how === 'order' && !typeId) return fail('notOrderable');
@@ -693,7 +709,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (!airline) return fail('airlineUnknown');
       ensureMgmt(state, world);
       if (command.type === 'ApproveProposal') {
-        const r = approveProposal(state, world, command.airlineId, command.payload.id);
+        const r = approveProposal(state, world, command.airlineId, command.payload.id, command.payload.optionId);
         return r ? fail(r.error as CommandError) : { ok: true };
       }
       const error =
@@ -899,6 +915,20 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       makeDetailed(state);
       return { ok: true };
+    case 'OrderFleet':
+    case 'ExerciseOption': {
+      const airline = state.airlines[command.airlineId];
+      const country = world.airportById.get(airline?.hubId ?? '')?.country ?? 'XX';
+      const reg = (c: string) => newRegistration(state, c);
+      if (command.type === 'ExerciseOption') return planCrewsAhead(state, world, command.airlineId, exerciseOption(state, command.airlineId, command.payload.optionId, reg, country));
+      const r = orderFleet(state, command.airlineId, command.payload, reg, country);
+      // Each firm aircraft knows what it is for (the aircraft it replaces, or growth).
+      if (r.ok) (r.ids ?? []).forEach((id, i) => {
+        const plan = command.payload.plans?.[i];
+        if (plan && state.aircraft[id]) state.aircraft[id]!.plan = plan;
+      });
+      return planCrewsAhead(state, world, command.airlineId, r.ok ? { ok: true, ...(r.id ? { id: r.id } : {}) } : r);
+    }
     case 'OrderAircraft':
     case 'BuyAircraft': {
       const airline = state.airlines[command.airlineId];

@@ -552,6 +552,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | Crews: **pilots from the whole EU single market** (+25/month; big national markets +20, else +6) and **agency contract crews** (type-rated, 2 weeks, +40 % pay, 12 pilots/30 cabin a month per base, leave without severance when own crews are ready) | Owner choice (recommended); startups could hire only ≈ 3 pilots a month and lost €0.4–1 m a week on cancelled flights |
 | 2026-12-06 | Managers add flying only **with crews there now**; otherwise HR books agency crews and the head of network looks again when they arrive; the fleet head doesn't return aircraft whose crews are in training; lease-return proposals show the fee | Owner report: managers' routes started without crews and made big losses |
 | 2026-12-06 | **Head of fleet plans aircraft**: lease, used or factory order; needs = full routes, new-route chances, renewal (25 years, leases ending), wrong size; options tried on the timetable vs. a copy of the old aircraft, whole-year values, new routes at 75 %; new family costs counted; reserve 8 weeks of costs (4 with a group); weak ratings lease only; replacement = one package (on arrival the new aircraft takes the old one's flights, the old one leaves); growth aircraft planned by the network head on arrival | Owner choice (all recommended options, plus "wrong size") |
+| 2026-12-06 | **Managers offer choices**: aircraft, new routes, timetable changes and fares as 2–5 options (by skill) with a decision memo (week/year, likely range, cash now, start, payback, facts); one or more can be taken, fares and a route's timetable changes one; deciding alone = the head's pick (alternatives counted) | Owner choice (recommended options; option count by skill) |
+| 2026-12-06 | **Fleet-plan orders**: firm aircraft for upcoming renewals + purchase options (1 % fee, firm up 18 months before delivery or lapse), volume price, one type per order (choice of types); held options offered for later needs | Owner choice ("Fleet plan orders") |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1684,6 +1686,25 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Speed: ≈ 1.3 s on Austrian's fleet review day.
 - Known: AI airlines don't use it; growth only from the hub; no sale-and-leaseback or financing in the proposals (owner
   chose the cash reserve); the fleet head doesn't plan cargo aircraft.
+- **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-06 — Session 50 (managers' choices, fleet-plan orders) ✅
+- Owner wanted several options to choose from (interview: §7).
+- Engine: `Proposal.options/exclusive/alternatives`, `ProposalOption` with `OptionMemo` (state.ts); `proposeChoice` and
+  `optionCount` (managers.ts); `approveProposal(…, optionId)` (taken option recorded with its own forecast; exclusive
+  choices close, others keep the rest and mark ones that no longer fit via a trial on a copy, `unavailable`). Choices from
+  the revenue review (fare levels), timetable review (best package per kind), new routes (`openRouteIdea` ranks
+  destinations, each tried on a copy, crews checked per option) and fleet planning (per need; replacements exclusive).
+  Fleet: `orderFleet`, `exerciseOption`, `placeOrder` (fleet.ts), `Airline.purchaseOptions`, lapse in `dailyFleetStep`,
+  commands `OrderFleet`, `ExerciseOption`, `AcquireAircraft` how `option`; `fleetPlanOrders` (fleetPlanning.ts) twice a
+  year per category; held options offered for needs. Messages `fleetOrdered`, `optionFirmed`, `optionLapsed`.
+- UI: inbox option cards (memo, recommended mark, flights preview, choose/take, decline all, unavailable reason), track
+  record "N other options turned down", Fleet → Order new: purchase options with "Firm up"; EN/DE.
+- Tests: 272 (fare choice taking option B; decisions alone count alternatives; fleet order with plans, option firmed at
+  the agreed price, the other lapsing; fleet plan proposal for four old A320s).
+- Verified in browser (phone width): revenue head's choices, option B taken, track record, no sideways scrolling.
+- Known: a manager's proposals still expire after 2 weeks (also fleet plans); the network head's new-route options all
+  use the same aircraft (taking two marks the other as no longer fitting); AI airlines don't order fleets.
 - **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible

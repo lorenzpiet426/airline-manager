@@ -107,6 +107,11 @@ export const MIN_DEPRECIATION_YEARS = 5;
  * Payments to the manufacturer (shares of the price, by months before delivery): a deposit on signing, pre-delivery
  * payments in the two years before delivery (≈ 30 % in total), the rest on delivery.
  */
+/** Purchase options in an order: a fee of 1 % per option now (counts as the deposit when it is firmed up, lost when it
+ * lapses); options must be firmed up 18 months before their delivery position (common Airbus/Boeing practice). */
+export const OPTION_FEE_SHARE = 0.01;
+export const OPTION_NOTICE_MONTHS = 18;
+
 export const PAYMENT_PLAN: { monthsBefore: number | 'signing' | 'delivery'; share: number }[] = [
   { monthsBefore: 'signing', share: 0.01 },
   { monthsBefore: 24, share: 0.05 },

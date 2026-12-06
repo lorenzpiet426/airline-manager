@@ -733,6 +733,21 @@ realistic commonality costs; a cash reserve; the network head plans the aircraft
   week; the route earned ≈ +US$ 240k a week before crews and rent); an old A320 at 46 % load is replaced by a
   regional jet; Austrian today gets no proposals in three months (its older aircraft are owned and cheap to keep).
 
+## Managers' choices and fleet-plan orders (2026-12-06)
+Owner decisions: options for aircraft, new routes, timetable changes and fares; one or more can be taken (fares and a
+route's timetable changes: one); a decision memo per option; options by skill (2 for 1 star … 5 for 5 stars); deciding
+alone takes the head's pick; fleet-plan orders with purchase options.
+- **Memo**: the head's estimate per week and year, a range of ± 1.3 × their judgement error (≈ 8 in 10 outcomes), cash
+  needed now, start, payback (cash ÷ weekly gain) and facts (aircraft: seats, build year, rent or price, ownership a
+  week, fuel per seat and block hour from `fuelKgPerHour`, new family; routes: distance, flights, airlines on it,
+  expected load, travellers a week; fares: level and revenue change).
+- **Fleet-plan orders** (`orderFleet`): firm aircraft for owned aircraft reaching 25 years within 8 years (≥ 3 in a
+  category, up to 20, minus orders already coming), each replacing the oldest in turn; purchase options = half of them
+  (≥ 2); volume price from `newPriceUsd` (−1 % per extra aircraft, max −8 %); options keep the next delivery positions,
+  cost 1 % each now (counted as the deposit when firmed up), must be firmed up 18 months before delivery or lapse
+  (fee lost) — common Airbus/Boeing practice (option deposits and notice periods vary by contract; modelled). Proposed
+  at most twice a year per category, valued per aircraft on the oldest aircraft it replaces.
+
 ## Unions, wage agreements and strikes (Phase 8.2, 2026-10-29)
 Owner decisions: rounds of offers, pilot and cabin crew unions per country, real strike culture by country, pay set by
 the agreement (extra pay on top allowed).

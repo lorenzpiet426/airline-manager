@@ -95,6 +95,31 @@ describe('managers (8.3)', () => {
     expect(d.actualUsd).toBeGreaterThan(0);
   }, slow(180_000));
 
+  it('choices: fares come as options with a decision memo; one is chosen, the others go', () => {
+    const { state, airlineId, a } = airline();
+    advance(state, world, state.time + 5 * 7 * DAY);
+    hire(state, airlineId, 'revenue', 5);
+    a().mgmt!.delegation.revenue = 'approve';
+    for (const r of Object.values(state.routes)) r.fareFactor = 0.6;
+    advance(state, world, state.time + 8 * DAY);
+    const p = a().mgmt!.proposals.find((x) => x.kind === 'fares')!;
+    // A 5-star head shows up to five options; the fare levels of a route exclude each other.
+    expect(p.options!.length).toBeGreaterThanOrEqual(2);
+    expect(p.exclusive).toBe(true);
+    const [first, second] = p.options!;
+    expect(first!.forecastUsd!).toBeGreaterThanOrEqual(second!.forecastUsd!);
+    expect(first!.memo.low).toBeLessThan(first!.memo.high);
+    expect(first!.memo.facts.fare).toBeDefined();
+    // The player takes the second option, not the head's pick.
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id, optionId: second!.id } }).ok).toBe(true);
+    const cmd = second!.command as { payload: { fareFactor: number } };
+    expect(Object.values(state.routes)[0]!.fareFactor).toBe(cmd.payload.fareFactor);
+    expect(a().mgmt!.proposals.some((x) => x.id === p.id)).toBe(false);
+    const d = a().mgmt!.decisions.at(-1)!;
+    expect(d.alternatives).toBe(p.options!.length - 1);
+    expect(d.forecastUsd).toBe(second!.forecastUsd);
+  }, slow(180_000));
+
   it('advice can only be read; a head who decides alone acts and says so', () => {
     const { state, airlineId, a } = airline();
     advance(state, world, state.time + 5 * 7 * DAY);
@@ -112,6 +137,8 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 7 * DAY);
     expect(Object.values(state.routes)[0]!.fareFactor).toBeGreaterThan(0.6);
     expect(a().mgmt!.decisions.some((d) => d.by === 'manager')).toBe(true);
+    // Deciding alone: the head took their pick and says how many options they turned down.
+    expect(a().mgmt!.decisions.some((d) => d.by === 'manager' && (d.alternatives ?? 0) > 0)).toBe(true);
     expect(state.messages.some((m) => m.kind === 'managerActions')).toBe(true);
   }, slow(180_000));
 

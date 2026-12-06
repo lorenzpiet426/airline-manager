@@ -11,6 +11,8 @@ import {
   marketValueUsd,
   MIN_DEPRECIATION_YEARS,
   newPriceUsd,
+  OPTION_FEE_SHARE,
+  OPTION_NOTICE_MONTHS,
   orderBlock,
   partsValueUsd,
   PAYMENT_PLAN,
@@ -129,18 +131,35 @@ export function orderAircraft(
   if (!Number.isInteger(p.count) || p.count < 1 || p.count > 20) return fail('countInvalid');
   const priceUsd = newPriceUsd(type, p.count, yearOf(state.time));
   const slots = deliverySlots(state, airlineId, p.typeId, p.count);
+  return placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots, newRegistration, hubCountry);
+}
+
+/** Orders aircraft for given delivery positions at a price (USD each); `prepaidUsd` already paid towards each deposit. */
+function placeOrder(
+  state: GameState,
+  airlineId: string,
+  typeId: string,
+  style: CabinStyle,
+  priceUsd: number,
+  slots: SimTime[],
+  newRegistration: (country: string) => string,
+  hubCountry: string,
+  prepaidUsd = 0,
+): Result {
+  const airline = state.airlines[airlineId]!;
+  const type = getAircraftType(typeId);
   // Payments due on signing (deposit, and pre-delivery payments already due for early slots).
   const plans = slots.map((at) =>
     PAYMENT_PLAN.map((step) => ({
       due: step.monthsBefore === 'signing' ? state.time : step.monthsBefore === 'delivery' ? at : Math.max(state.time, addMonths(at, -step.monthsBefore)),
-      usd: Math.round(priceUsd * step.share),
+      usd: Math.round(priceUsd * step.share - (step.monthsBefore === 'signing' ? Math.min(prepaidUsd, priceUsd * step.share) : 0)),
       kind: (step.monthsBefore === 'signing' ? 'deposit' : step.monthsBefore === 'delivery' ? 'balance' : 'predelivery') as 'deposit' | 'predelivery' | 'balance',
     })),
   );
   const dueNow = plans.flat().filter((x) => x.due <= state.time && x.kind !== 'balance').reduce((s, x) => s + x.usd, 0);
   if (airline.cash.amount < convert(money(dueNow, 'USD'), airline.currency, state.fx).amount) return fail('insufficientCash');
   let firstId = '';
-  const cabin = standardCabin(type, p.cabin);
+  const cabin = standardCabin(type, style);
   slots.forEach((at, k) => {
     const id = nextId(state, 'AC');
     firstId ||= id;
@@ -163,10 +182,69 @@ export function orderAircraft(
     airlineId,
     kind: 'ordered',
     level: 'info',
-    params: { count: p.count, type: type.name, amount: priceUsd, currency: 'USD', first: slots[0]!, last: slots.at(-1)! },
+    params: { count: slots.length, type: type.name, amount: priceUsd, currency: 'USD', first: slots[0]!, last: slots.at(-1)! },
   });
   payDueOrders(state, airlineId);
   return { ok: true, id: firstId };
+}
+
+/**
+ * A fleet-plan order: `firm` aircraft and `options` purchase options of one type at the volume price. The options keep the
+ * next delivery positions; each costs a fee now and must be firmed up 18 months before its position or it lapses.
+ */
+export function orderFleet(
+  state: GameState,
+  airlineId: string,
+  p: { typeId: string; cabin: CabinStyle; firm: number; options: number },
+  newRegistration: (country: string) => string,
+  hubCountry: string,
+): Result & { ids?: string[] } {
+  const airline = state.airlines[airlineId];
+  if (!airline) return fail('airlineUnknown');
+  const type = getAircraftType(p.typeId);
+  if (orderBlock(type, yearOf(state.time))) return fail('notOrderable');
+  if (!Number.isInteger(p.firm) || !Number.isInteger(p.options) || p.firm < 1 || p.firm > 20 || p.options < 0 || p.options > 20) return fail('countInvalid');
+  const priceUsd = newPriceUsd(type, p.firm + p.options, yearOf(state.time));
+  const slots = deliverySlots(state, airlineId, type.id, p.firm + p.options);
+  const optionSlots = slots.slice(p.firm).filter((at) => addMonths(at, -OPTION_NOTICE_MONTHS) > state.time + 30 * MINUTES_PER_DAY);
+  const fee = Math.round(priceUsd * OPTION_FEE_SHARE);
+  const before = new Set(Object.keys(state.aircraft));
+  const r = placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots.slice(0, p.firm), newRegistration, hubCountry);
+  if (!r.ok) return r;
+  if (optionSlots.length && airline.cash.amount >= convert(money(fee * optionSlots.length, 'USD'), airline.currency, state.fx).amount) {
+    book(state, airlineId, 'orderPayment', money(-fee * optionSlots.length, 'USD'));
+    for (const at of optionSlots) {
+      (airline.purchaseOptions ??= []).push({ id: nextId(state, 'OPT'), typeId: type.id, cabin: p.cabin, priceUsd, feeUsd: fee, slotAt: at, deadline: addMonths(at, -OPTION_NOTICE_MONTHS) });
+    }
+  }
+  postMessage(state, { airlineId, kind: 'fleetOrdered', level: 'info', params: { type: type.name, firm: p.firm, options: optionSlots.length } });
+  const ids = Object.values(state.aircraft).filter((a) => !before.has(a.id)).sort((a, b) => a.deliveryAt - b.deliveryAt).map((a) => a.id);
+  return { ok: true, id: r.id, ids };
+}
+
+/** Firms up a purchase option: an order at the agreed price for its delivery position (the fee counts as the deposit). */
+export function exerciseOption(state: GameState, airlineId: string, optionId: string, newRegistration: (country: string) => string, hubCountry: string): Result {
+  const airline = state.airlines[airlineId];
+  if (!airline) return fail('airlineUnknown');
+  const o = airline.purchaseOptions?.find((x) => x.id === optionId);
+  if (!o || o.deadline < state.time) return fail('offerGone');
+  const r = placeOrder(state, airlineId, o.typeId, o.cabin, o.priceUsd, [o.slotAt], newRegistration, hubCountry, o.feeUsd);
+  if (!r.ok) return r;
+  airline.purchaseOptions = airline.purchaseOptions!.filter((x) => x.id !== optionId);
+  postMessage(state, { airlineId, kind: 'optionFirmed', level: 'info', params: { type: getAircraftType(o.typeId).name, date: o.slotAt } });
+  return r;
+}
+
+/** Purchase options past their deadline lapse; their fees are lost. */
+function lapseOptions(state: GameState): void {
+  for (const airline of Object.values(state.airlines)) {
+    const gone = airline.purchaseOptions?.filter((o) => o.deadline < state.time) ?? [];
+    if (!gone.length) continue;
+    airline.purchaseOptions = airline.purchaseOptions!.filter((o) => o.deadline >= state.time);
+    const lost = gone.reduce((n, o) => n + convert(money(o.feeUsd, 'USD'), airline.currency, state.fx).amount, 0);
+    bookPnl(state, airline.id, 'disposals', -Math.round(lost));
+    postMessage(state, { airlineId: airline.id, kind: 'optionLapsed', level: 'caution', params: { count: gone.length, type: getAircraftType(gone[0]!.typeId).name } });
+  }
 }
 
 /** Pays the manufacturer what is due (daily; the balance is paid on delivery). */
@@ -339,6 +417,7 @@ const LEASE_WARNING_DAYS = 90;
 /** Daily: payments to manufacturers, lease reminders and leases that end today. */
 export function dailyFleetStep(state: GameState, world: EngineWorld): void {
   payDueOrders(state);
+  lapseOptions(state);
   for (const a of Object.values(state.aircraft)) {
     if (!a.lease) continue;
     if (a.lease.endAt <= state.time) {

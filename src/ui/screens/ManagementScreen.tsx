@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
 import type { CommandError } from '../../engine/commands';
 import { leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
 import { convert, money } from '../../engine/money';
-import type { Airline, GameState, Manager, Proposal, TimetableChangeView } from '../../engine/state';
+import type { Airline, GameState, Manager, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
@@ -49,6 +49,10 @@ function useProposalText() {
         q.newFamily ? t('mgmt.acquireNewFamily') : '',
       ];
       return text.filter(Boolean).join(' ');
+    }
+    if (p.kind === 'fleetOrder') {
+      const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
+      return t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
     }
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
     return t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
@@ -106,11 +110,24 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
             <p className="small muted">
               {t(`mgmt.dept.${p.dept}`)} · {airline.mgmt!.heads[p.dept]?.name ?? ''} · {formatGameDate(language, toDate(p.at), false)}
             </p>
+            {p.options?.length ? (
+              <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
+            ) : (
+              <>
             <p>{text(p, fmt)}</p>
             {p.changes && p.changes.length > 0 && <ChangesTable changes={p.changes} />}
             {p.effectiveAt !== undefined && <p className="small text--info">{t('mgmt.effectiveAt', { date: formatGameDate(language, toDate(p.effectiveAt), false) })}</p>}
             {p.forecastUsd !== null && <p className="small mono">{t('mgmt.expected', { value: signed(p.forecastUsd) })}</p>}
-            {p.advice ? (
+              </>
+            )}
+            {p.options?.length ? (
+              <div className="toolbar-row">
+                {p.advice && <span className="small muted">{t('mgmt.adviceOnly')}</span>}
+                <button type="button" className="button button--small" onClick={() => void run({ type: 'DeclineProposal', airlineId: airline.id, payload: { id: p.id } })}>
+                  {p.advice ? t('mgmt.dismiss') : t('mgmt.declineAll')}
+                </button>
+              </div>
+            ) : p.advice ? (
               <div className="toolbar-row">
                 <span className="small muted">{t('mgmt.adviceOnly')}</span>
                 <button type="button" className="button button--small" onClick={() => void run({ type: 'DeclineProposal', airlineId: airline.id, payload: { id: p.id } })}>
@@ -132,6 +149,94 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
       </ul>
       {error && <p className="notice notice--error">{t(`errors.${error}`, { defaultValue: t('mgmt.notPossible') })}</p>}
     </Panel>
+  );
+}
+
+/** A choice: the manager's options side by side, each with its decision memo; the first is the manager's pick. */
+function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline; game: GameState; run: (c: Parameters<typeof sendCommand>[0]) => Promise<void>; text: (o: ProposalOption) => string }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const { fmt, signed } = useMoney(game, airline);
+  const date = (time: number) => formatGameDate(language, toDate(time), false);
+  const payback = (o: ProposalOption) => {
+    const weekly = o.forecastUsd ?? 0;
+    if (!o.memo.cashNowUsd || weekly <= 0) return null;
+    const weeks = o.memo.cashNowUsd / weekly;
+    return weeks < 104 ? t('mgmt.memo.paybackMonths', { count: Math.max(1, Math.round(weeks / 4.33)) }) : t('mgmt.memo.paybackYears', { years: formatNumber(language, weeks / 52, 1) });
+  };
+  const fact = (key: string, v: string | number) => {
+    if (key === 'revenueUsd') return signed(Number(v));
+    if (key.endsWith('Usd')) return fmt(Number(v));
+    if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
+    if (key === 'how') return t(`mgmt.how.${v}`);
+    if (key === 'lastDelivery') return formatGameDate(language, new Date(String(v)), false);
+    if (key === 'fuelPerSeat') return `${formatNumber(language, Number(v), 1)} kg`;
+    if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;
+    return typeof v === 'number' ? formatNumber(language, v) : v;
+  };
+  return (
+    <>
+      <p className="small">{t(p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany', { count: p.options!.length })}</p>
+      <div className="options">
+        {p.options!.map((o, i) => (
+          <div key={o.id} className={`option${i === 0 ? ' option--pick' : ''}${o.unavailable ? ' option--off' : ''}`}>
+            <div className="option__head">
+              <strong className="mono">{o.id.toUpperCase()}</strong>
+              {i === 0 && <span className="chip">{t('mgmt.pick')}</span>}
+            </div>
+            <p className="small">{text(o)}</p>
+            <dl className="facts">
+              <dt>{t('mgmt.memo.week')}</dt>
+              <dd className={`mono ${(o.forecastUsd ?? 0) >= 0 ? 'text--normal' : 'text--warning'}`}>{o.forecastUsd !== null ? signed(o.forecastUsd) : '—'}</dd>
+              <dt>{t('mgmt.memo.year')}</dt>
+              <dd className="mono">{o.forecastUsd !== null ? signed(o.forecastUsd * 52) : '—'}</dd>
+              <dt>{t('mgmt.memo.range')}</dt>
+              <dd className="mono small">
+                {signed(o.memo.low)} … {signed(o.memo.high)}
+              </dd>
+              {o.memo.cashNowUsd > 0 && (
+                <>
+                  <dt>{t('mgmt.memo.cash')}</dt>
+                  <dd className="mono">{fmt(o.memo.cashNowUsd)}</dd>
+                </>
+              )}
+              <dt>{t('mgmt.memo.start')}</dt>
+              <dd className="mono">{date(o.memo.startAt)}</dd>
+              {payback(o) && (
+                <>
+                  <dt>{t('mgmt.memo.payback')}</dt>
+                  <dd className="mono">{payback(o)}</dd>
+                </>
+              )}
+              {Object.entries(o.memo.facts).map(([k, v]) => (
+                <Fragment key={k}>
+                  <dt>{t(`mgmt.fact.${k}`)}</dt>
+                  <dd className="mono">{fact(k, v)}</dd>
+                </Fragment>
+              ))}
+            </dl>
+            {o.changes && o.changes.length > 0 && (
+              <details>
+                <summary className="small">{t('mgmt.showFlights', { count: o.changes.length })}</summary>
+                <ChangesTable changes={o.changes} />
+              </details>
+            )}
+            {o.effectiveAt !== undefined && <p className="small text--info">{t('mgmt.effectiveAt', { date: date(o.effectiveAt) })}</p>}
+            {o.unavailable && <p className="small text--caution">{t('mgmt.unavailable', { reason: t(`errors.${o.unavailable}`, { defaultValue: t('mgmt.notPossible') }) })}</p>}
+            {!p.advice && (
+              <button
+                type="button"
+                className={`button button--small${i === 0 ? ' button--primary' : ''}`}
+                disabled={!!o.unavailable}
+                onClick={() => void run({ type: 'ApproveProposal', airlineId: airline.id, payload: { id: p.id, optionId: o.id } })}
+              >
+                {t(p.exclusive ? 'mgmt.chooseThis' : 'mgmt.takeThis')}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -274,6 +379,7 @@ function TrackRecord({ game, airline }: { game: GameState; airline: Airline }) {
             </span>
             <br />
             {text(d, fmt)}
+            {d.alternatives ? <span className="muted"> {t('mgmt.alternatives', { count: d.alternatives })}</span> : null}
             {d.forecastUsd !== null && (
               <>
                 <br />
