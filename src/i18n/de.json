@@ -312,7 +312,10 @@
     "timetableApplied": "Neuer Flugplan in Kraft: {{label}} ({{count}} Strecken geändert).",
     "timetableFailed": "Der geplante Flugplan für {{label}} konnte nicht in Kraft gesetzt werden (Flugzeuge oder Slots passen nicht mehr).",
     "modelSwitch": "Modellwechsel begonnen: {{model}}. Die Hebel folgen nach ihren Vorlaufzeiten.",
-    "leverChanged": "Änderung am Geschäftsmodell in Kraft: {{levers}}."
+    "leverChanged": "Änderung am Geschäftsmodell in Kraft: {{levers}}.",
+    "planArrived": "{{registration}} ist angekommen (von deiner Flottenleitung geplant). Deine Netzplanung plant die Flüge, oder du planst sie selbst.",
+    "replacementDone": "{{registration}} hat die Flüge von {{old}} übernommen, das alte Flugzeug hat die Flotte verlassen.",
+    "replacementFailed": "{{registration}} konnte die Flüge von {{old}} nicht übernehmen (der Flugplan passt nicht): beide bleiben in der Flotte, plane sie selbst."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1212,7 +1215,7 @@
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
       "revenue": "Prüft jede Woche ein paar Strecken (mehr mit einer besseren Leitung) und schlägt Preise vor, die mehr einbringen sollten.",
-      "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), und Flugzeuge, die seit sechs Wochen stehen (zurückgeben oder verkaufen).",
+      "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt."
     },
@@ -1299,7 +1302,21 @@
     "changeBefore": "Jetzt",
     "changeAfter": "Neu",
     "changeNew": "neuer Flug",
-    "changeDropped": "gestrichen"
+    "changeDropped": "gestrichen",
+    "acquire": {
+      "lease": "Lease eine {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}} im Monat, Ankunft {{arrival}}.",
+      "buy": "Kaufe eine gebrauchte {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}}, Ankunft {{arrival}}.",
+      "order": "Bestelle eine neue {{type}} ({{seats}} Sitze) beim Hersteller für {{price}}, Auslieferung {{arrival}}."
+    },
+    "acquirePurpose": {
+      "more": "Für mehr Flüge auf {{route}}: die Strecke ist voll und ihre Flugzeuge sind ausgelastet. Bei Ankunft plant deine Netzplanung die Flüge.",
+      "newRoute": "Für eine neue Strecke, {{route}}: alle deine Flugzeuge sind ausgelastet. Bei Ankunft plant deine Netzplanung sie.",
+      "bigger": "Als Ersatz für {{registration}} ({{oldSeats}} Sitze): ihre Flüge sind voll. Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte.",
+      "smaller": "Als Ersatz für {{registration}} ({{oldSeats}} Sitze): zu groß für ihre Strecken. Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte.",
+      "renewal": "Zur Erneuerung von {{registration}} (alt, oder ihr Leasing endet). Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte."
+    },
+    "acquireFee": "Die vorzeitige Rückgabe von {{registration}} kostet {{fee}}.",
+    "acquireNewFamily": "Eine neue Flugzeugfamilie für deine Piloten: Musterberechtigungen, Ersatzteile und Technik sind eingerechnet."
   },
   "board": {
     "title": "Abflüge heute",

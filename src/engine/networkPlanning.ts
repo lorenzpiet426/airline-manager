@@ -135,16 +135,17 @@ function score(state: GameState, world: EngineWorld, airline: Airline, routeIds:
 /** Crews ready within two days count as there. */
 const CREW_READY = 2 * MINUTES_PER_DAY;
 
-export function tryPackage(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, base = new Map<string, number>()): number | null {
+export function tryPackage(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, base = new Map<string, number>(), opts: { ignoreCrew?: boolean } = {}): number | null {
   const key = [...pkg.keys()].sort().join(',');
   const before = base.get(key) ?? base.set(key, score(state, world, airline, pkg.keys())).get(key)!;
-  const crewBefore = base.get('#crew') ?? base.set('#crew', crewShortWithin(state, world, airline.id, CREW_READY)).get('#crew')!;
+  const crewBefore = opts.ignoreCrew ? 0 : (base.get('#crew') ?? base.set('#crew', crewShortWithin(state, world, airline.id, CREW_READY)).get('#crew')!);
   const undo = put(state, pkg);
   try {
     if (!valid(state, world, pkg) || !fitsAirports(state, world, airline, pkg)) return null;
     // More flying needs crews who are there now (the changes start at once); otherwise flights would be cancelled
     // until HR's hires or agency crews arrive.
-    if (crewShortWithin(state, world, airline.id, CREW_READY) > crewBefore) return null;
+    // (Fleet planning looks months ahead: HR hires for the aircraft before it arrives.)
+    if (!opts.ignoreCrew && crewShortWithin(state, world, airline.id, CREW_READY) > crewBefore) return null;
     return score(state, world, airline, pkg.keys()) - before;
   } finally {
     undo();

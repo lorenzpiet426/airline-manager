@@ -41,6 +41,15 @@ function useProposalText() {
         demand: `${formatNumber(language, Number(q.demand), 1)} %`,
       });
     }
+    if (p.kind === 'acquire') {
+      const text = [
+        t(`mgmt.acquire.${q.how}`, { ...q, arrival: formatGameDate(language, new Date(String(q.arrival)), false) }),
+        t(`mgmt.acquirePurpose.${q.reason}`, q),
+        q.fee ? t('mgmt.acquireFee', q) : '',
+        q.newFamily ? t('mgmt.acquireNewFamily') : '',
+      ];
+      return text.filter(Boolean).join(' ');
+    }
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
     return t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
   };

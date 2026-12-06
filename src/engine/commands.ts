@@ -2,7 +2,7 @@
 // send a command; the engine checks it against the rules and either applies it or explains why not.
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
-import type { CrewRole, LoungeQuality } from './state';
+import type { AircraftPlan, CrewRole, LoungeQuality } from './state';
 import { setBucketLimits, setFareBuckets, type FareError } from './bookings';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
 import { repayLoan, saleLeaseback, takeLoan, type DebtError } from './debt';
@@ -149,6 +149,13 @@ export interface CancelOrder {
   type: 'CancelOrder';
   airlineId: string;
   payload: { aircraftId: string };
+}
+/** Fleet planning: lease, buy or order one aircraft with what it is for (on arrival it replaces an aircraft or the
+ * head of network plans its flights). */
+export interface AcquireAircraft {
+  type: 'AcquireAircraft';
+  airlineId: string;
+  payload: { how: 'lease' | 'buy' | 'order'; offerId?: string; typeId?: string; cabin?: CabinStyle; plan?: AircraftPlan };
 }
 export interface BuyAircraft {
   type: 'BuyAircraft';
@@ -463,7 +470,7 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
-export type Command = SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = AcquireAircraft | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -603,6 +610,23 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         ensureBoard(state);
       }
       return r.ok ? { ok: true, id: r.result.airlineId } : fail(r.error);
+    }
+    case 'AcquireAircraft': {
+      const { how, offerId, typeId, cabin, plan } = command.payload;
+      const sub: Command =
+        how === 'order'
+          ? { type: 'OrderAircraft', airlineId: command.airlineId, payload: { typeId: typeId ?? '', count: 1, cabin: cabin ?? 'single' } }
+          : { type: how === 'lease' ? 'LeaseAircraft' : 'BuyAircraft', airlineId: command.airlineId, payload: { offerId: offerId ?? '' } };
+      if (how === 'order' && !typeId) return fail('notOrderable');
+      const r = applyCommand(state, world, sub);
+      const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
+      if (a && plan) {
+        a.plan = plan;
+        // HR plans its crews now (station, family) so they are there when it arrives.
+        if (plan.station !== state.airlines[command.airlineId]?.hubId) a.baseId = plan.station;
+        planCrewsAhead(state, world, command.airlineId, r);
+      }
+      return r;
     }
     case 'LeaseAircraft':
       return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId));

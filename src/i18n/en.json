@@ -312,7 +312,10 @@
     "timetableApplied": "New timetable in force: {{label}} ({{count}} routes changed).",
     "timetableFailed": "The planned timetable for {{label}} could not be put in force (aircraft or slots no longer fit).",
     "modelSwitch": "Model switch started: {{model}}. The levers follow after their lead times.",
-    "leverChanged": "Business model change in force: {{levers}}."
+    "leverChanged": "Business model change in force: {{levers}}.",
+    "planArrived": "{{registration}} has arrived (planned by your head of fleet). Your head of network plans its flights, or plan them yourself.",
+    "replacementDone": "{{registration}} has taken over the flights of {{old}}, which has left the fleet.",
+    "replacementFailed": "{{registration}} could not take over the flights of {{old}} (the timetable does not fit): both stay in the fleet, plan them yourself."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1212,7 +1215,7 @@
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
       "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more.",
-      "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent) and aircraft standing idle for six weeks (give back or sell).",
+      "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign."
     },
@@ -1299,7 +1302,21 @@
     "changeBefore": "Now",
     "changeAfter": "New",
     "changeNew": "new flight",
-    "changeDropped": "dropped"
+    "changeDropped": "dropped",
+    "acquire": {
+      "lease": "Lease a {{type}} ({{seats}} seats, built {{built}}) for {{price}} a month, arriving {{arrival}}.",
+      "buy": "Buy a used {{type}} ({{seats}} seats, built {{built}}) for {{price}}, arriving {{arrival}}.",
+      "order": "Order a new {{type}} ({{seats}} seats) from the factory for {{price}}, delivered {{arrival}}."
+    },
+    "acquirePurpose": {
+      "more": "For more flights on {{route}}: it is full and its aircraft are busy. On arrival your head of network plans the flights.",
+      "newRoute": "For a new route, {{route}}: all your aircraft are busy. On arrival your head of network plans it.",
+      "bigger": "To replace {{registration}} ({{oldSeats}} seats): its flights are full. On arrival it takes over all of its flights and {{registration}} leaves the fleet.",
+      "smaller": "To replace {{registration}} ({{oldSeats}} seats): too big for its routes. On arrival it takes over all of its flights and {{registration}} leaves the fleet.",
+      "renewal": "To renew {{registration}} (old, or its lease ends). On arrival it takes over all of its flights and {{registration}} leaves the fleet."
+    },
+    "acquireFee": "Giving {{registration}} back early costs {{fee}}.",
+    "acquireNewFamily": "A new aircraft family for your pilots: type ratings, spare parts and engineering are counted in."
   },
   "board": {
     "title": "Departures today",

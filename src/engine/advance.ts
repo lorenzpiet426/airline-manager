@@ -1,5 +1,6 @@
 // Moves the world forward in time. All three time modes use this one function:
 // real-time calls it in small steps, turn-based mode a week at a time, real-clock mode catches up.
+import { plannedArrival } from './fleetPlanning';
 import { worldMonthlyStep } from './worldEvents';
 import { refreshPartners } from './takeover';
 import { startupsMonthly, withStartups } from './startups';
@@ -45,9 +46,12 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
       refreshMarket(state);
       schedule(state, { at: startOfNextMonth(state.time), kind: 'monthStart' });
       break;
-    case 'delivery':
+    case 'delivery': {
       deliver(state, event.aircraftId);
+      const arrived = state.aircraft[event.aircraftId];
+      if (arrived?.status === 'active' && arrived.plan) plannedArrival(state, world, arrived);
       break;
+    }
     case 'refitDone': {
       const aircraft = state.aircraft[event.aircraftId];
       if (aircraft?.refitUntil === state.time) {

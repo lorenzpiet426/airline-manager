@@ -632,6 +632,20 @@ export type CabinLayout = CabinSection[];
 /** Fares of the premium classes relative to their market fares (economy uses the route's fareFactor). */
 export type ClassFares = Record<'W' | 'J' | 'F', number>;
 
+/** Why an aircraft was planned in (fleet planning). */
+export type PlanReason = 'more' | 'newRoute' | 'bigger' | 'smaller' | 'renewal';
+export interface AircraftPlan {
+  reason: PlanReason;
+  /** Its station (hub or base). */
+  station: string;
+  /** The full route it adds flights to ('more'). */
+  routeId?: string;
+  /** The new destination it is for ('newRoute'). */
+  destinationId?: string;
+  /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */
+  replaces?: string;
+}
+
 export interface Aircraft {
   /** The base the aircraft is stationed at (Phase 7.4); absent = the hub. */
   baseId?: string;
@@ -665,6 +679,9 @@ export interface Aircraft {
   paintUntil?: SimTime;
   /** Repaint into the current livery during the next C- or D-check (no extra days). */
   repaintAtCheck?: boolean;
+  /** What the head of fleet got this aircraft for (fleet planning): on arrival it takes the flights of the aircraft it
+   * replaces, or the head of network plans its flights. */
+  plan?: AircraftPlan;
 }
 
 /** A used aircraft for sale (Phase 4.1). */
@@ -1042,6 +1059,7 @@ export interface GameMessage {
     | 'checkPlanned' | 'checkMoved' | 'checkStarted' | 'checkDone' | 'aCheckGrounded' | 'failure' | 'hangarOrdered' | 'hangarReady'
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';

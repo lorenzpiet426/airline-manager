@@ -711,6 +711,28 @@ Owner decisions: real headcounts per base and licence family, a real job market 
   ≈ 1,600–1,850 cabin crew (real ≈ 1,000 pilots and ≈ 2,000 cabin crew in the Austrian AOC incl. training and office
   roles); Austrian's November margin −4.0 % with crews (−5.3 % before), steady headcount over 7 months.
 
+## Fleet planning by the head of fleet (2026-12-06)
+Owner decisions: lease, buy used or order new; all four triggers (full routes, new-route chances, renewal, wrong size);
+realistic commonality costs; a cash reserve; the network head plans the aircraft on arrival; replacements as one package.
+`src/data/fleetPlanning.ts`, `src/engine/fleetPlanning.ts`. Modelled figures (rounded from common industry practice):
+- **Needs**: routes ≥ 85 % full (spill) whose aircraft use ≥ 70 % of their weekly hours (the network head stops adding
+  work below 30 % free) → another aircraft; all hub aircraft of a category that busy → an aircraft for the best new route;
+  an aircraft's routes ≥ 85 % full → bigger, ≤ 55 % → smaller; owned aircraft replaced at 25 years (looked at 8 years
+  ahead for factory orders), leases ending within a year when the aircraft is ≥ 15 years old or out of production.
+  4 needs a month, taking turns.
+- **Weighing**: each option is put on the timetable it would fly and scored with the route model incl. connections
+  (`tryPackage`), compared against a copy of the old aircraft on the same flights; changes measured now are scaled to the
+  whole year by the routes' seasons; new routes are averaged over a January and a July week and counted at 75 % (rivals
+  react, the best-looking destination is usually over-estimated). Minus crews per block hour, ownership (lease rent, or
+  7 % cost of capital + straight-line depreciation to 10 % over 25 years), head-office cost per extra aircraft, and for a
+  new licence family 12 pilots' type ratings + US$ 2 m setup over 5 years + US$ 1 m a year (spares pool, tooling,
+  engineering). A proposal must gain ≥ 25 % of the aircraft's weekly cost.
+- **Money**: cash after the deposit, price or pre-delivery payments due now must stay above 8 weeks of costs (4 for an
+  airline with a group parent); ratings B and CCC lease only.
+- Checked by replay: a busy 1-aircraft startup gets a leased A320 for a new route (forecast after all costs ≈ +US$ 76k a
+  week; the route earned ≈ +US$ 240k a week before crews and rent); an old A320 at 46 % load is replaced by a
+  regional jet; Austrian today gets no proposals in three months (its older aircraft are owned and cheap to keep).
+
 ## Unions, wage agreements and strikes (Phase 8.2, 2026-10-29)
 Owner decisions: rounds of offers, pilot and cabin crew unions per country, real strike culture by country, pay set by
 the agreement (extra pay on top allowed).

@@ -43,6 +43,7 @@ import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, Pro
 import { MINUTES_PER_DAY, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
+import { fleetPlanReview } from './fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { loyaltyPull } from './loyalty';
@@ -62,7 +63,7 @@ function h01(text: string): number {
   return (h >>> 0) / 4294967296;
 }
 /** A normally distributed number (mean 0, spread 1) from a text. */
-const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
+export const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
 
 /** How far off a manager's estimates are (share of the effect). */
 export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1);
@@ -466,9 +467,9 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
 }
 
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
-function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active')
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId))
     .map((a) => {
       const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
       return { a, free: avail - aircraftHours(state, a.id), avail };
@@ -486,6 +487,8 @@ function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m
   const conditions = conditionsOf(state, world);
   const options = [...world.airportById.values()]
     .filter((d) => d.id !== originId && !served.has(d.id) && (d.size === 'large' || d.size === 'medium') && d.longestRunwayM >= type.takeoffM)
+    // An aircraft the head of fleet got for a particular destination: that one first.
+    .filter((d) => !prefer?.destinationId || d.id === prefer.destinationId)
     .map((d) => ({ d, km: distanceKm(origin, d) }))
     .filter((x) => x.km >= 300 && x.km <= type.rangeKm * 0.9)
     // Not where flights are banned or airports closed now (e.g. EU–Russia since 2022).
@@ -615,6 +618,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       actualUsd: Math.round(truth),
     });
   }
+  // The fleet's future: aircraft to add, resize or renew (fleetPlanning.ts).
+  fleetPlanReview(state, world, airline, m);
 }
 
 // ─── Maintenance: an own hangar ─────────────────────────────────────────────────

@@ -551,6 +551,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-05 | 11.2: **realistic transition** (lead times per lever, severance, rebranding; group/state owners refuse low-cost/leisure for the main brand); no levers set = network as before (calibration unchanged) | Owner choice (recommended) |
 | 2026-12-06 | Crews: **pilots from the whole EU single market** (+25/month; big national markets +20, else +6) and **agency contract crews** (type-rated, 2 weeks, +40 % pay, 12 pilots/30 cabin a month per base, leave without severance when own crews are ready) | Owner choice (recommended); startups could hire only ≈ 3 pilots a month and lost €0.4–1 m a week on cancelled flights |
 | 2026-12-06 | Managers add flying only **with crews there now**; otherwise HR books agency crews and the head of network looks again when they arrive; the fleet head doesn't return aircraft whose crews are in training; lease-return proposals show the fee | Owner report: managers' routes started without crews and made big losses |
+| 2026-12-06 | **Head of fleet plans aircraft**: lease, used or factory order; needs = full routes, new-route chances, renewal (25 years, leases ending), wrong size; options tried on the timetable vs. a copy of the old aircraft, whole-year values, new routes at 75 %; new family costs counted; reserve 8 weeks of costs (4 with a group); weak ratings lease only; replacement = one package (on arrival the new aircraft takes the old one's flights, the old one leaves); growth aircraft planned by the network head on arrival | Owner choice (all recommended options, plus "wrong size") |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1665,6 +1666,24 @@ education", forbid making the data available to others (§3 iii) and require a w
   zero to +€180k (before: up to −€1.4 m a week).
 - Tests: 266 (agency crews; network head waits for crews; manager/planner tests get crews for their idle aircraft).
 - Note for the owner: five senior heads cost ≈ €150–290k a year each, a big overhead for a 3-aircraft startup.
+- **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-06 — Session 49 (head of fleet plans aircraft) ✅
+- Owner asked whether a manager suggests aircraft to buy (none did) and was interviewed (§7).
+- `src/data/fleetPlanning.ts`, `src/engine/fleetPlanning.ts` (`fleetPlanReview` monthly in the fleet review: `findNeeds`,
+  `optionsFor` (lease offers, used aircraft, factory orders by delivery slot), `weigh` with a temporary aircraft `__plan`
+  put on the timetable via `tryPackage(…, { ignoreCrew })`, `plannedArrival` on delivery: replacement via
+  `applyPackage` + return/sell the old one, else the network head's `openRouteIdea(…, prefer)` or `moreFlightsIdea`).
+  Command `AcquireAircraft` (lease/buy/order + `Aircraft.plan`), messages `planArrived`/`replacementDone`/
+  `replacementFailed`, Management inbox text for `acquire` (EN/DE), fleet department description.
+- Bugs found while checking: the trial aircraft first counted as brand new (new-route ramp-up on its flights); an old
+  aircraft in a heavy check made any replacement look great (fixed with the copy-of-the-old-aircraft baseline); a 13-week
+  reserve blocked even Austrian's lease deposits; the same four renewals were looked at every month.
+- Tests: 269 (`fleetPlanning.test.ts`: busy startup → lease for a new route → network head on arrival; old too-big
+  aircraft replaced with flights handed over; no head / no cash → no proposals).
+- Speed: ≈ 1.3 s on Austrian's fleet review day.
+- Known: AI airlines don't use it; growth only from the hub; no sale-and-leaseback or financing in the proposals (owner
+  chose the cash reserve); the fleet head doesn't plan cargo aircraft.
 - **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
