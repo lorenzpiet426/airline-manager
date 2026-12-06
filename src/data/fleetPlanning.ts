@@ -30,10 +30,14 @@ export const FLEET_PLAN = {
   newFamilyPilots: 12,
   newFamilyYears: 5,
   /** Cash kept back: this many weeks of costs (about two months, like most airlines); half for an airline whose group
-   * stands behind it. Airlines with these ratings only lease. */
+   * stands behind it. With these ratings banks don't lend: purchases only from plenty of own cash. */
   reserveWeeks: 8,
   groupReserveWeeks: 4,
   weakRatings: ['B', 'CCC'] as readonly string[],
+  /** With a weak rating, a factory order needs this share of its price to spare (its payments before delivery). */
+  weakOrderShare: 0.3,
+  /** Fleet proposals wait this many days for an answer (big decisions take longer than a fare change). */
+  proposalDays: 42,
   /** Early-return fees of a replaced aircraft are spread over this many weeks in the comparison. */
   feeWeeks: 156,
   /** New routes: planners count on less than the first forecast (rivals react, the best-looking destination is often

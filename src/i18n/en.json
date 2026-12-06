@@ -1383,6 +1383,14 @@
       "fare": "Fare (of market)",
       "revenueUsd": "Revenue change a week",
       "flightsChanged": "Flights changed"
+    },
+    "fleetReport": {
+      "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
+      "proposed_one": "Last review ({{date}}): {{needs}} needs looked at, {{count}} proposal made.",
+      "proposed_other": "Last review ({{date}}): {{needs}} needs looked at, {{count}} proposals made.",
+      "tooExpensive": "Last review ({{date}}): {{needs}} needs looked at, but the aircraft would eat into the cash reserve (about two months of costs).",
+      "nothingFits": "Last review ({{date}}): {{needs}} needs looked at, but no aircraft on offer fits them (size, range, runways, delivery time).",
+      "notWorth": "Last review ({{date}}): {{needs}} needs looked at, none worth it — the best would bring {{best}} a week after all costs (it must clearly pay for the aircraft)."
     }
   },
   "board": {

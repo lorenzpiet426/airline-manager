@@ -553,6 +553,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | Managers add flying only **with crews there now**; otherwise HR books agency crews and the head of network looks again when they arrive; the fleet head doesn't return aircraft whose crews are in training; lease-return proposals show the fee | Owner report: managers' routes started without crews and made big losses |
 | 2026-12-06 | **Head of fleet plans aircraft**: lease, used or factory order; needs = full routes, new-route chances, renewal (25 years, leases ending), wrong size; options tried on the timetable vs. a copy of the old aircraft, whole-year values, new routes at 75 %; new family costs counted; reserve 8 weeks of costs (4 with a group); weak ratings lease only; replacement = one package (on arrival the new aircraft takes the old one's flights, the old one leaves); growth aircraft planned by the network head on arrival | Owner choice (all recommended options, plus "wrong size") |
 | 2026-12-06 | **Managers offer choices**: aircraft, new routes, timetable changes and fares as 2–5 options (by skill) with a decision memo (week/year, likely range, cash now, start, payback, facts); one or more can be taken, fares and a route's timetable changes one; deciding alone = the head's pick (alternatives counted) | Owner choice (recommended options; option count by skill) |
+| 2026-12-06 | Weak ratings (B, CCC) may buy from own cash (stricter cash rule, no fleet-plan orders) instead of lease only; fleet proposals wait 6 weeks; the fleet head's last review is shown | Owner report: never a purchase in two years; startups get weak ratings at once |
 | 2026-12-06 | **Fleet-plan orders**: firm aircraft for upcoming renewals + purchase options (1 % fee, firm up 18 months before delivery or lapse), volume price, one type per order (choice of types); held options offered for later needs | Owner choice ("Fleet plan orders") |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
@@ -1713,6 +1714,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   the rows economy takes; `applyBookings`: a flight never carries more passengers than its seats (bookings made for
   another aircraft or cabin are cut in proportion; also repairs flights already on sale in old saves).
 - Tests: 273 (new: curtain route in summer stays ≤ 100 %; fails on the old code at 100.4 %).
+
+### 2026-12-06 — Session 52 (fix: head of fleet never suggested buying) ✅
+- Owner: two years of play, the fleet head never recommended buying. Replay (startup, 3 A320s, all heads alone): the new
+  airline's rating was B, then CCC from the first months, and "weak rating = lease only" blocked every purchase; most
+  needs were valued negative (the airline lost money; the head leased 3 aircraft for new routes); the player couldn't see
+  why, and fleet proposals expired after 2 weeks.
+- Weak ratings may now buy from own cash (used ≤ half of the cash to spare, orders with 30 % of the price to spare; no
+  fleet-plan orders); fleet proposals wait 6 weeks (`FLEET_PLAN.proposalDays`); `Management.fleetReport` (needs looked
+  at, proposals, too expensive, best estimate) shown under the head of fleet on the Management screen (EN/DE).
+- Tests: 273.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

@@ -44,6 +44,7 @@ import { MINUTES_PER_DAY, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
 import { fleetPlanReview } from './fleetPlanning';
+import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { loyaltyPull } from './loyalty';
@@ -211,7 +212,7 @@ function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | '
 export function propose(state: GameState, world: EngineWorld, airline: Airline, dept: Department, idea: Idea): void {
   const mg = airline.mgmt!;
   if (mg.proposals.some((p) => p.target === idea.target)) return;
-  const p: Proposal = { ...idea, id: `P${state.nextId++}`, dept, at: state.time, expiresAt: state.time + PROPOSAL_DAYS * DAY, advice: mg.delegation[dept] === 'advise' };
+  const p: Proposal = { ...idea, id: `P${state.nextId++}`, dept, at: state.time, expiresAt: state.time + (dept === 'fleet' ? FLEET_PLAN.proposalDays : PROPOSAL_DAYS) * DAY, advice: mg.delegation[dept] === 'advise' };
   if (mg.delegation[dept] === 'auto') {
     if (applyCommand(state, world, p.command).ok) {
       record(state, mg, p, 'manager');

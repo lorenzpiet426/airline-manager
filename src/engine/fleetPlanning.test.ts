@@ -68,9 +68,16 @@ describe('fleet planning (head of fleet)', () => {
     const p = mg().proposals.find((x) => x.kind === 'acquire');
     expect(p).toBeDefined();
     expect(p!.params.reason).toBe('newRoute');
-    // A startup without a credit history only leases; the forecast is counted after crews, rent and head office.
-    expect(p!.params.how).toBe('lease');
+    // A startup with a weak rating: leases, or used aircraft paid from plenty of own cash — no factory orders. Forecasts
+    // are after crews, rent or ownership, and head office.
+    const hows = (p!.options ?? [p!]).map((o) => String(o.params.how));
+    expect(hows.every((h) => h === 'lease' || h === 'buy')).toBe(true);
     expect(p!.actualUsd!).toBeGreaterThan(0);
+    // The review is reported on the Management screen.
+    expect(mg().fleetReport!.needs).toBeGreaterThan(0);
+    expect(mg().fleetReport!.proposed).toBeGreaterThan(0);
+    // Fleet proposals wait six weeks for an answer.
+    expect(p!.expiresAt - p!.at).toBe(42 * 24 * 60);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
     const a = Object.values(state.aircraft).find((x) => x.plan)!;
     expect(a.plan!.reason).toBe('newRoute');

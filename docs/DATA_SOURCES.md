@@ -728,7 +728,8 @@ realistic commonality costs; a cash reserve; the network head plans the aircraft
   new licence family 12 pilots' type ratings + US$ 2 m setup over 5 years + US$ 1 m a year (spares pool, tooling,
   engineering). A proposal must gain ≥ 25 % of the aircraft's weekly cost.
 - **Money**: cash after the deposit, price or pre-delivery payments due now must stay above 8 weeks of costs (4 for an
-  airline with a group parent); ratings B and CCC lease only.
+  airline with a group parent). With ratings B and CCC (no bank lends): used aircraft only for at most half of the cash
+  to spare, factory orders only with 30 % of the price to spare, no fleet-plan orders. Fleet proposals wait 6 weeks.
 - Checked by replay: a busy 1-aircraft startup gets a leased A320 for a new route (forecast after all costs ≈ +US$ 76k a
   week; the route earned ≈ +US$ 240k a week before crews and rent); an old A320 at 46 % load is replaced by a
   regional jet; Austrian today gets no proposals in three months (its older aircraft are owned and cheap to keep).

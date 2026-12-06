@@ -29,7 +29,7 @@ import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
-import { pnlCosts, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PlanReason, type Route } from './state';
+import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PlanReason, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -421,21 +421,30 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     .slice(0, P.needsPerReview)
     .map((x) => x.n);
   for (const n of needs) seen[`f|${n.key}`] = state.time;
-  // Money: a reserve of some months' costs stays in the bank; weak ratings only lease.
+  // Money: a reserve of some months' costs stays in the bank.
   const week = state.finance[airline.id]?.history.at(-1);
   const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks);
   let spare = airline.cash.amount - reserveBook;
-  const onlyLease = P.weakRatings.includes(creditView(state, airline).rating);
   const toBook = usdToBook(state, airline.currency);
+  // A weak rating means no bank lends: purchases only with plenty of own cash (a used aircraft for at most half of the
+  // money to spare, a factory order only with 30 % of its price to spare for the payments before delivery).
+  const weak = P.weakRatings.includes(creditView(state, airline).rating);
+  const affordable = (o: FleetOption) =>
+    o.upfrontUsd * toBook <= spare &&
+    (!weak || o.how === 'lease' || (o.how === 'buy' ? o.upfrontUsd * toBook <= spare / 2 : o.priceUsd * P.weakOrderShare * toBook <= spare));
   let proposals = 0;
   const max = 1 + (m.skill >= 4 ? 1 : 0);
   const hub = world.airportById.get(airline.hubId);
   const dests = hub ? destinationsFrom(state, world, airline, hub) : [];
-  // Airlines that may only lease don't order from the factory.
-  if (!onlyLease) spare -= fleetPlanOrders(state, world, airline, m, spare, dests);
+  // Fleet-plan orders need banks behind them (pre-delivery payments for years): not with a weak rating.
+  if (!weak) spare -= fleetPlanOrders(state, world, airline, m, spare, dests);
+  // What the review found, for the Management screen: why the head proposed something or nothing.
+  const report: FleetReviewReport = { at: state.time, needs: needs.length, proposed: 0, tooExpensive: 0, bestUsd: null };
   for (const need of needs) {
     if (proposals >= max) break;
-    const options = optionsFor(state, airline, need).filter((o) => (!onlyLease || o.how === 'lease') && o.upfrontUsd * toBook <= spare);
+    const all = optionsFor(state, airline, need);
+    const options = all.filter(affordable);
+    if (all.length && !options.length) report.tooExpensive++;
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (need.category === 'widebody' ? 'widebody' : 'narrowbody'));
     const spreadOf = (o: FleetOption, w: Weighed) => 1.3 * sigma * 0.25 * Math.max(o.weeklyUsd, Math.abs(w.truth));
     const picks: { w: Weighed; est: number }[] = [];
@@ -443,6 +452,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
       const w = weigh(state, world, airline, need, o, dests);
       if (!w) continue;
       const est = w.truth + (gauss(`fleet|${need.key}|${o.how}|${o.type.id}|${o.offerId ?? ''}|${state.time}`) * spreadOf(o, w)) / 1.3;
+      if (report.bestUsd === null || est > report.bestUsd) report.bestUsd = Math.round(est);
       // Only clear gains: at least a share of what the aircraft costs a week (changing the fleet has its risks).
       if (est > P.minGainShare * o.weeklyUsd) picks.push({ w, est });
     }
@@ -513,7 +523,9 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     proposeChoice(state, world, airline, 'fleet', m, ideas, !!need.old);
     spare -= picks[0]!.w.o.upfrontUsd * toBook;
     proposals++;
+    report.proposed++;
   }
+  airline.mgmt!.fleetReport = report;
 }
 
 // ─── Fleet plan orders ──────────────────────────────────────────────────────────

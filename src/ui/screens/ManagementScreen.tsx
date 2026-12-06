@@ -240,6 +240,26 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
   );
 }
 
+/** The head of fleet's last review in one line: what they looked at and why they proposed something or nothing. */
+function FleetReport({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const { signed } = useMoney(game, airline);
+  const r = airline.mgmt!.fleetReport!;
+  const date = formatGameDate(language, toDate(r.at), false);
+  const text =
+    r.needs === 0
+      ? t('mgmt.fleetReport.noNeed', { date })
+      : r.proposed > 0
+        ? t('mgmt.fleetReport.proposed', { date, count: r.proposed, needs: r.needs })
+        : r.bestUsd === null && r.tooExpensive > 0
+          ? t('mgmt.fleetReport.tooExpensive', { date, needs: r.needs })
+          : r.bestUsd === null
+            ? t('mgmt.fleetReport.nothingFits', { date, needs: r.needs })
+            : t('mgmt.fleetReport.notWorth', { date, needs: r.needs, best: signed(r.bestUsd) });
+  return <p className="small muted">{text}</p>;
+}
+
 /** A timetable package's preview: every flight that changes (time, days 1–7, aircraft) before and after. */
 function ChangesTable({ changes }: { changes: TimetableChangeView[] }) {
   const { t } = useTranslation();
@@ -319,6 +339,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           extra={
             <>
               {effect && <p className="small text--normal">{effect}</p>}
+              {dept === 'fleet' && mg.fleetReport && <FleetReport game={game} airline={airline} />}
               <button type="button" className="button button--small" onClick={() => void run({ type: 'FireManager', airlineId: airline.id, payload: { dept } })}>
                 {t('mgmt.fire')}
               </button>

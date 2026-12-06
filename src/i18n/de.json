@@ -1383,6 +1383,14 @@
       "fare": "Tarif (vom Markt)",
       "revenueUsd": "Umsatzänderung pro Woche",
       "flightsChanged": "Geänderte Flüge"
+    },
+    "fleetReport": {
+      "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
+      "proposed_one": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, {{count}} Vorschlag gemacht.",
+      "proposed_other": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, {{count}} Vorschläge gemacht.",
+      "tooExpensive": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber die Flugzeuge würden die Geldreserve (etwa zwei Monate Kosten) angreifen.",
+      "nothingFits": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber kein angebotenes Flugzeug passt (Größe, Reichweite, Pisten, Lieferzeit).",
+      "notWorth": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, keiner lohnt sich — das beste brächte {{best}} pro Woche nach allen Kosten (es muss das Flugzeug klar bezahlen)."
     }
   },
   "board": {

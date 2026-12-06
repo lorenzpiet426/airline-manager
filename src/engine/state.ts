@@ -453,6 +453,18 @@ export interface Management {
   idleSince: Record<string, SimTime>;
   /** The network head looks for a new route again on this day (agency crews booked for it arrive). */
   recheckOpen?: SimTime;
+  /** The head of fleet's last monthly look at the fleet's future. */
+  fleetReport?: FleetReviewReport;
+}
+
+/** What the head of fleet's review found: needs looked at, proposals made, needs whose options were all too expensive, and
+ * the best estimate seen (USD a week, null when nothing could be weighed). */
+export interface FleetReviewReport {
+  at: SimTime;
+  needs: number;
+  proposed: number;
+  tooExpensive: number;
+  bestUsd: number | null;
 }
 
 /** A collective agreement with the pilots' or cabin crew's union in one country (Phase 8.2). */
