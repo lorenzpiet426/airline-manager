@@ -549,6 +549,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-05 | 11.2: **realistic extras** (per passenger by lever, drip pricing: holidaymakers count half, business travellers all + dislike; reputation cost) | Owner choice (recommended) |
 | 2026-12-05 | 11.2: model changes **overheads + sales, turnarounds, crew pay + hours, airport deals** | Owner choice (all four) |
 | 2026-12-05 | 11.2: **realistic transition** (lead times per lever, severance, rebranding; group/state owners refuse low-cost/leisure for the main brand); no levers set = network as before (calibration unchanged) | Owner choice (recommended) |
+| 2026-12-06 | Crews: **pilots from the whole EU single market** (+25/month; big national markets +20, else +6) and **agency contract crews** (type-rated, 2 weeks, +40 % pay, 12 pilots/30 cabin a month per base, leave without severance when own crews are ready) | Owner choice (recommended); startups could hire only ≈ 3 pilots a month and lost €0.4–1 m a week on cancelled flights |
+| 2026-12-06 | Managers add flying only **with crews there now**; otherwise HR books agency crews and the head of network looks again when they arrive; the fleet head doesn't return aircraft whose crews are in training; lease-return proposals show the fee | Owner report: managers' routes started without crews and made big losses |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1645,6 +1647,24 @@ education", forbid making the data available to others (§3 iii) and require a w
   later; wizard model cards; phone 375 px.
 - Known: AI airlines' models unchanged (their calibrated profiles); no long-haul low-cost specifics; extras don't depend on
   the route's traveller mix beyond haul.
+- **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-06 — Session 48 (fix: managers and crews) ✅
+- Owner report: managers proposed routes and fares but crews were never there in time, so following them lost a lot.
+  Replay (startup at VIE, 3 A320s, five 3-star heads deciding alone): ≈ 3 pilots a month could be hired against ≈ 44
+  needed, routes opened with 100 % crew shortage (≈ €0.4–1 m a week of compensation), and the fleet head returned an
+  aircraft (≈ €7 m fee) whose crews were still in training.
+- Owner decision: EU-wide job market + agency crews (§7). `src/data/crews.ts` (pools, agency constants), `crews.ts`:
+  `regionalPool` in `hiringQuota`, `agencyQuota`, `hireAgency` (`HireCrew` with `agency: true`), `bookAgency`,
+  `StationCrew.contract` (paid +40 %, released Mondays by `endContracts`), agency step in `planCrew`, `crewGaps`,
+  `crewShortWithin`. `managers.ts`: `openRouteIdea` split from the network review; no proposal while the route would
+  be short of crews now; HR (auto) books agency crews and `Management.recheckOpen` brings the head back when they arrive;
+  fleet head waits for crews in training; return-lease proposals show the fee. `networkPlanning.ts`: packages that add
+  flying need crews there now. UI: Crews tab "Contract crews (agency)" action, agency quota, contract headcount; EN/DE.
+- Replay after the fix: no crew cancellations, first route late April, 3–4 routes by summer with weekly results around
+  zero to +€180k (before: up to −€1.4 m a week).
+- Tests: 266 (agency crews; network head waits for crews; manager/planner tests get crews for their idle aircraft).
+- Note for the owner: five senior heads cost ≈ €150–290k a year each, a big overhead for a 3-aircraft startup.
 - **Next:** 11.3 own subsidiaries (LCC/regional brands). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible

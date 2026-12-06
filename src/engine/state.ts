@@ -400,6 +400,8 @@ export interface Management {
   /** When each route's fares were last reviewed; since when aircraft have stood idle. */
   reviewed: Record<string, SimTime>;
   idleSince: Record<string, SimTime>;
+  /** The network head looks for a new route again on this day (agency crews booked for it arrive). */
+  recheckOpen?: SimTime;
 }
 
 /** A collective agreement with the pilots' or cabin crew's union in one country (Phase 8.2). */
@@ -456,7 +458,7 @@ export interface CrewBatch {
   family: string | null;
   count: number;
   readyAt: SimTime;
-  source: 'hire' | 'rating' | 'upgrade';
+  source: 'hire' | 'rating' | 'upgrade' | 'agency';
 }
 
 /** The crews of one station (hub or base). */
@@ -466,6 +468,8 @@ export interface StationCrew {
   /** Pay on top of the collective agreement (1–1.3; 0.8–1.3 relative to the market before Phase 8.2). */
   pay: number;
   pipeline: CrewBatch[];
+  /** Of `pilots` and `cabin`, those on contract from an agency (dearer; ended first when no longer needed). */
+  contract?: { pilots: Record<string, { captains: number; firstOfficers: number }>; cabin: number };
 }
 
 export interface AirlineCrew {
@@ -473,7 +477,7 @@ export interface AirlineCrew {
   /** The HR department plans hiring and training automatically. */
   auto: boolean;
   /** Hires this month per station (the job market limits them). */
-  hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number }>;
+  hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number; agencyPilots?: number; agencyCabin?: number }>;
 }
 
 /** A base (Phase 7.4): an airport where aircraft and crews are stationed, with its own gates. */

@@ -8,7 +8,7 @@ import detailsJson from '../data/generated/airline-details.json';
 import registersJson from '../data/generated/registers.json';
 import eurostatJson from '../data/generated/routes-eurostat.json';
 import { getAircraftType } from '../data/aircraft';
-import { pilotMarket } from '../data/crews';
+import { AGENCY_PILOTS_PER_MONTH, pilotMarket } from '../data/crews';
 import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { economyCabin } from './cabins';
@@ -97,6 +97,26 @@ describe('crews (8.1)', () => {
     expect(pipeline.some((b) => b.role === 'cabin')).toBe(true);
     expect(pipeline.some((b) => b.family === 'A320')).toBe(true);
   });
+
+  it('agency crews: type-rated in two weeks, dearer, and back to the agency once own crews are ready', () => {
+    const { state, airlineId } = startup();
+    expect(openMalaga(state, airlineId).ok).toBe(true);
+    const st = () => state.airlines[airlineId]!.crew!.stations.LOWW!;
+    // HR booked contract crews for the gap at once (own pilots need about 13 weeks).
+    expect(st().pipeline.some((b) => b.source === 'agency')).toBe(true);
+    const payBefore = crewPayPerDayUsd(state, world, state.airlines[airlineId]!);
+    advance(state, world, simTime(2026, 11, 18));
+    const contractPilots = () => Object.values(st().contract?.pilots ?? {}).reduce((n, p) => n + p.captains + p.firstOfficers, 0);
+    const peak = contractPilots();
+    expect(peak).toBeGreaterThan(0);
+    expect(crewShortages(state, world, airlineId).get('LOWW|A320') ?? 0).toBeLessThan(1);
+    expect(crewPayPerDayUsd(state, world, state.airlines[airlineId]!)).toBeGreaterThan(payBefore);
+    // An agency supplies only so many a month.
+    expect(applyCommand(state, world, { type: 'HireCrew', airlineId, payload: { station: 'LOWW', role: 'firstOfficer', family: 'A320', count: AGENCY_PILOTS_PER_MONTH + 1, agency: true } })).toEqual({ ok: false, error: 'noCandidates' });
+    // Months later own crews fly and most contract crews have gone back (some stay while still needed).
+    advance(state, world, simTime(2027, 4, 1));
+    expect(contractPilots()).toBeLessThan(peak);
+  }, slow(180_000));
 
   it('the job market: few pilots in a shortage, more for better pay', () => {
     expect(pilotMarket(2023)).toBeLessThan(0.6); // shortage

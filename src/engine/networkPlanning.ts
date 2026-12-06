@@ -12,6 +12,7 @@ import { applyCommand, type CommandResult } from './commands';
 import { postMessage } from './core';
 import { marketFareUsd, WEEKLY_AVAILABLE_HOURS, roundTripHours } from './economics';
 import { routeOutlook } from './managers';
+import { crewShortWithin } from './crews';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec } from './schedule';
 import { nextSeasonStart, slotsFit } from './slots';
 import { freeGates, gatesOf, hubGates } from './hub';
@@ -131,12 +132,20 @@ function score(state: GameState, world: EngineWorld, airline: Airline, routeIds:
 
 /** The package's effect (USD a week), or null when its timetable isn't possible. `base` keeps the scores of today's
  * timetable for the route sets already tried (the game is the same between tries). */
+/** Crews ready within two days count as there. */
+const CREW_READY = 2 * MINUTES_PER_DAY;
+
 export function tryPackage(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, base = new Map<string, number>()): number | null {
   const key = [...pkg.keys()].sort().join(',');
   const before = base.get(key) ?? base.set(key, score(state, world, airline, pkg.keys())).get(key)!;
+  const crewBefore = base.get('#crew') ?? base.set('#crew', crewShortWithin(state, world, airline.id, CREW_READY)).get('#crew')!;
   const undo = put(state, pkg);
   try {
-    return valid(state, world, pkg) && fitsAirports(state, world, airline, pkg) ? score(state, world, airline, pkg.keys()) - before : null;
+    if (!valid(state, world, pkg) || !fitsAirports(state, world, airline, pkg)) return null;
+    // More flying needs crews who are there now (the changes start at once); otherwise flights would be cancelled
+    // until HR's hires or agency crews arrive.
+    if (crewShortWithin(state, world, airline.id, CREW_READY) > crewBefore) return null;
+    return score(state, world, airline, pkg.keys()) - before;
   } finally {
     undo();
   }

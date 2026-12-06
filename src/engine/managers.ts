@@ -28,7 +28,8 @@ import {
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, fareRange, type Command } from './commands';
 import { book, postMessage } from './core';
-import { crewShortfall } from './crews';
+import { bookAgency, crewGaps, crewShortWithin, crewShortfall } from './crews';
+import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { crewCostPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor } from './economics';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
@@ -461,7 +462,11 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     });
   }
 
-  // Open: the aircraft with the most unused hours gets the most promising new destination from its station.
+  openRouteIdea(state, world, airline, m);
+}
+
+/** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
+function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const idle = Object.values(state.aircraft)
     .filter((a) => a.airlineId === airline.id && a.status === 'active')
     .map((a) => {
@@ -516,6 +521,16 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
   const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
   const truth = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
   if (!truth) return;
+  // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
+  // crews would be cancelled and passengers compensated. The head waits until HR has the people.
+  if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewShortWithin(state, world, airline.id, 2 * DAY)) {
+    // HR (deciding alone) books contract crews for it from an agency; the head looks again when they arrive.
+    if (airline.crew?.auto && !airline.mgmt!.recheckOpen) {
+      const ready = bookAgency(state, crewGaps(sim, world, airline.id, 2 * DAY), airline.id);
+      if (ready) airline.mgmt!.recheckOpen = ready + DAY;
+    }
+    return;
+  }
   propose(state, world, airline, 'network', {
     kind: 'openRoute',
     target: `open|${a.id}`,
@@ -552,7 +567,10 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     const wide = getAircraftType(a.typeId).category === 'widebody';
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (wide ? 'widebody' : 'narrowbody'));
     const flying = pairsOfAircraft(state, a.id).length > 0;
-    if (flying) delete mg.idleSince[a.id];
+    // Waiting for crews in training doesn't make an aircraft idle: it is needed once they are there.
+    const family = ratingFamily(a.typeId);
+    const crewComing = Object.values(airline.crew?.stations ?? {}).some((st) => st.pipeline.some((b) => b.family === family || (b.role === 'cabin' && !flying)));
+    if (flying || crewComing) delete mg.idleSince[a.id];
     else mg.idleSince[a.id] ??= state.time;
 
     // A lease ending within a year: extend it if the aircraft earns more than the new rent.
@@ -591,7 +609,7 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     propose(state, world, airline, 'fleet', {
       kind: a.lease ? 'returnLease' : 'sellAircraft',
       target: `aircraft|${a.id}`,
-      params: { registration: a.registration, weeks: Math.round((state.time - since) / WEEK) },
+      params: { registration: a.registration, weeks: Math.round((state.time - since) / WEEK), ...(a.lease ? { fee: `US$ ${(earlyReturnFeeUsd(a, state.time) / 1e6).toFixed(1)} m` } : {}) },
       command,
       forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
@@ -690,6 +708,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (h.hr) hrReview(state, world, airline);
     }
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
+    else if (h.network && mg.recheckOpen && mg.recheckOpen <= state.time) {
+      delete mg.recheckOpen;
+      openRouteIdea(state, world, airline, h.network);
+    }
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
     flushMessages(state, airline);

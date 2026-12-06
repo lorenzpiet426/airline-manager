@@ -81,6 +81,20 @@ export function pilotMarket(year: number): number {
 
 /** Pilots an airline can hire per month at a base in a normal market: by how many people live around it. */
 export const pilotsPerMonth = (marketPop: number): number => Math.max(2, Math.min(25, Math.round(marketPop / 600_000)));
+/** Pilots also come from further away: inside the EU single aviation market licences are valid everywhere and pilots
+ * move across Europe (Level Europe crewed its Vienna A321s within months in 2018); big domestic markets have their own
+ * national pool; elsewhere fewer move. Per month, before the year's pilot market. */
+export const POOL_SINGLE_MARKET = 25;
+export const POOL_BIG_COUNTRY = 20;
+export const POOL_OTHER = 6;
+export const BIG_DOMESTIC_MARKETS = new Set(['US', 'CN', 'IN', 'BR', 'RU', 'CA', 'AU', 'JP', 'ID', 'MX']);
+/** Contract crews from agencies (crew leasing): type-rated, ready in two weeks, 40 % dearer than own staff; an agency
+ * supplies up to this many a month per base; ended without severance when no longer needed. */
+export const AGENCY_WEEKS = 2;
+export const AGENCY_PREMIUM = 0.4;
+export const AGENCY_PILOTS_PER_MONTH = 12;
+export const AGENCY_CABIN_PER_MONTH = 30;
+export const AGENCY_CAPTAIN_SHARE = 0.4;
 /** Extra applicants per month per pilot the airline already employs at the base (reputation, cadet programmes). */
 export const EMPLOYER_PULL = 0.01;
 /** Share of the pilots on the market who already hold the rating for a family (the others need a type rating). */

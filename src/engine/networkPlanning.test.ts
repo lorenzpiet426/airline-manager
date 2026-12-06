@@ -83,6 +83,8 @@ describe('network planning packages', () => {
 
   it('the planner tries times, other days, other aircraft and more flights, with a preview of each', () => {
     const { state, a, malaga } = airline();
+    // Crews on hand for more flying (new flights need people who are there now).
+    a().crew = { stations: { LOWW: { pilots: { A320: { captains: 40, firstOfficers: 40 } }, cabin: 120, pay: 1, pipeline: [] } }, auto: true, hired: {} };
     const options = routeOptions(state, world, a(), malaga, 0.9);
     const kinds = new Set(options.map((o) => o.kind));
     for (const k of ['retime', 'splitDays', 'addFlights'] as const) expect(kinds.has(k)).toBe(true);

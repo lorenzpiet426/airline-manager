@@ -1098,13 +1098,15 @@
       "hire": "Hire",
       "upgrade": "Upgrade first officers to captain",
       "rating": "Type rating for another family",
-      "release": "Let go"
+      "release": "Let go",
+      "agency": "Contract crews (agency)"
     },
     "do": {
       "hire": "Hire",
       "upgrade": "Start upgrade training",
       "rating": "Start type rating",
-      "release": "Let go"
+      "release": "Let go",
+      "agency": "Book from the agency"
     },
     "role": "Position",
     "roles": {
@@ -1124,9 +1126,13 @@
     "source": {
       "hire": "new hire",
       "rating": "type rating",
-      "upgrade": "command upgrade"
+      "upgrade": "command upgrade",
+      "agency": "agency crews"
     },
-    "readyOn": "flying from {{date}}"
+    "readyOn": "flying from {{date}}",
+    "quoteAgency": "Contract crews from an agency: already type-rated, ready in {{weeks}} weeks, paid {{premium}} % more than your own staff. They go back to the agency (no severance) once your own crews can do the flying.",
+    "agencyQuota": "Agencies this month: {{pilots}} pilots (up to {{captains}} captains) · {{cabin}} cabin crew",
+    "contract": "Of these, from agencies: {{pilots}} pilots and {{cabin}} cabin crew (paid {{premium}} % more; they leave when your own crews are ready)."
   },
   "unions": {
     "title": "Unions and wage agreements",
@@ -1267,8 +1273,8 @@
       "openRoute_one": "Open {{route}} with {{registration}}, {{count}} round trip a week.",
       "openRoute_other": "Open {{route}} with {{registration}}, {{count}} round trips a week.",
       "extendLease": "Extend the lease of {{registration}} by {{years}} years.",
-      "returnLease_one": "Give {{registration}} back to the lessor early: idle for {{count}} week.",
-      "returnLease_other": "Give {{registration}} back to the lessor early: idle for {{count}} weeks.",
+      "returnLease_one": "Give {{registration}} back to the lessor early: idle for {{count}} week (early-return fee {{fee}} now).",
+      "returnLease_other": "Give {{registration}} back to the lessor early: idle for {{count}} weeks (early-return fee {{fee}} now).",
       "sellAircraft_one": "Sell {{registration}}: idle for {{count}} week.",
       "sellAircraft_other": "Sell {{registration}}: idle for {{count}} weeks.",
       "buildHangar": "Build an own {{size}} hangar at the hub ({{cost}}).",

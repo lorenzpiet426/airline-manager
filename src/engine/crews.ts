@@ -5,6 +5,7 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { inSingleMarket } from '../data/aviationMarkets';
 import { crewHoursFactor } from './businessModel';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import {
@@ -23,6 +24,15 @@ import {
   pilotsPerFlight,
   pilotsPerMonth,
   EMPLOYER_PULL,
+  AGENCY_CABIN_PER_MONTH,
+  AGENCY_CAPTAIN_SHARE,
+  AGENCY_PILOTS_PER_MONTH,
+  AGENCY_PREMIUM,
+  AGENCY_WEEKS,
+  BIG_DOMESTIC_MARKETS,
+  POOL_BIG_COUNTRY,
+  POOL_OTHER,
+  POOL_SINGLE_MARKET,
   RATED_SHARE,
   ratingFamily,
   SEVERANCE_MONTHS,
@@ -243,7 +253,15 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
       const long = familyIsLong(state, airline.id, family);
       yearly += (p.captains * yearlyPayUsd('captain', long) + p.firstOfficers * yearlyPayUsd('firstOfficer', long)) * pilotPay;
     }
-    for (const b of s.pipeline) yearly += b.count * yearlyPayUsd(b.role, b.family ? familyIsLong(state, airline.id, b.family) : false) * (b.role === 'cabin' ? cabinPay : pilotPay);
+    // People in training are paid; agency crews only once they work (then with the agency's premium).
+    for (const b of s.pipeline) if (b.source !== 'agency') yearly += b.count * yearlyPayUsd(b.role, b.family ? familyIsLong(state, airline.id, b.family) : false) * (b.role === 'cabin' ? cabinPay : pilotPay);
+    if (s.contract) {
+      yearly += s.contract.cabin * yearlyPayUsd('cabin', false) * cabinPay * AGENCY_PREMIUM;
+      for (const [family, p] of Object.entries(s.contract.pilots)) {
+        const long = familyIsLong(state, airline.id, family);
+        yearly += (p.captains * yearlyPayUsd('captain', long) + p.firstOfficers * yearlyPayUsd('firstOfficer', long)) * pilotPay * AGENCY_PREMIUM;
+      }
+    }
     total += (yearly * wageFactor(world, country)) / 365;
   }
   return total;
@@ -261,7 +279,8 @@ export function hiringQuota(state: GameState, world: EngineWorld, airline: Airli
   const airport = world.airportById.get(station);
   // Big employers attract more applicants and train their own (cadet programmes): about 1 % of their pilots a month more.
   const employed = Object.values(s?.pilots ?? {}).reduce((n, p) => n + p.captains + p.firstOfficers, 0);
-  const market = (pilotsPerMonth(airport?.marketPop ?? 1_000_000) + employed * EMPLOYER_PULL) * pilotMarket(toDate(state.time).getUTCFullYear());
+  // Local applicants, the wider pool (EU single market, big domestic markets) and the airline's own pull.
+  const market = (pilotsPerMonth(airport?.marketPop ?? 1_000_000) + regionalPool(airport?.country ?? '', state.time) + employed * EMPLOYER_PULL) * pilotMarket(toDate(state.time).getUTCFullYear());
   // A good head of HR finds more candidates (Phase 8.3).
   const base = market * pay ** 2 * recruitingFactor(airline);
   const done = airline.crew?.hired[station];
@@ -275,6 +294,80 @@ export function hiringQuota(state: GameState, world: EngineWorld, airline: Airli
 }
 
 export type CrewError = 'crewInvalid' | 'noCandidates' | 'notEnoughCrew' | 'insufficientCash' | 'baseUnknown';
+
+/** Pilots a month from beyond the base's own region: the EU single market, a big country's national market, else few. */
+export function regionalPool(country: string, time: SimTime): number {
+  if (inSingleMarket(country, toDate(time).toISOString().slice(0, 10))) return POOL_SINGLE_MARKET;
+  return BIG_DOMESTIC_MARKETS.has(country) ? POOL_BIG_COUNTRY : POOL_OTHER;
+}
+
+/** Contract crews an agency can still supply this month at a station. */
+export function agencyQuota(airline: Airline, station: string, time: SimTime): { pilots: number; captains: number; cabin: number } {
+  const done = airline.crew?.hired[station];
+  const used = done && done.month === monthKey(time) ? done : undefined;
+  const pilots = Math.max(0, AGENCY_PILOTS_PER_MONTH - (used?.agencyPilots ?? 0));
+  return { pilots, captains: Math.min(pilots, Math.floor(AGENCY_PILOTS_PER_MONTH * AGENCY_CAPTAIN_SHARE)), cabin: Math.max(0, AGENCY_CABIN_PER_MONTH - (used?.agencyCabin ?? 0)) };
+}
+
+/** Contract crews from an agency: type-rated, ready in two weeks, paid 40 % more while they work for the airline. */
+export function hireAgency(state: GameState, airlineId: string, station: string, role: CrewRole, family: string | null, count: number): CrewError | null {
+  const airline = state.airlines[airlineId]!;
+  if (!stationsOf(airline).includes(station)) return 'baseUnknown';
+  if (!Number.isInteger(count) || count < 1 || (role !== 'cabin' && !family)) return 'crewInvalid';
+  airline.crew ??= { stations: {}, auto: true, hired: {} };
+  const q = agencyQuota(airline, station, state.time);
+  if (count > (role === 'cabin' ? q.cabin : role === 'captain' ? q.captains : q.pilots)) return 'noCandidates';
+  const st = stationCrew(airline.crew, station);
+  const month = monthKey(state.time);
+  const done = (airline.crew.hired[station] = airline.crew.hired[station]?.month === month ? airline.crew.hired[station]! : { month, pilots: 0, cabin: 0, captains: 0, rated: 0 });
+  if (role === 'cabin') done.agencyCabin = (done.agencyCabin ?? 0) + count;
+  else done.agencyPilots = (done.agencyPilots ?? 0) + count;
+  st.pipeline.push({ role, family, count, readyAt: state.time + AGENCY_WEEKS * WEEK, source: 'agency' });
+  return null;
+}
+
+/** Books agency crews for crew gaps (as far as the agencies can supply this month); returns when they are ready, or 0. */
+export function bookAgency(state: GameState, gaps: ReturnType<typeof crewGaps>, airlineId: string): number {
+  const airline = state.airlines[airlineId]!;
+  let booked = false;
+  for (const [station, gap] of gaps) {
+    const q = () => agencyQuota(airline, station, state.time);
+    const hire = (role: CrewRole, family: string | null, n: number) => {
+      if (n > 0 && !hireAgency(state, airlineId, station, role, family, n)) booked = true;
+    };
+    hire('cabin', null, Math.min(gap.cabin, q().cabin));
+    for (const [family, g] of gap.pilots) {
+      hire('captain', family, Math.min(g.captains, q().captains, q().pilots));
+      hire('firstOfficer', family, Math.min(g.firstOfficers, q().pilots));
+    }
+  }
+  return booked ? state.time + AGENCY_WEEKS * WEEK : 0;
+}
+
+/** Contract crews no longer needed go back to the agency (no severance): own staff took their place. */
+function endContracts(state: GameState, world: EngineWorld, airlineId: string): void {
+  const airline = state.airlines[airlineId]!;
+  const needs = crewNeeds(state, airlineId, world, true);
+  for (const [station, st] of Object.entries(airline.crew?.stations ?? {})) {
+    const c = st.contract;
+    if (!c) continue;
+    const need = needs.get(station);
+    const cabinSpare = Math.min(c.cabin, Math.max(0, st.cabin - planned(need?.cabin ?? 0)));
+    c.cabin -= cabinSpare;
+    st.cabin -= cabinSpare;
+    for (const [family, cp] of Object.entries(c.pilots)) {
+      const have = st.pilots[family];
+      if (!have) continue;
+      const n = need?.pilots.get(family);
+      const capt = Math.min(cp.captains, Math.max(0, have.captains - planned(n?.captains ?? 0)));
+      const fo = Math.min(cp.firstOfficers, Math.max(0, have.firstOfficers - planned(n?.firstOfficers ?? 0)));
+      cp.captains -= capt;
+      cp.firstOfficers -= fo;
+      have.captains -= capt;
+      have.firstOfficers -= fo;
+    }
+  }
+}
 
 /** Training and severance: paid now, part of the crew costs of the period. */
 const trainingCost = (state: GameState, airline: Airline, usd: number) => {
@@ -394,6 +487,42 @@ export function crewShortfall(state: GameState, world: EngineWorld, airlineId: s
   return { pilots, cabin };
 }
 
+/**
+ * Crew still missing for the timetable (flights and aircraft arriving soon) after counting the people who are there and
+ * those ready within `within` minutes, per station: pilots per family (captains, first officers) and cabin crew.
+ */
+export function crewGaps(state: GameState, world: EngineWorld, airlineId: string, within: number): Map<string, { pilots: Map<string, { captains: number; firstOfficers: number }>; cabin: number }> {
+  const airline = state.airlines[airlineId];
+  const out = new Map<string, { pilots: Map<string, { captains: number; firstOfficers: number }>; cabin: number }>();
+  // Airlines without crew records (old games' AI-like airlines) aren't limited by crews.
+  if (!airline?.crew) return out;
+  for (const [station, need] of crewNeeds(state, airlineId, world, true, false)) {
+    const s = airline.crew?.stations[station] ?? emptyStation();
+    const soon = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family && b.readyAt <= state.time + within).reduce((n, b) => n + b.count, 0);
+    const gap = { pilots: new Map<string, { captains: number; firstOfficers: number }>(), cabin: Math.max(0, Math.ceil(need.cabin) - s.cabin - soon('cabin', null)) };
+    for (const [family, p] of need.pilots) {
+      const have = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
+      const capt = Math.max(0, p.captains - have.captains - soon('captain', family));
+      // Spare captains can fly as first officers.
+      const spareCapt = Math.max(0, have.captains + soon('captain', family) - p.captains);
+      const fo = Math.max(0, p.firstOfficers - have.firstOfficers - soon('firstOfficer', family) - spareCapt);
+      if (capt || fo) gap.pilots.set(family, { captains: capt, firstOfficers: fo });
+    }
+    if (gap.cabin || gap.pilots.size) out.set(station, gap);
+  }
+  return out;
+}
+
+/** People missing for the timetable after `within` minutes (all stations and families together). */
+export function crewShortWithin(state: GameState, world: EngineWorld, airlineId: string, within: number): number {
+  let n = 0;
+  for (const g of crewGaps(state, world, airlineId, within).values()) {
+    n += g.cabin;
+    for (const p of g.pilots.values()) n += p.captains + p.firstOfficers;
+  }
+  return n;
+}
+
 // ─── Automatic planning (the HR department) ─────────────────────────────────────
 
 /**
@@ -446,6 +575,9 @@ export function planCrew(state: GameState, world: EngineWorld, airlineId: string
       }
     }
   }
+  // Gaps in the timetable that own hires don't close within three weeks: contract crews from an agency (Phase 8.1
+  // follow-up), so flights aren't cancelled while own staff are being hired and trained.
+  bookAgency(state, crewGaps(state, world, airlineId, 21 * MINUTES_PER_DAY), airlineId);
   // Then aircraft without flights yet and those arriving soon: hired from the market only, so the crews flying today
   // aren't taken off the line for them.
   for (const [station, need] of crewNeeds(state, airlineId, world, true, true)) {
@@ -483,16 +615,27 @@ export function crewDailyStep(state: GameState, world: EngineWorld): void {
       if (!ready.length) continue;
       s.pipeline = s.pipeline.filter((b) => b.readyAt > state.time);
       for (const b of ready) {
-        if (b.role === 'cabin') s.cabin += b.count;
-        else {
+        const c = b.source === 'agency' ? (s.contract ??= { pilots: {}, cabin: 0 }) : undefined;
+        if (b.role === 'cabin') {
+          s.cabin += b.count;
+          if (c) c.cabin += b.count;
+        } else {
           const p = (s.pilots[b.family!] ??= { captains: 0, firstOfficers: 0 });
-          if (b.role === 'captain') p.captains += b.count;
-          else p.firstOfficers += b.count;
+          const cp = c ? (c.pilots[b.family!] ??= { captains: 0, firstOfficers: 0 }) : undefined;
+          if (b.role === 'captain') {
+            p.captains += b.count;
+            if (cp) cp.captains += b.count;
+          } else {
+            p.firstOfficers += b.count;
+            if (cp) cp.firstOfficers += b.count;
+          }
         }
       }
       postMessage(state, { airlineId: airline.id, kind: 'crewReady', level: 'info', params: { airport: world.airportById.get(station)?.iata ?? station, count: ready.reduce((n, b) => n + b.count, 0) } });
     }
     if (date.getUTCDate() === 1) attrition(state, world, airline);
+    // Mondays: contract crews no longer needed go back to the agency; HR plans.
+    if (date.getUTCDay() === 1) endContracts(state, world, airline.id);
     if (date.getUTCDay() === 1 && airline.crew.auto) planCrew(state, world, airline.id);
     bookCrewCancellations(state, world, airline);
   }

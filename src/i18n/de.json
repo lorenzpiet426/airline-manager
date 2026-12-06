@@ -1098,13 +1098,15 @@
       "hire": "Einstellen",
       "upgrade": "Erste Offiziere zum Kapitän schulen",
       "rating": "Musterberechtigung für eine andere Familie",
-      "release": "Entlassen"
+      "release": "Entlassen",
+      "agency": "Leihcrews (Agentur)"
     },
     "do": {
       "hire": "Einstellen",
       "upgrade": "Kapitänsschulung starten",
       "rating": "Musterberechtigung starten",
-      "release": "Entlassen"
+      "release": "Entlassen",
+      "agency": "Bei der Agentur buchen"
     },
     "role": "Position",
     "roles": {
@@ -1124,9 +1126,13 @@
     "source": {
       "hire": "neu eingestellt",
       "rating": "Musterberechtigung",
-      "upgrade": "Kapitänsschulung"
+      "upgrade": "Kapitänsschulung",
+      "agency": "Leihcrews"
     },
-    "readyOn": "fliegt ab {{date}}"
+    "readyOn": "fliegt ab {{date}}",
+    "quoteAgency": "Leihcrews einer Agentur: schon mit Musterberechtigung, bereit in {{weeks}} Wochen, {{premium}} % teurer als eigenes Personal. Sie gehen zurück zur Agentur (ohne Abfindung), sobald deine eigenen Crews fliegen können.",
+    "agencyQuota": "Agenturen diesen Monat: {{pilots}} Piloten (bis zu {{captains}} Kapitäne) · {{cabin}} Flugbegleiter",
+    "contract": "Davon von Agenturen: {{pilots}} Piloten und {{cabin}} Flugbegleiter ({{premium}} % teurer; sie gehen, wenn deine eigenen Crews bereit sind)."
   },
   "unions": {
     "title": "Gewerkschaften und Kollektivverträge",
@@ -1267,8 +1273,8 @@
       "openRoute_one": "{{route}} mit {{registration}} eröffnen, {{count}} Umlauf pro Woche.",
       "openRoute_other": "{{route}} mit {{registration}} eröffnen, {{count}} Umläufe pro Woche.",
       "extendLease": "Leasing von {{registration}} um {{years}} Jahre verlängern.",
-      "returnLease_one": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: steht seit {{count}} Woche.",
-      "returnLease_other": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: steht seit {{count}} Wochen.",
+      "returnLease_one": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: seit {{count}} Woche ungenutzt (Gebühr für die frühe Rückgabe jetzt {{fee}}).",
+      "returnLease_other": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: seit {{count}} Wochen ungenutzt (Gebühr für die frühe Rückgabe jetzt {{fee}}).",
       "sellAircraft_one": "{{registration}} verkaufen: steht seit {{count}} Woche.",
       "sellAircraft_other": "{{registration}} verkaufen: steht seit {{count}} Wochen.",
       "buildHangar": "Eigenen {{size}}-Hangar am Drehkreuz bauen ({{cost}}).",

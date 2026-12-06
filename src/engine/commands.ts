@@ -18,7 +18,7 @@ import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
 import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, type ManagerError } from './managers';
 import type { Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
-import { ensureCrew, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
+import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
 import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
 import { acquireSlots, buySlots, ensureSlots, requestSlots, type SlotShortfall } from './slots';
@@ -247,7 +247,8 @@ export interface StationAircraft {
 export interface HireCrew {
   type: 'HireCrew';
   airlineId: string;
-  payload: { station: string; role: CrewRole; family: string | null; count: number };
+  /** `agency`: contract crews from an agency (ready in two weeks, dearer) instead of own hires. */
+  payload: { station: string; role: CrewRole; family: string | null; count: number; agency?: boolean };
 }
 export interface TrainCrew {
   type: 'TrainCrew';
@@ -644,7 +645,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       ensureCrew(state, world);
       const error =
         command.type === 'HireCrew'
-          ? hireCrew(state, world, command.airlineId, command.payload.station, command.payload.role, command.payload.family, command.payload.count)
+          ? command.payload.agency
+            ? hireAgency(state, command.airlineId, command.payload.station, command.payload.role, command.payload.family, command.payload.count)
+            : hireCrew(state, world, command.airlineId, command.payload.station, command.payload.role, command.payload.family, command.payload.count)
           : command.type === 'TrainCrew'
             ? trainCrew(state, command.airlineId, command.payload.station, command.payload.kind, command.payload.family, command.payload.count, command.payload.from)
             : command.type === 'ReleaseCrew'

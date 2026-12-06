@@ -13,7 +13,7 @@ import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
-import { hiringQuota } from './crews';
+import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
 import { managerWageOffer, reliabilityFactor } from './managers';
 import { buildRealAirlines } from './realAirlines';
@@ -128,6 +128,8 @@ describe('managers (8.3)', () => {
   it('the head of network planning finds work for an idle aircraft (a timetable that fits)', () => {
     const { state, airlineId, a } = airline();
     hire(state, airlineId, 'network', 5);
+    // Crews on hand for the idle aircraft (the head only opens routes with people who are there).
+    a().crew = { stations: { LOWW: { pilots: { A320: { captains: 40, firstOfficers: 40 } }, cabin: 120, pay: 1, pipeline: [] } }, auto: false, hired: {} };
     advance(state, world, simTime(2026, 4, 4));
     const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute');
     expect(p).toBeDefined();
@@ -140,6 +142,24 @@ describe('managers (8.3)', () => {
     expect(flights.length > 1 || flights[0]!.dep !== 5 * 60 + 30).toBe(true);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
     expect(Object.values(state.routes).length).toBe(2);
+  }, slow(180_000));
+
+  it('the head of network planning waits for crews; HR books agency crews for the route they want', () => {
+    const { state, airlineId, a } = airline();
+    ensureCrew(state, world);
+    expect(a().crew!.auto).toBe(true);
+    hire(state, airlineId, 'network', 5);
+    advance(state, world, simTime(2026, 4, 4));
+    // No crews for the idle aircraft yet: no proposal, but contract crews are coming and the head looks again then.
+    expect(a().mgmt!.proposals.some((x) => x.kind === 'openRoute')).toBe(false);
+    expect(a().crew!.stations.LOWW!.pipeline.some((b) => b.source === 'agency')).toBe(true);
+    expect(a().mgmt!.recheckOpen!).toBeGreaterThan(state.time);
+    // Agencies supply only so many a month: the head may book more and look again once or twice.
+    for (let i = 0; i < 4 && !a().mgmt!.proposals.some((x) => x.kind === 'openRoute') && a().mgmt!.recheckOpen; i++) advance(state, world, a().mgmt!.recheckOpen! + DAY);
+    const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute');
+    expect(p).toBeDefined();
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
+    expect(crewShortages(state, world, airlineId).get('LOWW|A320') ?? 0).toBe(0);
   }, slow(180_000));
 
   it('the head of network planning reworks the timetable: a late flight is moved to a better time', () => {

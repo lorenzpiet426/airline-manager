@@ -694,6 +694,17 @@ Owner decisions: real headcounts per base and licence family, a real job market 
   there (big employers, cadet programmes), × the pilot market of the year (surpluses after 1991, 2001, 2008, COVID;
   shortages mid-2000s and from 2023) × pay². 30 % of candidates can start as captains, 40 % already hold the rating;
   cabin crew 4× as many. Attrition 0.5 % a month at market pay, more when pay is low or other airlines are hiring.
+- **Wider job market and agency crews** (2026-12-06, owner: "EU-wide market + agency crews"): pilots also come from
+  beyond the base's own region: + 25 a month inside the EU single aviation market (free movement of licences, EASA),
+  + 20 in big national markets (US, China, India, Brazil, Russia, Canada, Australia, Japan, Indonesia, Mexico), else
+  + 6. Contract crews from agencies (as airlines really use, e.g. Rishworth, CAE Parc, Airline Crew Solutions; often
+  self-employed in Europe): already type-rated, ready in 2 weeks, ≈ 40 % dearer than own staff (agency margin +
+  allowances), at most 12 pilots (≤ 40 % captains) and 30 cabin crew a month per base; they leave without severance
+  when own crews can do the flying (checked Mondays). HR (deciding alone) books them for timetable gaps own hires won't
+  close within 3 weeks. Figures are modelled, rounded from industry reports on contract pilots in Europe.
+- **Managers and crews**: the head of network planning only opens routes, and timetable changes only add flights, when
+  the crews are there now (or ready within 2 days); otherwise HR books agency crews and the head looks again when they
+  arrive. The head of fleet doesn't count aircraft as idle while their crews are still in training.
 - **Shortages** cancel a stable share of that base's and family's flights (care + EU 261 compensation for 50 % of
   passengers who claim, a reputation hit).
 - **Calibration**: an A320 flying 13 h a day needs 14 pilots (7 crews); Austrian today ≈ 680–780 pilots and

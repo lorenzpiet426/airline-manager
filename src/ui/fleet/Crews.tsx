@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import {
+  AGENCY_PREMIUM,
+  AGENCY_WEEKS,
   CABIN_TRAINING_USD,
   CABIN_TRAINING_WEEKS,
   HIRE_WEEKS,
@@ -15,7 +17,7 @@ import {
 import { eraLevels, fractionalYearOf } from '../../data/eras';
 import { stationOf, stationsOf } from '../../engine/bases';
 import type { CommandError } from '../../engine/commands';
-import { crewNeeds, crewPayPerDayUsd, crewShortages, crewTotals, hiringQuota, type StationNeed } from '../../engine/crews';
+import { agencyQuota, crewNeeds, crewPayPerDayUsd, crewShortages, crewTotals, hiringQuota, type StationNeed } from '../../engine/crews';
 import { priceLevelAt } from '../../engine/era';
 import { convert, money } from '../../engine/money';
 import type { Airline, CrewRole, GameState, StationCrew } from '../../engine/state';
@@ -43,7 +45,7 @@ const familyName = (family: string): string => {
   }
 };
 
-type Action = 'hire' | 'upgrade' | 'rating' | 'release';
+type Action = 'hire' | 'agency' | 'upgrade' | 'rating' | 'release';
 const PAY_STEPS = [1, 1.05, 1.1, 1.2, 1.3];
 
 /**
@@ -137,6 +139,9 @@ function StationPanel({
     .map((a) => ratingFamily(a.typeId));
   const families = [...new Set([...(need ? need.pilots.keys() : []), ...Object.keys(s.pilots), ...fleetFamilies])].sort();
   const quota = hiringQuota(game, world, airline, station);
+  const agency = agencyQuota(airline, station, game.time);
+  const contract = s.contract;
+  const contractPilots = Object.values(contract?.pilots ?? {}).reduce((n, p) => n + p.captains + p.firstOfficers, 0);
   const code = world.airportById.get(station)?.iata ?? station;
   const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
   const level = priceLevelAt(game.time);
@@ -162,6 +167,7 @@ function StationPanel({
   const submit = () => {
     const base = { airlineId: airline.id };
     if (action === 'hire') return run({ type: 'HireCrew', ...base, payload: { station, role, family: role === 'cabin' ? null : family, count } });
+    if (action === 'agency') return run({ type: 'HireCrew', ...base, payload: { station, role, family: role === 'cabin' ? null : family, count, agency: true } });
     if (action === 'release') return run({ type: 'ReleaseCrew', ...base, payload: { station, role, family: role === 'cabin' ? null : family, count } });
     if (action === 'upgrade') return run({ type: 'TrainCrew', ...base, payload: { station, kind: 'upgrade', family, count } });
     if (!fromFamily) return Promise.resolve(false);
@@ -172,6 +178,8 @@ function StationPanel({
       ? role === 'cabin'
         ? t('crew.quoteHireCabin', { weeks: HIRE_WEEKS + CABIN_TRAINING_WEEKS, cost: book(count * CABIN_TRAINING_USD * level) })
         : t('crew.quoteHire', { weeks: HIRE_WEEKS, more: HIRE_WEEKS + TYPE_RATING_WEEKS, cost: book(TYPE_RATING_USD * level) })
+      : action === 'agency'
+        ? t('crew.quoteAgency', { weeks: AGENCY_WEEKS, premium: Math.round(AGENCY_PREMIUM * 100) })
       : action === 'upgrade'
         ? t('crew.quoteUpgrade', { weeks: UPGRADE_WEEKS, cost: book(count * UPGRADE_USD * level) })
         : action === 'rating'
@@ -216,6 +224,9 @@ function StationPanel({
             </tbody>
           </table>
           <p className="muted small">{t('crew.tableNote')}</p>
+          {(contractPilots > 0 || (contract?.cabin ?? 0) > 0) && (
+            <p className="small text--info">{t('crew.contract', { pilots: contractPilots, cabin: contract?.cabin ?? 0, premium: Math.round(AGENCY_PREMIUM * 100) })}</p>
+          )}
         </div>
       )}
 
@@ -233,6 +244,7 @@ function StationPanel({
         <div className="field">
           <span className="field__label">{t('crew.market')}</span>
           <span className="small">{t('crew.quota', { pilots: quota.pilots, captains: Math.min(quota.pilots, quota.captains), rated: Math.min(quota.pilots, quota.rated), cabin: quota.cabin })}</span>
+          <span className="small muted">{t('crew.agencyQuota', { pilots: agency.pilots, captains: agency.captains, cabin: agency.cabin })}</span>
         </div>
       </div>
 
@@ -241,7 +253,7 @@ function StationPanel({
         <label className="field">
           <span className="field__label">{t('crew.action')}</span>
           <select className="input" value={action} onChange={(e) => setAction(e.target.value as Action)}>
-            {(['hire', 'upgrade', 'rating', 'release'] as const).map((a) => (
+            {(['hire', 'agency', 'upgrade', 'rating', 'release'] as const).map((a) => (
               <option key={a} value={a}>
                 {t(`crew.act.${a}`)}
               </option>
