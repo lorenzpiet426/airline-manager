@@ -564,6 +564,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-07 | 11.3: **group accounts** (own P&L per airline + group view; shares, board, career with the parent, judged on the group) | Owner choice (recommended) |
 | 2026-12-07 | **Deploy waits only for the quick tests** (`npm run test:quick`); the 20 long simulation test files (`LONG_TESTS` in vite.config.ts) run in a separate workflow (`tests.yml`, `npm run test:long`) at the same time; local runs at most 4 test workers | Owner request: deploys had grown to 14 min (fleet planning tests alone 10 min); 11 workers × 1.3 GB made the 18 GB Mac swap |
 | 2026-12-08 | **Planners expect rivals to answer fares** (the AI's own rules until they stop moving); start-up plans only as many aircraft as pilots can be ready for; failing proposals leave the inbox | Owner report: following every proposal lost money (fare spiral 80 → 52 %, cancellations from a 6-aircraft plan) |
+| 2026-12-08 | **Planners cost crews as the accounts pay them** (`crewCostPerBlockHourUsd`, incl. training for new crews), **value new routes over a year** (January + July, 75 % of a positive forecast), **add aircraft only after 8 profitable weeks** | Replay: following every proposal still lost money; crews were costed at about half, summer routes lost from September, loss-making airlines kept growing |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1817,9 +1818,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   start-up plans. `approveProposal` marks a failing option; `dropStaleRouteIdeas` daily.
 - Tests: 283 (managers: rivals' answers, stale proposals; the fare tests now start from 150 % — next to Ryanair 60 % is
   about right).
-- **Still open:** the replay airline still loses ≈ €2–6 m a month: the planners' crew estimate is far below what the
-  accounts pay (pool + reserve, training months, agency premium) and small regional jets look cheap. Next: calibrate the
-  planners' costs to the accounts (crews, overhead per aircraft, managers), then replay again.
+- Same day, cost calibration: `crewCostPerBlockHourUsd` (crews.ts) in fleet planning, start-up plans, network timetables
+  and new-destination ranking; `openRouteIdea` values January + July weeks with `newRoutePrudence`; `earning` (8 weeks)
+  gates growth needs (fleetPlanning.ts); same-family replacements pay no training. Tests: 283 (fleet tests: growth only
+  for a profitable airline, growth order for a low-cost airline).
+- Replay now: cash €75 m → €62 m after a year (was €39 m), 3 aircraft, −€0.3…−1.7 m a month. **Still open:** the
+  founders pick small regional jets (cheapest rent) that can't beat Austrian/Ryanair at Vienna; start-up plans could
+  weigh fuel and airport costs per seat better or prefer the low-cost model.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

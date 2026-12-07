@@ -20,7 +20,7 @@ import { standardCabin, stylesFor, totalSeats, type CabinLayout, type CabinStyle
 import type { Command } from './commands';
 import { postMessage } from './core';
 import { creditView } from './debt';
-import { crewCostPerDayUsd, overheadPerDayUsd, roundTripHours, routeWeek, seasonFactor, totalCosts, WEEKLY_AVAILABLE_HOURS } from './economics';
+import { overheadPerDayUsd, roundTripHours, routeWeek, seasonFactor, totalCosts, WEEKLY_AVAILABLE_HOURS } from './economics';
 import { priceLevelAt } from './era';
 import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircraft, earlyReturnFeeUsd, returnLeased } from './fleet';
 import { distanceKm } from './geo';
@@ -28,7 +28,7 @@ import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
 import { entryFares, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
-import { agencyQuota, bookAgency, crewGaps, crewShortWithin, hiringQuota } from './crews';
+import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
@@ -84,8 +84,10 @@ interface Need {
 }
 
 const usdToBook = (state: GameState, currency: string) => (state.fx[currency] ?? 1) / (state.fx.USD ?? 1);
-const crewPerHour = (world: EngineWorld, type: AircraftType, seats: number, cabin: CabinLayout, country: string) =>
-  (crewCostPerDayUsd(world, type, seats, country, cabin) * 7) / WEEKLY_AVAILABLE_HOURS[type.category];
+/** Crews per block hour (USD) as the accounts pay them (crewCostPerBlockHourUsd, at the year's cost level); `hiring`:
+ * crews still to be found and trained. */
+const crewPerHour = (state: GameState, world: EngineWorld, airline: Airline, type: AircraftType, seats: number, cabin: CabinLayout, station: string, hiring = true) =>
+  crewCostPerBlockHourUsd(world, airline, type, seats, cabin, station, undefined, hiring) * conditionsOf(state, world).levels.costs;
 /** Owning: straight-line depreciation to the residual value over the rest of its life, plus the cost of capital. */
 const ownWeeklyUsd = (price: number, age: number) => (price * P.capitalRate + (price * (1 - P.residual)) / Math.max(5, P.lifeYears - age)) / 52;
 
@@ -242,6 +244,16 @@ function routeNeeds(state: GameState, world: EngineWorld, a: Aircraft): { km: nu
 
 // ─── Finding the needs ──────────────────────────────────────────────────────────
 
+/** Weeks of results a fleet head looks at before adding aircraft. */
+const EARNING_WEEKS = 8;
+
+/** The airline made money over the last weeks (all costs; a young airline with fewer weeks: not yet). */
+function earning(state: GameState, airline: Airline): boolean {
+  const weeks = state.finance[airline.id]?.history.slice(-EARNING_WEEKS) ?? [];
+  if (weeks.length < EARNING_WEEKS) return false;
+  return weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) > 0;
+}
+
 function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need[] {
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
@@ -275,7 +287,9 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   }
 
   // Growth: only when no aircraft stands idle and none is already coming for growth.
-  if (!idle && !growthComing) {
+  // Growth only while the airline makes money (the last eight weeks, after all costs): a loss-making airline fixes its
+  // network before it adds aircraft (2026-12-08). Replacements and resizing go on.
+  if (!idle && !growthComing && earning(state, airline)) {
     // Full routes whose aircraft are all busy: another aircraft for more flights.
     for (const route of Object.values(state.routes)) {
       if (route.airlineId !== airline.id) continue;
@@ -351,7 +365,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
     });
     gross += (w.revenue - totalCosts(w.costs)) / 2;
   }
-  const margin = gross - crewPerHour(world, o.type, o.seats, o.cabin, station.country) * roundTripHours(o.type, km) * freq;
+  const margin = gross - crewPerHour(state, world, airline, o.type, o.seats, o.cabin, station.id) * roundTripHours(o.type, km) * freq;
   return margin > 0 ? margin * P.newRoutePrudence : margin;
 }
 
@@ -472,7 +486,9 @@ function weigh(state: GameState, world: EngineWorld, airline: Airline, need: Nee
   // A replacement keeps the fleet's size; another aircraft adds to the head office (sales, planning, admin).
   const overhead = need.old ? 0 : (overheadPerDayUsd(world, station.country, 1) - overheadPerDayUsd(world, station.country, 0)) * 7 * priceLevelAt(state.time) * overheadFactor(airline);
   const own = o.weeklyUsd + extra + overhead;
-  const newPerHour = crewPerHour(world, o.type, o.seats, o.cabin, station.country);
+  // A replacement of the same type family keeps its pilots (no new type rating); other aircraft need crews hired.
+  const sameFamily = !!need.old && ratingFamily(need.old.typeId) === ratingFamily(o.type.id);
+  const newPerHour = crewPerHour(state, world, airline, o.type, o.seats, o.cabin, station.id, !sameFamily);
   if (need.old) {
     // A replacement: the new aircraft flies the old one's flights, the old one leaves (its costs end, a lease returned
     // early costs a fee).
@@ -491,7 +507,8 @@ function weigh(state: GameState, world: EngineWorld, airline: Airline, need: Nee
     if (gain === null || ref === null) return null;
     const hours = aircraftHours(state, old.id);
     const year = yearFactor(state, world, pkg.keys());
-    const oldPerHour = crewPerHour(world, getAircraftType(old.typeId), old.seats, old.cabin, station.country);
+    // The old aircraft's crews are there (no training); the new type's are hired if it's a new family.
+    const oldPerHour = crewPerHour(state, world, airline, getAircraftType(old.typeId), old.seats, old.cabin, station.id, false);
     const fee = old.lease && old.lease.endAt > o.arrival ? earlyReturnFeeUsd(old, o.arrival) : 0;
     const truth = (gain - ref) * year - (newPerHour - oldPerHour) * hours - own + keepWeeklyUsd(state, airline, old) - fee / P.feeWeeks;
     return { o, truth, ...(fee ? { fee } : {}) };

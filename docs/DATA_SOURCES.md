@@ -1108,6 +1108,21 @@ in the inbox.
   month. The airline still lost money (≈ −€2–6 m a month): small regional jets (the cheapest leases) carry crew costs
   of ≈ €2 m a year each at Austrian pay, and new crews are paid for months of training before they fly — costs the
   planners' quick crew estimate (`crewCostPerDayUsd`) leaves out. Calibrating that estimate is the next step.
+- **Crew costs in planners' sums (same day):** `crewCostPerBlockHourUsd` (crews.ts) — pilots and cabin crew per block
+  hour as `crewNeeds` sizes them (750/800 block hours a year, +10 % reserve, more hours at low-cost airlines), at the
+  agreed pay and business model, plus new crews' training (13 weeks' pay and the type rating, cabin training) spread
+  over three years of flying; ≈ US$ 650–740 an hour for an A320 in Austria, about twice the old estimate (10 pilots per
+  aircraft working every available hour). Used by fleet planning, start-up plans, the head of network's timetables
+  and — new — the ranking of new destinations (which left crews out). A replacement of the same type family pays no
+  training.
+- **New routes over a whole year:** the head of network values a destination at a January and a July week of the coming
+  year (as the fleet planners do) and counts on 75 % of a positive forecast; judged by the week it was proposed, a route
+  looked good all summer and lost money from September.
+- **Growth only while earning:** the head of fleet proposes extra aircraft (full routes, new routes) only when the last
+  eight weeks made money after all costs; replacements and resizing go on.
+- Replay after all of this (same start): 3 aircraft, cash €75 m → €62 m after a year (was €39 m), monthly −€0.3…−1.7 m.
+  The founders still picked small regional jets (cheapest rent) whose fuel (≈ 45 % of revenue), airport and handling
+  costs per seat can't match Austrian and Ryanair at Vienna; a newcomer there needs a low-cost model or larger aircraft.
 
 ## How to refresh the data
 ```bash

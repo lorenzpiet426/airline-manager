@@ -8,7 +8,7 @@ import { baseRight } from '../../engine/bases';
 import { certificateDate, certified, groupIds, subsidiaryCosts } from '../../engine/group';
 import { convert, money } from '../../engine/money';
 import { pairsOfAircraft } from '../../engine/schedule';
-import type { Airline, GameState } from '../../engine/state';
+import { pnlCosts, type Airline, type GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand, setActiveAirline } from '../../game/store';
@@ -74,9 +74,8 @@ function AirlinesPanel({ game, world, ids, shownId }: { game: GameState; world: 
   const lastWeek = (a: Airline) => {
     const w = game.finance[a.id]?.history.at(-1);
     if (!w) return null;
-    const revenue = (w.lines.revenue ?? 0) + (w.lines.ancillary ?? 0);
-    const costs = Object.entries(w.lines).reduce((n, [k, v]) => n + (k === 'revenue' || k === 'ancillary' ? 0 : (v ?? 0)), 0);
-    return { revenue: inParent(a, revenue), result: inParent(a, revenue - costs) };
+    // Revenue includes the extras sold (ancillary).
+    return { revenue: inParent(a, w.lines.revenue), result: inParent(a, w.lines.revenue - pnlCosts(w.lines)) };
   };
   let cash = 0;
   let revenue = 0;

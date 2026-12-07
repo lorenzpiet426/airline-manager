@@ -19,6 +19,7 @@ import type { Department } from '../data/managers';
 import type { GameState } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
+import { startModel } from './businessModel';
 import { buildEngineWorld } from './world';
 import { slow } from '../testing/slow';
 
@@ -64,6 +65,9 @@ describe('fleet planning (head of fleet)', () => {
     const { state, airlineId, mg } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
     hire(state, airlineId, 'fleet', 4);
     hire(state, airlineId, 'network', 4);
+    // Heads add aircraft only while the airline makes money (the last eight weeks): made profitable for the test.
+    advance(state, world, simTime(2026, 7, 9));
+    for (const w of state.finance[airlineId]!.history.slice(-8)) w.lines.revenue += 1_000_000;
     advance(state, world, simTime(2026, 7, 12));
     const p = mg().proposals.find((x) => x.kind === 'acquire');
     expect(p).toBeDefined();
@@ -216,6 +220,9 @@ describe('fleet planning (head of fleet)', () => {
     expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: 'LEBL', aircraftId: '', frequency: 0, fareFactor: 0.9, flights: [6 * 60, 12 * 60, 18 * 60].map((dep) => ({ aircraftId: 'T2', dep, days: DAYS_ALL, groundMin: 40 })) } }).ok).toBe(true);
     for (const r of Object.values(state.routes)) r.openedAt = 0;
     state.airlines[airlineId]!.parentRating = 'A';
+    // A low-cost airline (crews paid less and flying more): its new routes pay for new aircraft, a network airline's at
+    // Vienna don't (2026-12-08, crews costed as the accounts pay them).
+    startModel(state.airlines[airlineId]!, 'lowcost');
     advance(state, world, simTime(2026, 8, 9));
     // Twelve good weeks (made profitable for the test: a young airline's first weeks rarely are); the head looks at
     // growth on the 10th.

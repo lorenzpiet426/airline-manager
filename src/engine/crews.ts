@@ -241,6 +241,33 @@ function yearlyPayUsd(role: CrewRole, long: boolean): number {
   return role === 'captain' ? pilot * CAPTAIN_PAY : role === 'firstOfficer' ? pilot * FIRST_OFFICER_PAY : CABIN_CREW_COST_USD;
 }
 
+/** New crews' training paid before they fly (about 13 weeks of pay and the type rating), spread over this many years of
+ * flying in planners' sums. */
+const TRAINING_YEARS = 3;
+
+/**
+ * What crews cost per block hour flown (USD, × the year's cost level by the caller), the way the accounts pay them
+ * (2026-12-08): pilots and cabin crew sized by the hours they may fly a year plus the reserve (as `crewNeeds`), at the
+ * airline's agreed pay and business model, and — for crews still to be hired — their training spread over three years.
+ * Planners used a per-aircraft crew estimate that came to about half of this.
+ */
+export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, type: AircraftType, seats: number, cabin: Aircraft['cabin'] | undefined, station: string, blockMin = type.category === 'widebody' ? 9.5 * 60 : 2 * 60, hiring = true): number {
+  const long = type.category === 'widebody';
+  const p = pilotsPerFlight(blockMin);
+  const captains = Math.floor(p / 2);
+  const hours = crewHoursFactor(airline);
+  const reserve = 1 + CREW_RESERVE;
+  const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
+  const wages = wageFactor(world, country);
+  const pilotYear = captains * yearlyPayUsd('captain', long) + (p - captains) * yearlyPayUsd('firstOfficer', long);
+  const pilots = ((pilotYear * groupPay(world, airline, station, 'pilots')) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * reserve;
+  const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * hours)) * reserve;
+  // Training of new pilots (paid weeks and the rating) and cabin crew, per block hour over three years of flying.
+  const pilotTraining = hiring ? ((p * reserve) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * (((pilotYear / p) * (HIRE_WEEKS + TYPE_RATING_WEEKS)) / 52 + TYPE_RATING_USD) / TRAINING_YEARS : 0;
+  const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin) * reserve) / (CABIN_HOURS_YEAR * hours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
+  return (pilots + cabinCrew + pilotTraining + cabinTraining) * wages;
+}
+
 /** Salaries of all crews per day (USD; × the cost level of the year by the caller), incl. those still in training. */
 export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: Airline): number {
   let total = 0;

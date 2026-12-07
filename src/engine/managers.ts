@@ -30,10 +30,10 @@ import {
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, fareRange, type Command } from './commands';
 import { book, postMessage } from './core';
-import { bookAgency, crewGaps, crewShortWithin, crewShortfall } from './crews';
+import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { competitorsOn, crewCostPerDayUsd, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { competitorsOn, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -448,7 +448,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const anticipate = rivalsSettle(state, world, state.airlines[route.airlineId]!);
   // Crews cost by the hour flown: a pattern with more flights must earn its crews.
-  const crewPerHour = (crewCostPerDayUsd(world, type, a.seats, from.country, a.cabin) * 7) / WEEKLY_AVAILABLE_HOURS[type.category];
+  const crewPerHour = crewCostPerBlockHourUsd(world, state.airlines[route.airlineId]!, type, a.seats, a.cabin, route.originId) * conditions.levels.costs;
   const rotation = roundTripHours(type, route.distanceKm);
   const candidates: { specs: FlightSpec[]; score: number }[] = [];
   const consider = (specs: FlightSpec[]) => {
@@ -642,7 +642,6 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   for (const p of airline.mgmt!.proposals) {
     for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) if (o.command.type === 'OpenRoute' && !o.unavailable) served.add(o.command.payload.destinationId);
   }
-  const date = toDate(state.time);
   const conditions = conditionsOf(state, world);
   const reachable = [...world.airportById.values()]
     .filter((d) => d.id !== originId && !served.has(d.id) && (d.size === 'large' || d.size === 'medium') && d.longestRunwayM >= type.takeoffM)
@@ -667,17 +666,28 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
   const anticipate = rivalsSettle(state, world, airline);
+  const crewHour = crewCostPerBlockHourUsd(world, airline, type, a.seats, a.cabin, originId) * conditions.levels.costs;
   // The destinations that look best for it (more than the head will show: some fail on slots, curfews or crews).
-  // Each destination at a few entry fares: newcomers win travellers from the established airlines with lower prices.
-  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: ReturnType<typeof routeWeek> }[] = [];
+  // Each destination at a few entry fares (newcomers win travellers from the established airlines with lower prices),
+  // over a whole year: a January and a July week of the coming year, as the fleet planners do — a route judged by this
+  // week alone looked good all summer and lost money from September (2026-12-08). Like them, the head counts on less
+  // than a new route's first forecast (rivals react, the best-looking destination is often over-estimated).
+  type YearWeek = { revenue: number; loadFactor: number; demand: number; result: number };
+  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: YearWeek }[] = [];
+  const year = toDate(state.time + 180 * DAY).getUTCFullYear();
+  const dates = [new Date(Date.UTC(year, 0, 15)), new Date(Date.UTC(year, 6, 15))];
   for (const { d, km } of options) {
     const freq = Math.min(14, Math.floor(idle.free / roundTripHours(type, km)));
     if (freq < 3) continue;
     const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
     let best: (typeof ranked)[number] | null = null;
     for (const fare of entryFares(state, origin, d)) {
-      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate });
-      const est = w.revenue - totalCosts(w.costs) + noise * w.revenue;
+      const weeks = dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate }));
+      const avg = (f: (w: (typeof weeks)[number]) => number) => weeks.reduce((n, w) => n + f(w), 0) / weeks.length;
+      // After the crews the flights need (as the accounts pay them).
+      const result = avg((w) => w.revenue - totalCosts(w.costs)) - crewHour * roundTripHours(type, km) * freq;
+      const w: YearWeek = { revenue: avg((x) => x.revenue), loadFactor: avg((x) => x.loadFactor), demand: avg((x) => x.demand), result };
+      const est = (result > 0 ? result * FLEET_PLAN.newRoutePrudence : result) + noise * w.revenue;
       if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, km, freq, fare, est, w };
     }
     if (best) ranked.push(best);
@@ -704,8 +714,10 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     const sim = structuredClone(state);
     const r = applyCommand(sim, world, command);
     const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
-    const truth = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
-    if (!truth) continue;
+    const outlook = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
+    if (!outlook) continue;
+    // The effect on the timetable as it is (this week), after crews; the ranking above is the year's.
+    const truth = { result: outlook.result - crewHour * roundTripHours(type, best.km) * freq };
     // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
     // crews would be cancelled and passengers compensated. The head waits until HR has the people.
     if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewNow) {
