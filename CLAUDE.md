@@ -567,6 +567,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Planners cost crews as the accounts pay them** (`crewCostPerBlockHourUsd`, incl. training for new crews), **value new routes over a year** (January + July, 75 % of a positive forecast), **add aircraft only after 8 profitable weeks** | Replay: following every proposal still lost money; crews were costed at about half, summer routes lost from September, loss-making airlines kept growing |
 | 2026-12-08 | **Planners also expect rivals' extra flights** (`rivalsDefend`: home rival +40 %, network +25 %, low-cost +15 % from their bases) | Start-up plans rated Vienna routes ≈ 2× too high; after the fix a new VIE airline following every proposal is about break-even |
 | 2026-12-08 | **Measured airports = Eurostat reporting countries only** (ICAO prefixes in realAirlines.ts) | Chicago etc. counted as measured, so US domestic routes looked unflown (demand ÷ 18, rivals ≤ 3 flights a week) |
+| 2026-12-08 | **US routes from the US DOT's DB1B ticket sample** (travellers, fares without taxes; public domain); founders also look at destinations nobody flies non-stop; a founders' message when no plan pays | Owner: no start-up plan in the US; the European-fitted model had US trunk routes at about half their real travellers |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1836,8 +1837,12 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Owner: US startups got no start-up plan. Cause: `measuredAt` true for every Eurostat origin (incl. US airports with
   flights to Europe) → US domestic routes "unflown" (demand ÷ 18 by `unservedDemand`, rivals capped at 3 a week since
   6.1). `reportsToEurostat` (ICAO prefixes) in realAirlines.ts. Chicago–LaGuardia now 7,600 a week, rivals 63 flights.
-- **Still open: US demand calibration** (gravity fitted to Austria; reality ≈ 2–2.5× higher on US trunk routes) — needs
-  BTS T-100/DB1B (public domain). Until then a startup at ORD/ATL/LAS/DEN/MCO still gets no plan (JFK gets two weak ones).
+- Same day: **US calibration with BTS DB1B 2024** (`npm run data:bts` → `routes-bts.json`, 26,120 pairs; DATA_SOURCES
+  "US routes"): `RealAirlines.travellers/travellersFrom`, `tripsBetween`/`TRIPS_DEMAND_FACTOR`, `Market.trips`,
+  `tripFareUsd`/`US_FARE_NET`/`FUEL_2024` (economics.ts); rivals' flights add hub transfers on trip markets; `unflown`
+  (fleetPlanning.ts) in founders' and network destinations; message `startupNoPlan`; Data sources credit; `us.test.ts`
+  (long tests). Southwest 141.5 m passengers in a simulated year (real ≈ 140 m). **Still open:** US network airlines'
+  load factors ≈ 0.57 (connections, regional partners); LAS/DEN/MCO startups get no plan.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

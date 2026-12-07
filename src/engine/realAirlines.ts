@@ -43,6 +43,12 @@ export interface RealAirline {
   startup?: { founded: string };
 }
 
+export interface Travellers {
+  weekly: number;
+  fareUsd: number | null;
+  nonstop: number;
+}
+
 export interface RealRoute {
   airline: string;
   a: string;
@@ -65,6 +71,11 @@ export interface RealAirlines {
   observedWeeklyPax(from: string, to: string): number | null;
   /** True when Eurostat measured this airport's routes (so a route missing there didn't fly in the measured season). */
   measuredAt(airport: string): boolean;
+  /** Travellers a week from `from` to the final destination `to` (connections included), their average one-way fare
+   * (US$) and the share flying non-stop — US domestic trips from the US DOT's DB1B ticket sample; null elsewhere. */
+  travellers?(from: string, to: string): Travellers | null;
+  /** All destinations with measured travellers from an airport (US DB1B), most travellers first. */
+  travellersFrom?(from: string): readonly [string, Travellers][];
   /** Average seats per flight measured on this route in this direction (all airlines, Eurostat), or null. */
   observedSeatsPerFlight(from: string, to: string): number | null;
   /** All real-world routes touching an airport (any airline). */
@@ -84,6 +95,8 @@ interface AirlinesJson { airlines: { id: string; name: string; iata: string | nu
 interface NetworksJson { season: string; airlines: { id: string; hubs: string[]; bases: string[]; routes: Omit<RealRoute, 'airline'>[] }[] }
 interface DetailsJson { airlines: { id: string; model: BusinessModel; fleet: FleetLine[] }[] }
 interface RegistersJson { aircraft: Record<string, [string, string, number | null][]> }
+/** routes-bts.json: [from, to, travellers a week, average fare US$ | null, non-stop share]. */
+interface TravellersJson { routes: [string, string, number, number | null, number][] }
 interface EurostatJson { routes: { from: string; to: string; weeklyPax: number; weeklySeats?: number; weeklyFlights?: number }[] }
 
 /**
@@ -103,6 +116,7 @@ export function buildRealAirlines(
   registers: RegistersJson,
   eurostat?: EurostatJson,
   history?: AirlineHistory,
+  od?: TravellersJson,
 ): RealAirlines {
   const observed = new Map((eurostat?.routes ?? []).filter((r) => r.weeklyPax > 0).map((r) => [`${r.from}>${r.to}`, r.weeklyPax]));
   const seatsPerFlight = new Map(
@@ -136,9 +150,14 @@ export function buildRealAirlines(
     });
     routesBy.set(net.id, net.routes.map((r) => ({ ...r, airline: net.id })));
   }
-  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)));
+  const trips = new Map((od?.routes ?? []).map(([from, to, weekly, fareUsd, nonstop]) => [`${from}>${to}`, { weekly, fareUsd, nonstop }]));
+  const tripsFrom = new Map<string, [string, Travellers][]>();
+  for (const [from, to, weekly, fareUsd, nonstop] of od?.routes ?? []) (tripsFrom.get(from) ?? tripsFrom.set(from, []).get(from)!).push([to, { weekly, fareUsd, nonstop }]);
+  for (const list of tripsFrom.values()) list.sort((x, y) => y[1].weekly - x[1].weekly);
+  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)), trips.size ? (from, to) => trips.get(`${from}>${to}`) ?? null : undefined);
   return {
     ...base,
+    ...(tripsFrom.size ? { travellersFrom: (from: string) => tripsFrom.get(from) ?? [] } : {}),
     ...(history ? { history } : {}),
     facts: (id) => {
       const a = info.get(id);

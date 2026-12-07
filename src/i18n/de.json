@@ -327,7 +327,8 @@
     "certificateReady": "{{name}} hat ihr Luftverkehrsbetreiberzeugnis: Sie darf jetzt fliegen.",
     "groupTransfer": "{{amount}} von {{from}} erhalten.",
     "groupAircraft": "{{registration}} ist von {{from}} gekommen (in deinen Farben lackiert).",
-    "groupSupport": "{{name}} hatte kein Geld mehr: Die Muttergesellschaft hat {{amount}} eingezahlt."
+    "groupSupport": "{{name}} hatte kein Geld mehr: Die Muttergesellschaft hat {{amount}} eingezahlt.",
+    "startupNoPlan": "Dein Gründungsteam hat ab {{hub}} keinen Startplan gefunden, der als {{model}} Geld verdient: Die großen Airlines dort würden deine Preise mitgehen und mehr Flüge anbieten. Echte Start-ups beginnen als Billigairline (Geschäftsmodell), auf Strecken, die niemand nonstop fliegt, oder von einem kleineren Heimatflughafen. Du kannst trotzdem selbst Flugzeuge leasen und Strecken planen (Flotte, Netzwerk)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -860,7 +861,8 @@
       "fed": "Tägliche Wechselkurse seit 1971 (inkl. Schilling und der anderen alten Euro-Währungen), für den Geschichte-Bildschirm und historische Startjahre.",
       "slots": "Welche Flughäfen slot-koordiniert sind, ihre erklärten Kapazitäten und Auslastung (IATA Worldwide Airport Slot Guidelines, Kapazitätsberichte der Koordinatoren); Slotpreise aus berichteten Verkäufen (Heathrow).",
       "bis": "Leitzinsen seit 1970 für jede Währung: die Basis der Zinsen für Kredite, Anleihen und Guthaben (Quelle: BIZ). Keine offizielle Übersetzung der BIZ.",
-      "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5)."
+      "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5).",
+      "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines."
     }
   },
   "timetable": {

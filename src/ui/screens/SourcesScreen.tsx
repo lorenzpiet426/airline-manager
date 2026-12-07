@@ -13,6 +13,7 @@ const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
   { key: 'wikipedia', name: 'Wikipedia (English) — Wikipedia contributors', licence: 'CC BY-SA 4.0', url: 'https://en.wikipedia.org/' },
   { key: 'wikidata', name: 'Wikidata', licence: 'CC0', url: 'https://www.wikidata.org/' },
   { key: 'eurostat', name: 'Eurostat — air passenger transport (avia_par)', licence: 'Eurostat reuse policy', url: 'https://ec.europa.eu/eurostat' },
+  { key: 'bts', name: 'U.S. DOT Bureau of Transportation Statistics — Airline Origin and Destination Survey (DB1B)', licence: 'Public domain', url: 'https://www.transtats.bts.gov/' },
   { key: 'eia', name: 'U.S. Energy Information Administration — jet fuel prices', licence: 'Public domain', url: 'https://www.eia.gov/' },
   { key: 'bls', name: 'U.S. Bureau of Labor Statistics — consumer price index (CPI-U)', licence: 'Public domain', url: 'https://www.bls.gov/cpi/' },
   { key: 'bis', name: 'Bank for International Settlements (BIS) — central bank policy rates', licence: 'BIS terms: free use, source cited', url: 'https://data.bis.org/topics/CBPOL' },

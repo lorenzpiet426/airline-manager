@@ -1146,6 +1146,29 @@ overseas departments; by ICAO prefix) count as measured.
   each way against ≈ 15–20 thousand in reality; a US startup still finds hardly a profitable plan. A calibration with the
   US DOT's public-domain route statistics (BTS T-100 / DB1B) is the next step for American games.
 
+## US routes: DB1B ticket sample (2026-12-08)
+- **Source:** US DOT Bureau of Transportation Statistics, *Airline Origin and Destination Survey (DB1B), Market table*,
+  2024 Q1–Q4 (TranStats PREZIP files `Origin_and_Destination_Survey_DB1BMarket_2024_{1..4}.zip`, ≈ 100 MB each,
+  downloaded 2026-12-07). **Public domain** (US government work). A 10 % sample of the tickets sold by US airlines: one
+  row per directional market (origin → final destination of a trip, connections included) with passengers and fare.
+- **Processing** (`npm run data:bts`: tools/download-bts-db1b.ts, tools/build-bts-routes.ts → `routes-bts.json`): US
+  domestic pairs (US, Puerto Rico, US Virgin Islands; IATA → ICAO via OurAirports), passengers × 10, a year's weekly
+  average; average one-way fare without bulk fares and fares below US$ 25 (awards); share of non-stop trips; pairs with
+  ≥ 15 travellers a week each way (26,120 directional pairs from 32.8 m rows).
+- **Use:** a US pair's market = its measured travellers (both directions averaged; `TRIPS_DEMAND_FACTOR` 1) instead of
+  the gravity model, which was fitted to routes from Austria (Chicago–LaGuardia: model 7,600 a week, DB1B ≈ 14,800).
+  The airlines' weekly flights on such a route add the travellers changing planes at their hubs. The market fare is the
+  fare paid × 0.85 (US ticket taxes and fees: 7.5 % excise tax, segment fee, passenger facility charge, September 11
+  fee) at the 2024 jet fuel price (US$ 2.50 a gallon). Compared with the European-fitted fare formula, US fares are
+  ≈ 1.5× on routes under 800 km, ≈ 1.2× at 800–1,500 km, ≈ 1.0 at 1,500–2,500 km and ≈ 0.9 beyond.
+- **Start-ups:** founders and the head of network also look at the destinations with the most travellers but no
+  non-stop flight (≤ 30 % non-stop, no airline listed) — where Breeze and Avelo began. Where no plan pays, the founders
+  say so once (message `startupNoPlan`).
+- **Check (one simulated year of the real airlines):** Southwest 141.5 m passengers (real 2024 ≈ 140 m), load factor
+  0.88 (real ≈ 0.80); Delta, United and American only ≈ 0.57 (real ≈ 0.85: their connecting traffic and regional
+  partners are only partly modelled — known gap). Start-up plans: Chicago 4, New York 2–3, Atlanta 1 (network); Las
+  Vegas, Denver, Orlando none over a whole year (their home low-cost airlines match any fare).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

@@ -327,7 +327,8 @@
     "certificateReady": "{{name}} has its air operator certificate: it may fly now.",
     "groupTransfer": "{{amount}} received from {{from}}.",
     "groupAircraft": "{{registration}} has joined from {{from}} (painted in your colours).",
-    "groupSupport": "{{name}} had no money left: the parent put in {{amount}}."
+    "groupSupport": "{{name}} had no money left: the parent put in {{amount}}.",
+    "startupNoPlan": "Your founding team found no start-up plan from {{hub}} that earns money as a {{model}}: the big airlines there would match your fares and add flights. Real start-ups begin as low-cost airlines (Business model), on routes nobody flies non-stop, or from a smaller home airport. You can still lease aircraft and plan routes yourself (Fleet, Network)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -860,7 +861,8 @@
       "fed": "Daily exchange rates since 1971 (incl. the Austrian schilling and the other old euro currencies), for the History screen and historical start years.",
       "slots": "Which airports are slot-coordinated, their declared capacities and how full they are (IATA Worldwide Airport Slot Guidelines, coordinators' capacity reports); slot prices from reported sales (Heathrow).",
       "bis": "Central bank rates since 1970 for every currency: the base of the interest on loans, bonds and cash (Source: BIS).",
-      "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5)."
+      "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5).",
+      "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights."
     }
   },
   "timetable": {

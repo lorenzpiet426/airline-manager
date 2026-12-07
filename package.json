@@ -19,7 +19,8 @@
     "data:cpi": "node tools/download-cpi.ts && node tools/build-cpi.ts",
     "data:history": "node tools/download-history.ts && node tools/build-history.ts && node tools/build-airport-history.ts",
     "data:airlines:history": "node tools/download-airlines-history.ts && node tools/build-airline-history.ts",
-    "data:rates": "node tools/download-policy-rates.ts && node tools/build-policy-rates.ts"
+    "data:rates": "node tools/download-policy-rates.ts && node tools/build-policy-rates.ts",
+    "data:bts": "node tools/download-bts-db1b.ts && node tools/build-bts-routes.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

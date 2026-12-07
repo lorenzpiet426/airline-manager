@@ -237,7 +237,7 @@ export function buildModelledAirlines(input: ModelledInput): RealAirlines {
     });
     routesBy.set(c.id, routes);
   }
-  return fromParts(real.season, airlines, routesBy, real.observedWeeklyPax);
+  return fromParts(real.season, airlines, routesBy, real.observedWeeklyPax, undefined, undefined, real.travellers);
 }
 
 /** Builds the lookup object the engine uses from a list of airlines and their routes. */
@@ -248,6 +248,7 @@ export function fromParts(
   observedWeeklyPax: RealAirlines['observedWeeklyPax'],
   observedSeatsPerFlight: RealAirlines['observedSeatsPerFlight'] = () => null,
   measured: ReadonlySet<string> = new Set(),
+  travellers?: RealAirlines['travellers'],
 ): RealAirlines {
   const byId = new Map(airlines.map((a) => [a.id, a]));
   const byPair = new Map<string, RealRoute[]>();
@@ -270,6 +271,7 @@ export function fromParts(
     observedWeeklyPax,
     observedSeatsPerFlight,
     measuredAt: (airport) => measured.has(airport),
+    ...(travellers ? { travellers } : {}),
     routesAt: (airport) => byAirport.get(airport) ?? [],
     on(from, to) {
       const [a, b] = from < to ? [from, to] : [to, from];

@@ -377,7 +377,7 @@ export function eraAirlinesOn(y: EraYear, real: RealAirlines, date: Date): RealA
     return (!from || from <= day) && (!until || day < until);
   });
   const routes = new Map(active.map((a) => [a.id, y.routes.get(a.id) ?? []]));
-  const result = fromParts(real.season, active, routes, real.observedWeeklyPax, real.observedSeatsPerFlight);
+  const result = fromParts(real.season, active, routes, real.observedWeeklyPax, real.observedSeatsPerFlight, undefined, real.travellers);
   return { ...result, eraChanges: y.changes };
 }
 

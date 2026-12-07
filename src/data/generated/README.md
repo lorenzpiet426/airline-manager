@@ -19,6 +19,7 @@ reusing them.
 | `airport-history.json` | OurAirports closed airports (public domain), Wikidata airport dates (CC0), Wikipedia dates entered by hand | public domain / CC0 — facts |
 | `airline-history.json` | Closed airlines and founding days: Wikidata (CC0); historical fleets: English Wikipedia airline fleet tables | **CC BY-SA 4.0** — attribution: Wikipedia contributors, Wikidata |
 | `economy-history.json` | World Bank WDI population, GDP per person, air passengers (CC BY 4.0) | CC BY 4.0 — attribution: World Bank |
+| `routes-bts.json` | US DOT/BTS Airline Origin and Destination Survey DB1B Market, 2024 (10 % ticket sample × 10) | public domain |
 
 "CC BY-SA 4.0" (share-alike) means anyone may reuse and change these files, but must credit the source and publish
 their changed versions under the same licence. https://creativecommons.org/licenses/by-sa/4.0/

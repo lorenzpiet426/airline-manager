@@ -461,13 +461,29 @@ function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline
   const real = world.realAirlines;
   const byRoute = real
     ? all
-        .map((d) => ({ d, pax: real.observedWeeklyPax(station.id, d.id) ?? 0 }))
+        .map((d) => ({ d, pax: real.observedWeeklyPax(station.id, d.id) ?? real.travellers?.(station.id, d.id)?.weekly ?? 0 }))
         .filter((x) => x.pax > 0)
         .sort((x, y) => y.pax - x.pax)
         .slice(0, count)
         .map((x) => x.d)
     : [];
-  return [...new Set([...byMarket, ...byRoute])];
+  return [...new Set([...byMarket, ...byRoute, ...unflown(world, station, all, count)])];
+}
+
+/** Destinations with many travellers but no non-stop flight (US DB1B: they change planes today) — where real start-ups
+ * such as Breeze and Avelo begin, away from the big airlines' routes (2026-12-08). */
+export function unflown(world: EngineWorld, station: Airport, allowed: readonly Airport[], count: number): Airport[] {
+  const real = world.realAirlines;
+  if (!real?.travellersFrom) return [];
+  const ok = new Map(allowed.map((d) => [d.id, d]));
+  const out: Airport[] = [];
+  for (const [to, t] of real.travellersFrom(station.id)) {
+    if (out.length >= count) break;
+    const d = ok.get(to);
+    if (!d || t.nonstop > 0.3 || real.on(station.id, to).length) continue;
+    out.push(d);
+  }
+  return out;
 }
 
 interface Weighed {
@@ -970,6 +986,12 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
         },
       },
     });
+  }
+  // Nothing pays from this hub with this business model: the founders say so once (rather than an empty inbox), with
+  // what real start-ups do — a low-cost model, routes nobody flies non-stop, or another home airport (2026-12-08).
+  if (!ideas.length) {
+    if ((airline.mgmt.reviewed.startupCount ?? 0) === 1) postMessage(state, { airlineId: airline.id, kind: 'startupNoPlan', level: 'caution', params: { hub: hub.iata ?? hub.id, model: setupOf(airline).model } });
+    return;
   }
   // Different ways to start: the best plan of each kind of aircraft (turboprop, regional, narrow-body, wide-body) first,
   // then the other way (lease or purchase) of those types side by side, then the rest.

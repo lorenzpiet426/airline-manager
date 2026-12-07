@@ -133,8 +133,10 @@ export interface Market {
   annualPax: number;
   /** Passengers per week in each direction. */
   weeklyPax: number;
-  /** True when the passenger numbers were measured (Eurostat) rather than estimated by the gravity model. */
+  /** True when the passenger numbers were measured (Eurostat, or US trips) rather than estimated by the gravity model. */
   observed: boolean;
+  /** Measured as travellers' trips (US DB1B), not as passengers on the non-stop flights (Eurostat). */
+  trips?: boolean;
   /** Share of business travellers (pay more, care less about price). */
   businessShare: number;
   /** One-way flights per week by the airlines already flying here (not yet shown as AI airlines). */
@@ -192,6 +194,7 @@ export function knownUnserved(world: EngineWorld, a: Airport, b: Airport): boole
   const real = world.realAirlines;
   if (!real || BANNED_COUNTRIES.has(a.country) || BANNED_COUNTRIES.has(b.country)) return false;
   if (real.observedWeeklyPax(a.id, b.id) !== null || real.observedWeeklyPax(b.id, a.id) !== null) return false;
+  if (real.travellers?.(a.id, b.id) || real.travellers?.(b.id, a.id)) return false;
   // Missing at an airport Eurostat measures: no flights in the measured summer, even if a list names an airline (new
   // since, winter-only or outdated — those fly a thin schedule, see competitorsOn).
   if (real.measuredAt(a.id) || real.measuredAt(b.id)) return true;
@@ -205,6 +208,18 @@ function unservedDemand(world: EngineWorld, a: Airport, b: Airport, km: number, 
   const k = km < 1500 ? UNSERVED_K.short : km < 4000 ? UNSERVED_K.medium : UNSERVED_K.long;
   return weekly / (1 + weekly / k);
 }
+
+/** Travellers per week and direction between two airports by the US DOT's ticket sample (both directions averaged, as
+ * the market is symmetric), or null without such data. */
+function tripsBetween(world: EngineWorld, a: Airport, b: Airport): number | null {
+  const real = world.realAirlines;
+  const ab = real?.travellers?.(a.id, b.id) ?? null;
+  const ba = real?.travellers?.(b.id, a.id) ?? null;
+  if (!ab && !ba) return null;
+  return ((ab?.weekly ?? 0) + (ba?.weekly ?? 0)) / (ab && ba ? 2 : 1);
+}
+/** Measured trips → the market's travellers (calibrated against the real US airlines, see docs/DATA_SOURCES.md). */
+const TRIPS_DEMAND_FACTOR = 1;
 
 const marketCache = new WeakMap<EngineWorld, Map<string, Market>>();
 
@@ -230,17 +245,25 @@ function computeMarket(world: EngineWorld, a: Airport, b: Airport): Market {
   // Unmeasured routes between cities that are measured from their other airports (Vienna–Orly next to Vienna–CDG):
   // the measured passengers already include travellers from around this airport, so only part of the estimate is new.
   const counted = observed === null ? measuredNearby(world, a, b) : 0;
+  // US domestic trips (DB1B ticket sample, 2026-12-08): the travellers themselves, a year's average — they already are
+  // local travellers (a trip's origin and final destination), whichever way they flew.
+  const trips = observed === null ? tripsBetween(world, a, b) : null;
   const weeklyPax =
-    observed !== null ? (local * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
+    observed !== null
+      ? (local * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON
+      : trips !== null
+        ? trips * TRIPS_DEMAND_FACTOR
+        : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
   const businessShare = Math.min(0.4, Math.max(0.1, 0.1 + 0.15 * Math.min(wealth(world, a), wealth(world, b))));
   // Who serves this market today? Typical aircraft size grows with distance; ~80 % of seats filled.
   const typicalSeats = km < 1500 ? 150 : km < 4000 ? 190 : 280;
   const flights = weeklyPax / (typicalSeats * 0.8);
   return {
     distanceKm: km,
-    annualPax: observed !== null ? weeklyPax * 2 * 52 : annualPax,
+    annualPax: observed !== null || trips !== null ? weeklyPax * 2 * 52 : annualPax,
     weeklyPax,
-    observed: observed !== null,
+    observed: observed !== null || trips !== null,
+    ...(trips !== null ? { trips: true } : {}),
     businessShare,
     incumbentFlights: flights >= 3 ? Math.round(flights) : 0,
     connectingFlights: connectingEquivalent(km),
@@ -352,7 +375,9 @@ export function competitorsOn(
   if (!list.length) return [];
   const typicalSeats = m.distanceKm < 1500 ? 150 : m.distanceKm < 4000 ? 190 : 280;
   // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
-  const needed = (m.weeklyPax * SUMMER_AVERAGE_SEASON) / (typicalSeats * 0.8);
+  // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
+  const onboard = m.trips ? m.weeklyPax + realTransfersOn(world, from.id, to.id) : m.weeklyPax;
+  const needed = (onboard * SUMMER_AVERAGE_SEASON) / (typicalSeats * 0.8);
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   const unmeasured = real.measuredAt(from.id) || real.measuredAt(to.id);
@@ -438,7 +463,7 @@ function nearbyMarket(world: EngineWorld, a: Airport, b: Airport): { weeklyPax: 
     const weeklyPax =
       observed !== null
         ? (observed * TYPICAL_LOCAL_SHARE * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON
-        : unservedDemand(world, a, b, km, (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b)));
+        : (tripsBetween(world, a, b) ?? 0) * TRIPS_DEMAND_FACTOR || unservedDemand(world, a, b, km, (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b)));
     cache.set(key, (m = { weeklyPax, connectingFlights: connectingEquivalent(km) }));
   }
   return m;
@@ -500,7 +525,27 @@ export function marketFareUsd(world: EngineWorld, a: Airport, b: Airport, date: 
   const km = Math.max(distanceKm(a, b), 50);
   const meanWealth = (wealth(world, a) + wealth(world, b)) / 2;
   const fuelIndex = 1 + 0.35 * (fuelSpot / FARE_FUEL_REFERENCE - 1);
+  // US domestic routes: the fares travellers really paid (DB1B 2024), without the US ticket taxes and fees, at the
+  // 2024 fuel price (2026-12-08). Elsewhere the formula fitted to European routes.
+  const paid = tripFareUsd(world, a, b);
+  if (paid !== null) return ((paid * US_FARE_NET) / (1 + 0.35 * (FUEL_2024 / FARE_FUEL_REFERENCE - 1))) * fuelIndex;
   return (55 + 0.13 * km ** 0.92) * Math.min(1.25, Math.max(0.6, meanWealth ** 0.25)) * fuelIndex;
+}
+
+/** Share of a US ticket's price the airline keeps: about 15 % are taxes and fees (7.5 % excise tax, segment fee,
+ * passenger facility charge, September 11 security fee). */
+const US_FARE_NET = 0.85;
+/** Average US Gulf Coast jet fuel price in 2024 (US$ per gallon, EIA): the fuel price of the DB1B fares. */
+const FUEL_2024 = 2.5;
+
+/** Average one-way fare travellers paid between two US airports (both directions), or null without data. */
+function tripFareUsd(world: EngineWorld, a: Airport, b: Airport): number | null {
+  const real = world.realAirlines;
+  const ab = real?.travellers?.(a.id, b.id) ?? null;
+  const ba = real?.travellers?.(b.id, a.id) ?? null;
+  const fares = [ab, ba].filter((t) => t?.fareUsd).map((t) => [t!.fareUsd!, t!.weekly] as const);
+  if (!fares.length) return null;
+  return fares.reduce((n, [f, w]) => n + f * w, 0) / fares.reduce((n, [, w]) => n + w, 0);
 }
 
 // ─── Costs ─────────────────────────────────────────────────────────────────────

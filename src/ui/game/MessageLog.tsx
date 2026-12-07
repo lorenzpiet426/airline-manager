@@ -298,6 +298,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
           amount: money(p),
           why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' })).join(', '),
         });
+      case 'startupNoPlan':
+        return t('msg.startupNoPlan', { hub: p.hub, model: t(`business.model.${p.model}`) });
       // Own subsidiaries (Phase 11.3)
       case 'subsidiaryFounded':
         return t('msg.subsidiaryFounded', { name: p.name, hub: p.hub, capital: formatMoney(language, { amount: Number(p.capital), currency: String(p.currency) }), date: date(p.date) });

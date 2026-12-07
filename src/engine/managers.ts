@@ -46,7 +46,7 @@ import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, Opt
 import { MINUTES_PER_DAY, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
-import { fleetPlanReview } from './fleetPlanning';
+import { fleetPlanReview, unflown } from './fleetPlanning';
 import { ENTRY_FARES } from '../data/fares';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
@@ -675,13 +675,15 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const byMarket = [...reachable].sort((x, y) => y.d.marketPop - x.d.marketPop).slice(0, 30);
   const byRoute = real
     ? reachable
-        .map((x) => ({ x, pax: real.observedWeeklyPax(originId, x.d.id) ?? 0 }))
+        .map((x) => ({ x, pax: real.observedWeeklyPax(originId, x.d.id) ?? real.travellers?.(originId, x.d.id)?.weekly ?? 0 }))
         .filter((r) => r.pax > 0)
         .sort((p, q) => q.pax - p.pax)
         .slice(0, 30)
         .map((r) => r.x)
     : [];
-  const options = [...new Set([...byMarket, ...byRoute])];
+  // And destinations many travellers fly to with a change today (US): where start-ups find their first routes.
+  const byUnflown = unflown(world, origin, reachable.map((x) => x.d), 20).map((d) => reachable.find((x) => x.d.id === d.id)!);
+  const options = [...new Set([...byMarket, ...byRoute, ...byUnflown])];
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
   const anticipate = rivalsSettle(state, world, airline);
