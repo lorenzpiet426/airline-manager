@@ -1,4 +1,5 @@
-# Every push to "main" tests the game, builds it and publishes it on GitHub Pages.
+# Every push to "main" runs the quick tests, builds the game and publishes it on GitHub Pages. The long simulation
+# tests run at the same time in tests.yml (they took 13 minutes here and held the deploy up).
 name: Deploy to GitHub Pages
 
 on:
@@ -25,7 +26,7 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run test:quick
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

@@ -562,6 +562,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-07 | 11.3: **realistic launch** (certificate 6 months at home / 9 abroad in the EU market, US$ 4 m set-up, ≥ US$ 15 m capital from the parent; aircraft moved over or newly acquired) | Owner choice (recommended) |
 | 2026-12-07 | 11.3: **group partners** (shared travellers on common routes, connections at shared stations, shared lounges and slots, parent support when cash runs out) | Owner choice (recommended) |
 | 2026-12-07 | 11.3: **group accounts** (own P&L per airline + group view; shares, board, career with the parent, judged on the group) | Owner choice (recommended) |
+| 2026-12-07 | **Deploy waits only for the quick tests** (`npm run test:quick`); the 20 long simulation test files (`LONG_TESTS` in vite.config.ts) run in a separate workflow (`tests.yml`, `npm run test:long`) at the same time; local runs at most 4 test workers | Owner request: deploys had grown to 14 min (fleet planning tests alone 10 min); 11 workers × 1.3 GB made the 18 GB Mac swap |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1798,6 +1799,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   without sideways scrolling), weekly results per airline and the group total, no console errors.
 - Known: subsidiaries can't be sold or merged back; wet leases between them not modelled; a subsidiary's own loyalty
   programme only (no joining the parent's); Ops action items show the airline in view only.
+
+### 2026-12-07 — Session 57 (faster deploys) ✅
+- Deploy (`deploy.yml`) runs `npm run test:quick` (156 tests, ≈ 20 s locally) before building; new `tests.yml` runs
+  `npm run test:long` (125 tests in 20 files) on every push to main without holding up the deploy. `npm test` still runs
+  everything. `vite.config.ts`: `LONG_TESTS`, `TESTS=quick|long`, `maxWorkers: 4`.
+- **After each push check both runs** (`gh run list`): "Deploy to GitHub Pages" and "Long simulation tests". A failed
+  long run means the live version may have broken economics: fix it first.
+- New long-running test files belong in `LONG_TESTS` (anything over ~30 s on GitHub).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

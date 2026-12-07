@@ -1,6 +1,30 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+
+// Test files that simulate months or years of the world (38 s to 10 min each on GitHub's machine, 2026-12-07).
+const LONG_TESTS = [
+  'src/engine/fleetPlanning.test.ts',
+  'src/engine/era.test.ts',
+  'src/engine/takeover.test.ts',
+  'src/engine/managers.test.ts',
+  'src/engine/ai.test.ts',
+  'src/engine/startups.test.ts',
+  'src/engine/delays.test.ts',
+  'src/engine/crews.test.ts',
+  'src/engine/group.test.ts',
+  'src/engine/board.test.ts',
+  'src/engine/hedging.test.ts',
+  'src/engine/debt.test.ts',
+  'src/engine/investments.test.ts',
+  'src/engine/networkPlanning.test.ts',
+  'src/engine/unions.test.ts',
+  'src/engine/schedule.test.ts',
+  'src/engine/businessModel.test.ts',
+  'src/engine/bookings.test.ts',
+  'src/engine/shares.test.ts',
+  'src/engine/alliances.test.ts',
+];
 
 // BASE_PATH is set by the GitHub Pages workflow (e.g. "/airline-manager/").
 // Locally the game is served from the root "/".
@@ -55,8 +79,13 @@ export default defineConfig({
   // ES-module workers can load parts of themselves on demand (the engine loads airport data that way).
   worker: { format: 'es' },
   test: {
-    include: ['src/**/*.test.ts'],
+    // TESTS=quick: everything but the long simulations (run before every deploy); TESTS=long: only those (a separate check
+    // after the deploy); unset: all of them.
+    include: process.env.TESTS === 'long' ? LONG_TESTS : ['src/**/*.test.ts'],
+    exclude: process.env.TESTS === 'quick' ? [...configDefaults.exclude, ...LONG_TESTS] : configDefaults.exclude,
     // GitHub's build machine is several times slower than a laptop (see src/testing/slow.ts).
     testTimeout: process.env.CI ? 20_000 : 5_000,
+    // Each test file loads the whole world (≈ 1.3 GB): more at once than this makes a laptop swap and crawl.
+    maxWorkers: 4,
   },
 });

@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
+    "test:quick": "TESTS=quick vitest run",
+    "test:long": "TESTS=long vitest run",
     "typecheck": "tsc --noEmit",
     "data:download": "node tools/download-world-data.ts",
     "data:build": "node tools/build-world-data.ts && node tools/build-basemap.ts",
