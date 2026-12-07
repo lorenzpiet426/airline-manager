@@ -10,7 +10,7 @@
 import { certified } from './group';
 import { groupExtra } from './group';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
-import { ratingFamily, TYPE_RATING_USD } from '../data/crews';
+import { AGENCY_WEEKS, CREW_RESERVE, HIRE_WEEKS, PILOT_HOURS_YEAR, ratingFamily, TYPE_RATING_USD, TYPE_RATING_WEEKS } from '../data/crews';
 import { newPriceUsd, OPTION_FEE_SHARE, orderBlock, PAYMENT_PLAN } from '../data/factory';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
@@ -26,9 +26,9 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { entryFares, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { entryFares, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
-import { bookAgency, crewGaps, crewShortWithin } from './crews';
+import { agencyQuota, bookAgency, crewGaps, crewShortWithin, hiringQuota } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
@@ -334,6 +334,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
   const ground = groundContext(state, world, airline.id);
   const rep = state.reputation[airline.id];
   const y = toDate(state.time + 180 * DAY).getUTCFullYear();
+  const anticipate = rivalsSettle(state, world, airline);
   let gross = 0;
   for (const date of [new Date(Date.UTC(y, 0, 15)), new Date(Date.UTC(y, 6, 15))]) {
     const w = routeWeek(world, station, d, { type: o.type, seats: o.seats, cabin: o.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - o.builtYear), rampUp: 1 }, date, {
@@ -344,6 +345,8 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
       ...(model ? { model } : {}),
       ...(ground ? { ground } : {}),
       ...groupExtra(state, world, airline.id, station.id, d.id),
+      // Rivals answer the entry fare (low-cost airlines go below it, network airlines follow most of the way).
+      anticipate,
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     });
     gross += (w.revenue - totalCosts(w.costs)) / 2;
@@ -835,6 +838,28 @@ interface PlanAircraft {
  * each with its first routes (one or two destinations filling its week), valued over a whole year after crews,
  * ownership and head office.
  */
+/** Days after an aircraft's arrival its crews may still come (its routes wait for them). */
+const CREW_GRACE_DAYS = 42;
+
+/** Pilots an aircraft of this type needs at a start-up's pace (75 % of its weekly hours, two pilots, reserve). */
+function pilotsPerAircraft(type: AircraftType): number {
+  const hours = WEEKLY_AVAILABLE_HOURS[type.category] * 0.75 * 52;
+  return Math.ceil((hours / PILOT_HOURS_YEAR[type.category === 'widebody' ? 'long' : 'short']) * 2 * (1 + CREW_RESERVE));
+}
+
+/**
+ * Pilots a new airline can have ready at its hub by `time` (2026-12-08): hires need about 13 weeks with their type
+ * rating (rated ones 6), agency crews 2 weeks, each at this month's pace. Start-up plans take no more aircraft than
+ * that: six aircraft at once had flights cancelled for weeks.
+ */
+function pilotsReadyBy(state: GameState, world: EngineWorld, airline: Airline, station: string, time: SimTime): number {
+  const months = (time - state.time) / (30.4 * DAY);
+  const q = hiringQuota(state, world, airline, station);
+  const a = agencyQuota(airline, station, state.time);
+  const after = (weeks: number) => Math.max(0, months - weeks / 4.35);
+  return (q.pilots - q.rated) * after(HIRE_WEEKS + TYPE_RATING_WEEKS) + q.rated * after(HIRE_WEEKS) + a.pilots * after(AGENCY_WEEKS);
+}
+
 export function startupPlans(state: GameState, world: EngineWorld, airline: Airline): void {
   const hub = world.airportById.get(airline.hubId);
   if (!hub || !airline.mgmt) return;
@@ -871,6 +896,8 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
     for (const o of list.slice(0, 6)) {
       // Its routes: the best destinations not yet in the plan, each at the frequency that earns most, until its week is
       // full (up to four routes).
+      // Pilots for one more aircraft within six weeks of its arrival (its routes open when the crews are there).
+      if ((fleet.length + 1) * pilotsPerAircraft(o.type) > pilotsReadyBy(state, world, airline, hub.id, Math.max(o.arrival, ...fleet.map((x) => x.o.arrival)) + CREW_GRACE_DAYS * DAY)) break;
       const routes = fillAircraft(state, world, airline, o, hub, dests, used, cache);
       if (!routes.length) break;
       const value = routes.reduce((n, r) => n + r.value, 0) - o.weeklyUsd - overhead;

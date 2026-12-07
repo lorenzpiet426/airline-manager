@@ -15,7 +15,8 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
-import { managerWageOffer, reliabilityFactor } from './managers';
+import { managerWageOffer, reliabilityFactor, rivalsSettle } from './managers';
+import { competitorsOn } from './economics';
 import { aircraftHours } from './schedule';
 import { schedule } from './core';
 import { buildRealAirlines } from './realAirlines';
@@ -83,15 +84,16 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 5 * 7 * DAY);
     hire(state, airlineId, 'revenue', 5);
     a().mgmt!.delegation.revenue = 'approve';
-    // Fares far off: the head sees it.
-    for (const r of Object.values(state.routes)) r.fareFactor = 0.6;
+    // Fares far off (far above Ryanair and Austrian on the route): the head sees it. (A low fare is no longer "far off"
+    // since heads expect rivals to follow a raise or cut: next to Ryanair, 60 % is about right.)
+    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares');
     expect(p).toBeDefined();
-    expect(Number(p!.params.to)).toBeGreaterThan(60);
+    expect(Number(p!.params.to)).toBeLessThan(150);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
     const route = Object.values(state.routes)[0]!;
-    expect(route.fareFactor).toBeGreaterThan(0.6);
+    expect(route.fareFactor).toBeLessThan(1.5);
     const d = a().mgmt!.decisions.at(-1)!;
     expect(d.by).toBe('player');
     expect(d.actualUsd).toBeGreaterThan(0);
@@ -102,7 +104,7 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 5 * 7 * DAY);
     hire(state, airlineId, 'revenue', 5);
     a().mgmt!.delegation.revenue = 'approve';
-    for (const r of Object.values(state.routes)) r.fareFactor = 0.6;
+    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares')!;
     // A 5-star head shows up to five options; the fare levels of a route exclude each other.
@@ -127,17 +129,17 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 5 * 7 * DAY);
     hire(state, airlineId, 'revenue', 5);
     expect(applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'revenue', level: 'advise' } }).ok).toBe(true);
-    for (const r of Object.values(state.routes)) r.fareFactor = 0.6;
+    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares')!;
     expect(p.advice).toBe(true);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id } })).toMatchObject({ ok: false, error: 'adviceOnly' });
     applyCommand(state, world, { type: 'DeclineProposal', airlineId, payload: { id: p.id } });
     applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'revenue', level: 'auto' } });
-    for (const r of Object.values(state.routes)) r.fareFactor = 0.6;
+    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
     a().mgmt!.reviewed = {};
     advance(state, world, state.time + 7 * DAY);
-    expect(Object.values(state.routes)[0]!.fareFactor).toBeGreaterThan(0.6);
+    expect(Object.values(state.routes)[0]!.fareFactor).toBeLessThan(1.5);
     expect(a().mgmt!.decisions.some((d) => d.by === 'manager')).toBe(true);
     // Deciding alone: the head took their pick and says how many options they turned down.
     expect(a().mgmt!.decisions.some((d) => d.by === 'manager' && (d.alternatives ?? 0) > 0)).toBe(true);
@@ -250,4 +252,39 @@ describe('managers (8.3)', () => {
     applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'hr', level: 'approve' } });
     expect(a().crew!.auto).toBe(false);
   });
+
+  it('heads expect rivals to answer a fare: low-cost just below it, network airlines close behind, back up when it rises', () => {
+    const { state, a } = airline();
+    const vie = world.airportById.get('LOWW')!;
+    const agp = world.airportById.get('LEMG')!;
+    const settle = rivalsSettle(state, world, a());
+    const rivals = competitorsOn(world, vie, agp)!;
+    const ryanair = rivals.find((c) => c.airlineId === 'RYR')!;
+    const austrian = rivals.find((c) => c.airlineId === 'AUA')!;
+    // A cut to 55 %: Ryanair goes just below (not under its floor), Austrian (home rival at Vienna) to a few points above.
+    expect(settle(ryanair, 0.55, vie, agp)).toBeCloseTo(0.5335, 3);
+    expect(settle(austrian, 0.55, vie, agp)).toBeGreaterThan(0.55);
+    expect(settle(austrian, 0.55, vie, agp)).toBeLessThan(0.6);
+    // Dearer than them: both stay at (or go back to) their usual level.
+    expect(settle(ryanair, 1.2, vie, agp)).toBeCloseTo(0.6, 5);
+    expect(settle(austrian, 1.2, vie, agp)).toBeCloseTo(1.05, 5);
+    // Partners don't fight.
+    a().partners = ['AUA'];
+    expect(rivalsSettle(state, world, a())(austrian, 0.55, vie, agp)).toBe(austrian.fareFactor);
+  }, slow(120_000));
+
+  it('a proposal that can no longer work goes from the inbox', () => {
+    const { state, airlineId, a } = airline();
+    const mg = a().mgmt!;
+    const open = { type: 'OpenRoute' as const, airlineId, payload: { destinationId: 'LEMG', aircraftId: 'T2', frequency: 7, fareFactor: 1 } };
+    // A route idea for a route the airline flies by now (opened by hand): gone the next day.
+    mg.proposals.push({ id: 'X1', dept: 'network', kind: 'openRoute', target: 'open|T2', params: {}, command: open, forecastUsd: 1, actualUsd: 1, at: state.time, expiresAt: state.time + 14 * DAY, advice: false });
+    // A choice whose only option fails when taken: marked and gone.
+    const bad = { type: 'OpenRoute' as const, airlineId, payload: { destinationId: 'XXXX', aircraftId: 'T2', frequency: 7, fareFactor: 1 } };
+    mg.proposals.push({ id: 'X2', dept: 'network', kind: 'openRoute', target: 'open|T9', params: {}, command: bad, forecastUsd: 1, actualUsd: 1, at: state.time, expiresAt: state.time + 14 * DAY, options: [{ id: 'a', kind: 'openRoute', params: {}, command: bad, forecastUsd: 1, actualUsd: 1, memo: { low: 0, high: 2, cashNowUsd: 0, startAt: state.time, facts: {} } }] } as never);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: 'X2' } }).ok).toBe(false);
+    expect(mg.proposals.some((p) => p.id === 'X2')).toBe(false);
+    advance(state, world, state.time + DAY);
+    expect(mg.proposals.some((p) => p.id === 'X1')).toBe(false);
+  }, slow(120_000));
 });

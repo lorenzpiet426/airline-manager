@@ -5,7 +5,8 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
-import { certified, groupExtra } from './group';
+import { certified, groupExtra, groupStations } from './group';
+import { regulatedRange } from '../data/eras';
 import { minTurn, modelContext } from './businessModel';
 import { getAircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
@@ -32,7 +33,8 @@ import { book, postMessage } from './core';
 import { bookAgency, crewGaps, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { competitorsOn, crewCostPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor } from './economics';
+import { competitorsOn, crewCostPerDayUsd, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
@@ -270,7 +272,12 @@ export function approveProposal(state: GameState, world: EngineWorld, airlineId:
     const o = p.options.find((x) => x.id === (optionId ?? p.options![0]!.id));
     if (!o) return { error: 'proposalUnknown' };
     const r = applyCommand(state, world, o.command);
-    if (!r.ok) return { error: r.error };
+    if (!r.ok) {
+      // It no longer works (the aircraft is busy, the route exists, cash): marked, and gone once nothing in it works.
+      o.unavailable = r.error;
+      if (p.options.every((x) => x.unavailable)) mg.proposals = mg.proposals.filter((x) => x.id !== id);
+      return { error: r.error };
+    }
     const { options, exclusive, ...rest } = p;
     const taken = { ...rest, id: `${p.id}${o.id}`, kind: o.kind, params: o.params, command: o.command, forecastUsd: o.forecastUsd, actualUsd: o.actualUsd, alternatives: options.length - 1 };
     delete taken.changes;
@@ -316,6 +323,27 @@ export function declineProposal(state: GameState, airlineId: string, id: string)
 const code = (world: EngineWorld, id: string) => world.airportById.get(id)?.iata ?? id;
 const routeName = (world: EngineWorld, r: Route) => `${code(world, r.originId)}–${code(world, r.destinationId)}`;
 
+/**
+ * How the rivals on a route answer the player's fare once they have reacted (their own rules, ai.ts, followed until they
+ * stop moving): low-cost airlines stay just below it, network and regional airlines follow a cut month by month until
+ * they are within a few points of it, and all go back up to their usual level when the player isn't cheaper. Charter
+ * airlines, partners and regulated fares don't react. Planners count on this rather than on today's rival fares, which
+ * made every cut look like a win and led to price spirals (2026-12-08).
+ */
+export function rivalsSettle(state: GameState, world: EngineWorld, airline: Airline): NonNullable<RouteContext['anticipate']> {
+  const hubs = new Set(groupStations(state, airline.id));
+  const partners = new Set(airline.partners ?? []);
+  const date = toDate(state.time);
+  return (c, own, A, B) => {
+    const real = world.realAirlines?.byId.get(c.airlineId);
+    if (!real || partners.has(c.airlineId) || regulatedRange(A.country, B.country, date)) return c.fareFactor;
+    const b = behaviourOf(real, hubs);
+    if (b.priceMatch <= 0) return c.fareFactor;
+    const settle = b.undercut > 0 ? own * (1 - b.undercut) : own + FARE_STEP_MIN / b.priceMatch;
+    return Math.max(FARE_FLOOR, Math.min(MODEL_FARE[real.model], settle));
+  };
+}
+
 /** A route's week (USD) at its timetable with fares × `mult` (the prices it would really earn). */
 export function routeOutlook(state: GameState, world: EngineWorld, route: Route, mult = 1, rampUp?: number) {
   const from = world.airportById.get(route.originId);
@@ -340,6 +368,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
     transfer: routeTransfers(world, state, route),
     ...(ground ? { ground } : {}),
     ...groupExtra(state, world, route.airlineId, from.id, to.id),
+    anticipate: rivalsSettle(state, world, state.airlines[route.airlineId]!),
   });
   return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares };
 }
@@ -417,6 +446,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   const model = modelContext(state, world, state.airlines[route.airlineId]);
   const age = Math.max(0, yearOf(state.time) - a.builtYear);
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
+  const anticipate = rivalsSettle(state, world, state.airlines[route.airlineId]!);
   // Crews cost by the hour flown: a pattern with more flights must earn its crews.
   const crewPerHour = (crewCostPerDayUsd(world, type, a.seats, from.country, a.cabin) * 7) / WEEKLY_AVAILABLE_HOURS[type.category];
   const rotation = roundTripHours(type, route.distanceKm);
@@ -425,7 +455,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id) });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -636,6 +666,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const options = [...new Set([...byMarket, ...byRoute])];
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
+  const anticipate = rivalsSettle(state, world, airline);
   // The destinations that look best for it (more than the head will show: some fail on slots, curfews or crews).
   // Each destination at a few entry fares: newcomers win travellers from the established airlines with lower prices.
   const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: ReturnType<typeof routeWeek> }[] = [];
@@ -645,7 +676,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
     let best: (typeof ranked)[number] | null = null;
     for (const fare of entryFares(state, origin, d)) {
-      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id) });
+      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate });
       const est = w.revenue - totalCosts(w.costs) + noise * w.revenue;
       if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, km, freq, fare, est, w };
     }
@@ -852,6 +883,18 @@ export function managerWageOffer(m: Manager, t: WageTalks, seed: string): number
 
 // ─── Daily step ──────────────────────────────────────────────────────────────────
 
+/** New-route ideas for routes the airline flies by now (opened by hand or from another proposal) can't be taken: gone. */
+function dropStaleRouteIdeas(state: GameState, airline: Airline): void {
+  const mg = airline.mgmt!;
+  const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id).map((r) => `${r.originId}|${r.destinationId}`));
+  const stale = (c: Command) => c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`);
+  mg.proposals = mg.proposals.filter((p) => {
+    if (!p.options?.length) return !stale(p.command);
+    for (const o of p.options) if (!o.unavailable && stale(o.command)) o.unavailable = 'routeExists';
+    return !p.options.every((o) => o.unavailable);
+  });
+}
+
 export function managersDailyStep(state: GameState, world: EngineWorld): void {
   const date = toDate(state.time);
   const day = date.getUTCDate();
@@ -863,6 +906,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
     if (salaries > 0) bookPnl(state, airline.id, 'overhead', -book(state, airline.id, 'management', money(-Math.round(salaries), 'USD')).amount);
     mg.proposals = mg.proposals.filter((p) => p.expiresAt > state.time);
+    dropStaleRouteIdeas(state, airline);
     if (day === 1) {
       refreshCandidates(state, world, airline);
       for (const [dept, m] of Object.entries(mg.heads)) {

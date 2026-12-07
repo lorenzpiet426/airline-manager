@@ -1088,6 +1088,27 @@ long-haul with a 787-9 from Vienna: none profitable (was Hong Kong and Macau at 
   model, reputation, managers and accounts; its founding team proposes start-up plans from about three months before
   the certificate (aircraft take one to three months to arrive).
 
+## Managers' forecasts: rivals' answers, crews for start-up plans (2026-12-08)
+Owner report: following every proposal of a new airline lost money. Replay (startup at Vienna, €75 m, five heads,
+every proposal approved for a year): −€36 m. The head of revenue proposed 124 fare cuts and 30 raises (fares 80 % →
+52–63 % of the market fare; flights 89–100 % full but most routes below their direct costs): each cut was judged against
+today's rival fares, the rivals then matched it (their rules in ai.ts) and the next cut followed. A start-up plan of six
+aircraft had flights cancelled for weeks (≈ €2.8 m a month of compensation), and proposals that no longer worked stayed
+in the inbox.
+- **Rivals' answers** (`rivalsSettle`): planners (fares, new routes, entry fares, start-up and fleet plans) count on the
+  fare each rival settles at under the AI's own rules: low-cost airlines 3 % below the player (not under 50 %), network
+  and regional airlines within 0.03 / their price-match share above it (Austrian at Vienna ≈ 4 points, other network
+  airlines ≈ 6), everyone back at their usual level when the player isn't cheaper; charter airlines, partners and
+  regulated fares unchanged.
+- **Crews for start-up plans**: no more aircraft than pilots can be ready within six weeks of arrival (hires with type
+  rating ≈ 13 weeks, type-rated hires 6, agency crews 2, at this month's pace; ≈ 14 pilots per narrow-body).
+- **Inbox**: an option that fails when taken is marked; a proposal with nothing left that works goes; route ideas for
+  routes flown by now go the next day.
+- Replay after the fix (same start): fares 72–109 % of the market fare, 81 cuts / 38 raises, compensation ≈ €0.1–0.3 m a
+  month. The airline still lost money (≈ −€2–6 m a month): small regional jets (the cheapest leases) carry crew costs
+  of ≈ €2 m a year each at Austrian pay, and new crews are paid for months of training before they fly — costs the
+  planners' quick crew estimate (`crewCostPerDayUsd`) leaves out. Calibrating that estimate is the next step.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

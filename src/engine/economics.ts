@@ -722,6 +722,11 @@ export interface RouteContext {
   ground?: GroundContext;
   /** The player's business model (Phase 11.2): extras, how prices are seen, sales channels, catering, airport deals. */
   model?: ModelContext;
+  /**
+   * Planners' forecasts (2026-12-08): the fare a competitor will settle at once it has reacted to the calculated
+   * airline's fare `own` (see managers.ts `rivalsSettle`); without it, competitors keep today's fares.
+   */
+  anticipate?: (c: Competitor, own: number, A: Airport, B: Airport) => number;
 }
 
 export interface GroundContext {
@@ -907,7 +912,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
         // Competitors' capacity grows with the market over the years and follows the seasons.
         const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason;
-        for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: c.airlineId, cabin, brand });
+        const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
+        for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => cf, speed: 1, group: c.airlineId, cabin, brand });
       }
       // Flights between the same cities from their other airports (weighed per market below).
       for (const n of near) {

@@ -62,7 +62,9 @@ const HOME_RIVAL: Partial<Behaviour> = { priceMatch: 0.8, defend: 0.4, entryChan
 
 const REVIEW_CYCLE_DAYS = 28;
 const MAX_WORLD_NEWS_PER_DAY = 2;
-const FARE_FLOOR = 0.5;
+export const FARE_FLOOR = 0.5;
+/** An airline changes a fare only by at least this much (smaller steps aren't worth it): following a cut stops there. */
+export const FARE_STEP_MIN = 0.03;
 
 export function behaviourOf(airline: RealAirline, playerHubs: ReadonlySet<string>): Behaviour {
   const b = BEHAVIOUR[airline.model];
@@ -395,7 +397,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
         // Before deregulation fares were fixed: no price wars, only the small discounts the tariff allowed.
         const regulated = regulatedRange(A.country, B.country, ctx.date);
         if (regulated) target = Math.max(target, regulated[0]);
-        if (fare - target >= 0.03) {
+        if (fare - target >= FARE_STEP_MIN) {
           edit().fare = target;
           message(ctx, 'aiFare', true, { airline: airline.name, from, to, value: Math.round((target / fare - 1) * 100) });
         }
