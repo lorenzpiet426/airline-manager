@@ -749,6 +749,26 @@ alone takes the head's pick; fleet-plan orders with purchase options.
   (fee lost) — common Airbus/Boeing practice (option deposits and notice periods vary by contract; modelled). Proposed
   at most twice a year per category, valued per aircraft on the oldest aircraft it replaces.
 
+## New routes: frequencies, destinations and idle aircraft (2026-12-06)
+Owner report: aircraft bought without advice stood idle (the head of network offered little or nothing), and the
+founders' start-up plans mostly had one aircraft.
+- **Frequencies**: a new route is valued at 3, 7 and 14 round trips a week (a careful start, daily, twice daily) and the
+  best is planned; before, an aircraft's whole week went into one route, which floods the market (low loads) and made
+  most routes look unprofitable. An aircraft's week is filled with up to four routes, best first, while ≥ 20 % of its
+  hours are free (start-up plans, the head of fleet's new-route needs); start-up plans store the frequency per route.
+- **Destinations tried**: the 30 biggest markets **and** the 30 busiest measured routes from the station (Eurostat:
+  holiday islands are small cities but big routes).
+- **Idle aircraft**: the head of network looks every week (Thursday) at every aircraft with ≥ 30 % of its hours free
+  (up to four a week, most free first) and the day an aircraft arrives without a plan; destinations already offered for
+  another aircraft are left out; after a new route is taken the head looks again the next day; a proposal whose other
+  options no longer fit is removed (it used to block that aircraft for two weeks). Start-up plans' routes open as planned
+  on arrival even with a head of network (the head fills hours left).
+- Replay (startup at Vienna, €75 m, two narrow-bodies bought without advice, all route proposals taken): both aircraft
+  flew 75–87 % of their available hours within two months (before: one route each, two thirds of the week idle).
+  Start-up plans: two of four plans with two aircraft and two to four routes each (before: all one aircraft). From
+  Vienna few routes are profitable for a newcomer at normal fares (Austrian's hub), so plans stop adding aircraft when
+  the next one wouldn't earn its rent and head-office cost.
+
 ## Unions, wage agreements and strikes (Phase 8.2, 2026-10-29)
 Owner decisions: rounds of offers, pilot and cabin crew unions per country, real strike culture by country, pay set by
 the agreement (extra pay on top allowed).

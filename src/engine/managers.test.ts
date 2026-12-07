@@ -16,6 +16,8 @@ import { applyCommand } from './commands';
 import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
 import { managerWageOffer, reliabilityFactor } from './managers';
+import { aircraftHours } from './schedule';
+import { schedule } from './core';
 import { buildRealAirlines } from './realAirlines';
 import type { GameState, WageTalks } from './state';
 import { simTime } from './time';
@@ -171,18 +173,48 @@ describe('managers (8.3)', () => {
     expect(Object.values(state.routes).length).toBe(2);
   }, slow(180_000));
 
+  it('aircraft the player got without advice: the head of network finds them work every week, one aircraft after another', () => {
+    const { state, airlineId, a } = airline();
+    hire(state, airlineId, 'network', 4);
+    // Crews enough for all three aircraft (waiting for crews is tested below).
+    ensureCrew(state, world);
+    const st = a().crew!.stations.LOWW!;
+    st.pilots.A320 = { captains: 40, firstOfficers: 40 };
+    st.cabin = 200;
+    const hours = (id: string) => aircraftHours(state, id);
+    // An aircraft bought without a plan arrives: the head looks for work for it the same day.
+    state.aircraft.T3 = { ...structuredClone(state.aircraft.T2!), id: 'T3', registration: 'OE-LT3', status: 'delivering', deliveryAt: simTime(2026, 3, 4, 10) };
+    schedule(state, { at: simTime(2026, 3, 4, 10), kind: 'delivery', aircraftId: 'T3' });
+    advance(state, world, simTime(2026, 3, 4, 12));
+    expect(a().mgmt!.proposals.some((x) => x.target === 'open|T3')).toBe(true);
+    // The weekly look (Thursday) covers every idle aircraft, not one a month.
+    advance(state, world, simTime(2026, 3, 6));
+    const open = () => a().mgmt!.proposals.filter((x) => x.kind === 'openRoute');
+    expect(new Set(open().map((x) => x.target)).size).toBeGreaterThanOrEqual(2);
+    // Each aircraft is offered different destinations.
+    const dests = open().flatMap((x) => (x.options ?? [x]).map((o) => (o.command as { payload: { destinationId: string } }).payload.destinationId));
+    expect(new Set(dests).size).toBe(dests.length);
+    // Taking routes until the weeks are full: a few weeks later the aircraft fly most of their hours.
+    for (let w = 0; w < 6; w++) {
+      for (const p of open()) applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id } });
+      advance(state, world, state.time + 7 * DAY);
+    }
+    for (const id of ['T2', 'T3']) expect(hours(id)).toBeGreaterThan(0.5 * 126);
+  }, slow(300_000));
+
   it('the head of network planning waits for crews; HR books agency crews for the route they want', () => {
     const { state, airlineId, a } = airline();
     ensureCrew(state, world);
     expect(a().crew!.auto).toBe(true);
     hire(state, airlineId, 'network', 5);
-    advance(state, world, simTime(2026, 4, 4));
+    // The day after the head's first weekly look at idle aircraft (Thursday 5 March).
+    advance(state, world, simTime(2026, 3, 6));
     // No crews for the idle aircraft yet: no proposal, but contract crews are coming and the head looks again then.
     expect(a().mgmt!.proposals.some((x) => x.kind === 'openRoute')).toBe(false);
     expect(a().crew!.stations.LOWW!.pipeline.some((b) => b.source === 'agency')).toBe(true);
     expect(a().mgmt!.recheckOpen!).toBeGreaterThan(state.time);
     // Agencies supply only so many a month: the head may book more and look again once or twice.
-    for (let i = 0; i < 4 && !a().mgmt!.proposals.some((x) => x.kind === 'openRoute') && a().mgmt!.recheckOpen; i++) advance(state, world, a().mgmt!.recheckOpen! + DAY);
+    for (let i = 0; i < 6 && !a().mgmt!.proposals.some((x) => x.kind === 'openRoute'); i++) advance(state, world, (a().mgmt!.recheckOpen ?? state.time + 7 * DAY) + DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute');
     expect(p).toBeDefined();
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);

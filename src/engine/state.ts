@@ -707,6 +707,8 @@ export interface AircraftPlan {
   destinationId?: string;
   /** A start-up plan's routes for it, opened on arrival (the founders' plan). */
   destinations?: string[];
+  /** Round trips a week planned for each of `destinations` (absent: as many as fit). */
+  frequencies?: number[];
   /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
   retryAt?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */

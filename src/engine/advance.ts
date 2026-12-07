@@ -49,7 +49,7 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
     case 'delivery': {
       deliver(state, event.aircraftId);
       const arrived = state.aircraft[event.aircraftId];
-      if (arrived?.status === 'active' && arrived.plan) plannedArrival(state, world, arrived);
+      if (arrived?.status === 'active') plannedArrival(state, world, arrived);
       break;
     }
     case 'refitDone': {

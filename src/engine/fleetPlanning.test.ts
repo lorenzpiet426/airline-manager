@@ -184,6 +184,12 @@ describe('fleet planning (head of fleet)', () => {
     // Several different plans to choose one from, each with its routes, cash and lease-or-buy costs over the years.
     expect(p.options!.length).toBeGreaterThanOrEqual(2);
     expect(p.exclusive).toBe(true);
+    // Not only one aircraft: a plan spreads its aircraft over several routes at sensible frequencies (not one route at
+    // the most it can fly), so more than one aircraft can earn its keep.
+    expect(p.options!.some((x) => Number(x.memo.facts.count) >= 2)).toBe(true);
+    const items = p.options!.flatMap((x) => (x.command as { payload: { items: { plan: { destinations: string[]; frequencies?: number[] } }[] } }).payload.items);
+    expect(items.every((i) => i.plan.frequencies?.length === i.plan.destinations.length)).toBe(true);
+    expect(items.some((i) => i.plan.destinations.length >= 2)).toBe(true);
     const o = p.options![0]!;
     expect(String(o.memo.facts.routes)).toContain('VIE–');
     expect(Number(o.memo.facts.cost10yUsd)).toBeGreaterThan(Number(o.memo.facts.cost5yUsd));

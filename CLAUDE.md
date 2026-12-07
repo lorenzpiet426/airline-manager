@@ -556,6 +556,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | Weak ratings (B, CCC) may buy from own cash (stricter cash rule, no fleet-plan orders) instead of lease only; fleet proposals wait 6 weeks; the fleet head's last review is shown | Owner report: never a purchase in two years; startups get weak ratings at once |
 | 2026-12-06 | **Fleet-plan orders**: firm aircraft for upcoming renewals + purchase options (1 % fee, firm up 18 months before delivery or lapse), volume price, one type per order (choice of types); held options offered for later needs | Owner choice ("Fleet plan orders") |
 | 2026-12-06 | **Founders' start-up plans** in the inbox after founding (plans by aircraft family, lease/buy side by side, routes open on arrival); **growth fleet plans** for profitable busy airlines; 5/10-year costs and end value on aircraft options | Owner choice (all recommended) |
+| 2026-12-06 | New routes valued at **3, 7 or 14 round trips a week** (best chosen), aircraft filled with up to 4 routes; destinations = biggest markets + busiest measured routes; head of network looks at **every idle aircraft weekly** and on arrival | Owner report: bought aircraft stood idle, start-up plans had one aircraft |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1738,6 +1739,22 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Tests: 275 (board test: punctuality goal made unreachable, slow-test limit; founders plan at most 6 times). Checked in browser: founding team's 4 plans in the inbox of a new airline.
 - Known: start-up plans favour long, unserved routes (VIE–HKG, VIE–LOS) because the market model rates unserved long
   routes highly — worth a calibration look; growth plans need a profitable airline.
+
+### 2026-12-06 — Session 54 (fix: idle aircraft, one-aircraft start-up plans) ✅
+- Owner report: aircraft bought without advice got few route proposals and stood idle; start-up plans mostly one aircraft.
+- Replay: the head of network looked at one aircraft a month; a taken route proposal stayed in the inbox with options that
+  no longer fit and blocked that aircraft for two weeks; start-up plans put a whole aircraft week into one route (max
+  frequency, low loads), so second aircraft never earned their rent; destinations were only the 30 biggest cities.
+- `fleetPlanning.ts`: `TRY_FREQUENCIES` [3, 7, 14], `bestFrequency`, `fillAircraft` (up to 4 routes), per-game daily
+  `valueCache`; `destinationsFrom` adds the busiest measured routes; `AircraftPlan.frequencies` (start-up plans open at
+  the planned frequency); start-up plans open their routes on arrival also with a head of network; arrivals without a
+  plan get a route proposal the same day. `managers.ts`: `idleAircraftIdeas` (every idle aircraft, ≤ 4 a check) in the
+  monthly review and every Thursday; pending destinations excluded; re-look the day after a route is taken; proposals
+  whose remaining options all fail are removed.
+- Tests: 276 (new: idle aircraft get work weekly and on arrival, distinct destinations, ≥ 50 % of hours used after six
+  weeks; start-up plans with ≥ 2 aircraft and planned frequencies). Crew-wait test checks after the first Thursday.
+- Known: from Vienna the market model still finds few profitable routes for a newcomer, and long unserved routes (Lagos,
+  Hong Kong) rank high — calibration look pending.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

@@ -40,7 +40,7 @@ import { convert, money } from './money';
 import { planFor } from './operations';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, validateSpecs, type FlightSpec } from './schedule';
 import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, OptionMemo, Proposal, ProposalOption, Route, WageTalks } from './state';
-import { MINUTES_PER_DAY, toDate, yearOf, type SimTime } from './time';
+import { MINUTES_PER_DAY, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
 import { fleetPlanReview } from './fleetPlanning';
@@ -282,7 +282,9 @@ export function approveProposal(state: GameState, world: EngineWorld, airlineId:
       if (r2.ok) delete x.unavailable;
       else x.unavailable = r2.error;
     }
-    if (!left.length) mg.proposals = mg.proposals.filter((x) => x.id !== id);
+    // A new route for an aircraft that still has hours free: the head looks for more work for it tomorrow.
+    if (o.command.type === 'OpenRoute') mg.recheckOpen = Math.min(mg.recheckOpen ?? Infinity, startOfDay(state.time) + DAY + 9 * 60);
+    if (!left.length || left.every((x) => x.unavailable)) mg.proposals = mg.proposals.filter((x) => x.id !== id);
     else {
       const next = left[0]!;
       Object.assign(p, { options: left, kind: next.kind, params: next.params, command: next.command, forecastUsd: next.forecastUsd, actualUsd: next.actualUsd });
@@ -556,7 +558,25 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     });
   }
 
-  openRouteIdea(state, world, airline, m);
+  idleAircraftIdeas(state, world, airline, m);
+}
+
+/** Aircraft looked at per check for new routes (each costs a market forecast of many destinations). */
+const IDLE_PER_CHECK = 4;
+
+/**
+ * Work for aircraft with unused hours: each one (most free hours first) that has no route proposal waiting gets one.
+ * Runs every week (and when an aircraft arrives), so an aircraft bought without advice doesn't stand idle for months.
+ */
+export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
+  const idle = Object.values(state.aircraft)
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`))
+    .map((a) => ({ a, free: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(state, a.id), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
+    .filter((x) => x.free >= 0.3 * x.avail)
+    .sort((x, y) => y.free - x.free)
+    .slice(0, IDLE_PER_CHECK);
+  for (const { a } of idle) openRouteIdea(state, world, airline, m, { aircraftId: a.id });
 }
 
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
@@ -576,6 +596,10 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const origin = world.airportById.get(originId);
   if (!origin) return;
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && r.originId === originId).map((r) => r.destinationId));
+  // Destinations already offered for another aircraft wait for the player's answer there.
+  for (const p of airline.mgmt!.proposals) {
+    for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) if (o.command.type === 'OpenRoute' && !o.unavailable) served.add(o.command.payload.destinationId);
+  }
   const date = toDate(state.time);
   const conditions = conditionsOf(state, world);
   const options = [...world.airportById.values()]
@@ -826,9 +850,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (h.hr) hrReview(state, world, airline);
     }
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
-    else if (h.network && mg.recheckOpen && mg.recheckOpen <= state.time) {
+    else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
+      // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
       delete mg.recheckOpen;
-      openRouteIdea(state, world, airline, h.network);
+      idleAircraftIdeas(state, world, airline, h.network);
     }
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
