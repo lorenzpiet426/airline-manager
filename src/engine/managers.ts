@@ -33,7 +33,7 @@ import { book, postMessage } from './core';
 import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { competitorsOn, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -344,6 +344,23 @@ export function rivalsSettle(state: GameState, world: EngineWorld, airline: Airl
   };
 }
 
+/**
+ * How much a rival adds to its flights once the player flies a route from one of its hubs or bases (its own rule in
+ * ai.ts: once per route, low-cost 15 %, network 25 %, the home rival at the player's hub 40 %); partners and rivals that
+ * have answered already add nothing. Planners left this out and over-rated new routes at a rival's hub (2026-12-08).
+ */
+export function rivalsDefend(state: GameState, world: EngineWorld, airline: Airline): NonNullable<RouteContext['anticipateWeekly']> {
+  const hubs = new Set(groupStations(state, airline.id));
+  const partners = new Set(airline.partners ?? []);
+  return (c, A, B) => {
+    const real = world.realAirlines?.byId.get(c.airlineId);
+    if (!real || partners.has(c.airlineId) || state.ai.routes[aiRouteKey(c.airlineId, A.id, B.id)]?.defended) return 1;
+    const b = behaviourOf(real, hubs);
+    const bases = new Set([...real.hubs, ...real.bases]);
+    return b.defend > 0 && (bases.has(A.id) || bases.has(B.id)) ? 1 + b.defend : 1;
+  };
+}
+
 /** A route's week (USD) at its timetable with fares × `mult` (the prices it would really earn). */
 export function routeOutlook(state: GameState, world: EngineWorld, route: Route, mult = 1, rampUp?: number) {
   const from = world.airportById.get(route.originId);
@@ -369,6 +386,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
     ...(ground ? { ground } : {}),
     ...groupExtra(state, world, route.airlineId, from.id, to.id),
     anticipate: rivalsSettle(state, world, state.airlines[route.airlineId]!),
+    anticipateWeekly: rivalsDefend(state, world, state.airlines[route.airlineId]!),
   });
   return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares };
 }
@@ -447,6 +465,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   const age = Math.max(0, yearOf(state.time) - a.builtYear);
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const anticipate = rivalsSettle(state, world, state.airlines[route.airlineId]!);
+  const anticipateWeekly = rivalsDefend(state, world, state.airlines[route.airlineId]!);
   // Crews cost by the hour flown: a pattern with more flights must earn its crews.
   const crewPerHour = crewCostPerBlockHourUsd(world, state.airlines[route.airlineId]!, type, a.seats, a.cabin, route.originId) * conditions.levels.costs;
   const rotation = roundTripHours(type, route.distanceKm);
@@ -455,7 +474,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -666,6 +685,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
   const anticipate = rivalsSettle(state, world, airline);
+  const anticipateWeekly = rivalsDefend(state, world, airline);
   const crewHour = crewCostPerBlockHourUsd(world, airline, type, a.seats, a.cabin, originId) * conditions.levels.costs;
   // The destinations that look best for it (more than the head will show: some fail on slots, curfews or crews).
   // Each destination at a few entry fares (newcomers win travellers from the established airlines with lower prices),
@@ -682,7 +702,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
     let best: (typeof ranked)[number] | null = null;
     for (const fare of entryFares(state, origin, d)) {
-      const weeks = dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate }));
+      const weeks = dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly }));
       const avg = (f: (w: (typeof weeks)[number]) => number) => weeks.reduce((n, w) => n + f(w), 0) / weeks.length;
       // After the crews the flights need (as the accounts pay them).
       const result = avg((w) => w.revenue - totalCosts(w.costs)) - crewHour * roundTripHours(type, km) * freq;

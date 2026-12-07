@@ -1123,6 +1123,28 @@ in the inbox.
 - Replay after all of this (same start): 3 aircraft, cash €75 m → €62 m after a year (was €39 m), monthly −€0.3…−1.7 m.
   The founders still picked small regional jets (cheapest rent) whose fuel (≈ 45 % of revenue), airport and handling
   costs per seat can't match Austrian and Ryanair at Vienna; a newcomer there needs a low-cost model or larger aircraft.
+- **Rivals' extra flights (same day):** planners also count on the flights a rival adds when the player starts flying from
+  one of its hubs or bases (`rivalsDefend`, the AI's own rule: once per route, low-cost +15 %, network +25 %, the home
+  rival at the player's hub +40 %; partners and routes already defended add nothing). Without it the start-up plan rated
+  Vienna–Athens on a CRJ900 at ≈ US$ 141 k a week before prudence; with Austrian's (and Aegean's) answer the same model
+  gives about half.
+- Replay after this (same start): the founders proposed 2 regional jets (not 3), months from +€0.4 m to −€1.1 m, about
+  break-even in spring and summer, cash €75 m → €64 m after a year (incl. one aircraft bought). Model vs actual over the
+  year: revenue still ≈ 20 % optimistic on some routes (CPH, TLV), costs ≈ right.
+- Fleet-planning tests now give the test airline a codeshare with Austrian (no defence at Vienna): with Austrian
+  fighting, few Vienna routes pay for another aircraft — realistic, but the tests are about how planning works.
+
+## Measured airports: only Eurostat's reporting countries (2026-12-08)
+Owner report: a startup in the US got no start-up plan. Cause: "Eurostat measured this airport" was any airport that
+appears as an origin in the Eurostat data — Chicago O'Hare too, because Eurostat counts its flights to Europe. Every US
+domestic route then counted as one nobody flies: demand cut to a thin route's (Chicago–LaGuardia ≈ 425 travellers a
+week instead of the model's 7,600) and the real airlines' flights capped at three a week (since Phase 6.1). Now only
+airports of the reporting countries (EU, IS, NO, CH, ME, MK, RS, TR, incl. the Canaries, Azores, Madeira and France's
+overseas departments; by ICAO prefix) count as measured.
+- Still open: outside Europe the gravity model is uncalibrated (fitted to routes from Austria; its tourism term uses
+  international arrivals, which says little about domestic travel). Chicago–LaGuardia gets ≈ 7,600 travellers a week
+  each way against ≈ 15–20 thousand in reality; a US startup still finds hardly a profitable plan. A calibration with the
+  US DOT's public-domain route statistics (BTS T-100 / DB1B) is the next step for American games.
 
 ## How to refresh the data
 ```bash

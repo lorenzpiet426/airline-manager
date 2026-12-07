@@ -565,6 +565,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-07 | **Deploy waits only for the quick tests** (`npm run test:quick`); the 20 long simulation test files (`LONG_TESTS` in vite.config.ts) run in a separate workflow (`tests.yml`, `npm run test:long`) at the same time; local runs at most 4 test workers | Owner request: deploys had grown to 14 min (fleet planning tests alone 10 min); 11 workers × 1.3 GB made the 18 GB Mac swap |
 | 2026-12-08 | **Planners expect rivals to answer fares** (the AI's own rules until they stop moving); start-up plans only as many aircraft as pilots can be ready for; failing proposals leave the inbox | Owner report: following every proposal lost money (fare spiral 80 → 52 %, cancellations from a 6-aircraft plan) |
 | 2026-12-08 | **Planners cost crews as the accounts pay them** (`crewCostPerBlockHourUsd`, incl. training for new crews), **value new routes over a year** (January + July, 75 % of a positive forecast), **add aircraft only after 8 profitable weeks** | Replay: following every proposal still lost money; crews were costed at about half, summer routes lost from September, loss-making airlines kept growing |
+| 2026-12-08 | **Planners also expect rivals' extra flights** (`rivalsDefend`: home rival +40 %, network +25 %, low-cost +15 % from their bases) | Start-up plans rated Vienna routes ≈ 2× too high; after the fix a new VIE airline following every proposal is about break-even |
+| 2026-12-08 | **Measured airports = Eurostat reporting countries only** (ICAO prefixes in realAirlines.ts) | Chicago etc. counted as measured, so US domestic routes looked unflown (demand ÷ 18, rivals ≤ 3 flights a week) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1822,9 +1824,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   and new-destination ranking; `openRouteIdea` values January + July weeks with `newRoutePrudence`; `earning` (8 weeks)
   gates growth needs (fleetPlanning.ts); same-family replacements pay no training. Tests: 283 (fleet tests: growth only
   for a profitable airline, growth order for a low-cost airline).
-- Replay now: cash €75 m → €62 m after a year (was €39 m), 3 aircraft, −€0.3…−1.7 m a month. **Still open:** the
-  founders pick small regional jets (cheapest rent) that can't beat Austrian/Ryanair at Vienna; start-up plans could
-  weigh fuel and airport costs per seat better or prefer the low-cost model.
+- Replay then: cash €75 m → €62 m after a year (was €39 m), 3 aircraft, −€0.3…−1.7 m a month.
+- Then `RouteContext.anticipateWeekly` + `rivalsDefend` (managers.ts) in all planners' forecasts: the founders' plans
+  rated Vienna routes about twice too high because Austrian's +40 % flights were missing. Replay: 2 regional jets,
+  about break-even (+€0.4 m … −€1.1 m a month), cash €64 m after a year. Fleet-planning tests use a codeshare with
+  Austrian; the founders' test no longer requires 2+ aircraft, the growth test accepts a lease when new aircraft don't pay.
+- **Still open:** forecasts ≈ 20 % optimistic on revenue for some routes (CPH, TLV); the founders still prefer regional
+  jets at Vienna.
+
+### 2026-12-08 — Session 59 (US startups without start-up plans) ✅ partly
+- Owner: US startups got no start-up plan. Cause: `measuredAt` true for every Eurostat origin (incl. US airports with
+  flights to Europe) → US domestic routes "unflown" (demand ÷ 18 by `unservedDemand`, rivals capped at 3 a week since
+  6.1). `reportsToEurostat` (ICAO prefixes) in realAirlines.ts. Chicago–LaGuardia now 7,600 a week, rivals 63 flights.
+- **Still open: US demand calibration** (gravity fitted to Austria; reality ≈ 2–2.5× higher on US trunk routes) — needs
+  BTS T-100/DB1B (public domain). Until then a startup at ORD/ATL/LAS/DEN/MCO still gets no plan (JFK gets two weak ones).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

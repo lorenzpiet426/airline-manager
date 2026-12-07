@@ -8,7 +8,7 @@ import registersJson from '../data/generated/registers.json';
 import eurostatJson from '../data/generated/routes-eurostat.json';
 import type { Airport, Country } from '../data/types';
 import { getAircraftType } from '../data/aircraft';
-import { competitorsOn, routeWeek } from './economics';
+import { competitorsOn, knownUnserved, market, routeWeek } from './economics';
 import { buildRealAirlines, type RealAirlines } from './realAirlines';
 import { buildEngineWorld } from './world';
 
@@ -48,5 +48,17 @@ describe('real airlines in the engine', () => {
     const busy = routeWeek(world, ap('LOWW'), ap('EGLL'), plan, JUL);
     expect(busy.loadFactor).toBeLessThan(0.8);
     expect(busy.loadFactor).toBeGreaterThan(0.2);
+  });
+
+  it('only airports of Eurostat\'s reporting countries count as fully measured (not Chicago with its flights to Europe)', () => {
+    expect(real.measuredAt('LOWW')).toBe(true);
+    expect(real.measuredAt('GCLP')).toBe(true);
+    expect(real.measuredAt('KORD')).toBe(false);
+    const ord = world.airportById.get('KORD')!;
+    const lga = world.airportById.get('KLGA')!;
+    // A busy US domestic route: not taken for one nobody flies, its airlines fly more than a thin schedule.
+    expect(knownUnserved(world, ord, lga)).toBe(false);
+    expect(market(world, ord, lga).weeklyPax).toBeGreaterThan(5000);
+    expect(competitorsOn(world, ord, lga)!.reduce((n, c) => n + c.weekly, 0)).toBeGreaterThan(30);
   });
 });

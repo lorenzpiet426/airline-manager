@@ -86,6 +86,16 @@ interface DetailsJson { airlines: { id: string; model: BusinessModel; fleet: Fle
 interface RegistersJson { aircraft: Record<string, [string, string, number | null][]> }
 interface EurostatJson { routes: { from: string; to: string; weeklyPax: number; weeklySeats?: number; weeklyFlights?: number }[] }
 
+/**
+ * ICAO prefixes of the countries that report their airports' routes to Eurostat (tools/download-eurostat-routes.ts:
+ * EU, Iceland, Norway, Switzerland, Montenegro, North Macedonia, Serbia, Turkey; incl. the Canaries, Azores, Madeira
+ * and France's overseas departments). Only there does a route missing from the data mean nobody flew it: airports
+ * elsewhere appear only with their flights to and from Europe (2026-12-08: Chicago counted as measured, so every US
+ * domestic route looked unflown).
+ */
+const EUROSTAT_PREFIXES = ['LO', 'EB', 'LB', 'LS', 'LC', 'LK', 'ED', 'ET', 'EK', 'EE', 'LG', 'LE', 'GC', 'GE', 'EF', 'LF', 'TF', 'FM', 'SO', 'LD', 'LH', 'EI', 'BI', 'LI', 'EY', 'EL', 'EV', 'LY', 'LW', 'LM', 'EH', 'EN', 'EP', 'LP', 'LR', 'ES', 'LJ', 'LZ', 'LT'];
+export const reportsToEurostat = (icao: string): boolean => EUROSTAT_PREFIXES.includes(icao.slice(0, 2));
+
 export function buildRealAirlines(
   airlines: AirlinesJson,
   networks: NetworksJson,
@@ -126,7 +136,7 @@ export function buildRealAirlines(
     });
     routesBy.set(net.id, net.routes.map((r) => ({ ...r, airline: net.id })));
   }
-  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from)));
+  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)));
   return {
     ...base,
     ...(history ? { history } : {}),

@@ -727,6 +727,9 @@ export interface RouteContext {
    * airline's fare `own` (see managers.ts `rivalsSettle`); without it, competitors keep today's fares.
    */
   anticipate?: (c: Competitor, own: number, A: Airport, B: Airport) => number;
+  /** Planners' forecasts: how many times today's flights a competitor will fly once it has answered the calculated
+   * airline's arrival (a home rival defends its hub routes with more flights; see managers.ts `rivalsDefend`). */
+  anticipateWeekly?: (c: Competitor, A: Airport, B: Airport) => number;
 }
 
 export interface GroundContext {
@@ -911,7 +914,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const cabin = competitorCabin(c.model, longHaul);
         const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
         // Competitors' capacity grows with the market over the years and follows the seasons.
-        const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason;
+        const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason * (ctx.anticipateWeekly ? ctx.anticipateWeekly(c, A, B) : 1);
         const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
         for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => cf, speed: 1, group: c.airlineId, cabin, brand });
       }

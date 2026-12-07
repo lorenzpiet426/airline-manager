@@ -26,7 +26,7 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { entryFares, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { entryFares, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
 import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota } from './crews';
 import { modelContext } from './businessModel';
@@ -349,6 +349,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
   const rep = state.reputation[airline.id];
   const y = toDate(state.time + 180 * DAY).getUTCFullYear();
   const anticipate = rivalsSettle(state, world, airline);
+  const anticipateWeekly = rivalsDefend(state, world, airline);
   let gross = 0;
   for (const date of [new Date(Date.UTC(y, 0, 15)), new Date(Date.UTC(y, 6, 15))]) {
     const w = routeWeek(world, station, d, { type: o.type, seats: o.seats, cabin: o.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - o.builtYear), rampUp: 1 }, date, {
@@ -361,6 +362,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
       ...groupExtra(state, world, airline.id, station.id, d.id),
       // Rivals answer the entry fare (low-cost airlines go below it, network airlines follow most of the way).
       anticipate,
+      anticipateWeekly,
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     });
     gross += (w.revenue - totalCosts(w.costs)) / 2;
