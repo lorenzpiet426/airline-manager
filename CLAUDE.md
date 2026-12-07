@@ -555,6 +555,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | **Managers offer choices**: aircraft, new routes, timetable changes and fares as 2–5 options (by skill) with a decision memo (week/year, likely range, cash now, start, payback, facts); one or more can be taken, fares and a route's timetable changes one; deciding alone = the head's pick (alternatives counted) | Owner choice (recommended options; option count by skill) |
 | 2026-12-06 | Weak ratings (B, CCC) may buy from own cash (stricter cash rule, no fleet-plan orders) instead of lease only; fleet proposals wait 6 weeks; the fleet head's last review is shown | Owner report: never a purchase in two years; startups get weak ratings at once |
 | 2026-12-06 | **Fleet-plan orders**: firm aircraft for upcoming renewals + purchase options (1 % fee, firm up 18 months before delivery or lapse), volume price, one type per order (choice of types); held options offered for later needs | Owner choice ("Fleet plan orders") |
+| 2026-12-06 | **Founders' start-up plans** in the inbox after founding (plans by aircraft family, lease/buy side by side, routes open on arrival); **growth fleet plans** for profitable busy airlines; 5/10-year costs and end value on aircraft options | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1724,6 +1725,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   fleet-plan orders); fleet proposals wait 6 weeks (`FLEET_PLAN.proposalDays`); `Management.fleetReport` (needs looked
   at, proposals, too expensive, best estimate) shown under the head of fleet on the Management screen (EN/DE).
 - Tests: 273.
+
+### 2026-12-06 — Session 53 (founders' start-up plans, growth fleet plans, lease vs buy side by side) ✅ (pushed)
+- Owner interview: start-up plans (2–4 complete plans) in the inbox right after founding (founding team, before any
+  head is hired; again monthly while the airline has no aircraft); taking one leases/buys its aircraft and their routes open
+  on arrival (crews checked, agency crews booked and routes opened later if needed); growth fleet plans (profitable 12
+  weeks, ≥ 80 % of a category busy: firm aircraft for 3 years at 15 %/year + as many options); lease and purchase side by
+  side with cost over 5/10 years and value after 10 years.
+- Code: `fleetPlanning.ts` `startupPlans`, `startupDailyStep`, `openPlannedRoutes`, `growthOrders`, `routeYearValue`,
+  `costOverYears`, `byType`; command `StartupPlan`; `AircraftPlan.destinations/retryAt`, reasons `startup`/`growth`;
+  `proposeChoice(…, keepOrder)`; messages `planWaitsCrews`/`planRoutesOpened`; Management texts (founding team).
+- Tests: 275 (board test: punctuality goal made unreachable, slow-test limit; founders plan at most 6 times). Checked in browser: founding team's 4 plans in the inbox of a new airline.
+- Known: start-up plans favour long, unserved routes (VIE–HKG, VIE–LOS) because the market model rates unserved long
+  routes highly — worth a calibration look; growth plans need a profitable airline.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

@@ -39,6 +39,7 @@ import { newFinance } from './operations';
 import { randomInt } from './rng';
 import { cabinCode, DEFAULT_CLASS_FARES, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { newReputation } from './reputation';
+import { startupPlans } from './fleetPlanning';
 import { buyAircraft, cancelOrder, disposeAircraft, exerciseOption, extendLease, orderAircraft, orderFleet, returnLeased, type FleetError } from './fleet';
 import type { CabinStyle } from './cabins';
 import type { HangarSize } from '../data/maintenance';
@@ -163,6 +164,12 @@ export interface OrderFleet {
   type: 'OrderFleet';
   airlineId: string;
   payload: { typeId: string; cabin: CabinStyle; firm: number; options: number; plans?: (AircraftPlan | null)[] };
+}
+/** A start-up plan: several aircraft at once, each with the routes it opens on arrival. */
+export interface StartupPlan {
+  type: 'StartupPlan';
+  airlineId: string;
+  payload: { items: { how: 'lease' | 'buy'; offerId: string; plan: AircraftPlan }[] };
 }
 /** Firms up a purchase option. */
 export interface ExerciseOption {
@@ -484,7 +491,7 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
-export type Command = AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -614,6 +621,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         if (command.payload.model && r.id) startModel(state.airlines[r.id]!, command.payload.model);
         ensureEquity(state);
         ensureBoard(state);
+        // The founders' start-up plans wait in the inbox (Management).
+        ensureMgmt(state, world);
+        if (r.id) startupPlans(state, world, state.airlines[r.id]!);
       }
       return r;
     }
@@ -624,6 +634,16 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         ensureBoard(state);
       }
       return r.ok ? { ok: true, id: r.result.airlineId } : fail(r.error);
+    }
+    case 'StartupPlan': {
+      // Every aircraft of the plan that can still be had (an offer may have gone): leased or bought with its routes.
+      let first: CommandResult = fail('offerGone');
+      for (const item of command.payload.items) {
+        const r = applyCommand(state, world, { type: 'AcquireAircraft', airlineId: command.airlineId, payload: { how: item.how, offerId: item.offerId, plan: item.plan } });
+        if (r.ok && !first.ok) first = r;
+        else if (!r.ok && !first.ok) first = r;
+      }
+      return first;
     }
     case 'AcquireAircraft': {
       const { how, offerId, typeId, cabin, plan } = command.payload;

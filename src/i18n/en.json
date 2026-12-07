@@ -319,7 +319,9 @@
     "fleetOrdered": "Fleet order signed: {{firm}} {{type}} firm and {{options}} purchase options.",
     "optionFirmed": "Purchase option firmed up: a {{type}} for delivery on {{date}}.",
     "optionLapsed_one": "{{count}} purchase option for {{type}} lapsed (not firmed up in time); its fee is lost.",
-    "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost."
+    "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost.",
+    "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
+    "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1307,7 +1309,10 @@
       "gaugeSwap": "Swap aircraft: the bigger {{registration}} takes {{flight}} ({{route}}), its old aircraft takes a quieter flight.",
       "waveRebuild_one": "Next season at {{station}}: re-plan {{count}} flight around the hub's waves so more passengers connect.",
       "waveRebuild_other": "Next season at {{station}}: re-plan {{count}} flights around the hub's waves so more passengers connect.",
-      "fleetOrder": "Fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, each replacing one of your oldest aircraft, plus {{options}} purchase options for growth."
+      "fleetOrder": "Fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, each replacing one of your oldest aircraft, plus {{options}} purchase options for growth.",
+      "startupPlan_one": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
+      "startupPlan_other": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
+      "growthOrder": "Growth fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, for new routes and more flights, plus {{options}} purchase options."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1382,7 +1387,13 @@
       "marketPax": "Travellers a week",
       "fare": "Fare (of market)",
       "revenueUsd": "Revenue change a week",
-      "flightsChanged": "Flights changed"
+      "flightsChanged": "Flights changed",
+      "count": "Number of aircraft",
+      "routes": "First routes",
+      "cost5yUsd": "Cost over 5 years",
+      "cost10yUsd": "Cost over 10 years",
+      "valueEndUsd": "Worth after 10 years",
+      "cashAfterUsd": "Cash left after"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -1391,7 +1402,10 @@
       "tooExpensive": "Last review ({{date}}): {{needs}} needs looked at, but the aircraft would eat into the cash reserve (about two months of costs).",
       "nothingFits": "Last review ({{date}}): {{needs}} needs looked at, but no aircraft on offer fits them (size, range, runways, delivery time).",
       "notWorth": "Last review ({{date}}): {{needs}} needs looked at, none worth it — the best would bring {{best}} a week after all costs (it must clearly pay for the aircraft)."
-    }
+    },
+    "founders": "Founding team",
+    "choiceOneFounders": "The founding team found {{count}} options. Pick one (the others are then dropped).",
+    "choiceManyFounders": "The founding team found {{count}} options. Take one or more."
   },
   "board": {
     "title": "Departures today",

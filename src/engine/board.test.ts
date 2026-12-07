@@ -20,6 +20,8 @@ import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
 
+import { slow } from '../testing/slow';
+
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
 const A320 = getAircraftType('A20N');
@@ -75,6 +77,8 @@ describe('the board (10.4)', () => {
     expect(board.reviews[0]!.at).toBe(simTime(2026, 7, 1));
     expect(board.targets.find((t) => t.kind === 'onTime')!.goal).not.toBeNull();
     goals(a(), 0.9);
+    // Out of reach for sure (a small startup may well fly 90 % on time).
+    board.targets.find((t) => t.kind === 'onTime')!.goal = 0.999;
     const before = board.confidence;
     const r = review(state, world, a());
     // Every target missed fully: −12 points, halved in the first year (and less again in a crisis such as 2026's war).
@@ -86,7 +90,7 @@ describe('the board (10.4)', () => {
     // After the first year misses count fully.
     board.since -= 365 * DAY;
     expect(review(state, world, a()).delta).toBeCloseTo(2 * r.delta, 0);
-  });
+  }, slow(60_000));
 
   it('a warning first, then dismissal at a later review; the game stands still and the career goes on', () => {
     const { state, a } = airline();

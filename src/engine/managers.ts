@@ -234,8 +234,9 @@ export const optionCount = (m: Manager) => clamp(m.skill + 1, 2, 5);
  * A choice: the head's best options (by their estimate, best first). A department deciding alone takes the first and
  * reports how many it turned down; otherwise the player picks one (`exclusive`) or one or more.
  */
-export function proposeChoice(state: GameState, world: EngineWorld, airline: Airline, dept: Department, m: Manager, ideas: ChoiceIdea[], exclusive: boolean): void {
-  const ranked = [...ideas].sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0)).slice(0, optionCount(m));
+export function proposeChoice(state: GameState, world: EngineWorld, airline: Airline, dept: Department, m: Manager, ideas: ChoiceIdea[], exclusive: boolean, keepOrder = false): void {
+  // Best first (or in the given order, e.g. lease and purchase of one type next to each other).
+  const ranked = (keepOrder ? [...ideas] : [...ideas].sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0))).slice(0, optionCount(m));
   const first = ranked[0];
   if (!first) return;
   const options: ProposalOption[] = ranked.map((o, i) => ({
@@ -400,7 +401,7 @@ const NEW_ROUTE_DAYS = [0b1111111, 0b0011111, 0b1110001, 0b0010101, 0b0101010, 0
  * against the crew hours it takes; the head judges with an error by skill and picks the best timetable that fits the
  * aircraft's week (Phase 8.3, reworked with network planning).
  */
-function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Aircraft, maxRotations: number, m: Manager): FlightSpec[] | null {
+export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Aircraft, maxRotations: number, m: Manager): FlightSpec[] | null {
   const type = getAircraftType(a.typeId);
   const turn = minTurn(state, route.airlineId, type.category);
   const from = world.airportById.get(route.originId);

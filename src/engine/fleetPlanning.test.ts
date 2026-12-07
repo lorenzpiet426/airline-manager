@@ -170,4 +170,57 @@ describe('fleet planning (head of fleet)', () => {
     expect(cmd.payload.firm).toBeGreaterThanOrEqual(3);
     expect(cmd.payload.plans.length).toBe(cmd.payload.firm);
   }, slow(300_000));
+
+  it("a new airline: the founders' start-up plans wait in the inbox; the plan taken opens its routes when the aircraft arrive", () => {
+    const state = createGame({ seed: 4, startYear: 2026, startTime: simTime(2026, 3, 2), timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, world);
+    const r = applyCommand(state, world, {
+      type: 'FoundAirline',
+      payload: { name: 'Test Air', iata: 'T7', icao: 'TST', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 75_000_000, controller: 'human' },
+    });
+    const airlineId = (r as { id: string }).id;
+    const mg = state.airlines[airlineId]!.mgmt!;
+    const p = mg.proposals.find((x) => x.kind === 'startupPlan')!;
+    expect(p).toBeDefined();
+    // Several different plans to choose one from, each with its routes, cash and lease-or-buy costs over the years.
+    expect(p.options!.length).toBeGreaterThanOrEqual(2);
+    expect(p.exclusive).toBe(true);
+    const o = p.options![0]!;
+    expect(String(o.memo.facts.routes)).toContain('VIE–');
+    expect(Number(o.memo.facts.cost10yUsd)).toBeGreaterThan(Number(o.memo.facts.cost5yUsd));
+    expect(Number(o.memo.facts.cashAfterUsd)).toBeGreaterThan(0);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id, optionId: o.id } }).ok).toBe(true);
+    const planned = Object.values(state.aircraft).filter((a) => a.airlineId === airlineId);
+    expect(planned.length).toBe(Number(o.memo.facts.count));
+    expect(planned.every((a) => a.plan?.reason === 'startup' && a.plan.destinations!.length > 0)).toBe(true);
+    // Once they have arrived (and their crews are there), their routes fly.
+    advance(state, world, Math.max(...planned.map((a) => a.deliveryAt)) + 30 * 24 * 60);
+    expect(state.messages.some((m) => m.kind === 'planRoutesOpened')).toBe(true);
+    expect(Object.values(state.routes).filter((x) => x.airlineId === airlineId).length).toBeGreaterThan(0);
+    // No more start-up plans once the airline has aircraft.
+    expect(mg.proposals.some((x) => x.kind === 'startupPlan')).toBe(false);
+  }, slow(300_000));
+
+  it('a profitable airline with busy aircraft gets a growth fleet plan (firm aircraft + options) to choose a type for', () => {
+    const { state, airlineId, mg } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
+    const type = getAircraftType('A20N');
+    state.aircraft.T2 = {
+      id: 'T2', typeId: 'A20N', airlineId, registration: 'OE-LT2', builtYear: 2018, seats: 180, cabin: economyCabin(type, 180), status: 'active', deliveryAt: 0, locationId: 'LOWW',
+      lease: { lessor: 'AerCap', monthlyRent: { amount: 330_000, currency: 'USD' }, deposit: { amount: 660_000, currency: 'USD' }, startAt: state.time, endAt: state.time + 2000 * 24 * 60 },
+    };
+    expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: 'LEBL', aircraftId: '', frequency: 0, fareFactor: 0.9, flights: [6 * 60, 12 * 60, 18 * 60].map((dep) => ({ aircraftId: 'T2', dep, days: DAYS_ALL, groundMin: 40 })) } }).ok).toBe(true);
+    for (const r of Object.values(state.routes)) r.openedAt = 0;
+    state.airlines[airlineId]!.parentRating = 'A';
+    advance(state, world, simTime(2026, 8, 9));
+    // Twelve good weeks (made profitable for the test: a young airline's first weeks rarely are); the head looks at
+    // growth on the 10th.
+    for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.revenue += 1_000_000;
+    hire(state, airlineId, 'fleet', 5);
+    advance(state, world, simTime(2026, 8, 11));
+    const p = mg().proposals.find((x) => x.kind === 'growthOrder');
+    expect(p).toBeDefined();
+    const cmd = (p!.options?.[0] ?? p!).command as { type: string; payload: { firm: number; options: number; plans: { reason: string }[] } };
+    expect(cmd.type).toBe('OrderFleet');
+    expect(cmd.payload.firm).toBeGreaterThanOrEqual(2);
+    expect(cmd.payload.plans.every((x) => x.reason === 'growth')).toBe(true);
+  }, slow(300_000));
 });

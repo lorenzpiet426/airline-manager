@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { startupDailyStep } from './fleetPlanning';
 import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
 import { ensureHubFacilities, gateRentPerDayUsd, groundContext, loungeRunPerDayUsd } from './hub';
@@ -115,6 +116,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   labourDailyStep(state, world);
   // Heads of department review, propose and decide (Phase 8.3).
   managersDailyStep(state, world);
+  // Start-up plans for airlines without aircraft; planned routes waiting for crews (fleet planning).
+  startupDailyStep(state, world);
   // Yesterday's flights settled (delays, diversions, missed connections), today's played through (Phase 9.1).
   opsDailyStep(state, world);
   // Interest, repayments, insolvency (Phase 10.1).

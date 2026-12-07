@@ -45,6 +45,10 @@ export const FLEET_PLAN = {
   newRoutePrudence: 0.75,
   /** A proposal must gain at least this share of the new aircraft's weekly cost. */
   minGainShare: 0.25,
+  /** Growth fleet plans: the category grows this share a year (three years ordered); later aircraft earn this share of
+   * the best new route's value on average. */
+  growthPerYear: 0.15,
+  growthLaterShare: 0.7,
   /** Options looked at per kind (lease, used, new) and needs per review. */
   optionsPerKind: 3,
   needsPerReview: 4,

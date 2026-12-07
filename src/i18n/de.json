@@ -319,7 +319,9 @@
     "fleetOrdered": "Flottenbestellung unterschrieben: {{firm}} {{type}} fest und {{options}} Kaufoptionen.",
     "optionFirmed": "Kaufoption eingelöst: eine {{type}} zur Auslieferung am {{date}}.",
     "optionLapsed_one": "{{count}} Kaufoption für {{type}} ist verfallen (nicht rechtzeitig eingelöst); die Gebühr ist verloren.",
-    "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren."
+    "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren.",
+    "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
+    "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1307,7 +1309,10 @@
       "gaugeSwap": "Flugzeuge tauschen: Die größere {{registration}} übernimmt {{flight}} ({{route}}), ihr bisheriges Flugzeug einen ruhigeren Flug.",
       "waveRebuild_one": "Nächste Saison in {{station}}: {{count}} Flug rund um die Wellen am Drehkreuz neu planen, damit mehr Passagiere umsteigen.",
       "waveRebuild_other": "Nächste Saison in {{station}}: {{count}} Flüge rund um die Wellen am Drehkreuz neu planen, damit mehr Passagiere umsteigen.",
-      "fleetOrder": "Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, jedes ersetzt eines deiner ältesten Flugzeuge, dazu {{options}} Kaufoptionen für Wachstum."
+      "fleetOrder": "Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, jedes ersetzt eines deiner ältesten Flugzeuge, dazu {{options}} Kaufoptionen für Wachstum.",
+      "startupPlan_one": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
+      "startupPlan_other": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
+      "growthOrder": "Wachstums-Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, für neue Strecken und mehr Flüge, dazu {{options}} Kaufoptionen."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1382,7 +1387,13 @@
       "marketPax": "Reisende pro Woche",
       "fare": "Tarif (vom Markt)",
       "revenueUsd": "Umsatzänderung pro Woche",
-      "flightsChanged": "Geänderte Flüge"
+      "flightsChanged": "Geänderte Flüge",
+      "count": "Anzahl Flugzeuge",
+      "routes": "Erste Strecken",
+      "cost5yUsd": "Kosten über 5 Jahre",
+      "cost10yUsd": "Kosten über 10 Jahre",
+      "valueEndUsd": "Wert nach 10 Jahren",
+      "cashAfterUsd": "Geld danach übrig"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -1391,7 +1402,10 @@
       "tooExpensive": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber die Flugzeuge würden die Geldreserve (etwa zwei Monate Kosten) angreifen.",
       "nothingFits": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber kein angebotenes Flugzeug passt (Größe, Reichweite, Pisten, Lieferzeit).",
       "notWorth": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, keiner lohnt sich — das beste brächte {{best}} pro Woche nach allen Kosten (es muss das Flugzeug klar bezahlen)."
-    }
+    },
+    "founders": "Gründungsteam",
+    "choiceOneFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
+    "choiceManyFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere."
   },
   "board": {
     "title": "Abflüge heute",

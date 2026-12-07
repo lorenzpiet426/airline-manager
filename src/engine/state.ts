@@ -696,7 +696,7 @@ export type CabinLayout = CabinSection[];
 export type ClassFares = Record<'W' | 'J' | 'F', number>;
 
 /** Why an aircraft was planned in (fleet planning). */
-export type PlanReason = 'more' | 'newRoute' | 'bigger' | 'smaller' | 'renewal';
+export type PlanReason = 'more' | 'newRoute' | 'bigger' | 'smaller' | 'renewal' | 'startup' | 'growth';
 export interface AircraftPlan {
   reason: PlanReason;
   /** Its station (hub or base). */
@@ -705,6 +705,10 @@ export interface AircraftPlan {
   routeId?: string;
   /** The new destination it is for ('newRoute'). */
   destinationId?: string;
+  /** A start-up plan's routes for it, opened on arrival (the founders' plan). */
+  destinations?: string[];
+  /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
+  retryAt?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */
   replaces?: string;
 }
@@ -1122,7 +1126,7 @@ export interface GameMessage {
     | 'checkPlanned' | 'checkMoved' | 'checkStarted' | 'checkDone' | 'aCheckGrounded' | 'failure' | 'hangarOrdered' | 'hangarReady'
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';

@@ -50,6 +50,11 @@ function useProposalText() {
       ];
       return text.filter(Boolean).join(' ');
     }
+    if (p.kind === 'startupPlan') return t('mgmt.proposal.startupPlan', { ...q, count: Number(q.count), how: t(`mgmt.how.${q.how}`) });
+    if (p.kind === 'growthOrder') {
+      const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
+      return t('mgmt.proposal.growthOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
+    }
     if (p.kind === 'fleetOrder') {
       const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
       return t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
@@ -108,7 +113,7 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
         {proposals.map((p) => (
           <li key={p.id} className="notice">
             <p className="small muted">
-              {t(`mgmt.dept.${p.dept}`)} · {airline.mgmt!.heads[p.dept]?.name ?? ''} · {formatGameDate(language, toDate(p.at), false)}
+              {t(`mgmt.dept.${p.dept}`)} · {airline.mgmt!.heads[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : '')} · {formatGameDate(language, toDate(p.at), false)}
             </p>
             {p.options?.length ? (
               <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
@@ -176,7 +181,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
   };
   return (
     <>
-      <p className="small">{t(p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany', { count: p.options!.length })}</p>
+      <p className="small">{t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${airline.mgmt?.heads[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
       <div className="options">
         {p.options!.map((o, i) => (
           <div key={o.id} className={`option${i === 0 ? ' option--pick' : ''}${o.unavailable ? ' option--off' : ''}`}>
