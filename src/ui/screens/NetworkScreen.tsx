@@ -1,3 +1,4 @@
+import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
 import { airlineName } from '../game/airlineName';
 import { conditionsOf } from '../../engine/worldEvents';
@@ -398,6 +399,8 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       conditions,
       ...(ground ? { ground } : {}),
       ...(loyalty ? { loyalty } : {}),
+      // Your other group airline's flights on the same route share its travellers (Phase 11.3).
+      ...groupExtra(sim, engineWorld, airline.id, hub.id, dest.id),
     });
     const pairs = pairsOfRoute(sim, simRoute.id).filter((p) => sim.aircraft[p.aircraftId]);
     const used = [...new Set(pairs.map((p) => p.aircraftId))].map((id) => game.aircraft[id]!).filter(Boolean);

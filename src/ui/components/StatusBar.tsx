@@ -5,6 +5,7 @@ import { toDate } from '../../engine/time';
 import { formatGameDate, formatZulu } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { SimControls } from './SimControls';
+import { AirlineSwitcher } from './AirlineSwitcher';
 
 function useNow(intervalMs = 1000): Date {
   const [now, setNow] = useState(() => new Date());
@@ -63,6 +64,7 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
         <span className="tag">{t('status.sim')}</span>
         <GameClock />
         <SimControls />
+        <AirlineSwitcher compact={compact} />
       </div>
       <Clocks compact={compact} />
     </div>

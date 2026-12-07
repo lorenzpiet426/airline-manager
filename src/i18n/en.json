@@ -27,7 +27,8 @@
     "board": "Board",
     "investments": "Other airlines",
     "alliances": "Alliances",
-    "business": "Business model"
+    "business": "Business model",
+    "group": "Group"
   },
   "status": {
     "sim": "SIM",
@@ -321,7 +322,12 @@
     "optionLapsed_one": "{{count}} purchase option for {{type}} lapsed (not firmed up in time); its fee is lost.",
     "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost.",
     "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
-    "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan)."
+    "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan).",
+    "subsidiaryFounded": "{{name}} founded at {{hub}} with {{capital}} from the parent. Its air operator certificate arrives on {{date}}: until then it can lease aircraft and hire crews, but not fly.",
+    "certificateReady": "{{name}} has its air operator certificate: it may fly now.",
+    "groupTransfer": "{{amount}} received from {{from}}.",
+    "groupAircraft": "{{registration}} has joined from {{from}} (painted in your colours).",
+    "groupSupport": "{{name}} had no money left: the parent put in {{amount}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -519,7 +525,13 @@
     "notEnoughShares": "Not enough shares for that.",
     "notEnoughMoney": "You don't have enough of your own money for that.",
     "dismissed": "You are no longer CEO of this airline.",
-    "notDetailed": "Only with Detailed scheduling."
+    "notDetailed": "Only with Detailed scheduling.",
+    "capitalTooLow": "The starting capital is below what the aviation authority asks for (three months of costs without income).",
+    "notParent": "Only the parent airline can found a subsidiary.",
+    "notInGroup": "Choose two different airlines of your group.",
+    "amountInvalid": "Enter an amount above zero.",
+    "noCertificate": "This airline may not fly yet: its air operator certificate is still on the way.",
+    "aircraftFlying": "This aircraft still has flights: move them to another aircraft or close its routes first."
   },
   "fleet": {
     "title": "Fleet",
@@ -3292,5 +3304,51 @@
     "stationed": "Where your aircraft are stationed",
     "stationedNote": "An aircraft flies only routes from its station. It can move to another station while it has no flights planned.",
     "registration": "Aircraft"
+  },
+  "group": {
+    "title": "Group",
+    "switchLabel": "Your airlines",
+    "airlinesTitle": "Your airlines",
+    "intro": "Your group: the parent and its own subsidiaries. Each airline has its own certificate, crews and union agreements, business model, reputation and accounts. The switcher at the top chooses which one every screen shows.",
+    "introAlone": "You run one airline. Like Lufthansa with Eurowings or Austrian with Tyrolean, you can found your own subsidiary: a second airline with its own brand, business model and (often cheaper) crew agreements.",
+    "airline": "Airline",
+    "model": "Business model",
+    "hub": "Hub",
+    "aircraft": "Aircraft",
+    "routes": "Routes",
+    "cash": "Cash",
+    "lastWeek": "Result last week",
+    "subsidiary": "Own subsidiary",
+    "parent": "Parent",
+    "certificateOn": "certificate on {{date}}",
+    "shown": "Shown",
+    "show": "Show",
+    "total": "Group (in the parent’s currency)",
+    "rules": "Group rules: your airlines share a route’s travellers when both fly it, passengers change between them at shared hubs and bases, they use each other’s lounges, slots belong to the group. Shares, the board and your career stay with the parent, judged on the group’s result. A subsidiary that runs out of money gets it from the parent.",
+    "moneyTitle": "Move money",
+    "moneyIntro": "Capital from the parent to a subsidiary, or a dividend back to the parent (only from cash it has).",
+    "from": "From",
+    "to": "To",
+    "amountMillions": "Amount (million {{currency}})",
+    "available": "Available: {{amount}}",
+    "moveMoney": "Move money",
+    "aircraftTitle": "Move aircraft of {{name}}",
+    "aircraftIntro": "An aircraft without flights goes to another airline of the group with its lease or ownership. It is painted in the new airline’s colours at the hand-over.",
+    "hasFlights": "has flights (move them first)",
+    "moveConfirm": "Move {{reg}} to {{name}}?",
+    "moveAircraft": "Move",
+    "noAircraft": "No aircraft.",
+    "foundTitle": "Found a subsidiary",
+    "foundIntro": "A new airline needs its own air operator certificate and operating licence: the authority wants a business plan and money for three months of costs without income. In your home country it takes about 6 months (the authority knows your group), elsewhere in the EU single market about 9. Until then the airline can lease aircraft and hire crews; its founding team proposes start-up plans about three months before the certificate.",
+    "namePlaceholder": "e.g. Danube Go",
+    "capitalMillions": "Starting capital (million {{currency}})",
+    "minCapital": "Least starting capital",
+    "setup": "Set-up (certificate, IT, brand), paid by the parent",
+    "certificate": "Certificate expected",
+    "cashAfter": "Parent’s cash afterwards",
+    "afterFounding": "After founding, switch to the new airline at the top to lease aircraft, hire heads of department and plan its routes.",
+    "foundConfirm": "Found {{name}} with {{capital}} starting capital? Set-up costs {{setup}}.",
+    "found": "Found subsidiary",
+    "revenueWeek": "revenue {{amount}}"
   }
 }

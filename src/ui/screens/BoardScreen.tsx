@@ -8,7 +8,7 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
-import { usePlayer } from '../game/usePlayer';
+import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 
 /** Board (Phase 10.4): the owners' targets, the board's confidence in the CEO, reviews, members and the career. */

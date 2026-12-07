@@ -281,15 +281,17 @@ function message(ctx: Ctx, kind: Parameters<typeof postMessage>[1]['kind'], toPl
 export function aiDailyStep(state: GameState, world: EngineWorld): void {
   const real = world.realAirlines;
   if (!real) return;
-  const player = Object.values(state.airlines).find((a) => a.controller === 'human') ?? null;
+  const player = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId) ?? Object.values(state.airlines).find((a) => a.controller === 'human') ?? null;
+  // All the player's airlines: the parent and its own subsidiaries (Phase 11.3).
+  const players = Object.values(state.airlines).filter((a) => a.controller === 'human');
   const ctx: Ctx = {
     world,
     state,
     date: toDate(state.time - 1),
-    // The player's hub and bases (Phase 7.4): the home rivals defend them.
-    playerHubs: new Set(player ? stationsOf(player) : []),
+    // The player's hubs and bases (Phase 7.4): the home rivals defend them.
+    playerHubs: new Set(players.flatMap((a) => stationsOf(a))),
     playerId: player?.id ?? null,
-    partners: new Set(player?.partners ?? []),
+    partners: new Set(players.flatMap((a) => a.partners ?? [])),
     playerPairs: new Set(
       Object.values(state.routes).map((r) => (r.originId < r.destinationId ? `${r.originId}|${r.destinationId}` : `${r.destinationId}|${r.originId}`)),
     ),
@@ -502,9 +504,8 @@ function watchPlayerRoutes(ctx: Ctx): void {
   const { world, state } = ctx;
   const real = world.realAirlines!;
   if (!ctx.playerId) return;
-  const lastWeek = state.finance[ctx.playerId]?.history.at(-1);
   for (const route of Object.values(state.routes)) {
-    const stats = lastWeek?.routes[route.id];
+    const stats = state.finance[route.airlineId]?.history.at(-1)?.routes[route.id];
     if (!stats || stats.seats === 0 || stats.pax / stats.seats < 0.8 || stats.revenue <= stats.directCosts) continue;
     const A = world.airportById.get(route.originId);
     const B = world.airportById.get(route.destinationId);

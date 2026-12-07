@@ -112,7 +112,8 @@ function startingOwners(state: GameState, airline: Airline): { holders: Sharehol
 export function ensureEquity(state: GameState): void {
   state.stocks ??= { mood: 1, history: [] };
   for (const airline of Object.values(state.airlines)) {
-    if (airline.controller !== 'human' || airline.equity) continue;
+    // Own subsidiaries (Phase 11.3) belong to the parent: no shareholders of their own.
+    if (airline.controller !== 'human' || airline.equity || airline.parentId) continue;
     const o = startingOwners(state, airline);
     const paidIn = airline.realId ? Math.max(1, balanceSheet(state, airline).equity) : Math.max(1, airline.cash.amount);
     // A player starting a new job brings the wealth of their career (Phase 10.4).

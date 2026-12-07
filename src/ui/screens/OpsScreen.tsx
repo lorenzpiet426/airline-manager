@@ -1,3 +1,5 @@
+import { groupIds } from '../../engine/group';
+import type { GameState } from '../../engine/state';
 import { useEffect, useState } from 'react';
 import { AircraftSide } from '../livery/AircraftSide';
 import { currentLivery } from '../../engine/livery';
@@ -188,7 +190,7 @@ export function OpsScreen() {
         )}
         {shown === 'messages' && (
           <Panel title={t('ops.messagesTitle')} code="ACARS" className="panel--wide">
-            <MessageLog messages={game.messages.filter((m) => m.airlineId === airline.id)} world={world} />
+            <GroupMessages game={game} airlineId={airline.id} world={world} />
           </Panel>
         )}
         {shown === 'news' && (
@@ -241,4 +243,12 @@ export function OpsScreen() {
       </div>
     </div>
   );
+}
+
+/** The messages of the player's group (an own subsidiary's too, tagged with its code; Phase 11.3). */
+function GroupMessages({ game, airlineId, world }: { game: GameState; airlineId: string; world: Parameters<typeof MessageLog>[0]['world'] }) {
+  const ids = groupIds(game, airlineId);
+  const set = new Set(ids);
+  const tags = ids.length > 1 ? Object.fromEntries(ids.map((id) => [id, game.airlines[id]!.iata])) : undefined;
+  return <MessageLog messages={game.messages.filter((m) => m.airlineId !== null && set.has(m.airlineId))} world={world} {...(tags ? { tags } : {})} />;
 }

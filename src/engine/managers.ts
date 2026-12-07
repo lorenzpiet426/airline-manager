@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { certified, groupExtra } from './group';
 import { minTurn, modelContext } from './businessModel';
 import { getAircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
@@ -338,6 +339,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
     conditions: conditionsOf(state, world),
     transfer: routeTransfers(world, state, route),
     ...(ground ? { ground } : {}),
+    ...groupExtra(state, world, route.airlineId, from.id, to.id),
   });
   return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares };
 }
@@ -423,7 +425,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}) });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -570,6 +572,8 @@ const IDLE_PER_CHECK = 4;
  * Runs every week (and when an aircraft arrives), so an aircraft bought without advice doesn't stand idle for months.
  */
 export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // A new subsidiary can't fly before its certificate (Phase 11.3).
+  if (!certified(airline, state.time)) return;
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`))
@@ -588,6 +592,7 @@ export function entryFares(state: GameState, from: { country: string }, to: { co
 
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
 export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
+  if (!certified(airline, state.time)) return;
   const idle = Object.values(state.aircraft)
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId))
     .map((a) => {
@@ -640,7 +645,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
     let best: (typeof ranked)[number] | null = null;
     for (const fare of entryFares(state, origin, d)) {
-      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}) });
+      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id) });
       const est = w.revenue - totalCosts(w.costs) + noise * w.revenue;
       if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, km, freq, fare, est, w };
     }

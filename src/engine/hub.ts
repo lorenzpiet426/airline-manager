@@ -9,6 +9,7 @@
 // Lounges: an own lounge at the hub (size and quality chosen by the player) replaces the contract lounge the airline
 // otherwise pays per business and first class passenger; it costs building and running, and premium passengers rate it
 // (too small: crowded). At outstations where a partner has its hub, the partner's lounge is used.
+import { groupIds } from './group';
 import type { Airport } from '../data/types';
 import type { GroundContext } from './economics';
 import { slotAirport } from '../data/slots';
@@ -330,8 +331,12 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   const airline = state.airlines[airlineId];
   if (!airline || airline.controller !== 'human') return undefined;
   const lounges = new Map<string, { experience: number; visitorUsd: number }>();
-  for (const l of airline.lounges ?? []) {
-    if (l.readyAt <= state.time) lounges.set(l.airportId, { experience: loungeExperience(l, loungeCrowding(state, airlineId, l).load), visitorUsd: LOUNGE_VISITOR_USD[l.quality] });
+  // Own lounges and the group's (an own subsidiary's passengers use the parent's lounges and the other way round).
+  for (const id of groupIds(state, airlineId)) {
+    for (const l of state.airlines[id]?.lounges ?? []) {
+      if (l.readyAt > state.time || (id !== airlineId && lounges.has(l.airportId))) continue;
+      lounges.set(l.airportId, { experience: loungeExperience(l, loungeCrowding(state, id, l).load), visitorUsd: LOUNGE_VISITOR_USD[l.quality] });
+    }
   }
   const partnerLounges = new Set<string>();
   for (const id of airline.partners ?? []) for (const h of world.realAirlines?.byId.get(id)?.hubs ?? []) partnerLounges.add(h);

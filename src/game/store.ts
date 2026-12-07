@@ -278,9 +278,52 @@ export function useCurrentSlotId(): string | null {
   return useSyncExternalStore(subscribe, getSlotId);
 }
 
-/** The human player's airline id (the first human airline). */
-export function playerAirlineId(state: GameState): string | null {
-  return Object.values(state.airlines).find((a) => a.controller === 'human')?.id ?? null;
+// ─── Which of the player's airlines the screens show (Phase 11.3: own subsidiaries) ─────
+
+const ACTIVE_KEY = 'am.activeAirline';
+const readActive = (): string | null => {
+  try {
+    return localStorage.getItem(ACTIVE_KEY);
+  } catch {
+    return null;
+  }
+};
+let activeAirline: string | null = readActive();
+const activeListeners = new Set<() => void>();
+
+/** Show another of the player's airlines on every screen (the group's airline switcher). */
+export function setActiveAirline(id: string): void {
+  activeAirline = id;
+  try {
+    localStorage.setItem(ACTIVE_KEY, id);
+  } catch {
+    // Private windows: the choice lasts until the page is reloaded.
+  }
+  for (const l of activeListeners) l();
+}
+
+/** The airline chosen in the switcher (may belong to another game: see playerAirlineId). */
+export function useActiveAirline(): string | null {
+  return useSyncExternalStore(
+    (l) => {
+      activeListeners.add(l);
+      return () => activeListeners.delete(l);
+    },
+    () => activeAirline,
+  );
+}
+
+/** The player's airline the screens show: the one chosen in the switcher, else the parent of the group. */
+export function playerAirlineId(state: GameState, selected: string | null = activeAirline): string | null {
+  const humans = Object.values(state.airlines).filter((a) => a.controller === 'human');
+  if (selected && humans.some((a) => a.id === selected)) return selected;
+  return humans.find((a) => !a.parentId)?.id ?? humans[0]?.id ?? null;
+}
+
+/** The parent of the player's group (shares, board, career and other companies' shares belong to it). */
+export function parentAirlineId(state: GameState): string | null {
+  const humans = Object.values(state.airlines).filter((a) => a.controller === 'human');
+  return humans.find((a) => !a.parentId)?.id ?? humans[0]?.id ?? null;
 }
 
 /** Starts a new game: a startup (FoundAirline) or a real airline taken over (TakeOverAirline, Phase 6.2). */

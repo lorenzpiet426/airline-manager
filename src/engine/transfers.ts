@@ -5,6 +5,7 @@
 // to the distance flown on each leg ("prorate"). AI airlines: fewer connect when the airline's flights are rare. The
 // player (Phase 7.1): flight by flight — only where an arrival and a departure at the hub are at least the minimum
 // connecting time apart and not too long, and the passengers sit on exactly those flights.
+import { groupIds } from './group';
 import { CODESHARE_FEED } from '../data/allianceRules';
 import type { Airport } from '../data/types';
 import { gravityAnnualPax, marketFareUsd } from './economics';
@@ -359,8 +360,10 @@ export interface HubFlight {
 export function hubFlights(world: EngineWorld, state: GameState, airlineId: string, hubId: string): { out: Map<string, HubFlight[]>; in: Map<string, HubFlight[]> } {
   const out = new Map<string, HubFlight[]>();
   const inbound = new Map<string, HubFlight[]>();
+  // The player's group: the parent's and its own subsidiaries' flights connect (Phase 11.3).
+  const group = new Set(groupIds(state, airlineId));
   for (const route of Object.values(state.routes)) {
-    if (route.airlineId !== airlineId || route.originId !== hubId || !world.airportById.has(route.destinationId)) continue;
+    if (!group.has(route.airlineId) || route.originId !== hubId || !world.airportById.has(route.destinationId)) continue;
     for (const pair of pairsOfRoute(state, route.id) as FlightPair[]) {
       const aircraft = state.aircraft[pair.aircraftId];
       if (!aircraft) continue;
@@ -405,21 +408,34 @@ const playerCache = new WeakMap<GameState, { key: string; result: PlayerConnecti
  * over the player's flights as before. Cached until the timetable changes (and once per day for the partners).
  */
 export function playerConnections(world: EngineWorld, state: GameState, airlineId: string, hubId: string): PlayerConnections {
+  // Worked out for the whole group at once (Phase 11.3): each airline's routes take their own legs from it.
+  const group = groupIds(state, airlineId);
+  const members = new Set(group);
   const signature = Object.values(state.flights)
-    .filter((p) => p.airlineId === airlineId)
+    .filter((p) => members.has(p.airlineId))
     .map((p) => `${p.id}${p.dep}${p.days}${p.groundMin}${p.aircraftId}`)
     .join('');
-  const g = gatesOf(state.airlines[airlineId], hubId);
-  const key = `${airlineId}@${hubId}#${Math.floor(state.time / 1440)}#${signature.length}#${hashOf(signature)}#${g?.contact ?? '-'}/${g?.remote ?? '-'}`;
+  const gates = group.map((id) => gatesOf(state.airlines[id], hubId));
+  const key = `${group.join(',')}@${hubId}#${Math.floor(state.time / 1440)}#${signature.length}#${hashOf(signature)}#${gates.map((g) => `${g?.contact ?? '-'}/${g?.remote ?? '-'}`).join(',')}`;
   const hit = playerCache.get(state);
   if (hit?.key === key) return hit.result;
 
-  const airline = state.airlines[airlineId];
-  const self = airline?.realId ?? airlineId;
-  const feed = airline?.partners?.length ? dailyFeed(world, state, airlineId, hubId) : new Map<string, number>();
+  const parent = state.airlines[group[0]!];
+  const self = parent?.realId ?? group[0]!;
+  // Partners' feed: every group airline's partners (the larger number where two have the same partner).
+  const feed = new Map<string, number>();
+  for (const id of group) {
+    if (!state.airlines[id]?.partners?.length) continue;
+    for (const [dest, weekly] of dailyFeed(world, state, id, hubId)) feed.set(dest, Math.max(feed.get(dest) ?? 0, weekly));
+  }
   const H = world.airportById.get(hubId);
   const flights = hubFlights(world, state, airlineId, hubId);
-  const gateOf = gatesOf(state.airlines[airlineId], hubId) ? hubGatesCached(state, world, airlineId, hubId).gateOf : null;
+  let gateOf: Map<string, 'contact' | 'remote'> | null = null;
+  for (const id of group) {
+    if (!gatesOf(state.airlines[id], hubId)) continue;
+    gateOf ??= new Map();
+    for (const [k, v] of hubGatesCached(state, world, id, hubId).gateOf) gateOf.set(k, v);
+  }
   const dests = [...new Set([...flights.out.keys(), ...flights.in.keys()])].map((id) => world.airportById.get(id)).filter((a): a is Airport => !!a);
   const feeders = [...feed.keys()].filter((id) => !flights.out.has(id)).map((id) => world.airportById.get(id)).filter((a): a is Airport => !!a && a.id !== hubId);
   const per = new Map<string, number[]>();
@@ -429,9 +445,10 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   };
   const legPax = new Map<string, [number, number]>();
   const legRev = new Map<string, [number, number]>();
-  const addLeg = (dest: string, dir: 0 | 1, pax: number, rev: number) => {
-    const p = legPax.get(dest) ?? legPax.set(dest, [0, 0]).get(dest)!;
-    const r = legRev.get(dest) ?? legRev.set(dest, [0, 0]).get(dest)!;
+  // Per route (two group airlines may fly to the same destination).
+  const addLeg = (routeId: string, dir: 0 | 1, pax: number, rev: number) => {
+    const p = legPax.get(routeId) ?? legPax.set(routeId, [0, 0]).get(routeId)!;
+    const r = legRev.get(routeId) ?? legRev.set(routeId, [0, 0]).get(routeId)!;
     p[dir] += pax;
     r[dir] += rev;
   };
@@ -493,8 +510,8 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
           const n = (flow * q) / total;
           add(a.key, a.day, n);
           add(d.key, d.day, n);
-          addLeg(E.id, 1, n, (n * pair.through * (dE / (dE + dD))) / legFare.get(E.id)!);
-          addLeg(D.id, 0, n, (n * pair.through * (dD / (dE + dD))) / legFare.get(D.id)!);
+          addLeg(a.routeId, 1, n, (n * pair.through * (dE / (dE + dD))) / legFare.get(E.id)!);
+          addLeg(d.routeId, 0, n, (n * pair.through * (dD / (dE + dD))) / legFare.get(D.id)!);
           connections.push({ from: E.id, to: D.id, arrival: a.key, departure: d.key, wait, pax: n });
         }
       }
@@ -510,17 +527,19 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         const rev = (flow * pair.through * (dE / (dE + dF))) / legFare.get(E.id)!;
         for (const [dir, list] of [[0, flights.out.get(E.id) ?? []], [1, arrivals]] as const) {
           if (!list.length) continue;
-          for (const f of list) add(f.key, f.day, flow / list.length);
-          addLeg(E.id, dir, flow, rev);
+          for (const f of list) {
+            add(f.key, f.day, flow / list.length);
+            addLeg(f.routeId, dir, flow / list.length, rev / list.length);
+          }
         }
       }
     }
   }
   const legs = new Map<string, [LegTransfers, LegTransfers]>();
   for (const route of Object.values(state.routes)) {
-    if (route.airlineId !== airlineId || route.originId !== hubId) continue;
-    const p = legPax.get(route.destinationId) ?? [0, 0];
-    const r = legRev.get(route.destinationId) ?? [0, 0];
+    if (!members.has(route.airlineId) || route.originId !== hubId) continue;
+    const p = legPax.get(route.id) ?? [0, 0];
+    const r = legRev.get(route.id) ?? [0, 0];
     const leg = (dir: 0 | 1): LegTransfers => ({
       pax: p[dir],
       yield: p[dir] > 0 ? r[dir] / p[dir] : 0,

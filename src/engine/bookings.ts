@@ -6,6 +6,7 @@
 // will have in the end comes from the route's market model (economics.ts: competition, timetable, fares, brand),
 // worked out once a week; bookings are expected numbers (fractions of passengers), like the rest of the market model.
 // When the flight has flown, its bookings replace the market model's passengers and revenue.
+import { groupExtra } from './group';
 import { SALES } from '../data/businessModels';
 import { modelContext, setupOf } from './businessModel';
 import {
@@ -110,6 +111,7 @@ export function routeForecast(state: GameState, world: EngineWorld, route: Route
       conditions: conditionsOf(state, world),
       transfer: routeTransfers(world, state, route),
       ...(ground ? { ground } : {}),
+      ...groupExtra(state, world, route.airlineId, from.id, to.id),
     });
     week.timetable.forEach((f, i) => {
       const r = week.byFlight[i];

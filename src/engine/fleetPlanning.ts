@@ -7,6 +7,8 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { certified } from './group';
+import { groupExtra } from './group';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { ratingFamily, TYPE_RATING_USD } from '../data/crews';
 import { newPriceUsd, OPTION_FEE_SHARE, orderBlock, PAYMENT_PLAN } from '../data/factory';
@@ -341,6 +343,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
       ...(ground ? { ground } : {}),
+      ...groupExtra(state, world, airline.id, station.id, d.id),
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     });
     gross += (w.revenue - totalCosts(w.costs)) / 2;
@@ -937,12 +940,16 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
 /** Every day: start-up plans for airlines with no aircraft (again each month while they have none, the first six months),
  * and planned routes
  * waiting for their crews. */
+/** A new subsidiary's founding team plans its first aircraft this many days before the certificate. */
+const PLAN_BEFORE_CERTIFICATE_DAYS = 90;
+
 export function startupDailyStep(state: GameState, world: EngineWorld): void {
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || !airline.mgmt) continue;
     const mg = airline.mgmt;
     const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
-    if (!fleet.length && !Object.values(state.routes).some((r) => r.airlineId === airline.id) && !mg.proposals.some((p) => p.kind === 'startupPlan') && state.time - (mg.reviewed.startup ?? -Infinity) >= 28 * DAY && (mg.reviewed.startupCount ?? 0) < 6) {
+    // A new subsidiary plans from about three months before its certificate (aircraft arrive in 1–3 months).
+    if (!fleet.length && certified(airline, state.time + PLAN_BEFORE_CERTIFICATE_DAYS * DAY) && !Object.values(state.routes).some((r) => r.airlineId === airline.id) && !mg.proposals.some((p) => p.kind === 'startupPlan') && state.time - (mg.reviewed.startup ?? -Infinity) >= 28 * DAY && (mg.reviewed.startupCount ?? 0) < 6) {
       startupPlans(state, world, airline);
     }
     for (const a of fleet) if (a.status === 'active' && a.plan?.retryAt !== undefined && a.plan.retryAt <= state.time) openPlannedRoutes(state, world, airline, a);
@@ -957,6 +964,11 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
   const plan = aircraft.plan;
   const hub = world.airportById.get(plan?.station ?? airline.hubId);
   if (!plan?.destinations?.length || !hub) return;
+  // A new subsidiary's certificate isn't there yet: the routes open on that day (Phase 11.3).
+  if (!certified(airline, state.time)) {
+    plan.retryAt = airline.certificateAt!;
+    return;
+  }
   const open = (game: GameState) => {
     const opened: string[] = [];
     for (const [i, id] of plan.destinations!.entries()) {

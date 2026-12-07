@@ -7,6 +7,7 @@
 //    airport — get priority for half of the slots that come free), or bought where trading is allowed (UK, US).
 //  - Use it or lose it: a slot series used less than 80 % of the weeks of a season goes back to the pool.
 // The other airlines don't hold explicit slots: the airport's `use` (how full its peak hours are) stands for them.
+import { groupIds } from './group';
 import { demandIndex } from '../data/economyHistory';
 import { fractionalYearOf } from '../data/eras';
 import { cpiOf } from '../data/inflation';
@@ -76,8 +77,10 @@ export function slotNeeds(state: GameState, world: EngineWorld, airlineId: strin
     const h = Math.floor((((minuteOfWeek % 10080) + 10080) % 10080) / 60);
     list[h]!++;
   };
+  // Slots are held by the player's group: the parent's and its own subsidiaries' flights together (Phase 11.3).
+  const group = new Set(groupIds(state, airlineId));
   for (const pair of Object.values(state.flights)) {
-    if (pair.airlineId !== airlineId) continue;
+    if (!group.has(pair.airlineId)) continue;
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];
     if (!route || !aircraft) continue;
@@ -186,7 +189,7 @@ export function requestSlots(state: GameState, world: EngineWorld, airportId: st
 /** Weekly (Monday): how many of the held slots the timetable used last week. */
 export function recordSlotUse(state: GameState, world: EngineWorld): void {
   if (!state.slots) return;
-  const player = Object.values(state.airlines).find((a) => a.controller === 'human');
+  const player = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId);
   if (!player) return;
   const needs = slotNeeds(state, world, player.id);
   for (const [airportId, h] of Object.entries(state.slots)) {
@@ -216,7 +219,7 @@ export function nextSeasonStart(time: SimTime): SimTime {
 /** Season start (00:00 UTC): use it or lose it for the season that ended, then the new season's allocation. */
 export function seasonChange(state: GameState, world: EngineWorld): void {
   if (!state.slots) return;
-  const player = Object.values(state.airlines).find((a) => a.controller === 'human');
+  const player = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId);
   for (const [airportId, h] of Object.entries(state.slots)) {
     let lost = 0;
     if (h.weeks > 0) {

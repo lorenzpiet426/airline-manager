@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Clocks, GameClock } from '../components/StatusBar';
+import { AirlineSwitcher } from '../components/AirlineSwitcher';
 import { useGame } from '../../game/store';
 import { MOBILE_TABS, MORE_ROUTES, hrefFor, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
@@ -22,6 +23,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
         <span className="mobile__title">{t(`nav.${route}`)}</span>
         {game ? <GameClock compact /> : <Clocks compact />}
       </header>
+      <AirlineSwitcher compact />
       <main className="mobile__content">
         <CatchUpBanner />
         {children}

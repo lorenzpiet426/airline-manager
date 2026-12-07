@@ -27,7 +27,8 @@
     "board": "Aufsichtsrat",
     "investments": "Andere Airlines",
     "alliances": "Allianzen",
-    "business": "Geschäftsmodell"
+    "business": "Geschäftsmodell",
+    "group": "Konzern"
   },
   "status": {
     "sim": "SIM",
@@ -321,7 +322,12 @@
     "optionLapsed_one": "{{count}} Kaufoption für {{type}} ist verfallen (nicht rechtzeitig eingelöst); die Gebühr ist verloren.",
     "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren.",
     "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
-    "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan)."
+    "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan).",
+    "subsidiaryFounded": "{{name}} in {{hub}} gegründet, {{capital}} von der Muttergesellschaft. Das Luftverkehrsbetreiberzeugnis kommt am {{date}}: bis dahin kann sie Flugzeuge leasen und Crews einstellen, aber nicht fliegen.",
+    "certificateReady": "{{name}} hat ihr Luftverkehrsbetreiberzeugnis: Sie darf jetzt fliegen.",
+    "groupTransfer": "{{amount}} von {{from}} erhalten.",
+    "groupAircraft": "{{registration}} ist von {{from}} gekommen (in deinen Farben lackiert).",
+    "groupSupport": "{{name}} hatte kein Geld mehr: Die Muttergesellschaft hat {{amount}} eingezahlt."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -519,7 +525,13 @@
     "notEnoughShares": "Dafür gibt es nicht genug Aktien.",
     "notEnoughMoney": "Dafür hast du nicht genug eigenes Geld.",
     "dismissed": "Du bist nicht mehr CEO dieser Airline.",
-    "notDetailed": "Nur mit detaillierter Flugplanung."
+    "notDetailed": "Nur mit detaillierter Flugplanung.",
+    "capitalTooLow": "Das Startkapital liegt unter dem, was die Luftfahrtbehörde verlangt (drei Monate Kosten ohne Einnahmen).",
+    "notParent": "Nur die Muttergesellschaft kann eine Tochter gründen.",
+    "notInGroup": "Wähle zwei verschiedene Airlines deines Konzerns.",
+    "amountInvalid": "Gib einen Betrag über null ein.",
+    "noCertificate": "Diese Airline darf noch nicht fliegen: Ihr Luftverkehrsbetreiberzeugnis (AOC) ist noch unterwegs.",
+    "aircraftFlying": "Dieses Flugzeug hat noch Flüge: Verlege sie zuerst auf ein anderes Flugzeug oder schließe seine Strecken."
   },
   "fleet": {
     "title": "Flotte",
@@ -3292,5 +3304,51 @@
     "stationed": "Wo deine Flugzeuge stationiert sind",
     "stationedNote": "Ein Flugzeug fliegt nur Strecken von seiner Station. Es kann zu einer anderen Station wechseln, solange keine Flüge geplant sind.",
     "registration": "Flugzeug"
+  },
+  "group": {
+    "title": "Konzern",
+    "switchLabel": "Deine Airlines",
+    "airlinesTitle": "Deine Airlines",
+    "intro": "Dein Konzern: die Muttergesellschaft und ihre eigenen Töchter. Jede Airline hat ihr eigenes Zeugnis, Crews und Tarifverträge, Geschäftsmodell, Ruf und eigene Bücher. Die Auswahl oben bestimmt, welche Airline alle Seiten zeigen.",
+    "introAlone": "Du führst eine Airline. Wie Lufthansa mit Eurowings oder Austrian mit Tyrolean kannst du eine eigene Tochter gründen: eine zweite Airline mit eigener Marke, eigenem Geschäftsmodell und (oft günstigeren) Tarifverträgen.",
+    "airline": "Airline",
+    "model": "Geschäftsmodell",
+    "hub": "Drehkreuz",
+    "aircraft": "Flugzeuge",
+    "routes": "Strecken",
+    "cash": "Kassa",
+    "lastWeek": "Ergebnis letzte Woche",
+    "subsidiary": "Eigene Tochter",
+    "parent": "Muttergesellschaft",
+    "certificateOn": "Zeugnis am {{date}}",
+    "shown": "Angezeigt",
+    "show": "Anzeigen",
+    "total": "Konzern (in der Währung der Mutter)",
+    "rules": "Konzernregeln: Fliegen beide Airlines eine Strecke, teilen sie sich die Reisenden; an gemeinsamen Drehkreuzen und Basen steigen Passagiere zwischen ihnen um, sie nutzen gegenseitig ihre Lounges, Slots gehören dem Konzern. Aktien, Aufsichtsrat und deine Karriere bleiben bei der Mutter und werden am Konzernergebnis gemessen. Geht einer Tochter das Geld aus, zahlt die Mutter ein.",
+    "moneyTitle": "Geld verschieben",
+    "moneyIntro": "Kapital von der Mutter an eine Tochter oder eine Dividende zurück an die Mutter (nur aus vorhandenem Geld).",
+    "from": "Von",
+    "to": "An",
+    "amountMillions": "Betrag (Mio. {{currency}})",
+    "available": "Verfügbar: {{amount}}",
+    "moveMoney": "Geld verschieben",
+    "aircraftTitle": "Flugzeuge von {{name}} verschieben",
+    "aircraftIntro": "Ein Flugzeug ohne Flüge geht mit seinem Leasing oder Eigentum an eine andere Airline des Konzerns. Bei der Übergabe wird es in den Farben der neuen Airline lackiert.",
+    "hasFlights": "hat Flüge (zuerst verlegen)",
+    "moveConfirm": "{{reg}} an {{name}} übergeben?",
+    "moveAircraft": "Übergeben",
+    "noAircraft": "Keine Flugzeuge.",
+    "foundTitle": "Tochter gründen",
+    "foundIntro": "Eine neue Airline braucht ein eigenes Luftverkehrsbetreiberzeugnis (AOC) und eine Betriebsgenehmigung: Die Behörde will einen Geschäftsplan und Geld für drei Monate Kosten ohne Einnahmen. Im Heimatland dauert das etwa 6 Monate (die Behörde kennt deinen Konzern), anderswo im EU-Binnenmarkt etwa 9. Bis dahin kann die Airline Flugzeuge leasen und Crews einstellen; ihr Gründungsteam schlägt etwa drei Monate vor dem Zeugnis Startpläne vor.",
+    "namePlaceholder": "z. B. Danube Go",
+    "capitalMillions": "Startkapital (Mio. {{currency}})",
+    "minCapital": "Mindest-Startkapital",
+    "setup": "Aufbau (Zeugnis, IT, Marke), zahlt die Mutter",
+    "certificate": "Zeugnis erwartet",
+    "cashAfter": "Kassa der Mutter danach",
+    "afterFounding": "Wechsle nach der Gründung oben zur neuen Airline, um Flugzeuge zu leasen, Abteilungsleiter einzustellen und Strecken zu planen.",
+    "foundConfirm": "{{name}} mit {{capital}} Startkapital gründen? Der Aufbau kostet {{setup}}.",
+    "found": "Tochter gründen",
+    "revenueWeek": "Umsatz {{amount}}"
   }
 }

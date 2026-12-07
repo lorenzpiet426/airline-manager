@@ -25,7 +25,7 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
-import { usePlayer } from '../game/usePlayer';
+import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
 
 /** Other airlines (Phase 10.5): the airline stock market, the player's stakes, takeover offers and mergers. */

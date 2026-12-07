@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { groupDailyStep, groupExtra } from './group';
 import { startupDailyStep } from './fleetPlanning';
 import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
@@ -134,6 +135,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   plannedTimetablesDailyStep(state, world);
   // Business model lever changes taking effect (Phase 11.2).
   businessDailyStep(state);
+  // Own subsidiaries: certificates arriving, the parent's support (Phase 11.3).
+  groupDailyStep(state);
   // Flights open for sale and today's bookings (Phase 9.3).
   bookingsDailyStep(state, world);
   if (startOfWeek(state.time) === state.time) {
@@ -176,7 +179,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const ground = groundContext(state, world, airline.id);
     const loyalty = loyaltyPull(state, airline);
     const model = modelContext(state, world, airline);
-    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}) });
+    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}) });
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
     if (rep) addExperience(rep, week.experience);

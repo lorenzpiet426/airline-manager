@@ -19,6 +19,7 @@ import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager,
 import type { Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
+import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
 import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
 import { acquireSlots, buySlots, ensureSlots, requestSlots, type SlotShortfall } from './slots';
@@ -491,7 +492,24 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
-export type Command = StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+/** Own subsidiaries (Phase 11.3): found one, move money or an aircraft between the group's airlines. */
+export interface FoundSubsidiary {
+  type: 'FoundSubsidiary';
+  airlineId: string;
+  payload: FoundSubsidiaryPayload;
+}
+export interface TransferCapital {
+  type: 'TransferCapital';
+  airlineId: string;
+  payload: { toId: string; amount: number };
+}
+export interface TransferAircraft {
+  type: 'TransferAircraft';
+  airlineId: string;
+  payload: { aircraftId: string; toId: string };
+}
+
+export type Command = FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -558,7 +576,9 @@ export type CommandError =
   | ShareError
   | InvestError
   | AllianceError
-  | BusinessError;
+  | BusinessError
+  | GroupError
+  | 'noCertificate';
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
 export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall };
@@ -666,7 +686,29 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'LeaseAircraft':
       return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId));
+    case 'FoundSubsidiary': {
+      const r = foundSubsidiary(state, world, command.airlineId, command.payload);
+      if ('error' in r) return fail(r.error);
+      // Its heads of department can be hired at once; the founding team plans its first aircraft from about three months
+      // before the certificate (fleet planning).
+      ensureMgmt(state, world);
+      return { ok: true, id: r.id };
+    }
+    case 'TransferCapital': {
+      const error = transferCapital(state, command.airlineId, command.payload.toId, command.payload.amount);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'TransferAircraft': {
+      if (state.aircraft[command.payload.aircraftId]?.airlineId !== command.airlineId) return fail('aircraftUnknown');
+      const error = transferAircraft(state, command.payload.aircraftId, command.payload.toId);
+      if (error) return fail(error);
+      ensureCrew(state, world);
+      for (const id of [command.airlineId, command.payload.toId]) if (state.airlines[id]?.crew?.auto) planCrew(state, world, id);
+      return { ok: true };
+    }
     case 'OpenRoute':
+      // A new subsidiary flies once its air operator certificate is there (Phase 11.3).
+      if (!certified(state.airlines[command.airlineId], state.time)) return fail('noCertificate');
       return withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload));
     case 'SetLever':
     case 'SwitchModel': {

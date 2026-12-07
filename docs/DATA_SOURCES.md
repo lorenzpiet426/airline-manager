@@ -1069,6 +1069,25 @@ Result for a newcomer at Vienna (daily A320neo, January and July averaged, befor
 routes 178 → 12 at the market fare (all of them real, measured routes), 50 at 80 %; no unserved route in the top 30;
 long-haul with a 787-9 from Vienna: none profitable (was Hong Kong and Macau at ≈ 30 %).
 
+## Own subsidiaries (Phase 11.3, 2026-12-07)
+- **Licence and certificate:** EU Regulation 1008/2008 (operating licence: financial fitness — the airline must be able
+  to meet its obligations for 24 months and its costs for the first three months without income — and an air operator
+  certificate from the national authority). The game asks for at least US$ 15 m (2025 dollars, about three months of a
+  small airline's costs) and gives the certificate after **6 months** in the parent's home country (the authority knows
+  the group: manuals, accountable managers and systems exist) and **9 months** elsewhere in the EU single aviation market
+  (where the parent may open a base, see Phase 7.4). Examples: Level (IAG, Spain) about six months from announcement
+  (March 2017) to first flight (June 2017); Eurowings Europe (Austria, 2016) and Lauda Europe (Malta, 2020) similar.
+- **Set-up costs:** US$ 4 m (2025 dollars; certificate, manuals, IT and booking system, brand, recruiting the
+  accountable managers), a rough estimate; paid by the parent and booked as its overhead.
+- **Group rules (modelled):** the airlines share a route's travellers when both fly it (each sees the other's flights in
+  the travellers' choice), passengers connect between them at shared stations (each airline earns its own leg),
+  lounges and slots are the group's; a subsidiary without money gets two months of costs from its parent after
+  two weeks below zero (as groups support their airlines). Shares, the board and the CEO's career stay with the parent,
+  judged on the group's months added up; the parent's balance sheet carries its subsidiaries' equity.
+- Each subsidiary has its own crews and union agreements (a new agreement at the market level, Phase 8.2), business
+  model, reputation, managers and accounts; its founding team proposes start-up plans from about three months before
+  the certificate (aircraft take one to three months to arrive).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

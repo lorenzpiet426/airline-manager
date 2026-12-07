@@ -4,6 +4,7 @@
 // cash below zero cost confidence between reviews. Below 40 the board gives a formal warning; still below 20 at a later
 // review it dismisses the CEO, unless the player holds the majority of the shares. Bankruptcy ends the job too. The
 // player keeps their wealth and can start a new job (a startup, or a real airline that offers one): their career.
+import { groupMonths } from './group';
 import {
   CASH_MONTHS_GOAL,
   CASH_NEGATIVE_POINTS,
@@ -60,7 +61,8 @@ export const playerControls = (airline: Airline): boolean => !!airline.equity &&
 /** The last (up to) 12 completed months since the CEO started. */
 function tenureMonths(state: GameState, airline: Airline, board: Board, last = 12) {
   const from = startOfMonth(board.since);
-  return (state.finance[airline.id]?.months ?? []).filter((m) => m.start >= from).slice(-last);
+  // The whole group: the parent and its own subsidiaries (Phase 11.3).
+  return groupMonths(state, airline).filter((m) => m.start >= from).slice(-last);
 }
 
 /** Pilots and cabin crew employed (incl. those in training). */
@@ -227,7 +229,7 @@ export function dismiss(state: GameState, airline: Airline, reason: CareerJob['r
   const board = airline.board!;
   board.dismissedAt = state.time;
   state.dismissed = state.time;
-  const months = (state.finance[airline.id]?.months ?? []).filter((m) => m.start >= startOfMonth(board.since));
+  const months = groupMonths(state, airline).filter((m) => m.start >= startOfMonth(board.since));
   const k = months.length ? periodKpis(sumPeriods(months[0]!.start, months), state.routes, 30, 1) : null;
   const career = (state.career ??= { jobs: [], wealthEur: 0 });
   career.jobs.push({ airline: airline.name, ...(airline.realId ? { realId: airline.realId } : {}), from: board.since, to: state.time, reason, margin: k?.margin ?? null });

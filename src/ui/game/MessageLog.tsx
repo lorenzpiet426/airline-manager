@@ -9,7 +9,7 @@ import type { UnionGroup } from '../../data/unions';
 import { useSettings } from '../../settings/settings';
 
 /** The ops message log (like ACARS messages in a cockpit), newest first. */
-export function MessageLog({ messages, world, limit = 30 }: { messages: GameMessage[]; world: World | null; limit?: number }) {
+export function MessageLog({ messages, world, limit = 30, tags }: { messages: GameMessage[]; world: World | null; limit?: number; tags?: Record<string, string> }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const shown = messages.slice(-limit).reverse();
@@ -298,6 +298,17 @@ export function MessageLog({ messages, world, limit = 30 }: { messages: GameMess
           amount: money(p),
           why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' })).join(', '),
         });
+      // Own subsidiaries (Phase 11.3)
+      case 'subsidiaryFounded':
+        return t('msg.subsidiaryFounded', { name: p.name, hub: p.hub, capital: formatMoney(language, { amount: Number(p.capital), currency: String(p.currency) }), date: date(p.date) });
+      case 'certificateReady':
+        return t('msg.certificateReady', p);
+      case 'groupTransfer':
+        return t('msg.groupTransfer', { from: p.from, amount: money(p) });
+      case 'groupAircraft':
+        return t('msg.groupAircraft', p);
+      case 'groupSupport':
+        return t('msg.groupSupport', { name: p.name, amount: money(p) });
       case 'hangarReady': {
         const airport = world?.airportById.get(String(p.airport));
         return t('msg.hangarReady', { size: t(`maint.size.${p.size}`), airport: airport?.iata ?? p.airport });
@@ -314,7 +325,9 @@ export function MessageLog({ messages, world, limit = 30 }: { messages: GameMess
             <span className="msglog__time mono">
               {formatGameDate(language, date, false)} {formatZulu(date)}
             </span>
-            <span className="msglog__text">{text(m)}</span>
+            <span className="msglog__text">
+              {tags && m.airlineId && tags[m.airlineId] ? <span className="chip chip--small">{tags[m.airlineId]}</span> : null} {text(m)}
+            </span>
           </li>
         );
       })}

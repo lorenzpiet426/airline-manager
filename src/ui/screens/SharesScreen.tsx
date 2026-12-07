@@ -9,7 +9,7 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
-import { usePlayer } from '../game/usePlayer';
+import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 
 /** Shares (Phase 10.3): price, value, shareholders, the player's stake and wealth, and the airline's capital decisions. */

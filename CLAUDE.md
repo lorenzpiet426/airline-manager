@@ -321,7 +321,7 @@ share price, shareholders; **10.4** ✅ board, targets, getting fired; **10.5** 
 ### Phase 11 — Business models and partnerships
 Low-cost, regional, charter + tour operator contracts, cargo (freighters + belly), subsidiaries; alliances
 and codeshares (real or fictional).
-Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** own subsidiaries (LCC/regional
+Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** ✅ own subsidiaries (LCC/regional
 brands); **11.4** charter + tour operators; **11.5** cargo (belly + freighters).
 
 ### Phase 12 — Regulation and Hardcore depth
@@ -558,6 +558,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | **Founders' start-up plans** in the inbox after founding (plans by aircraft family, lease/buy side by side, routes open on arrival); **growth fleet plans** for profitable busy airlines; 5/10-year costs and end value on aircraft options | Owner choice (all recommended) |
 | 2026-12-06 | New routes valued at **3, 7 or 14 round trips a week** (best chosen), aircraft filled with up to 4 routes; destinations = biggest markets + busiest measured routes; head of network looks at **every idle aircraft weekly** and on arrival | Owner report: bought aircraft stood idle, start-up plans had one aircraft |
 | 2026-12-07 | **Routes nobody flies** (missing from Eurostat's measured summer, or between two airports with full Wikipedia lists) count only a thin route's travellers (g / (1 + g/K), K 450/700/1,000 by distance); EU–Russia/Belarus excepted. **Planners try entry fares** 100/90/80 % of the market fare for new routes; the head of network also looks at the busiest real routes | Owner chose the route-model fix; unserved pairs (Strasbourg, Hong Kong) showed 30–50 % margins, newcomers at market fare filled only ≈ 45 % next to Austrian |
+| 2026-12-07 | 11.3: subsidiaries are **separate airlines** (own certificate, crews and unions, model, reputation, accounts; switcher at the top) | Owner choice (recommended) |
+| 2026-12-07 | 11.3: **realistic launch** (certificate 6 months at home / 9 abroad in the EU market, US$ 4 m set-up, ≥ US$ 15 m capital from the parent; aircraft moved over or newly acquired) | Owner choice (recommended) |
+| 2026-12-07 | 11.3: **group partners** (shared travellers on common routes, connections at shared stations, shared lounges and slots, parent support when cash runs out) | Owner choice (recommended) |
+| 2026-12-07 | 11.3: **group accounts** (own P&L per airline + group view; shares, board, career with the parent, judged on the group) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1771,6 +1775,29 @@ education", forbid making the data available to others (§3 iii) and require a w
   (Orly −82 %, CDG −12 % at market fare).
 - Known: AI price matching isn't part of the planners' forecast (only their prudence); unserved routes outside Europe rely
   on Wikipedia lists.
+
+### 2026-12-07 — Session 56 (Phase 11.3: own subsidiaries) ✅
+- Owner decisions (all recommended): separate airline, realistic launch, group partners, group accounts (§7).
+- Data `src/data/subsidiaries.ts`; engine `src/engine/group.ts`: `parentIdOf`, `groupIds`, `sameGroup`, `certified`,
+  `subsidiaryCosts`, `certificateDate`, `foundSubsidiary`, `transferCapital`, `transferAircraft`, `groupDailyStep`
+  (certificate messages, parent support), `siblingSuppliers`/`groupExtra` (the other group airline's flights in the
+  travellers' choice: daily booking, booking forecast, managers' outlooks and new routes, fleet planning, route planner),
+  `groupMonths` (board), `subsidiariesValue` (balance sheet). `Airline.parentId/certificateAt`, ledger `group`, 5 messages.
+  Commands `FoundSubsidiary`, `TransferCapital`, `TransferAircraft`; `OpenRoute` refused before the certificate
+  (`noCertificate`). Group-wide: slots (`slotNeeds`), hub connections (`hubFlights`/`playerConnections`, legs per route,
+  partner feed of all group airlines), lounges (`groundContext`); AI home rivals defend all player stations. Shares/board
+  only for the parent; start-up plans from 90 days before the certificate; managers wait for it. No save version change.
+- UI: airline switcher (desktop status bar, phone under the header; `setActiveAirline`, `useActiveAirline`,
+  `playerAirlineId(state, selected)`, `parentAirlineId`, `useParentAirline` for Shares/Board/Other airlines), **Group**
+  screen (`#/group`, rail + More, new icon): airlines with key figures + group total, move money, move aircraft, found a
+  subsidiary (name, codes, colours, hub, model, capital; costs and certificate date); messages of the whole group tagged
+  with the airline code; EN/DE.
+- Tests: 281 (`group.test.ts`: founding rules/costs/certificate, flying after the certificate + moving aircraft and
+  money, shared travellers/slots/connections, founding team's timing, parent support).
+- Verified in browser: founded "Danube Go" (G7, low-cost, VIE) from a startup, switcher on desktop and phone (375 px
+  without sideways scrolling), weekly results per airline and the group total, no console errors.
+- Known: subsidiaries can't be sold or merged back; wet leases between them not modelled; a subsidiary's own loyalty
+  programme only (no joining the parent's); Ops action items show the airline in view only.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,
