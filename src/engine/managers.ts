@@ -44,6 +44,7 @@ import { MINUTES_PER_DAY, startOfDay, toDate, yearOf, type SimTime } from './tim
 import { dayCount } from './timetable';
 import { routeTransfers } from './transfers';
 import { fleetPlanReview } from './fleetPlanning';
+import { ENTRY_FARES } from '../data/fares';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -403,7 +404,7 @@ const NEW_ROUTE_DAYS = [0b1111111, 0b0011111, 0b1110001, 0b0010101, 0b0101010, 0
  * against the crew hours it takes; the head judges with an error by skill and picks the best timetable that fits the
  * aircraft's week (Phase 8.3, reworked with network planning).
  */
-export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Aircraft, maxRotations: number, m: Manager): FlightSpec[] | null {
+export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route, a: Aircraft, maxRotations: number, m: Manager, fareFactor = 1): FlightSpec[] | null {
   const type = getAircraftType(a.typeId);
   const turn = minTurn(state, route.airlineId, type.category);
   const from = world.airportById.get(route.originId);
@@ -422,7 +423,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor: 1, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}) });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -579,6 +580,12 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
   for (const { a } of idle) openRouteIdea(state, world, airline, m, { aircraftId: a.id });
 }
 
+/** The entry fares a planner tries for a new route between two airports (inside the regulated band in old years). */
+export function entryFares(state: GameState, from: { country: string }, to: { country: string }): number[] {
+  const [lo, hi] = fareRange(state, from, to);
+  return [...new Set(ENTRY_FARES.map((f) => Math.round(clamp(f, lo, hi) * 100) / 100))];
+}
+
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
 export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
   const idle = Object.values(state.aircraft)
@@ -602,26 +609,42 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   }
   const date = toDate(state.time);
   const conditions = conditionsOf(state, world);
-  const options = [...world.airportById.values()]
+  const reachable = [...world.airportById.values()]
     .filter((d) => d.id !== originId && !served.has(d.id) && (d.size === 'large' || d.size === 'medium') && d.longestRunwayM >= type.takeoffM)
     // An aircraft the head of fleet got for a particular destination: that one first.
     .filter((d) => !prefer?.destinationId || d.id === prefer.destinationId)
     .map((d) => ({ d, km: distanceKm(origin, d) }))
     .filter((x) => x.km >= 300 && x.km <= type.rangeKm * 0.9)
     // Not where flights are banned or airports closed now (e.g. EU–Russia since 2022).
-    .filter((x) => closureAt(state, x.d, state.time, origin).share < 0.5 && closureAt(state, origin, state.time, x.d).share < 0.5)
-    .sort((x, y) => y.d.marketPop - x.d.marketPop)
-    .slice(0, 30);
+    .filter((x) => closureAt(state, x.d, state.time, origin).share < 0.5 && closureAt(state, origin, state.time, x.d).share < 0.5);
+  // The biggest markets and the busiest real routes from the station (holiday islands are small cities but big routes).
+  const real = world.realAirlines;
+  const byMarket = [...reachable].sort((x, y) => y.d.marketPop - x.d.marketPop).slice(0, 30);
+  const byRoute = real
+    ? reachable
+        .map((x) => ({ x, pax: real.observedWeeklyPax(originId, x.d.id) ?? 0 }))
+        .filter((r) => r.pax > 0)
+        .sort((p, q) => q.pax - p.pax)
+        .slice(0, 30)
+        .map((r) => r.x)
+    : [];
+  const options = [...new Set([...byMarket, ...byRoute])];
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
   // The destinations that look best for it (more than the head will show: some fail on slots, curfews or crews).
-  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; est: number; w: ReturnType<typeof routeWeek> }[] = [];
+  // Each destination at a few entry fares: newcomers win travellers from the established airlines with lower prices.
+  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: ReturnType<typeof routeWeek> }[] = [];
   for (const { d, km } of options) {
     const freq = Math.min(14, Math.floor(idle.free / roundTripHours(type, km)));
     if (freq < 3) continue;
-    const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: 1, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}) });
-    const est = w.revenue - totalCosts(w.costs) + gauss(`open|${d.id}|${state.time}`) * sigma * 0.12 * w.revenue;
-    if (est > 0.02 * w.revenue) ranked.push({ d, km, freq, est, w });
+    const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
+    let best: (typeof ranked)[number] | null = null;
+    for (const fare of entryFares(state, origin, d)) {
+      const w = routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, date, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}) });
+      const est = w.revenue - totalCosts(w.costs) + noise * w.revenue;
+      if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, km, freq, fare, est, w };
+    }
+    if (best) ranked.push(best);
   }
   ranked.sort((x, y) => y.est - x.est);
   const detailed = state.options.scheduling === 'detailed';
@@ -634,12 +657,12 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     let freq = best.freq;
     let planned: FlightSpec[] | null = null;
     if (detailed) {
-      planned = newRouteSpecs(state, world, draftRoute(airline.id, origin, best.d), a, best.freq, m);
+      planned = newRouteSpecs(state, world, draftRoute(airline.id, origin, best.d), a, best.freq, m, best.fare);
       if (!planned) continue;
       freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1, flights: planned } };
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, flights: planned } };
     } else {
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: 1 } };
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare } };
     }
     // Try it on a copy of the game: slots, curfews and the timetable must work, and it gives the true effect.
     const sim = structuredClone(state);
@@ -670,7 +693,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
         high: Math.round(best.est + spread),
         cashNowUsd: 0,
         startAt: state.time + DAY,
-        facts: { distanceKm: Math.round(best.km), frequency: freq, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
+        facts: { distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
       },
     });
   }

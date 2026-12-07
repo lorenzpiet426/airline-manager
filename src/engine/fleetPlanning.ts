@@ -24,7 +24,7 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { entryFares, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
 import { bookAgency, crewGaps, crewShortWithin } from './crews';
 import { modelContext } from './businessModel';
@@ -318,11 +318,12 @@ function yearFactor(state: GameState, world: EngineWorld, routeIds: Iterable<str
 }
 
 /**
- * What flying an aircraft option `freq` round trips a week to a new destination brings (USD a week over a whole year —
+ * What flying an aircraft option `freq` round trips a week at `fare` (of the market fare) to a new destination brings
+ * (USD a week over a whole year —
  * a January and a July week of the coming year — after route costs and crews, at the planners' prudence), or null when
  * the aircraft can't fly there.
  */
-function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, freq: number): number | null {
+function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, freq: number, fare = 1): number | null {
   const km = distanceKm(station, d);
   if (km > o.type.rangeKm * 0.9 || d.longestRunwayM < o.type.takeoffM || freq < 1) return null;
   const conditions = conditionsOf(state, world);
@@ -333,7 +334,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
   const y = toDate(state.time + 180 * DAY).getUTCFullYear();
   let gross = 0;
   for (const date of [new Date(Date.UTC(y, 0, 15)), new Date(Date.UTC(y, 6, 15))]) {
-    const w = routeWeek(world, station, d, { type: o.type, seats: o.seats, cabin: o.cabin, frequency: freq, fareFactor: 1, ageYears: Math.max(0, yearOf(state.time) - o.builtYear), rampUp: 1 }, date, {
+    const w = routeWeek(world, station, d, { type: o.type, seats: o.seats, cabin: o.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - o.builtYear), rampUp: 1 }, date, {
       ai: state.ai,
       conditions,
       checksSeparate: true,
@@ -365,29 +366,45 @@ function valueCache(state: GameState): ValueCache {
   return c.map;
 }
 
-/** The best frequency for a new route with `hours` of the aircraft's week (USD a week before ownership, with crews). */
-function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, hours: number, cache: ValueCache): { d: Airport; freq: number; value: number; hours: number } | null {
+/** A new route as planners would start it: destination, round trips a week, entry fare, value (USD a week) and hours. */
+type PlannedRoute = { d: Airport; freq: number; fare: number; value: number; hours: number };
+
+/** The best frequency and entry fare for a new route with `hours` of the aircraft's week (USD a week before ownership,
+ * with crews): the frequency is chosen at the middle entry fare, then the other fares are tried at that frequency. */
+function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, hours: number, cache: ValueCache): PlannedRoute | null {
   const max = roundTrips(o, station, d, hours);
   const rt = roundTripHours(o.type, distanceKm(station, d));
-  let best: { d: Airport; freq: number; value: number; hours: number } | null = null;
+  const fares = entryFares(state, station, d);
+  const value = (freq: number, fare: number) => {
+    const key = `${airline.id}|${o.type.id}|${o.seats}|${o.builtYear}|${station.id}|${d.id}|${freq}|${fare}`;
+    let v = cache.get(key);
+    if (v === undefined) cache.set(key, (v = routeYearValue(state, world, airline, o, station, d, freq, fare)));
+    return v;
+  };
+  const mid = fares[Math.floor(fares.length / 2)]!;
+  let best: PlannedRoute | null = null;
   for (const freq of TRY_FREQUENCIES) {
     if (freq > max) break;
-    const key = `${airline.id}|${o.type.id}|${o.seats}|${o.builtYear}|${station.id}|${d.id}|${freq}`;
-    let value = cache.get(key);
-    if (value === undefined) cache.set(key, (value = routeYearValue(state, world, airline, o, station, d, freq)));
-    if (value !== null && (!best || value > best.value)) best = { d, freq, value, hours: freq * rt };
+    const v = value(freq, mid);
+    if (v !== null && (!best || v > best.value)) best = { d, freq, fare: mid, value: v, hours: freq * rt };
+  }
+  if (!best) return null;
+  for (const fare of fares) {
+    if (fare === mid) continue;
+    const v = value(best.freq, fare);
+    if (v !== null && v > best.value) best = { ...best, fare, value: v };
   }
   return best;
 }
 
 /** An aircraft's week filled with up to four profitable new routes (the best first), as planners would start it. */
-function fillAircraft(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[], not: Set<string>, cache: ValueCache): { d: Airport; freq: number; value: number; hours: number }[] {
+function fillAircraft(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[], not: Set<string>, cache: ValueCache): PlannedRoute[] {
   const avail = WEEKLY_AVAILABLE_HOURS[o.type.category] * 0.85;
-  const routes: { d: Airport; freq: number; value: number; hours: number }[] = [];
+  const routes: PlannedRoute[] = [];
   let free = avail;
   const taken = new Set(not);
   while (routes.length < 4 && free >= avail * 0.2) {
-    let best: { d: Airport; freq: number; value: number; hours: number } | null = null;
+    let best: PlannedRoute | null = null;
     for (const d of dests) {
       if (taken.has(d.id)) continue;
       const r = bestFrequency(state, world, airline, o, station, d, free, cache);
@@ -805,6 +822,7 @@ interface PlanAircraft {
   o: FleetOption;
   dests: Airport[];
   freqs: number[];
+  fares: number[];
   value: number;
 }
 
@@ -860,7 +878,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
       cash += o.upfrontUsd;
       weekly += o.weeklyUsd + overhead;
       for (const r of routes) used.add(r.d.id);
-      fleet.push({ o, dests: routes.map((r) => r.d), freqs: routes.map((r) => r.freq), value });
+      fleet.push({ o, dests: routes.map((r) => r.d), freqs: routes.map((r) => r.freq), fares: routes.map((r) => r.fare), value });
     }
     if (!fleet.length) continue;
     // A new aircraft family's costs (the first type for the pilots) once for the plan.
@@ -869,7 +887,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
     const est = truth + (gauss(`startup|${ratingFamily(type.id)}|${fleet[0]!.o.how}|${state.time}`) * spread) / 1.3;
     if (est <= 0) continue;
     const code = (a: Airport) => a.iata ?? a.id;
-    const routes = fleet.flatMap((a) => a.dests.map((d) => `${code(hub)}–${code(d)}`)).join(', ');
+    const routes = fleet.flatMap((a) => a.dests.map((d, i) => `${code(hub)}–${code(d)}${a.fares[i]! < 1 ? ` −${Math.round((1 - a.fares[i]!) * 100)} %` : ''}`)).join(', ');
     const typeNames = [...new Set(fleet.map((a) => a.o.type.name))].join(', ');
     const costs = fleet.map((a) => costOverYears(state, a.o));
     const how = fleet[0]!.o.how;
@@ -880,7 +898,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
       command: {
         type: 'StartupPlan',
         airlineId: airline.id,
-        payload: { items: fleet.map((a) => ({ how: a.o.how as 'lease' | 'buy', offerId: a.o.offerId!, plan: { reason: 'startup', station: hub.id, destinations: a.dests.map((d) => d.id), frequencies: a.freqs } })) },
+        payload: { items: fleet.map((a) => ({ how: a.o.how as 'lease' | 'buy', offerId: a.o.offerId!, plan: { reason: 'startup', station: hub.id, destinations: a.dests.map((d) => d.id), frequencies: a.freqs, fares: a.fares } })) },
       },
       forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
@@ -949,13 +967,14 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
       const o: FleetOption = { how: 'lease', type: getAircraftType(a.typeId), seats: a.seats, cabin: a.cabin, builtYear: a.builtYear, arrival: game.time, weeklyUsd: 0, upfrontUsd: 0, priceUsd: 0 };
       const freq = Math.min(plan.frequencies?.[i] ?? 14, roundTrips(o, hub, d, free * 0.95));
       if (freq < 1) continue;
+      const fare = plan.fares?.[i] ?? 1;
       let command: Command;
       if (game.options.scheduling === 'detailed') {
-        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, airline.mgmt?.heads.network ?? FOUNDERS);
+        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, airline.mgmt?.heads.network ?? FOUNDERS, fare);
         if (!specs) continue;
-        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: specs.length, fareFactor: 1, flights: specs } };
+        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: specs.length, fareFactor: fare, flights: specs } };
       } else {
-        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: freq, fareFactor: 1 } };
+        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: freq, fareFactor: fare } };
       }
       if (applyCommand(game, world, command).ok) opened.push(`${hub.iata}–${d.iata}`);
     }

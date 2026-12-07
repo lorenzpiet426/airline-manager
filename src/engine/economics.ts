@@ -169,6 +169,43 @@ export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km 
   );
 }
 
+// ─── Routes nobody flies (2026-12-07) ─────────────────────────────────────────────
+
+/**
+ * Travellers a route nobody flies can expect at most (per week and direction): the model's estimate g shrinks to
+ * g / (1 + g / K). In Europe's open market low-cost airlines try almost every pair with enough travellers, so a pair
+ * missing from a whole measured summer (Eurostat) is a pair below what a few weekly flights need. Measured against
+ * Eurostat S24 from 24 big EU airports: of the pairs the gravity model rates at 1,200–5,000 travellers a week, only 30–70 %
+ * have flights, and where they fly the real numbers are 0.6–0.8 of the estimate (docs/DATA_SOURCES.md). K grows with
+ * distance: longer routes need more travellers for a viable schedule (bigger aircraft, a few flights a week).
+ */
+const UNSERVED_K = { short: 450, medium: 700, long: 1000 };
+/** Airports with at least this many real routes have complete destination lists (Wikipedia), so a missing pair is real. */
+const LISTED_ROUTES_MIN = 15;
+/** Pairs missing from the data for politics, not for lack of travellers (EU and Russia/Belarus close their skies to
+ * each other since 2022): not reduced. */
+const BANNED_COUNTRIES = new Set(['RU', 'BY']);
+
+/** True when the real data shows nobody (or hardly anybody) flying between two airports although it would show them
+ * (see UNSERVED_K). */
+export function knownUnserved(world: EngineWorld, a: Airport, b: Airport): boolean {
+  const real = world.realAirlines;
+  if (!real || BANNED_COUNTRIES.has(a.country) || BANNED_COUNTRIES.has(b.country)) return false;
+  if (real.observedWeeklyPax(a.id, b.id) !== null || real.observedWeeklyPax(b.id, a.id) !== null) return false;
+  // Missing at an airport Eurostat measures: no flights in the measured summer, even if a list names an airline (new
+  // since, winter-only or outdated — those fly a thin schedule, see competitorsOn).
+  if (real.measuredAt(a.id) || real.measuredAt(b.id)) return true;
+  if (real.on(a.id, b.id).length || real.on(b.id, a.id).length) return false;
+  return real.routesAt(a.id).length >= LISTED_ROUTES_MIN && real.routesAt(b.id).length >= LISTED_ROUTES_MIN;
+}
+
+/** The weekly travellers of a route estimated by the gravity model, reduced when nobody flies it in reality. */
+function unservedDemand(world: EngineWorld, a: Airport, b: Airport, km: number, weekly: number): number {
+  if (!knownUnserved(world, a, b)) return weekly;
+  const k = km < 1500 ? UNSERVED_K.short : km < 4000 ? UNSERVED_K.medium : UNSERVED_K.long;
+  return weekly / (1 + weekly / k);
+}
+
 const marketCache = new WeakMap<EngineWorld, Map<string, Market>>();
 
 /** The market between two airports (depends only on the world's data, so it is kept per world). */
@@ -193,7 +230,8 @@ function computeMarket(world: EngineWorld, a: Airport, b: Airport): Market {
   // Unmeasured routes between cities that are measured from their other airports (Vienna–Orly next to Vienna–CDG):
   // the measured passengers already include travellers from around this airport, so only part of the estimate is new.
   const counted = observed === null ? measuredNearby(world, a, b) : 0;
-  const weeklyPax = observed !== null ? (local * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON : (annualPax / 52 / 2) * Math.max(0.25, 1 - counted);
+  const weeklyPax =
+    observed !== null ? (local * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
   const businessShare = Math.min(0.4, Math.max(0.1, 0.1 + 0.15 * Math.min(wealth(world, a), wealth(world, b))));
   // Who serves this market today? Typical aircraft size grows with distance; ~80 % of seats filled.
   const typicalSeats = km < 1500 ? 150 : km < 4000 ? 190 : 280;
@@ -400,7 +438,7 @@ function nearbyMarket(world: EngineWorld, a: Airport, b: Airport): { weeklyPax: 
     const weeklyPax =
       observed !== null
         ? (observed * TYPICAL_LOCAL_SHARE * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON
-        : (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b));
+        : unservedDemand(world, a, b, km, (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b)));
     cache.set(key, (m = { weeklyPax, connectingFlights: connectingEquivalent(km) }));
   }
   return m;

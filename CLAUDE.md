@@ -557,6 +557,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-06 | **Fleet-plan orders**: firm aircraft for upcoming renewals + purchase options (1 % fee, firm up 18 months before delivery or lapse), volume price, one type per order (choice of types); held options offered for later needs | Owner choice ("Fleet plan orders") |
 | 2026-12-06 | **Founders' start-up plans** in the inbox after founding (plans by aircraft family, lease/buy side by side, routes open on arrival); **growth fleet plans** for profitable busy airlines; 5/10-year costs and end value on aircraft options | Owner choice (all recommended) |
 | 2026-12-06 | New routes valued at **3, 7 or 14 round trips a week** (best chosen), aircraft filled with up to 4 routes; destinations = biggest markets + busiest measured routes; head of network looks at **every idle aircraft weekly** and on arrival | Owner report: bought aircraft stood idle, start-up plans had one aircraft |
+| 2026-12-07 | **Routes nobody flies** (missing from Eurostat's measured summer, or between two airports with full Wikipedia lists) count only a thin route's travellers (g / (1 + g/K), K 450/700/1,000 by distance); EU–Russia/Belarus excepted. **Planners try entry fares** 100/90/80 % of the market fare for new routes; the head of network also looks at the busiest real routes | Owner chose the route-model fix; unserved pairs (Strasbourg, Hong Kong) showed 30–50 % margins, newcomers at market fare filled only ≈ 45 % next to Austrian |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1755,6 +1756,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   weeks; start-up plans with ≥ 2 aircraft and planned frequencies). Crew-wait test checks after the first Thursday.
 - Known: from Vienna the market model still finds few profitable routes for a newcomer, and long unserved routes (Lagos,
   Hong Kong) rank high — calibration look pending.
+
+### 2026-12-07 — Session 55 (route model: routes nobody flies, entry fares) ✅
+- Owner picked the calibration before 11.3. Probe (newcomer at VIE, daily A320neo, Jan + Jul): 178 of 760 destinations
+  profitable, the top 30 all routes nobody flies (SXB, LIL, FMO, OST …) at 40–50 % margins; 787-9 best = HKG/MFM ≈ 30 %.
+  Eurostat check: of pairs the gravity model rates at 1,200–5,000 a week only 13–43 % have flights (DATA_SOURCES).
+- `economics.ts`: `knownUnserved`, `unservedDemand` (also in `nearbyMarket`); `UNSERVED_K`, `LISTED_ROUTES_MIN`,
+  `BANNED_COUNTRIES`. `src/data/fares.ts` `ENTRY_FARES`; `managers.ts` `entryFares`, `openRouteIdea` tries them (fare in the
+  memo, destinations = biggest markets + busiest measured routes), `newRouteSpecs(…, fareFactor)`; `fleetPlanning.ts`
+  `PlannedRoute`, `bestFrequency` picks the frequency at the middle fare, then tries the other fares, `AircraftPlan.fares` (start-up plans open at the planned fare,
+  shown as "VIE–ATH −20 %").
+- After: 12 profitable at market fare (all measured routes: TLV, ATH, DXB, AMS …), 50 at 80 %; no unserved route in the top;
+  no long-haul from Vienna profitable for a newcomer. Calibration tests unchanged; cities test now checks Orly ≤ CDG
+  (Orly −82 %, CDG −12 % at market fare).
+- Known: AI price matching isn't part of the planners' forecast (only their prudence); unserved routes outside Europe rely
+  on Wikipedia lists.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

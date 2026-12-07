@@ -32,6 +32,9 @@ export const MAX_BUCKETS = 6;
 /** One flight's fares relative to its route's (per-flight pricing by time of day): −30 % … +30 %. Revenue managers
  * price each flight by its own demand; peak and off-peak fares on the same route commonly differ by this much. */
 export const FLIGHT_FARE_RANGE = [0.7, 1.3] as const;
+/** Fare levels (of the market fare) planners try for a new route: newcomers usually enter below the established
+ * airlines to win travellers (2026-12-07; e.g. Level, Laudamotion and Wizz Air at Vienna, airBaltic at Riga). */
+export const ENTRY_FARES = [1, 0.9, 0.8] as const;
 
 /**
  * What travellers would pay at most, relative to the class's fare: log-normal around a median. Business travellers pay

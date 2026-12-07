@@ -69,8 +69,10 @@ describe('cities with several airports', () => {
       return o.result / o.revenue;
     });
     // Before the fix Orly made ≈ 52 % before crews and leases (no competition, double-counted travellers).
+    // Since 2026-12-07 a pair nobody flew in the measured summer (Vienna–Orly; Vienna–CDG 56 a week) counts only a thin
+    // route's travellers: Orly is no better than CDG.
     expect(results[0]).toBeLessThan(0.15);
-    expect(Math.abs(results[0]! - results[1]!)).toBeLessThan(0.15);
+    expect(results[0]!).toBeLessThan(results[1]! + 0.05);
     const vie = world.airportById.get('LOWW')!;
     const ory = world.airportById.get('LFPO')!;
     expect(nearbyCompetitors(world, vie, ory).some((n) => n.to.id === 'LFPG' && n.competitors.some((c) => c.airlineId === 'AUA'))).toBe(true);

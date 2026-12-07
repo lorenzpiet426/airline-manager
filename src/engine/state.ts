@@ -709,6 +709,8 @@ export interface AircraftPlan {
   destinations?: string[];
   /** Round trips a week planned for each of `destinations` (absent: as many as fit). */
   frequencies?: number[];
+  /** Entry fare (of the market fare) planned for each of `destinations` (absent: the market fare). */
+  fares?: number[];
   /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
   retryAt?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */

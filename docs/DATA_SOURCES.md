@@ -1038,6 +1038,37 @@ Owner decisions: targets by owner, confidence score with warnings, career contin
   the extras); VIE–PMI in July network best ≈ +$89k/week (fare 0.8), ultra-low-cost at 0.65 ≈ +$144k with extras ≈ 50 % of
   the ticket (Ryanair: €46 fare + €24 extras).
 
+## Routes nobody flies and entry fares (2026-12-07)
+Problem: for a new airline at Vienna the route model rated routes nobody flies (Strasbourg, Lille, Münster, Hong Kong,
+Macau …) at 30–50 % margins, because their travellers came from the gravity model alone; real routes against Austrian
+looked poor at the market fare. Measured against **Eurostat S24** (24 big EU airports, every large/medium airport ≥ 400 km
+away), gravity estimate g per week and direction vs. measured passengers on the routes that fly:
+
+| Distance | g (per week) | pairs with flights | measured ÷ g (median) |
+|---|---|---|---|
+| < 1,500 km | 1,200–2,500 | 29 % | 0.83 |
+| < 1,500 km | 2,500–5,000 | 42 % | 0.79 |
+| 1,500–4,000 km | 1,200–2,500 | 28 % | 1.03 |
+| 1,500–4,000 km | 2,500–5,000 | 43 % | 0.93 |
+| > 4,000 km | 1,200–2,500 | 13 % | 1.65 |
+| > 4,000 km | 2,500–5,000 | 20 % | 0.75 |
+
+In Europe's open market low-cost airlines try almost every pair with enough travellers, so a pair **missing from a whole
+measured summer** is one below what a few flights a week need. Such pairs (an end measured by Eurostat and no flights
+there, or — outside Europe — two airports with ≥ 15 listed routes each and no airline between them) now count
+g / (1 + g / K) travellers, K = 450 (< 1,500 km), 700 (< 4,000 km), 1,000 (longer): at most a thin schedule's worth.
+EU–Russia/Belarus pairs are left out (missing for the 2022 airspace bans, not for lack of travellers).
+
+**Entry fares:** at the market fare a newcomer next to Austrian fills about 45 % of a daily A320 (Athens, Amsterdam,
+Copenhagen); at 20 % below it 75–90 % and earns 20–35 % before aircraft rent — how Level, Laudamotion and Wizz Air
+entered Vienna. Planners (head of network, start-up plans, head of fleet) now try 100 / 90 / 80 % of the market fare
+for new routes (inside the regulated band in old years) and propose the best; the established airlines' reactions
+(price matching after their monthly review) are covered only by the planners' prudence.
+
+Result for a newcomer at Vienna (daily A320neo, January and July averaged, before rent and head office): profitable
+routes 178 → 12 at the market fare (all of them real, measured routes), 50 at 80 %; no unserved route in the top 30;
+long-haul with a 787-9 from Vienna: none profitable (was Hong Kong and Macau at ≈ 30 %).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH
