@@ -287,4 +287,25 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + DAY);
     expect(mg.proposals.some((p) => p.id === 'X1')).toBe(false);
   }, slow(120_000));
+
+  it('an idle wide-body without feeder routes: the head of network says why it stays on the ground', () => {
+    const { state, airlineId, a } = airline();
+    const t = getAircraftType('B789');
+    state.aircraft.W1 = { ...structuredClone(state.aircraft.T2!), id: 'W1', typeId: 'B789', registration: 'OE-LWB', seats: 290, cabin: economyCabin(t, 290) };
+    ensureCrew(state, world);
+    const st = a().crew!.stations.LOWW!;
+    st.pilots.B787 = { captains: 20, firstOfficers: 30 };
+    st.pilots.A320 = { captains: 20, firstOfficers: 20 };
+    st.cabin = 300;
+    hire(state, airlineId, 'network', 4);
+    advance(state, world, state.time + 9 * DAY);
+    // Either a route that pays is proposed for it, or the head explains (best option and its loss, feeder advice).
+    const proposed = a().mgmt!.proposals.some((p) => p.target === 'open|W1');
+    const told = state.messages.find((m) => m.kind === 'noProfitableRoute' && m.params.registration === 'OE-LWB');
+    expect(proposed || !!told).toBe(true);
+    if (told) {
+      expect(Number(told.params.loss)).toBeGreaterThan(0);
+      expect(told.params.wide).toBe(1);
+    }
+  }, slow(180_000));
 });

@@ -33,6 +33,7 @@ import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
+import { plannedTransfers } from './transfers';
 import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PlanReason, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { DAYS_ALL } from './timetable';
@@ -350,6 +351,8 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
   const y = toDate(state.time + 180 * DAY).getUTCFullYear();
   const anticipate = rivalsSettle(state, world, airline);
   const anticipateWeekly = rivalsDefend(state, world, airline);
+  // Travellers changing planes at the station onto the new route (from the airline's other routes and partners).
+  const connecting = plannedTransfers(world, state, airline.id, station.id, d.id, freq);
   let gross = 0;
   for (const date of [new Date(Date.UTC(y, 0, 15)), new Date(Date.UTC(y, 6, 15))]) {
     const w = routeWeek(world, station, d, { type: o.type, seats: o.seats, cabin: o.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - o.builtYear), rampUp: 1 }, date, {
@@ -363,6 +366,7 @@ function routeYearValue(state: GameState, world: EngineWorld, airline: Airline, 
       // Rivals answer the entry fare (low-cost airlines go below it, network airlines follow most of the way).
       anticipate,
       anticipateWeekly,
+      ...(connecting ? { transfer: connecting } : {}),
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     });
     gross += (w.revenue - totalCosts(w.costs)) / 2;
@@ -1050,7 +1054,7 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
       const fare = plan.fares?.[i] ?? 1;
       let command: Command;
       if (game.options.scheduling === 'detailed') {
-        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, airline.mgmt?.heads.network ?? FOUNDERS, fare);
+        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, airline.mgmt?.heads.network ?? FOUNDERS, fare, true);
         if (!specs) continue;
         command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: specs.length, fareFactor: fare, flights: specs } };
       } else {

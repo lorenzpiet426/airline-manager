@@ -328,7 +328,9 @@
     "groupTransfer": "{{amount}} von {{from}} erhalten.",
     "groupAircraft": "{{registration}} ist von {{from}} gekommen (in deinen Farben lackiert).",
     "groupSupport": "{{name}} hatte kein Geld mehr: Die Muttergesellschaft hat {{amount}} eingezahlt.",
-    "startupNoPlan": "Dein Gründungsteam hat ab {{hub}} keinen Startplan gefunden, der als {{model}} Geld verdient: Die großen Airlines dort würden deine Preise mitgehen und mehr Flüge anbieten. Echte Start-ups beginnen als Billigairline (Geschäftsmodell), auf Strecken, die niemand nonstop fliegt, oder von einem kleineren Heimatflughafen. Du kannst trotzdem selbst Flugzeuge leasen und Strecken planen (Flotte, Netzwerk)."
+    "startupNoPlan": "Dein Gründungsteam hat ab {{hub}} keinen Startplan gefunden, der als {{model}} Geld verdient: Die großen Airlines dort würden deine Preise mitgehen und mehr Flüge anbieten. Echte Start-ups beginnen als Billigairline (Geschäftsmodell), auf Strecken, die niemand nonstop fliegt, oder von einem kleineren Heimatflughafen. Du kannst trotzdem selbst Flugzeuge leasen und Strecken planen (Flotte, Netzwerk).",
+    "noProfitableRoute": "Netzwerkplanung: Mit {{registration}} würde von hier keine Strecke Geld verdienen. Die beste, {{route}} {{frequency}}× pro Woche, würde vor Miete etwa {{loss}} pro Woche verlieren. Das Flugzeug bleibt am Boden: Lease es zurück oder verkaufe es, wenn sich das nicht ändert.",
+    "noProfitableRouteWide": "Netzwerkplanung: Mit {{registration}} würde noch keine Langstrecke Geld verdienen. Die beste, {{route}} {{frequency}}× pro Woche, würde vor Miete etwa {{loss}} pro Woche verlieren. Ein Großraumflugzeug lebt von Umsteigern an deinem Drehkreuz: Netzwerkairlines fliegen 5–10 Kurzstreckenflugzeuge pro Großraumflugzeug, abgestimmt in Umsteigewellen. Bau zuerst dieses Zubringernetz auf — oder gib das Leasing zurück."
   },
   "newGame": {
     "scenarioTitle": "Szenario",

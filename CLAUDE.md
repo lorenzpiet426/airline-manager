@@ -568,6 +568,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Planners also expect rivals' extra flights** (`rivalsDefend`: home rival +40 %, network +25 %, low-cost +15 % from their bases) | Start-up plans rated Vienna routes ≈ 2× too high; after the fix a new VIE airline following every proposal is about break-even |
 | 2026-12-08 | **Measured airports = Eurostat reporting countries only** (ICAO prefixes in realAirlines.ts) | Chicago etc. counted as measured, so US domestic routes looked unflown (demand ÷ 18, rivals ≤ 3 flights a week) |
 | 2026-12-08 | **US routes from the US DOT's DB1B ticket sample** (travellers, fares without taxes; public domain); founders also look at destinations nobody flies non-stop; a founders' message when no plan pays | Owner: no start-up plan in the US; the European-fitted model had US trunk routes at about half their real travellers |
+| 2026-12-08 | **Planners count connecting passengers for routes not flown yet** (`plannedTransfers`); the head of network explains idle aircraft (`noProfitableRoute`); taken start-up plans always open their routes | Owner: a wide-body stood idle; long-haul never made the shortlist; a test plan's A330s were silently dropped |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1843,6 +1844,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   (fleetPlanning.ts) in founders' and network destinations; message `startupNoPlan`; Data sources credit; `us.test.ts`
   (long tests). Southwest 141.5 m passengers in a simulated year (real ≈ 140 m). **Still open:** US network airlines'
   load factors ≈ 0.57 (connections, regional partners); LAS/DEN/MCO startups get no plan.
+
+### 2026-12-08 — Session 60 (owner's save, network airlines, idle wide-body) ✅
+- Owner's save "Atlantic Airways" (BCN, network model, 6 mixed aircraft, 2.4 years, −€0.3 m a week): replay of 13 weeks
+  from the save: as is −€297 k/wk; low-cost model +€28 k/wk (extras €277 k/wk, no agent commissions); fares back to 90 %
+  −€350 k/wk. Cause: network costs at low-cost fares against Vueling/Ryanair; fuel $3.2; EU recession from Dec 2027.
+- Idle wide-body: `plannedTransfers` (transfers.ts) in `openRouteIdea` ranking, `newRouteSpecs` and `routeYearValue`;
+  message `noProfitableRoute` (monthly per idle aircraft, wide-body text explains feeders); `newRouteSpecs(..., mustFly)`
+  for taken start-up plans. Fleet test waits 50 days for planned routes (crew grace 42 days).
+- Lesson: long test runs while the Mac sleeps take hours at ~2 % CPU (time-outs mean nothing); `caffeinate -i` helps
+  only while the lid is open.
+- Possible next: managers propose a business-model switch when it clearly pays (owner's save: +€325 k/wk).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

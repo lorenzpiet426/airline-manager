@@ -1169,6 +1169,22 @@ overseas departments; by ICAO prefix) count as measured.
   partners are only partly modelled — known gap). Start-up plans: Chicago 4, New York 2–3, Atlanta 1 (network); Las
   Vegas, Denver, Orlando none over a whole year (their home low-cost airlines match any fare).
 
+## Wide-bodies and connecting passengers in planners' forecasts (2026-12-08)
+Owner report: with three narrow-bodies and one wide-body (Barcelona) the wide-body never got a route.
+- Planners ranked new destinations without the passengers who would change planes at the hub (they were counted only
+  once a route was open), so long-haul never made the shortlist. `plannedTransfers` (transfers.ts) now estimates them
+  for a route not flown yet — only the pairs through the new route (from the airline's other routes there and its
+  partners' feed), with the frequency-based table — in the head of network's ranking and timetable choice and in the
+  fleet planners' route values.
+- Check (Barcelona, feeders to Munich and Budapest, a 787-9): 10–50 connecting passengers a week per long-haul route;
+  every long-haul route still loses (Barcelona–New York 8× a week ≈ −€0.2 m a week before rent: American, Delta and
+  Level fly it ≈ 24× a week). Real network airlines fly 5–10 short-haul aircraft per wide-body.
+- When no route pays for an idle aircraft, the head of network now says so once a month (message `noProfitableRoute`:
+  best route, its weekly loss; for a wide-body the feeder advice), instead of leaving it idle without a word.
+- A start-up plan the player took always opens its routes (the best timetable even if it doesn't pay on its own):
+  before, the timetable choice (without connecting passengers) could find nothing and drop the plan silently — a test
+  plan's three A330s stood idle.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

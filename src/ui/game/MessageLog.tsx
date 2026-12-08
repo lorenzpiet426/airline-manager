@@ -298,6 +298,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
           amount: money(p),
           why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' })).join(', '),
         });
+      case 'noProfitableRoute':
+        return t(Number(p.wide) ? 'msg.noProfitableRouteWide' : 'msg.noProfitableRoute', { registration: p.registration, route: p.route, frequency: p.frequency, loss: formatMoney(language, { amount: Number(p.loss), currency: String(p.currency) }) });
       case 'startupNoPlan':
         return t('msg.startupNoPlan', { hub: p.hub, model: t(`business.model.${p.model}`) });
       // Own subsidiaries (Phase 11.3)

@@ -216,8 +216,8 @@ describe('fleet planning (head of fleet)', () => {
     const planned = Object.values(state.aircraft).filter((a) => a.airlineId === airlineId);
     expect(planned.length).toBe(Number(o.memo.facts.count));
     expect(planned.every((a) => a.plan?.reason === 'startup' && a.plan.destinations!.length > 0)).toBe(true);
-    // Once they have arrived (and their crews are there), their routes fly.
-    advance(state, world, Math.max(...planned.map((a) => a.deliveryAt)) + 30 * 24 * 60);
+    // Once they have arrived and their crews are there (up to six weeks after arrival, see CREW_GRACE_DAYS), their routes fly.
+    advance(state, world, Math.max(...planned.map((a) => a.deliveryAt)) + 50 * 24 * 60);
     expect(state.messages.some((m) => m.kind === 'planRoutesOpened')).toBe(true);
     expect(Object.values(state.routes).filter((x) => x.airlineId === airlineId).length).toBeGreaterThan(0);
     // No more start-up plans once the airline has aircraft.

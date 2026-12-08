@@ -281,6 +281,54 @@ export function playerHubLegs(state: GameState, airlineId: string): Map<string, 
   return legs;
 }
 
+/**
+ * Planners' estimate for a route not flown yet (2026-12-08): travellers who would change planes at the station between
+ * it and the airline's other routes from there (and its partners' feed), from the frequency-based table — the flight-by-
+ * flight connections only exist once the timetable does. Without it planners left out a network airline's main source
+ * of long-haul passengers and never proposed long-haul routes.
+ */
+export function plannedTransfers(world: EngineWorld, state: GameState, airlineId: string, station: string, destination: string, weekly: number): [LegTransfers, LegTransfers] | undefined {
+  const airline = state.airlines[airlineId];
+  const H = world.airportById.get(station);
+  const D = world.airportById.get(destination);
+  if (!airline || !H || !D) return undefined;
+  const legs = new Map<string, number>();
+  for (const r of Object.values(state.routes)) if (r.airlineId === airlineId && r.originId === station && r.destinationId !== destination) legs.set(r.destinationId, (legs.get(r.destinationId) ?? 0) + r.frequency);
+  const feed = airline.partners?.length ? partnerFeed(world, state, airlineId, station) : new Map<string, number>();
+  if (!legs.size && !feed.size) return undefined;
+  // Only the pairs through the new route (the whole table would be rebuilt for every destination tried).
+  const index = hubsServing(world);
+  const selfTag = `${airline.realId ?? airlineId}@${station}`;
+  const others = new Map<string, Map<string, number>>();
+  const otherHubsOf = (e: Airport) =>
+    others.get(e.id) ??
+    others.set(e.id, new Map((index.get(e.id) ?? []).flatMap((tag) => {
+      const G = tag === selfTag ? undefined : world.airportById.get(tag.slice(tag.indexOf('@') + 1));
+      return G ? [[tag, distanceKm(e, G)] as const] : [];
+    }))).get(e.id)!;
+  const dD = Math.max(50, distanceKm(D, H));
+  const fare = marketFareUsd(world, H, D, fareRef, 2.2);
+  let pax = 0;
+  let revenue = 0;
+  const add = (id: string, theirs: number) => {
+    const E = world.airportById.get(id);
+    if (!E || E.id === station || E.id === destination) return;
+    const dE = Math.max(50, distanceKm(E, H));
+    const map = new Map([[E.id, otherHubsOf(E)], [D.id, otherHubsOf(D)]]);
+    const pair = pairData(world, selfTag, E, D, dE, dD, map);
+    if (!pair) return;
+    const mine = pair.detour * connectivity(Math.min(theirs, weekly));
+    const flow = (pair.flow * mine) / (mine + pair.others);
+    pax += flow;
+    revenue += (flow * pair.through * (dD / (dE + dD))) / fare;
+  };
+  for (const [id, w] of legs) add(id, w);
+  for (const [id, w] of feed) if (!legs.has(id)) add(id, w);
+  if (pax <= 0) return undefined;
+  const t: LegTransfers = { pax, yield: revenue / pax };
+  return [t, t];
+}
+
 /** The player's group partners' spokes at a hub (weekly flights per airport), whose passengers connect onto the player. */
 export function partnerFeed(world: EngineWorld, state: GameState, airlineId: string, hubId: string): Map<string, number> {
   const feed = new Map<string, number>();
