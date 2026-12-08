@@ -1328,7 +1328,8 @@
       "fleetOrder": "Fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, each replacing one of your oldest aircraft, plus {{options}} purchase options for growth.",
       "startupPlan_one": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
       "startupPlan_other": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
-      "growthOrder": "Growth fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, for new routes and more flights, plus {{options}} purchase options."
+      "growthOrder": "Growth fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, for new routes and more flights, plus {{options}} purchase options.",
+      "switchModel": "Switch to the {{model}} model: we have lost about {{loss}} a week for three months. With the same routes — tickets priced as that model does, with its extras, sales channels, service, crew pay and head office — we would earn clearly more."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1409,7 +1410,13 @@
       "cost5yUsd": "Cost over 5 years",
       "cost10yUsd": "Cost over 10 years",
       "valueEndUsd": "Worth after 10 years",
-      "cashAfterUsd": "Cash left after"
+      "cashAfterUsd": "Cash left after",
+      "routesUsd": "Routes a week (extras, sales, service)",
+      "extrasUsd": "Extras sold a week",
+      "crewUsd": "Crew costs saved a week",
+      "overheadUsd": "Head office saved a week",
+      "paybackWeeks": "Pays back in weeks",
+      "fareChange": "Fares (of today's)"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",

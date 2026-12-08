@@ -59,6 +59,7 @@ function useProposalText() {
       const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
       return t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
     }
+    if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
     return t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
   };
@@ -170,7 +171,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     return weeks < 104 ? t('mgmt.memo.paybackMonths', { count: Math.max(1, Math.round(weeks / 4.33)) }) : t('mgmt.memo.paybackYears', { years: formatNumber(language, weeks / 52, 1) });
   };
   const fact = (key: string, v: string | number) => {
-    if (key === 'revenueUsd') return signed(Number(v));
+    if (key === 'revenueUsd' || key === 'routesUsd') return signed(Number(v));
     if (key.endsWith('Usd')) return fmt(Number(v));
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
     if (key === 'how') return t(`mgmt.how.${v}`);

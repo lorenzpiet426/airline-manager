@@ -1185,6 +1185,19 @@ Owner report: with three narrow-bodies and one wide-body (Barcelona) the wide-bo
   before, the timetable choice (without connecting passengers) could find nothing and drop the plan silently — a test
   plan's three A330s stood idle.
 
+## Managers propose a business-model switch (2026-12-08)
+When the airline has lost money over the last 12 weeks, the head of network (or of revenue) looks once every 26 weeks
+at the other business models (not those its owners refuse): the same routes and timetable under the model's levers
+(extras, sales channels, catering, product), at today's fares × 1, 0.85 or 0.7 (the best; rivals answering the fares),
+plus the crew-pay and crew-hours change and the head-office change; minus nothing for quicker turns (a cautious
+estimate). Proposed (a choice, one can be taken) when the gain is > 3 % of weekly revenue and pays back the one-off
+costs (rebranding, severance of a head-office cut) within 26 weeks. Taking it switches the model and sets all fares ×
+the chosen factor.
+- Owner's save (Barcelona, network airline, −€0.3…0.9 m a week): proposed ultra-low-cost at 85 % fares (+US$ 315 k a
+  week, pays back in 6 weeks), low-cost (+US$ 225 k), leisure (+US$ 137 k). Taken in a replay: +€178 k a week over the
+  following two months.
+- A one-aircraft airline rarely gets the proposal: rebranding (≥ US$ 0.75 m) doesn't pay back within half a year.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

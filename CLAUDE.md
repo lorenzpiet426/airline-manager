@@ -569,6 +569,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Measured airports = Eurostat reporting countries only** (ICAO prefixes in realAirlines.ts) | Chicago etc. counted as measured, so US domestic routes looked unflown (demand ÷ 18, rivals ≤ 3 flights a week) |
 | 2026-12-08 | **US routes from the US DOT's DB1B ticket sample** (travellers, fares without taxes; public domain); founders also look at destinations nobody flies non-stop; a founders' message when no plan pays | Owner: no start-up plan in the US; the European-fitted model had US trunk routes at about half their real travellers |
 | 2026-12-08 | **Planners count connecting passengers for routes not flown yet** (`plannedTransfers`); the head of network explains idle aircraft (`noProfitableRoute`); taken start-up plans always open their routes | Owner: a wide-body stood idle; long-haul never made the shortlist; a test plan's A330s were silently dropped |
+| 2026-12-08 | **Managers propose a business-model switch** when the airline lost money for 12 weeks and another model (same routes, its fares × 1/0.85/0.7) pays back within 26 weeks; `SwitchModel.fareMult` sets the fares with it | Owner request after their Barcelona save: a switch turned −€0.3 m into +€0.18 m a week and nobody suggested it |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1854,7 +1855,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   for taken start-up plans. Fleet test waits 50 days for planned routes (crew grace 42 days).
 - Lesson: long test runs while the Mac sleeps take hours at ~2 % CPU (time-outs mean nothing); `caffeinate -i` helps
   only while the lid is open.
-- Possible next: managers propose a business-model switch when it clearly pays (owner's save: +€325 k/wk).
+- Same day: `modelReview` (managers.ts, day 5 monthly, head of network or revenue), `switchCostUsd`/`withModel`
+  (businessModel.ts), `SwitchModel.fareMult`; Management texts (proposal `switchModel`, facts). Owner's save: proposes
+  ULCC at 85 % fares (+US$ 315 k/wk); taken: +€178 k/wk. Test in managers.test.ts.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

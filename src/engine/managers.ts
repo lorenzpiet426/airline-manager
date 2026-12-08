@@ -7,7 +7,8 @@
 // salary, and the best ones are poached by other airlines.
 import { certified, groupExtra, groupStations } from './group';
 import { regulatedRange } from '../data/eras';
-import { minTurn, modelContext } from './businessModel';
+import { crewHoursFactor, crewPayFactor, minTurn, modelContext, overheadFactor, ownerRefuses, setupOf, switchCostUsd, withModel } from './businessModel';
+import { MODELS } from '../data/businessModels';
 import { getAircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
 import {
@@ -30,10 +31,10 @@ import {
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, fareRange, type Command } from './commands';
 import { book, postMessage } from './core';
-import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, crewShortfall } from './crews';
+import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, MODEL_FARE, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, MODEL_FARE, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -42,7 +43,7 @@ import { checkOffer } from './maintenance';
 import { convert, money } from './money';
 import { planFor } from './operations';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, validateSpecs, type FlightSpec } from './schedule';
-import type { Aircraft, Airline, ClassFares, GameState, Management, Manager, OptionMemo, Proposal, ProposalOption, Route, WageTalks } from './state';
+import { pnlCosts, type Aircraft, type Airline, type ClassFares, type GameState, type Management, type Manager, type OptionMemo, type Proposal, type ProposalOption, type Route, type WageTalks } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { dayCount } from './timetable';
 import { plannedTransfers, routeTransfers } from './transfers';
@@ -590,6 +591,107 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
   }
 }
 
+// ─── Strategy: the business model ───────────────────────────────────────────────
+
+/** Weeks of results the head looks at; the switch must pay back its one-off costs within this many weeks. */
+const MODEL_REVIEW_WEEKS = 12;
+const MODEL_PAYBACK_WEEKS = 26;
+
+/**
+ * An airline losing money for weeks: the head of network (or of revenue) works out what its routes, crews and head
+ * office would earn under each other business model — the same routes and timetable, the model's extras, sales
+ * channels, catering, crew pay and hours, head office — and proposes the switch when it clearly pays (2026-12-08; the
+ * owner's Barcelona airline lost €0.3 m a week as a network airline at low-cost fares and nobody suggested it).
+ */
+function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const mg = airline.mgmt!;
+  if (state.time - (mg.reviewed.model ?? -Infinity) < MODEL_PAYBACK_WEEKS * WEEK) return;
+  const weeks = state.finance[airline.id]?.history.slice(-MODEL_REVIEW_WEEKS) ?? [];
+  if (weeks.length < MODEL_REVIEW_WEEKS || setupOf(airline).pending.length) return;
+  const result = weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) / weeks.length;
+  const revenue = weeks.reduce((n, w) => n + w.lines.revenue, 0) / weeks.length;
+  if (result >= 0) return;
+  mg.reviewed.model = state.time;
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id);
+  if (!routes.length) return;
+  const conditions = conditionsOf(state, world);
+  const date = toDate(state.time);
+  const toUsd = (state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1);
+  const crewWeek = crewPayPerDayUsd(state, world, airline) * 7 * conditions.levels.costs;
+  const hub = world.airportById.get(airline.hubId);
+  const active = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
+  const headOffice = hub ? overheadPerDayUsd(world, hub.country, active) * 7 * priceLevelAt(state.time) : 0;
+  // Routes under a model: the week's result with that model's extras, sales and service (timetable as it is), at
+  // today's fares × `mult` (a low-cost airline sells a lower ticket and the extras on top), rivals answering the fares.
+  const anticipate = rivalsSettle(state, world, airline);
+  const routesWith = (who: Airline, mult = 1) => {
+    const model = modelContext(state, world, who);
+    let res = 0;
+    let extras = 0;
+    for (const route of routes) {
+      const from = world.airportById.get(route.originId);
+      const to = world.airportById.get(route.destinationId);
+      const base = from && to ? planFor(state, world, route, state.time, true) : null;
+      if (!base || !from || !to) continue;
+      const [lo, hi] = fareRange(state, from, to);
+      const k = (f: number) => Math.round(clamp(f * mult, Math.max(0.5, lo), Math.min(1.5, hi)) * 100) / 100;
+      const plan = mult === 1 ? base : { ...base, fareFactor: k(base.fareFactor), classFares: Object.fromEntries(Object.entries(base.classFares ?? {}).map(([c, v]) => [c, k(v ?? 1)])) as ClassFares };
+      const rep = state.reputation[airline.id];
+      const ground = groundContext(state, world, airline.id);
+      const loyalty = loyaltyPull(state, who);
+      const w = routeWeek(world, from, to, plan, date, {
+        ai: state.ai,
+        conditions,
+        checksSeparate: true,
+        transfer: routeTransfers(world, state, route),
+        brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
+        ...(ground ? { ground } : {}),
+        ...(loyalty ? { loyalty } : {}),
+        ...(model ? { model } : {}),
+        ...groupExtra(state, world, airline.id, from.id, to.id),
+        anticipate,
+      });
+      res += w.revenue - totalCosts(w.costs);
+      extras += w.ancillary ?? 0;
+    }
+    return { res, extras };
+  };
+  const now = routesWith(airline);
+  const current = setupOf(airline).model;
+  const sigma = noiseOf(m, false);
+  const ideas: ChoiceIdea[] = [];
+  for (const model of MODELS) {
+    if (model === current || ownerRefuses(airline, model)) continue;
+    const who = withModel(airline, model);
+    const next = [1, 0.85, 0.7].map((mult) => ({ mult, ...routesWith(who, mult) })).reduce((x, y) => (y.res > x.res ? y : x));
+    const crewSaving = crewWeek * (1 - (crewPayFactor(who) / crewPayFactor(airline)) * (crewHoursFactor(airline) / crewHoursFactor(who)));
+    const officeSaving = headOffice * (overheadFactor(airline) - overheadFactor(who));
+    const truth = next.res - now.res + crewSaving + officeSaving;
+    const oneOff = switchCostUsd(state, world, airline, model);
+    const est = truth + gauss(`model|${model}|${state.time}`) * sigma * 0.08 * revenue * toUsd;
+    if (est <= 0.03 * revenue * toUsd || oneOff / est > MODEL_PAYBACK_WEEKS) continue;
+    const spread = 1.3 * sigma * 0.08 * revenue * toUsd;
+    ideas.push({
+      kind: 'switchModel',
+      target: 'model',
+      params: { model, loss: Math.round(-result * toUsd) },
+      command: { type: 'SwitchModel', airlineId: airline.id, payload: { model, ...(next.mult !== 1 ? { fareMult: next.mult } : {}) } },
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(truth),
+      memo: {
+        low: Math.round(est - spread),
+        high: Math.round(est + spread),
+        cashNowUsd: Math.round(oneOff),
+        startAt: state.time,
+        facts: { fareChange: `${Math.round(next.mult * 100)} %`, routesUsd: Math.round(next.res - now.res), extrasUsd: Math.round(next.extras), crewUsd: Math.round(crewSaving), overheadUsd: Math.round(officeSaving), paybackWeeks: Math.max(1, Math.round(oneOff / est)) },
+      },
+    });
+  }
+  if (!ideas.length) return;
+  ideas.sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0));
+  proposeChoice(state, world, airline, m.dept, m, ideas.slice(0, optionCount(m)), true);
+}
+
 function networkReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   timetableReview(state, world, airline, m);
   // Close: routes that have lost money for two months and still look bad.
@@ -974,6 +1076,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (h.revenue) revenueReview(state, world, airline, h.revenue);
       if (h.hr) hrReview(state, world, airline);
     }
+    // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
+    if (day === 5 && (h.network ?? h.revenue)) modelReview(state, world, airline, (h.network ?? h.revenue)!);
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.

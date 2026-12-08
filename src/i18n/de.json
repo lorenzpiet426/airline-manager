@@ -1328,7 +1328,8 @@
       "fleetOrder": "Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, jedes ersetzt eines deiner ältesten Flugzeuge, dazu {{options}} Kaufoptionen für Wachstum.",
       "startupPlan_one": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
       "startupPlan_other": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
-      "growthOrder": "Wachstums-Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, für neue Strecken und mehr Flüge, dazu {{options}} Kaufoptionen."
+      "growthOrder": "Wachstums-Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, für neue Strecken und mehr Flüge, dazu {{options}} Kaufoptionen.",
+      "switchModel": "Wechsel zum Modell {{model}}: Wir verlieren seit drei Monaten etwa {{loss}} pro Woche. Mit denselben Strecken — Tickets so bepreist wie bei diesem Modell, mit seinen Zusatzerlösen, Vertriebswegen, Service, Crew-Bezahlung und Verwaltung — würden wir deutlich mehr verdienen."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1409,7 +1410,13 @@
       "cost5yUsd": "Kosten über 5 Jahre",
       "cost10yUsd": "Kosten über 10 Jahre",
       "valueEndUsd": "Wert nach 10 Jahren",
-      "cashAfterUsd": "Geld danach übrig"
+      "cashAfterUsd": "Geld danach übrig",
+      "routesUsd": "Strecken pro Woche (Zusatzerlöse, Vertrieb, Service)",
+      "extrasUsd": "Zusatzerlöse pro Woche",
+      "crewUsd": "Crew-Kosten gespart pro Woche",
+      "overheadUsd": "Verwaltung gespart pro Woche",
+      "paybackWeeks": "Rechnet sich nach Wochen",
+      "fareChange": "Preise (von heute)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",

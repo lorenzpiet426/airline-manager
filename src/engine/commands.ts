@@ -472,7 +472,8 @@ export interface SetLever {
 export interface SwitchModel {
   type: 'SwitchModel';
   airlineId: string;
-  payload: { model: ModelId };
+  /** `fareMult`: every route's fares × this at the same time (a low-cost ticket with the extras on top). */
+  payload: { model: ModelId; fareMult?: number };
 }
 /** Alliances and codeshares (Phase 11.1). */
 export interface AllianceCommand {
@@ -717,7 +718,20 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         command.type === 'SetLever'
           ? setLever(state, world, command.airlineId, command.payload.lever, command.payload.value as never)
           : switchModel(state, world, command.airlineId, command.payload.model);
-      return error ? fail(error) : { ok: true };
+      if (error) return fail(error);
+      const mult = command.type === 'SwitchModel' ? command.payload.fareMult : undefined;
+      if (mult && mult > 0 && mult !== 1) {
+        for (const r of Object.values(state.routes)) {
+          if (r.airlineId !== command.airlineId) continue;
+          const from = world.airportById.get(r.originId);
+          const to = world.airportById.get(r.destinationId);
+          if (!from || !to) continue;
+          const [lo, hi] = fareRange(state, from, to);
+          const k = (f: number) => Math.round(Math.min(Math.min(FARE_FACTOR_RANGE[1], hi), Math.max(Math.max(FARE_FACTOR_RANGE[0], lo), f * mult)) * 100) / 100;
+          applyCommand(state, world, { type: 'SetFares', airlineId: command.airlineId, payload: { routeId: r.id, fareFactor: k(r.fareFactor), classFares: Object.fromEntries(Object.entries(r.classFares ?? {}).map(([c, v]) => [c, k(v ?? 1)])) } } as Command);
+        }
+      }
+      return { ok: true };
     }
     case 'UpdateTimetable': {
       const airline = state.airlines[command.airlineId];

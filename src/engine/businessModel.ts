@@ -181,6 +181,17 @@ export function rebrandUsd(state: GameState, airline: Airline): number {
   return REBRAND_USD * Math.min(3, Math.max(0.5, Math.sqrt(aircraft / 25))) * priceLevelAt(state.time);
 }
 
+/** What switching to a model costs now (USD): rebranding plus the severance of a head-office cut. */
+export function switchCostUsd(state: GameState, world: EngineWorld, airline: Airline, model: ModelId): number {
+  const now = setupOf(airline).levers.overhead;
+  const next = PRESETS[model].overhead;
+  const severance = rank('overhead', next) > rank('overhead', now) ? Math.max(0, (overheadWeekUsd(state, world, airline, now) - overheadWeekUsd(state, world, airline, next)) * SEVERANCE_WEEKS) : 0;
+  return rebrandUsd(state, airline) + severance;
+}
+
+/** The airline as it would be with another model's levers (for planners' sums; nothing changes). */
+export const withModel = (airline: Airline, model: ModelId): Airline => ({ ...airline, business: { model, levers: { ...PRESETS[model] }, pending: [] } });
+
 /** Switches to another model: every lever moves to the model's value (each after its lead time); rebranding is paid now. */
 export function switchModel(state: GameState, world: EngineWorld, airlineId: string, model: ModelId): BusinessError | null {
   const airline = state.airlines[airlineId];

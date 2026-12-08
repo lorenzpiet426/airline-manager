@@ -308,4 +308,31 @@ describe('managers (8.3)', () => {
       expect(told.params.wide).toBe(1);
     }
   }, slow(180_000));
+
+  it('an airline losing money for months: the head proposes another business model when it clearly pays', () => {
+    const { state, airlineId, a } = airline();
+    // Four aircraft on holiday routes (the network way: bags and food included, travel agents, full head office).
+    const dests = ['LEPA', 'LTAI', 'LGIR'];
+    for (const [i, d] of dests.entries()) {
+      const id = i === 0 ? 'T2' : `T${i + 2}`;
+      state.aircraft[id] ??= { ...structuredClone(state.aircraft.T2!), id, registration: `OE-L${id}` };
+      expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: d, aircraftId: '', frequency: 0, fareFactor: 0.9, flights: [{ aircraftId: id, dep: 7 * 60, days: DAYS_ALL, groundMin: 45 }] } }).ok).toBe(true);
+    }
+    advance(state, world, simTime(2026, 6, 1));
+    // Twelve bad weeks (as a network airline flying holiday routes at low fares).
+    for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.overhead += 400_000;
+    hire(state, airlineId, 'network', 5);
+    advance(state, world, simTime(2026, 6, 6));
+    const p = a().mgmt!.proposals.find((x) => x.kind === 'switchModel');
+    expect(p).toBeDefined();
+    const options = p!.options ?? [];
+    expect(options.length).toBeGreaterThan(0);
+    expect(options.every((o) => o.params.model !== 'network' && (o.forecastUsd ?? 0) > 0)).toBe(true);
+    // A cheaper model: extras sold, a switch that pays back within half a year.
+    const o = options[0]!;
+    expect(Number(o.memo.facts.extrasUsd)).toBeGreaterThan(0);
+    expect(Number(o.memo.facts.paybackWeeks)).toBeLessThanOrEqual(26);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, optionId: o.id } }).ok).toBe(true);
+    expect(a().business!.model).toBe(o.params.model);
+  }, slow(180_000));
 });
