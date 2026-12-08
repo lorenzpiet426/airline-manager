@@ -576,6 +576,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | 11.4: **real tour operators, modelled** (63 companies by country with their trading years, no logos; ACMI rivals real wet-lease firms) | Owner choice (recommended) |
 | 2026-12-08 | 11.4: **realistic penalties**: a flight the airline can't fly is sub-chartered at 1.6 × the price, trust falls; breaking a contract costs 30 % of what is left; closed airports are force majeure | Owner choice (recommended) |
 | 2026-12-08 | 11.4: charter flights are a **charter route only while the contract flies** (crews, maintenance, delays, map, accounts as usual; no tickets, no connections, no AI competition); signed contracts keep their weekly times blocked in the timetable checks | Keeps every system working without date-limited timetables |
+| 2026-12-08 | (planned) **Subfleet rotations**: Detailed scheduling plans rotations ("lines") per subfleet (type + cabin layout); the game assigns registrations each day around checks; existing timetables and Simple games convert automatically (today's aircraft = first assignment) | Owner interview ("the realistic option"); how network planning and tail assignment really work |
+| 2026-12-08 | (planned) **Automatic OCC** swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
+| 2026-12-08 | (planned) **Optional spare aircraft** at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1901,7 +1904,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Known: tour operators' passengers don't reduce the scheduled market; ad-hoc stays ≤ 36 h; no positioning flights for
   series from another airport; AI airlines don't fly the player's lost tenders visibly; the lease market shows brand-new
   lessor aircraft built in a future year with a negative age (seen while testing, older issue).
-- **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+- Deploy and long simulation tests passed on GitHub. (Locally one era test timed out in the full run while the browser was
+  busy; alone it takes 26.7 s with or without this change, limit 30 s.)
+- Owner interview after 11.4: **subfleet rotations + automatic OCC + spares** (decisions in §7, marked planned).
+- **Next:** subfleet rotations and OCC (owner's request), then 11.5 cargo. Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,
