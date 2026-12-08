@@ -1,5 +1,5 @@
 // Small line icons drawn for this game (24×24 grid, colour follows the text colour).
-export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group';
+export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter';
 
 const PATHS: Record<IconName, string[]> = {
   // Radar scope
@@ -38,6 +38,8 @@ const PATHS: Record<IconName, string[]> = {
   shares: ['M4 19h16', 'M5 15l4-4 3 3 6-7', 'M15 7h3v3'],
   // Briefcase: the business model
   briefcase: ['M4 8h16v11H4z', 'M9 8V5.5h6V8', 'M4 13h16'],
+  // A suitcase under the sun: holiday flying (Phase 11.4).
+  charter: ['M3 12h14v8H3z', 'M7.5 12V9.5h5V12', 'M19 4a2 2 0 1 0 0.01 0', 'M19 0.8v1', 'M22.2 4h-1', 'M16.7 1.7l.7.7'],
   // A parent with two subsidiaries (an organisation chart): the group's airlines
   group: ['M9 3h6v5H9z', 'M12 8v4', 'M6 12h12', 'M6 12v3', 'M18 12v3', 'M3 15h6v5H3z', 'M15 15h6v5h-6z'],
   // Two linked rings: an alliance

@@ -7,6 +7,7 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { acmiContractOf } from './charter';
 import { certified } from './group';
 import { groupExtra } from './group';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
@@ -260,7 +261,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
   const growthComing = fleet.some((a) => a.status === 'delivering' && a.plan && !a.plan.replaces);
-  const idle = active.some((a) => !pairsOfAircraft(state, a.id).length);
+  const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id));
   const busy = (a: Aircraft) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
   const soon = { from: state.time, to: state.time + P.growthDays * DAY };
   const needs: Need[] = [];
@@ -293,7 +294,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   if (!idle && !growthComing && earning(state, airline)) {
     // Full routes whose aircraft are all busy: another aircraft for more flights.
     for (const route of Object.values(state.routes)) {
-      if (route.airlineId !== airline.id) continue;
+      if (route.airlineId !== airline.id || route.charter) continue;
       const lf = recentLoad(state, airline, route.id);
       const ac = [...new Set(pairsOfRoute(state, route.id).map((p) => p.aircraftId))].map((id) => state.aircraft[id]).filter((x): x is Aircraft => !!x);
       if (lf === null || lf < P.fullLoad || !ac.length || !ac.every(busy)) continue;
@@ -454,7 +455,7 @@ function newRouteValue(state: GameState, world: EngineWorld, airline: Airline, o
 /** Destinations worth trying from a station: busy airports not served yet, flights allowed — the biggest markets and the
  * busiest measured routes from the station (holiday islands are small cities but big routes). */
 function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline, station: Airport, count = 12): Airport[] {
-  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && r.originId === station.id).map((r) => r.destinationId));
+  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && r.originId === station.id).map((r) => r.destinationId));
   const all = [...world.airportById.values()]
     .filter((d) => d.id !== station.id && !served.has(d.id) && (d.size === 'large' || d.size === 'medium'))
     .filter((d) => {

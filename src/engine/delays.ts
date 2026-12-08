@@ -6,6 +6,7 @@
 // delay, care and EU 261 compensation where the airline is to blame, missed connections at the hub, the passengers'
 // verdict for the reputation, and punctuality statistics per route. Random numbers come from stable hashes, so the
 // rest of the game's random events stay the same.
+import { charterOff } from './charter';
 import { minTurn } from './businessModel';
 import { getAircraftType } from '../data/aircraft';
 import { curfewAtTime } from '../data/curfews';
@@ -131,7 +132,7 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
     const legs: OpsFlight[] = [];
     for (const pair of pairsOfAircraft(state, a.id)) {
       const route = state.routes[pair.routeId];
-      if (!route) continue;
+      if (!route || charterOff(state, route, day)) continue;
       const dep = pairDepartureUtc(world, route, pair, day);
       if (dep === null) continue;
       const { out, back } = pairBlocks(world, a.typeId, route);

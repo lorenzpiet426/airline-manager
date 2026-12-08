@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
 import type { AircraftPlan, CrewRole, LoungeQuality } from './state';
@@ -493,6 +494,13 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
+/** Charter (Phase 11.4): bid for a tender (price in the airline's book currency), withdraw a bid, break a contract. */
+export interface CharterCommand {
+  type: 'BidCharter' | 'WithdrawCharterBid' | 'BreakCharter';
+  airlineId: string;
+  payload: { tenderId?: string; contractId?: string; aircraftId?: string; dep?: number; price?: number };
+}
+
 /** Own subsidiaries (Phase 11.3): found one, move money or an aircraft between the group's airlines. */
 export interface FoundSubsidiary {
   type: 'FoundSubsidiary';
@@ -510,7 +518,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -579,6 +587,8 @@ export type CommandError =
   | AllianceError
   | BusinessError
   | GroupError
+  | CharterError
+  | 'charterRoute'
   | 'noCertificate';
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
@@ -739,12 +749,30 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const { routes, effectiveAt, label } = command.payload;
       if (effectiveAt !== undefined && effectiveAt > state.time) {
         if (routes.some((r) => state.routes[r.routeId]?.airlineId !== airline.id)) return fail('routeUnknown');
+        if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
         (airline.plannedTimetables ??= []).push({ at: effectiveAt, routes, label: label ?? '' });
         return { ok: true };
       }
+      if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
       return withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes));
     }
+    case 'BidCharter':
+    case 'WithdrawCharterBid':
+    case 'BreakCharter': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const p = command.payload;
+      const toUsd = (state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1);
+      const error =
+        command.type === 'BidCharter'
+          ? placeBid(state, world, p.tenderId ?? '', { airlineId: airline.id, ...(p.aircraftId ? { aircraftId: p.aircraftId } : {}), ...(p.dep !== undefined ? { dep: p.dep } : {}), priceUsd: (p.price ?? 0) * toUsd })
+          : command.type === 'WithdrawCharterBid'
+            ? withdrawBid(state, p.tenderId ?? '', airline.id)
+            : breakContract(state, p.contractId ?? '', airline.id);
+      return error ? fail(error) : { ok: true };
+    }
     case 'UpdateRoute':
+      if (state.routes[command.payload.routeId]?.charter) return fail('charterRoute');
       return withSlots(state, world, command.airlineId, () => updateRoute(state, world, command.airlineId, command.payload));
     case 'BuySlots': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
@@ -908,6 +936,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'SetFares': {
       const route = state.routes[command.payload.routeId];
       if (!route || route.airlineId !== command.airlineId) return fail('routeUnknown');
+      if (route.charter) return fail('charterRoute');
       const from = world.airportById.get(route.originId);
       const to = world.airportById.get(route.destinationId);
       if (!from || !to) return fail('airportUnknown');
@@ -985,6 +1014,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       requestSlots(state, world, command.payload.airportId, command.payload.hours);
       return { ok: true };
     case 'CloseRoute':
+      if (state.routes[command.payload.routeId]?.charter) return fail('charterRoute');
       return closeRoute(state, world, command.airlineId, command.payload.routeId);
     case 'SetScheduling':
       if (state.options.scheduling === 'detailed') return fail('alreadyDetailed');
@@ -1210,7 +1240,8 @@ function openRoute(state: GameState, world: EngineWorld, airlineId: string, p: O
   const error = validateRoute(state, world, airlineId, p.destinationId, p);
   if (error) return fail(error);
   const airline = state.airlines[airlineId]!;
-  const routes = Object.values(state.routes).filter((r) => r.airlineId === airlineId);
+  // Charter routes (Phase 11.4) don't count: a scheduled route can fly to the same airport.
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airlineId && !r.charter);
   const originId = p.originId ?? airline.hubId;
   // One route per pair of airports (either way round).
   if (routes.some((r) => (r.originId === originId && r.destinationId === p.destinationId) || (r.originId === p.destinationId && r.destinationId === originId))) {

@@ -719,6 +719,8 @@ export interface RouteWeek {
   byClass: Partial<Record<CabinClass, ClassResult>>;
   /** Passengers' experience per class (for the reputation). */
   experience: Partial<Record<CabinClass, ExperienceSums>>;
+  /** Of the revenue: paid by tour operators for seat blocks (Phase 11.4, set when bookings are applied). */
+  charter?: number;
 }
 
 /** "Smooth minimum": passengers carried approach the seats offered without a hard edge (some flights fill, some don't). */
@@ -775,6 +777,9 @@ export interface RouteContext {
   /** Planners' forecasts: how many times today's flights a competitor will fly once it has answered the calculated
    * airline's arrival (a home rival defends its hub routes with more flights; see managers.ts `rivalsDefend`). */
   anticipateWeekly?: (c: Competitor, A: Airport, B: Airport) => number;
+  /** A charter flight (Phase 11.4): the tour operator fills this share of every seat and pays this per flight (USD);
+   * no ticket sales, no competitors, no connecting passengers, no sales costs. */
+  charter?: { loadFactor: number; perFlightUsd: number };
 }
 
 export interface GroundContext {
@@ -941,7 +946,17 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   // Of the local travellers, those on business (they book late and pay more; Phase 9.3 booking classes).
   const businessDemand = timetable.map(() => Array.from({ length: 7 }, () => [0, 0, 0, 0]));
 
+  // Charter flights (Phase 11.4): the tour operator fills the aircraft.
+  if (ctx.charter) {
+    timetable.forEach((f, i) => {
+      for (let day = 0; day < 7; day++) {
+        if (!hasDay(days, day) || !hasDay(f.days, day)) continue;
+        for (const s of f.cabin) if (s.seats > 0) demand[i]![day]![CLASS_INDEX[s.cls]]! += s.seats * ctx.charter!.loadFactor;
+      }
+    });
+  }
   for (const dir of [0, 1] as const) {
+    if (ctx.charter) continue;
     const A = ends[dir];
     const B = ends[1 - dir]!;
     // Competition: the real airlines on this route with their current frequencies and fares (they react to price cuts
@@ -1120,7 +1135,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const d = demand[i]![day]![CLASS_INDEX[s.cls]]!;
         let seatsToday = s.seats;
         if (s.cls === 'Y') seatsToday += freedRows * abreast(f.type, 'economy');
-        const p = Math.min(carried(d, seatsToday), seatsToday);
+        const p = ctx.charter ? Math.min(d, seatsToday) : Math.min(carried(d, seatsToday), seatsToday);
         if (s.product === 'euro') {
           const per = abreast(f.type, 'euro');
           const rows = Math.ceil(s.seats / per);
@@ -1132,7 +1147,9 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const fareUsd = marketFare(s.cls) * factor;
         // Transfer passengers pay their share of the through fare (usually less than a local fare on this leg).
         const transferShare = d > 0 ? transferDemand[i]![day]![CLASS_INDEX[s.cls]]! / d : 0;
-        const paid = fareUsd * (1 - transferShare + transferShare * (ctx.transfer?.[f.dir]?.yield ?? 1));
+        const paid = ctx.charter
+          ? ctx.charter.perFlightUsd / Math.max(1, f.seats * ctx.charter.loadFactor)
+          : fareUsd * (1 - transferShare + transferShare * (ctx.transfer?.[f.dir]?.yield ?? 1));
         const c = (byClass[s.cls] ??= { seats: 0, pax: 0, demand: 0, revenue: 0, marketFareUsd: marketFare(s.cls), fareUsd });
         c.seats += seatsToday;
         c.pax += p;
@@ -1162,6 +1179,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         totalDemand += d;
         costs.service += p * serviceCostUsd(s.cls, t) * lv.costs * (ctx.model && s.cls === 'Y' ? ctx.model.cateringCost : 1);
         // What these passengers will tell others: their seat, the aircraft's age, the price and how full it was.
+        // (Charter passengers travel with their tour operator's package: they judge the holiday, not the airline.)
+        if (ctx.charter) continue;
         const e = (experience[s.cls] ??= { pax: 0, product: 0, age: 0, value: 0, crowd: 0 });
         // On the ground (Phase 7.3): a bus to a remote stand at the hub; an own or a partner's lounge for business and first.
         const g = ctx.ground;
@@ -1213,10 +1232,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     pax += result.pax;
     block += h * n;
     for (const k of Object.keys(costs) as (keyof RouteCosts)[]) result.costs[k] = costs[k] - before[k];
-    result.costs.distribution = (ctx.model?.distribution ?? 0.05) * result.revenue;
+    result.costs.distribution = (ctx.charter ? 0 : (ctx.model?.distribution ?? 0.05)) * result.revenue;
     return result;
   });
-  costs.distribution = (ctx.model?.distribution ?? 0.05) * revenue;
+  costs.distribution = (ctx.charter ? 0 : (ctx.model?.distribution ?? 0.05)) * revenue;
 
   return {
     flights,

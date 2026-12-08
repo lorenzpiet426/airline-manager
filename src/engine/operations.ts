@@ -19,6 +19,8 @@ import { investmentsDailyStep } from './investments';
 import { alliancesDailyStep } from './alliances';
 import { plannedTimetablesDailyStep } from './networkPlanning';
 import { boardDailyStep } from './board';
+import { charterDailyStep } from './charter';
+import { CHARTER } from '../data/charter';
 import { routeTransfers } from './transfers';
 import { bookClosures } from './closures';
 import { conditionsOf, worldDailyStep } from './worldEvents';
@@ -119,6 +121,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   managersDailyStep(state, world);
   // Start-up plans for airlines without aircraft; planned routes waiting for crews (fleet planning).
   startupDailyStep(state, world);
+  // Tour operators' tenders, charter and ACMI contracts starting, flying and ending (Phase 11.4).
+  charterDailyStep(state, world);
   // Yesterday's flights settled (delays, diversions, missed connections), today's played through (Phase 9.1).
   opsDailyStep(state, world);
   // Interest, repayments, insolvency (Phase 10.1).
@@ -174,6 +178,14 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const plan = airline && from && to ? planFor(state, world, route, state.time - 1) : null;
     if (!plan || !from || !to || !airline) continue;
     const rep = state.reputation[airline.id];
+    // Charter flights (Phase 11.4): the tour operator fills the aircraft and pays the agreed price per round trip.
+    const contract = route.charter ? state.charter?.contracts[route.charter] : undefined;
+    if (route.charter) {
+      if (!contract) continue;
+      const week = routeWeek(world, from, to, plan, date, { days: weekday, checksSeparate: true, conditions: yesterday, charter: { loadFactor: CHARTER.loadFactor, perFlightUsd: contract.priceUsd / 2 } });
+      bookRouteDay(state, airline.id, route, week, dayOf, cashChange, opsByKey, [from, to]);
+      continue;
+    }
     const brand = rep ? { reputation: rep.score, awareness: rep.awareness } : undefined;
     const transfer = routeTransfers(world, state, route);
     const ground = groundContext(state, world, airline.id);
@@ -183,36 +195,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
     if (rep) addExperience(rep, week.experience);
-    const k = usdTo(state.fx, airline.currency); // in book currency
-    // Each flight's own result, for the flight pages (Phase 9.2).
-    if (opsByKey.size) recordFlightEcon(opsByKey, week, k, state.time - 1, [from, to]);
-    const lines = dayOf(airline.id).lines;
-    lines.revenue += week.revenue * k;
-    if (week.ancillary) lines.ancillary = (lines.ancillary ?? 0) + week.ancillary * k;
-    lines.fuel += week.costs.fuel * k;
-    lines.maintenance += week.costs.maintenance * k;
-    lines.airport += week.costs.airport * k;
-    lines.handling += week.costs.handling * k;
-    lines.navigation += week.costs.navigation * k;
-    lines.distribution += week.costs.distribution * k;
-    lines.service += week.costs.service * k;
-    const stats: RouteStats = (dayOf(airline.id).routes[route.id] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
-    stats.flights += week.flights;
-    stats.seats += week.seats;
-    stats.pax += week.pax;
-    stats.ask = (stats.ask ?? 0) + week.seats * route.distanceKm;
-    stats.rpk = (stats.rpk ?? 0) + week.pax * route.distanceKm;
-    stats.blockHours = (stats.blockHours ?? 0) + week.blockHours;
-    stats.transfer = (stats.transfer ?? 0) + week.transferPax;
-    stats.revenue += week.revenue * k;
-    for (const [cls, c] of Object.entries(week.byClass) as [CabinClass, ClassResult][]) {
-      const sc = ((stats.classes ??= {})[cls] ??= { seats: 0, pax: 0, revenue: 0 });
-      sc.seats += c.seats;
-      sc.pax += c.pax;
-      sc.revenue += c.revenue * k;
-    }
-    stats.directCosts += totalCosts(week.costs) * k;
-    cashChange[airline.id] = (cashChange[airline.id] ?? 0) + (week.revenue - totalCosts(week.costs)) * k;
+    bookRouteDay(state, airline.id, route, week, dayOf, cashChange, opsByKey, [from, to]);
   }
 
   // Owned aircraft are written off day by day (also while being delivered or refitted).
@@ -276,6 +259,51 @@ function bookDay(state: GameState, world: EngineWorld): void {
     airline.cash = { amount: airline.cash.amount + Math.round(change), currency: airline.currency };
     if (wasPositive && airline.cash.amount < 0) postMessage(state, { airlineId, kind: 'cashNegative', level: 'warning', params: {} });
   }
+}
+
+/** Adds a route's day (revenue, costs, statistics) to its airline's day and cash. */
+function bookRouteDay(
+  state: GameState,
+  airlineId: string,
+  route: Route,
+  week: ReturnType<typeof routeWeek>,
+  dayOf: (airlineId: string) => PnlPeriod,
+  cashChange: Record<string, number>,
+  opsByKey: Map<string, OpsFlight[]>,
+  ends: [Airport, Airport],
+): void {
+  const k = usdTo(state.fx, state.airlines[airlineId]!.currency); // in book currency
+  // Each flight's own result, for the flight pages (Phase 9.2).
+  if (opsByKey.size) recordFlightEcon(opsByKey, week, k, state.time - 1, ends);
+  const lines = dayOf(airlineId).lines;
+  lines.revenue += week.revenue * k;
+  if (week.ancillary) lines.ancillary = (lines.ancillary ?? 0) + week.ancillary * k;
+  lines.fuel += week.costs.fuel * k;
+  lines.maintenance += week.costs.maintenance * k;
+  lines.airport += week.costs.airport * k;
+  lines.handling += week.costs.handling * k;
+  lines.navigation += week.costs.navigation * k;
+  lines.distribution += week.costs.distribution * k;
+  lines.service += week.costs.service * k;
+  const stats: RouteStats = (dayOf(airlineId).routes[route.id] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
+  stats.flights += week.flights;
+  stats.seats += week.seats;
+  stats.pax += week.pax;
+  stats.ask = (stats.ask ?? 0) + week.seats * route.distanceKm;
+  stats.rpk = (stats.rpk ?? 0) + week.pax * route.distanceKm;
+  stats.blockHours = (stats.blockHours ?? 0) + week.blockHours;
+  stats.transfer = (stats.transfer ?? 0) + week.transferPax;
+  stats.revenue += week.revenue * k;
+  for (const [cls, c] of Object.entries(week.byClass) as [CabinClass, ClassResult][]) {
+    const sc = ((stats.classes ??= {})[cls] ??= { seats: 0, pax: 0, revenue: 0 });
+    sc.seats += c.seats;
+    sc.pax += c.pax;
+    sc.revenue += c.revenue * k;
+  }
+  stats.directCosts += totalCosts(week.costs) * k;
+  cashChange[airlineId] = (cashChange[airlineId] ?? 0) + (week.revenue - totalCosts(week.costs)) * k;
+  const charter = route.charter ? week.revenue : (week.charter ?? 0);
+  if (charter) lines.charter = (lines.charter ?? 0) + charter * k;
 }
 
 /** 1st of the month 00:00: file last month and start a new one. */

@@ -811,6 +811,9 @@ export interface Route {
   openedAt: SimTime;
   /** Seats each fare bucket may sell, as a share of the cabin (Phase 9.3; per class and bucket id; null = no limit). */
   bucketLimits?: Partial<Record<CabinClass, Record<string, number | null>>>;
+  /** A charter route (Phase 11.4): the contract it flies for. It exists only while the contract's flights operate,
+   * sells no tickets and carries no connecting passengers; the tour operator pays per flight. */
+  charter?: string;
 }
 
 /**
@@ -866,6 +869,8 @@ export interface PnlLines {
   investments?: number;
   /** Part of the revenue: extras sold (bags, seats, food; Phase 11.2). Not a cost. */
   ancillary?: number;
+  /** Part of the revenue: paid by tour operators and airlines for charters, seat blocks and ACMI (Phase 11.4). Not a cost. */
+  charter?: number;
 }
 
 /** One flight of the day as it really goes (Phase 9.1): scheduled UTC times, delays, what happened. */
@@ -1136,6 +1141,8 @@ export interface GameMessage {
     | 'checkPlanned' | 'checkMoved' | 'checkStarted' | 'checkDone' | 'aCheckGrounded' | 'failure' | 'hangarOrdered' | 'hangarReady'
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
+    // Charter and tour operators (Phase 11.4).
+    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
@@ -1145,6 +1152,8 @@ export interface GameMessage {
 
 export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
+  // Charter penalties: flights flown by another airline, contracts broken (Phase 11.4).
+  | 'charter'
   | 'orderPayment' | 'purchase' | 'sale' | 'leaseReturnFee' | 'depositBack'
   | 'check' | 'repair' | 'compensation' | 'hangar' | 'repaint'
   // Slots bought at airports where trading is allowed (Phase 7.2): an asset, not a cost of the year.
@@ -1204,6 +1213,9 @@ export interface BookingRecord {
   transfer: Partial<Record<CabinClass, number>>;
   /** Economy seats kept for award passengers (frequent flyers paying with points; Phase 9.4). */
   awards?: number;
+  /** Economy seats sold to a tour operator as a block (Phase 11.4), and its contract. */
+  block?: number;
+  blockContract?: string;
   /** Seats sold × the bucket's price factor at the time of sale, per class (revenue = this × the class's fare). */
   value: Partial<Record<CabinClass, number>>;
   /** Total sold at the booking-curve marks (days before departure → seats). */
@@ -1221,6 +1233,8 @@ export interface GameState {
   stocks?: { mood: number; history: [SimTime, number][]; listed?: Record<string, ListedState> };
   /** Upcoming flights' bookings by "pairId:dir:dep" (Phase 9.3; absent in older games until used). */
   bookings?: Record<string, BookingRecord>;
+  /** Tour operators' tenders, charter and ACMI contracts, trust (Phase 11.4; absent until first used). */
+  charter?: CharterState;
   /** Today's and yesterday's flights of the player with their delays (Phase 9.1; absent in older games until used). */
   ops?: OpsState;
   version: number;
@@ -1267,3 +1281,112 @@ export const emptyPnl = (): PnlLines => ({
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +
   (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0);
+
+// ─── Charter (Phase 11.4) ──────────────────────────────────────────────────────
+
+/** Series charter (a whole aircraft once or twice a week for a season), a block of seats on a scheduled route, a single
+ * trip for a group, or an aircraft with crew for another airline (ACMI). */
+export type CharterKind = 'series' | 'block' | 'adhoc' | 'acmi';
+
+/** A request for flying that airlines bid for. Prices in USD: per round trip (series, ad-hoc), per seat and round
+ * trip (block), per block hour (ACMI). */
+export interface CharterTender {
+  id: string;
+  kind: CharterKind;
+  /** A tour operator's id (data/charter.ts), a real airline's id (ACMI), or the kind of group (ad-hoc). */
+  client: string;
+  /** The client's name (tour operators and airlines; groups and unnamed operators are named by the screens). */
+  who?: string;
+  /** The airline it was offered to (the player's airline or a subsidiary at that station). */
+  airlineId: string;
+  /** Where the flights start (series, block, ad-hoc: an own station; ACMI: the other airline's hub). */
+  originId: string;
+  destinationId?: string;
+  /** Seat blocks: the own route. */
+  routeId?: string;
+  /** Weekdays of the outbound flights (bit 0 = Monday). */
+  days: number;
+  /** First operating day (00:00 UTC) and the day after the last one. */
+  from: SimTime;
+  until: SimTime;
+  /** Departure time the client wants (local minutes at the origin), and the time on the ground before the return. */
+  depWindow?: [number, number];
+  groundMin?: number;
+  /** Seats the aircraft needs at least (series, ad-hoc, ACMI), or the seats per flight wanted (block). */
+  seats: number;
+  /** ACMI: guaranteed block hours a month and the aircraft size wanted. */
+  hoursPerMonth?: number;
+  wide?: boolean;
+  /** The client's reference price (what flying it costs a typical airline plus a margin). */
+  refUsd: number;
+  /** Bids are decided on this day. */
+  closesAt: SimTime;
+  bid?: CharterBid;
+}
+
+export interface CharterBid {
+  airlineId: string;
+  aircraftId?: string;
+  /** Outbound departure (local minutes at the origin). */
+  dep?: number;
+  priceUsd: number;
+  at: SimTime;
+}
+
+export interface CharterContract {
+  id: string;
+  kind: CharterKind;
+  client: string;
+  who?: string;
+  airlineId: string;
+  originId: string;
+  destinationId?: string;
+  /** Blocks: the scheduled route; series and ad-hoc: the charter route while it flies. */
+  routeId?: string;
+  aircraftId?: string;
+  days: number;
+  from: SimTime;
+  until: SimTime;
+  dep?: number;
+  groundMin?: number;
+  seats: number;
+  hoursPerMonth?: number;
+  /** Great-circle distance of the trip (series, ad-hoc, block). */
+  km?: number;
+  priceUsd: number;
+  flightNumber?: number;
+  status: 'upcoming' | 'live' | 'ended' | 'broken';
+  /** Flights (round trips) flown and cancelled; ACMI: days flown and lost. */
+  flown: number;
+  cancelled: number;
+  /** Earned and paid in penalties so far (book currency). */
+  revenue: number;
+  penalties: number;
+}
+
+/** A decided tender, for the list of results. */
+export interface CharterResult {
+  tenderId: string;
+  kind: CharterKind;
+  client: string;
+  who?: string;
+  airlineId: string;
+  originId: string;
+  destinationId?: string;
+  at: SimTime;
+  won: boolean;
+  priceUsd: number;
+  winner: string;
+  winnerPriceUsd: number;
+}
+
+export interface CharterState {
+  tenders: Record<string, CharterTender>;
+  contracts: Record<string, CharterContract>;
+  /** Trust of each client in each of the player's airlines (0…1). */
+  trust: Record<string, Record<string, number>>;
+  /** When each kind of tender was last made (by "kind|station|season"). */
+  made: Record<string, SimTime>;
+  /** The last decided tenders (newest last). */
+  results: CharterResult[];
+}

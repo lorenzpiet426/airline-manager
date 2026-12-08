@@ -47,14 +47,14 @@ import { premiumCrew } from './cabins';
 import { book, postMessage } from './core';
 import { bookPnl } from './fleet';
 import { addExperience } from './reputation';
-import { CABIN_CREW_COST_USD, PILOT_COST_USD, WEEKLY_AVAILABLE_HOURS, wageFactor } from './economics';
+import { CABIN_CREW_COST_USD, PILOT_COST_USD, roundTripHours, WEEKLY_AVAILABLE_HOURS, wageFactor } from './economics';
 import { priceLevelAt } from './era';
 import { money } from './money';
 import { random } from './rng';
 import { pairBlocks, pairDepartureUtc } from './schedule';
 import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, GameState, Route, StationCrew } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
-import { hasDay } from './timetable';
+import { dayCount, hasDay } from './timetable';
 import { groupMood, groupPay } from './unions';
 import { recruitingFactor } from './managers';
 import type { EngineWorld } from './world';
@@ -121,6 +121,28 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
       h.cabin += (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
     }
     if (type.category === 'widebody') h.long = true;
+  }
+  // Charter contracts (Phase 11.4): flights signed for the coming weeks (planning), aircraft flying for another airline.
+  for (const c of Object.values(state.charter?.contracts ?? {})) {
+    if (c.airlineId !== airlineId || !c.aircraftId || (c.status !== 'upcoming' && c.status !== 'live')) continue;
+    const aircraft = state.aircraft[c.aircraftId];
+    if (!aircraft) continue;
+    const acmiNow = c.kind === 'acmi' && c.status === 'live';
+    const soonContract = ahead && c.status === 'upcoming' && c.from <= horizon;
+    if (!acmiNow && !soonContract) continue;
+    if (c.kind !== 'acmi' && !c.km) continue;
+    const type = getAircraftType(aircraft.typeId);
+    const blockMin = c.kind === 'acmi' ? (type.category === 'widebody' ? 9.5 * 60 : 2 * 60) : (roundTripHours(type, c.km!) * 60) / 2;
+    const weekly = c.kind === 'acmi' ? ((c.hoursPerMonth ?? 0) * 12) / 52 : (2 * blockMin * dayCount(c.days)) / 60;
+    const p = pilotsPerFlight(blockMin);
+    const captains = Math.floor(p / 2);
+    const key = `${stationOf(airline, aircraft)}|${ratingFamily(aircraft.typeId)}`;
+    const h = hours.get(key) ?? hours.set(key, { capt: 0, fo: 0, cabin: 0, long: false }).get(key)!;
+    h.capt += weekly * captains;
+    h.fo += weekly * (p - captains);
+    h.cabin += weekly * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin);
+    if (type.category === 'widebody') h.long = true;
+    scheduled.add(aircraft.id);
   }
   if (idle) {
     // Aircraft without flights yet (in service, or arriving soon): planned at a typical week.

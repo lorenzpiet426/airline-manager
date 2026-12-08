@@ -6,6 +6,7 @@ import { minTurn } from './businessModel';
 import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
 import { strikeCancelsPair } from './unions';
+import { acmiContractOf, charterOff, contractBusy, contractHours } from './charter';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
 import { getAircraftType, TURNAROUND_MIN } from '../data/aircraft';
 import type { Airport } from '../data/types';
@@ -31,7 +32,7 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere';
+export type ScheduleError = 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi';
 
 /** Longest planned stay at the destination (a night stop, or a day and a night). */
 export const MAX_GROUND_MIN = 36 * 60;
@@ -117,6 +118,8 @@ export function aogCancels(world: EngineWorld, route: Route, pair: FlightPair, a
  */
 export function plannedFlights(state: GameState, world: EngineWorld, route: Route, time: SimTime, includeDelivering = false): PlannedFlight[] {
   const result: PlannedFlight[] = [];
+  // Charter routes fly only on their contract's days (Phase 11.4).
+  if (charterOff(state, route, time)) return result;
   for (const pair of pairsOfRoute(state, route.id)) {
     const aircraft = state.aircraft[pair.aircraftId];
     if (
@@ -161,9 +164,12 @@ export function aircraftHours(state: GameState, aircraftId: string, exceptRouteI
   const aircraft = state.aircraft[aircraftId];
   if (!aircraft) return 0;
   const type = getAircraftType(aircraft.typeId);
-  return pairsOfAircraft(state, aircraftId)
-    .filter((p) => p.routeId !== exceptRouteId)
-    .reduce((sum, p) => sum + roundTripHours(type, state.routes[p.routeId]?.distanceKm ?? 0) * dayCount(p.days), 0);
+  // Charter contracts signed for later keep their weekly times (Phase 11.4).
+  return (
+    pairsOfAircraft(state, aircraftId)
+      .filter((p) => p.routeId !== exceptRouteId)
+      .reduce((sum, p) => sum + roundTripHours(type, state.routes[p.routeId]?.distanceKm ?? 0) * dayCount(p.days), 0) + contractHours(state, aircraftId)
+  );
 }
 
 /** The time an aircraft is busy with a pair, per weekday: [start, end) in hub local minutes of the week. */
@@ -203,6 +209,8 @@ export function validateSpecs(
     if (!aircraft || aircraft.airlineId !== route.airlineId) return { error: 'aircraftUnknown', index: i };
     // Aircraft fly from where they are stationed (Phase 7.4).
     if ((aircraft.baseId ?? state.airlines[route.airlineId]?.hubId) !== route.originId) return { error: 'aircraftElsewhere', index: i };
+    // An aircraft flying for another airline (ACMI), now or later (Phase 11.4).
+    if (acmiContractOf(state, aircraft.id)) return { error: 'aircraftOnAcmi', index: i };
     if (!Number.isInteger(spec.dep) || spec.dep < 0 || spec.dep >= 1440 || spec.dep % 5 !== 0) return { error: 'timeInvalid', index: i };
     if (!Number.isInteger(spec.days) || spec.days < 1 || spec.days > DAYS_ALL) return { error: 'daysInvalid', index: i };
     const type = getAircraftType(aircraft.typeId);
@@ -218,7 +226,8 @@ export function validateSpecs(
       .flatMap((p) => {
         const r = state.routes[p.routeId];
         return r ? busyIntervals(world, aircraft.typeId, r, p, minTurn(state, route.airlineId, getAircraftType(aircraft.typeId).category)) : [];
-      });
+      })
+      .concat(contractBusy(state, world, aircraft.id));
     const mineOther = specs.flatMap((s, j) => (j !== i && s.aircraftId === spec.aircraftId ? busy[j]! : []));
     if (busy[i]!.some((a) => [...others, ...mineOther].some((b) => overlaps(a, b)))) return { error: 'overlap', index: i };
     hours.set(aircraft.id, (hours.get(aircraft.id) ?? aircraftHours(state, aircraft.id, route.id)) + roundTripHours(type, route.distanceKm) * dayCount(spec.days));

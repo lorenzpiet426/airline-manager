@@ -4,6 +4,7 @@
 // by an MRO (maintenance company) or in the airline's own hangar. Leased aircraft pay maintenance reserves to the lessor,
 // who pays the heavy checks from them. Technical failures ground aircraft for hours or days: flights are cancelled,
 // passengers are compensated (EU 261) and the reputation suffers.
+import { acmiHoursOn, charterOff } from './charter';
 import { reliabilityFactor } from './managers';
 import { repaintWithCheck } from './livery';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
@@ -111,7 +112,8 @@ export function dailyFlightHours(state: GameState, world: EngineWorld, a: Aircra
     const { out, back } = pairBlocks(world, a.typeId, route);
     for (let d = 0; d < 7; d++) if (hasDay(pair.days, d)) minutes += out + back;
   }
-  return minutes / 60 / 7;
+  // Flying for another airline (ACMI, Phase 11.4).
+  return minutes / 60 / 7 + acmiHoursOn(state, a.id, startOfDay(state.time));
 }
 
 export interface CheckDue {
@@ -304,11 +306,11 @@ function hoursFlownOn(state: GameState, world: EngineWorld, a: Aircraft, day: Si
   let minutes = 0;
   for (const pair of pairsOfAircraft(state, a.id)) {
     const route = state.routes[pair.routeId];
-    if (!route || pairDepartureUtc(world, route, pair, day) === null || aogCancels(world, route, pair, a, day)) continue;
+    if (!route || charterOff(state, route, day) || pairDepartureUtc(world, route, pair, day) === null || aogCancels(world, route, pair, a, day)) continue;
     const { out, back } = pairBlocks(world, a.typeId, route);
     minutes += out + back;
   }
-  return minutes / 60;
+  return minutes / 60 + acmiHoursOn(state, a.id, day);
 }
 
 /**

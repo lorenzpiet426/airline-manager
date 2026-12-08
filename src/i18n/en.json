@@ -28,7 +28,8 @@
     "investments": "Other airlines",
     "alliances": "Alliances",
     "business": "Business model",
-    "group": "Group"
+    "group": "Group",
+    "charter": "Charter"
   },
   "status": {
     "sim": "SIM",
@@ -330,7 +331,16 @@
     "groupSupport": "{{name}} had no money left: the parent put in {{amount}}.",
     "startupNoPlan": "Your founding team found no start-up plan from {{hub}} that earns money as a {{model}}: the big airlines there would match your fares and add flights. Real start-ups begin as low-cost airlines (Business model), on routes nobody flies non-stop, or from a smaller home airport. You can still lease aircraft and plan routes yourself (Fleet, Network).",
     "noProfitableRoute": "Head of network: no route from here would earn money with {{registration}}. The best, {{route}} {{frequency}}× a week, would lose about {{loss}} a week before rent. It stays idle: lease or sell it if that doesn't change.",
-    "noProfitableRouteWide": "Head of network: no long-haul route would earn money with {{registration}} yet. The best, {{route}} {{frequency}}× a week, would lose about {{loss}} a week before rent. A wide-body lives on passengers changing planes at your hub: network airlines fly 5–10 short-haul aircraft per wide-body, timed in connection waves. Build that feeder network first — or return the lease."
+    "noProfitableRouteWide": "Head of network: no long-haul route would earn money with {{registration}} yet. The best, {{route}} {{frequency}}× a week, would lose about {{loss}} a week before rent. A wide-body lives on passengers changing planes at your hub: network airlines fly 5–10 short-haul aircraft per wide-body, timed in connection waves. Build that feeder network first — or return the lease.",
+    "charterTenders": "New charter requests: {{count}} (Charter).",
+    "charterWon": "Contract won: {{what}} for {{client}} at {{amount}} — flying from {{date}}.",
+    "charterLost": "{{client}} chose {{winner}} for {{what}} (about {{amount}}).",
+    "charterBidInvalid": "Your bid for {{what}} could not be flown any more when it was decided ({{error}}).",
+    "charterStarted": "Charter flying starts: {{what}} for {{client}}.",
+    "charterEnded": "Contract finished: {{what}} for {{client}} — {{flown}} flown, {{cancelled}} cancelled, {{amount}} earned.",
+    "charterCancelled": "Charter flight {{route}} for {{client}} cancelled: another airline flew it for {{amount}} at your cost. The client trusts you less.",
+    "charterBroken": "Contract broken: {{route}} for {{client}}. Fee {{amount}}; the client will remember it.",
+    "acmiGrounded": "{{registration}} can't fly for {{client}} today (check, failure or refit): no pay for the day, and the client trusts you less."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -534,7 +544,19 @@
     "notInGroup": "Choose two different airlines of your group.",
     "amountInvalid": "Enter an amount above zero.",
     "noCertificate": "This airline may not fly yet: its air operator certificate is still on the way.",
-    "aircraftFlying": "This aircraft still has flights: move them to another aircraft or close its routes first."
+    "aircraftFlying": "This aircraft still has flights: move them to another aircraft or close its routes first.",
+    "tenderUnknown": "This request no longer exists.",
+    "tenderClosed": "The client has already decided.",
+    "priceInvalid": "Please enter a price above zero (at most four times the usual price).",
+    "aircraftTooSmall": "This aircraft has fewer seats than the client needs.",
+    "aircraftWrongSize": "The client needs another size of aircraft (narrow-body or wide-body).",
+    "aircraftNotReady": "This aircraft won't be there when the flying starts.",
+    "outsideWindow": "The client wants a departure inside the time window.",
+    "routeNotFlown": "You don't fly this route on those days.",
+    "contractUnknown": "This contract doesn't exist or is over.",
+    "blockTooBig": "A block can take at most half of a flight's economy seats.",
+    "charterRoute": "Charter flights are run by their contract (Charter screen).",
+    "aircraftOnAcmi": "This aircraft flies for another airline (ACMI) during that time."
   },
   "fleet": {
     "title": "Fleet",
@@ -720,7 +742,7 @@
     "period": "Period",
     "pnl": "Profit & loss",
     "line": {
-      "revenue": "Ticket revenue",
+      "revenue": "Revenue (tickets, extras, charters)",
       "fuel": "Fuel",
       "crew": "Crew salaries",
       "maintenance": "Maintenance",
@@ -756,7 +778,8 @@
     "soFar": "so far",
     "chartHint": "Green = profit, red = loss, light = period still running. Tap a bar to see that period in detail; swipe sideways for older periods. Weeks are kept for two years, months for the whole game.",
     "vsPrevious": "{{change}} compared with {{period}}",
-    "closedRoute": "closed route"
+    "closedRoute": "closed route",
+    "ofWhichCharter": "of which charter and ACMI"
   },
   "airlines": {
     "title": "Airlines",
@@ -864,7 +887,8 @@
       "slots": "Which airports are slot-coordinated, their declared capacities and how full they are (IATA Worldwide Airport Slot Guidelines, coordinators' capacity reports); slot prices from reported sales (Heathrow).",
       "bis": "Central bank rates since 1970 for every currency: the base of the interest on loans, bonds and cash (Source: BIS).",
       "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5).",
-      "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights."
+      "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
+      "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies."
     }
   },
   "timetable": {
@@ -2065,7 +2089,8 @@
       "arriving_one": "{{count}} aircraft arrives within 3 weeks without routes yet.",
       "arriving_other": "{{count}} aircraft arrive within 3 weeks without routes yet.",
       "routesLosing_one": "{{count}} route lost money last week.",
-      "routesLosing_other": "{{count}} routes lost money last week."
+      "routesLosing_other": "{{count}} routes lost money last week.",
+      "charterRequests": "{{count}} charter requests are decided within a week."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -3361,5 +3386,95 @@
     "foundConfirm": "Found {{name}} with {{capital}} starting capital? Set-up costs {{setup}}.",
     "found": "Found subsidiary",
     "revenueWeek": "revenue {{amount}}"
+  },
+  "charter": {
+    "title": "Charter",
+    "overviewTitle": "Charter and ACMI",
+    "intro": "Tour operators buy flights for their package holidays: a whole aircraft once a week for a season (series), or a block of seats on your own flights. Groups book single trips (ad-hoc), and airlines short of aircraft rent one with your crew (ACMI wet lease). You bid; rival airlines bid too. The client pays the agreed price whether its seats are full or not — but you must fly.",
+    "openTenders": "Open requests",
+    "contractsRunning": "Contracts signed or flying",
+    "revenueYear": "Charter and ACMI revenue {{year}}",
+    "howWin": "The client takes the lowest price, but trusts some airlines more: from trusted airlines it accepts up to {{weight}} % more. Every flight flown as agreed builds trust; cancelled flights cost much of it.",
+    "tendersTitle": "Requests",
+    "tendersIntro": "Tour operators tender next season's flying about 7 to 2 months before it starts; groups and airlines ask at short notice. Bid before the decision day.",
+    "filter": "Kind",
+    "kind": {
+      "all": "All",
+      "series": "Series",
+      "block": "Seat block",
+      "adhoc": "Ad-hoc",
+      "acmi": "ACMI"
+    },
+    "unit": {
+      "series": "per round trip",
+      "block": "per seat and round trip",
+      "adhoc": "per round trip",
+      "acmi": "per block hour"
+    },
+    "noTenders": "No requests at the moment. Tour operators tender each season about 7 to 2 months before it starts.",
+    "acmiAt": "Aircraft with crew based at {{base}}",
+    "period": "Period",
+    "days": "Days",
+    "flights_one": "{{count}} round trip",
+    "flights_other": "{{count}} round trips",
+    "window": "Departure wanted",
+    "stay": "{{hours}} h at the destination",
+    "blockSeats": "Seats per flight",
+    "minSeats": "Seats at least",
+    "hours": "Block hours a month (guaranteed)",
+    "wide": "wide-body",
+    "narrow": "narrow-body",
+    "rivals": "Rivals usually offer",
+    "decision": "Decision on",
+    "makeBid": "Make a bid",
+    "yourBid": "Your bid: {{price}} {{unit}}",
+    "withdraw": "Withdraw bid",
+    "aircraft": "Aircraft",
+    "noAircraft": "None of your aircraft stationed here has enough seats.",
+    "noAcmiAircraft": "No free aircraft of this size: ACMI needs an aircraft without other flights.",
+    "departure": "Departure {{airport}} (local, hh:mm)",
+    "price": "Price in {{currency}} {{unit}}",
+    "estimate": "This aircraft: {{hours}} block hours per round trip; fuel, fees, handling, catering and maintenance about {{costs}}, crews about {{crew}} → about {{result}} left for the aircraft (lease or ownership) and overheads.",
+    "estimateAcmi": "Per block hour: maintenance and crews' hotels about {{costs}}, crews about {{crew}} → about {{result}} left for the aircraft and overheads.",
+    "estimateNote": "Estimates at today's fuel price and your crews' pay; the client pays fuel only for series and ad-hoc flights through your price.",
+    "blockNote": "The tour operator pays for the whole block on every flight ({{total}} per round trip), full or not, and sells the seats in its package holidays. They aren't sold to your own passengers.",
+    "sendBid": "Send bid",
+    "cancel": "Cancel",
+    "contractsTitle": "Contracts",
+    "client": "Client",
+    "what": "Flights",
+    "status": "Status",
+    "statusName": {
+      "upcoming": "signed",
+      "live": "flying",
+      "ended": "finished",
+      "broken": "broken"
+    },
+    "flownCol": "Flown",
+    "value": "Contract value",
+    "earned": "Earned",
+    "break": "Break",
+    "breakConfirm": "Break this contract? You pay {{fee}} % of what is left and lose most of the client's trust.",
+    "noContracts": "No contracts yet.",
+    "contractsNote": "A flight you can't operate (no crew, aircraft in a check or failure, strike) is flown by another airline: you pay {{sub}} times the price. Closed airports (world events) are nobody's fault.",
+    "resultsTitle": "Decisions",
+    "wonAt": "won at {{price}}",
+    "lostTo": "lost to {{winner}} at about {{price}} (yours: {{mine}})",
+    "anotherAirline": "another airline",
+    "noResults": "No decisions on your bids yet.",
+    "trustTitle": "Clients' trust",
+    "trustIntro": "50 = a new partner. Flown flights raise it, cancelled flights and broken contracts lower it.",
+    "noTrust": "No client knows your airline yet.",
+    "localOperator": "Tour operator ({{country}})",
+    "group": {
+      "sports": "Football club",
+      "incentive": "Company incentive trip",
+      "event": "Concert and event group",
+      "cruise": "Cruise line (passenger exchange)",
+      "pilgrims": "Pilgrimage to Lourdes"
+    },
+    "err": {
+      "aircraftHasFlights": "For ACMI the aircraft must be free: take it off your timetable first."
+    }
   }
 }

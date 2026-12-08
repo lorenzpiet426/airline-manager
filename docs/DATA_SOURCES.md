@@ -1198,6 +1198,35 @@ the chosen factor.
   following two months.
 - A one-aircraft airline rarely gets the proposal: rebranding (≥ US$ 0.75 m) doesn't pay back within half a year.
 
+## Charter, tour operators and ACMI (Phase 11.4, 2026-12-08)
+- **Tour operators** (`src/data/charter.ts`): 63 real companies by country (TUI, DERTOUR, Ruefa, Jet2holidays, Thomas
+  Cook until Sept 2019, FTI until June 2024, Itaka, Čedok, Transat …) with relative size and the years they traded
+  (from their Wikipedia articles, written down from memory of those articles and approximate; the owner may spot-check).
+  Countries without a listed operator get "a tour operator from <country>". Their volumes, routes and prices are
+  **modelled**; no logos.
+- **Holiday airports** per season (50 summer, 33 winter, ski and Lapland airports with their own dates): hand-entered
+  from the destination lists of the big European leisure airlines (TUI fly, Condor, SunExpress, Jet2, Corendon,
+  Smartwings); facts, no copied data.
+- **Reference prices** (what the client expects): the full cost of a typical aircraft for the size (ATR 72 … 737-800 …
+  787-9) for the round trip from the game's own cost model (fuel, fees, handling, catering, maintenance at 92 % load,
+  crews at the airline's pay, the type's lease rent per block hour at 3,000 h a year, insurance 6 % of the rent) + 7 %
+  overheads + 8 % margin. Values (March 2027, game fuel price): Vienna–Antalya 186 seats ≈ US$ 58 k a round trip,
+  Vienna–Palma ≈ US$ 53 k, Vienna–Hurghada ≈ US$ 81 k, Vienna–Punta Cana 280 seats ≈ US$ 393 k — about US$ 10–12 k per
+  block hour all-in. Charter prices aren't published as open data, so this is only checked for consistency (ACMI rate
+  below + the flying costs), not against real contracts. Rivals bid 90–112 % of it; each client trusts bidders 0…1 and accepts up to 15 % more
+  from a trusted one. Ad-hoc trips cost 25–60 % more (short notice, positioning).
+- **ACMI rates**: crew + maintenance + aircraft + insurance + crews' hotels/allowances (US$ 140 per block hour) × 1.15.
+  Values: 737-800 ≈ US$ 3,200 per block hour, A330-200 ≈ US$ 5,300 (trade press reported narrow-body summer ACMI rates
+  of roughly US$ 3,000–4,000 in 2023–25; not checked against a published table). ACMI rivals named: Avion Express, SmartLynx, Heston, Titan Airways, Hi Fly, Wamos,
+  GetJet, Klasjet, AirExplore (from 2006; before that "another airline").
+- **Seat blocks**: 12–30 % of a flight's economy seats at 72 % of the economy market fare each way, paid in full (hard
+  block), filled 88 %.
+- **Penalties**: a cancelled charter flight is flown by another airline for 1.6 × the price (sub-charter at short
+  notice); breaking a contract costs 30 % of what is left; closed airports (world events) cost nothing.
+- Simplifications: tour operators' passengers don't reduce the scheduled market (Eurostat's totals include charter
+  passengers, so the market is slightly too big while the player flies charters); ad-hoc stays are at most 36 h;
+  aircraft must be free for the whole ACMI period; charter flights from bases only, no positioning flights for series.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

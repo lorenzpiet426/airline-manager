@@ -106,8 +106,9 @@ export function NetworkScreen() {
     );
   }
 
+  // Charter flights (Phase 11.4) are on the Charter screen.
   const routes = Object.values(game.routes)
-    .filter((r) => r.airlineId === airline.id)
+    .filter((r) => r.airlineId === airline.id && !r.charter)
     .sort((a, b) => a.flightNumber - b.flightNumber);
   const hasAircraft = Object.values(game.aircraft).some((a) => a.airlineId === airline.id);
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
@@ -360,7 +361,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
     !route &&
     destinationId &&
     Object.values(game.routes).some(
-      (r) => r.airlineId === airline.id && ((r.originId === originId && r.destinationId === destinationId) || (r.originId === destinationId && r.destinationId === originId)),
+      (r) => r.airlineId === airline.id && !r.charter && ((r.originId === originId && r.destinationId === destinationId) || (r.originId === destinationId && r.destinationId === originId)),
     );
 
   const book = (usd: number) => convert(money(usd, 'USD'), airline.currency, game.fx);

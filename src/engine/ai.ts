@@ -229,7 +229,7 @@ export function airlineCabin(type: AircraftType, model: RealAirline['model'], km
 /** The player's flights on a route, as competitors for the AI. */
 function playerSuppliers(state: GameState, world: EngineWorld, a: string, b: string): NonNullable<RouteContext['extra']> {
   return Object.values(state.routes)
-    .filter((r) => (r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a))
+    .filter((r) => !r.charter && ((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a)))
     .flatMap((r) => {
       // The player's real timetable and cabins, seen from airport a.
       const flights = plannedFlights(state, world, r, state.time).map((f) => ({ dir: (r.originId === a ? f.dir : 1 - f.dir) as 0 | 1, days: f.days, dep: f.dep, cabin: f.cabin, ...(f.fare ? { fare: f.fare } : {}) }));
@@ -295,7 +295,7 @@ export function aiDailyStep(state: GameState, world: EngineWorld): void {
     playerId: player?.id ?? null,
     partners: new Set(players.flatMap((a) => a.partners ?? [])),
     playerPairs: new Set(
-      Object.values(state.routes).map((r) => (r.originId < r.destinationId ? `${r.originId}|${r.destinationId}` : `${r.destinationId}|${r.originId}`)),
+      Object.values(state.routes).filter((r) => !r.charter).map((r) => (r.originId < r.destinationId ? `${r.originId}|${r.destinationId}` : `${r.destinationId}|${r.originId}`)),
     ),
     addedBy: (() => {
       const map = new Map<string, [string, string][]>();
@@ -507,6 +507,7 @@ function watchPlayerRoutes(ctx: Ctx): void {
   const real = world.realAirlines!;
   if (!ctx.playerId) return;
   for (const route of Object.values(state.routes)) {
+    if (route.charter) continue;
     const stats = state.finance[route.airlineId]?.history.at(-1)?.routes[route.id];
     if (!stats || stats.seats === 0 || stats.pax / stats.seats < 0.8 || stats.revenue <= stats.directCosts) continue;
     const A = world.airportById.get(route.originId);

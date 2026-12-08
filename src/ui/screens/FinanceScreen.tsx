@@ -207,6 +207,7 @@ export function FinanceScreen() {
             <dl className="facts pnl">
               <dt>{t('finance.line.revenue')}</dt>
               <dd className="mono">{m(lines.revenue)}</dd>
+              {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {COST_LINES.map((k) => (
                 <FactLine key={k} label={t(`finance.line.${k}`)} value={`− ${m(lines[k] ?? 0)}`} />
               ))}

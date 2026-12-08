@@ -28,7 +28,8 @@
     "investments": "Andere Airlines",
     "alliances": "Allianzen",
     "business": "Geschäftsmodell",
-    "group": "Konzern"
+    "group": "Konzern",
+    "charter": "Charter"
   },
   "status": {
     "sim": "SIM",
@@ -330,7 +331,16 @@
     "groupSupport": "{{name}} hatte kein Geld mehr: Die Muttergesellschaft hat {{amount}} eingezahlt.",
     "startupNoPlan": "Dein Gründungsteam hat ab {{hub}} keinen Startplan gefunden, der als {{model}} Geld verdient: Die großen Airlines dort würden deine Preise mitgehen und mehr Flüge anbieten. Echte Start-ups beginnen als Billigairline (Geschäftsmodell), auf Strecken, die niemand nonstop fliegt, oder von einem kleineren Heimatflughafen. Du kannst trotzdem selbst Flugzeuge leasen und Strecken planen (Flotte, Netzwerk).",
     "noProfitableRoute": "Netzwerkplanung: Mit {{registration}} würde von hier keine Strecke Geld verdienen. Die beste, {{route}} {{frequency}}× pro Woche, würde vor Miete etwa {{loss}} pro Woche verlieren. Das Flugzeug bleibt am Boden: Lease es zurück oder verkaufe es, wenn sich das nicht ändert.",
-    "noProfitableRouteWide": "Netzwerkplanung: Mit {{registration}} würde noch keine Langstrecke Geld verdienen. Die beste, {{route}} {{frequency}}× pro Woche, würde vor Miete etwa {{loss}} pro Woche verlieren. Ein Großraumflugzeug lebt von Umsteigern an deinem Drehkreuz: Netzwerkairlines fliegen 5–10 Kurzstreckenflugzeuge pro Großraumflugzeug, abgestimmt in Umsteigewellen. Bau zuerst dieses Zubringernetz auf — oder gib das Leasing zurück."
+    "noProfitableRouteWide": "Netzwerkplanung: Mit {{registration}} würde noch keine Langstrecke Geld verdienen. Die beste, {{route}} {{frequency}}× pro Woche, würde vor Miete etwa {{loss}} pro Woche verlieren. Ein Großraumflugzeug lebt von Umsteigern an deinem Drehkreuz: Netzwerkairlines fliegen 5–10 Kurzstreckenflugzeuge pro Großraumflugzeug, abgestimmt in Umsteigewellen. Bau zuerst dieses Zubringernetz auf — oder gib das Leasing zurück.",
+    "charterTenders": "Neue Charteranfragen: {{count}} (Charter).",
+    "charterWon": "Auftrag gewonnen: {{what}} für {{client}} zu {{amount}} — Flüge ab {{date}}.",
+    "charterLost": "{{client}} hat {{winner}} für {{what}} gewählt (etwa {{amount}}).",
+    "charterBidInvalid": "Dein Angebot für {{what}} war bei der Entscheidung nicht mehr fliegbar ({{error}}).",
+    "charterStarted": "Charterflüge beginnen: {{what}} für {{client}}.",
+    "charterEnded": "Auftrag beendet: {{what}} für {{client}} — {{flown}} geflogen, {{cancelled}} gestrichen, {{amount}} verdient.",
+    "charterCancelled": "Charterflug {{route}} für {{client}} gestrichen: Eine andere Airline ist ihn auf deine Kosten geflogen ({{amount}}). Der Kunde vertraut dir weniger.",
+    "charterBroken": "Vertrag gebrochen: {{route}} für {{client}}. Strafe {{amount}}; der Kunde wird sich daran erinnern.",
+    "acmiGrounded": "{{registration}} kann heute nicht für {{client}} fliegen (Check, Defekt oder Umbau): kein Geld für den Tag, und der Kunde vertraut dir weniger."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -534,7 +544,19 @@
     "notInGroup": "Wähle zwei verschiedene Airlines deines Konzerns.",
     "amountInvalid": "Gib einen Betrag über null ein.",
     "noCertificate": "Diese Airline darf noch nicht fliegen: Ihr Luftverkehrsbetreiberzeugnis (AOC) ist noch unterwegs.",
-    "aircraftFlying": "Dieses Flugzeug hat noch Flüge: Verlege sie zuerst auf ein anderes Flugzeug oder schließe seine Strecken."
+    "aircraftFlying": "Dieses Flugzeug hat noch Flüge: Verlege sie zuerst auf ein anderes Flugzeug oder schließe seine Strecken.",
+    "tenderUnknown": "Diese Anfrage gibt es nicht mehr.",
+    "tenderClosed": "Der Kunde hat schon entschieden.",
+    "priceInvalid": "Bitte einen Preis über null eingeben (höchstens das Vierfache des üblichen Preises).",
+    "aircraftTooSmall": "Dieses Flugzeug hat weniger Sitze, als der Kunde braucht.",
+    "aircraftWrongSize": "Der Kunde braucht eine andere Flugzeuggröße (Schmal- oder Großraumflugzeug).",
+    "aircraftNotReady": "Dieses Flugzeug ist noch nicht da, wenn die Flüge beginnen.",
+    "outsideWindow": "Der Kunde will einen Abflug im gewünschten Zeitfenster.",
+    "routeNotFlown": "Du fliegst diese Strecke an diesen Tagen nicht.",
+    "contractUnknown": "Diesen Vertrag gibt es nicht oder er ist vorbei.",
+    "blockTooBig": "Ein Block darf höchstens die Hälfte der Economy-Sitze eines Fluges belegen.",
+    "charterRoute": "Charterflüge laufen nach ihrem Vertrag (Charter-Seite).",
+    "aircraftOnAcmi": "Dieses Flugzeug fliegt in dieser Zeit für eine andere Airline (ACMI)."
   },
   "fleet": {
     "title": "Flotte",
@@ -720,7 +742,7 @@
     "period": "Zeitraum",
     "pnl": "Gewinn- und Verlustrechnung",
     "line": {
-      "revenue": "Ticketerlöse",
+      "revenue": "Erlöse (Tickets, Extras, Charter)",
       "fuel": "Treibstoff",
       "crew": "Crew-Gehälter",
       "maintenance": "Wartung",
@@ -756,7 +778,8 @@
     "soFar": "bisher",
     "chartHint": "Grün = Gewinn, Rot = Verlust, hell = Zeitraum läuft noch. Tippe auf einen Balken, um diesen Zeitraum im Detail zu sehen; seitlich wischen für ältere Zeiträume. Wochen bleiben zwei Jahre gespeichert, Monate das ganze Spiel.",
     "vsPrevious": "{{change}} im Vergleich zu {{period}}",
-    "closedRoute": "eingestellte Strecke"
+    "closedRoute": "eingestellte Strecke",
+    "ofWhichCharter": "davon Charter und ACMI"
   },
   "airlines": {
     "title": "Airlines",
@@ -864,7 +887,8 @@
       "slots": "Welche Flughäfen slot-koordiniert sind, ihre erklärten Kapazitäten und Auslastung (IATA Worldwide Airport Slot Guidelines, Kapazitätsberichte der Koordinatoren); Slotpreise aus berichteten Verkäufen (Heathrow).",
       "bis": "Leitzinsen seit 1970 für jede Währung: die Basis der Zinsen für Kredite, Anleihen und Guthaben (Quelle: BIZ). Keine offizielle Übersetzung der BIZ.",
       "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5).",
-      "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines."
+      "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
+      "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen."
     }
   },
   "timetable": {
@@ -2065,7 +2089,8 @@
       "arriving_one": "{{count}} Flugzeug kommt in 3 Wochen und hat noch keine Strecken.",
       "arriving_other": "{{count}} Flugzeuge kommen in 3 Wochen und haben noch keine Strecken.",
       "routesLosing_one": "{{count}} Strecke hat letzte Woche Verlust gemacht.",
-      "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht."
+      "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht.",
+      "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -3361,5 +3386,95 @@
     "foundConfirm": "{{name}} mit {{capital}} Startkapital gründen? Der Aufbau kostet {{setup}}.",
     "found": "Tochter gründen",
     "revenueWeek": "Umsatz {{amount}}"
+  },
+  "charter": {
+    "title": "Charter",
+    "overviewTitle": "Charter und ACMI",
+    "intro": "Reiseveranstalter kaufen Flüge für ihre Pauschalreisen: ein ganzes Flugzeug einmal pro Woche für eine Saison (Kette) oder einen Sitzplatzblock auf deinen eigenen Flügen. Gruppen buchen einzelne Reisen (Ad-hoc), und Airlines, denen Flugzeuge fehlen, mieten eines mit deiner Crew (ACMI-Wetlease). Du bietest; andere Airlines bieten auch. Der Kunde zahlt den vereinbarten Preis, ob seine Sitze voll sind oder nicht — aber du musst fliegen.",
+    "openTenders": "Offene Anfragen",
+    "contractsRunning": "Verträge unterschrieben oder im Flug",
+    "revenueYear": "Charter- und ACMI-Umsatz {{year}}",
+    "howWin": "Der Kunde nimmt den niedrigsten Preis, vertraut aber manchen Airlines mehr: Von vertrauten Airlines akzeptiert er bis zu {{weight}} % mehr. Jeder Flug wie vereinbart schafft Vertrauen; gestrichene Flüge kosten viel davon.",
+    "tendersTitle": "Anfragen",
+    "tendersIntro": "Reiseveranstalter schreiben die Flüge der nächsten Saison etwa 7 bis 2 Monate vor ihrem Beginn aus; Gruppen und Airlines fragen kurzfristig. Biete vor dem Entscheidungstag.",
+    "filter": "Art",
+    "kind": {
+      "all": "Alle",
+      "series": "Kette",
+      "block": "Sitzplatzblock",
+      "adhoc": "Ad-hoc",
+      "acmi": "ACMI"
+    },
+    "unit": {
+      "series": "pro Umlauf",
+      "block": "pro Sitz und Umlauf",
+      "adhoc": "pro Umlauf",
+      "acmi": "pro Blockstunde"
+    },
+    "noTenders": "Gerade keine Anfragen. Reiseveranstalter schreiben jede Saison etwa 7 bis 2 Monate vor ihrem Beginn aus.",
+    "acmiAt": "Flugzeug mit Crew, stationiert in {{base}}",
+    "period": "Zeitraum",
+    "days": "Tage",
+    "flights_one": "{{count}} Umlauf",
+    "flights_other": "{{count}} Umläufe",
+    "window": "Gewünschter Abflug",
+    "stay": "{{hours}} h am Ziel",
+    "blockSeats": "Sitze pro Flug",
+    "minSeats": "Mindestens Sitze",
+    "hours": "Blockstunden pro Monat (garantiert)",
+    "wide": "Großraumflugzeug",
+    "narrow": "Schmalrumpfflugzeug",
+    "rivals": "Andere bieten meist",
+    "decision": "Entscheidung am",
+    "makeBid": "Angebot machen",
+    "yourBid": "Dein Angebot: {{price}} {{unit}}",
+    "withdraw": "Angebot zurückziehen",
+    "aircraft": "Flugzeug",
+    "noAircraft": "Keines deiner hier stationierten Flugzeuge hat genug Sitze.",
+    "noAcmiAircraft": "Kein freies Flugzeug dieser Größe: ACMI braucht ein Flugzeug ohne andere Flüge.",
+    "departure": "Abflug {{airport}} (Ortszeit, hh:mm)",
+    "price": "Preis in {{currency}} {{unit}}",
+    "estimate": "Dieses Flugzeug: {{hours}} Blockstunden pro Umlauf; Treibstoff, Gebühren, Abfertigung, Catering und Wartung etwa {{costs}}, Crews etwa {{crew}} → etwa {{result}} bleiben für das Flugzeug (Leasing oder Besitz) und die Gemeinkosten.",
+    "estimateAcmi": "Pro Blockstunde: Wartung und Hotels der Crews etwa {{costs}}, Crews etwa {{crew}} → etwa {{result}} bleiben für das Flugzeug und die Gemeinkosten.",
+    "estimateNote": "Schätzung zum heutigen Treibstoffpreis und mit dem Lohn deiner Crews; bei Ketten und Ad-hoc-Flügen zahlt der Kunde den Treibstoff über deinen Preis.",
+    "blockNote": "Der Reiseveranstalter zahlt auf jedem Flug den ganzen Block ({{total}} pro Umlauf), voll oder nicht, und verkauft die Sitze in seinen Pauschalreisen. Sie werden nicht an deine eigenen Fluggäste verkauft.",
+    "sendBid": "Angebot senden",
+    "cancel": "Abbrechen",
+    "contractsTitle": "Verträge",
+    "client": "Kunde",
+    "what": "Flüge",
+    "status": "Status",
+    "statusName": {
+      "upcoming": "unterschrieben",
+      "live": "im Flug",
+      "ended": "beendet",
+      "broken": "gebrochen"
+    },
+    "flownCol": "Geflogen",
+    "value": "Vertragswert",
+    "earned": "Verdient",
+    "break": "Brechen",
+    "breakConfirm": "Diesen Vertrag brechen? Du zahlst {{fee}} % des Restwerts und verlierst den Großteil des Vertrauens des Kunden.",
+    "noContracts": "Noch keine Verträge.",
+    "contractsNote": "Einen Flug, den du nicht durchführen kannst (keine Crew, Flugzeug im Check oder defekt, Streik), fliegt eine andere Airline: Du zahlst das {{sub}}-Fache des Preises. Gesperrte Flughäfen (Weltereignisse) sind niemandes Schuld.",
+    "resultsTitle": "Entscheidungen",
+    "wonAt": "gewonnen zu {{price}}",
+    "lostTo": "verloren an {{winner}} zu etwa {{price}} (deins: {{mine}})",
+    "anotherAirline": "eine andere Airline",
+    "noResults": "Noch keine Entscheidungen über deine Angebote.",
+    "trustTitle": "Vertrauen der Kunden",
+    "trustIntro": "50 = ein neuer Partner. Geflogene Flüge erhöhen es, gestrichene Flüge und gebrochene Verträge senken es.",
+    "noTrust": "Noch kein Kunde kennt deine Airline.",
+    "localOperator": "Reiseveranstalter ({{country}})",
+    "group": {
+      "sports": "Fußballklub",
+      "incentive": "Incentive-Reise einer Firma",
+      "event": "Konzert- und Eventgruppe",
+      "cruise": "Kreuzfahrtreederei (Passagierwechsel)",
+      "pilgrims": "Wallfahrt nach Lourdes"
+    },
+    "err": {
+      "aircraftHasFlights": "Für ACMI muss das Flugzeug frei sein: Nimm es zuerst aus deinem Flugplan."
+    }
   }
 }

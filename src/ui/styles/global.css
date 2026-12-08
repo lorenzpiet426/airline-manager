@@ -3139,3 +3139,17 @@ a.button {
   align-self: flex-start;
   margin-top: auto;
 }
+
+/* Charter requests and bids (Phase 11.4). */
+.charter-cards {
+  margin-top: 12px;
+}
+.charter-bid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.charter-bid .field-row {
+  flex-wrap: wrap;
+}

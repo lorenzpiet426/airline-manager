@@ -322,7 +322,7 @@ share price, shareholders; **10.4** ✅ board, targets, getting fired; **10.5** 
 Low-cost, regional, charter + tour operator contracts, cargo (freighters + belly), subsidiaries; alliances
 and codeshares (real or fictional).
 Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** ✅ own subsidiaries (LCC/regional
-brands); **11.4** charter + tour operators; **11.5** cargo (belly + freighters).
+brands); **11.4** ✅ charter + tour operators (series, seat blocks, ad-hoc, ACMI); **11.5** cargo (belly + freighters).
 
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
@@ -571,6 +571,11 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Planners count connecting passengers for routes not flown yet** (`plannedTransfers`); the head of network explains idle aircraft (`noProfitableRoute`); taken start-up plans always open their routes | Owner: a wide-body stood idle; long-haul never made the shortlist; a test plan's A330s were silently dropped |
 | 2026-12-08 | **Managers propose a business-model switch** when the airline lost money for 12 weeks and another model (same routes, its fares × 1/0.85/0.7) pays back within 26 weeks; `SwitchModel.fareMult` sets the fares with it | Owner request after their Barcelona save: a switch turned −€0.3 m into +€0.18 m a week and nobody suggested it |
 | 2026-12-08 | **Board goals = realistic benchmarks**: punctuality = European average (72 %, EUROCONTROL 2024) instead of last year + 1 point up to 85 %; cash = 3 months of costs (was 6); margin + 1 point a year only up to 5 % (was 8 %), then keeping it is enough; old boards updated on loading (`Board.rules`) | Owner: board confidence fell although profitable with < 85 % punctuality; the goals were a treadmill and the cash goal twice what airlines hold |
+| 2026-12-08 | 11.4: **season tenders** by tour operators (series and seat blocks ~7–2 months before each IATA season), ad-hoc group trips and ACMI requests at short notice; the player bids, rivals bid 90–112 % of the client's reference price, trust (0…1) worth up to 15 % | Owner choice (recommended) |
+| 2026-12-08 | 11.4: **all four kinds**: full charter series, seat blocks on own scheduled flights (hard block), ad-hoc (sports, events, incentives, cruise exchanges, Lourdes), ACMI wet lease (guaranteed hours, crew + maintenance + insurance) | Owner choice (all four) |
+| 2026-12-08 | 11.4: **real tour operators, modelled** (63 companies by country with their trading years, no logos; ACMI rivals real wet-lease firms) | Owner choice (recommended) |
+| 2026-12-08 | 11.4: **realistic penalties**: a flight the airline can't fly is sub-chartered at 1.6 × the price, trust falls; breaking a contract costs 30 % of what is left; closed airports are force majeure | Owner choice (recommended) |
+| 2026-12-08 | 11.4: charter flights are a **charter route only while the contract flies** (crews, maintenance, delays, map, accounts as usual; no tickets, no connections, no AI competition); signed contracts keep their weekly times blocked in the timetable checks | Keeps every system working without date-limited timetables |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1866,6 +1871,37 @@ education", forbid making the data available to others (§3 iii) and require a w
   ≈ 4 points a quarter. Owner chose realistic benchmarks (§7): `ON_TIME_GOAL` 0.72, `CASH_MONTHS_GOAL` 3 (scale 3),
   `MARGIN_RULE.max` 0.05; `BOARD_RULES` / `Board.rules` updates goals of existing games in `ensureBoard`. Texts EN/DE.
 - Tests: board.test.ts (benchmarks, old board updated).
+
+### 2026-12-08 — Session 62 (Phase 11.4: charter and tour operators) ✅
+- Owner decisions (all recommended, all four contract kinds) in §7.
+- Data `src/data/charter.ts` (63 tour operators by country and years, ACMI firms, 50 summer / 33 winter holiday
+  airports incl. ski and Lapland, constants, reference types). Engine `src/engine/charter.ts`: `state.charter`
+  (`CharterState`: tenders, contracts, trust per client, results; optional, no save version change), tender making per
+  station (series + block in three batches while a season is sold, ad-hoc monthly, ACMI monthly per region), reference
+  prices from the game's own cost model (`seriesRefUsd`, `acmiRefUsd`, `blockRefUsd`, `tripCosts`), `checkBid`,
+  `placeBid`/`withdrawBid`, decisions against modelled rivals with trust, contracts going live (series/ad-hoc = a charter
+  `Route.charter` with one pair while the contract runs; ACMI positioning flights), daily settling (flown/cancelled with
+  sub-charter cost; ACMI paid per guaranteed hour, maintenance and crews' hotels), `breakContract`, seat blocks taken out
+  of economy when flights open for sale (`BookingRecord.block`) and paid in full when flown. `routeWeek` ctx `charter`
+  (fill + price per flight, no competitors, no sales costs, no reputation); P&L `charter` (part of revenue);
+  `plannedFlights`/delays/maintenance skip charter routes outside their dates; `aircraftHours`/`validateSpecs` count
+  contracts signed for later (`contractHours`, `contractBusy`) and refuse ACMI aircraft (`aircraftOnAcmi`); crews plan
+  for contracts within 13 weeks and ACMI hours; ACMI hours count for checks; AI, transfers, group, managers, network and
+  fleet planning ignore charter routes; ACMI aircraft aren't idle. Commands `BidCharter`, `WithdrawCharterBid`,
+  `BreakCharter`; `UpdateRoute`/`CloseRoute`/`SetFares`/`UpdateTimetable` refuse charter routes (`charterRoute`).
+- UI: **Charter** screen (`#/charter`, rail + More, suitcase icon): overview, requests by kind with bid form (aircraft,
+  departure, price in book currency, cost estimate), contracts (break), decisions, clients' trust; messages; Ops action
+  item for requests deciding within a week; Finance "of which charter and ACMI"; Network hides charter routes; Data
+  sources credit; EN/DE.
+- Tests: `charter.test.ts` (7: prices, tenders at Vienna, a season flown, losing + sub-charter, seat block, ACMI,
+  breaking).
+- Verified in browser (local test save, Jan 2026): 6 requests after a week (ACMI Iberia Express at MAD, DERTOUR Austria
+  VIE–PMI, Ruefa VIE–FUE, TUI Austria VIE–KGS), bid form, messages, phone 375 px without sideways scrolling. A bid wasn't
+  placed in the browser (that save has no aircraft); bidding is covered by the engine tests.
+- Known: tour operators' passengers don't reduce the scheduled market; ad-hoc stays ≤ 36 h; no positioning flights for
+  series from another airport; AI airlines don't fly the player's lost tenders visibly; the lease market shows brand-new
+  lessor aircraft built in a future year with a negative age (seen while testing, older issue).
+- **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

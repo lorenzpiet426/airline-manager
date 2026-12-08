@@ -6,6 +6,7 @@
 // will have in the end comes from the route's market model (economics.ts: competition, timetable, fares, brand),
 // worked out once a week; bookings are expected numbers (fractions of passengers), like the rest of the market model.
 // When the flight has flown, its bookings replace the market model's passengers and revenue.
+import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
 import { SALES } from '../data/businessModels';
 import { modelContext, setupOf } from './businessModel';
@@ -222,7 +223,8 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
   for (const [id, rec] of Object.entries(all)) if (rec.dep < today - DAY) delete all[id];
   for (const route of Object.values(state.routes)) {
     const airline = state.airlines[route.airlineId];
-    if (airline?.controller !== 'human') continue;
+    // Charter routes sell no tickets (Phase 11.4).
+    if (airline?.controller !== 'human' || route.charter) continue;
     const demand = routeForecast(state, world, route);
     const open = salesOpenDays(route.distanceKm);
     for (const pair of pairsOfRoute(state, route.id)) {
@@ -243,7 +245,10 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
           const rec = (all[id] ??= (() => {
             const cap = capacity(state, aircraft.id, fd, awardRate);
             const full = capacity(state, aircraft.id, fd);
-            return { airlineId: airline.id, routeId: route.id, key, dep, cap, awards: full[3]! - cap[3]!, sold: {}, transfer: {}, value: {}, curve: {}, last: 0 };
+            // A tour operator's seat block (Phase 11.4) leaves economy before sales start.
+            const block = blockSeatsFor(state, world, route.id, key, dep);
+            if (block) cap[3] = Math.max(0, cap[3]! - block.seats);
+            return { airlineId: airline.id, routeId: route.id, key, dep, cap, awards: full[3]! - cap[3]! - (block?.seats ?? 0), sold: {}, transfer: {}, value: {}, curve: {}, last: 0, ...(block ? { block: block.seats, blockContract: block.contract } : {}) };
           })());
           // Far from departure only every third day (the bookings in between are counted together).
           const far = dep - today > FAR_DAYS * DAY && rec.last > 0 && today - rec.last < 3 * DAY;
@@ -286,19 +291,29 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     let pax = 0;
     let revenue = 0;
     let transfer = 0;
+    let blockRevenue = 0;
     // Never more passengers than the flight has seats (a booking made for another aircraft or cabin; the airline
     // rebooks the rest): every class is cut in the same proportion.
-    const booked = CLASSES.reduce((sum, cls) => sum + (r.classes[cls] ? Object.values(rec.sold[cls] ?? {}).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) : 0) : 0), 0);
+    // A tour operator's seat block (Phase 11.4): paid in full, filled by its holidaymakers.
+    const block = rec.block && rec.blockContract ? blockFlown(state, rec.blockContract) : null;
+    const blockPax = block ? (rec.block ?? 0) * block.fill : 0;
+    const booked = CLASSES.reduce((sum, cls) => sum + (r.classes[cls] ? Object.values(rec.sold[cls] ?? {}).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0) : 0), 0);
     const fit = booked > r.seats && booked > 0 ? r.seats / booked : 1;
     for (const cls of CLASSES) {
       const c = r.classes[cls];
       if (!c) continue;
       const sold = rec.sold[cls] ?? {};
       // Economy also carries the award passengers (no ticket revenue; Phase 9.4).
-      const n = (Object.values(sold).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) : 0)) * fit;
+      const n = (Object.values(sold).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0)) * fit;
       const tr = Math.min(n, rec.transfer[cls] ?? 0);
       const trShare = n > 0 ? tr / n : 0;
-      const money = (rec.value?.[cls] ?? 0) * fit * c.fareUsd * (1 - trShare + trShare * c.transferYield);
+      const blockMoney = cls === 'Y' && block ? (rec.block ?? 0) * block.priceUsdPerSeatLeg : 0;
+      const money = (rec.value?.[cls] ?? 0) * fit * c.fareUsd * (1 - trShare + trShare * c.transferYield) + blockMoney;
+      if (blockMoney) {
+        blockRevenue += blockMoney;
+        const k = (state.fx[state.airlines[route.airlineId]?.currency ?? 'USD'] ?? 1) / (state.fx.USD ?? 1);
+        noteBlockLeg(state, rec.blockContract!, blockMoney * k, f.dir === 0);
+      }
       const wc = week.byClass[cls];
       if (wc) {
         wc.pax += n - c.pax;
@@ -322,9 +337,11 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
       week.ancillary = (week.ancillary ?? 0) + extras - (r.ancillaryPerPax ?? 0) * r.pax;
     }
     week.revenue += revenue - r.revenue;
+    // Block seats are sold directly to the tour operator: no sales costs on them.
     const share = SALES[setupOf(state.airlines[route.airlineId]).levers.sales].cost;
-    week.costs.distribution += share * revenue - r.costs.distribution;
-    r.costs.distribution = share * revenue;
+    week.costs.distribution += share * (revenue - blockRevenue) - r.costs.distribution;
+    r.costs.distribution = share * (revenue - blockRevenue);
+    if (blockRevenue) week.charter = (week.charter ?? 0) + blockRevenue;
     r.pax = pax;
     r.revenue = revenue;
     r.transferPax = transfer;

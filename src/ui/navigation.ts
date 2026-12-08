@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter';
 
 export interface NavItem {
   route: Route;
@@ -26,6 +26,7 @@ const NAV: Record<Route, NavItem> = {
   alliances: { route: 'alliances', icon: 'alliance', labelKey: 'nav.alliances' },
   business: { route: 'business', icon: 'briefcase', labelKey: 'nav.business' },
   group: { route: 'group', icon: 'group', labelKey: 'nav.group' },
+  charter: { route: 'charter', icon: 'charter', labelKey: 'nav.charter' },
   aircraft: { route: 'aircraft', icon: 'types', labelKey: 'nav.aircraft' },
   history: { route: 'history', icon: 'history', labelKey: 'nav.history' },
   saves: { route: 'saves', icon: 'saves', labelKey: 'nav.saves' },
@@ -42,13 +43,13 @@ const NAV: Record<Route, NavItem> = {
 };
 
 /** Sidebar on computers and tablets. */
-export const DESKTOP_NAV: NavItem[] = [NAV.ops, NAV.map, NAV.network, NAV.fleet, NAV.finance, NAV.business, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.airlines, NAV.aircraft, NAV.history];
+export const DESKTOP_NAV: NavItem[] = [NAV.ops, NAV.map, NAV.network, NAV.fleet, NAV.finance, NAV.business, NAV.charter, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.airlines, NAV.aircraft, NAV.history];
 export const DESKTOP_NAV_BOTTOM: NavItem[] = [NAV.saves, NAV.sources, NAV.settings];
 
 /** Bottom tab bar on phones (max. 5 tabs, thumb-friendly). */
 export const MOBILE_TABS: NavItem[] = [NAV.ops, NAV.map, NAV.network, NAV.fleet, NAV.more];
 /** Entries listed on the phone's "More" screen. */
-export const MOBILE_MORE: NavItem[] = [NAV.finance, NAV.business, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.airlines, NAV.aircraft, NAV.history, NAV.saves, NAV.sources, NAV.settings];
+export const MOBILE_MORE: NavItem[] = [NAV.finance, NAV.business, NAV.charter, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.airlines, NAV.aircraft, NAV.history, NAV.saves, NAV.sources, NAV.settings];
 
 /** Routes reachable from the phone's "More" tab: the tab stays highlighted there. */
 export const MORE_ROUTES: Route[] = ['more', ...MOBILE_MORE.map((item) => item.route)];

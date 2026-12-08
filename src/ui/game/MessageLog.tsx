@@ -4,6 +4,7 @@ import { toDate } from '../../engine/time';
 import type { World } from '../../data/world';
 import { countryName, formatGameDate, formatMoney, formatNumber, formatZulu } from '../../i18n/format';
 import { airlineName } from './airlineName';
+import { clientLabel } from './charterText';
 import { unionName } from '../fleet/Unions';
 import type { UnionGroup } from '../../data/unions';
 import { useSettings } from '../../settings/settings';
@@ -151,6 +152,31 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'timetableApplied':
       case 'timetableFailed':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.routes ?? 0) });
+      // Charter and ACMI (Phase 11.4).
+      case 'charterTenders':
+        return t('msg.charterTenders', { count: Number(p.count) });
+      case 'charterWon':
+      case 'charterLost':
+      case 'charterBidInvalid':
+      case 'charterStarted':
+      case 'charterEnded':
+      case 'charterCancelled':
+      case 'charterBroken':
+      case 'acmiGrounded': {
+        const iata = (id: string | number | undefined) => world?.airportById.get(String(id))?.iata ?? String(id ?? '');
+        const route = p.kind === 'acmi' ? t('charter.acmiAt', { base: iata(p.origin) }) : `${iata(p.origin)}–${iata(p.destination)}`;
+        const what = p.kind ? `${t(`charter.kind.${p.kind}`)} ${route}` : route;
+        return t(`msg.${m.kind}`, {
+          ...p,
+          client: clientLabel(t, language, String(p.client ?? ''), p.who),
+          what,
+          route,
+          winner: p.winner || t('charter.anotherAirline'),
+          amount: p.amount !== undefined ? formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) : '',
+          date: p.from !== undefined ? date(p.from) : '',
+          error: p.error ? t(`errors.${p.error}`) : '',
+        });
+      }
       // Alliances and codeshares (Phase 11.1).
       case 'allianceApplied':
       case 'allianceInvited':
