@@ -13,7 +13,7 @@ import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
-import { boardSeats, careerRecord, jobOffers, ownerOf, review } from './board';
+import { boardSeats, careerRecord, ensureBoard, jobOffers, ownerOf, review } from './board';
 import { buildRealAirlines } from './realAirlines';
 import type { Airline, GameState } from './state';
 import { simTime } from './time';
@@ -62,11 +62,26 @@ describe('the board (10.4)', () => {
     expect(board.confidence).toBe(60);
     expect(board.targets.map((t) => t.kind).sort()).toEqual(['cash', 'margin', 'onTime']);
     expect(board.targets.find((t) => t.kind === 'margin')!.goal).toBe(-0.3);
+    // Realistic benchmarks (2026-12-08): the European average punctuality and three months of costs in cash.
+    expect(board.targets.find((t) => t.kind === 'onTime')!.goal).toBe(0.72);
+    expect(board.targets.find((t) => t.kind === 'cash')!.goal).toBe(3);
     // Six shareholder seats by D'Hondt: investors (70 %) four, the founder (30 %) two; no employee seats yet.
     expect(boardSeats(a(), 'AT')).toEqual([
       { kind: 'player', name: 'player', seats: 2 },
       { kind: 'investors', name: 'investors', seats: 4 },
     ]);
+  });
+
+  it('boards from older saves get the realistic goals: no treadmill above a good airline year', () => {
+    const { state, a } = airline();
+    const board = a().board!;
+    delete board.rules;
+    for (const t of board.targets) t.goal = t.kind === 'onTime' ? 0.85 : t.kind === 'cash' ? 6 : 0.08;
+    ensureBoard(state);
+    expect(board.targets.find((t) => t.kind === 'onTime')!.goal).toBe(0.72);
+    expect(board.targets.find((t) => t.kind === 'cash')!.goal).toBe(3);
+    expect(board.targets.find((t) => t.kind === 'margin')!.goal).toBe(0.05);
+    expect(board.rules).toBe(2);
   });
 
   it('reviews every quarter; misses in the first year count half', () => {

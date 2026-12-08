@@ -151,6 +151,8 @@ export interface BoardReview {
 
 export interface Board {
   owner: OwnerKind;
+  /** Version of the goal rules (absent = 1; see BOARD_RULES). */
+  rules?: number;
   /** The player became CEO. */
   since: SimTime;
   /** The year the targets are for. */

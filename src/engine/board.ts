@@ -6,6 +6,7 @@
 // player keeps their wealth and can start a new job (a startup, or a real airline that offers one): their career.
 import { groupMonths } from './group';
 import {
+  BOARD_RULES,
   CASH_MONTHS_GOAL,
   CASH_NEGATIVE_POINTS,
   CRISIS_DEMAND,
@@ -20,7 +21,7 @@ import {
   MARGIN_RULE,
   OFFER_MIN_MARGIN,
   OFFER_MIN_YEARS,
-  ON_TIME_MAX_GOAL,
+  ON_TIME_GOAL,
   OWNER_TARGETS,
   REVIEW_POINTS,
   SCALE,
@@ -127,10 +128,8 @@ function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarge
       const r = MARGIN_RULE[board.owner];
       return Math.min(r.max, last + (last < r.floor ? 2 : 1) * r.step);
     }
-    case 'onTime': {
-      const last = tenureMonths(state, airline, board).length >= 3 ? measure(state, airline, board, t) : null;
-      return last === null ? null : Math.min(ON_TIME_MAX_GOAL, last + 0.01);
-    }
+    case 'onTime':
+      return ON_TIME_GOAL;
     case 'transfer': {
       const last = tenureMonths(state, airline, board).length >= 3 ? measure(state, airline, board, t) : null;
       return last === null ? null : Math.max(0, last - 0.01);
@@ -167,9 +166,20 @@ function setTargets(state: GameState, airline: Airline, board: Board): void {
 export function ensureBoard(state: GameState): void {
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || airline.board || !airline.equity) continue;
-    const board: Board = { owner: ownerOf(airline), since: state.time, year: yearOf(state.time), targets: [], confidence: START_CONFIDENCE, reviews: [], events: [] };
+    const board: Board = { owner: ownerOf(airline), rules: BOARD_RULES, since: state.time, year: yearOf(state.time), targets: [], confidence: START_CONFIDENCE, reviews: [], events: [] };
     airline.board = board;
     setTargets(state, airline, board);
+  }
+  for (const airline of Object.values(state.airlines)) {
+    const board = airline.board;
+    if (!board || (board.rules ?? 1) >= BOARD_RULES) continue;
+    // Goals set under the first rules (2026-12-08): punctuality and cash fixed, margin capped at the new maximum.
+    for (const t of board.targets) {
+      if (t.kind === 'onTime') t.goal = ON_TIME_GOAL;
+      else if (t.kind === 'cash') t.goal = CASH_MONTHS_GOAL;
+      else if (t.kind === 'margin' && t.goal !== null) t.goal = Math.min(t.goal, MARGIN_RULE[board.owner].max);
+    }
+    board.rules = BOARD_RULES;
   }
 }
 

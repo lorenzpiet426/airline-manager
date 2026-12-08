@@ -1823,9 +1823,9 @@
     "targetsTitle": "Ziele {{year}}",
     "ownerWants": {
       "investors": "Risikokapitalgeber wollen, dass das Start-up bis zu seinem dritten Jahr Gewinn macht, ohne dass ihm das Geld ausgeht.",
-      "public": "Anleger an der Börse wollen eine steigende Marge und einen Aktienkurs, der besser läuft als der Markt.",
+      "public": "Anleger an der Börse wollen eine steigende Marge (bis zu einem guten Airline-Jahr, 5 %) und einen Aktienkurs, der besser läuft als der Markt.",
       "state": "Der Staat will Arbeitsplätze und die Verbindungen der Hauptstadt erhalten und keine großen Verluste.",
-      "group": "Der Konzern will jedes Jahr eine bessere Marge und Umsteiger, die sein Netz füttern."
+      "group": "Der Konzern will jedes Jahr eine bessere Marge, bis sie 5 % erreicht, und Umsteiger, die sein Netz füttern."
     },
     "targetCol": "Ziel · Gewicht",
     "goal": "Ziel",
@@ -1840,7 +1840,7 @@
       "destinations": "Ziele seit Jahresbeginn",
       "cash": "Geld in Monaten Kosten"
     },
-    "targetsNote": "Die Ziele werden jeden Jänner aus den Ergebnissen des Vorjahres festgelegt. Für einen neuen CEO werden Marge, Pünktlichkeit und Umsteiger festgelegt, sobald es drei Monate Zahlen gibt.",
+    "targetsNote": "Die Ziele werden jeden Jänner festgelegt. Marge: die des Vorjahres plus einen Punkt, bis zu einem guten Airline-Jahr (5 %) – dann reicht es, sie zu halten. Pünktlichkeit: der europäische Durchschnitt (72 % bis 15 Minuten). Geld: drei Monate Kosten, wie große Airlines es halten. Für einen neuen CEO werden Marge und Umsteiger festgelegt, sobald es drei Monate Zahlen gibt.",
     "reviews": "Sitzungen",
     "noReviews": "Noch keine Sitzung: Der Aufsichtsrat tagt am ersten Tag jedes Quartals.",
     "outcome": {

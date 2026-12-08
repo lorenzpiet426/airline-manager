@@ -1823,9 +1823,9 @@
     "targetsTitle": "Targets {{year}}",
     "ownerWants": {
       "investors": "Venture investors want the startup to reach a profit by its third year without running out of money.",
-      "public": "Stock-market investors want a rising margin and a share price that beats the market.",
+      "public": "Stock-market investors want a rising margin (up to a good airline year, 5 %) and a share price that beats the market.",
       "state": "The state wants jobs kept, the capital's connections kept and no big losses.",
-      "group": "The group wants a better margin every year and transfer passengers feeding its network."
+      "group": "The group wants a better margin every year until it reaches 5 %, and transfer passengers feeding its network."
     },
     "targetCol": "Target · weight",
     "goal": "Goal",
@@ -1840,7 +1840,7 @@
       "destinations": "Destinations vs. start of year",
       "cash": "Cash in months of costs"
     },
-    "targetsNote": "Targets are set every January from last year's results. A new CEO's goals for margin, punctuality and transfers are fixed once three months of figures exist.",
+    "targetsNote": "Targets are set every January. Margin: last year's plus a point, until a good airline year (5 %) — then keeping it is enough. Punctuality: the European average (72 % within 15 minutes). Cash: three months of costs, like big airlines keep. A new CEO's goals for margin and transfers are fixed once three months of figures exist.",
     "reviews": "Reviews",
     "noReviews": "No review yet: the board meets on the first day of each quarter.",
     "outcome": {

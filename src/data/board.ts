@@ -15,12 +15,15 @@ export const OWNER_TARGETS: Record<OwnerKind, Partial<Record<TargetKind, number>
   group: { margin: 0.55, transfer: 0.25, onTime: 0.2 },
 };
 
-/** Margin goal: last year's margin plus a step (twice the step below `floor`), at most `max`. */
+/**
+ * Margin goal: last year's margin plus a step (twice the step below `floor`), at most `max` — a good airline year
+ * (IATA: network airlines' operating margins ≈ 5 % in good years), so an airline above it only has to keep it.
+ */
 export const MARGIN_RULE: Record<OwnerKind, { step: number; floor: number; max: number }> = {
-  investors: { step: 0.01, floor: 0, max: 0.08 },
-  public: { step: 0.01, floor: 0, max: 0.08 },
+  investors: { step: 0.01, floor: 0, max: 0.05 },
+  public: { step: 0.01, floor: 0, max: 0.05 },
   state: { step: 0.005, floor: -0.03, max: 0.03 },
-  group: { step: 0.01, floor: 0, max: 0.08 },
+  group: { step: 0.01, floor: 0, max: 0.05 },
 };
 /** Venture investors' plan for a startup: margin by year of the company (then the stock-market rule). */
 export const STARTUP_MARGIN = [-0.3, -0.08, 0.01];
@@ -28,11 +31,15 @@ export const STARTUP_MARGIN = [-0.3, -0.08, 0.01];
 /** Fixed goals: staff and destinations kept (change since the start of the year), months of costs in cash. */
 export const JOBS_GOAL = -0.03;
 export const DESTINATIONS_GOAL = -0.05;
-export const CASH_MONTHS_GOAL = 6;
-export const ON_TIME_MAX_GOAL = 0.85;
+/** Liquidity of about three months of costs (Lufthansa's target €8–10 bn ≈ 3 months; IATA industry ≈ 3–4). */
+export const CASH_MONTHS_GOAL = 3;
+/** Punctuality goal: the European average (EUROCONTROL CODA 2024: 72 % of flights within 15 minutes), not a treadmill. */
+export const ON_TIME_GOAL = 0.72;
+/** Rule version of the goals: boards set up under older rules get their goals updated on loading. */
+export const BOARD_RULES = 2;
 
 /** How far from the goal a target counts fully (score ±1). */
-export const SCALE: Record<TargetKind, number> = { margin: 0.05, onTime: 0.05, transfer: 0.05, sharePrice: 0.2, jobs: 0.05, destinations: 0.1, cash: 6 };
+export const SCALE: Record<TargetKind, number> = { margin: 0.05, onTime: 0.05, transfer: 0.05, sharePrice: 0.2, jobs: 0.05, destinations: 0.1, cash: 3 };
 
 /** Confidence: start, points per quarterly review at full score, warning and dismissal lines. */
 export const START_CONFIDENCE = 60;
