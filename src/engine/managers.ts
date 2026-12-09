@@ -112,7 +112,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
       candidates: [],
       proposals: [],
       decisions: [],
@@ -732,7 +732,7 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
   if (!certified(airline, state.time)) return;
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id))
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare)
     .map((a) => ({ a, free: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(state, a.id), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
     .filter((x) => x.free >= 0.3 * x.avail)
     .sort((x, y) => y.free - x.free)
@@ -750,7 +750,7 @@ export function entryFares(state: GameState, from: { country: string }, to: { co
 export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
   if (!certified(airline, state.time)) return;
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id))
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare)
     .map((a) => {
       const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
       return { a, free: avail - aircraftHours(state, a.id), avail };
@@ -922,7 +922,7 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     const wide = getAircraftType(a.typeId).category === 'widebody';
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (wide ? 'widebody' : 'narrowbody'));
     // Charter contracts and ACMI keep an aircraft busy too (Phase 11.4).
-    const flying = pairsOfAircraft(state, a.id).length > 0 || !!acmiContractOf(state, a.id) || Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && c.status === 'upcoming');
+    const flying = pairsOfAircraft(state, a.id).length > 0 || !!a.spare || !!acmiContractOf(state, a.id) || Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && c.status === 'upcoming');
     // Waiting for crews in training doesn't make an aircraft idle: it is needed once they are there.
     const family = ratingFamily(a.typeId);
     const crewComing = Object.values(airline.crew?.stations ?? {}).some((st) => st.pipeline.some((b) => b.family === family || (b.role === 'cabin' && !flying)));

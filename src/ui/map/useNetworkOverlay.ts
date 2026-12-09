@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { grounded } from '../../engine/schedule';
+import { tailOn } from '../../engine/occ';
 import type { Feature, LineString, Point } from 'geojson';
 import { airborne, weeklyLegs, type LegAdjust } from '../../engine/flights';
 import { greatCirclePoints } from '../../engine/geo';
@@ -50,7 +51,8 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
   const ops = game?.ops;
   const adjust = useMemo<LegAdjust | undefined>(() => {
     if (!ops) return undefined;
-    const index = new Map([...ops.prev, ...ops.flights].map((f) => [`${f.aircraftId}|${f.flightNumber}|${f.dep}`, f]));
+    // Flights are found by their rotation (another aircraft may fly it today).
+    const index = new Map([...ops.prev, ...ops.flights].map((f) => [`${f.line ?? f.aircraftId}|${f.flightNumber}|${f.dep}`, f]));
     return (leg, dep) => {
       const f = index.get(`${leg.aircraftId}|${leg.flightNumber}|${dep}`);
       if (!f) return { dep: 0, arr: 0 };
@@ -63,16 +65,21 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
     if (!game || !world || !network || !airline) return null;
     const planes: Feature<Point>[] = [];
     for (const legs of network.legs) {
-      const aircraft = legs[0] && game.aircraft[legs[0].aircraftId];
-      if (!aircraft || aircraft.status !== 'active' || grounded(aircraft, game.time)) continue;
-      // Grounded by a technical failure: it stays where it is.
-      const aog = aircraft.maint?.aog;
-      if (aog && game.time >= aog.from && game.time < aog.until) continue;
+      const line = legs[0] && game.aircraft[legs[0].aircraftId];
+      if (!line || line.status !== 'active') continue;
       const flight = airborne(legs, world, game.time, adjust);
       if (!flight) continue;
+      // The aircraft ops control put on this rotation (2026-12-08): another of the subfleet, a wet-leased one, or none.
+      const tail = tailOn(game, line.id, flight.scheduledDep);
+      if (tail === null) continue;
+      const aircraft = tail === 'wet' ? line : game.aircraft[tail];
+      if (!aircraft || grounded(aircraft, game.time)) continue;
+      // Grounded by a technical failure: it stays where it is.
+      const aog = aircraft.maint?.aog;
+      if (tail !== 'wet' && aog && game.time >= aog.from && game.time < aog.until) continue;
       planes.push({
         type: 'Feature',
-        properties: { heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
+        properties: { heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
         geometry: { type: 'Point', coordinates: [flight.lon, flight.lat] },
       });
     }

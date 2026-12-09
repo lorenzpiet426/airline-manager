@@ -1,6 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
-import { breakContract, placeBid, withdrawBid, type CharterError } from './charter';
+import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
 import type { AircraftPlan, CrewRole, LoungeQuality } from './state';
@@ -34,7 +34,7 @@ import { priceLevelAt } from './era';
 import { registrationPattern } from '../data/registrations';
 import { book, nextId, postMessage, schedule } from './core';
 import { checkRoute, roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
-import { aircraftHours, autoPlanAircraft, grounded, inRefit, makeDetailed, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
+import { aircraftHours, autoPlanAircraft, grounded, inRefit, makeDetailed, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
 import { distanceKm } from './geo';
 import { convert, money, roundNice, type FxRates, type Money } from './money';
 import { newFinance } from './operations';
@@ -494,6 +494,13 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
+/** Ops control (2026-12-08): keep an aircraft as a spare; when ops control may wet-lease aircraft. */
+export interface OccCommand {
+  type: 'SetSpare' | 'SetOcc';
+  airlineId: string;
+  payload: { aircraftId?: string; spare?: boolean; wetLease?: 'off' | 'planned' | 'all' };
+}
+
 /** Charter (Phase 11.4): bid for a tender (price in the airline's book currency), withdraw a bid, break a contract. */
 export interface CharterCommand {
   type: 'BidCharter' | 'WithdrawCharterBid' | 'BreakCharter';
@@ -518,7 +525,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -755,6 +762,24 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
       return withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes));
+    }
+    case 'SetSpare': {
+      const a = state.aircraft[command.payload.aircraftId ?? ''];
+      if (!a || a.airlineId !== command.airlineId) return fail('aircraftUnknown');
+      if (command.payload.spare) {
+        if (pairsOfAircraft(state, a.id).length) return fail('aircraftHasFlights');
+        if (acmiContractOf(state, a.id)) return fail('aircraftOnAcmi');
+        a.spare = true;
+      } else delete a.spare;
+      return { ok: true };
+    }
+    case 'SetOcc': {
+      const airline = state.airlines[command.airlineId];
+      const mode = command.payload.wetLease;
+      if (!airline) return fail('airlineUnknown');
+      if (mode !== 'off' && mode !== 'planned' && mode !== 'all') return fail('delegationInvalid');
+      airline.occ = { wetLease: mode };
+      return { ok: true };
     }
     case 'BidCharter':
     case 'WithdrawCharterBid':

@@ -140,12 +140,21 @@ function FlightView({ game, world, airline, f }: { game: GameState; world: Engin
             <dd>{x.date(f.fromId, f.dep)}</dd>
             <dt>{t('flight.aircraft')}</dt>
             <dd>
-              {aircraft ? (
+              {f.wet ? (
+                t('occ.wetLeased')
+              ) : aircraft ? (
                 <a href={hrefFor('flights', { aircraft: aircraft.id })}>
                   {aircraft.registration} · {type?.name}
                 </a>
               ) : (
                 '—'
+              )}
+              {/* Ops control put another aircraft on the rotation (2026-12-08). */}
+              {f.line && f.line !== f.aircraftId && (
+                <span className="small muted">
+                  {' '}
+                  · {t(f.swapped ? 'occ.swappedFor' : 'occ.flyingFor', { registration: game.aircraft[f.line]?.registration ?? f.line })}
+                </span>
               )}
             </dd>
             <dt>{t('flight.scheduled')}</dt>

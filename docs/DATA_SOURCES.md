@@ -1227,6 +1227,13 @@ the chosen factor.
   passengers, so the market is slightly too big while the player flies charters); ad-hoc stays are at most 36 h;
   aircraft must be free for the whole ACMI period; charter flights from bases only, no positioning flights for series.
 
+## Ops control: rotations, spares, wet leases (2026-12-08)
+- Modelled on how airline operations control centres work (rotations planned per subfleet, tail assignment, swaps on
+  the day, spare aircraft, ACMI cover for checks). No dataset; parameters chosen as plausible values:
+  swap after 120 min late without a head of operations (66 min at 3 stars, 30 min at 5); a wet lease is taken when the
+  rotation's day earns ≥ 80 % of the ACMI rate (the Phase 11.4 rate) × its block hours; a 2–5-star head gives a
+  rotation's aircraft to one worth 1.4×–1.1× more (2 to 5 stars).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

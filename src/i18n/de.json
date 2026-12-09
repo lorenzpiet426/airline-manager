@@ -340,7 +340,9 @@
     "charterEnded": "Auftrag beendet: {{what}} für {{client}} — {{flown}} geflogen, {{cancelled}} gestrichen, {{amount}} verdient.",
     "charterCancelled": "Charterflug {{route}} für {{client}} gestrichen: Eine andere Airline ist ihn auf deine Kosten geflogen ({{amount}}). Der Kunde vertraut dir weniger.",
     "charterBroken": "Vertrag gebrochen: {{route}} für {{client}}. Strafe {{amount}}; der Kunde wird sich daran erinnern.",
-    "acmiGrounded": "{{registration}} kann heute nicht für {{client}} fliegen (Check, Defekt oder Umbau): kein Geld für den Tag, und der Kunde vertraut dir weniger."
+    "acmiGrounded": "{{registration}} kann heute nicht für {{client}} fliegen (Check, Defekt oder Umbau): kein Geld für den Tag, und der Kunde vertraut dir weniger.",
+    "occDay": "Einsatzsteuerung heute: {{moved}} Umläufe mit einem anderen Flugzeug, {{wet}} im Wetlease ({{amount}}), {{cancelled}} gestrichen.",
+    "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -556,7 +558,8 @@
     "contractUnknown": "Diesen Vertrag gibt es nicht oder er ist vorbei.",
     "blockTooBig": "Ein Block darf höchstens die Hälfte der Economy-Sitze eines Fluges belegen.",
     "charterRoute": "Charterflüge laufen nach ihrem Vertrag (Charter-Seite).",
-    "aircraftOnAcmi": "Dieses Flugzeug fliegt in dieser Zeit für eine andere Airline (ACMI)."
+    "aircraftOnAcmi": "Dieses Flugzeug fliegt in dieser Zeit für eine andere Airline (ACMI).",
+    "aircraftSpare": "Dieses Flugzeug ist eine Reserve: Es hat keine eigenen Flüge (Flotte: „Keine Reserve mehr“)."
   },
   "fleet": {
     "title": "Flotte",
@@ -1263,21 +1266,24 @@
       "revenue": "Revenue Management",
       "fleet": "Flotte",
       "maintenance": "Technik",
-      "hr": "Personal"
+      "hr": "Personal",
+      "operations": "Einsatzsteuerung (OCC)"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
       "revenue": "Prüft jede Woche ein paar Strecken (mehr mit einer besseren Leitung) und schlägt Preise vor, die mehr einbringen sollten.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
-      "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt."
+      "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
+      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
     "effect": {
       "maintenance": "Technische Störungen {{value}}",
       "hr": "Bewerber vom Arbeitsmarkt {{value}}",
-      "fleet": "Miete bei Leasingverlängerungen {{value}}"
+      "fleet": "Miete bei Leasingverlängerungen {{value}}",
+      "operations": "Flugzeugtausch ab {{value}} Minuten Verspätung"
     },
     "fire": "Kündigen (6 Monatsgehälter)",
     "hire": "Einstellen",
@@ -1452,7 +1458,8 @@
     },
     "founders": "Gründungsteam",
     "choiceOneFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
-    "choiceManyFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere."
+    "choiceManyFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere.",
+    "noHeadOps": "Keine Leitung: Ein Dienstteam deckt Checks und Defekte mit freien Flugzeugen ab und tauscht nur bei sehr großer Verspätung. Eine Leitung handelt früher und gibt (ab 2 Sternen) auch das Flugzeug eines billigen Umlaufs einem wertvollen."
   },
   "board": {
     "title": "Abflüge heute",
@@ -1471,7 +1478,8 @@
       "strike": "Streik",
       "crew": "keine Crew",
       "curfew": "Nachtflugverbot",
-      "other": "anderes"
+      "other": "anderes",
+      "noAircraft": "kein Flugzeug"
     },
     "cause": {
       "airline": "Airline",
@@ -2136,7 +2144,8 @@
       "messages": "Meldungen",
       "news": "Weltnachrichten",
       "world": "Welt und Ruf",
-      "airline": "Airline"
+      "airline": "Airline",
+      "occ": "Einsatzsteuerung"
     }
   },
   "business": {
@@ -3476,5 +3485,49 @@
     "err": {
       "aircraftHasFlights": "Für ACMI muss das Flugzeug frei sein: Nimm es zuerst aus deinem Flugplan."
     }
+  },
+  "occ": {
+    "title": "Einsatzsteuerung (OCC)",
+    "intro": "Dein Flugplan plant die Woche jedes Flugzeugs: einen Umlauf seiner Unterflotte (gleicher Typ, gleiche Kabine, gleiche Basis). Jeden Morgen entscheidet die Einsatzsteuerung, welches Flugzeug welchen Umlauf fliegt: normalerweise das eigene; ist es im Check, im Umbau, in der Lackiererei oder defekt, übernimmt eine Reserve oder ein Flugzeug ohne Flüge an diesem Tag. Ist keines frei, streicht sie die Umläufe mit dem geringsten Wert oder mietet ein Flugzeug mit Crew (Wetlease) nach deinen Regeln.",
+    "head": "Leitung: {{name}} ({{skill}} ★)",
+    "dutyTeam": "Keine Leitung: ein Dienstteam",
+    "swapAfter": "tauscht ein freies Flugzeug ein, wenn eines {{minutes}} Min. verspätet ist",
+    "wetLease": "Wetlease (Flugzeug mit Crew einer anderen Airline)",
+    "wet": {
+      "off": "Nie",
+      "planned": "Für Checks",
+      "all": "Auch nach Defekten"
+    },
+    "wetNote": {
+      "off": "Umläufe ohne Flugzeug werden gestrichen.",
+      "planned": "Für Checks, Umbauten und Neulackierungen (im Voraus bekannt) mietet die Einsatzsteuerung Ersatz, wenn der Umlauf mindestens 80 % der Kosten einbringt; sonst streicht sie.",
+      "all": "Auch wenn ein Flugzeug defekt ist: Wetlease-Ersatz, wann immer der Umlauf mindestens 80 % der Kosten einbringt."
+    },
+    "todayTitle": "Umläufe heute",
+    "allOwn_one": "Der Umlauf fliegt heute mit seinem eigenen Flugzeug.",
+    "allOwn_other": "Alle {{count}} Umläufe fliegen heute mit ihrem eigenen Flugzeug.",
+    "cancelled": "gestrichen",
+    "wetLeased": "Wetlease-Flugzeug (ACMI)",
+    "swapLine": "{{flight}}: {{from}} war verspätet, {{to}} ist stattdessen geflogen",
+    "subfleetsTitle": "Umläufe je Unterflotte",
+    "subfleetsNote": "Knappe Tage: Tage in den nächsten vier Wochen, an denen Checks, Umbauten oder Lackierungen weniger Flugzeuge übrig lassen, als Umläufe fliegen (eine Reserve oder ein ruhiger Tag eines Flugzeugs hilft).",
+    "rotationsIntro": "Die Woche jedes Flugzeugs im Flugplan ist ein Umlauf seiner Unterflotte; jedes Flugzeug der Unterflotte an dieser Basis kann ihn fliegen. Die Einsatzsteuerung (Ops → Einsatzsteuerung) entscheidet täglich, wer was fliegt.",
+    "noFleet": "Noch keine Flugzeuge.",
+    "subfleet": "Unterflotte",
+    "rotations": "Umläufe",
+    "aircraft": "Flugzeuge",
+    "spares": "Reserven",
+    "shortDays": "Knappe Tage",
+    "today": "Heute",
+    "fliesFor": "fliegt den Umlauf von {{registration}}",
+    "ownCancelled": "sein Umlauf ist gestrichen (kein Flugzeug)",
+    "ownWet": "sein Umlauf wird von einem Wetlease-Flugzeug geflogen",
+    "ownBy": "sein Umlauf wird von {{registration}} geflogen",
+    "spareShort": "Reserve (kein eigener Umlauf)",
+    "setSpare": "Als Reserve nutzen",
+    "unsetSpare": "Keine Reserve mehr",
+    "spareHint": "Eine Reserve fliegt keinen eigenen Umlauf: Die Einsatzsteuerung nutzt sie, wenn ein anderes Flugzeug gleichen Typs und gleicher Kabine an ihrer Basis verspätet, defekt oder im Check ist.",
+    "swappedFor": "eingetauscht für {{registration}}",
+    "flyingFor": "fliegt den Umlauf von {{registration}}"
   }
 }

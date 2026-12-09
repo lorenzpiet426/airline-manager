@@ -261,7 +261,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
   const growthComing = fleet.some((a) => a.status === 'delivering' && a.plan && !a.plan.replaces);
-  const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id));
+  const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id) && !a.spare);
   const busy = (a: Aircraft) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
   const soon = { from: state.time, to: state.time + P.growthDays * DAY };
   const needs: Need[] = [];

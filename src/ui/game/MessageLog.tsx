@@ -152,6 +152,11 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'timetableApplied':
       case 'timetableFailed':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.routes ?? 0) });
+      // Ops control (2026-12-08).
+      case 'occDay':
+        return t('msg.occDay', { moved: Number(p.moved), wet: Number(p.wet), cancelled: Number(p.cancelled), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
+      case 'occCover':
+        return t('msg.occCover', p);
       // Charter and ACMI (Phase 11.4).
       case 'charterTenders':
         return t('msg.charterTenders', { count: Number(p.count) });

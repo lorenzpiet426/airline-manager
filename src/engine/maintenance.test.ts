@@ -95,6 +95,8 @@ describe('check programme', () => {
 describe('heavy checks', () => {
   it('are planned ahead, take the aircraft out of service and are paid from the lessor\'s reserves', () => {
     const { state, airlineId, aircraft } = withAircraft('T1');
+    // (Ops control may not wet-lease a replacement here: the test is about the check itself.)
+    state.airlines[airlineId]!.occ = { wetLease: 'off' };
     const m = aircraft.maint!;
     // Last C-check 33 months ago: due in about three months.
     m.c = { at: addMonths(state.time, -33), fh: m.fh - 2000 };

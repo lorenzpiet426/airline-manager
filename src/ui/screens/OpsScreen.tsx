@@ -1,3 +1,4 @@
+import { OccPanel } from '../game/OccPanel';
 import { groupIds } from '../../engine/group';
 import type { GameState } from '../../engine/state';
 import { useEffect, useState } from 'react';
@@ -27,7 +28,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor } from '../navigation';
 
 type Level = 'normal' | 'caution' | 'info';
-type OpsTab = 'overview' | 'kpi' | 'departures' | 'messages' | 'news' | 'world' | 'airline';
+type OpsTab = 'overview' | 'kpi' | 'departures' | 'occ' | 'messages' | 'news' | 'world' | 'airline';
 
 /** Offline readiness = a service worker controls the page (it caches the game files). */
 function useOfflineState(): 'ready' | 'pending' | 'unsupported' {
@@ -137,7 +138,7 @@ export function OpsScreen() {
   const delivering = fleet.length - active;
   const negative = airline.cash.amount < 0;
   // On the phone the tiles are a tab of their own (key numbers and the action list come first).
-  const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'departures', 'messages', 'news', 'world', 'airline'];
+  const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'departures', 'occ', 'messages', 'news', 'world', 'airline'];
   const shown = tabs.includes(tab) ? tab : 'kpi';
 
   return (
@@ -188,6 +189,7 @@ export function OpsScreen() {
             <DeparturesBoard game={game} world={engineWorld} airline={airline} />
           </Panel>
         )}
+        {shown === 'occ' && engineWorld && <OccPanel game={game} world={engineWorld} airline={airline} />}
         {shown === 'messages' && (
           <Panel title={t('ops.messagesTitle')} code="ACARS" className="panel--wide">
             <GroupMessages game={game} airlineId={airline.id} world={world} />

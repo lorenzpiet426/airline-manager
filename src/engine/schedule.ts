@@ -7,6 +7,7 @@ import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
 import { strikeCancelsPair } from './unions';
 import { acmiContractOf, charterOff, contractBusy, contractHours } from './charter';
+import { tailOn } from './occ';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
 import { getAircraftType, TURNAROUND_MIN } from '../data/aircraft';
 import type { Airport } from '../data/types';
@@ -32,7 +33,7 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi';
+export type ScheduleError = 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
 
 /** Longest planned stay at the destination (a night stop, or a day and a night). */
 export const MAX_GROUND_MIN = 36 * 60;
@@ -122,12 +123,17 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
   if (charterOff(state, route, time)) return result;
   for (const pair of pairsOfRoute(state, route.id)) {
     const aircraft = state.aircraft[pair.aircraftId];
+    // Ops control (2026-12-08): the aircraft that really flies the rotation that day (another of the subfleet, a
+    // wet-leased one, or none).
+    const tail = includeDelivering ? pair.aircraftId : tailOn(state, pair.aircraftId, time);
+    const flier = tail && tail !== 'wet' ? state.aircraft[tail] : undefined;
     if (
       !aircraft ||
       (!includeDelivering &&
         (aircraft.status !== 'active' ||
-          grounded(aircraft, time) ||
-          aogCancels(world, route, pair, aircraft, time) ||
+          tail === null ||
+          (flier && (grounded(flier, time) || aogCancels(world, route, pair, flier, time))) ||
+          (tail !== 'wet' && !flier) ||
           closureCancelsPair(state, world, route, pair, time) ||
           crewCancelsPair(state, world, route, pair, time) ||
           strikeCancelsPair(state, world, route, pair, time)))
@@ -211,6 +217,8 @@ export function validateSpecs(
     if ((aircraft.baseId ?? state.airlines[route.airlineId]?.hubId) !== route.originId) return { error: 'aircraftElsewhere', index: i };
     // An aircraft flying for another airline (ACMI), now or later (Phase 11.4).
     if (acmiContractOf(state, aircraft.id)) return { error: 'aircraftOnAcmi', index: i };
+    // A spare has no rotation of its own (ops control uses it).
+    if (aircraft.spare) return { error: 'aircraftSpare', index: i };
     if (!Number.isInteger(spec.dep) || spec.dep < 0 || spec.dep >= 1440 || spec.dep % 5 !== 0) return { error: 'timeInvalid', index: i };
     if (!Number.isInteger(spec.days) || spec.days < 1 || spec.days > DAYS_ALL) return { error: 'daysInvalid', index: i };
     const type = getAircraftType(aircraft.typeId);

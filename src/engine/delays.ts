@@ -49,6 +49,7 @@ import { distanceKm } from './geo';
 import { money } from './money';
 import { addExperience } from './reputation';
 import { aogCancels, grounded, pairBlocks, pairDepartureUtc, pairsOfAircraft } from './schedule';
+import { freeForSwap, lineDay, planTails, subfleetOf, swapThresholdMin, tailOn } from './occ';
 import type { Airline, GameState, OpsFlight, RouteStats } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, utcOffsetMin, type SimTime } from './time';
 import { strikeCancelsPair } from './unions';
@@ -82,12 +83,14 @@ export const HISTORY_DAYS = 7;
 const eurToBook = (state: GameState, currency: string) => (state.fx[currency] ?? 1) / (state.fx.EUR ?? 1);
 
 /** Why a pair doesn't fly on a day (null = it flies). */
-function cancelReason(state: GameState, world: EngineWorld, routeId: string, pairId: string, time: SimTime): string | null {
+function cancelReason(state: GameState, world: EngineWorld, routeId: string, pairId: string, time: SimTime, tail: string | null): string | null {
   const route = state.routes[routeId]!;
   const pair = state.flights[pairId]!;
-  const a = state.aircraft[pair.aircraftId]!;
-  if (grounded(a, time)) return 'maintenance';
-  if (aogCancels(world, route, pair, a, time)) return 'technical';
+  // Ops control found no aircraft for the rotation (2026-12-08): the reason its own aircraft is out.
+  if (tail === null) return lineDay(state, pair.aircraftId, time)?.reason ?? 'noAircraft';
+  const a = tail === 'wet' ? undefined : state.aircraft[tail];
+  if (a && grounded(a, time)) return 'maintenance';
+  if (a && aogCancels(world, route, pair, a, time)) return 'technical';
   if (closureCancelsPair(state, world, route, pair, time)) return 'closure';
   if (strikeCancelsPair(state, world, route, pair, time)) return 'strike';
   if (crewCancelsPair(state, world, route, pair, time)) return 'crew';
@@ -126,6 +129,9 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
   const result: OpsFlight[] = [];
   const congested = (a: Airport) => (slotAirport(a.id) ? AIRPORT_DELAY.congested : 1);
   const atcFactor = (a: Airport) => (ATC_REGION[world.countries[a.country]?.continent ?? ''] ?? 0.5) * (toDate(day).getUTCMonth() >= 5 && toDate(day).getUTCMonth() <= 8 ? 1.5 : 0.8);
+  // Every rotation (the timetable's aircraft), flown by the aircraft ops control chose (2026-12-08).
+  const swapAfter = swapThresholdMin(airline);
+  const swapsUsed = new Set<string>();
   for (const a of Object.values(state.aircraft)) {
     if (a.airlineId !== airline.id || a.status !== 'active') continue;
     const turn = minTurn(state, airline.id, getAircraftType(a.typeId).category);
@@ -136,19 +142,51 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
       const dep = pairDepartureUtc(world, route, pair, day);
       if (dep === null) continue;
       const { out, back } = pairBlocks(world, a.typeId, route);
-      const reason = cancelReason(state, world, route.id, pair.id, dep);
+      const tail = tailOn(state, a.id, dep);
+      const reason = cancelReason(state, world, route.id, pair.id, dep, tail);
       const load = loadOf(state, airline.id, route.id);
-      const base = { airlineId: airline.id, routeId: route.id, pairId: pair.id, aircraftId: a.id, depDelay: 0, arrDelay: 0, cause: null, pax: load.pax, transfer: load.transfer / 2 };
+      const flier = tail && tail !== 'wet' ? tail : a.id;
+      const base = {
+        airlineId: airline.id, routeId: route.id, pairId: pair.id, aircraftId: flier, depDelay: 0, arrDelay: 0, cause: null, pax: load.pax, transfer: load.transfer / 2,
+        ...(flier !== a.id || tail === 'wet' ? { line: a.id } : {}), ...(tail === 'wet' ? { wet: true } : {}),
+      };
       const status = reason ? ('cancelled' as const) : ('ok' as const);
       const backDep = dep + out + pair.groundMin;
       legs.push({ ...base, dir: 0, flightNumber: pair.flightNumber, fromId: route.originId, toId: route.destinationId, dep, arr: dep + out, status, ...(reason ? { reason } : {}) });
       legs.push({ ...base, dir: 1, flightNumber: pair.flightNumber + 1, fromId: route.destinationId, toId: route.originId, dep: backDep, arr: backDep + back, status, ...(reason ? { reason } : {}) });
     }
     legs.sort((x, y) => x.dep - y.dep);
-    let readyAt = ready[a.id] ?? 0;
+    let current = legs.find((f) => f.status !== 'cancelled')?.aircraftId ?? a.id;
+    let readyAt = ready[current] ?? 0;
     let prevArr: number | null = null;
+    let swappedTo: string | null = null;
     for (const f of legs) {
       if (f.status === 'cancelled') continue;
+      // Another aircraft took over from here (a failure cover, or a swap earlier today).
+      if (swappedTo) {
+        f.aircraftId = swappedTo;
+        f.line = a.id;
+        f.swapped = true;
+      } else if (f.aircraftId !== current) {
+        ready[current] = readyAt;
+        current = f.aircraftId;
+        readyAt = Math.max(ready[current] ?? 0, prevArr ?? 0);
+      }
+      // Very late at its base: ops control swaps in a free aircraft of the subfleet (2026-12-08).
+      if (!swappedTo && !f.wet && f.dir === 0 && readyAt - f.dep >= swapAfter) {
+        const group = subfleetOf(airline, a);
+        const free = freeForSwap(state, world, airline, group, day).find((b) => !swapsUsed.has(b.id) && (ready[b.id] ?? 0) <= f.dep);
+        if (free) {
+          swapsUsed.add(free.id);
+          ready[current] = readyAt;
+          swappedTo = free.id;
+          current = free.id;
+          readyAt = ready[free.id] ?? 0;
+          f.aircraftId = free.id;
+          f.line = a.id;
+          f.swapped = true;
+        }
+      }
       const from = world.airportById.get(f.fromId)!;
       const to = world.airportById.get(f.toId)!;
       const key = `${f.pairId}|${f.dir}|${day}`;
@@ -201,7 +239,7 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
       // Late aircraft are turned around faster than the planned minimum.
       readyAt = f.arr + f.arrDelay + (f.arrDelay > 0 ? turn * QUICK_TURN_SHARE : turn) + (f.status === 'diverted' ? 120 : 0);
     }
-    ready[a.id] = readyAt;
+    ready[current] = readyAt;
     result.push(...legs);
   }
   return result;
@@ -222,6 +260,8 @@ export function opsDailyStep(state: GameState, world: EngineWorld): void {
   for (const [id, t] of Object.entries(ops.ready)) if (t < day) delete ops.ready[id];
   ops.day = day;
   ops.flights = [];
+  // Which aircraft flies each rotation today (ops control).
+  planTails(state, world);
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human') continue;
     ops.flights.push(...simulateAirline(state, world, airline, day, ops.ready));

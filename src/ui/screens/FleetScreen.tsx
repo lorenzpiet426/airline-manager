@@ -1,3 +1,4 @@
+import { lineDay, linesFlownBy } from '../../engine/occ';
 import { useEffect, useMemo, useState } from 'react';
 import { AIRLINE_LESSOR } from '../../engine/market';
 import { useTranslation } from 'react-i18next';
@@ -170,11 +171,33 @@ function MyFleet({ game, airline, onMarket }: { game: GameState; airline: Airlin
               </dd>
               <dt>{t('fleet.routesOf')}</dt>
               <dd className="mono">
-                {[...new Set(pairsOfAircraft(game, aircraft.id).map((p) => game.routes[p.routeId]?.destinationId ?? ''))]
-                  .filter(Boolean)
-                  .map(code)
-                  .join(' · ') || t('fleet.noRoutes')}
+                {aircraft.spare
+                  ? t('occ.spareShort')
+                  : [...new Set(pairsOfAircraft(game, aircraft.id).map((p) => game.routes[p.routeId]?.destinationId ?? ''))]
+                      .filter(Boolean)
+                      .map(code)
+                      .join(' · ') || t('fleet.noRoutes')}
               </dd>
+              {(() => {
+                // Ops control today (2026-12-08): flying another rotation, or its own flown by another aircraft.
+                const others = linesFlownBy(game, aircraft.id, game.time).filter((id) => id !== aircraft.id);
+                const own = lineDay(game, aircraft.id, game.time);
+                if (!others.length && (!own || own.tail === aircraft.id)) return null;
+                return (
+                  <>
+                    <dt>{t('occ.today')}</dt>
+                    <dd className="small">
+                      {others.length
+                        ? t('occ.fliesFor', { registration: others.map((id) => game.aircraft[id]?.registration ?? id).join(', ') })
+                        : own!.tail === 'none'
+                          ? t('occ.ownCancelled')
+                          : own!.tail === 'wet'
+                            ? t('occ.ownWet')
+                            : t('occ.ownBy', { registration: game.aircraft[own!.tail]?.registration ?? own!.tail })}
+                    </dd>
+                  </>
+                );
+              })()}
             </dl>
             <Ownership game={game} airline={airline} aircraft={aircraft} />
             <CheckFacts game={game} airline={airline} aircraft={aircraft} />
@@ -197,6 +220,16 @@ function MyFleet({ game, airline, onMarket }: { game: GameState; airline: Airlin
                 <a className="button button--small" href={hrefFor('flights', { aircraft: aircraft.id })}>
                   {t('flight.lastFlights')}
                 </a>
+              )}
+              {aircraft.status === 'active' && (aircraft.spare || pairsOfAircraft(game, aircraft.id).length === 0) && (
+                <button
+                  type="button"
+                  className="button button--small"
+                  title={t('occ.spareHint')}
+                  onClick={() => void sendCommand({ type: 'SetSpare', airlineId: airline.id, payload: { aircraftId: aircraft.id, spare: !aircraft.spare } })}
+                >
+                  {aircraft.spare ? t('occ.unsetSpare') : t('occ.setSpare')}
+                </button>
               )}
             </div>
             {editing === aircraft.id && <CabinEditor game={game} airline={airline} aircraft={aircraft} onDone={() => setEditing(null)} />}

@@ -340,7 +340,9 @@
     "charterEnded": "Contract finished: {{what}} for {{client}} — {{flown}} flown, {{cancelled}} cancelled, {{amount}} earned.",
     "charterCancelled": "Charter flight {{route}} for {{client}} cancelled: another airline flew it for {{amount}} at your cost. The client trusts you less.",
     "charterBroken": "Contract broken: {{route}} for {{client}}. Fee {{amount}}; the client will remember it.",
-    "acmiGrounded": "{{registration}} can't fly for {{client}} today (check, failure or refit): no pay for the day, and the client trusts you less."
+    "acmiGrounded": "{{registration}} can't fly for {{client}} today (check, failure or refit): no pay for the day, and the client trusts you less.",
+    "occDay": "Ops control today: {{moved}} rotations on another aircraft, {{wet}} wet-leased ({{amount}}), {{cancelled}} cancelled.",
+    "occCover": "{{registration}} has a technical problem: {{by}} takes over its flights until it is repaired."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -556,7 +558,8 @@
     "contractUnknown": "This contract doesn't exist or is over.",
     "blockTooBig": "A block can take at most half of a flight's economy seats.",
     "charterRoute": "Charter flights are run by their contract (Charter screen).",
-    "aircraftOnAcmi": "This aircraft flies for another airline (ACMI) during that time."
+    "aircraftOnAcmi": "This aircraft flies for another airline (ACMI) during that time.",
+    "aircraftSpare": "This aircraft is a spare: it has no flights of its own (Fleet: 'No longer a spare')."
   },
   "fleet": {
     "title": "Fleet",
@@ -1263,21 +1266,24 @@
       "revenue": "Revenue management",
       "fleet": "Fleet",
       "maintenance": "Maintenance",
-      "hr": "Human resources"
+      "hr": "Human resources",
+      "operations": "Operations control (OCC)"
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
       "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
-      "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign."
+      "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
+      "operations": "Runs the day: decides each morning which aircraft flies each rotation (spares and free aircraft cover checks and failures), swaps in a free aircraft when one runs late, gives a cheap rotation's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
     "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
     "effect": {
       "maintenance": "Technical failures {{value}}",
       "hr": "Recruits from the job market {{value}}",
-      "fleet": "Rent for lease extensions {{value}}"
+      "fleet": "Rent for lease extensions {{value}}",
+      "operations": "Aircraft swaps from {{value}} minutes late"
     },
     "fire": "Let go (6 months' salary)",
     "hire": "Hire",
@@ -1452,7 +1458,8 @@
     },
     "founders": "Founding team",
     "choiceOneFounders": "The founding team found {{count}} options. Pick one (the others are then dropped).",
-    "choiceManyFounders": "The founding team found {{count}} options. Take one or more."
+    "choiceManyFounders": "The founding team found {{count}} options. Take one or more.",
+    "noHeadOps": "No head: a duty team covers checks and failures with free aircraft and swaps only for very late aircraft. A head acts sooner and also gives a cheap rotation's aircraft to a valuable one (from 2 stars)."
   },
   "board": {
     "title": "Departures today",
@@ -1471,7 +1478,8 @@
       "strike": "strike",
       "crew": "no crew",
       "curfew": "night curfew",
-      "other": "other"
+      "other": "other",
+      "noAircraft": "no aircraft"
     },
     "cause": {
       "airline": "airline",
@@ -2136,7 +2144,8 @@
       "messages": "Messages",
       "news": "World news",
       "world": "World and reputation",
-      "airline": "Airline"
+      "airline": "Airline",
+      "occ": "Ops control"
     }
   },
   "business": {
@@ -3476,5 +3485,49 @@
     "err": {
       "aircraftHasFlights": "For ACMI the aircraft must be free: take it off your timetable first."
     }
+  },
+  "occ": {
+    "title": "Ops control (OCC)",
+    "intro": "Your timetable plans each aircraft's week: a rotation of its subfleet (same type, same cabin, same base). Every morning ops control decides which aircraft flies each rotation: normally its own; when that one is in a check, a refit, the paint shop or broken, a spare or an aircraft without flights that day takes over. If none is free, it cancels the rotations worth least or wet-leases an aircraft with crew within your rules.",
+    "head": "Head: {{name}} ({{skill}} ★)",
+    "dutyTeam": "No head: a duty team",
+    "swapAfter": "swaps in a free aircraft when one is {{minutes}} min late",
+    "wetLease": "Wet leases (aircraft with crew from another airline)",
+    "wet": {
+      "off": "Never",
+      "planned": "For checks",
+      "all": "Also after failures"
+    },
+    "wetNote": {
+      "off": "Rotations without an aircraft are cancelled.",
+      "planned": "For checks, refits and repaints (known in advance) ops control wet-leases cover when the rotation earns at least 80 % of the cost; otherwise it cancels.",
+      "all": "Also when an aircraft is broken: wet-leased cover whenever the rotation earns at least 80 % of the cost."
+    },
+    "todayTitle": "Rotations today",
+    "allOwn_one": "The rotation flies on its own aircraft today.",
+    "allOwn_other": "All {{count}} rotations fly on their own aircraft today.",
+    "cancelled": "cancelled",
+    "wetLeased": "wet-leased aircraft (ACMI)",
+    "swapLine": "{{flight}}: {{from}} was late, {{to}} flew instead",
+    "subfleetsTitle": "Rotations by subfleet",
+    "subfleetsNote": "Days short: in the next four weeks, days when checks, refits or repaints leave fewer aircraft than rotations flying (a spare or a quiet day for one aircraft helps).",
+    "rotationsIntro": "Each aircraft's week in the timetable is a rotation of its subfleet; any aircraft of the subfleet at that base can fly it. Ops control (Ops → Ops control) decides who flies what each day.",
+    "noFleet": "No aircraft yet.",
+    "subfleet": "Subfleet",
+    "rotations": "Rotations",
+    "aircraft": "Aircraft",
+    "spares": "Spares",
+    "shortDays": "Days short",
+    "today": "Today",
+    "fliesFor": "flies the rotation of {{registration}}",
+    "ownCancelled": "its rotation is cancelled (no aircraft)",
+    "ownWet": "its rotation is flown by a wet-leased aircraft",
+    "ownBy": "its rotation is flown by {{registration}}",
+    "spareShort": "Spare (no rotation of its own)",
+    "setSpare": "Make it a spare",
+    "unsetSpare": "No longer a spare",
+    "spareHint": "A spare flies no rotation of its own: ops control uses it when another aircraft of the same type and cabin at its base is late, broken or in a check.",
+    "swappedFor": "swapped in for {{registration}}",
+    "flyingFor": "flying the rotation of {{registration}}"
   }
 }

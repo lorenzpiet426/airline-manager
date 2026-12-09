@@ -1,3 +1,4 @@
+import { SubfleetTable } from '../game/OccPanel';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
 import { airlineName } from '../game/airlineName';
@@ -171,9 +172,15 @@ export function NetworkScreen() {
             </span>
           </div>
           {tab === 'timetable' && engineWorld ? (
-            <Panel title={t('timetable.board')} code="FIDS">
-              <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
-            </Panel>
+            <>
+              <Panel title={t('occ.subfleetsTitle')} code="ROT">
+                <p className="small muted">{t('occ.rotationsIntro')}</p>
+                <SubfleetTable game={game} world={engineWorld} airline={airline} />
+              </Panel>
+              <Panel title={t('timetable.board')} code="FIDS">
+                <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
+              </Panel>
+            </>
           ) : (tab === 'connections' || tab === 'hub') && engineWorld ? (
             <>
               {(airline.bases?.length ?? 0) > 0 && (

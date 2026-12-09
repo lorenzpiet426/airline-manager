@@ -576,9 +576,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | 11.4: **real tour operators, modelled** (63 companies by country with their trading years, no logos; ACMI rivals real wet-lease firms) | Owner choice (recommended) |
 | 2026-12-08 | 11.4: **realistic penalties**: a flight the airline can't fly is sub-chartered at 1.6 × the price, trust falls; breaking a contract costs 30 % of what is left; closed airports are force majeure | Owner choice (recommended) |
 | 2026-12-08 | 11.4: charter flights are a **charter route only while the contract flies** (crews, maintenance, delays, map, accounts as usual; no tickets, no connections, no AI competition); signed contracts keep their weekly times blocked in the timetable checks | Keeps every system working without date-limited timetables |
-| 2026-12-08 | (planned) **Subfleet rotations**: Detailed scheduling plans rotations ("lines") per subfleet (type + cabin layout); the game assigns registrations each day around checks; existing timetables and Simple games convert automatically (today's aircraft = first assignment) | Owner interview ("the realistic option"); how network planning and tail assignment really work |
-| 2026-12-08 | (planned) **Automatic OCC** swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
-| 2026-12-08 | (planned) **Optional spare aircraft** at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
+| 2026-12-08 | **Subfleet rotations** (built): Detailed scheduling plans rotations ("lines") per subfleet (type + cabin layout); the game assigns registrations each day around checks; existing timetables and Simple games convert automatically (today's aircraft = first assignment) | Owner interview ("the realistic option"); how network planning and tail assignment really work |
+| 2026-12-08 | **Automatic OCC** (built) swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
+| 2026-12-08 | **Optional spare aircraft** (built) at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1908,6 +1908,36 @@ education", forbid making the data available to others (§3 iii) and require a w
   busy; alone it takes 26.7 s with or without this change, limit 30 s.)
 - Owner interview after 11.4: **subfleet rotations + automatic OCC + spares** (decisions in §7, marked planned).
 - **Next:** subfleet rotations and OCC (owner's request), then 11.5 cargo. Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-08 — Session 63 (subfleet rotations and ops control) ✅
+- Owner interview (all recommended / "the realistic option") in §7.
+- Design: the timetable stays per aircraft; each aircraft's week is a **rotation** of its subfleet (base + type + cabin,
+  `subfleetOf`). `src/engine/occ.ts`: every morning (`planTails`, called by `opsDailyStep`) ops control writes
+  `state.ops.lines[day][rotation] = { tail, reason }`: own aircraft; else (check/refit/paint, broken at 06:00, ACMI) a
+  spare or an aircraft without flights that day (and not away from a night stop), most valuable rotations first; a head
+  of operations with ≥ 2 stars gives the cheapest rotation's aircraft to one worth 1.6 − 0.1 × skill times more; else a
+  wet lease (`Airline.occ.wetLease` off / planned (default) / all; taken when the day's revenue ≥ 80 % of the ACMI rate
+  × block hours; cost in the lease line) or the rotation is cancelled. `tailOn` (rotation → aircraft at a time, with
+  failure covers) is used by `plannedFlights` (revenue), the delay simulation, maintenance hours (`linesFlownBy`) and the
+  map. Failures (`failureStarts` → `coverFailure`): a spare (or a free aircraft if repaired the same day) takes over the
+  rest of the repair, no compensation. Delays: a rotation late by `swapThresholdMin` (120 min without a head, 120 − 18 ×
+  skill with one) gets a free aircraft swapped in (`OpsFlight.line/swapped/wet`). Heavy checks are planned so no two
+  aircraft of a subfleet are out at once (`siblingChecks` in `autoStart`). `Aircraft.spare` (`SetSpare`; refused with
+  flights; spares get no flights `aircraftSpare`, aren't idle), `SetOcc`. New department `operations` (always acts; no
+  delegation switch). Messages `occDay`, `occCover`. No save version change: without a day's plan everything flies on its
+  own aircraft as before.
+- UI: Ops tab **Ops control** (`OccPanel.tsx`: head and swap threshold, wet-lease rule, today's changed rotations and
+  swaps, rotations by subfleet with days short in the next four weeks); Network → Timetable shows the subfleet table;
+  Fleet cards: "Today: flies the rotation of …", make/stop spare; flight pages name the rotation flown; departures
+  reason "no aircraft"; Management: operations panel; EN/DE.
+- Tests: `occ.test.ts` (6: spare covers a check and collects the hours, wet lease vs cancel, head's exchange, failure
+  cover, delay swap, spread checks). Maintenance and charter tests set `wetLease: 'off'` where they test cancellations.
+- Verified in browser (Austrian takeover today, after a week): 7 subfleets (A320ceo 29/29 …), failures covered by free
+  aircraft or exchanged, fleet cards, phone 375 px without sideways scrolling.
+- Known: a swapped aircraft away on a night stop may "jump" back to its own rotation the next day (labels only, the
+  money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
+  have no ops control (their results are calibrated).
+- **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

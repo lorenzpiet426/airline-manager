@@ -64,7 +64,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < 90 * DAY && a.lease.endAt > game.time).length;
   if (leases) add('caution', 'leasesEnding', { count: leases }, 'fleet');
-  const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id)).length;
+  const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length;
   if (idle) add('caution', 'idle', { count: idle }, 'network');
   const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !pairsOfAircraft(game, a.id).length).length;
   if (arriving) add('info', 'arriving', { count: arriving }, 'network');
@@ -120,7 +120,7 @@ export function fleetSummary(game: GameState, airline: Airline) {
   const stations = Object.values(airline.crew?.stations ?? {});
   return {
     active: active.length,
-    idle: active.filter((a) => !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id)).length,
+    idle: active.filter((a) => !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length,
     arriving: fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 30 * DAY).length,
     ordered: fleet.filter((a) => a.status !== 'active' && !(a.status === 'delivering' && a.deliveryAt - game.time < 30 * DAY)).length,
     pilots: stations.reduce((n, s) => n + Object.values(s.pilots).reduce((m, p) => m + p.captains + p.firstOfficers, 0), 0),

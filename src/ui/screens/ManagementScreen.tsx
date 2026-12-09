@@ -1,3 +1,4 @@
+import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
@@ -333,7 +334,9 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
         ? t('mgmt.effect.hr', { value: pct(recruitingFactor(airline)) })
         : head && dept === 'fleet'
           ? t('mgmt.effect.fleet', { value: pct(leaseRentFactor(airline)) })
-          : null;
+          : dept === 'operations'
+            ? t('mgmt.effect.operations', { value: swapThresholdMin(airline) })
+            : null;
 
   return (
     <Panel title={t(`mgmt.dept.${dept}`)} code={dept.slice(0, 4).toUpperCase()}>
@@ -353,16 +356,22 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           }
         />
       ) : (
-        <p className="small">{dept === 'hr' ? t('mgmt.noHeadHr') : t('mgmt.noHead')}</p>
+        <p className="small">{dept === 'hr' ? t('mgmt.noHeadHr') : dept === 'operations' ? t('mgmt.noHeadOps') : t('mgmt.noHead')}</p>
       )}
-      <span className="field__label">{t('mgmt.delegation')}</span>
-      <Segmented<Delegation>
-        label={t('mgmt.delegation')}
-        value={mg.delegation[dept]}
-        options={(['advise', 'approve', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
-        onChange={(level) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level } })}
-      />
-      <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept]}`)}</p>
+      {!head && effect && <p className="small text--normal">{effect}</p>}
+      {/* Ops control always acts at once (there is no time to wait for an OK on the day). */}
+      {dept !== 'operations' && (
+        <>
+          <span className="field__label">{t('mgmt.delegation')}</span>
+          <Segmented<Delegation>
+            label={t('mgmt.delegation')}
+            value={mg.delegation[dept]}
+            options={(['advise', 'approve', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
+            onChange={(level) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level } })}
+          />
+          <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept]}`)}</p>
+        </>
+      )}
       <button type="button" className="button button--small" onClick={() => setShowCandidates(!showCandidates)}>
         {showCandidates ? t('mgmt.hideCandidates') : t('mgmt.showCandidates', { count: candidates.length })}
       </button>

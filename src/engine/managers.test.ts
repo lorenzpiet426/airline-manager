@@ -66,8 +66,8 @@ describe('managers (8.3)', () => {
   it('candidates: made-up local names, rare stars, salaries rising with skill; a head costs a salary', () => {
     const { state, airlineId, a } = airline();
     const c = a().mgmt!.candidates;
-    expect(c.length).toBe(15);
-    expect(new Set(c.map((x) => x.dept)).size).toBe(5);
+    expect(c.length).toBe(18);
+    expect(new Set(c.map((x) => x.dept)).size).toBe(6);
     expect(c.every((x) => x.skill >= 1 && x.skill <= 5 && /^\S+ \S+/.test(x.name))).toBe(true);
     const bySkill = [...c].sort((x, y) => x.skill - y.skill);
     if (bySkill[0]!.skill < bySkill.at(-1)!.skill) expect(bySkill[0]!.salaryUsd).toBeLessThan(bySkill.at(-1)!.salaryUsd);

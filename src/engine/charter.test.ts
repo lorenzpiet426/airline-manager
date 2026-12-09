@@ -139,8 +139,10 @@ describe('charter (11.4)', () => {
     const t2 = tender(state, airlineId, { kind: 'series', depWindow: [360, 720] });
     expect(bid(state, airlineId, t2.id, 45_000, 'T2', 480).ok).toBe(true);
     advance(state, world, t2.from - DAY);
-    // The aircraft goes into the hangar over the first two Saturdays.
+    // The aircraft goes into the hangar over the first two Saturdays (and so does the other one, which could cover).
     state.aircraft.T2!.refitUntil = t2.from + 8 * DAY;
+    state.aircraft.T1!.refitUntil = t2.from + 8 * DAY;
+    state.airlines[airlineId]!.occ = { wetLease: 'off' };
     const cash = state.airlines[airlineId]!.cash.amount;
     advance(state, world, t2.from + 10 * DAY);
     const contract = Object.values(state.charter!.contracts).find((c) => c.aircraftId === 'T2')!;

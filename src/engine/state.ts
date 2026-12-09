@@ -78,6 +78,9 @@ export interface Airline {
   subsidiaryPartners?: string[];
   /** Business model (Phase 11.2; absent = the network way, as before). */
   business?: BusinessSetup;
+  /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
+   * checks, refits and repaints; or also after failures). Absent = planned. */
+  occ?: { wetLease: 'off' | 'planned' | 'all' };
   /** Alliance membership, an own alliance and codeshare agreements (Phase 11.1). */
   allianceMembership?: AllianceMembership;
   ownAlliance?: OwnAlliance;
@@ -756,6 +759,9 @@ export interface Aircraft {
   paintUntil?: SimTime;
   /** Repaint into the current livery during the next C- or D-check (no extra days). */
   repaintAtCheck?: boolean;
+  /** A spare aircraft (2026-12-08): no rotation of its own; ops control uses it when another aircraft of its subfleet
+   * at its base is late, broken or in a check. */
+  spare?: boolean;
   /** What the head of fleet got this aircraft for (fleet planning): on arrival it takes the flights of the aircraft it
    * replaces, or the head of network plans its flights. */
   plan?: AircraftPlan;
@@ -891,8 +897,13 @@ export interface OpsFlight {
   arrDelay: number;
   cause: DelayCause | null;
   status: 'ok' | 'diverted' | 'cancelled';
-  /** Why it was cancelled (maintenance, technical, closure, crew, strike, curfew). */
+  /** Why it was cancelled (maintenance, technical, closure, crew, strike, curfew, noAircraft). */
   reason?: string;
+  /** The rotation it belongs to (the timetable's aircraft) when another aircraft flies it (2026-12-08). */
+  line?: string;
+  /** Flown by an aircraft swapped in on the day by ops control, or by a wet-leased aircraft. */
+  swapped?: boolean;
+  wet?: boolean;
   divertedTo?: string;
   /** Passengers and transfer passengers expected (last week's average per flight). */
   pax: number;
@@ -928,6 +939,18 @@ export interface OpsState {
   history?: OpsFlight[];
   /** When each aircraft is ready again after its last flight of the day (delays carried into the next morning). */
   ready: Record<string, SimTime>;
+  /** Ops control (2026-12-08): which aircraft flies each rotation on a day (by UTC day, then by the rotation's own
+   * aircraft). Absent = every rotation flies on its own aircraft. */
+  lines?: Record<string, Record<string, LineDay>>;
+  /** Aircraft covering for one with a technical failure, until it is repaired. */
+  covers?: { aircraftId: string; by: string; from: SimTime; until: SimTime }[];
+}
+
+/** One rotation's day: the aircraft flying it (an aircraft id, "wet" for a wet-leased one, "none" = cancelled). */
+export interface LineDay {
+  tail: string;
+  /** Why its own aircraft doesn't fly it (maintenance, technical, other). */
+  reason?: string;
 }
 
 export interface RouteStats {
@@ -1143,6 +1166,8 @@ export interface GameMessage {
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
     | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
+    // Ops control (2026-12-08).
+    | 'occDay' | 'occCover'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';

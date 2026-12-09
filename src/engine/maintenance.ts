@@ -5,6 +5,7 @@
 // who pays the heavy checks from them. Technical failures ground aircraft for hours or days: flights are cancelled,
 // passengers are compensated (EU 261) and the reputation suffers.
 import { acmiHoursOn, charterOff } from './charter';
+import { coverFailure, linesFlownBy, subfleetOf } from './occ';
 import { reliabilityFactor } from './managers';
 import { repaintWithCheck } from './livery';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
@@ -202,11 +203,37 @@ function lowSeason(world: EngineWorld, state: GameState, a: Aircraft, time: SimT
   return (hub?.lat ?? 1) >= 0 ? month >= 11 || month <= 3 : month >= 5 && month <= 9;
 }
 
-/** The game's choice of start day: the latest low-season day before it is due, else a week before it is due. */
-function autoStart(world: EngineWorld, state: GameState, a: Aircraft, due: SimTime): SimTime {
+/** Days other aircraft of the same subfleet are out for heavy checks (planned or under way). */
+function siblingChecks(state: GameState, a: Aircraft): [SimTime, SimTime][] {
+  const airline = state.airlines[a.airlineId];
+  const group = subfleetOf(airline, a);
+  const out: [SimTime, SimTime][] = [];
+  for (const b of Object.values(state.aircraft)) {
+    if (b.id === a.id || b.airlineId !== a.airlineId || b.status !== 'active' || subfleetOf(airline, b) !== group) continue;
+    const m = b.maint;
+    if (m?.inCheck && m.inCheck.kind !== 'A' && m.inCheck.until > state.time) out.push([state.time, m.inCheck.until]);
+    if (m?.plan) out.push([m.plan.start, m.plan.start + checkOffer(state, b, m.plan.kind, m.plan.start, m.plan.bookedAt).days * DAY]);
+  }
+  return out;
+}
+
+/**
+ * The game's choice of start day: the latest low-season day before it is due on which no other aircraft of the
+ * subfleet is in a heavy check (2026-12-08: spread, so the rotations keep enough aircraft), else the latest day without
+ * such an overlap, else a week before it is due.
+ */
+function autoStart(world: EngineWorld, state: GameState, a: Aircraft, due: SimTime, kind: HeavyCheck = 'C'): SimTime {
   const earliest = startOfDay(state.time) + DAY;
   const latest = Math.max(earliest, startOfDay(due) - 7 * DAY);
-  for (let day = latest; day >= Math.max(earliest + SHORT_NOTICE_DAYS * DAY, latest - PLAN_AHEAD_DAYS * DAY); day -= DAY) {
+  const others = siblingChecks(state, a);
+  const days = checkOffer(state, a, kind, latest, state.time).days;
+  const clear = (day: SimTime) => !others.some(([from, until]) => day < until && day + days * DAY > from);
+  const first = Math.max(earliest + SHORT_NOTICE_DAYS * DAY, latest - PLAN_AHEAD_DAYS * DAY);
+  for (let day = latest; day >= first; day -= DAY) {
+    if (lowSeason(world, state, a, day) && clear(day)) return day;
+  }
+  for (let day = latest; day >= first; day -= DAY) if (clear(day)) return day;
+  for (let day = latest; day >= first; day -= DAY) {
     if (lowSeason(world, state, a, day)) return day;
   }
   return Math.max(earliest + Math.min(SHORT_NOTICE_DAYS, Math.max(0, (latest - earliest) / DAY)) * DAY, earliest);
@@ -304,7 +331,8 @@ function aCheck(state: GameState, world: EngineWorld, a: Aircraft): void {
 function hoursFlownOn(state: GameState, world: EngineWorld, a: Aircraft, day: SimTime): number {
   if (grounded(a, day + DAY - 1)) return 0;
   let minutes = 0;
-  for (const pair of pairsOfAircraft(state, a.id)) {
+  // The rotations this aircraft really flew that day (ops control may have given it another one, 2026-12-08).
+  for (const pair of linesFlownBy(state, a.id, day).flatMap((id) => pairsOfAircraft(state, id))) {
     const route = state.routes[pair.routeId];
     if (!route || charterOff(state, route, day) || pairDepartureUtc(world, route, pair, day) === null || aogCancels(world, route, pair, a, day)) continue;
     const { out, back } = pairBlocks(world, a.typeId, route);
@@ -341,7 +369,7 @@ export function maintenanceDailyStep(state: GameState, world: EngineWorld): void
     const due = checksDue(type, m, state.time, dailyFlightHours(state, world, a));
     // Heavy checks: planned by the game, moved earlier if more flying brings the due date forward.
     if (!m.plan && due.next.due - state.time <= PLAN_AHEAD_DAYS * DAY) {
-      m.plan = { kind: due.next.kind, start: autoStart(world, state, a, due.next.due), bookedAt: state.time };
+      m.plan = { kind: due.next.kind, start: autoStart(world, state, a, due.next.due, due.next.kind), bookedAt: state.time };
       postMessage(state, { airlineId: a.airlineId, kind: 'checkPlanned', level: 'info', params: { registration: a.registration, check: m.plan.kind, start: m.plan.start, due: due.next.due } });
     } else if (m.plan) {
       m.plan.kind = due.next.kind;
@@ -412,6 +440,8 @@ export function failureStarts(state: GameState, world: EngineWorld, aircraftId: 
   const last = state.finance[airline.id]?.history.at(-1);
   const level = priceLevelAt(state.time);
 
+  // Ops control puts a free aircraft of the subfleet on the rotation (2026-12-08): the passengers only wait for the swap.
+  const cover = coverFailure(state, world, a);
   // The aircraft's flights departing while it is grounded.
   let cancelled = 0;
   let pax = 0;
@@ -423,7 +453,7 @@ export function failureStarts(state: GameState, world: EngineWorld, aircraftId: 
     if (!route || leg.fromId !== route.originId) continue;
     for (let k = -1; k <= 2; k++) {
       const dep = weekStart + leg.dep + k * MINUTES_PER_WEEK;
-      if (dep < aog.from || dep >= aog.until) continue;
+      if (cover || dep < aog.from || dep >= aog.until) continue;
       const stats = last?.routes[leg.routeId];
       const lf = stats && stats.seats > 0 ? stats.pax / stats.seats : 0.8;
       const people = Math.round(a.seats * Math.min(1, lf));
@@ -444,6 +474,7 @@ export function failureStarts(state: GameState, world: EngineWorld, aircraftId: 
   // Stranded passengers rate the airline badly (the reputation counts them with last week's flyers).
   const rep = state.reputation[a.airlineId];
   if (rep && pax > 0) addExperience(rep, { Y: { pax, product: 0, age: 0, value: 0, crowd: 0, disruption: -40 * pax } });
+  if (cover) postMessage(state, { airlineId: a.airlineId, kind: 'occCover', level: 'info', params: { registration: a.registration, by: state.aircraft[cover]?.registration ?? '' } });
   postMessage(state, {
     airlineId: a.airlineId,
     kind: 'failure',
