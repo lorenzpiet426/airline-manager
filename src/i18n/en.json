@@ -1403,7 +1403,8 @@
       "switchModel": "Switch to the {{model}} model: we have lost about {{loss}} a week for three months. With the same routes — tickets priced as that model does, with its extras, sales channels, service, crew pay and head office — we would earn clearly more.",
       "createLayout": "Standard layout for the {{type}} ({{aircraft}} aircraft): “{{name}}”, {{cabin}}.",
       "refitAtCheck": "Refit {{registration}} to “{{layout}}” ({{cabin}}) with its next heavy check (due {{due}}): no extra days out of service.",
-      "refitNow": "Refit {{registration}} to “{{layout}}” ({{cabin}}) now: {{days}} days out of service."
+      "refitNow": "Refit {{registration}} to “{{layout}}” ({{cabin}}) now: {{days}} days out of service.",
+      "basePlan": "Open a base at {{airport}} ({{city}}) with a leased {{type}} flying {{routes}} routes from there."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -3711,21 +3712,41 @@
         "routes_one": "opens {{routes}} a week when it arrives",
         "routes_other": "opens {{count}} routes when it arrives: {{routes}} a week",
         "takesOver": "takes over all flights of {{registration}}, which then leaves the fleet",
-        "more": "more round trips on {{route}}, planned when it arrives"
+        "more": "more round trips on {{route}}, planned when it arrives",
+        "base": "opens a base at {{airport}}: set-up ≈ {{setup}}, running ≈ {{yearly}} a year",
+        "modelRoutes_one": "keeps its {{count}} route and the timetable",
+        "modelRoutes_other": "keeps its {{count}} routes and the timetable",
+        "season_one": "{{station}}: {{flights}} flight moves to new times from the season's first day",
+        "season_other": "{{station}}: {{flights}} flights move to new times from the season's first day"
       },
       "revenue": {
-        "fares": "entry fares (of the market fare): {{fares}}"
+        "fares": "entry fares (of the market fare): {{fares}}",
+        "modelFares": "all fares to {{share}} % of today's (the extras come on top)"
       },
       "product": {
         "layout": "arrives in our standard cabin “{{name}}” ({{cabin}}), fitted free before delivery",
-        "noLayout": "arrives in its previous cabin ({{cabin}}); there is no standard layout for the type yet"
+        "noLayout": "arrives in its previous cabin ({{cabin}}); there is no standard layout for the type yet",
+        "modelCabin": "cabins stay as they are until you refit them (no head of product)",
+        "modelCabinHead": "the head of product proposes the new model's cabins as refits, with the next checks"
       },
       "hr": {
         "crewsThere": "pilots of the {{family}} family are there",
         "hire_one": "hires {{count}} more {{family}} pilot, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
         "hire_other": "hires {{count}} more {{family}} pilots, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
         "newFamily_one": "a new pilot family ({{family}}): {{count}} pilot to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
-        "newFamily_other": "a new pilot family ({{family}}): {{count}} pilots to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}"
+        "newFamily_other": "a new pilot family ({{family}}): {{count}} pilots to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
+        "modelCrew": "crew pay {{pay}} %, flying hours per crew member {{hours}} %: expect hard wage talks",
+        "seasonCrews": "crews are there for the season",
+        "seasonCrewsShort_one": "{{count}} crew member short when the season starts: HR hires or books agency crews",
+        "seasonCrewsShort_other": "{{count}} crew members short when the season starts: HR hires or books agency crews"
+      },
+      "fleet": {
+        "stationed": "leases a {{type}} ({{seats}} seats) stationed at {{airport}}",
+        "seasonFleet": "in the season {{arriving}} aircraft arrive and {{leaving}} leases end"
+      },
+      "maintenance": {
+        "seasonChecks_one": "{{count}} heavy check falls in the season",
+        "seasonChecks_other": "{{count}} heavy checks fall in the season"
       }
     }
   }

@@ -15,7 +15,7 @@ import { AGENCY_WEEKS, CREW_RESERVE, HIRE_WEEKS, PILOT_HOURS_YEAR, ratingFamily,
 import { newPriceUsd, OPTION_FEE_SHARE, orderBlock, PAYMENT_PLAN } from '../data/factory';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
-import { stationOf } from './bases';
+import { baseRight, BASE_RUN_USD_YEAR, BASE_SETUP_USD, stationOf, stationsOf } from './bases';
 import { overheadFactor, setupOf } from './businessModel';
 import { cabinCode, standardCabin, stylesFor, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
 import { layoutsOf } from './layouts';
@@ -689,6 +689,8 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     report.proposed++;
   }
   airline.mgmt!.fleetReport = report;
+  // A new base (twice a year at most, with the head of network): one plan for the base and its aircraft.
+  if (!weak) basePlanReview(state, world, airline, m, spare);
 }
 
 // ─── Fleet plan orders ──────────────────────────────────────────────────────────
@@ -1197,3 +1199,78 @@ export function aircraftParts(state: GameState, world: EngineWorld, airline: Air
   else parts.push(part('hr', 'hire', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, ready }));
   return parts;
 }
+
+// ─── A new base as a joint plan (2026-12-09) ─────────────────────────────────────
+
+/** A base is looked at at most this often (days), and only while the airline earns money. */
+const BASE_REVIEW_DAYS = 182;
+
+/**
+ * Heads of fleet and network together: is there an airport in the airline's market (own country, EU single market)
+ * where a base with one leased aircraft would earn money — its routes from there at their entry fares, the aircraft, the
+ * crews at local pay and the base's running costs? Proposed as one plan: open the base and lease the aircraft for it;
+ * the routes open when it arrives.
+ */
+export function basePlanReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager, spareBook: number): void {
+  const mg = airline.mgmt!;
+  if (state.time - (mg.reviewed.base ?? -Infinity) < BASE_REVIEW_DAYS * DAY || !earning(state, airline)) return;
+  mg.reviewed.base = state.time;
+  const hub = world.airportById.get(airline.hubId);
+  if (!hub) return;
+  const stations = new Set(stationsOf(airline));
+  const toBook = usdToBook(state, airline.currency);
+  const level = priceLevelAt(state.time);
+  const setupUsd = BASE_SETUP_USD * level;
+  const runWeekUsd = (BASE_RUN_USD_YEAR * level) / 52;
+  // The airline's most common aircraft category (a base flies what the airline knows).
+  const counts = new Map<AircraftCategory, number>();
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) counts.set(getAircraftType(a.typeId).category, (counts.get(getAircraftType(a.typeId).category) ?? 0) + 1);
+  const category = [...counts].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'narrowbody';
+  const allowed = [...world.airportById.values()].filter(
+    (a) => !stations.has(a.id) && (a.size === 'large' || a.size === 'medium') && a.marketPop >= 800_000 && distanceKm(a, hub) >= 300 && !baseRight(state, world, airline, a.id),
+  );
+  // The biggest markets, and big markets with few routes today (where real airlines open bases: less competition).
+  const routesAt = (a: Airport) => world.realAirlines?.routesAt(a.id).length ?? 0;
+  const biggest = [...allowed].sort((x, y) => y.marketPop - x.marketPop).slice(0, 3);
+  const underserved = allowed.filter((a) => routesAt(a) >= 15).sort((x, y) => y.marketPop / (20 + routesAt(y)) - x.marketPop / (20 + routesAt(x))).slice(0, 4);
+  const candidates = [...new Set([...biggest, ...underserved])];
+  const sigma = noiseOf(m);
+  const ideas: ChoiceIdea[] = [];
+  for (const base of candidates) {
+    const need: Need = { key: `base|${base.id}`, reason: 'newRoute', station: base.id, minSeats: 100, maxSeats: 240, rangeKm: 2500, runwayM: longestRunway(base), category, from: state.time, to: state.time + 200 * DAY };
+    const leases = optionsFor(state, airline, need).filter((o) => o.how === 'lease');
+    let best: { o: FleetOption; routes: PlannedRoute[]; truth: number } | null = null;
+    for (const o of leases.slice(0, 4)) {
+      const r = newRouteValue(state, world, airline, o, base, destinationsFrom(state, world, airline, base));
+      if (!r) continue;
+      const overhead = (overheadPerDayUsd(world, base.country, 1) - overheadPerDayUsd(world, base.country, 0)) * 7 * level * overheadFactor(airline);
+      const truth = r.value - o.weeklyUsd - overhead - runWeekUsd;
+      if (!best || truth > best.truth) best = { o, routes: r.routes, truth };
+    }
+    if (!best || (setupUsd + best.o.upfrontUsd) * toBook > spareBook) continue;
+    const est = best.truth + gauss(`base|${base.id}|${state.time}`) * sigma * 0.25 * best.o.weeklyUsd;
+    if (est <= P.minGainShare * best.o.weeklyUsd) continue;
+    const plan: AircraftPlan = { reason: 'newRoute', station: base.id, destinationId: best.routes[0]!.d.id, destinations: best.routes.map((r) => r.d.id), frequencies: best.routes.map((r) => r.freq), fares: best.routes.map((r) => r.fare) };
+    const parts = aircraftParts(state, world, airline, best.o, need, plan);
+    parts.unshift({ dept: 'network', key: 'base', params: { airport: base.iata ?? base.id, setup: Math.round(setupUsd), yearly: Math.round(BASE_RUN_USD_YEAR * level) }, ...(headsOf(state, airline).network ? { name: headsOf(state, airline).network!.name } : {}) });
+    parts.splice(1, 0, { dept: 'fleet', key: 'stationed', params: { type: best.o.type.name, seats: best.o.seats, airport: base.iata ?? base.id }, name: m.name });
+    const spread = 1.3 * sigma * 0.25 * best.o.weeklyUsd;
+    ideas.push({
+      kind: 'basePlan',
+      target: 'base',
+      params: { airport: base.iata ?? base.id, city: base.city, type: best.o.type.name, routes: best.routes.length },
+      command: {
+        type: 'ApplyPlan',
+        airlineId: airline.id,
+        payload: { commands: [{ type: 'OpenBase', airlineId: airline.id, payload: { airportId: base.id } }, { type: 'AcquireAircraft', airlineId: airline.id, payload: { how: 'lease', offerId: best.o.offerId!, plan } }] },
+      },
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(best.truth),
+      parts,
+      memo: { low: Math.round(est - spread), high: Math.round(est + spread), cashNowUsd: Math.round(setupUsd + best.o.upfrontUsd), startAt: best.o.arrival, facts: { type: best.o.type.name, rentUsd: Math.round(best.o.priceUsd), costWeekUsd: Math.round(best.o.weeklyUsd + runWeekUsd) } },
+    });
+  }
+  if (ideas.length) proposeChoice(state, world, airline, 'fleet', m, ideas, true);
+}
+
+const longestRunway = (a: Airport) => Math.max(0, ...a.runways.filter((r) => r.surface !== 'soft').map((r) => r.lengthM));

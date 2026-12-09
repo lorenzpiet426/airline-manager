@@ -495,6 +495,14 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
+/** A joint plan (2026-12-09): several commands approved together — all happen, or none (e.g. open a base and lease the
+ * aircraft stationed there). */
+export interface ApplyPlan {
+  type: 'ApplyPlan';
+  airlineId: string;
+  payload: { commands: Command[] };
+}
+
 /** Standard cabin layouts (2026-12-08): create or change one, remove it, give an aircraft one (refit now or at the
  * next heavy check; free before delivery). */
 export interface LayoutCommand {
@@ -534,7 +542,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -772,6 +780,20 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
       return withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes));
+    }
+    case 'ApplyPlan': {
+      // All or nothing: the game as it was comes back if one step fails.
+      const before = structuredClone(state);
+      let last: CommandResult = { ok: true };
+      for (const c of command.payload.commands) {
+        last = applyCommand(state, world, c);
+        if (!last.ok) {
+          for (const k of Object.keys(state) as (keyof GameState)[]) delete state[k];
+          Object.assign(state, before);
+          return last;
+        }
+      }
+      return last;
     }
     case 'SetLayout': {
       const p = command.payload;

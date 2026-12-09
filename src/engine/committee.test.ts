@@ -13,7 +13,8 @@ import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
-import { opinionsOn } from './committee';
+import { modelParts, opinionsOn, seasonParts } from './committee';
+import { basePlanReview } from './fleetPlanning';
 import { createGame } from './game';
 import { ensureMaint } from './maintenance';
 import { hireManager, propose } from './managers';
@@ -100,5 +101,67 @@ describe('managers working together', () => {
     expect(report!.items.length).toBe(7);
     expect(report!.items.find((i) => i.dept === 'product')?.key).toBe('noHead');
     expect(state.messages.some((m) => m.kind === 'managementMeeting')).toBe(true);
+  }, slow(120_000));
+
+  it('a joint plan is all or nothing: a base whose aircraft can\'t be leased is not opened', () => {
+    const { state, airlineId } = startup();
+    const r = applyCommand(state, world, {
+      type: 'ApplyPlan',
+      airlineId,
+      payload: { commands: [{ type: 'OpenBase', airlineId, payload: { airportId: 'EDDM' } }, { type: 'AcquireAircraft', airlineId, payload: { how: 'lease', offerId: 'nope', plan: { reason: 'newRoute', station: 'EDDM' } } }] },
+    });
+    expect(r.ok).toBe(false);
+    expect(state.airlines[airlineId]!.bases ?? []).toHaveLength(0);
+  });
+
+  it('an approved base plan opens the base and stations its leased aircraft there', () => {
+    const { state, airlineId } = startup();
+    const offer = state.market.offers.find((o) => getAircraftType(o.typeId).category === 'narrowbody')!;
+    const r = applyCommand(state, world, {
+      type: 'ApplyPlan',
+      airlineId,
+      payload: { commands: [{ type: 'OpenBase', airlineId, payload: { airportId: 'EDDM' } }, { type: 'AcquireAircraft', airlineId, payload: { how: 'lease', offerId: offer.id, plan: { reason: 'newRoute', station: 'EDDM', destinations: ['LEPA'], frequencies: [7], fares: [0.9] } } }] },
+    });
+    expect(r.ok).toBe(true);
+    expect(state.airlines[airlineId]!.bases!.map((b) => b.airportId)).toContain('EDDM');
+    const a = Object.values(state.aircraft).find((x) => x.plan?.station === 'EDDM')!;
+    expect(a.baseId).toBe('EDDM');
+  });
+
+  it('model change and season plans carry each department\'s part', () => {
+    const { state, airlineId } = startup();
+    const airline = state.airlines[airlineId]!;
+    for (const d of ['network', 'hr', 'product'] as Department[]) hire(state, airlineId, d, 3);
+    const parts = modelParts(state, airline, 'lowcost', 0.85, 0.9, 1.1);
+    expect(parts.map((x) => `${x.dept}:${x.key}`)).toEqual(['network:modelRoutes', 'revenue:modelFares', 'hr:modelCrew', 'product:modelCabinHead']);
+    expect(parts.find((x) => x.dept === 'hr')!.params).toMatchObject({ pay: -10, hours: 10 });
+    expect(parts.find((x) => x.dept === 'network')!.name).toBeDefined();
+    const season = seasonParts(state, world, airline, 'LOWW', simTime(2027, 3, 28), 12);
+    expect(season.map((x) => x.dept)).toEqual(['network', 'fleet', 'maintenance', 'hr']);
+  });
+
+  it('the heads of fleet and network propose a base with its aircraft as one plan', () => {
+    const { state, airlineId } = startup();
+    delete state.airlines[airlineId]!.crew;
+    for (const d of ['fleet', 'network'] as Department[]) hire(state, airlineId, d, 4);
+    const airline = state.airlines[airlineId]!;
+    // Earning money for the last eight weeks (a base is only looked at then).
+    advance(state, world, state.time + 9 * 7 * 1440);
+    for (const w of state.finance[airlineId]!.history.slice(-8)) w.lines.revenue += 2_000_000;
+    airline.mgmt!.reviewed = {};
+    basePlanReview(state, world, airline, airline.mgmt!.heads.fleet!, 1e9);
+    const p = airline.mgmt!.proposals.find((x) => x.kind === 'basePlan');
+    if (!p) {
+      // Nowhere pays right now: the head said nothing (that is allowed), but then the review must have run.
+      expect(airline.mgmt!.reviewed.base).toBe(state.time);
+      return;
+    }
+    const first = p.options?.[0] ?? p;
+    expect(first.parts!.map((x) => `${x.dept}:${x.key}`)).toEqual(expect.arrayContaining(['network:base', 'fleet:stationed', 'network:routes', 'hr:crewsThere']));
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id, ...(p.options ? { optionId: p.options[0]!.id } : {}) } }).ok).toBe(true);
+    const base = airline.bases!.at(-1)!;
+    const a = Object.values(state.aircraft).find((x) => x.plan?.station === base.airportId)!;
+    expect(a.baseId).toBe(base.airportId);
+    expect(a.plan!.destinations!.length).toBeGreaterThan(0);
   }, slow(120_000));
 });

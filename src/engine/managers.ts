@@ -5,7 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
-import { holdMeeting, opinionsOn } from './committee';
+import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { productReview } from './product';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
@@ -611,6 +611,8 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
       actualUsd: Math.round(o.gain),
       changes: preview(state, world, airline, o.pkg),
       ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt } : {}),
+      // A season plan (2026-12-09): what fleet, maintenance and HR bring to the new season.
+      ...(pick.effectiveAt ? { parts: seasonParts(state, world, airline, String(o.params.station ?? airline.hubId), pick.effectiveAt, preview(state, world, airline, o.pkg).length) } : {}),
     });
   }
 }
@@ -702,6 +704,8 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       command: { type: 'SwitchModel', airlineId: airline.id, payload: { model, ...(next.mult !== 1 ? { fareMult: next.mult } : {}) } },
       forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
+      // A joint plan (2026-12-09): fares, crews and cabins change with the model.
+      parts: modelParts(state, airline, model, next.mult, crewPayFactor(who) / crewPayFactor(airline), crewHoursFactor(who) / crewHoursFactor(airline)),
       memo: {
         low: Math.round(est - spread),
         high: Math.round(est + spread),

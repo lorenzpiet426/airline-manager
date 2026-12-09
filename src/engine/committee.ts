@@ -17,7 +17,7 @@ import { layoutStatus } from './layouts';
 import { dueOf } from './maintenance';
 import { headsOf } from './managers';
 import { aircraftHours, pairsOfAircraft } from './schedule';
-import type { Airline, GameState, Manager, MeetingItem, MeetingReport, Opinion } from './state';
+import type { Airline, GameState, Manager, MeetingItem, MeetingReport, Opinion, PackagePart } from './state';
 import { MINUTES_PER_DAY, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
@@ -170,7 +170,10 @@ export function opinionsOn(state: GameState, world: EngineWorld, airline: Airlin
   const out: Opinion[] = [];
   for (const [dept, m] of Object.entries(heads) as [Department, Manager | undefined][]) {
     if (!m || dept === from) continue;
-    const raw = view(state, world, airline, dept, c);
+    // A joint plan: the department's view of its steps (the most critical one counts).
+    const steps = c.type === 'ApplyPlan' ? c.payload.commands : [c];
+    const rank = { against: 0, concern: 1, support: 2 } as const;
+    const raw = steps.map((x) => view(state, world, airline, dept, x)).filter((x): x is Raw => !!x).sort((x, y) => rank[x.stance] - rank[y.stance])[0] ?? null;
     if (!raw) continue;
     // A misjudgement: support where there is reason for concern, or the other way round.
     const wrong = h01(`${m.id}|${key}`) < JUDGEMENT_NOISE[Math.min(5, Math.max(1, m.skill)) - 1]! * 0.5;
@@ -257,4 +260,39 @@ export function holdMeeting(state: GameState, world: EngineWorld, airline: Airli
   const report: MeetingReport = { at: state.time, items: items(state, world, airline), plan: plan(state, airline), waiting: mg.proposals.filter((p) => !p.advice).length };
   mg.meetings = [...(mg.meetings ?? []), report].slice(-MAX_MEETINGS);
   return report;
+}
+
+// ─── Parts of joint plans for a business-model change and a season (2026-12-09) ──
+
+const partOf = (state: GameState, airline: Airline, dept: Department, key: string, params: Record<string, string | number>): PackagePart => {
+  const m = headsOf(state, airline)[dept];
+  return { dept, key, params, ...(m ? { name: m.name } : {}) };
+};
+
+/** A model change: routes and timetable kept, fares, crews' pay and hours, the cabins to come. */
+export function modelParts(state: GameState, airline: Airline, model: string, fareMult: number, payRatio: number, hoursRatio: number): PackagePart[] {
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter).length;
+  return [
+    partOf(state, airline, 'network', 'modelRoutes', { count: routes }),
+    partOf(state, airline, 'revenue', 'modelFares', { share: Math.round(fareMult * 100) }),
+    partOf(state, airline, 'hr', 'modelCrew', { pay: Math.round((payRatio - 1) * 100), hours: Math.round((hoursRatio - 1) * 100) }),
+    partOf(state, airline, 'product', headsOf(state, airline).product ? 'modelCabinHead' : 'modelCabin', { model }),
+  ];
+}
+
+/** A season's timetable: flights changed from the season's first day, aircraft coming and going, heavy checks in the
+ * season, crews short when it starts. */
+export function seasonParts(state: GameState, world: EngineWorld, airline: Airline, station: string, from: SimTime, changed: number): PackagePart[] {
+  const until = from + 182 * DAY;
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt < until).length;
+  const leaving = fleet.filter((a) => a.lease && a.lease.endAt > state.time && a.lease.endAt < until).length;
+  const checks = fleet.filter((a) => a.maint?.plan && a.maint.plan.start < until).length;
+  const short = crewShortWithin(state, world, airline.id, Math.max(0, Math.round((from - state.time) / DAY)));
+  return [
+    partOf(state, airline, 'network', 'season', { station: world.airportById.get(station)?.iata ?? station, flights: changed }),
+    partOf(state, airline, 'fleet', 'seasonFleet', { arriving, leaving }),
+    partOf(state, airline, 'maintenance', 'seasonChecks', { count: checks }),
+    partOf(state, airline, 'hr', short > 0 ? 'seasonCrewsShort' : 'seasonCrews', { count: Math.round(short) }),
+  ];
 }

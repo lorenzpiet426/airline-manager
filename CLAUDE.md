@@ -583,7 +583,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Standard cabin layouts** (built): up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
 | 2026-12-08 | **Head of product** (built; 7th department) proposes layouts and refits; **managers work together** on proposals (partly: product judges cabins with the network's timetable and fares; more to be agreed) | Owner request |
 | 2026-12-08 | (planned) **Managers work together**: big decisions as **joint packages** (one memo, one approval: each department's part) for **new aircraft, a new base/hub, a business-model change and a season plan**; heads **may disagree** (each from their department's view; the memo shows where and why; better heads are wrong less often); a **monthly management meeting** report (each head's top issue, the plan for the coming months, decisions waiting) | Owner interview (all recommended) |
-| 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan ✅ → 4 base, model change and season plans | Each step testable on its own |
+| 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan ✅ → 4 base, model change and season plans ✅ | Each step testable on its own |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1942,6 +1942,27 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Known: a swapped aircraft away on a night stop may "jump" back to its own rotation the next day (labels only, the
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
+- **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-09 — Session 68 (managers together: base, model-change and season plans) ✅
+- Step 4 of 4 (managers working together complete). Command **`ApplyPlan`** (several commands approved together, all or
+  nothing: the game is restored if a step fails).
+- **Base plan** (`basePlanReview` in fleetPlanning.ts, end of the head of fleet's monthly review, at most every 182 days,
+  only while the airline earns money, not with a weak rating): candidates = the 3 biggest markets plus 4 big markets with
+  few routes today (≥ 15 real routes) in the airline's market (`baseRight`), ≥ 300 km from the hub; for each the best of
+  4 lease offers of the airline's main category is valued with `newRouteValue` from there (routes, entry fares, crews)
+  minus the aircraft, head office and base running costs; proposed as a choice of bases: `ApplyPlan` [`OpenBase`,
+  `AcquireAircraft` (lease, plan with the routes)] with parts (network: base set-up and yearly cost, fleet: the aircraft
+  stationed there, network routes, revenue fares, product cabin, HR crews). In a Vienna test startup nothing paid
+  (Madrid −€71 k, Berlin −€24 k, Barcelona −€103 k a week for one aircraft), so nothing was proposed.
+- **Model change** (`modelReview`): parts via `modelParts` (committee.ts): routes and timetable kept, fares to x %, crew pay
+  and hours change, cabins (the head of product proposes refits, or nothing without one).
+- **Season plan** (the wave rebuild before each IATA season): parts via `seasonParts`: flights moved from the season's
+  first day, aircraft arriving and leases ending in the season, heavy checks in it, crews short at its start.
+- Opinions read every step of an `ApplyPlan` (the most critical view per department counts).
+- Texts EN/DE (`committee.part.*`, proposal `basePlan`); Parts formats set-up and yearly costs.
+- Tests: committee.test.ts 7 (plan all-or-nothing, approved base plan opens the base and stations the aircraft, model and
+  season parts, base review).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
 ### 2026-12-09 — Session 67 (managers together: joint aircraft plan) ✅

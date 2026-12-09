@@ -531,6 +531,8 @@ function Parts({ list }: { list?: PackagePart[] }) {
     ...p,
     count: Number(p.count ?? p.pilots ?? 0),
     ...(p.cost !== undefined ? { cost: formatMoney(language, { amount: Number(p.cost), currency: 'USD' }) } : {}),
+    ...(p.setup !== undefined ? { setup: formatMoney(language, { amount: Number(p.setup), currency: 'USD' }) } : {}),
+    ...(p.yearly !== undefined ? { yearly: formatMoney(language, { amount: Number(p.yearly), currency: 'USD' }) } : {}),
     ...(p.ready ? { ready: formatGameDate(language, new Date(String(p.ready)), false) } : {}),
   });
   return (

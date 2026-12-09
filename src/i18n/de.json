@@ -1403,7 +1403,8 @@
       "switchModel": "Wechsel zum Modell {{model}}: Wir verlieren seit drei Monaten etwa {{loss}} pro Woche. Mit denselben Strecken — Tickets so bepreist wie bei diesem Modell, mit seinen Zusatzerlösen, Vertriebswegen, Service, Crew-Bezahlung und Verwaltung — würden wir deutlich mehr verdienen.",
       "createLayout": "Standard-Kabine für die {{type}} ({{aircraft}} Flugzeuge): „{{name}}“, {{cabin}}.",
       "refitAtCheck": "{{registration}} beim nächsten schweren Check (fällig {{due}}) auf „{{layout}}“ ({{cabin}}) umbauen: keine zusätzlichen Tage am Boden.",
-      "refitNow": "{{registration}} jetzt auf „{{layout}}“ ({{cabin}}) umbauen: {{days}} Tage außer Betrieb."
+      "refitNow": "{{registration}} jetzt auf „{{layout}}“ ({{cabin}}) umbauen: {{days}} Tage außer Betrieb.",
+      "basePlan": "Eine Basis in {{airport}} ({{city}}) eröffnen, mit einer geleasten {{type}}, die von dort {{routes}} Strecken fliegt."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -3711,21 +3712,41 @@
         "routes_one": "eröffnet bei Ankunft {{routes}} pro Woche",
         "routes_other": "eröffnet bei Ankunft {{count}} Strecken: {{routes}} pro Woche",
         "takesOver": "übernimmt alle Flüge von {{registration}}, das dann die Flotte verlässt",
-        "more": "mehr Umläufe auf {{route}}, geplant bei Ankunft"
+        "more": "mehr Umläufe auf {{route}}, geplant bei Ankunft",
+        "base": "eröffnet eine Basis in {{airport}}: Aufbau ≈ {{setup}}, Betrieb ≈ {{yearly}} pro Jahr",
+        "modelRoutes_one": "behält seine {{count}} Strecke und den Flugplan",
+        "modelRoutes_other": "behält seine {{count}} Strecken und den Flugplan",
+        "season_one": "{{station}}: {{flights}} Flug bekommt ab dem ersten Tag der Saison eine neue Zeit",
+        "season_other": "{{station}}: {{flights}} Flüge bekommen ab dem ersten Tag der Saison neue Zeiten"
       },
       "revenue": {
-        "fares": "Einstiegstarife (vom Marktpreis): {{fares}}"
+        "fares": "Einstiegstarife (vom Marktpreis): {{fares}}",
+        "modelFares": "alle Tarife auf {{share}} % der heutigen (die Extras kommen dazu)"
       },
       "product": {
         "layout": "kommt in unserer Standard-Kabine „{{name}}“ ({{cabin}}), vor der Auslieferung gratis eingebaut",
-        "noLayout": "kommt in ihrer bisherigen Kabine ({{cabin}}); für den Typ gibt es noch keine Standard-Kabine"
+        "noLayout": "kommt in ihrer bisherigen Kabine ({{cabin}}); für den Typ gibt es noch keine Standard-Kabine",
+        "modelCabin": "die Kabinen bleiben, bis du sie umbaust (keine Produktleitung)",
+        "modelCabinHead": "die Produktleitung schlägt die Kabinen des neuen Modells als Umbauten mit den nächsten Checks vor"
       },
       "hr": {
         "crewsThere": "Pilotinnen und Piloten der {{family}}-Familie sind da",
         "hire_one": "stellt {{count}} weitere {{family}}-Pilotin oder -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
         "hire_other": "stellt {{count}} weitere {{family}}-Pilotinnen und -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
         "newFamily_one": "eine neue Pilotenfamilie ({{family}}): {{count}} Person einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
-        "newFamily_other": "eine neue Pilotenfamilie ({{family}}): {{count}} Personen einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}"
+        "newFamily_other": "eine neue Pilotenfamilie ({{family}}): {{count}} Personen einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
+        "modelCrew": "Crewlohn {{pay}} %, Flugstunden pro Crewmitglied {{hours}} %: harte Lohnverhandlungen zu erwarten",
+        "seasonCrews": "die Crews für die Saison sind da",
+        "seasonCrewsShort_one": "zu Saisonbeginn fehlt {{count}} Crewmitglied: die Personalabteilung stellt ein oder bucht Agentur-Crews",
+        "seasonCrewsShort_other": "zu Saisonbeginn fehlen {{count}} Crewmitglieder: die Personalabteilung stellt ein oder bucht Agentur-Crews"
+      },
+      "fleet": {
+        "stationed": "least eine {{type}} ({{seats}} Sitze), stationiert in {{airport}}",
+        "seasonFleet": "in der Saison kommen {{arriving}} Flugzeuge und enden {{leaving}} Leasings"
+      },
+      "maintenance": {
+        "seasonChecks_one": "{{count}} schwerer Check fällt in die Saison",
+        "seasonChecks_other": "{{count}} schwere Checks fallen in die Saison"
       }
     }
   }
