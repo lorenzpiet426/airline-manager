@@ -1961,7 +1961,13 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Tests: `layouts.test.ts` (4); managers candidate count 21.
 - Verified in browser (Austrian takeover): Cabins tab per type, adding "J20 Y142" makes all 29 A320ceo standard, phone
   375 px without sideways scrolling.
-- Still open from the owner: share price 521 and the idle subsidiary with heads (need the owner's save).
+- Owner's save "Atlantic Airways 2041-10-24" (BER, network, 40 aircraft): **share price ≈ €455–527 is right**:
+  revenue €1.86 bn and result €349 m in 12 months (18.7 %), €1.36 bn cash, no loans → value ≈ €4.6 bn on only
+  10.2 m shares. **Atlantic Go** (ultra-low-cost subsidiary at BER) had heads of revenue, fleet, maintenance and HR but
+  **none of network**; with the parent's head (fix above) it still finds nothing: its 4 jets (E145/E170/E190/E195,
+  48–120 seats) lose ≈ €2 k a week as ultra-low-cost on the best route (BER–ARN) and earn only €3–5 k as
+  low-cost/regional; even a 189-seat 737 MAX would earn ≈ €8 k (BER–DEL) — Berlin is full of low-cost rivals and the
+  parent's own flights. Fixed the message "would lose −3,497" → `noProfitableRouteThin` ("would earn only …").
 
 ### 2026-12-08 — Session 64 (fix: idle subsidiary, money not visible) ✅
 - Owner report: an ultra-low-cost subsidiary got no advice and sat idle with bought aircraft; founding, buying used and

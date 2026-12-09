@@ -343,7 +343,8 @@
     "acmiGrounded": "{{registration}} kann heute nicht für {{client}} fliegen (Check, Defekt oder Umbau): kein Geld für den Tag, und der Kunde vertraut dir weniger.",
     "occDay": "Einsatzsteuerung heute: {{moved}} Umläufe mit einem anderen Flugzeug, {{wet}} im Wetlease ({{amount}}), {{cancelled}} gestrichen.",
     "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist.",
-    "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}."
+    "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}.",
+    "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen."
   },
   "newGame": {
     "scenarioTitle": "Szenario",

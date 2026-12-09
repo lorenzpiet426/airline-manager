@@ -343,7 +343,8 @@
     "acmiGrounded": "{{registration}} can't fly for {{client}} today (check, failure or refit): no pay for the day, and the client trusts you less.",
     "occDay": "Ops control today: {{moved}} rotations on another aircraft, {{wet}} wet-leased ({{amount}}), {{cancelled}} cancelled.",
     "occCover": "{{registration}} has a technical problem: {{by}} takes over its flights until it is repaired.",
-    "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}."
+    "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}.",
+    "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model."
   },
   "newGame": {
     "scenarioTitle": "Scenario",

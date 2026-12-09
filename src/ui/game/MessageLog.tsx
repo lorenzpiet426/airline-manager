@@ -332,6 +332,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
           why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' })).join(', '),
         });
       case 'noProfitableRoute':
+        // The best route earns a little, but too little to propose (shown as "earns only", not as a negative loss).
+        if (Number(p.loss) < 0) return t('msg.noProfitableRouteThin', { registration: p.registration, route: p.route, frequency: p.frequency, earn: formatMoney(language, { amount: -Number(p.loss), currency: String(p.currency) }) });
         return t(Number(p.wide) ? 'msg.noProfitableRouteWide' : 'msg.noProfitableRoute', { registration: p.registration, route: p.route, frequency: p.frequency, loss: formatMoney(language, { amount: Number(p.loss), currency: String(p.currency) }) });
       case 'startupNoPlan':
         return t('msg.startupNoPlan', { hub: p.hub, model: t(`business.model.${p.model}`) });
