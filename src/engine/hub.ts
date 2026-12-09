@@ -9,6 +9,7 @@
 // Lounges: an own lounge at the hub (size and quality chosen by the player) replaces the contract lounge the airline
 // otherwise pays per business and first class passenger; it costs building and running, and premium passengers rate it
 // (too small: crowded). At outstations where a partner has its hub, the partner's lounge is used.
+import { outOfSeason } from './seasons';
 import { groupIds } from './group';
 import type { Airport } from '../data/types';
 import type { GroundContext } from './economics';
@@ -102,7 +103,7 @@ export function hubGates(state: GameState, world: EngineWorld, airlineId: string
   for (const pair of Object.values(state.flights)) {
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];
-    if (!route || !aircraft || pair.airlineId !== airlineId || route.originId !== hubId) continue;
+    if (!route || !aircraft || pair.airlineId !== airlineId || route.originId !== hubId || outOfSeason(route, state.time)) continue;
     const t = pairTimes(world, aircraft.typeId, route, pair, state.time);
     const list = moves.get(aircraft.id) ?? moves.set(aircraft.id, []).get(aircraft.id)!;
     for (let d = 0; d < 7; d++) {
@@ -170,7 +171,7 @@ export function hubGatesCached(state: GameState, world: EngineWorld, airlineId: 
   const g = gatesOf(state.airlines[airlineId], at);
   const key = `${airlineId}|${at}|${g?.contact ?? 0}|${g?.remote ?? 0}|${Object.values(state.flights)
     .filter((p) => p.airlineId === airlineId)
-    .map((p) => `${p.id}${p.dep}${p.days}${p.groundMin}${p.aircraftId}`)
+    .map((p) => `${p.id}${p.dep}${p.days}${p.groundMin}${p.aircraftId}${state.routes[p.routeId] && outOfSeason(state.routes[p.routeId]!, state.time) ? 'r' : ''}`)
     .join('')}`;
   let byAirport = hubCache.get(state);
   if (!byAirport) hubCache.set(state, (byAirport = new Map()));

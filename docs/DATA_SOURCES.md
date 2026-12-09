@@ -1267,6 +1267,23 @@ Rent and price effects (−20 % at 2× availability, +17 % at 0.6×) follow less
 Managers' job market: arrivals and stays are modelled (executive searches for airline department heads typically take
 2–4 months with a handful of candidates; retained search fees are about a third of the first year's pay).
 
+## Winter networks and seasonal demand (2026-12-10)
+- **Source:** Eurostat `avia_par_*` monthly tables, November 2023 – March 2024 (winter W23/24, the last complete winter:
+  the monthly tables reached December 2024 in December 2026). Same licence and processing as the summer file (larger value
+  of the two reporting sides per direction); flights and passengers only. Czechia's table returned HTTP 404 (its routes
+  are still measured from the other side). Downloaded 2026-12-10 → `tools/raw/eurostat-w23/` (not in git) →
+  `src/data/generated/routes-eurostat-winter.json` (10,194 directed routes, 112,486 flights a week; summer 12,315 routes).
+- **Examples (flights a week, summer → winter):** VIE–LHR 59 → 62, VIE–PMI 44 → 17, VIE–AYT 37 → 9, VIE–HER 15 → 0.5,
+  LGW–INN 4 → 24, VIE–TFS 8 → 12, BER–PMI 67 → 28.
+- **Rivals' flights:** in winter months = summer frequency × measured winter/summer flights (cap 4); winter-only routes
+  get their winter flights; in summer as before (summer data following the months). Routes nobody flies in a season rest
+  (also in the Austrian takeover's generated timetable).
+- **Demand:** in winter months on routes measured in both seasons = summer level × measured winter/summer passengers
+  (floor 10 %, cap 6×), spread over the winter months by the seasonal model; otherwise the seasonal model as before.
+  Before, a newcomer flew Greek islands in winter with demand at ≈ 65 % of summer and almost no rivals.
+- **Planner check (newcomer, A320neo, 7 a week, fare 85 %, route result before aircraft):** LGW–HER Jan −$91k / Jul
+  +$136k; LGW–TFS +$65k / +$130k; LGW–INN +$16k / −$69k; VIE–PMI +$57k / +$89k.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

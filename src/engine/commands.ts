@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { seasonProblem } from './seasons';
 import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
@@ -47,7 +48,7 @@ import { buyAircraft, cancelOrder, disposeAircraft, exerciseOption, extendLease,
 import type { CabinStyle } from './cabins';
 import type { HangarSize } from '../data/maintenance';
 import { buildHangar, moveCheck, type MaintError } from './maintenance';
-import type { Livery, CabinClass, CabinLayout, ClassFares, Controller, GameState, Route } from './state';
+import type { Livery, CabinClass, CabinLayout, ClassFares, Controller, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
@@ -98,6 +99,9 @@ export interface RouteSettings {
   classFares?: ClassFares;
   /** Detailed scheduling: the route's complete timetable (aircraftId/frequency are then taken from it). */
   flights?: FlightSpec[];
+  /** Seasonal route (2026-12-10): summer or winter only, optionally between two dates; null = all year (changing a
+   * route: undefined keeps its setting). */
+  season?: RouteSeason | null;
 }
 
 export interface OpenRoute {
@@ -571,6 +575,7 @@ export const MAX_FREQUENCY = 84;
 export type CommandError =
   | 'dismissed'
   | 'notDetailed'
+  | 'seasonInvalid'
   | 'nameLength'
   | 'iataFormat'
   | 'icaoFormat'
@@ -1331,9 +1336,14 @@ export function validateRoute(
   const fares = [settings.fareFactor, ...Object.values(settings.classFares ?? {})];
   const [low, high] = fareRange(state, from, to);
   if (!fares.every((f) => f >= low - 1e-9 && f <= high + 1e-9)) return 'fareInvalid';
+  if (seasonProblem(settings.season ?? undefined)) return 'seasonInvalid';
+  const existing = exceptRouteId ? state.routes[exceptRouteId] : undefined;
+  const season = settings.season === undefined ? existing?.season : (settings.season ?? undefined);
   if (state.options.scheduling === 'detailed') {
-    const existing = exceptRouteId ? state.routes[exceptRouteId] : undefined;
-    const route: Route = existing ?? { ...draftRoute(airlineId, from, to), id: '' };
+    const base: Route = existing ?? { ...draftRoute(airlineId, from, to), id: '' };
+    const route: Route = { ...base };
+    if (season) route.season = season;
+    else delete route.season;
     return validateSpecs(state, world, route, settings.flights ?? [])?.error ?? null;
   }
   const aircraft = state.aircraft[settings.aircraftId];
@@ -1343,7 +1353,7 @@ export function validateRoute(
   const type = getAircraftType(aircraft.typeId);
   const problem = checkRoute(world, type, from, to);
   if (problem) return problem;
-  const hours = aircraftHours(state, aircraft.id, exceptRouteId) + roundTripHours(type, distanceKm(from, to)) * settings.frequency;
+  const hours = aircraftHours(state, aircraft.id, exceptRouteId, season) + roundTripHours(type, distanceKm(from, to)) * settings.frequency;
   if (hours > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return 'aircraftBusy';
   return null;
 }
@@ -1391,6 +1401,7 @@ function openRoute(state: GameState, world: EngineWorld, airlineId: string, p: O
     classFares: { ...DEFAULT_CLASS_FARES, ...p.classFares },
     flightNumber,
     openedAt: state.time,
+    ...(p.season ? { season: p.season } : {}),
   };
   state.routes[route.id] = route;
   if (state.options.scheduling === 'detailed') setRoutePairs(state, route, p.flights ?? []);
@@ -1411,6 +1422,8 @@ function updateRoute(state: GameState, world: EngineWorld, airlineId: string, p:
   if (error) return fail(error);
   route.fareFactor = p.fareFactor;
   if (p.classFares) route.classFares = { ...route.classFares, ...p.classFares };
+  if (p.season === null) delete route.season;
+  else if (p.season) route.season = p.season;
   if (state.options.scheduling === 'detailed') {
     setRoutePairs(state, route, p.flights ?? []);
   } else {

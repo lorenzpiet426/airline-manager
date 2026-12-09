@@ -24,6 +24,7 @@ import { certified } from './group';
 import { typicalRentUsd } from './market';
 import { closureCancelsPair } from './closures';
 import { aircraftHours, busyIntervals, curfewProblem, grounded, pairBlocks, pairsOfAircraft, pairsOfRoute, plannedFlights } from './schedule';
+import { outOfSeason } from './seasons';
 import { nextSeasonStart } from './slots';
 import type { Airline, CharterContract, CharterKind, CharterState, CharterTender, GameState, PnlLines, Route } from './state';
 import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, startOfMonth, toDate, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
@@ -583,6 +584,8 @@ function markBlocks(state: GameState, world: EngineWorld, contract: CharterContr
 
 /** Is a charter route outside its contract's days at `time`? (the route stays a day longer for late returns) */
 export function charterOff(state: GameState, route: Route, time: SimTime): boolean {
+  // Seasonal routes (2026-12-10) rest out of their season the same way.
+  if (route.season && outOfSeason(route, time)) return true;
   if (!route.charter) return false;
   const c = state.charter?.contracts[route.charter];
   return !c || time < c.from || time >= c.until;

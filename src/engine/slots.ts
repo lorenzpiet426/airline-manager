@@ -79,11 +79,31 @@ export function slotNeeds(state: GameState, world: EngineWorld, airlineId: strin
   };
   // Slots are held by the player's group: the parent's and its own subsidiaries' flights together (Phase 11.3).
   const group = new Set(groupIds(state, airlineId));
+  // Seasonal routes (2026-12-10): summer and winter flights are counted apart; an hour needs the busier season's slots.
+  const winterOnly = new Map<string, number[]>();
+  const summerOnly = new Map<string, number[]>();
   for (const pair of Object.values(state.flights)) {
     if (!group.has(pair.airlineId)) continue;
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];
     if (!route || !aircraft) continue;
+    if (route.season) {
+      const target = route.season.kind === 'winter' ? winterOnly : summerOnly;
+      const t = pairTimes(world, aircraft.typeId, route, pair, state.time);
+      const put = (airportId: string, minuteOfWeek: number) => {
+        if (!slotAirport(airportId)) return;
+        const list = target.get(airportId) ?? target.set(airportId, new Array(HOURS_OF_WEEK).fill(0)).get(airportId)!;
+        list[Math.floor((((minuteOfWeek % 10080) + 10080) % 10080) / 60)]!++;
+      };
+      for (let d = 0; d < 7; d++) {
+        if (!hasDay(pair.days, d)) continue;
+        put(route.originId, d * 1440 + t.outDep);
+        put(route.originId, d * 1440 + t.backArr);
+        put(route.destinationId, d * 1440 + t.outArr);
+        put(route.destinationId, d * 1440 + t.backDep);
+      }
+      continue;
+    }
     const t = pairTimes(world, aircraft.typeId, route, pair, state.time);
     for (let d = 0; d < 7; d++) {
       if (!hasDay(pair.days, d)) continue;
@@ -93,6 +113,10 @@ export function slotNeeds(state: GameState, world: EngineWorld, airlineId: strin
       add(route.destinationId, base + t.outArr);
       add(route.destinationId, base + t.backDep);
     }
+  }
+  for (const id of new Set([...winterOnly.keys(), ...summerOnly.keys()])) {
+    const list = needs.get(id) ?? needs.set(id, new Array(HOURS_OF_WEEK).fill(0)).get(id)!;
+    for (let h = 0; h < HOURS_OF_WEEK; h++) list[h]! += Math.max(winterOnly.get(id)?.[h] ?? 0, summerOnly.get(id)?.[h] ?? 0);
   }
   return needs;
 }

@@ -13,6 +13,8 @@ import { ConnectionsView } from '../network/ConnectionsView';
 import { SlotsView } from '../network/SlotsView';
 import { HubView } from '../network/HubView';
 import { BasesView } from '../network/BasesView';
+import { SeasonPicker, seasonText } from '../network/SeasonPicker';
+import { nextPeriod, outOfSeason } from '../../engine/seasons';
 import { daysText, hhmmText, weekdayNames } from '../game/timetableText';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
@@ -54,7 +56,7 @@ import {
 } from '../../engine/economics';
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
-import type { Airline, CabinClass, ClassFares, GameState, Route } from '../../engine/state';
+import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason } from '../../engine/state';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
 import { fromDate, toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
@@ -246,6 +248,13 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
           </span>
         </div>
         <span className="chip chip--normal">{t('network.perWeek', { count: route.frequency })}</span>
+        {route.season && (
+          <span className={`chip ${outOfSeason(route, game.time) ? 'chip--caution' : 'chip--normal'}`}>
+            {outOfSeason(route, game.time)
+              ? t('season.restingUntil', { date: formatGameDate(language, toDate(nextPeriod(route.season, game.time)?.[0] ?? game.time), false) })
+              : seasonText(t, language, route.season)}
+          </span>
+        )}
       </div>
       <dl className="facts facts--compact">
         <dt>{t('network.aircraft')}</dt>
@@ -261,6 +270,8 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
         <dd className="mono">{departures.map(hhmmText).join(' · ') || '—'}</dd>
         <dt>{t('network.distance')}</dt>
         <dd className="mono">{formatNumber(language, route.distanceKm)} km</dd>
+        <dt>{t('season.label')}</dt>
+        <dd>{seasonText(t, language, route.season)}</dd>
         <dt>{t('network.fare')}</dt>
         <dd className="mono">{t('network.farePercent', { value: signed(route.fareFactor) })}</dd>
         {stats ? (
@@ -336,6 +347,8 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   const [specs, setSpecs] = useState<FlightSpec[]>(() =>
     route ? pairsOfRoute(game, route.id).map((p) => ({ id: p.id, aircraftId: p.aircraftId, dep: p.dep, days: p.days, groundMin: p.groundMin })) : [],
   );
+  // Seasonal routes (2026-12-10): all year, or summer or winter only.
+  const [season, setSeason] = useState<RouteSeason | null>(route?.season ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CommandError | null>(null);
   // Phase 7.2: the airport and hours without a free slot, after a refused plan; and a note after asking for slots.
@@ -353,10 +366,19 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
     setClassFares((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, clamp(v)])) as ClassFares);
   }, [fares]);
   const aircraft = game.aircraft[aircraftId];
-  const draft = useMemo(() => (hub && dest ? (route ?? draftRoute(airline.id, hub, dest)) : null), [hub, dest, route, airline.id]);
+  const draft = useMemo(() => {
+    if (!hub || !dest) return null;
+    const base: Route = { ...(route ?? draftRoute(airline.id, hub, dest)) };
+    if (season) base.season = season;
+    else delete base.season;
+    return base;
+  }, [hub, dest, route, airline.id, season]);
   const settings = detailed
-    ? { originId, aircraftId: specs[0]?.aircraftId ?? '', frequency: 0, fareFactor, classFares, flights: specs }
-    : { originId, aircraftId, frequency, fareFactor, classFares };
+    ? { originId, aircraftId: specs[0]?.aircraftId ?? '', frequency: 0, fareFactor, classFares, flights: specs, season }
+    : { originId, aircraftId, frequency, fareFactor, classFares, season };
+  // A seasonal route's forecast is for the middle of its next period (out of season it flies nothing).
+  const period = nextPeriod(season ?? undefined, game.time);
+  const forecastAt = period ? Math.round((period[0] + period[1]) / 2) : game.time;
   // The classes the route's aircraft offer (fares can be set for each of them).
   const offered = CLASSES.filter((cls) =>
     (detailed ? specs.map((x) => x.aircraftId) : [aircraftId]).some((id) => game.aircraft[id]?.cabin.some((s) => s.cls === cls)),
@@ -390,12 +412,14 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       : { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: dest.id, ...settings } };
     const result = applyCommand(sim, engineWorld, command);
     const simRoute = result.ok && result.id ? sim.routes[result.id] : undefined;
-    const plan = simRoute ? planFor(sim, engineWorld, simRoute, game.time, true) : null;
+    const plan = simRoute ? planFor(sim, engineWorld, simRoute, forecastAt, true) : null;
     if (!simRoute || !plan) return null;
-    const date = toDate(game.time);
+    const date = toDate(forecastAt);
     const rep = game.reputation[airline.id];
     const conditions = conditionsOf(game, engineWorld);
-    // Passengers connecting between your own flights at the hub, with this route as planned (Phase 6.1).
+    // Passengers connecting between your own flights at the hub, with this route as planned (Phase 6.1); a seasonal
+    // route counts as flying (the forecast is for its season).
+    delete simRoute.season;
     const transfer = routeTransfers(engineWorld, sim, simRoute);
     const ground = groundContext(sim, engineWorld, airline.id);
     const loyalty = loyaltyPull(sim, sim.airlines[airline.id]);
@@ -436,10 +460,10 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       ),
       registrations: used.map((a) => a.registration).join(', '),
       roundTrip: type ? roundTripHours(type, distanceKm(hub, dest)) : 1,
-      available: type && aircraft ? WEEKLY_AVAILABLE_HOURS[type.category] - aircraftHours(game, aircraft.id, route?.id) : 0,
+      available: type && aircraft ? WEEKLY_AVAILABLE_HOURS[type.category] - aircraftHours(game, aircraft.id, route?.id, season ?? undefined) : 0,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engineWorld, hub, dest, aircraftId, frequency, fareFactor, classFares, specs, game, route?.id, problem, duplicate]);
+  }, [engineWorld, hub, dest, aircraftId, frequency, fareFactor, classFares, specs, game, route?.id, problem, duplicate, season, forecastAt]);
   const classMarketFare = (cls: CabinClass) =>
     forecast ? (forecast.week.byClass[cls]?.marketFareUsd ?? forecast.marketFare * classFareRatio(cls, haul(forecast.market.distanceKm))) : 0;
 
@@ -536,13 +560,16 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
           world && <AirportSearch world={world} onPick={(a) => pickDestination(a.id)} />
         )}
 
+        <SeasonPicker value={season} onChange={setSeason} />
+        {period && <p className="muted small">{t('season.forecastFor', { date: formatGameDate(language, toDate(forecastAt), false) })}</p>}
+
         {!detailed && (
           <>
             <span className="field__label">{t('network.aircraft')}</span>
             <div className="choices choices--list" role="radiogroup" aria-label={t('network.aircraft')}>
               {fleet.map((a) => {
                 const type = getAircraftType(a.typeId);
-                const used = aircraftHours(game, a.id, route?.id);
+                const used = aircraftHours(game, a.id, route?.id, season ?? undefined);
                 return (
                   <button key={a.id} type="button" role="radio" aria-checked={a.id === aircraftId} className="choice" onClick={() => setAircraftId(a.id)}>
                     <span className="choice__title mono">

@@ -5,6 +5,7 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { fliesWithin } from './seasons';
 import { inSingleMarket } from '../data/aviationMarkets';
 import { crewHoursFactor } from './businessModel';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
@@ -107,6 +108,8 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     const aircraft = state.aircraft[pair.aircraftId];
     if (!route || !aircraft || (aircraft.status !== 'active' && !(ahead && soon(aircraft)))) continue;
     scheduled.add(aircraft.id);
+    // Seasonal routes (2026-12-10) need crews only in their period (when planning: if it starts within the horizon).
+    if (route.season && !fliesWithin(route.season, state.time, ahead ? horizon : state.time + MINUTES_PER_DAY)) continue;
     const type = getAircraftType(aircraft.typeId);
     const { out, back } = pairBlocks(world, aircraft.typeId, route);
     const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(pair.days, d)).length;

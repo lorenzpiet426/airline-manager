@@ -6,6 +6,7 @@
 // and strikes — how readily and with how much notice depends on the country (data/unions.ts). Mediation brings a
 // proposal both sides can accept. Strikes cancel a share of the flights from the country's stations; since the SAS
 // ruling (2021) passengers get EU 261 compensation unless told 14 days ahead.
+import { outOfSeason } from './seasons';
 import { crewPayFactor } from './businessModel';
 import { CLAIM_SHARE, careEur, EU261_COUNTRIES, eu261Eur } from '../data/maintenance';
 import { pilotMarket } from '../data/crews';
@@ -261,7 +262,7 @@ function bookStrikeCancellations(state: GameState, world: EngineWorld, airline: 
     if (pair.airlineId !== airline.id) continue;
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];
-    if (!route || !aircraft || aircraft.status !== 'active') continue;
+    if (!route || !aircraft || aircraft.status !== 'active' || outOfSeason(route, day)) continue;
     if (pairDepartureUtc(world, route, pair, day) === null || !strikeCancelsPair(state, world, route, pair, day)) continue;
     const country = countryOf(world, stationOf(airline, aircraft));
     const notice = Math.min(...GROUPS.map((g) => airline.labour?.[agreementKey(country, g)]?.strikes.find((s) => s.from <= day && day < s.until)).filter((s) => !!s).map((s) => s!.from - s!.announced));

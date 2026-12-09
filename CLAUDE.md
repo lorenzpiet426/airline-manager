@@ -357,8 +357,8 @@ Eurostat route data, Australia BITRE (international per airline & city pair, dom
 incl. VRA, India DGCA. Where only destination lists exist: frequencies from the demand model, tagged `modelled`.
 Resolve ambiguous destinations (which London airport) and list uncertain ones for the owner.
 **Seasons:** IATA winter started 25 Oct 2026; never mix seasons; store the season with all data.
-**TODO mid-December 2026: refresh winter data** (ski/winter-sun routes start in December); until then the summer network
-is used for both seasons, clearly marked; later the game switches networks by season.
+~~TODO mid-December 2026: refresh winter data~~ — done 2026-12-10: Eurostat winter 2023/24 (Nov–Mar, the last complete
+winter published); real airlines switch to their measured winter network at each IATA season.
 Show a **coverage map** (official / Wikipedia-based / modelled by region).
 
 **2. Fleets**, in order of trust: (a) official aircraft registers with real individual aircraft where downloadable and
@@ -587,6 +587,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-09 | **Start-up plans by business model** (owner: "more personalized to the model and realistic"): aircraft, destinations, timetable, cabin and fares follow the model; **3 strategies per model** (e.g. low-cost: focus / spread / secondary airports), lease and buy side by side; **all heads follow the model later** (fleet, network, product); **leisure start-ups bring tour-operator charter series** into the plan | Owner interview (all recommended); every start-up looked the same whatever the model |
 | 2026-12-09 | **Job market for managers**: candidates arrive weekly (random number, Poisson) and leave after 2–12 weeks (the best soonest); more and better ones for big, well-known airlines and in downturns; names differ per game and some from abroad; **headhunter** for a fee (≈ 30 % of a good head's salary, 2–3 mostly good candidates in 4–8 weeks) | Owner: always the same people and always 3 |
 | 2026-12-09 | **Aircraft market follows the industry cycle**: offers and sales per month = normal size × availability (modelled by year: plenty 1982, 1991–93, 2001–03, 2009, 2020–21; shortage 2023–26 easing over 3 years after the real data; game recessions/pandemics add) × chance (±20 %); rents ∝ availability^−0.3, prices ^−0.35; when the market shrinks, other airlines take offers | Owner: always the same number of aircraft |
+| 2026-12-10 | **Seasonal routes**: per route all year / IATA summer / IATA winter, optionally a shorter period inside the season (e.g. ski 20 Dec – 31 Mar) | Owner choice (recommended) |
+| 2026-12-10 | Seasons in the timetable as **date-limited flights** (one timetable; a seasonal route uses its aircraft only in its period, so one aircraft can fly a summer and a winter route at the same times) | Owner choice (recommended) |
+| 2026-12-10 | Real airlines' **winter networks from Eurostat winter 2023/24** (Nov–Mar, the last complete winter); networks switch at each IATA season | Owner choice (recommended); §5b TODO "refresh winter data" |
+| 2026-12-10 | **Managers plan by season**: seasonal new routes (summer sun, ski, winter sun), "make it summer-only" for routes with weak winters, winter work for aircraft; leisure start-up plans use seasonal routes | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1946,6 +1950,36 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 72 (seasons: winter networks, seasonal routes, planning by season) ✅
+- Owner interview (all recommended): season + optional dates per route, date-limited flights, Eurostat winter 2023/24,
+  managers plan by season (§7).
+- Data: `node tools/download-eurostat-routes.ts W23` / `build-eurostat-routes.ts W23` (also in `data:airlines:*`) →
+  `routes-eurostat-winter.json` (10,194 directed routes, Nov 2023 – Mar 2024; Czechia's table missing at Eurostat).
+  `RealAirlines.seasonFlights` (summer/winter flights + passengers per pair).
+- Engine: `economics.ts` `seasonCapacity` (rivals' flights: summer schedule following the months; in winter the measured
+  winter schedule, summer-only routes rest, ski/winter-sun routes fly more) used by `routeWeek`, the AI (`evaluate`,
+  nothing judged out of season) and the takeover (`weeklyNow`, resting routes skipped); `demandSeason` (winter demand =
+  measured winter/summer passengers, floor 10 %, shaped by the month model) in `routeWeek`, bookings and fleet planning.
+  New `seasons.ts` (`RouteSeason` on `Route`: summer/winter + optional "MM-DD" dates; `inSeason`, `outOfSeason`,
+  `nextPeriod`, `fliesWithin`, `periodsOverlap`, `yearShare`, `seasonProblem`). `charterOff` also rests seasonal routes, so
+  plannedFlights, delays, maintenance and ops control skip them; `validateSpecs` ignores pairs of routes in the other
+  season, `aircraftHours(…, season)` counts the busier season; gates, slots (per season, max per hour), connections,
+  bookings, strikes, map and crews (needs only in or near the period) follow. `OpenRoute`/`UpdateRoute` take `season`
+  (null = all year), error `seasonInvalid`. No save version change.
+- Planners: the head of network values each destination all year / summer only / winter only (January and July weeks,
+  seasonal values × 214/365 or 151/365), uses each season's free hours (winter work for summer aircraft), plans times in
+  the season; `seasonalReview` (monthly, 3 routes) proposes "fly only in summer/winter" (`makeSeasonal`) instead of
+  closing a route that loses in one season; fleet and start-up plans fill an aircraft's summer and winter apart
+  (`AircraftPlan.seasons`, ☀/❄ in route lists; each aircraft planned with and without season-only routes, the better
+  total kept); holiday destinations include both seasons' airports.
+- UI: route planner "When it flies" (all year / summer / winter, part of the season with day + month), forecast for the
+  middle of the period; route cards show the season or "Resting until …"; Management texts; Data sources; EN/DE.
+- Tests: `seasons.test.ts` (4: periods, a summer and a winter route on one aircraft, real winter networks, summer-only
+  proposal).
+- Seen: with the real winter, island routes lose clearly in winter (LGW–HER ≈ −$90k a week daily) and Canary/ski routes
+  gain; leisure start-ups at Vienna now find no plan (an aircraft must earn its lease in winter too); real leisure
+  airlines wet-lease aircraft out in winter or lease them by the season — not planned by the managers yet.
 
 ### 2026-12-10 — Session 71 (fix: start-up plan's purchase option much smaller) ✅
 - Owner: a low-cost start-up plan opened many routes, its purchase option "1 737 for 1 route". Cause: the purchase next to

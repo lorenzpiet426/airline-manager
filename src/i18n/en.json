@@ -568,7 +568,8 @@
     "layoutUnknown": "This layout no longer exists.",
     "tooManyLayouts": "At most three standard layouts per aircraft type.",
     "wrongType": "This layout is for another aircraft type.",
-    "searchRunning": "A headhunter is already searching for this department."
+    "searchRunning": "A headhunter is already searching for this department.",
+    "seasonInvalid": "The season dates aren’t valid: they must lie inside the chosen IATA season and be at least two weeks apart."
   },
   "fleet": {
     "title": "Fleet",
@@ -921,7 +922,7 @@
       "openfreemap": "Fonts for the airport codes on the map.",
       "wikipedia": "Which airline flies where (airport articles), airline business models, hubs, bases, fleets and seat layouts (airline articles), and which aircraft types each airline flew in which years (historical fleet tables). The real event timeline since 1970 links each event to the article its facts come from.",
       "wikidata": "Airline names, codes, countries, alliances and parent companies; links between articles and airports. Opening dates of airports (which airports existed in a historical year). Airlines that have closed since 1970 with their founding and closing days, hubs and successors.",
-      "eurostat": "Real passenger numbers, seats and flights per route in Europe (summer 2024), used for demand and for the airlines' weekly flights.",
+      "eurostat": "Real passenger numbers, seats and flights per route in Europe (summer 2024 and winter 2023/24), used for demand, the seasons and the airlines' weekly flights.",
       "eia": "The real jet fuel price, week by week in 2026. Monthly history since 1974 (estimated from crude oil before mid-1975).",
       "ecb": "Exchange rates between currencies.",
       "faa": "Individual aircraft (registration, type, year) of US airlines.",
@@ -1417,6 +1418,15 @@
         "routes": "Why not bigger: another aircraft would find no route that pays from here today (rivals already fly the busy routes), so it would lose money.",
         "cash": "Why not bigger: the cash for another aircraft isn't there (its deposit or price plus eight weeks of costs in reserve).",
         "pilots": "Why not bigger: pilots for another aircraft can't be hired and trained in time."
+      },
+      "makeSeasonal": "Fly {{route}} only in the {{seasonName}}: it loses money in the other season, and its aircraft are then free for other work.",
+      "seasonNote": {
+        "summer": "Summer only (end of March to end of October): its aircraft is free for other work in the winter.",
+        "winter": "Winter only (end of October to end of March): its aircraft is free for other work in the summer."
+      },
+      "seasonName": {
+        "summer": "summer",
+        "winter": "winter"
       }
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
@@ -1511,7 +1521,8 @@
       "refitUsd": "Refit",
       "days": "Days out of service",
       "strategy": "Strategy",
-      "charters": "Charter series bid for"
+      "charters": "Charter series bid for",
+      "season": "Season"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3799,5 +3810,35 @@
         "seasonChecks_other": "{{count}} heavy checks fall in the season"
       }
     }
+  },
+  "season": {
+    "label": "When it flies",
+    "allYear": "All year",
+    "only": {
+      "summer": "Summer only (IATA)",
+      "winter": "Winter only (IATA)"
+    },
+    "start": "season start",
+    "end": "season end",
+    "choice": {
+      "all": "All year",
+      "summer": "Summer only",
+      "winter": "Winter only"
+    },
+    "choiceHint": {
+      "all": "Flies every week of the year",
+      "summer": "End of March to end of October",
+      "winter": "End of October to end of March"
+    },
+    "partOnly": "Only part of the season",
+    "from": "From",
+    "until": "Until",
+    "invalid": {
+      "summer": "Pick two dates between late March and late October, at least two weeks apart.",
+      "winter": "Pick two dates between late October and late March, at least two weeks apart."
+    },
+    "note": "Outside its period the route rests: no flights, no tickets, no crews needed. Its aircraft can fly a route of the other season at the same times.",
+    "restingUntil": "Resting until {{date}}",
+    "forecastFor": "Forecast for a week around {{date}} (in its season)."
   }
 }

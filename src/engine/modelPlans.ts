@@ -44,7 +44,9 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
   // The season when the aircraft fly (IATA summer: April–October).
   const month = new Date(Date.UTC(1950, 0, 1) + (state.time + 120 * DAY) * 60_000).getUTCMonth();
   const season = month >= 3 && month <= 9 ? 'summer' : 'winter';
-  const holidays = new Set(HOLIDAY_AIRPORTS[season]);
+  // Both seasons' holiday airports (2026-12-10): planners fly them summer-only or winter-only where that pays; the
+  // coming season's come first.
+  const holidays = new Set([...HOLIDAY_AIRPORTS[season], ...HOLIDAY_AIRPORTS[season === 'summer' ? 'winter' : 'summer']]);
   const byPaxThenPop = (x: Airport, y: Airport) => pax(y) - pax(x) || y.marketPop - x.marketPop;
   const lists: Record<DestinationKind, () => Airport[]> = {
     big: () => [...big].sort((x, y) => y.marketPop - x.marketPop),
@@ -54,7 +56,10 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
       return big.filter((d) => !sun.has(d.id) && d.marketPop >= 1_000_000).sort((x, y) => wealth(y) - wealth(x));
     },
     busy: () => big.filter((d) => pax(d) > 0).sort(byPaxThenPop),
-    holiday: () => big.filter((d) => holidays.has(d.id)).sort(byPaxThenPop),
+    holiday: () => {
+      const now = new Set(HOLIDAY_AIRPORTS[season]);
+      return big.filter((d) => holidays.has(d.id)).sort((x, y) => Number(now.has(y.id)) - Number(now.has(x.id)) || byPaxThenPop(x, y));
+    },
     secondary: () => big.filter((d) => isSecondary(world, d)).sort(byPaxThenPop),
     // Regional airlines fly mostly at home and to the neighbours: own country first.
     thin: () => {

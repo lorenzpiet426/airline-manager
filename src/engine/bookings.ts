@@ -6,6 +6,7 @@
 // will have in the end comes from the route's market model (economics.ts: competition, timetable, fares, brand),
 // worked out once a week; bookings are expected numbers (fractions of passengers), like the rest of the market model.
 // When the flight has flown, its bookings replace the market model's passengers and revenue.
+import { outOfSeason } from './seasons';
 import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
 import { SALES } from '../data/businessModels';
@@ -23,7 +24,7 @@ import {
   type FareBucket,
 } from '../data/fares';
 import { CLASSES } from './cabins';
-import { routeWeek, seasonFactor, type FlightClass, type RouteWeek } from './economics';
+import { demandSeason, routeWeek, type FlightClass, type RouteWeek } from './economics';
 import { groundContext } from './hub';
 import { planFor, rampUp } from './operations';
 import { pairBlocks, pairDepartureUtc, pairsOfRoute } from './schedule';
@@ -200,7 +201,7 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   // The market model's numbers are for this week: the flight's own season and the route's ramp-up scale them.
-  const season = from && to ? seasonFactor(from, to, 0.25, toDate(rec.dep)) / Math.max(0.3, seasonFactor(from, to, 0.25, toDate(today))) : 1;
+  const season = from && to ? demandSeason(world, from, to, 0.25, toDate(rec.dep)) / Math.max(0.05, demandSeason(world, from, to, 0.25, toDate(today))) : 1;
   const ramp = rampUp(route.openedAt, rec.dep);
   for (const [cls, d] of Object.entries(demand.classes) as [CabinClass, NonNullable<FlightDemand['classes'][CabinClass]>][]) {
     for (const segment of ['transfer', 'leisure', 'business'] as const) {
@@ -233,7 +234,8 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
       const { out } = pairBlocks(world, aircraft.typeId, route);
       for (let d = 0; d <= open; d++) {
         const outDep = pairDepartureUtc(world, route, pair, today + d * DAY);
-        if (outDep === null) continue;
+        // Seasonal routes (2026-12-10) sell only flights inside their period.
+        if (outDep === null || outOfSeason(route, outDep)) continue;
         for (const dir of [0, 1] as const) {
           const dep = dir === 0 ? outDep : outDep + out + pair.groundMin;
           if (dep < today || dep > today + open * DAY) continue;

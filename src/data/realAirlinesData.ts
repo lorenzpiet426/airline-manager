@@ -13,7 +13,8 @@ export function loadRealAirlines(): Promise<RealAirlines> {
     import('./generated/routes-eurostat.json'),
     import('./generated/airline-history.json'),
     import('./generated/routes-bts.json'),
-  ]).then(([airlines, networks, details, registers, eurostat, history, bts]) =>
+    import('./generated/routes-eurostat-winter.json'),
+  ]).then(([airlines, networks, details, registers, eurostat, history, bts, winter]) =>
     buildRealAirlines(
       airlines.default as never,
       networks.default as never,
@@ -22,6 +23,7 @@ export function loadRealAirlines(): Promise<RealAirlines> {
       eurostat.default,
       history.default as never,
       bts.default as never,
+      winter.default,
     ),
   );
   return promise;

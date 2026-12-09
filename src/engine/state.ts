@@ -785,6 +785,8 @@ export interface AircraftPlan {
   frequencies?: number[];
   /** Entry fare (of the market fare) planned for each of `destinations` (absent: the market fare). */
   fares?: number[];
+  /** Season each of `destinations` flies in (2026-12-10; null = all year; absent: all all year). */
+  seasons?: ('summer' | 'winter' | null)[];
   /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
   retryAt?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */
@@ -888,6 +890,15 @@ export interface Route {
   /** A charter route (Phase 11.4): the contract it flies for. It exists only while the contract's flights operate,
    * sells no tickets and carries no connecting passengers; the tour operator pays per flight. */
   charter?: string;
+  /** Seasonal route (2026-12-10): flies only in this IATA season (and period inside it); absent = all year. */
+  season?: RouteSeason;
+}
+
+/** When a seasonal route flies: an IATA season, optionally only between two dates ("MM-DD") inside it. */
+export interface RouteSeason {
+  kind: 'summer' | 'winter';
+  from?: string;
+  until?: string;
 }
 
 /**

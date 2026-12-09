@@ -2,16 +2,20 @@
 // (all airlines together; Eurostat has no airline breakdown). Season S24 (April–September 2024).
 // A route between two reporting countries appears twice (once from each side): the larger value is kept,
 // so the same flights are never counted twice. Output: src/data/generated/routes-eurostat.json
-// Run: node tools/build-eurostat-routes.ts
+// Winter (2026-12-10): `node tools/build-eurostat-routes.ts W23` → routes-eurostat-winter.json (Nov 2023 – Mar 2024,
+// flights and passengers only: the game uses it to switch the real airlines to their winter network).
+// Run: node tools/build-eurostat-routes.ts [S24|W23]
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
-const DIR = join(import.meta.dirname, 'raw', 'eurostat');
+const WINTER = process.argv[2] === 'W23';
+const DIR = join(import.meta.dirname, 'raw', WINTER ? 'eurostat-w23' : 'eurostat');
 const OUT = join(ROOT, 'src/data/generated');
-const SEASON = 'S24';
-const MONTHS = 6; // April–September
-const WEEKS = (30 + 31 + 30 + 31 + 31 + 30) / 7;
+const SEASON = WINTER ? 'W23' : 'S24';
+const MONTHS = WINTER ? 5 : 6; // November–March or April–September
+const WEEKS = (WINTER ? 30 + 31 + 31 + 29 + 31 : 30 + 31 + 30 + 31 + 31 + 30) / 7;
+const PERIOD = WINTER ? 'November 2023 – March 2024' : 'April–September 2024';
 
 interface JsonStat {
   id: string[];
@@ -73,7 +77,9 @@ const rows = [...routes.entries()]
   .sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 
 await writeFile(
-  join(OUT, 'routes-eurostat.json'),
-  `{"source":"Eurostat avia_par_* (${MONTHS} months, April–September 2024)","season":"${SEASON}","routes":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`,
+  join(OUT, WINTER ? 'routes-eurostat-winter.json' : 'routes-eurostat.json'),
+  `{"source":"Eurostat avia_par_* (${MONTHS} months, ${PERIOD})","season":"${SEASON}","routes":[\n${rows
+    .map((r) => JSON.stringify(WINTER ? { from: r.from, to: r.to, weeklyFlights: r.weeklyFlights, weeklyPax: r.weeklyPax } : r))
+    .join(',\n')}\n]}\n`,
 );
 console.log(`Eurostat ${SEASON}: ${rows.length} directed routes, ${Math.round(rows.reduce((s, r) => s + r.weeklyFlights, 0))} flights per week`);

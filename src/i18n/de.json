@@ -568,7 +568,8 @@
     "layoutUnknown": "Diese Kabinenversion gibt es nicht mehr.",
     "tooManyLayouts": "Höchstens drei Standard-Kabinen pro Flugzeugtyp.",
     "wrongType": "Diese Kabine ist für einen anderen Flugzeugtyp.",
-    "searchRunning": "Für diese Abteilung sucht schon ein Headhunter."
+    "searchRunning": "Für diese Abteilung sucht schon ein Headhunter.",
+    "seasonInvalid": "Die Saisondaten passen nicht: Sie müssen in der gewählten IATA-Saison liegen und mindestens zwei Wochen auseinander sein."
   },
   "fleet": {
     "title": "Flotte",
@@ -921,7 +922,7 @@
       "openfreemap": "Schriften für die Flughafencodes auf der Karte.",
       "wikipedia": "Welche Airline wohin fliegt (Flughafen-Artikel), Geschäftsmodelle, Drehkreuze, Basen, Flotten und Sitzpläne (Airline-Artikel) und welche Flugzeugtypen jede Airline in welchen Jahren flog (historische Flottentabellen). Die echte Ereignis-Zeitleiste seit 1970 verlinkt jedes Ereignis auf den Artikel, aus dem die Fakten stammen.",
       "wikidata": "Namen, Codes, Länder, Allianzen und Muttergesellschaften der Airlines; Verknüpfungen zwischen Artikeln und Flughäfen. Eröffnungsdaten der Flughäfen (welche Flughäfen es in einem historischen Jahr gab). Airlines, die seit 1970 eingestellt wurden, mit Gründungs- und Einstellungstag, Drehkreuzen und Nachfolgern.",
-      "eurostat": "Echte Passagierzahlen, Sitze und Flüge je Strecke in Europa (Sommer 2024) – für die Nachfrage und die wöchentlichen Flüge der Airlines.",
+      "eurostat": "Echte Passagierzahlen, Sitze und Flüge je Strecke in Europa (Sommer 2024 und Winter 2023/24) – für die Nachfrage, die Saisonen und die wöchentlichen Flüge der Airlines.",
       "eia": "Der echte Kerosinpreis, Woche für Woche im Jahr 2026. Monatliche Geschichte seit 1974 (vor Mitte 1975 aus Rohölpreisen geschätzt).",
       "ecb": "Wechselkurse zwischen den Währungen.",
       "faa": "Einzelne Flugzeuge (Kennzeichen, Typ, Baujahr) von US-Airlines.",
@@ -1417,6 +1418,15 @@
         "routes": "Warum nicht größer: ein weiteres Flugzeug fände heute von hier keine Strecke, die sich lohnt (die Konkurrenz fliegt die gefragten Strecken schon), es würde Geld verlieren.",
         "cash": "Warum nicht größer: das Geld für ein weiteres Flugzeug fehlt (Kaution oder Kaufpreis plus acht Wochen Kosten als Reserve).",
         "pilots": "Warum nicht größer: Pilotinnen und Piloten für ein weiteres Flugzeug lassen sich nicht rechtzeitig einstellen und schulen."
+      },
+      "makeSeasonal": "{{route}} nur im {{seasonName}} fliegen: In der anderen Saison verliert die Strecke Geld, und ihr Flugzeug ist dann frei für andere Aufgaben.",
+      "seasonNote": {
+        "summer": "Nur Sommer (Ende März bis Ende Oktober): Das Flugzeug ist im Winter frei für andere Aufgaben.",
+        "winter": "Nur Winter (Ende Oktober bis Ende März): Das Flugzeug ist im Sommer frei für andere Aufgaben."
+      },
+      "seasonName": {
+        "summer": "Sommer",
+        "winter": "Winter"
       }
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
@@ -1511,7 +1521,8 @@
       "refitUsd": "Umbau",
       "days": "Tage außer Betrieb",
       "strategy": "Strategie",
-      "charters": "Charterketten (Angebote)"
+      "charters": "Charterketten (Angebote)",
+      "season": "Saison"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3799,5 +3810,35 @@
         "seasonChecks_other": "{{count}} schwere Checks fallen in die Saison"
       }
     }
+  },
+  "season": {
+    "label": "Wann sie fliegt",
+    "allYear": "Ganzjährig",
+    "only": {
+      "summer": "Nur Sommer (IATA)",
+      "winter": "Nur Winter (IATA)"
+    },
+    "start": "Saisonbeginn",
+    "end": "Saisonende",
+    "choice": {
+      "all": "Ganzjährig",
+      "summer": "Nur Sommer",
+      "winter": "Nur Winter"
+    },
+    "choiceHint": {
+      "all": "Fliegt jede Woche des Jahres",
+      "summer": "Ende März bis Ende Oktober",
+      "winter": "Ende Oktober bis Ende März"
+    },
+    "partOnly": "Nur einen Teil der Saison",
+    "from": "Von",
+    "until": "Bis",
+    "invalid": {
+      "summer": "Wähle zwei Tage zwischen Ende März und Ende Oktober, mindestens zwei Wochen auseinander.",
+      "winter": "Wähle zwei Tage zwischen Ende Oktober und Ende März, mindestens zwei Wochen auseinander."
+    },
+    "note": "Außerhalb ihres Zeitraums ruht die Strecke: keine Flüge, keine Tickets, keine Crews nötig. Ihr Flugzeug kann zu denselben Zeiten eine Strecke der anderen Saison fliegen.",
+    "restingUntil": "Ruht bis {{date}}",
+    "forecastFor": "Prognose für eine Woche um den {{date}} (in ihrer Saison)."
   }
 }

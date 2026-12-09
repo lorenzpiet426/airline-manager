@@ -12,7 +12,7 @@ import type { Airport } from '../data/types';
 import { airlineCabin } from './ai';
 import { totalSeats } from './cabins';
 import { book, nextId, postMessage, schedule } from './core';
-import { capacitySeason, checkRoute, competitorsOn, MODEL_FARE, roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
+import { checkRoute, competitorsOn, MODEL_FARE, roundTripHours, seasonCapacity, WEEKLY_AVAILABLE_HOURS } from './economics';
 import { aircraftMarketValueUsd, newOwnership } from './fleet';
 import { defaultLivery } from './livery';
 import { ensureMaint } from './maintenance';
@@ -408,7 +408,7 @@ function nextRegistration(state: GameState, prefix: string): string {
 function weeklyNow(world: EngineWorld, real: RealAirline, hub: Airport, dest: Airport, date: Date, growth: number): number {
   const out = competitorsOn(world, hub, dest)?.find((c) => c.airlineId === real.id)?.weekly ?? 0;
   const back = competitorsOn(world, dest, hub)?.find((c) => c.airlineId === real.id)?.weekly ?? out;
-  return Math.max(1, Math.round(((out + back) / 2) * capacitySeason(hub, dest, date) * growth));
+  return Math.max(1, Math.round(((out + back) / 2) * seasonCapacity(world, hub, dest, date) * growth));
 }
 
 /** IATA winter season (last Sunday of October to the last Sunday of March, here from the 25th): summer-only routes rest. */
@@ -493,7 +493,13 @@ export function addNetwork(
     const dest = world.airportById.get(r.a === hub.id ? r.b : r.a);
     // Seasonal routes to summer holiday airports rest in the winter (Wikipedia doesn't say which season a route is
     // seasonal in): the smaller airports of very touristy countries (Greek islands, Croatian coast …).
-    if (r.seasonal && dest && isWinter(date) && dest.size !== 'large' && world.tourismIntensity(dest.country) > HOLIDAY_COUNTRY && !isWarmInWinter(dest)) {
+    // With the measured winter (2026-12-10): routes nobody flies in this season rest (summer-only or winter-only).
+    const measured = dest ? world.realAirlines!.seasonFlights?.(hub.id, dest.id) : null;
+    if (dest && measured && (measured.summer || measured.winter) && seasonCapacity(world, hub, dest, date) === 0) {
+      seasonalSkipped++;
+      continue;
+    }
+    if (!measured && r.seasonal && dest && isWinter(date) && dest.size !== 'large' && world.tourismIntensity(dest.country) > HOLIDAY_COUNTRY && !isWarmInWinter(dest)) {
       seasonalSkipped++;
       continue;
     }

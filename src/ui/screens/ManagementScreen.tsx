@@ -71,7 +71,10 @@ function useProposalText() {
     }
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
-    return t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
+    if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
+    const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
+    // A seasonal new route (2026-12-10) says when it flies.
+    return q.season && p.kind === 'openRoute' ? `${text} ${t(`mgmt.proposal.seasonNote.${q.season}`)}` : text;
   };
 }
 
@@ -189,6 +192,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
     if (key === 'how') return t(`mgmt.how.${v}`);
     if (key === 'strategy') return t(`mgmt.strategy.${v}`);
+    if (key === 'season') return t(`season.only.${v}`);
     if (key === 'lastDelivery') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'fuelPerSeat') return `${formatNumber(language, Number(v), 1)} kg`;
     if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;

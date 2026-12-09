@@ -7,13 +7,14 @@ import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
 import { strikeCancelsPair } from './unions';
 import { acmiContractOf, charterOff, contractBusy, contractHours } from './charter';
+import { periodsOverlap } from './seasons';
 import { tailOn } from './occ';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
 import { getAircraftType, TURNAROUND_MIN } from '../data/aircraft';
 import type { Airport } from '../data/types';
 import { nextId } from './core';
 import { checkRoute, roundTripHours, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
-import type { Aircraft, FlightPair, GameState, Route } from './state';
+import type { Aircraft, FlightPair, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
 import { blockMinutes, dayBit, dayCount, DAYS_ALL, hasDay, shiftDays, wrapDay } from './timetable';
 import type { EngineWorld } from './world';
@@ -166,16 +167,21 @@ export function specFlights(
 }
 
 /** Hours per week an aircraft is planned (flying + minimum turnarounds), optionally ignoring one route. */
-export function aircraftHours(state: GameState, aircraftId: string, exceptRouteId?: string): number {
+export function aircraftHours(state: GameState, aircraftId: string, exceptRouteId?: string, season?: RouteSeason): number {
   const aircraft = state.aircraft[aircraftId];
   if (!aircraft) return 0;
   const type = getAircraftType(aircraft.typeId);
+  // Seasonal routes (2026-12-10) count only in their season: the busier season counts (or the one asked for).
+  const hours = { summer: 0, winter: 0 };
+  for (const p of pairsOfAircraft(state, aircraftId)) {
+    if (p.routeId === exceptRouteId) continue;
+    const route = state.routes[p.routeId];
+    const h = roundTripHours(type, route?.distanceKm ?? 0) * dayCount(p.days);
+    if (route?.season?.kind !== 'winter') hours.summer += h;
+    if (route?.season?.kind !== 'summer') hours.winter += h;
+  }
   // Charter contracts signed for later keep their weekly times (Phase 11.4).
-  return (
-    pairsOfAircraft(state, aircraftId)
-      .filter((p) => p.routeId !== exceptRouteId)
-      .reduce((sum, p) => sum + roundTripHours(type, state.routes[p.routeId]?.distanceKm ?? 0) * dayCount(p.days), 0) + contractHours(state, aircraftId)
-  );
+  return (season ? hours[season.kind] : Math.max(hours.summer, hours.winter)) + contractHours(state, aircraftId);
 }
 
 /** The time an aircraft is busy with a pair, per weekday: [start, end) in hub local minutes of the week. */
@@ -229,8 +235,9 @@ export function validateSpecs(
     const curfew = curfewProblem(world, type.id, route, spec, state.time);
     if (curfew) return { error: curfew, index: i };
     // The aircraft can't be in two places: other routes' pairs and this route's other pairs.
+    // Routes flying in another season don't use the aircraft at the same time (2026-12-10).
     const others = pairsOfAircraft(state, aircraft.id)
-      .filter((p) => p.routeId !== route.id)
+      .filter((p) => p.routeId !== route.id && periodsOverlap(state.routes[p.routeId]?.season, route.season))
       .flatMap((p) => {
         const r = state.routes[p.routeId];
         return r ? busyIntervals(world, aircraft.typeId, r, p, minTurn(state, route.airlineId, getAircraftType(aircraft.typeId).category)) : [];
@@ -238,7 +245,7 @@ export function validateSpecs(
       .concat(contractBusy(state, world, aircraft.id));
     const mineOther = specs.flatMap((s, j) => (j !== i && s.aircraftId === spec.aircraftId ? busy[j]! : []));
     if (busy[i]!.some((a) => [...others, ...mineOther].some((b) => overlaps(a, b)))) return { error: 'overlap', index: i };
-    hours.set(aircraft.id, (hours.get(aircraft.id) ?? aircraftHours(state, aircraft.id, route.id)) + roundTripHours(type, route.distanceKm) * dayCount(spec.days));
+    hours.set(aircraft.id, (hours.get(aircraft.id) ?? aircraftHours(state, aircraft.id, route.id, route.season)) + roundTripHours(type, route.distanceKm) * dayCount(spec.days));
     if (hours.get(aircraft.id)! > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return { error: 'aircraftBusy', index: i };
   }
   return null;

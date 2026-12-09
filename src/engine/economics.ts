@@ -312,6 +312,48 @@ export function capacitySeason(a: Airport, b: Airport, date: Date): number {
 /** How strongly capacity follows the seasons (1 = as strongly as demand). */
 const CAPACITY_SEASON_EXP = 0.8;
 
+/** Lowest winter demand relative to the summer on a measured route (few travellers still go when nobody flies). */
+const WINTER_DEMAND_FLOOR = 0.1;
+const WINTER_MONTHS = [10, 11, 0, 1, 2];
+
+/**
+ * Demand this month relative to the yearly average (2026-12-10): in winter on routes Eurostat measured in both seasons,
+ * the measured winter travellers against the summer's (a Greek island ≈ 5 %, Innsbruck from London ≈ 5×), shaped over
+ * the winter months by the seasonal model; otherwise (summer, unmeasured routes, past years' worlds) the model alone.
+ */
+export function demandSeason(world: EngineWorld, a: Airport, b: Airport, businessShare: number, date: Date): number {
+  const model = seasonFactor(a, b, businessShare, date);
+  if (!isWinterMonth(date)) return model;
+  const f = world.realAirlines?.seasonFlights?.(a.id, b.id);
+  if (!f || f.summerPax <= 0 || (f.winterPax <= 0 && f.winter <= 0 && f.summer <= 0)) return model;
+  const ratio = Math.min(6, Math.max(WINTER_DEMAND_FLOOR, f.winterPax / f.summerPax));
+  const winterAverage = WINTER_MONTHS.reduce((n, m) => n + seasonFactor(a, b, businessShare, new Date(Date.UTC(2001, m, 15))), 0) / WINTER_MONTHS.length;
+  return SUMMER_AVERAGE_SEASON * ratio * (model / winterAverage);
+}
+
+/** IATA winter (roughly November to March): the real airlines fly their winter network. */
+export const isWinterMonth = (date: Date) => date.getUTCMonth() >= 10 || date.getUTCMonth() <= 2;
+const winterOnlyBase = new WeakMap<EngineWorld, Map<string, number>>();
+
+/**
+ * Other airlines' flights now relative to the frequencies in the data (2026-12-10): in summer the measured summer
+ * schedule following the months; in winter the measured winter schedule (Eurostat winter 2023/24) — summer-only routes
+ * rest, ski and winter-sun routes fly more. Without winter data (other regions, past years) the seasonal model.
+ */
+export function seasonCapacity(world: EngineWorld, a: Airport, b: Airport, date: Date): number {
+  const f = world.realAirlines?.seasonFlights?.(a.id, b.id);
+  if (!f || (!f.summer && !f.winter)) return capacitySeason(a, b, date);
+  if (!isWinterMonth(date)) return f.summer > 0 ? capacitySeason(a, b, date) : 0;
+  if (f.summer > 0) return Math.min(4, f.winter / f.summer);
+  // Flown only in winter: the winter flights against the schedule the data gives these airlines.
+  let byPair = winterOnlyBase.get(world);
+  if (!byPair) winterOnlyBase.set(world, (byPair = new Map()));
+  const key = `${a.id}>${b.id}`;
+  let base = byPair.get(key);
+  if (base === undefined) byPair.set(key, (base = (competitorsOn(world, a, b) ?? []).reduce((n, c) => n + c.weekly, 0)));
+  return base > 0 ? Math.min(6, f.winter / 2 / base) : 0;
+}
+
 /** Weekly flights of a real route that the official statistics should show but don't (see competitorsOn). */
 const THIN_ROUTE_WEEKLY = 3;
 
@@ -920,7 +962,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   const marketFare = (cls: CabinClass) => average * classFareRatio(cls, t);
   const myFactor = (cls: CabinClass) => fareFactorOf(cls, plan.fareFactor, plan.classFares);
   const biz = m.businessShare;
-  const season = seasonFactor(from, to, biz, date);
+  const season = demandSeason(world, from, to, biz, date);
   const timetable = plan.flights ?? typicalTimetable(plan, from, to, time);
   const longHaul = blockMinutes(GENERIC_CRUISE_KMH, from, to, m.distanceKm) > LONG_HAUL_MIN;
   const jetBlock = BLOCK_OVERHEAD_H + (m.distanceKm * ROUTING_FACTOR) / 830;
@@ -963,7 +1005,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // themselves, month by month, see ai.ts) or, without real airline data, "invisible incumbents" that are assumed to
     // match about half of any price cut right away.
     const competitors = competitorsOn(world, A, B, undefined, ctx.ai)?.filter((c) => c.airlineId !== ctx.exclude) ?? null;
-    const capSeason = capacitySeason(A, B, date);
+    const capSeason = seasonCapacity(world, A, B, date);
     const relative = (x: number) => (!competitors && x < 1 ? 1 - INCUMBENT_PRICE_MATCH * (1 - x) : x);
     type Other = { dep: number; arr: number; weight: number; fare: (cls: CabinClass) => number; speed: number; group: string; days?: number; cabin: CabinLayout; brand: Brand; pf?: Airport; pt?: Airport };
     const others: Other[] = [];
@@ -984,7 +1026,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           if (c.airlineId === ctx.exclude) continue;
           const cabin = competitorCabin(c.model, longHaul);
           const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
-          const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * capacitySeason(n.from, n.to, date);
+          const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * seasonCapacity(world, n.from, n.to, date);
           for (const d of competitorDepartures(world, c.airlineId, n.from, n.to, weekly, time)) {
             others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: `${c.airlineId}@${n.from.id}${n.to.id}`, cabin, brand, pf: n.from, pt: n.to });
           }

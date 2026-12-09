@@ -1,5 +1,6 @@
 // Turns the timetable (flight pairs, see schedule.ts) into actual flights with UTC times, so the map can show where
 // every aircraft is. Each aircraft repeats the same week.
+import { outOfSeason } from './seasons';
 import { pairBlocks, pairsOfAircraft } from './schedule';
 import { bearing, intermediatePoint } from './geo';
 import type { GameState } from './state';
@@ -29,7 +30,7 @@ export function weeklyLegs(state: GameState, world: EngineWorld, aircraftId: str
   for (const pair of pairsOfAircraft(state, aircraftId)) {
     const route = state.routes[pair.routeId];
     const hub = route && world.airportById.get(route.originId);
-    if (!route || !hub) continue;
+    if (!route || !hub || outOfSeason(route, state.time)) continue;
     const { out, back } = pairBlocks(world, aircraft.typeId, route);
     const offset = utcOffsetMin(hub.tz, state.time);
     for (let day = 0; day < 7; day++) {

@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
@@ -53,7 +54,7 @@ import { convert, money } from './money';
 import { planFor } from './operations';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, validateSpecs, type FlightSpec } from './schedule';
 import { pnlCosts, type Aircraft, type Airline, type ClassFares, type GameState, type Management, type Manager, type OptionMemo, type Proposal, type ProposalOption, type Route, type WageTalks } from './state';
-import { MINUTES_PER_DAY, startOfDay, toDate, weekdayOf, yearOf, type SimTime } from './time';
+import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type SimTime } from './time';
 import { availability } from './marketCycle';
 import { dayCount } from './timetable';
 import { plannedTransfers, routeTransfers } from './transfers';
@@ -499,11 +500,11 @@ export function rivalsDefend(state: GameState, world: EngineWorld, airline: Airl
 }
 
 /** A route's week (USD) at its timetable with fares × `mult` (the prices it would really earn). */
-export function routeOutlook(state: GameState, world: EngineWorld, route: Route, mult = 1, rampUp?: number) {
+export function routeOutlook(state: GameState, world: EngineWorld, route: Route, mult = 1, rampUp?: number, at = state.time) {
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   // The route's potential: all its flights (also those a crew shortage, check or strike cancels today).
-  const plan = from && to ? planFor(state, world, route, state.time, true) : null;
+  const plan = from && to ? planFor(state, world, route, at, true) : null;
   if (!plan || !from || !to) return null;
   const [lo, hi] = fareRange(state, from, to);
   const fareFactor = Math.round(clamp(route.fareFactor * mult, Math.max(0.5, lo), Math.min(1.5, hi)) * 100) / 100;
@@ -512,7 +513,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   const ground = groundContext(state, world, route.airlineId);
   const loyalty = loyaltyPull(state, state.airlines[route.airlineId]);
   const model = modelContext(state, world, state.airlines[route.airlineId]);
-  const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(state.time), {
+  const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(at), {
     ...(loyalty ? { loyalty } : {}),
     ...(model ? { model } : {}),
     ai: state.ai,
@@ -533,7 +534,7 @@ const MULTS = [0.94, 0.97, 1, 1.03, 1.06];
 function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && state.time - r.openedAt > 4 * WEEK)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !outOfSeason(r, state.time) && state.time - r.openedAt > 4 * WEEK)
     .sort((a, b) => (mg.reviewed[a.id] ?? 0) - (mg.reviewed[b.id] ?? 0))
     .slice(0, 2 + m.skill);
   for (const route of routes) {
@@ -598,7 +599,10 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   if (!from || !to) return null;
-  const date = toDate(state.time);
+  // A seasonal route is planned for the middle of its season (2026-12-10).
+  const period = nextPeriod(route.season, state.time);
+  const at = period ? Math.round((period[0] + period[1]) / 2) : state.time;
+  const date = toDate(at);
   const conditions = conditionsOf(state, world);
   const model = modelContext(state, world, state.airlines[route.airlineId]);
   const age = Math.max(0, yearOf(state.time) - a.builtYear);
@@ -623,7 +627,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   };
   const candidates: { specs: FlightSpec[]; score: number }[] = [];
   const consider = (specs: FlightSpec[]) => {
-    const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
+    const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, at));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
     const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
@@ -675,7 +679,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
   if (state.options.scheduling !== 'detailed') return;
   const mg = airline.mgmt!;
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && state.time - r.openedAt > 6 * WEEK)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !outOfSeason(r, state.time) && state.time - r.openedAt > 6 * WEEK)
     .sort((x, y) => (mg.reviewed[`t|${x.id}`] ?? 0) - (mg.reviewed[`t|${y.id}`] ?? 0))
     .slice(0, 1 + Math.floor(m.skill / 2));
   const offer = (o: PlanOption, target: string, revenue: number, effectiveAt?: SimTime) => {
@@ -846,10 +850,11 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
 
 function networkReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   timetableReview(state, world, airline, m);
+  const seasonal = seasonalReview(state, world, airline, m);
   // Close: routes that have lost money for two months and still look bad.
   let closes = 0;
   for (const route of Object.values(state.routes)) {
-    if (route.airlineId !== airline.id || route.charter || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
+    if (route.airlineId !== airline.id || route.charter || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
     const past = recentResultUsd(state, airline, route.id, 8);
     if (past === null || past >= 0) continue;
     const o = routeOutlook(state, world, route);
@@ -871,6 +876,74 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
   idleAircraftIdeas(state, world, airline, m);
 }
 
+/** An aircraft's unused hours a week in the summer and in the winter (seasonal routes count only in their season). */
+export function freeHours(state: GameState, a: Aircraft): { summer: number; winter: number } {
+  const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
+  return { summer: avail - aircraftHours(state, a.id, undefined, { kind: 'summer' }), winter: avail - aircraftHours(state, a.id, undefined, { kind: 'winter' }) };
+}
+
+/** Weeks of the year each season setting flies, as a share (a summer-only route earns its July week for 7 months). */
+export const SEASON_SHARE = { summer: 214 / 365, winter: 151 / 365 } as const;
+/** Season symbols in route names (language-neutral). */
+export const SEASON_MARK = { summer: '☀', winter: '❄' } as const;
+
+/** All-year routes the head of network looks at each month for a seasonal timetable. */
+const SEASONAL_PER_REVIEW = 3;
+
+/**
+ * Seasonal timetables (2026-12-10): an all-year route that loses money in one season and earns in the other flies only
+ * in the good one (a holiday island summer-only, a ski route winter-only); its aircraft are then free for other work in
+ * the rest of the year. Judged on a January and a July week of the coming year after crews. Returns the routes proposed.
+ */
+export function seasonalReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): Set<string> {
+  const proposed = new Set<string>();
+  const mg = airline.mgmt!;
+  const year = toDate(state.time + 180 * DAY).getUTCFullYear();
+  const jan = simTime(year, 1, 15);
+  const jul = simTime(year, 7, 15);
+  const routes = Object.values(state.routes)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.season && state.time - r.openedAt > 8 * WEEK)
+    .sort((a, b) => (mg.reviewed[`season|${a.id}`] ?? 0) - (mg.reviewed[`season|${b.id}`] ?? 0))
+    .slice(0, SEASONAL_PER_REVIEW);
+  for (const route of routes) {
+    mg.reviewed[`season|${route.id}`] = state.time;
+    const pairs = pairsOfRoute(state, route.id);
+    const a = state.aircraft[pairs[0]?.aircraftId ?? route.aircraftId];
+    if (!a) continue;
+    const type = getAircraftType(a.typeId);
+    const crews = crewCostPerBlockHourUsd(world, airline, type, a.seats, a.cabin, route.originId) * conditionsOf(state, world).levels.costs * roundTripHours(type, route.distanceKm) * route.frequency;
+    const w = routeOutlook(state, world, route, 1, 1, jan);
+    const s = routeOutlook(state, world, route, 1, 1, jul);
+    if (!w || !s) continue;
+    const winter = w.result - crews;
+    const summer = s.result - crews;
+    // The season it should rest in loses clearly; the other earns.
+    const keep = winter < -0.03 * w.revenue && summer > 0 ? 'summer' : summer < -0.03 * s.revenue && winter > 0 ? 'winter' : null;
+    if (!keep) continue;
+    const loss = keep === 'summer' ? winter : summer;
+    const gain = -loss * SEASON_SHARE[keep === 'summer' ? 'winter' : 'summer'];
+    const sigma = noiseOf(m, m.specialty === (route.distanceKm > 4000 ? 'longHaul' : 'shortHaul'));
+    const est = gain + gauss(`season|${route.id}|${state.time}`) * sigma * 0.05 * Math.max(w.revenue, s.revenue);
+    if (est <= 0) continue;
+    const season = { kind: keep } as const;
+    const flights = pairs.map((p) => ({ id: p.id, aircraftId: p.aircraftId, dep: p.dep, days: p.days, groundMin: p.groundMin, ...(p.fares ? { fares: p.fares } : {}) }));
+    proposed.add(route.id);
+    propose(state, world, airline, 'network', {
+      kind: 'makeSeasonal',
+      target: `route|${route.id}`,
+      params: { route: routeName(world, route), season: keep },
+      command: {
+        type: 'UpdateRoute',
+        airlineId: airline.id,
+        payload: { routeId: route.id, aircraftId: route.aircraftId, frequency: route.frequency, fareFactor: route.fareFactor, classFares: route.classFares, season, ...(state.options.scheduling === 'detailed' ? { flights } : {}) },
+      },
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(gain),
+    });
+  }
+  return proposed;
+}
+
 /** Aircraft looked at per check for new routes (each costs a market forecast of many destinations). */
 const IDLE_PER_CHECK = 4;
 
@@ -884,7 +957,8 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare)
-    .map((a) => ({ a, free: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(state, a.id), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
+    // Seasonal routes (2026-12-10): an aircraft flying only summer routes has its winter free (and the other way round).
+    .map((a) => ({ a, free: Math.max(...Object.values(freeHours(state, a))), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
     .filter((x) => x.free >= 0.3 * x.avail)
     .sort((x, y) => y.free - x.free)
     .slice(0, IDLE_PER_CHECK);
@@ -906,7 +980,8 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare)
     .map((a) => {
       const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
-      return { a, free: avail - aircraftHours(state, a.id), avail };
+      const f = freeHours(state, a);
+      return { a, free: Math.max(f.summer, f.winter), bySeason: f, avail };
     })
     .filter((x) => x.free >= 0.3 * x.avail)
     .sort((x, y) => y.free - x.free)[0];
@@ -961,26 +1036,43 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   // week alone looked good all summer and lost money from September (2026-12-08). Like them, the head counts on less
   // than a new route's first forecast (rivals react, the best-looking destination is often over-estimated).
   type YearWeek = { revenue: number; loadFactor: number; demand: number; result: number };
-  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: YearWeek }[] = [];
+  const ranked: { d: (typeof options)[number]['d']; km: number; freq: number; fare: number; est: number; w: YearWeek; season?: 'summer' | 'winter' }[] = [];
   const year = toDate(state.time + 180 * DAY).getUTCFullYear();
   const dates = [new Date(Date.UTC(year, 0, 15)), new Date(Date.UTC(year, 6, 15))];
   let closest: { d: (typeof options)[number]['d']; result: number; freq: number } | null = null;
   for (const { d, km } of options) {
-    const freq = Math.min(14, Math.floor(idle.free / roundTripHours(type, km)));
-    if (freq < 3) continue;
+    const rt = roundTripHours(type, km);
+    // All year (needs both seasons' hours), or summer or winter only (2026-12-10): holiday islands rest in winter, ski
+    // resorts and winter sun fly in winter, and an aircraft with only summer routes looks for winter work.
+    const plans = ([undefined, 'summer', 'winter'] as const)
+      .map((season) => ({ season, freq: Math.min(14, Math.floor((season ? idle.bySeason[season] : Math.min(idle.bySeason.summer, idle.bySeason.winter)) / rt)) }))
+      .filter((x) => x.freq >= 3);
+    if (!plans.length) continue;
     const noise = gauss(`open|${d.id}|${state.time}`) * sigma * 0.12;
     let best: (typeof ranked)[number] | null = null;
-    // Travellers changing planes at the station onto it (a network airline's long-haul lives on them).
-    const connecting = plannedTransfers(world, state, airline.id, origin.id, d.id, freq);
-    for (const fare of entryFares(state, origin, d, airline)) {
-      const weeks = dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly, ...(connecting ? { transfer: connecting } : {}) }));
-      const avg = (f: (w: (typeof weeks)[number]) => number) => weeks.reduce((n, w) => n + f(w), 0) / weeks.length;
-      // After the crews the flights need (as the accounts pay them).
-      const result = avg((w) => w.revenue - totalCosts(w.costs)) - crewHour * roundTripHours(type, km) * freq;
-      const w: YearWeek = { revenue: avg((x) => x.revenue), loadFactor: avg((x) => x.loadFactor), demand: avg((x) => x.demand), result };
-      const est = (result > 0 ? result * FLEET_PLAN.newRoutePrudence : result) + noise * w.revenue;
-      if (!closest || w.result > closest.result) closest = { d, result: w.result, freq };
-      if (est > 0.02 * w.revenue && (!best || est > best.est)) best = { d, km, freq, fare, est, w };
+    const weeksOf = new Map<string, ReturnType<typeof routeWeek>[]>();
+    for (const { season, freq } of plans) {
+      // Travellers changing planes at the station onto it (a network airline's long-haul lives on them).
+      const connecting = plannedTransfers(world, state, airline.id, origin.id, d.id, freq);
+      for (const fare of entryFares(state, origin, d, airline)) {
+        const key = `${freq}|${fare}`;
+        const weeks =
+          weeksOf.get(key) ??
+          weeksOf
+            .set(key, dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly, ...(connecting ? { transfer: connecting } : {}) })))
+            .get(key)!;
+        // The weeks that count: January and July for all year, July for summer only, January for winter only.
+        const counted = season === 'summer' ? [weeks[1]!] : season === 'winter' ? [weeks[0]!] : weeks;
+        const avg = (f: (w: (typeof weeks)[number]) => number) => counted.reduce((n, w) => n + f(w), 0) / counted.length;
+        // After the crews the flights need (as the accounts pay them).
+        const result = avg((w) => w.revenue - totalCosts(w.costs)) - crewHour * rt * freq;
+        const w: YearWeek = { revenue: avg((x) => x.revenue), loadFactor: avg((x) => x.loadFactor), demand: avg((x) => x.demand), result };
+        // A seasonal route earns its season's week only part of the year (a week of the year on average).
+        const share = season ? SEASON_SHARE[season] : 1;
+        const est = ((result > 0 ? result * FLEET_PLAN.newRoutePrudence : result) + noise * w.revenue) * share;
+        if (!season && (!closest || w.result > closest.result)) closest = { d, result: w.result, freq };
+        if (est > 0.02 * w.revenue * share && (!best || est > best.est)) best = { d, km, freq, fare, est, w, ...(season ? { season } : {}) };
+      }
     }
     if (best) ranked.push(best);
   }
@@ -1005,35 +1097,38 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     let command: Command;
     let freq = best.freq;
     let planned: FlightSpec[] | null = null;
+    const season = best.season ? { kind: best.season } : undefined;
     if (detailed) {
-      planned = newRouteSpecs(state, world, draftRoute(airline.id, origin, best.d), a, best.freq, m, best.fare);
+      planned = newRouteSpecs(state, world, { ...draftRoute(airline.id, origin, best.d), ...(season ? { season } : {}) }, a, best.freq, m, best.fare);
       if (!planned) continue;
       freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, flights: planned } };
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, flights: planned, ...(season ? { season } : {}) } };
     } else {
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare } };
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, ...(season ? { season } : {}) } };
     }
     // Try it on a copy of the game: slots, curfews and the timetable must work, and it gives the true effect.
     const sim = structuredClone(state);
     const r = applyCommand(sim, world, command);
     const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
-    const outlook = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
+    // A seasonal route is judged in its season (its first week), counted over the year like the ranking.
+    const period = nextPeriod(season, state.time);
+    const outlook = simRoute ? routeOutlook(sim, world, simRoute, 1, 1, period ? period[0] + 3 * DAY : state.time) : null;
     if (!outlook) continue;
     // The effect on the timetable as it is (this week), after crews; the ranking above is the year's.
-    const truth = { result: outlook.result - crewHour * roundTripHours(type, best.km) * freq };
+    const truth = { result: (outlook.result - crewHour * roundTripHours(type, best.km) * freq) * (best.season ? SEASON_SHARE[best.season] : 1) };
     // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
     // crews would be cancelled and passengers compensated. The head waits until HR has the people.
     if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewNow) {
       crewBlocked ??= sim;
       continue;
     }
-    const name = `${code(world, originId)}–${code(world, best.d.id)}`;
-    const spread = 1.3 * sigma * 0.12 * best.w.revenue;
+    const name = `${code(world, originId)}–${code(world, best.d.id)}${best.season ? ` ${SEASON_MARK[best.season]}` : ''}`;
+    const spread = 1.3 * sigma * 0.12 * best.w.revenue * (best.season ? SEASON_SHARE[best.season] : 1);
     const rivals = competitorsOn(world, origin, best.d, undefined, state.ai)?.length ?? 0;
     ideas.push({
       kind: 'openRoute',
       target: `open|${a.id}`,
-      params: { route: name, frequency: freq, registration: a.registration },
+      params: { route: name, frequency: freq, registration: a.registration, ...(best.season ? { season: best.season } : {}) },
       command,
       forecastUsd: Math.round(best.est),
       actualUsd: Math.round(truth.result),
@@ -1043,8 +1138,8 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
         low: Math.round(best.est - spread),
         high: Math.round(best.est + spread),
         cashNowUsd: 0,
-        startAt: state.time + DAY,
-        facts: { distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
+        startAt: period ? Math.max(period[0], state.time + DAY) : state.time + DAY,
+        facts: { ...(best.season ? { season: best.season } : {}), distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
       },
     });
   }

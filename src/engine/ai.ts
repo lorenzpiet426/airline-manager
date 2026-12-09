@@ -13,9 +13,9 @@ import type { Airport } from '../data/types';
 import { postMessage } from './core';
 import {
   aiRouteKey,
-  capacitySeason,
   competitorsOn,
   crewCostPerDayUsd,
+  seasonCapacity,
   market,
   MODEL_FARE,
   routeWeek,
@@ -194,7 +194,9 @@ export function evaluate(world: EngineWorld, state: GameState, airline: RealAirl
   const conditions = conditionsOf(state, world);
   if (!ac || weekly <= 0) return null;
   // The frequencies are the summer schedule; quiet months see fewer flights.
-  weekly *= capacitySeason(A, B, date);
+  weekly *= seasonCapacity(world, A, B, date);
+  // Out of season (a summer-only route in winter): nothing to judge this month.
+  if (weekly < 0.25) return null;
   const cabin = airlineCabin(ac.type, airline.model, km, ac.seats);
   // Network airlines also carry passengers changing planes at their hub (Phase 6.1).
   const transfer = realLegTransfers(world, airline, A.id, B.id, withChanges ? state.ai : undefined);

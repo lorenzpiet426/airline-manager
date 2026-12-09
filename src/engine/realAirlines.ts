@@ -80,6 +80,9 @@ export interface RealAirlines {
   observedSeatsPerFlight(from: string, to: string): number | null;
   /** All real-world routes touching an airport (any airline). */
   routesAt(airport: string): readonly RealRoute[];
+  /** Weekly flights between two airports (both directions, all airlines) in the measured summer (S24) and winter (W23,
+   * Eurostat), or null where Eurostat measures neither airport (2026-12-10; today's data only). */
+  seasonFlights?(a: string, b: string): { summer: number; winter: number; summerPax: number; winterPax: number } | null;
   /** Phase 6.3: closed airlines, founding days and historical fleets (today's data only). */
   history?: AirlineHistory;
   /** Phase 6.3: the airlines founded or closed in the year of a historical world (for the news). */
@@ -117,6 +120,7 @@ export function buildRealAirlines(
   eurostat?: EurostatJson,
   history?: AirlineHistory,
   od?: TravellersJson,
+  winter?: EurostatJson,
 ): RealAirlines {
   const observed = new Map((eurostat?.routes ?? []).filter((r) => r.weeklyPax > 0).map((r) => [`${r.from}>${r.to}`, r.weeklyPax]));
   const seatsPerFlight = new Map(
@@ -155,8 +159,26 @@ export function buildRealAirlines(
   for (const [from, to, weekly, fareUsd, nonstop] of od?.routes ?? []) (tripsFrom.get(from) ?? tripsFrom.set(from, []).get(from)!).push([to, { weekly, fareUsd, nonstop }]);
   for (const list of tripsFrom.values()) list.sort((x, y) => y[1].weekly - x[1].weekly);
   const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)), trips.size ? (from, to) => trips.get(`${from}>${to}`) ?? null : undefined);
+  // Summer and winter flights per airport pair (both directions), for the real airlines' winter networks.
+  const pairKey = (x: string, y: string) => (x < y ? `${x}|${y}` : `${y}|${x}`);
+  const seasonal = new Map<string, { summer: number; winter: number; summerPax: number; winterPax: number }>();
+  if (winter) {
+    for (const [list, kind] of [[eurostat?.routes ?? [], 'summer'], [winter.routes, 'winter']] as const) {
+      for (const r of list) {
+        const k = pairKey(r.from, r.to);
+        const e = seasonal.get(k) ?? seasonal.set(k, { summer: 0, winter: 0, summerPax: 0, winterPax: 0 }).get(k)!;
+        e[kind] += r.weeklyFlights ?? 0;
+        e[`${kind}Pax`] += r.weeklyPax;
+      }
+    }
+  }
   return {
     ...base,
+    ...(winter
+      ? {
+          seasonFlights: (a: string, b: string) => seasonal.get(pairKey(a, b)) ?? (reportsToEurostat(a) || reportsToEurostat(b) ? { summer: 0, winter: 0, summerPax: 0, winterPax: 0 } : null),
+        }
+      : {}),
     ...(tripsFrom.size ? { travellersFrom: (from: string) => tripsFrom.get(from) ?? [] } : {}),
     ...(history ? { history } : {}),
     facts: (id) => {
