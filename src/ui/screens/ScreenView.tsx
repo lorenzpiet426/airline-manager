@@ -18,6 +18,7 @@ import { AlliancesScreen } from './AlliancesScreen';
 import { BusinessScreen } from './BusinessScreen';
 import { GroupScreen } from './GroupScreen';
 import { CharterScreen } from './CharterScreen';
+import { CargoScreen } from './CargoScreen';
 import { SourcesScreen } from './SourcesScreen';
 import { SavesScreen } from './SavesScreen';
 import { LiveryScreen } from './LiveryScreen';
@@ -70,6 +71,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <GroupScreen />;
     case 'charter':
       return <CharterScreen />;
+    case 'cargo':
+      return <CargoScreen />;
     case 'saves':
       return <SavesScreen />;
     case 'livery':

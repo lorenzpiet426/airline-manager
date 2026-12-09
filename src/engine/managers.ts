@@ -10,6 +10,7 @@ import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
 import { productReview } from './product';
+import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
 import { regulatedRange } from '../data/eras';
@@ -227,7 +228,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
       candidates: [],
       proposals: [],
       decisions: [],
@@ -254,7 +255,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
  * The heads of department working for an airline: its own, and for a subsidiary the parent's where it has none of its
  * own (2026-12-08: a group's network, fleet and revenue departments plan for all its airlines, as at Lufthansa Group).
  */
-const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet']);
+const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet', 'cargo']);
 export function headsOf(state: GameState, airline: Airline): Partial<Record<Department, Manager>> {
   const parent = airline.parentId ? state.airlines[airline.parentId] : undefined;
   const own = Object.fromEntries(Object.entries(airline.mgmt?.heads ?? {}).filter(([, m]) => m)) as Partial<Record<Department, Manager>>;
@@ -526,6 +527,8 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
     anticipate: rivalsSettle(state, world, state.airlines[route.airlineId]!),
     anticipateWeekly: rivalsDefend(state, world, state.airlines[route.airlineId]!),
   });
+  // Freight in the holds counts too (Phase 11.5).
+  addCargo(state, world, state.airlines[route.airlineId]!, route, week, plan.flights ?? [], conditionsOf(state, world, at), at);
   return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares };
 }
 
@@ -1314,6 +1317,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     const mg = airline.mgmt;
     // Departments added later (games from before them): they wait for the player's OK.
     mg.delegation.product ??= 'approve';
+    mg.delegation.cargo ??= 'approve';
     actedToday = proposedToday = 0;
     // Salaries (an overhead of the day).
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
@@ -1352,6 +1356,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
     if (day === 20 && h.product && certified(airline, state.time)) productReview(state, world, airline, h.product);
+    if (day === 24 && h.cargo && certified(airline, state.time)) cargoReview(state, world, airline, h.cargo);
     flushMessages(state, airline);
   }
 }

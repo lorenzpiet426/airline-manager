@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { seasonProblem } from './seasons';
 import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
@@ -538,6 +539,14 @@ export interface OccCommand {
   payload: { aircraftId?: string; spare?: boolean; wetLease?: 'off' | 'planned' | 'all' };
 }
 
+/** Freight (Phase 11.5a): the rate level asked for belly space (share of the market rate), for all routes or one
+ * route (rate null: the route follows the airline's level again). */
+export interface SetCargoRate {
+  type: 'SetCargoRate';
+  airlineId: string;
+  payload: { rate: number | null; routeId?: string | null };
+}
+
 /** Charter (Phase 11.4): bid for a tender (price in the airline's book currency), withdraw a bid, break a contract. */
 export interface CharterCommand {
   type: 'BidCharter' | 'WithdrawCharterBid' | 'BreakCharter';
@@ -562,7 +571,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -877,6 +886,20 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         if (acmiContractOf(state, a.id)) return fail('aircraftOnAcmi');
         a.spare = true;
       } else delete a.spare;
+      return { ok: true };
+    }
+    case 'SetCargoRate': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const { rate, routeId } = command.payload;
+      if (routeId && state.routes[routeId]?.airlineId !== airline.id) return fail('routeUnknown');
+      if (rate === null) {
+        if (!routeId) return fail('fareInvalid');
+        clearCargoRate(airline, routeId);
+        return { ok: true };
+      }
+      if (!validRate(rate)) return fail('fareInvalid');
+      setCargoRate(airline, rate, routeId);
       return { ok: true };
     }
     case 'SetOcc': {

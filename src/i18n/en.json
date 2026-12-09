@@ -29,7 +29,8 @@
     "alliances": "Alliances",
     "business": "Business model",
     "group": "Group",
-    "charter": "Charter"
+    "charter": "Charter",
+    "cargo": "Cargo"
   },
   "status": {
     "sim": "SIM",
@@ -760,7 +761,7 @@
     "period": "Period",
     "pnl": "Profit & loss",
     "line": {
-      "revenue": "Revenue (tickets, extras, charters)",
+      "revenue": "Revenue (tickets, extras, charters, freight)",
       "fuel": "Fuel",
       "crew": "Crew salaries",
       "maintenance": "Maintenance",
@@ -829,7 +830,8 @@
       "collateral": "Hedging collateral",
       "alliance": "Alliance fee",
       "business": "Business model change"
-    }
+    },
+    "ofWhichCargo": "of which freight"
   },
   "airlines": {
     "title": "Airlines",
@@ -938,7 +940,8 @@
       "bis": "Central bank rates since 1970 for every currency: the base of the interest on loans, bonds and cash (Source: BIS).",
       "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5).",
       "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
-      "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies."
+      "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
+      "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled."
     }
   },
   "timetable": {
@@ -1315,7 +1318,8 @@
       "maintenance": "Maintenance",
       "hr": "Human resources",
       "operations": "Operations control (OCC)",
-      "product": "Product (cabins)"
+      "product": "Product (cabins)",
+      "cargo": "Cargo"
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
@@ -1324,7 +1328,8 @@
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
       "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once.",
-      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now."
+      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now.",
+      "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates that should earn more."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
     "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
@@ -1332,7 +1337,12 @@
       "maintenance": "Technical failures {{value}}",
       "hr": "Recruits from the job market {{value}}",
       "fleet": "Rent for lease extensions {{value}}",
-      "operations": "Aircraft swaps from {{value}} minutes late"
+      "operations": "Aircraft swaps from {{value}} minutes late",
+      "cargo": {
+        "own": "Sells your space itself: {{value}} % of the shippers a big cargo division reaches",
+        "group": "The group’s cargo company {{name}} sells your space ({{value}} % reach)",
+        "gsa": "Sold by the agent {{name}} ({{value}} % reach)"
+      }
     },
     "fire": "Let go (6 months' salary)",
     "hire": "Hire",
@@ -1365,7 +1375,9 @@
       "narrowbody": "narrow-bodies",
       "widebody": "wide-bodies",
       "negotiation": "negotiation",
-      "recruiting": "recruiting"
+      "recruiting": "recruiting",
+      "pharma": "pharma and perishables",
+      "ecommerce": "e-commerce"
     },
     "size": {
       "narrow": "narrow-body",
@@ -1427,7 +1439,8 @@
       "seasonName": {
         "summer": "summer",
         "winter": "winter"
-      }
+      },
+      "cargoRate": "Change freight rates on {{route}} from {{from}} % to {{to}} % of the market rate."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1522,7 +1535,9 @@
       "days": "Days out of service",
       "strategy": "Strategy",
       "charters": "Charter series bid for",
-      "season": "Season"
+      "season": "Season",
+      "rate": "Freight rate (of market)",
+      "tonnes": "Freight a week (tonnes)"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -1570,7 +1585,9 @@
     "headhunted": "found by your headhunter",
     "headhunt": "Hire a headhunter ({{fee}})",
     "headhuntNote": "An executive search firm looks among people in work: 2–3 mostly good candidates in 4–8 weeks. The fee (about 30 % of a good head's yearly salary) is paid now, whether you hire anyone or not.",
-    "headhuntRunning": "A headhunter is searching: candidates around {{date}}."
+    "headhuntRunning": "A headhunter is searching: candidates around {{date}}.",
+    "noHeadCargo": "No head: {{name}} sells your freight space for a commission, as small airlines do. Hire a head of cargo to sell it yourself.",
+    "noHeadCargoGroup": "No head: {{name}}, the group’s cargo company, sells your freight space at its standard rates. A head of cargo would set your own rates."
   },
   "board": {
     "title": "Departures today",
@@ -1682,7 +1699,8 @@
     "bucketFull": "sold out",
     "curve": "Booking curve",
     "curvePoint": "{{days}} days before: {{seats}} seats sold",
-    "curveNote": "Seats sold against days before departure (left: early, right: departure)."
+    "curveNote": "Seats sold against days before departure (left: early, right: departure).",
+    "cargo": "Freight: {{tonnes}} of {{capacity}} t in the holds, {{revenue}}."
   },
   "fares": {
     "tab": "Fares",
@@ -3768,6 +3786,12 @@
         "talks_one": "wage talks with {{count}} union",
         "talks_other": "wage talks with {{count}} unions",
         "fine": "crews and unions are fine"
+      },
+      "cargo": {
+        "noHead": "no head: {{name}} sells the freight space for a commission",
+        "load": "holds {{share}} % full with freight last month ({{tonnes}} t)",
+        "quiet": "no freight carried last month yet",
+        "noHeadGroup": "no head: {{name}} (the group) sells the freight space at its standard rates"
       }
     },
     "plan": {
@@ -3850,5 +3874,47 @@
     "note": "Outside its period the route rests: no flights, no tickets, no crews needed. Its aircraft can fly a route of the other season at the same times.",
     "restingUntil": "Resting until {{date}}",
     "forecastFor": "Forecast for a week around {{date}} (in its season)."
+  },
+  "cargo": {
+    "title": "Cargo",
+    "salesTitle": "Freight in the holds",
+    "intro": "Every passenger flight carries freight under the cabin floor: mail, spare parts, medicines, fresh fish, online orders. Forwarders book the space; it adds money without extra flights. Long-haul wide-bodies carry most (15–25 t), narrow-bodies little (1–3 t).",
+    "soldBy": "Sold by",
+    "channel": {
+      "gsa": "{{name}} (general sales agent)",
+      "group": "{{name}} (the group’s cargo company)",
+      "own": "your own cargo department"
+    },
+    "commission": "commission {{value}} %",
+    "reach": "reaches {{value}} % of shippers",
+    "channelNote": {
+      "gsa": "Without a head of cargo, an agent sells your space and keeps a commission, and many big forwarders don’t know you. A head of cargo (Management) sells it yourself.",
+      "group": "Your group’s cargo company sells the space on all group airlines’ flights; you get the revenue less its fee.",
+      "own": "Your head of cargo sells the space; a better head reaches more shippers."
+    },
+    "lastWeek": "Last week",
+    "weekLine": "{{tonnes}} t carried, holds {{load}} % full, {{revenue}} ({{share}} % of revenue)",
+    "noWeek": "no week finished yet",
+    "rateAll": "Freight rate (share of the market rate)",
+    "rateNote": "Cheaper rates win more shippers from other airlines, trucks and ships; dearer ones earn more per kilo but fill less space.",
+    "toManagement": "Head of cargo",
+    "routesTitle": "Freight per route",
+    "routesIntro": "Last week’s freight on each route (both directions). Tap a route for the market, your space and the other airlines carrying freight there.",
+    "route": "Route",
+    "tonnes": "Tonnes",
+    "load": "Full",
+    "revenue": "Revenue",
+    "yield": "Per kg",
+    "rate": "Rate",
+    "rateFor": "Freight rate on {{route}}",
+    "rateDefault": "as airline ({{value}} %)",
+    "noRoutes": "No routes with freight space yet.",
+    "dirLine": "market {{market}} t a week, your space {{capacity}} t, carried {{tonnes}} t at {{rate}}",
+    "rivals": "Others carrying freight:",
+    "noRivals": "No other airline carries freight non-stop here.",
+    "kind": {
+      "belly": "holds",
+      "freighter": "freighter"
+    }
   }
 }

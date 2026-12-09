@@ -322,7 +322,9 @@ share price, shareholders; **10.4** ✅ board, targets, getting fired; **10.5** 
 Low-cost, regional, charter + tour operator contracts, cargo (freighters + belly), subsidiaries; alliances
 and codeshares (real or fictional).
 Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** ✅ own subsidiaries (LCC/regional
-brands); **11.4** ✅ charter + tour operators (series, seat blocks, ad-hoc, ACMI); **11.5** cargo (belly + freighters).
+brands); **11.4** ✅ charter + tour operators (series, seat blocks, ad-hoc, ACMI); **11.5** cargo, split (2026-12-10) into
+**11.5a** ✅ belly cargo (markets, rates, rivals, GSA / group / head of cargo), **11.5b** own freighters + passenger-to-freighter
+conversions, **11.5c** cargo contracts (block space with forwarders, ACMI for integrators).
 
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
@@ -592,6 +594,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | Real airlines' **winter networks from Eurostat winter 2023/24** (Nov–Mar, the last complete winter); networks switch at each IATA season | Owner choice (recommended); §5b TODO "refresh winter data" |
 | 2026-12-10 | **Managers plan by season**: seasonal new routes (summer sun, ski, winter sun), "make it summer-only" for routes with weak winters, winter work for aircraft; leisure start-up plans use seasonal routes | Owner choice (recommended) |
 | 2026-12-10 | **Daily tail assignment** (owner: "realistic"): the timetable's per-aircraft weeks are **lines** of their subfleet; every morning ops control gives each line a registration: aircraft away on a night stop keep their line, the least-flown aircraft takes the longest line, an aircraft near its A-check gets the line back at base earliest and the check is done that night (≤ 14 h / 1 day before the limit; only at the limit does it lose a day), spares stay free when possible | Real airlines rotate registrations daily; utilisation evens out and A-checks stop costing flying days |
+| 2026-12-10 | 11.5: **realistic cargo markets** (tonnes per airport pair from economy size and trade, manufacturing/e-commerce/perishables, direction imbalance, pre-Christmas peak; yields per kg) | Owner choice (recommended) |
+| 2026-12-10 | 11.5: **all four cargo businesses**: belly cargo on passenger flights, own freighters, passenger-to-freighter conversions, contracts with integrators/forwarders (block space, ACMI) | Owner choice (all four) |
+| 2026-12-10 | 11.5: **real airlines' cargo competes, modelled** (every rival's belly + real all-cargo airlines' freighter networks from their hubs, tagged `modelled`) | Owner choice (recommended) |
+| 2026-12-10 | 11.5: cargo management **"make it realistic"**: an optional **head of cargo** (8th department, like the cargo divisions of big airlines); without one, belly space is sold through a **general sales agent (GSA)** for commission, as small airlines do | Owner: "make it realistic" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1951,6 +1957,28 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 74 (Phase 11.5a: belly cargo) ✅
+- Owner decisions: realistic markets, all four cargo businesses, modelled rivals, "make it realistic" for managers (§7).
+  Split: 11.5a belly cargo (this session), 11.5b freighters + conversions, 11.5c cargo contracts.
+- Data `src/data/cargo.ts` (airport/country tonnages, export shares, rates, seasons, belly per seat, sales channels,
+  GSA names, group cargo companies, 26 real cargo airlines). Engine `src/engine/cargo.ts`: gravity market held to both
+  ends (`cargoTonnesYear`), rates (`cargoRateUsd`), `cargoWeekly`, `bellyTonnes`, modelled cargo-airline networks,
+  `cargoRivals`, `cargoChannel` (group cargo company > own head > GSA), `cargoOutlook`/`routeCargo`, `addCargo` (daily
+  booking adds freight revenue, handling, extra fuel, sales cost per flight), `setCargoRate`/`clearCargoRate`,
+  `cargoReview` (head of cargo, day 24: rate choices per route). State: `Airline.cargo` (rate levels), P&L `cargo`
+  (part of revenue), `RouteStats.cargoT/cargoCap/cargoRevenue`, `FlightEcon.cargo`; command `SetCargoRate`; 8th
+  department `cargo` (group department; managers' route outlooks include freight); monthly meeting item. No save
+  version change.
+- UI: **Cargo** screen (`#/cargo`, rail + More, box icon): who sells the space, last week, rate level, routes with
+  tonnes/load/revenue/per kg and own rate, details per direction with market and rivals; Finance "of which freight",
+  flight page freight line, Management cargo panel; Data sources credit; EN/DE.
+- Tests: `cargo.test.ts` (4, in LONG_TESTS): direction and distance of markets, belly space, Austrian calibration
+  (≈ 49 kt a year, 4.7 % of revenue, Lufthansa Cargo sells), GSA → own head, dearer rates carry less.
+- Verified in browser (Austrian save): Cargo screen (VIE–LAX 69 t, 90 % full, €2.88/kg; Shanghai → Vienna market 454 t a
+  week vs 241 t back), Finance line, phone 375 px without sideways page scrolling.
+- Known: no volume or special cargo; freight doesn't connect at the hub; AI airlines' freight is only a rival capacity.
+- **Next:** 11.5b own freighters and passenger-to-freighter conversions.
 
 ### 2026-12-10 — Session 73 (daily tail assignment) ✅
 - Owner: in real life different registrations fly a route from day to day → "I want this realistic" (§7).

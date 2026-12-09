@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Test files that simulate months or years of the world (38 s to 10 min each on GitHub's machine, 2026-12-07).
 const LONG_TESTS = [
   'src/engine/fleetPlanning.test.ts',
+  'src/engine/cargo.test.ts',
   'src/engine/era.test.ts',
   'src/engine/takeover.test.ts',
   'src/engine/managers.test.ts',

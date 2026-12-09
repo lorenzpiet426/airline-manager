@@ -324,6 +324,15 @@ function FlightView({
                   share: x.number(e.pax ? (e.transfer / e.pax) * 100 : 0),
                 })}
               </p>
+              {e.cargo && e.cargo.capacity > 0 && (
+                <p className="small">
+                  {t("flight.cargo", {
+                    tonnes: x.number(Math.round(e.cargo.tonnes * 10) / 10),
+                    capacity: x.number(Math.round(e.cargo.capacity * 10) / 10),
+                    revenue: x.money(e.cargo.revenue),
+                  })}
+                </p>
+              )}
             </>
           ) : (
             <p className="muted small">

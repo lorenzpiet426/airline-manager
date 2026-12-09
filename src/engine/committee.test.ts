@@ -99,7 +99,7 @@ describe('managers working together', () => {
     advance(state, world, simTime(2027, 3, 2) + 60);
     const report = mg.meetings?.at(-1);
     expect(report).toBeDefined();
-    expect(report!.items.length).toBe(7);
+    expect(report!.items.length).toBe(8);
     expect(report!.items.find((i) => i.dept === 'product')?.key).toBe('noHead');
     expect(state.messages.some((m) => m.kind === 'managementMeeting')).toBe(true);
   }, slow(120_000));

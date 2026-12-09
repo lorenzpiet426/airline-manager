@@ -710,6 +710,8 @@ export interface FlightResult {
   blockMin: number;
   /** Extras bought per economy passenger (USD; Phase 11.2 business model). */
   ancillaryPerPax?: number;
+  /** Freight carried (Phase 11.5; added after the passengers, see cargo.ts): tonnes, space, revenue (USD, in `revenue`). */
+  cargo?: { tonnes: number; capacity: number; revenue: number };
 }
 
 /** One class of one flight (all its days together): seats, passengers carried, revenue, and the demand behind it. */
@@ -763,6 +765,8 @@ export interface RouteWeek {
   experience: Partial<Record<CabinClass, ExperienceSums>>;
   /** Of the revenue: paid by tour operators for seat blocks (Phase 11.4, set when bookings are applied). */
   charter?: number;
+  /** Of the revenue: freight (Phase 11.5, see cargo.ts addCargo). */
+  cargo?: { tonnes: number; capacity: number; revenue: number };
 }
 
 /** "Smooth minimum": passengers carried approach the seats offered without a hard edge (some flights fill, some don't). */

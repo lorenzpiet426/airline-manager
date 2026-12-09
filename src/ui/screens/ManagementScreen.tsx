@@ -1,3 +1,4 @@
+import { cargoChannel } from '../../engine/cargo';
 import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useState, type ReactNode } from 'react';
@@ -360,7 +361,9 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           ? t('mgmt.effect.fleet', { value: pct(leaseRentFactor(airline)) })
           : dept === 'operations'
             ? t('mgmt.effect.operations', { value: swapThresholdMin(airline) })
-            : null;
+            : dept === 'cargo'
+              ? t(`mgmt.effect.cargo.${cargoChannel(game, airline).kind}`, { name: cargoChannel(game, airline).name, value: Math.round(cargoChannel(game, airline).reach * 100) })
+              : null;
 
   return (
     <Panel title={t(`mgmt.dept.${dept}`)} code={dept.slice(0, 4).toUpperCase()}>
@@ -387,7 +390,9 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
               ? t('mgmt.noHeadHr')
               : dept === 'operations'
                 ? t('mgmt.noHeadOps')
-                : t('mgmt.noHead')}
+                : dept === 'cargo'
+                  ? t(cargoChannel(game, airline).kind === 'group' ? 'mgmt.noHeadCargoGroup' : 'mgmt.noHeadCargo', { name: cargoChannel(game, airline).name })
+                  : t('mgmt.noHead')}
         </p>
       )}
       {!head && effect && <p className="small text--normal">{effect}</p>}

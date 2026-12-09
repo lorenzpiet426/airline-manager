@@ -78,6 +78,8 @@ export interface Airline {
   subsidiaryPartners?: string[];
   /** Business model (Phase 11.2; absent = the network way, as before). */
   business?: BusinessSetup;
+  /** Freight (Phase 11.5a): rate level asked (share of the market rate) for all routes and per route. */
+  cargo?: { rate?: number; routes?: Record<string, number> };
   /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
    * checks, refits and repaints; or also after failures). Absent = planned. */
   occ?: { wetLease: 'off' | 'planned' | 'all' };
@@ -959,6 +961,8 @@ export interface PnlLines {
   ancillary?: number;
   /** Part of the revenue: paid by tour operators and airlines for charters, seat blocks and ACMI (Phase 11.4). Not a cost. */
   charter?: number;
+  /** Part of the revenue: freight carried (Phase 11.5). Not a cost. */
+  cargo?: number;
 }
 
 /** One flight of the day as it really goes (Phase 9.1): scheduled UTC times, delays, what happened. */
@@ -1009,6 +1013,8 @@ export interface FlightEcon {
   /** Seats sold per class and fare bucket, and the booking curve (days before departure → seats; Phase 9.3). */
   buckets?: Partial<Record<CabinClass, Record<string, number>>>;
   curve?: Record<string, number>;
+  /** Freight carried (Phase 11.5): tonnes, space (tonnes) and revenue (book currency; part of `revenue`). */
+  cargo?: { tonnes: number; capacity: number; revenue: number };
 }
 
 export interface OpsState {
@@ -1060,6 +1066,10 @@ export interface RouteStats {
   delayMin?: number;
   diverted?: number;
   causes?: Partial<Record<DelayCause, number>>;
+  /** Freight (Phase 11.5): tonnes carried, tonnes of space, revenue (part of `revenue`). */
+  cargoT?: number;
+  cargoCap?: number;
+  cargoRevenue?: number;
 }
 
 export interface ClassStats {

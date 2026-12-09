@@ -4,6 +4,7 @@
 // whether they support it or have concerns, and why. They may be wrong: a head misjudges more often the lower their
 // skill. Once a month the heads meet: each brings the most pressing matter of their department, and the report lists
 // what is planned for the coming months and what waits for the CEO.
+import { cargoChannel } from './cargo';
 import { getAircraftType } from '../data/aircraft';
 import { JUDGEMENT_NOISE, type Department } from '../data/managers';
 import { ratingFamily } from '../data/crews';
@@ -221,8 +222,16 @@ function items(state: GameState, world: EngineWorld, airline: Airline): MeetingI
   const checks = fleet.filter((a) => a.maint?.plan && a.maint.plan.start - state.time < 60 * DAY).length;
   if (!heads.maintenance) add('maintenance', 'noHead', 'info');
   else add('maintenance', 'checks', checks ? 'info' : 'normal', { count: checks });
+  const last0 = state.finance[airline.id]?.months.at(-1);
+  // Cargo: who sells the space, last month's belly load.
+  const cargoT = Object.values(last0?.routes ?? {}).reduce((n, s) => n + (s.cargoT ?? 0), 0);
+  const cargoCap = Object.values(last0?.routes ?? {}).reduce((n, s) => n + (s.cargoCap ?? 0), 0);
+  const channel = cargoChannel(state, airline);
+  if (!heads.cargo) add('cargo', channel.kind === 'group' ? 'noHeadGroup' : 'noHead', 'info', { name: channel.name });
+  else if (cargoCap) add('cargo', 'load', cargoT / cargoCap < 0.15 ? 'caution' : 'normal', { share: Math.round((cargoT / cargoCap) * 100), tonnes: Math.round(cargoT) });
+  else add('cargo', 'quiet', 'normal');
   // Operations: last month's punctuality.
-  const last = state.finance[airline.id]?.months.at(-1);
+  const last = last0;
   const flights = Object.values(last?.routes ?? {}).reduce((n, s) => n + (s.opsFlights ?? 0), 0);
   const onTime = Object.values(last?.routes ?? {}).reduce((n, s) => n + (s.onTime ?? 0), 0);
   if (!heads.operations) add('operations', 'noHead', 'info');

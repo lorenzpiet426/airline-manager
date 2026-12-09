@@ -1284,6 +1284,39 @@ Managers' job market: arrivals and stays are modelled (executive searches for ai
 - **Planner check (newcomer, A320neo, 7 a week, fare 85 %, route result before aircraft):** LGW–HER Jan −$91k / Jul
   +$136k; LGW–TFS +$65k / +$130k; LGW–INN +$16k / −$69k; VIE–PMI +$57k / +$89k.
 
+## Air cargo (Phase 11.5a, 2026-12-10)
+- **Airport tonnages** (`src/data/cargo.ts` `AIRPORT_KT`, ~120 cargo airports; `COUNTRY_KT` for the rest of each
+  country, else 0.11 kt per US$ billion of GDP): ACI World and airports' annual reports 2023–24, rounded, loaded +
+  unloaded incl. transfer and trucked freight. Vienna 2024 (Vienna Airport traffic results): 297,945 t, of which belly
+  125,103 t, freighters 82,610 t, trucked 90,199 t; about 135 kt out and 163 kt in. Facts, typed in by hand.
+- **Direction** (`EXPORT_SHARE`): share of a country's air cargo that leaves it (China 0.62, Vietnam 0.66, US/most of
+  Europe ≈ 0.45), from trade statistics and airports' import/export splits; approximate.
+- **Freight between two airports** (modelled): a gravity model, exports of the origin × imports of the destination ×
+  a distance factor (0 below 500 km where trucks win, full from 3,000 km), held to both airports' totals (geometric
+  mean of origin- and destination-constrained), × `DIRECT_SHARE` 2.6. Result: Shanghai → Vienna 23.5 kt a year,
+  Vienna → Shanghai 12.5 kt; Vienna → New York 6.4 kt, back 5.8 kt. Season by month (low January, peak November),
+  economy from the game's business-travel demand.
+- **Rates** (USD per kg, 2025 money): 0.45 + 0.00028 × km, × imbalance^0.25 (the stronger direction pays more), from
+  published market rates 2023–24 (IATA, TAC Index press releases: global average ≈ US$ 2.5/kg, Asia–Europe ≈ 3.5–4,
+  transatlantic ≈ 2). Shippers choose by reach × rate^−3; the whole market × rate^−0.6; other ways (via other hubs,
+  trucks, sea) count 0.6 of the market against direct flights.
+- **Belly space**: per seat by category (wide-bodies ≈ 15–25 t, narrow-bodies 1–3 t) less 20 kg of bags per passenger,
+  reduced on flights beyond 75 % of the type's range; at most 90 % used by weight.
+- **Costs**: handling US$ 0.22/kg (both ends), extra fuel 3.5 % of the freight's weight per flight hour.
+- **Sales**: general sales agent (GSA) 12 % commission, reaches 85 % of shippers; the group's cargo company (Austrian →
+  Lufthansa Cargo, Air France-KLM Cargo, IAG Cargo) 8 %, 100 %; own head of cargo 4 %, 88 % + 3 % per star. GSA names
+  are real companies (ECS Group, Kales …), chosen per game; no contracts or figures of theirs are used.
+- **Rivals**: every competitor's flights with a belly by haul (long 15 t, medium 2.5, short 1.6, regional 0.3) and 26
+  real all-cargo airlines and integrators (Cargolux, FedEx, UPS, DHL, Lufthansa Cargo, Qatar, Emirates, Cathay, Atlas …)
+  from their real hubs, with **modelled** networks (top destinations by tonnes within range, runway ≥ 2,400 m,
+  frequencies by tonnes); names only, no logos.
+- **Calibration** (Austrian takeover, March 2027): ≈ 49 kt a year in the holds, long-haul holds 50–90 % full (LAX and
+  PVG ≈ 90 %, JFK ≈ 65 %), freight ≈ 4.7 % of revenue (≈ €107 m a year). Austrian doesn't publish its own cargo
+  tonnage (it is in Lufthansa Cargo's figures), so this is checked against Vienna's 125 kt of belly cargo of all
+  airlines and Lufthansa Group's cargo share of revenue, not against an Austrian figure.
+- Simplifications: no volume/density, no special cargo (pharma, dangerous goods, live animals) yet; freight doesn't
+  change planes at the player's hub; freighters, conversions and cargo contracts come in 11.5b/c.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

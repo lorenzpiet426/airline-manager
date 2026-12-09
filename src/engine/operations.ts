@@ -20,6 +20,7 @@ import { alliancesDailyStep } from './alliances';
 import { plannedTimetablesDailyStep } from './networkPlanning';
 import { boardDailyStep } from './board';
 import { charterDailyStep } from './charter';
+import { addCargo } from './cargo';
 import { CHARTER } from '../data/charter';
 import { routeTransfers } from './transfers';
 import { bookClosures } from './closures';
@@ -89,6 +90,7 @@ function recordFlightEcon(ops: Map<string, OpsFlight[]>, week: ReturnType<typeof
       classes: Object.fromEntries(Object.entries(r.classes).map(([c, x]) => [c, { seats: x.seats, pax: x.pax, revenue: x.revenue * k }])),
       costs: Object.fromEntries(Object.entries(r.costs).map(([c, x]) => [c, x * k])),
       ...(r.bookings ? { buckets: r.bookings.sold, curve: r.bookings.curve } : {}),
+      ...(r.cargo ? { cargo: { tonnes: r.cargo.tonnes, capacity: r.cargo.capacity, revenue: r.cargo.revenue * k } } : {}),
     };
   });
 }
@@ -194,6 +196,8 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}) });
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
+    // Freight in the holds of the player's flights (Phase 11.5).
+    if (airline.controller === 'human') addCargo(state, world, airline, route, week, plan.flights ?? [], yesterday, state.time - 1);
     if (rep) addExperience(rep, week.experience);
     bookRouteDay(state, airline.id, route, week, dayOf, cashChange, opsByKey, [from, to]);
   }
@@ -302,6 +306,12 @@ function bookRouteDay(
   }
   stats.directCosts += totalCosts(week.costs) * k;
   cashChange[airlineId] = (cashChange[airlineId] ?? 0) + (week.revenue - totalCosts(week.costs)) * k;
+  if (week.cargo) {
+    lines.cargo = (lines.cargo ?? 0) + week.cargo.revenue * k;
+    stats.cargoT = (stats.cargoT ?? 0) + week.cargo.tonnes;
+    stats.cargoCap = (stats.cargoCap ?? 0) + week.cargo.capacity;
+    stats.cargoRevenue = (stats.cargoRevenue ?? 0) + week.cargo.revenue * k;
+  }
   const charter = route.charter ? week.revenue : (week.charter ?? 0);
   if (charter) lines.charter = (lines.charter ?? 0) + charter * k;
 }

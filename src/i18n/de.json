@@ -29,7 +29,8 @@
     "alliances": "Allianzen",
     "business": "Geschäftsmodell",
     "group": "Konzern",
-    "charter": "Charter"
+    "charter": "Charter",
+    "cargo": "Fracht"
   },
   "status": {
     "sim": "SIM",
@@ -760,7 +761,7 @@
     "period": "Zeitraum",
     "pnl": "Gewinn- und Verlustrechnung",
     "line": {
-      "revenue": "Erlöse (Tickets, Extras, Charter)",
+      "revenue": "Erlöse (Tickets, Extras, Charter, Fracht)",
       "fuel": "Treibstoff",
       "crew": "Crew-Gehälter",
       "maintenance": "Wartung",
@@ -829,7 +830,8 @@
       "collateral": "Sicherheiten (Absicherung)",
       "alliance": "Allianzgebühr",
       "business": "Geschäftsmodell-Wechsel"
-    }
+    },
+    "ofWhichCargo": "davon Fracht"
   },
   "airlines": {
     "title": "Airlines",
@@ -938,7 +940,8 @@
       "bis": "Leitzinsen seit 1970 für jede Währung: die Basis der Zinsen für Kredite, Anleihen und Guthaben (Quelle: BIZ). Keine offizielle Übersetzung der BIZ.",
       "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5).",
       "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
-      "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen."
+      "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
+      "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert."
     }
   },
   "timetable": {
@@ -1315,7 +1318,8 @@
       "maintenance": "Technik",
       "hr": "Personal",
       "operations": "Einsatzsteuerung (OCC)",
-      "product": "Produkt (Kabinen)"
+      "product": "Produkt (Kabinen)",
+      "cargo": "Fracht"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
@@ -1324,7 +1328,8 @@
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
       "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort.",
-      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort."
+      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort.",
+      "cargo": "Verkauft den Frachtraum im Bauch deiner Passagierflüge selbst an Spediteure, statt eines Generalvertreters (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor, die mehr bringen sollten."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
@@ -1332,7 +1337,12 @@
       "maintenance": "Technische Störungen {{value}}",
       "hr": "Bewerber vom Arbeitsmarkt {{value}}",
       "fleet": "Miete bei Leasingverlängerungen {{value}}",
-      "operations": "Flugzeugtausch ab {{value}} Minuten Verspätung"
+      "operations": "Flugzeugtausch ab {{value}} Minuten Verspätung",
+      "cargo": {
+        "own": "Verkauft deinen Frachtraum selbst: erreicht {{value}} % der Versender einer großen Frachtsparte",
+        "group": "Die Frachtgesellschaft des Konzerns, {{name}}, verkauft deinen Frachtraum ({{value}} % Reichweite)",
+        "gsa": "Verkauft vom Vertreter {{name}} ({{value}} % Reichweite)"
+      }
     },
     "fire": "Kündigen (6 Monatsgehälter)",
     "hire": "Einstellen",
@@ -1365,7 +1375,9 @@
       "narrowbody": "Schmalrumpfflugzeuge",
       "widebody": "Großraumflugzeuge",
       "negotiation": "Verhandlungen",
-      "recruiting": "Recruiting"
+      "recruiting": "Recruiting",
+      "pharma": "Pharma und Frischware",
+      "ecommerce": "Onlinehandel"
     },
     "size": {
       "narrow": "Schmalrumpf",
@@ -1427,7 +1439,8 @@
       "seasonName": {
         "summer": "Sommer",
         "winter": "Winter"
-      }
+      },
+      "cargoRate": "Frachtraten auf {{route}} von {{from}} % auf {{to}} % der Marktrate ändern."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1522,7 +1535,9 @@
       "days": "Tage außer Betrieb",
       "strategy": "Strategie",
       "charters": "Charterketten (Angebote)",
-      "season": "Saison"
+      "season": "Saison",
+      "rate": "Frachtrate (vom Markt)",
+      "tonnes": "Fracht pro Woche (Tonnen)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -1570,7 +1585,9 @@
     "headhunted": "von deinem Headhunter gefunden",
     "headhunt": "Headhunter beauftragen ({{fee}})",
     "headhuntNote": "Eine Personalberatung sucht unter Leuten, die schon einen Job haben: 2–3 meist gute Bewerbungen in 4–8 Wochen. Das Honorar (etwa 30 % des Jahresgehalts einer guten Führungskraft) zahlst du jetzt, egal ob du jemanden einstellst.",
-    "headhuntRunning": "Ein Headhunter sucht: Bewerbungen um den {{date}}."
+    "headhuntRunning": "Ein Headhunter sucht: Bewerbungen um den {{date}}.",
+    "noHeadCargo": "Keine Leitung: {{name}} verkauft deinen Frachtraum gegen Provision, wie bei kleinen Airlines. Stell eine Frachtleitung ein, um selbst zu verkaufen.",
+    "noHeadCargoGroup": "Keine Leitung: {{name}}, die Frachtgesellschaft des Konzerns, verkauft deinen Frachtraum zu ihren Standardraten. Eine Frachtleitung würde eigene Raten festlegen."
   },
   "board": {
     "title": "Abflüge heute",
@@ -1682,7 +1699,8 @@
     "bucketFull": "ausverkauft",
     "curve": "Buchungskurve",
     "curvePoint": "{{days}} Tage vorher: {{seats}} Sitze verkauft",
-    "curveNote": "Verkaufte Sitze nach Tagen vor dem Abflug (links: früh, rechts: Abflug)."
+    "curveNote": "Verkaufte Sitze nach Tagen vor dem Abflug (links: früh, rechts: Abflug).",
+    "cargo": "Fracht: {{tonnes}} von {{capacity}} t im Frachtraum, {{revenue}}."
   },
   "fares": {
     "tab": "Tarife",
@@ -3768,6 +3786,12 @@
         "talks_one": "Lohnverhandlungen mit {{count}} Gewerkschaft",
         "talks_other": "Lohnverhandlungen mit {{count}} Gewerkschaften",
         "fine": "Crews und Gewerkschaften sind in Ordnung"
+      },
+      "cargo": {
+        "noHead": "keine Leitung: {{name}} verkauft den Frachtraum gegen Provision",
+        "load": "Frachträume letzten Monat zu {{share}} % voll ({{tonnes}} t)",
+        "quiet": "letzten Monat noch keine Fracht",
+        "noHeadGroup": "keine Leitung: {{name}} (der Konzern) verkauft den Frachtraum zu Standardraten"
       }
     },
     "plan": {
@@ -3850,5 +3874,47 @@
     "note": "Außerhalb ihres Zeitraums ruht die Strecke: keine Flüge, keine Tickets, keine Crews nötig. Ihr Flugzeug kann zu denselben Zeiten eine Strecke der anderen Saison fliegen.",
     "restingUntil": "Ruht bis {{date}}",
     "forecastFor": "Prognose für eine Woche um den {{date}} (in ihrer Saison)."
+  },
+  "cargo": {
+    "title": "Fracht",
+    "salesTitle": "Fracht im Flugzeugbauch",
+    "intro": "Jeder Passagierflug trägt Fracht unter dem Kabinenboden: Post, Ersatzteile, Medikamente, frischen Fisch, Onlinebestellungen. Spediteure buchen den Platz; das bringt Geld ohne zusätzliche Flüge. Langstrecken-Großraumjets tragen am meisten (15–25 t), Schmalrumpfjets wenig (1–3 t).",
+    "soldBy": "Verkauft von",
+    "channel": {
+      "gsa": "{{name}} (Generalvertreter)",
+      "group": "{{name}} (Frachtgesellschaft des Konzerns)",
+      "own": "deiner eigenen Frachtabteilung"
+    },
+    "commission": "Provision {{value}} %",
+    "reach": "erreicht {{value}} % der Versender",
+    "channelNote": {
+      "gsa": "Ohne Frachtleitung verkauft ein Vertreter deinen Platz und behält eine Provision, und viele große Spediteure kennen dich nicht. Eine Frachtleitung (Management) verkauft selbst.",
+      "group": "Die Frachtgesellschaft deines Konzerns verkauft den Platz auf den Flügen aller Konzern-Airlines; du bekommst die Erlöse abzüglich ihrer Gebühr.",
+      "own": "Deine Frachtleitung verkauft den Platz; eine bessere Leitung erreicht mehr Versender."
+    },
+    "lastWeek": "Letzte Woche",
+    "weekLine": "{{tonnes}} t befördert, Frachträume zu {{load}} % voll, {{revenue}} ({{share}} % der Erlöse)",
+    "noWeek": "noch keine Woche abgeschlossen",
+    "rateAll": "Frachtrate (Anteil an der Marktrate)",
+    "rateNote": "Günstigere Raten holen mehr Versender von anderen Airlines, Lkw und Schiffen; teurere bringen mehr pro Kilo, füllen aber weniger Platz.",
+    "toManagement": "Frachtleitung",
+    "routesTitle": "Fracht pro Strecke",
+    "routesIntro": "Fracht der letzten Woche pro Strecke (beide Richtungen). Tipp auf eine Strecke für den Markt, deinen Platz und die anderen Airlines, die dort Fracht fliegen.",
+    "route": "Strecke",
+    "tonnes": "Tonnen",
+    "load": "Voll",
+    "revenue": "Erlös",
+    "yield": "Pro kg",
+    "rate": "Rate",
+    "rateFor": "Frachtrate auf {{route}}",
+    "rateDefault": "wie Airline ({{value}} %)",
+    "noRoutes": "Noch keine Strecken mit Frachtraum.",
+    "dirLine": "Markt {{market}} t pro Woche, dein Platz {{capacity}} t, befördert {{tonnes}} t zu {{rate}}",
+    "rivals": "Andere mit Fracht:",
+    "noRivals": "Keine andere Airline fliegt hier Fracht nonstop.",
+    "kind": {
+      "belly": "Bauch",
+      "freighter": "Frachter"
+    }
   }
 }
