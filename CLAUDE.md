@@ -580,6 +580,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Automatic OCC** (built) swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
 | 2026-12-08 | **Optional spare aircraft** (built) at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
 | 2026-12-08 | **Group departments**: a subsidiary without its own head of network, revenue or fleet is planned for by the parent's head (`headsOf`); crews/HR, maintenance and operations stay per airline | Owner report: an ultra-low-cost subsidiary's aircraft stood idle without any advice |
+| 2026-12-08 | (planned) **Standard cabin layouts**: up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
+| 2026-12-08 | (planned) **Head of product** (7th department: cabins and service) proposes layouts and refits; **managers work together** on proposals (details to be agreed) | Owner request |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1952,6 +1954,8 @@ education", forbid making the data available to others (§3 iii) and require a w
   has none (daily step, start-up plans, arrivals); Management shows "the head at <parent> plans for this airline too".
 - `FoundSubsidiary` refuses unknown business models (`modelInvalid`; an unknown model gave NaN overheads in a test).
 - Tests: group test "the parent's heads plan for a subsidiary …".
+- Owner then reported: the subsidiary **had** heads in every department (so the idle cause is something else), and a
+  **share price of 521** (startup: 10 m shares → ≈ €5.2 bn): both need the owner's save to diagnose.
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,
