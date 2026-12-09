@@ -7,7 +7,7 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
-import { acmiContractOf } from './charter';
+import { acmiContractOf, operatingDays, tripCosts } from './charter';
 import { certified } from './group';
 import { groupExtra } from './group';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
@@ -17,8 +17,10 @@ import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
 import { baseRight, BASE_RUN_USD_YEAR, BASE_SETUP_USD, stationOf, stationsOf } from './bases';
 import { overheadFactor, setupOf } from './businessModel';
-import { cabinCode, standardCabin, stylesFor, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
+import { cabinCode, standardCabin, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
 import { layoutsOf } from './layouts';
+import { modelCabin, modelCabinStyle, modelDestinations, planOf } from './modelPlans';
+import { PLAN_CHARTER_BID, PLAN_CHARTER_WIN, PLAN_CHARTERS_PER_AIRCRAFT, type Strategy } from '../data/modelPlans';
 import type { Department } from '../data/managers';
 import type { Command } from './commands';
 import { postMessage } from './core';
@@ -29,7 +31,7 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { entryFares, headsOf, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { entryFares, headsOf, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
 import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota, pilotsForOneMore } from './crews';
 import { modelContext } from './businessModel';
@@ -39,7 +41,7 @@ import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
 import { plannedTransfers } from './transfers';
 import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PackagePart, type PlanReason, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
-import { DAYS_ALL } from './timetable';
+import { DAYS_ALL, dayCount } from './timetable';
 import { closureAt, conditionsOf } from './worldEvents';
 import type { EngineWorld } from './world';
 
@@ -125,18 +127,22 @@ function keepWeeklyUsd(state: GameState, airline: Airline, a: Aircraft): number 
 }
 
 /** The cabin style a new aircraft is ordered with: dense for low-cost and leisure airlines, two classes otherwise. */
-function orderStyle(airline: Airline, type: AircraftType): CabinStyle {
-  const styles = stylesFor(type);
-  const model = setupOf(airline).model;
-  const wish: CabinStyle = model === 'lowcost' || model === 'ultralowcost' || model === 'leisure' ? 'dense' : type.category === 'widebody' ? 'twoLong' : type.category === 'narrowbody' ? 'twoShort' : 'single';
-  return styles.includes(wish) ? wish : styles[0]!;
-}
+const orderStyle = (airline: Airline, type: AircraftType): CabinStyle => modelCabinStyle(airline, type);
 
 /** The ways to meet a need: lease offers, used aircraft for sale and factory orders that fit it. */
 function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption[] {
   const year = yearOf(state.time);
+  // The business model's fleet (2026-12-09): the categories it flies (and those the airline already has); low-cost,
+  // ultra-low-cost and leisure airlines stay with one aircraft family once they have one.
+  const profile = planOf(airline);
+  const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.id !== TEMP);
+  const ownCats = new Set(own.map((a) => getAircraftType(a.typeId).category));
+  const ownFamilies = new Set(own.map((a) => ratingFamily(a.typeId)));
+  const modelFits = (type: AircraftType) =>
+    (profile.categories.includes(type.category) || ownCats.has(type.category) || !!need.old) && (!profile.singleFamily || !ownFamilies.size || ownFamilies.has(ratingFamily(type.id)));
   const fits = (type: AircraftType, seats: number, arrival: SimTime) =>
     !isFreighter(type) &&
+    modelFits(type) &&
     (!need.category || type.category === need.category) &&
     seats >= need.minSeats &&
     seats <= need.maxSeats &&
@@ -400,10 +406,10 @@ type PlannedRoute = { d: Airport; freq: number; fare: number; value: number; hou
 
 /** The best frequency and entry fare for a new route with `hours` of the aircraft's week (USD a week before ownership,
  * with crews): the frequency is chosen at the middle entry fare, then the other fares are tried at that frequency. */
-function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, hours: number, cache: ValueCache): PlannedRoute | null {
+function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, d: Airport, hours: number, cache: ValueCache, freqs: readonly number[] = TRY_FREQUENCIES): PlannedRoute | null {
   const max = roundTrips(o, station, d, hours);
   const rt = roundTripHours(o.type, distanceKm(station, d));
-  const fares = entryFares(state, station, d);
+  const fares = entryFares(state, station, d, airline);
   const value = (freq: number, fare: number) => {
     const key = `${airline.id}|${o.type.id}|${o.seats}|${o.builtYear}|${station.id}|${d.id}|${freq}|${fare}`;
     let v = cache.get(key);
@@ -412,7 +418,7 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
   };
   const mid = fares[Math.floor(fares.length / 2)]!;
   let best: PlannedRoute | null = null;
-  for (const freq of TRY_FREQUENCIES) {
+  for (const freq of freqs) {
     if (freq > max) break;
     const v = value(freq, mid);
     if (v !== null && (!best || v > best.value)) best = { d, freq, fare: mid, value: v, hours: freq * rt };
@@ -427,16 +433,16 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
 }
 
 /** An aircraft's week filled with up to four profitable new routes (the best first), as planners would start it. */
-function fillAircraft(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[], not: Set<string>, cache: ValueCache): PlannedRoute[] {
+function fillAircraft(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[], not: Set<string>, cache: ValueCache, opts: { freqs?: readonly number[]; maxRoutes?: number; usedHours?: number } = {}): PlannedRoute[] {
   const avail = WEEKLY_AVAILABLE_HOURS[o.type.category] * 0.85;
   const routes: PlannedRoute[] = [];
-  let free = avail;
+  let free = avail - (opts.usedHours ?? 0);
   const taken = new Set(not);
-  while (routes.length < 4 && free >= avail * 0.2) {
+  while (routes.length < (opts.maxRoutes ?? 4) && free >= avail * 0.2) {
     let best: PlannedRoute | null = null;
     for (const d of dests) {
       if (taken.has(d.id)) continue;
-      const r = bestFrequency(state, world, airline, o, station, d, free, cache);
+      const r = bestFrequency(state, world, airline, o, station, d, free, cache, opts.freqs);
       if (r && r.value > 0 && (!best || r.value > best.value)) best = r;
     }
     if (!best) break;
@@ -474,7 +480,10 @@ function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline
         .slice(0, count)
         .map((x) => x.d)
     : [];
-  return [...new Set([...byMarket, ...byRoute, ...unflown(world, station, all, count)])];
+  // And what the business model looks for (holiday airports, secondary airports, thin routes, long haul …).
+  const allowed = new Set(all.map((d) => d.id));
+  const model = modelDestinations(state, world, airline, station, planOf(airline).destinations, Math.ceil(count / 2)).filter((d) => allowed.has(d.id) || d.size === 'small');
+  return [...new Set([...byMarket, ...byRoute, ...unflown(world, station, all, count), ...model])];
 }
 
 /** Destinations with many travellers but no non-stop flight (US DB1B: they change planes today) — where real start-ups
@@ -879,6 +888,39 @@ interface PlanAircraft {
   freqs: number[];
   fares: number[];
   value: number;
+  /** Tour operators' charter series the plan bids for with this aircraft (leisure). */
+  charters: PlanCharter[];
+}
+
+/** A charter series bid in a start-up plan: the tender, departure, price (USD a round trip) and what it adds a week. */
+interface PlanCharter {
+  tenderId: string;
+  dep: number;
+  priceUsd: number;
+  value: number;
+  hours: number;
+  destination: string;
+}
+
+/** Open charter series at the hub an aircraft could fly (from its arrival), best margin first. */
+function planCharters(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, hub: Airport, taken: Set<string>): PlanCharter[] {
+  const out: PlanCharter[] = [];
+  const crew = crewPerHour(state, world, airline, o.type, o.seats, o.cabin, hub.id);
+  for (const t of Object.values(state.charter?.tenders ?? {})) {
+    if (t.kind !== 'series' || t.airlineId !== airline.id || t.originId !== hub.id || t.bid || taken.has(t.id) || t.closesAt <= state.time) continue;
+    if (t.seats > o.seats || t.from < o.arrival || !t.destinationId) continue;
+    const d = world.airportById.get(t.destinationId);
+    if (!d || distanceKm(hub, d) > o.type.rangeKm * 0.9 || d.longestRunwayM < o.type.takeoffM) continue;
+    const trip = tripCosts(state, world, o.type, o.seats, o.cabin, hub, d, t.from);
+    const priceUsd = Math.round(t.refUsd * PLAN_CHARTER_BID);
+    const perTrip = priceUsd - trip.direct - crew * trip.blockHours;
+    const trips = operatingDays(t.from, t.until, t.days);
+    const value = (PLAN_CHARTER_WIN * perTrip * trips) / 52;
+    if (value <= 0) continue;
+    const w = t.depWindow ?? [540, 840];
+    out.push({ tenderId: t.id, dep: Math.round((w[0] + w[1]) / 2 / 5) * 5, priceUsd, value, hours: trip.blockHours * dayCount(t.days), destination: d.iata ?? d.id });
+  }
+  return out.sort((x, y) => y.value - x.value);
 }
 
 /**
@@ -915,41 +957,45 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
   airline.mgmt.reviewed.startup = state.time;
   airline.mgmt.reviewed.startupCount = (airline.mgmt.reviewed.startupCount ?? 0) + 1;
   const m = headsOf(state, airline).fleet ?? FOUNDERS;
-  const dests = destinationsFrom(state, world, airline, hub, 30);
+  const profile = planOf(airline);
   const cache = valueCache(state);
   const toBook = usdToBook(state, airline.currency);
   const weak = P.weakRatings.includes(creditView(state, airline).rating);
   const arrivalIn = (days: number) => startOfDay(state.time) + days * DAY + 9 * 60;
+  // Every aircraft as the model would fly it: its cabin refitted before delivery (free) — dense all-economy for low-cost
+  // and leisure, two classes for a network airline (data/modelPlans.ts).
+  const asModel = (o: FleetOption): FleetOption => {
+    const cabin = modelCabin(airline, o.type);
+    return { ...o, cabin, seats: totalSeats(cabin) };
+  };
   const offers: FleetOption[] = [
     ...state.market.offers.map((o): FleetOption => {
       const rent = convert(o.monthlyRent, 'USD', state.fx).amount;
       return { how: 'lease', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: (rent * 12) / 52, upfrontUsd: convert(o.deposit, 'USD', state.fx).amount, priceUsd: rent, offerId: o.id };
     }),
     ...state.market.sales.map((o): FleetOption => ({ how: 'buy', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: ownWeeklyUsd(o.priceUsd, yearOf(state.time) - o.builtYear), upfrontUsd: o.priceUsd, priceUsd: o.priceUsd, offerId: o.id })),
-  ].filter((o) => !isFreighter(o.type) && o.type.takeoffM <= hub.longestRunwayM && o.arrival <= state.time + 150 * DAY);
-  const groups = new Map<string, FleetOption[]>();
-  // Plans by aircraft family (one licence for the pilots, e.g. A319/A320/A321) and by lease or purchase.
-  for (const o of offers) {
-    const key = `${ratingFamily(o.type.id)}|${o.how}`;
-    (groups.get(key) ?? groups.set(key, []).get(key)!).push(o);
-  }
+  ]
+    .filter((o) => !isFreighter(o.type) && o.type.takeoffM <= hub.longestRunwayM && o.arrival <= state.time + 150 * DAY)
+    .map(asModel);
   const overhead = (overheadPerDayUsd(world, hub.country, 1) - overheadPerDayUsd(world, hub.country, 0)) * 7 * priceLevelAt(state.time) * overheadFactor(airline);
-  const ideas: ChoiceIdea[] = [];
-  for (const list of groups.values()) {
+  const code = (a: Airport) => a.iata ?? a.id;
+  // One plan for a strategy and a group of offers (one aircraft family, leased or bought).
+  const buildPlan = (strategy: Strategy, list: FleetOption[], dests: Airport[]): ChoiceIdea | null => {
     list.sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats);
     const type = list[0]!.type;
     const used = new Set<string>();
+    const tendersTaken = new Set<string>();
     const fleet: PlanAircraft[] = [];
     let cash = 0;
     let weekly = 0;
     for (const o of list.slice(0, 6)) {
-      // Its routes: the best destinations not yet in the plan, each at the frequency that earns most, until its week is
-      // full (up to four routes).
       // Pilots for one more aircraft within six weeks of its arrival (its routes open when the crews are there).
       if ((fleet.length + 1) * pilotsPerAircraft(o.type) > pilotsReadyBy(state, world, airline, hub.id, Math.max(o.arrival, ...fleet.map((x) => x.o.arrival)) + CREW_GRACE_DAYS * DAY)) break;
-      const routes = fillAircraft(state, world, airline, o, hub, dests, used, cache);
-      if (!routes.length) break;
-      const value = routes.reduce((n, r) => n + r.value, 0) - o.weeklyUsd - overhead;
+      // Leisure: tour operators' charter series first (they fill the weekends of the season), then scheduled routes.
+      const charters = strategy.charter ? planCharters(state, world, airline, o, hub, tendersTaken).slice(0, PLAN_CHARTERS_PER_AIRCRAFT) : [];
+      const routes = fillAircraft(state, world, airline, o, hub, dests, used, cache, { freqs: strategy.frequencies, maxRoutes: strategy.routesPerAircraft, usedHours: charters.reduce((n, c) => n + c.hours, 0) });
+      if (!routes.length && !charters.length) break;
+      const value = routes.reduce((n, r) => n + r.value, 0) + charters.reduce((n, c) => n + c.value, 0) - o.weeklyUsd - overhead;
       if (value <= 0) break;
       // Cash: the deposits or prices, and a reserve of eight weeks of the plan's costs.
       const reserve = (weekly + o.weeklyUsd + overhead) * P.reserveWeeks * 2;
@@ -957,27 +1003,40 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
       cash += o.upfrontUsd;
       weekly += o.weeklyUsd + overhead;
       for (const r of routes) used.add(r.d.id);
-      fleet.push({ o, dests: routes.map((r) => r.d), freqs: routes.map((r) => r.freq), fares: routes.map((r) => r.fare), value });
+      for (const c of charters) tendersTaken.add(c.tenderId);
+      fleet.push({ o, dests: routes.map((r) => r.d), freqs: routes.map((r) => r.freq), fares: routes.map((r) => r.fare), value, charters });
     }
-    if (!fleet.length) continue;
-    // A new aircraft family's costs (the first type for the pilots) once for the plan.
-    const truth = fleet.reduce((n, a) => n + a.value, 0) - familyExtraUsd(state, airline, type);
+    if (!fleet.length) return null;
+    // The first aircraft family's set-up (tooling, spares, manuals) once for the plan; its pilots' training is in the
+    // crew costs and its engineering is the start-up's head office (2026-12-09: the extra-family cost of an established
+    // airline counted both twice).
+    const truth = fleet.reduce((n, a) => n + a.value, 0) - (P.newFamilySetupUsd * priceLevelAt(state.time)) / (P.newFamilyYears * 52);
     const spread = 1.3 * noiseOf(m) * 0.25 * Math.max(weekly, Math.abs(truth));
-    const est = truth + (gauss(`startup|${ratingFamily(type.id)}|${fleet[0]!.o.how}|${state.time}`) * spread) / 1.3;
-    if (est <= 0) continue;
-    const code = (a: Airport) => a.iata ?? a.id;
-    const routes = fleet.flatMap((a) => a.dests.map((d, i) => `${code(hub)}–${code(d)}${a.fares[i]! < 1 ? ` −${Math.round((1 - a.fares[i]!) * 100)} %` : ''}`)).join(', ');
+    const est = truth + (gauss(`startup|${strategy.id}|${ratingFamily(type.id)}|${fleet[0]!.o.how}|${state.time}`) * spread) / 1.3;
+    if (est <= 0) return null;
+    const routes = fleet
+      .flatMap((a) => a.dests.map((d, i) => `${code(hub)}–${code(d)} ${a.freqs[i]}×${a.fares[i]! < 1 ? ` −${Math.round((1 - a.fares[i]!) * 100)} %` : ''}`))
+      .join(', ');
+    const charters = fleet.flatMap((a) => a.charters.map((c) => `${code(hub)}–${c.destination}`)).join(', ');
     const typeNames = [...new Set(fleet.map((a) => a.o.type.name))].join(', ');
     const costs = fleet.map((a) => costOverYears(state, a.o));
     const how = fleet[0]!.o.how;
-    ideas.push({
+    return {
       kind: 'startupPlan',
       target: 'startupPlan',
-      params: { type: typeNames, count: fleet.length, how, routes },
+      params: { type: typeNames, count: fleet.length, how, routes, strategy: strategy.id, ...(charters ? { charters } : {}) },
       command: {
         type: 'StartupPlan',
         airlineId: airline.id,
-        payload: { items: fleet.map((a) => ({ how: a.o.how as 'lease' | 'buy', offerId: a.o.offerId!, plan: { reason: 'startup', station: hub.id, destinations: a.dests.map((d) => d.id), frequencies: a.freqs, fares: a.fares } })) },
+        payload: {
+          items: fleet.map((a) => ({
+            how: a.o.how as 'lease' | 'buy',
+            offerId: a.o.offerId!,
+            cabin: a.o.cabin,
+            plan: { reason: 'startup', station: hub.id, destinations: a.dests.map((d) => d.id), frequencies: a.freqs, fares: a.fares },
+            ...(a.charters.length ? { charters: a.charters.map((c) => ({ tenderId: c.tenderId, dep: c.dep, priceUsd: c.priceUsd })) } : {}),
+          })),
+        },
       },
       forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
@@ -987,11 +1046,14 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
         cashNowUsd: Math.round(cash),
         startAt: Math.min(...fleet.map((a) => a.o.arrival)),
         facts: {
+          strategy: strategy.id,
           type: typeNames,
           count: fleet.length,
           how,
           seats: fleet.reduce((n, a) => n + a.o.seats, 0),
+          cabin: cabinCode(fleet[0]!.o.cabin),
           routes,
+          ...(charters ? { charters } : {}),
           costWeekUsd: Math.round(weekly),
           cost5yUsd: costs.reduce((n, c) => n + c.cost5yUsd, 0),
           cost10yUsd: costs.reduce((n, c) => n + c.cost10yUsd, 0),
@@ -999,24 +1061,56 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
           cashAfterUsd: Math.round(airline.cash.amount / toBook - cash),
         },
       },
+    };
+  };
+  // Three strategies of the model; for each the best aircraft family, leased and bought side by side.
+  const chosen: ChoiceIdea[] = [];
+  for (const strategy of profile.strategies) {
+    const categories = strategy.categories ?? profile.categories;
+    const [lo, hi] = strategy.categories ? [150, 450] : profile.seats;
+    const fitting = offers.filter((o) => categories.includes(o.type.category) && o.seats >= lo && o.seats <= hi);
+    if (!fitting.length) continue;
+    const dests = modelDestinations(state, world, airline, hub, strategy.destinations, 30);
+    const groups = new Map<string, FleetOption[]>();
+    for (const o of fitting) {
+      const key = `${ratingFamily(o.type.id)}|${o.how}`;
+      (groups.get(key) ?? groups.set(key, []).get(key)!).push(o);
+    }
+    // The families with the cheapest seats first (three at most per strategy, both ways of having them).
+    const families = [...new Set([...groups.keys()].map((k) => k.split('|')[0]!))]
+      .map((f) => ({ f, cost: Math.min(...[...groups.entries()].filter(([k]) => k.startsWith(`${f}|`)).flatMap(([, l]) => l.map((o) => o.weeklyUsd / o.seats))) }))
+      .sort((x, y) => x.cost - y.cost)
+      .slice(0, 3);
+    const plans: ChoiceIdea[] = [];
+    for (const { f } of families) {
+      for (const how of ['lease', 'buy']) {
+        const list = groups.get(`${f}|${how}`);
+        const plan = list ? buildPlan(strategy, [...list], dests) : null;
+        if (plan) plans.push(plan);
+      }
+    }
+    // A strategy whose best plan flies the same routes as an earlier one adds nothing new: the next-best that differs.
+    const destsOf = (i: ChoiceIdea) => String(i.params.routes).split(', ').map((r) => r.split(' ')[0]!);
+    const taken = new Set(chosen.flatMap(destsOf));
+    const fresh = plans.filter((p) => {
+      const d = destsOf(p);
+      return d.filter((x) => taken.has(x)).length < d.length / 2;
     });
+    if (!fresh.length) continue;
+    fresh.sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0));
+    const best = fresh[0]!;
+    chosen.push(best);
+    const other = fresh.find((p) => p !== best && p.params.type === best.params.type && p.params.how !== best.params.how);
+    if (other) chosen.push(other);
   }
   // Nothing pays from this hub with this business model: the founders say so once (rather than an empty inbox), with
   // what real start-ups do — a low-cost model, routes nobody flies non-stop, or another home airport (2026-12-08).
-  if (!ideas.length) {
+  if (!chosen.length) {
     if ((airline.mgmt.reviewed.startupCount ?? 0) === 1) postMessage(state, { airlineId: airline.id, kind: 'startupNoPlan', level: 'caution', params: { hub: hub.iata ?? hub.id, model: setupOf(airline).model } });
     return;
   }
-  // Different ways to start: the best plan of each kind of aircraft (turboprop, regional, narrow-body, wide-body) first,
-  // then the other way (lease or purchase) of those types side by side, then the rest.
-  const catOf = (i: ChoiceIdea) => AIRCRAFT_TYPES.find((t) => t.name === String(i.params.type).split(', ')[0])?.category ?? '';
-  const ranked = [...ideas].sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0));
-  const chosen: ChoiceIdea[] = [];
-  for (const i of ranked) if (!chosen.some((c) => catOf(c) === catOf(i))) chosen.push(i);
-  for (const i of ranked) if (!chosen.includes(i) && chosen.some((c) => c.params.type === i.params.type)) chosen.push(i);
-  for (const i of ranked) if (!chosen.includes(i)) chosen.push(i);
-  // One plan to start with.
-  proposeChoice(state, world, airline, 'fleet', m, byType(chosen.slice(0, optionCount(m))), true, true);
+  // One plan to start with: the strategies in the model's order, each with its lease and purchase side by side.
+  proposeChoice(state, world, airline, 'fleet', m, chosen, true, true);
 }
 
 /** Every day: start-up plans for airlines with no aircraft (again each month while they have none, the first six months),
@@ -1274,3 +1368,4 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
 }
 
 const longestRunway = (a: Airport) => Math.max(0, ...a.runways.filter((r) => r.surface !== 'soft').map((r) => r.lengthM));
+

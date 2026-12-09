@@ -1404,7 +1404,8 @@
       "createLayout": "Standard-Kabine für die {{type}} ({{aircraft}} Flugzeuge): „{{name}}“, {{cabin}}.",
       "refitAtCheck": "{{registration}} beim nächsten schweren Check (fällig {{due}}) auf „{{layout}}“ ({{cabin}}) umbauen: keine zusätzlichen Tage am Boden.",
       "refitNow": "{{registration}} jetzt auf „{{layout}}“ ({{cabin}}) umbauen: {{days}} Tage außer Betrieb.",
-      "basePlan": "Eine Basis in {{airport}} ({{city}}) eröffnen, mit einer geleasten {{type}}, die von dort {{routes}} Strecken fliegt."
+      "basePlan": "Eine Basis in {{airport}} ({{city}}) eröffnen, mit einer geleasten {{type}}, die von dort {{routes}} Strecken fliegt.",
+      "startupCharters": "Er bietet auch für Charterketten von Reiseveranstaltern ({{charters}}); gewonnene Ketten fliegen ihre Saison."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1495,7 +1496,9 @@
       "cabin": "Kabine",
       "refitAllUsd": "Alle umbauen",
       "refitUsd": "Umbau",
-      "days": "Tage außer Betrieb"
+      "days": "Tage außer Betrieb",
+      "strategy": "Strategie",
+      "charters": "Charterketten (Angebote)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -1509,7 +1512,35 @@
     "choiceOneFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
     "choiceManyFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere.",
     "noHeadOps": "Keine Leitung: Ein Dienstteam deckt Checks und Defekte mit freien Flugzeugen ab und tauscht nur bei sehr großer Verspätung. Eine Leitung handelt früher und gibt (ab 2 Sternen) auch das Flugzeug eines billigen Umlaufs einem wertvollen.",
-    "groupHead": "Keine eigene Leitung: Die Leitung von {{parent}}, {{name}} ({{skill}} ★), plant auch für diese Airline (Konzernabteilung). Stelle eine eigene Leitung ein, um sie abzulösen."
+    "groupHead": "Keine eigene Leitung: Die Leitung von {{parent}}, {{name}} ({{skill}} ★), plant auch für diese Airline (Konzernabteilung). Stelle eine eigene Leitung ein, um sie abzulösen.",
+    "strategy": {
+      "focus": "Fokus",
+      "spread": "Breite",
+      "secondary": "Nebenflughäfen",
+      "sun": "Sonne und Strand",
+      "charter": "Reiseveranstalter",
+      "cityBreaks": "Städtereisen und Sonne",
+      "shuttle": "Business-Shuttles",
+      "thin": "Dünne Strecken",
+      "islands": "Inseln und kleine Städte",
+      "business": "Wirtschaftsmetropolen",
+      "connections": "Umsteige-Drehkreuz",
+      "longHaul": "Langstrecke"
+    },
+    "strategyHint": {
+      "focus": "wenige große Strecken mehrmals täglich, damit jede schwer anzugreifen ist.",
+      "spread": "viele Ziele ein paar Mal pro Woche, um die zu finden, die funktionieren.",
+      "secondary": "günstigere Flughäfen mit Rabatten für Billigflieger und weniger Konkurrenz.",
+      "sun": "Urlaubsflughäfen am Wochenende und in der Saison, mit Extras an Bord.",
+      "charter": "ein Teil der Flüge an Reiseveranstalter als Charterketten verkauft, der Rest Linienflüge in den Urlaub.",
+      "cityBreaks": "Städtereisen und Urlaubsziele gemischt, das ganze Jahr geflogen.",
+      "shuttle": "Wirtschaftsstädte zweimal täglich, morgens hin und abends zurück.",
+      "thin": "kleinere Städte, die kaum eine Airline anfliegt, mit kleinen Flugzeugen.",
+      "islands": "Inseln, Urlaubsorte und kleine Städte, die andere Airlines auslassen.",
+      "business": "die größten Wirtschaftsstädte, Flugzeuge mit zwei Klassen, oft geflogen.",
+      "connections": "viele Ziele, deren Passagiere am Drehkreuz umsteigen.",
+      "longHaul": "ein Großraumflugzeug auf Langstreckenmärkte, gespeist vom Drehkreuz."
+    }
   },
   "board": {
     "title": "Abflüge heute",

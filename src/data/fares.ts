@@ -35,6 +35,10 @@ export const FLIGHT_FARE_RANGE = [0.7, 1.3] as const;
 /** Fare levels (of the market fare) planners try for a new route: newcomers usually enter below the established
  * airlines to win travellers (2026-12-07; e.g. Level, Laudamotion and Wizz Air at Vienna, airBaltic at Riga). */
 export const ENTRY_FARES = [1, 0.9, 0.8] as const;
+/** Low-cost, ultra-low-cost and leisure newcomers go lower (2026-12-09): Ryanair, Wizz Air and Volotea open routes with
+ * promotion fares far below the incumbents' and earn the rest from extras. */
+export const ENTRY_FARES_LOW = [0.9, 0.8, 0.7] as const;
+export const ENTRY_FARES_LEISURE = [0.9, 0.8, 0.7] as const;
 
 /**
  * What travellers would pay at most, relative to the class's fare: log-normal around a median. Business travellers pay

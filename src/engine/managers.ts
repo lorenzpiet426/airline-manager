@@ -6,6 +6,8 @@
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
+import { modelDestinations, planOf } from './modelPlans';
+import type { Airport } from '../data/types';
 import { productReview } from './product';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
@@ -51,7 +53,7 @@ import { MINUTES_PER_DAY, startOfDay, toDate, yearOf, type SimTime } from './tim
 import { dayCount } from './timetable';
 import { plannedTransfers, routeTransfers } from './transfers';
 import { fleetPlanReview, unflown } from './fleetPlanning';
-import { ENTRY_FARES } from '../data/fares';
+import { ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW } from '../data/fares';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -469,7 +471,9 @@ function recentResultUsd(state: GameState, airline: Airline, routeId: string, we
 
 /** Day patterns a planner tries for a new route: daily, weekdays (business), Friday–Monday (leisure), three or four
  * days a week (thin routes). Bit 0 = Monday. */
-const NEW_ROUTE_DAYS = [0b1111111, 0b0011111, 0b1110001, 0b0010101, 0b0101010, 0b1011001];
+const NEW_ROUTE_DAYS = [0b1111111, 0b0011111, 0b1110001, 0b0010101, 0b0101010, 0b1011001, 0b1010000, 0b0100100];
+/** Weekend days (Friday, Saturday, Sunday) and the departure times a model's planners prefer (2026-12-09). */
+const WEEKEND = 0b1110000;
 
 /**
  * The timetable a network planner proposes for a new route: day patterns (daily, weekdays, Friday–Monday, three or four
@@ -497,6 +501,16 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   // Crews cost by the hour flown: a pattern with more flights must earn its crews.
   const crewPerHour = crewCostPerBlockHourUsd(world, state.airlines[route.airlineId]!, type, a.seats, a.cabin, route.originId) * conditions.levels.costs;
   const rotation = roundTripHours(type, route.distanceKm);
+  // How the model likes its timetable (a tie-break between similar results): low-cost and ultra-low-cost start early
+  // (the first wave leaves at dawn so an aircraft flies four to six sectors), leisure flies weekends, regional and network
+  // airlines fly business times (early morning out, evening back).
+  const timetable = planOf(state.airlines[route.airlineId]!).timetable;
+  const style = (specs: FlightSpec[]) => {
+    if (timetable === 'early') return specs.some((sp) => sp.dep <= 7 * 60) ? 1 : 0;
+    if (timetable === 'weekend') return specs.every((sp) => (sp.days & WEEKEND) === WEEKEND || (sp.days & ~WEEKEND) === 0) ? 1 : 0;
+    if (timetable === 'business') return specs.some((sp) => sp.dep >= 6 * 60 && sp.dep <= 8 * 60) ? (specs.length > 1 ? 1 : 0.5) : 0;
+    return 0;
+  };
   const candidates: { specs: FlightSpec[]; score: number }[] = [];
   const consider = (specs: FlightSpec[]) => {
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, state.time));
@@ -505,7 +519,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
-    candidates.push({ specs, score: result + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
+    candidates.push({ specs, score: result + style(specs) * 0.02 * Math.max(1, w.revenue) + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
   };
   for (const days of NEW_ROUTE_DAYS) {
     for (let dep = 5 * 60 + 30; dep <= 22 * 60; dep += 60) consider([{ aircraftId: a.id, dep, days, groundMin: turn }]);
@@ -768,9 +782,11 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
 }
 
 /** The entry fares a planner tries for a new route between two airports (inside the regulated band in old years). */
-export function entryFares(state: GameState, from: { country: string }, to: { country: string }): number[] {
+export function entryFares(state: GameState, from: { country: string }, to: { country: string }, airline?: Airline): number[] {
   const [lo, hi] = fareRange(state, from, to);
-  return [...new Set(ENTRY_FARES.map((f) => Math.round(clamp(f, lo, hi) * 100) / 100))];
+  const model = airline ? setupOf(airline).model : 'network';
+  const levels = model === 'lowcost' || model === 'ultralowcost' ? ENTRY_FARES_LOW : model === 'leisure' ? ENTRY_FARES_LEISURE : ENTRY_FARES;
+  return [...new Set(levels.map((f) => Math.round(clamp(f, lo, hi) * 100) / 100))];
 }
 
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
@@ -817,7 +833,13 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     : [];
   // And destinations many travellers fly to with a change today (US): where start-ups find their first routes.
   const byUnflown = unflown(world, origin, reachable.map((x) => x.d), 20).map((d) => reachable.find((x) => x.d.id === d.id)!);
-  const options = [...new Set([...byMarket, ...byRoute, ...byUnflown])];
+  // And what the business model looks for (2026-12-09): holiday airports for a leisure airline, secondary airports for
+  // low-cost, thin routes for a regional, long haul for a network airline's wide-bodies.
+  const near = new Map(reachable.map((x) => [x.d.id, x]));
+  const byModel = modelDestinations(state, world, airline, origin, planOf(airline).destinations, 15)
+    .map((d) => near.get(d.id) ?? (d.longestRunwayM >= type.takeoffM && distanceKm(origin, d) <= type.rangeKm * 0.9 && !served.has(d.id) && (!prefer?.destinationId || d.id === prefer.destinationId) ? { d, km: distanceKm(origin, d) } : null))
+    .filter((x): x is { d: Airport; km: number } => !!x);
+  const options = [...new Set([...byMarket, ...byRoute, ...byUnflown, ...byModel])];
   const sigma = noiseOf(m, m.specialty === (type.category === 'widebody' ? 'longHaul' : 'shortHaul'));
   const modelCtx = modelContext(state, world, airline);
   const anticipate = rivalsSettle(state, world, airline);
@@ -840,7 +862,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     let best: (typeof ranked)[number] | null = null;
     // Travellers changing planes at the station onto it (a network airline's long-haul lives on them).
     const connecting = plannedTransfers(world, state, airline.id, origin.id, d.id, freq);
-    for (const fare of entryFares(state, origin, d)) {
+    for (const fare of entryFares(state, origin, d, airline)) {
       const weeks = dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly, ...(connecting ? { transfer: connecting } : {}) }));
       const avg = (f: (w: (typeof weeks)[number]) => number) => weeks.reduce((n, w) => n + f(w), 0) / weeks.length;
       // After the crews the flights need (as the accounts pay them).

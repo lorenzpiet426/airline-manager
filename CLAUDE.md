@@ -584,6 +584,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Head of product** (built; 7th department) proposes layouts and refits; **managers work together** on proposals (partly: product judges cabins with the network's timetable and fares; more to be agreed) | Owner request |
 | 2026-12-08 | (planned) **Managers work together**: big decisions as **joint packages** (one memo, one approval: each department's part) for **new aircraft, a new base/hub, a business-model change and a season plan**; heads **may disagree** (each from their department's view; the memo shows where and why; better heads are wrong less often); a **monthly management meeting** report (each head's top issue, the plan for the coming months, decisions waiting) | Owner interview (all recommended) |
 | 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan ✅ → 4 base, model change and season plans ✅ | Each step testable on its own |
+| 2026-12-09 | **Start-up plans by business model** (owner: "more personalized to the model and realistic"): aircraft, destinations, timetable, cabin and fares follow the model; **3 strategies per model** (e.g. low-cost: focus / spread / secondary airports), lease and buy side by side; **all heads follow the model later** (fleet, network, product); **leisure start-ups bring tour-operator charter series** into the plan | Owner interview (all recommended); every start-up looked the same whatever the model |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1943,6 +1944,27 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-09 — Session 69 (start-ups and planning by business model) ✅
+- Owner: every start-up looked the same whatever the model (e.g. a CRJ900 for a low-cost airline); interview (§7).
+- `src/data/modelPlans.ts` (per model: categories, seats, cabin, single family, timetable style, destination kinds,
+  three strategies with destinations, frequencies and routes per aircraft; leisure "charter" strategy), `src/engine/
+  modelPlans.ts` (`planOf`, `modelCabinStyle`, `modelCabin`, `modelDestinations`: big, business, busy, holiday,
+  secondary, thin, long, unflown); `isSecondary` exported from businessModel.ts.
+- Founders (`startupPlans`): per strategy the best family (cheapest seats, three tried, lease and buy side by side), the
+  model's cabin, its destinations, frequencies and route count; strategies whose destinations mostly repeat another's
+  are dropped; leisure "Tour operators" plans bid for open charter series at the hub (`planCharters`: 96 % of the
+  reference price, counted at a 55 % chance to win). `StartupPlan` items carry `cabin` (standard layout + free refit
+  before delivery) and `charters` (bids placed with the new aircraft). Start-up's first family: set-up only.
+- Later heads: fleet head's options limited to the model's categories (or those flown; renewals free), low-cost/ULCC/
+  leisure stay in one family; network and fleet heads add the model's destinations; order cabins = model cabin;
+  `newRouteSpecs` prefers the model's times (early / weekend / business; 2-day patterns Fri+Sun, Wed+Sat added).
+- `entryFares(…, airline)`: low-cost/ULCC/leisure down to 70 %.
+- UI: strategy name and hint, cabin and charter series in the founders' memo; EN/DE.
+- Tests: `modelPlans.test.ts` (4).
+- Known: few new routes pay at big hubs; no summer-only routes yet (holiday routes valued all year); Rome rates some
+  routes far too high (DATA_SOURCES). Owner reported no fleet proposals in a year of play: needs their save.
+- **Next:** owner tries start-ups per model; diagnose the missing fleet proposals with their save; then 11.5 cargo.
 
 ### 2026-12-09 — Session 68 (managers together: base, model-change and season plans) ✅
 - Step 4 of 4 (managers working together complete). Command **`ApplyPlan`** (several commands approved together, all or

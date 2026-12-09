@@ -1,0 +1,90 @@
+// How the business model shapes plans (2026-12-09): the aircraft, cabin, destinations and timetable a start-up and the
+// heads of department look at (data/modelPlans.ts).
+import type { AircraftType } from '../data/aircraft';
+import { HOLIDAY_AIRPORTS } from '../data/charter';
+import { LONG_HAUL_KM, MODEL_PLANS, THIN_ABROAD_KM, THIN_KM, THIN_MAX_ROUTES, type DestinationKind, type ModelPlan } from '../data/modelPlans';
+import type { Airport } from '../data/types';
+import { isSecondary, setupOf } from './businessModel';
+import { standardCabin, stylesFor, type CabinLayout, type CabinStyle } from './cabins';
+import { distanceKm } from './geo';
+import type { Airline, GameState } from './state';
+import { closureAt } from './worldEvents';
+import type { EngineWorld } from './world';
+
+const DAY = 1440;
+
+export const planOf = (airline: Airline): ModelPlan => MODEL_PLANS[setupOf(airline).model];
+
+/** The cabin style the model fits into an aircraft of this type. */
+export function modelCabinStyle(airline: Airline, type: AircraftType): CabinStyle {
+  const styles = stylesFor(type);
+  const want = planOf(airline).cabin;
+  const wish: CabinStyle = want === 'dense' ? 'dense' : want === 'single' ? 'single' : type.category === 'widebody' ? 'twoLong' : type.category === 'narrowbody' ? 'twoShort' : 'single';
+  return styles.includes(wish) ? wish : styles[0]!;
+}
+
+export const modelCabin = (airline: Airline, type: AircraftType): CabinLayout => standardCabin(type, modelCabinStyle(airline, type));
+
+/**
+ * Destinations of the given kinds from a station (not served by the airline yet, flights allowed), `count` of each kind,
+ * in the order of the kinds.
+ */
+export function modelDestinations(state: GameState, world: EngineWorld, airline: Airline, station: Airport, kinds: readonly DestinationKind[], count: number): Airport[] {
+  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && r.originId === station.id).map((r) => r.destinationId));
+  const ok = (d: Airport) => closureAt(state, d, state.time, station).share < 0.5 && closureAt(state, station, state.time, d).share < 0.5;
+  const real = world.realAirlines;
+  const pax = (d: Airport) => real?.observedWeeklyPax(station.id, d.id) ?? real?.travellers?.(station.id, d.id)?.weekly ?? 0;
+  const routesAt = (d: Airport) => real?.routesAt(d.id).length ?? 0;
+  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id));
+  const near = (d: Airport, lo: number, hi = Infinity) => {
+    const km = distanceKm(station, d);
+    return km >= lo && km <= hi;
+  };
+  const big = base.filter((d) => (d.size === 'large' || d.size === 'medium') && near(d, 300));
+  // The season when the aircraft fly (IATA summer: April–October).
+  const month = new Date(Date.UTC(1950, 0, 1) + (state.time + 120 * DAY) * 60_000).getUTCMonth();
+  const season = month >= 3 && month <= 9 ? 'summer' : 'winter';
+  const holidays = new Set(HOLIDAY_AIRPORTS[season]);
+  const byPaxThenPop = (x: Airport, y: Airport) => pax(y) - pax(x) || y.marketPop - x.marketPop;
+  const lists: Record<DestinationKind, () => Airport[]> = {
+    big: () => [...big].sort((x, y) => y.marketPop - x.marketPop),
+    business: () => {
+      const sun = new Set([...HOLIDAY_AIRPORTS.summer, ...HOLIDAY_AIRPORTS.winter]);
+      const wealth = (d: Airport) => d.marketPop * Math.min(80_000, world.countries[d.country]?.gdpPerCapitaUsd ?? 5_000);
+      return big.filter((d) => !sun.has(d.id) && d.marketPop >= 1_000_000).sort((x, y) => wealth(y) - wealth(x));
+    },
+    busy: () => big.filter((d) => pax(d) > 0).sort(byPaxThenPop),
+    holiday: () => big.filter((d) => holidays.has(d.id)).sort(byPaxThenPop),
+    secondary: () => big.filter((d) => isSecondary(world, d)).sort(byPaxThenPop),
+    // Regional airlines fly mostly at home and to the neighbours: own country first.
+    thin: () => {
+      const score = (d: Airport) => d.marketPop * (d.country === station.country ? 4 : 1) * (pax(d) > 0 ? 2 : 1);
+      return base
+        .filter((d) => d.size !== 'large' && routesAt(d) > 0 && routesAt(d) < THIN_MAX_ROUTES && near(d, THIN_KM[0], d.country === station.country ? THIN_KM[1] : THIN_ABROAD_KM))
+        .sort((x, y) => score(y) - score(x));
+    },
+    long: () => big.filter((d) => near(d, LONG_HAUL_KM)).sort(byPaxThenPop),
+    unflown: () => {
+      if (!real?.travellersFrom) return [];
+      const ids = new Map(big.map((d) => [d.id, d]));
+      const out: Airport[] = [];
+      for (const [to, t] of real.travellersFrom(station.id)) {
+        const d = ids.get(to);
+        if (d && t.nonstop <= 0.3 && !real.on(station.id, to).length) out.push(d);
+        if (out.length >= count * 3) break;
+      }
+      return out;
+    },
+  };
+  const out = new Set<Airport>();
+  for (const kind of kinds) {
+    let n = 0;
+    for (const d of lists[kind]()) {
+      if (n >= count) break;
+      if (!ok(d)) continue;
+      out.add(d);
+      n++;
+    }
+  }
+  return [...out];
+}

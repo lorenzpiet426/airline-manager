@@ -1404,7 +1404,8 @@
       "createLayout": "Standard layout for the {{type}} ({{aircraft}} aircraft): “{{name}}”, {{cabin}}.",
       "refitAtCheck": "Refit {{registration}} to “{{layout}}” ({{cabin}}) with its next heavy check (due {{due}}): no extra days out of service.",
       "refitNow": "Refit {{registration}} to “{{layout}}” ({{cabin}}) now: {{days}} days out of service.",
-      "basePlan": "Open a base at {{airport}} ({{city}}) with a leased {{type}} flying {{routes}} routes from there."
+      "basePlan": "Open a base at {{airport}} ({{city}}) with a leased {{type}} flying {{routes}} routes from there.",
+      "startupCharters": "It also bids for tour operators' charter series ({{charters}}); won series fly their season."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1495,7 +1496,9 @@
       "cabin": "Cabin",
       "refitAllUsd": "Refitting all",
       "refitUsd": "Refit",
-      "days": "Days out of service"
+      "days": "Days out of service",
+      "strategy": "Strategy",
+      "charters": "Charter series bid for"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -1509,7 +1512,35 @@
     "choiceOneFounders": "The founding team found {{count}} options. Pick one (the others are then dropped).",
     "choiceManyFounders": "The founding team found {{count}} options. Take one or more.",
     "noHeadOps": "No head: a duty team covers checks and failures with free aircraft and swaps only for very late aircraft. A head acts sooner and also gives a cheap rotation's aircraft to a valuable one (from 2 stars).",
-    "groupHead": "No own head: the head at {{parent}}, {{name}} ({{skill}} ★), plans for this airline too (group department). Hire an own head to replace them."
+    "groupHead": "No own head: the head at {{parent}}, {{name}} ({{skill}} ★), plans for this airline too (group department). Hire an own head to replace them.",
+    "strategy": {
+      "focus": "Focus",
+      "spread": "Spread",
+      "secondary": "Secondary airports",
+      "sun": "Sun and beach",
+      "charter": "Tour operators",
+      "cityBreaks": "City breaks and sun",
+      "shuttle": "Business shuttles",
+      "thin": "Thin routes",
+      "islands": "Islands and small cities",
+      "business": "Business cities",
+      "connections": "Connecting hub",
+      "longHaul": "Long haul"
+    },
+    "strategyHint": {
+      "focus": "few big routes flown many times a day, so each one is hard to attack.",
+      "spread": "many destinations a few times a week, to find the ones that work.",
+      "secondary": "cheaper airports with deals for low-cost airlines, and less competition.",
+      "sun": "holiday airports at weekends and in the season, with extras on board.",
+      "charter": "part of the flying sold to tour operators as charter series, the rest scheduled holiday routes.",
+      "cityBreaks": "city breaks and holiday airports mixed, flown all year.",
+      "shuttle": "business cities twice a day, out in the morning and back in the evening.",
+      "thin": "smaller cities few airlines serve, with small aircraft.",
+      "islands": "islands, holiday spots and small cities other airlines ignore.",
+      "business": "the biggest business cities, two-class aircraft, flown often.",
+      "connections": "many destinations whose passengers change planes at the hub.",
+      "longHaul": "a wide-body to long-haul markets, fed by the hub."
+    }
   },
   "board": {
     "title": "Departures today",

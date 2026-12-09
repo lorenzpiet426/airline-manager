@@ -157,7 +157,8 @@ describe('managers working together', () => {
       return;
     }
     const first = p.options?.[0] ?? p;
-    expect(first.parts!.map((x) => `${x.dept}:${x.key}`)).toEqual(expect.arrayContaining(['network:base', 'fleet:stationed', 'network:routes', 'hr:crewsThere']));
+    expect(first.parts!.map((x) => `${x.dept}:${x.key}`)).toEqual(expect.arrayContaining(['network:base', 'fleet:stationed', 'network:routes']));
+    expect(first.parts!.some((x) => x.dept === 'hr')).toBe(true);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id, ...(p.options ? { optionId: p.options[0]!.id } : {}) } }).ok).toBe(true);
     const base = airline.bases!.at(-1)!;
     const a = Object.values(state.aircraft).find((x) => x.plan?.station === base.airportId)!;

@@ -52,7 +52,14 @@ function useProposalText() {
       ];
       return text.filter(Boolean).join(' ');
     }
-    if (p.kind === 'startupPlan') return t('mgmt.proposal.startupPlan', { ...q, count: Number(q.count), how: t(`mgmt.how.${q.how}`) });
+    if (p.kind === 'startupPlan') {
+      const text = [
+        q.strategy ? `${t(`mgmt.strategy.${q.strategy}`)}: ${t(`mgmt.strategyHint.${q.strategy}`)}` : '',
+        t('mgmt.proposal.startupPlan', { ...q, count: Number(q.count), how: t(`mgmt.how.${q.how}`) }),
+        q.charters ? t('mgmt.proposal.startupCharters', { charters: q.charters }) : '',
+      ];
+      return text.filter(Boolean).join(' ');
+    }
     if (p.kind === 'growthOrder') {
       const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
       return t('mgmt.proposal.growthOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
@@ -180,6 +187,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key.endsWith('Usd')) return fmt(Number(v));
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
     if (key === 'how') return t(`mgmt.how.${v}`);
+    if (key === 'strategy') return t(`mgmt.strategy.${v}`);
     if (key === 'lastDelivery') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'fuelPerSeat') return `${formatNumber(language, Number(v), 1)} kg`;
     if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;

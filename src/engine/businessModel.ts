@@ -79,7 +79,7 @@ export interface ModelContext {
 
 /** An airport near a much busier one (within 100 km: twice its real routes, e.g. Luton by Heathrow, Bratislava by
  * Vienna), or a medium-sized one: where low-cost airlines get deals. */
-function secondary(world: EngineWorld, a: Airport): boolean {
+export function isSecondary(world: EngineWorld, a: Airport): boolean {
   if (a.size !== 'large') return a.size === 'medium';
   const routes = (x: Airport) => world.realAirlines?.routesAt(x.id).length ?? 0;
   const own = routes(a);
@@ -112,7 +112,7 @@ export function modelContext(state: GameState, world: EngineWorld, airline: Airl
     airportDiscount: (a) => {
       if (!deal) return 0;
       let d = cache.get(a.id);
-      if (d === undefined) cache.set(a.id, (d = secondary(world, a) ? deal : 0));
+      if (d === undefined) cache.set(a.id, (d = isSecondary(world, a) ? deal : 0));
       return d;
     },
   };

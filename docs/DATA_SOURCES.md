@@ -1234,6 +1234,27 @@ the chosen factor.
   rotation's day earns ≥ 80 % of the ACMI rate (the Phase 11.4 rate) × its block hours; a 2–5-star head gives a
   rotation's aircraft to one worth 1.4×–1.1× more (2 to 5 stars).
 
+## Start-ups by business model (2026-12-09)
+
+`src/data/modelPlans.ts`: what each business model flies and where, hand-entered from how real start-ups of each kind
+began (Wizz Air 2004 and Ryanair: one narrow-body family, dense all-economy, big cities and secondary airports;
+easyJet, Volotea: dense single class, cities and leisure; Condor, SunExpress, TUI fly, Jet2, Corendon: A320/737 to the
+Mediterranean and the Canaries, much of it sold to tour operators; Tyrolean, Loganair, Air Dolomiti, Widerøe:
+turboprops and regional jets of 50–120 seats on thin routes at home; ITA, Air Montenegro: two-class narrow-bodies to
+business cities). Three strategies per model; regional "thin" destinations at home or within 600 km abroad.
+
+Entry fares: low-cost and ultra-low-cost newcomers try 90/80/70 % of the market fare (network and regional 100/90/80 %),
+as Ryanair, Wizz Air and Volotea open routes with promotion fares. Replay (new low-cost airline at Berlin, March 2026,
+taking only the founders' plan: two 737-900ER, Antalya 7×, Izmir 7×, Athens 14× at −30 %): forecast +US$ 95 k a week;
+played: about +€400 k a week in July, +€50–90 k in November (load 72–95 %). The forecast stays prudent.
+
+A start-up's first aircraft family counts only its set-up (US$ 2 m over 5 years); the yearly US$ 1 m of an extra family
+and its pilots' training (already in the crew costs) were counted for start-ups before.
+
+Known: at big hubs few new routes pay in the market model (Berlin: Antalya, Athens, Izmir; Barcelona and Vienna: none
+for most models); holiday routes are valued all year (no summer-only routes yet); Rome Fiumicino rates some routes far
+too high (e.g. Rome–Amsterdam ≈ US$ 340 k a week for one 737, also at the market fare) — to check.
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

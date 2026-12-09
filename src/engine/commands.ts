@@ -1,6 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
-import { layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
+import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
@@ -172,7 +172,17 @@ export interface OrderFleet {
 export interface StartupPlan {
   type: 'StartupPlan';
   airlineId: string;
-  payload: { items: { how: 'lease' | 'buy'; offerId: string; plan: AircraftPlan }[] };
+  payload: {
+    items: {
+      how: 'lease' | 'buy';
+      offerId: string;
+      plan: AircraftPlan;
+      /** The business model's cabin, fitted before delivery (free) and kept as the type's standard layout. */
+      cabin?: CabinLayout;
+      /** Tour operators' charter series bid for with this aircraft (leisure start-ups). */
+      charters?: { tenderId: string; dep: number; priceUsd: number }[];
+    }[];
+  };
 }
 /** Firms up a purchase option. */
 export interface ExerciseOption {
@@ -698,6 +708,23 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         const r = applyCommand(state, world, { type: 'AcquireAircraft', airlineId: command.airlineId, payload: { how: item.how, offerId: item.offerId, plan: item.plan } });
         if (r.ok && !first.ok) first = r;
         else if (!r.ok && !first.ok) first = r;
+        const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
+        if (!a) continue;
+        // The model's cabin as the type's standard layout, fitted now (free before delivery).
+        if (item.cabin && !validateCabin(getAircraftType(a.typeId), item.cabin)) {
+          const airline = state.airlines[command.airlineId]!;
+          const code = cabinCode(item.cabin);
+          const have = layoutsOf(airline, a.typeId).find((l) => cabinCode(l.cabin) === code);
+          const id = have?.id ?? (() => {
+            const made = setLayout(state, airline.id, { typeId: a.typeId, name: `${getAircraftType(a.typeId).name} ${code}`.slice(0, 30), cabin: item.cabin! });
+            return 'id' in made ? made.id : undefined;
+          })();
+          if (id) {
+            a.layoutId = id;
+            if (a.status === 'delivering') layoutOnDelivery(state, a);
+          }
+        }
+        for (const c of item.charters ?? []) placeBid(state, world, c.tenderId, { airlineId: command.airlineId, aircraftId: a.id, dep: c.dep, priceUsd: c.priceUsd });
       }
       return first;
     }
