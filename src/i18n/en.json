@@ -350,7 +350,9 @@
     "headhuntDone": "Your headhunter found {{count}} candidates for head of {{deptName}}.",
     "conversionBooked": "{{registration}} ({{type}}) booked for conversion to a {{to}} at {{shop}}: {{amount}} paid; in the shop from {{start}} until {{until}}.",
     "conversionStarted": "{{registration}} has gone into the conversion shop at {{shop}} (back on {{until}}); its passenger flights have ended.",
-    "conversionDone": "{{registration}} is back from conversion: the {{from}} is now a {{to}}. Plan its freighter routes on the Cargo screen."
+    "conversionDone": "{{registration}} is back from conversion: the {{from}} is now a {{to}}. Plan its freighter routes on the Cargo screen.",
+    "cargoTenders": "New cargo requests: {{count}} (Cargo).",
+    "cmiShort": "Not enough pilots for {{client}}'s freighter today ({{share}} % short): those hours aren't paid, and the client trusts you less."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -2248,7 +2250,8 @@
       "arriving_other": "{{count}} aircraft arrive within 3 weeks without routes yet.",
       "routesLosing_one": "{{count}} route lost money last week.",
       "routesLosing_other": "{{count}} routes lost money last week.",
-      "charterRequests": "{{count}} charter requests are decided within a week."
+      "charterRequests": "{{count}} charter requests are decided within a week.",
+      "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -3562,13 +3565,19 @@
       "series": "Series",
       "block": "Seat block",
       "adhoc": "Ad-hoc",
-      "acmi": "ACMI"
+      "acmi": "ACMI",
+      "cargoBlock": "Block space",
+      "cargoAcmi": "Freighter ACMI",
+      "cmi": "CMI"
     },
     "unit": {
       "series": "per round trip",
       "block": "per seat and round trip",
       "adhoc": "per round trip",
-      "acmi": "per block hour"
+      "acmi": "per block hour",
+      "cargoBlock": "per kg",
+      "cargoAcmi": "per block hour",
+      "cmi": "per block hour"
     },
     "noTenders": "No requests at the moment. Tour operators tender each season about 7 to 2 months before it starts.",
     "acmiAt": "Aircraft with crew based at {{base}}",
@@ -3633,7 +3642,9 @@
       "pilgrims": "Pilgrimage to Lourdes"
     },
     "err": {
-      "aircraftHasFlights": "For ACMI the aircraft must be free: take it off your timetable first."
+      "aircraftHasFlights": "For ACMI the aircraft must be free: take it off your timetable first.",
+      "noTypeRating": "Your airline doesn't fly this aircraft family: CMI needs the type on your operating certificate (an aircraft of that family in your fleet) and pilots rated on it.",
+      "notFreighter": "Integrators lease freighters, other airlines passenger aircraft: choose the right kind of aircraft."
     }
   },
   "occ": {
@@ -3958,6 +3969,31 @@
       "open": "Open freighter route",
       "dirLine": "space {{capacity}} t a week; on board: {{legs}}; revenue {{revenue}}",
       "connecting": "changes aircraft"
+    },
+    "contracts": {
+      "title": "Cargo contracts",
+      "intro": "Freight forwarders buy fixed space (hard blocks) on your flights for a season or a year, about {{discount}} % below the open-market rate, and pay for it whether they fill it or not. Express integrators lease freighters with crews (ACMI) or crews, maintenance and insurance for their own freighters (CMI) for one to four years, paid per guaranteed block hour. You bid against real cargo airlines; the client's trust in you counts.",
+      "autoBid": {
+        "gsa": "Your general sales agent {{name}} bids for block requests you leave alone (two days before the decision, at the client's reference rate). Withdraw a bid if you don't want the deal.",
+        "group": "{{name}} bids for block requests you leave alone (two days before the decision, at the client's reference rate). Withdraw a bid if you don't want the deal.",
+        "own": "Your head of cargo bids for block requests you leave alone (two days before the decision, a little below the reference rate: more with more stars). Withdraw a bid if you don't want the deal."
+      },
+      "none": "No cargo requests right now. Forwarders ask for block space at your stations before each IATA season (and now and then during it); integrators ask airlines with freighters for ACMI and airlines flying their families for CMI.",
+      "signed": "Cargo contracts signed",
+      "block": "Block",
+      "blockSize_one": "{{tonnes}} t on {{count}} flight a week",
+      "blockSize_other": "{{tonnes}} t on each of {{count}} flights a week",
+      "type": "Their freighter",
+      "by": {
+        "gsa": "bid by your GSA",
+        "group": "bid by the group's cargo company",
+        "own": "bid by your head of cargo"
+      },
+      "noFreighter": "You have no free freighter of this size: integrators lease freighters only, and the aircraft must have no flights in your timetable.",
+      "blockNote": "The forwarder pays about {{total}} over the whole term, whether it fills the space or not. The space is no longer sold freely; part of its freight would have come to you anyway.",
+      "cmiNote": "The integrator owns the freighter and pays fuel, fees and heavy checks. Your pilots based at the hub fly it (they count in the crew planning); you pay their hotels, line maintenance and insurance.",
+      "contractsNote": "Blocks are paid for each flight flown; a cancelled flight earns nothing. Closing a route with a block breaks the contract (30 % of what is left). ACMI and CMI are paid per day the aircraft or crews are available.",
+      "estimateCmi": "Per block hour: line maintenance, insurance and pilots' hotels about {{costs}}, pilots about {{crew}} → about {{result}} left for overheads and profit."
     }
   }
 }

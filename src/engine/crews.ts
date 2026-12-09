@@ -5,6 +5,8 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { cmiCrewHours } from './cargoContracts';
+import { isAcmi } from './charter';
 import { fliesWithin } from './seasons';
 import { inSingleMarket } from '../data/aviationMarkets';
 import { crewHoursFactor } from './businessModel';
@@ -132,13 +134,13 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     if (c.airlineId !== airlineId || !c.aircraftId || (c.status !== 'upcoming' && c.status !== 'live')) continue;
     const aircraft = state.aircraft[c.aircraftId];
     if (!aircraft) continue;
-    const acmiNow = c.kind === 'acmi' && c.status === 'live';
+    const acmiNow = isAcmi(c.kind) && c.status === 'live';
     const soonContract = ahead && c.status === 'upcoming' && c.from <= horizon;
     if (!acmiNow && !soonContract) continue;
-    if (c.kind !== 'acmi' && !c.km) continue;
+    if (!isAcmi(c.kind) && !c.km) continue;
     const type = getAircraftType(aircraft.typeId);
-    const blockMin = c.kind === 'acmi' ? (type.category === 'widebody' ? 9.5 * 60 : 2 * 60) : (roundTripHours(type, c.km!) * 60) / 2;
-    const weekly = c.kind === 'acmi' ? ((c.hoursPerMonth ?? 0) * 12) / 52 : (2 * blockMin * dayCount(c.days)) / 60;
+    const blockMin = isAcmi(c.kind) ? (type.category === 'widebody' ? 9.5 * 60 : 2 * 60) : (roundTripHours(type, c.km!) * 60) / 2;
+    const weekly = isAcmi(c.kind) ? ((c.hoursPerMonth ?? 0) * 12) / 52 : (2 * blockMin * dayCount(c.days)) / 60;
     const p = pilotsPerFlight(blockMin);
     const captains = Math.floor(p / 2);
     const key = `${stationOf(airline, aircraft)}|${ratingFamily(aircraft.typeId)}`;
@@ -148,6 +150,17 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     h.cabin += weekly * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin);
     if (type.category === 'widebody') h.long = true;
     scheduled.add(aircraft.id);
+  }
+  // CMI contracts (Phase 11.5c): pilots of the family at the hub fly the integrator's freighter.
+  for (const x of cmiCrewHours(state, airlineId, ahead ? horizon : state.time)) {
+    if (!x.live && !ahead) continue;
+    const p = pilotsPerFlight(x.wide ? 9.5 * 60 : 2 * 60);
+    const captains = Math.floor(p / 2);
+    const key = `${airline.hubId}|${x.family}`;
+    const h = hours.get(key) ?? hours.set(key, { capt: 0, fo: 0, cabin: 0, long: false }).get(key)!;
+    h.capt += x.weekly * captains;
+    h.fo += x.weekly * (p - captains);
+    if (x.wide) h.long = true;
   }
   if (idle) {
     // Aircraft without flights yet (in service, or arriving soon): planned at a typical week.

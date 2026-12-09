@@ -350,7 +350,9 @@
     "headhuntDone": "Dein Headhunter hat {{count}} Bewerbungen für die Leitung gefunden: {{deptName}}.",
     "conversionBooked": "{{registration}} ({{type}}) ist für den Umbau zur {{to}} bei {{shop}} gebucht: {{amount}} bezahlt; in der Werft von {{start}} bis {{until}}.",
     "conversionStarted": "{{registration}} ist zum Umbau bei {{shop}} (zurück am {{until}}); ihre Passagierflüge sind beendet.",
-    "conversionDone": "{{registration}} ist vom Umbau zurück: aus der {{from}} wurde eine {{to}}. Plane ihre Frachtstrecken im Fracht-Bildschirm."
+    "conversionDone": "{{registration}} ist vom Umbau zurück: aus der {{from}} wurde eine {{to}}. Plane ihre Frachtstrecken im Fracht-Bildschirm.",
+    "cargoTenders": "Neue Frachtanfragen: {{count}} (Fracht).",
+    "cmiShort": "Heute nicht genug Piloten für den Frachter von {{client}} ({{share}} % fehlen): Diese Stunden werden nicht bezahlt, und der Kunde vertraut dir weniger."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -2248,7 +2250,8 @@
       "arriving_other": "{{count}} Flugzeuge kommen in 3 Wochen und haben noch keine Strecken.",
       "routesLosing_one": "{{count}} Strecke hat letzte Woche Verlust gemacht.",
       "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht.",
-      "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden."
+      "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
+      "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -3562,13 +3565,19 @@
       "series": "Kette",
       "block": "Sitzplatzblock",
       "adhoc": "Ad-hoc",
-      "acmi": "ACMI"
+      "acmi": "ACMI",
+      "cargoBlock": "Blockplatz",
+      "cargoAcmi": "Frachter-ACMI",
+      "cmi": "CMI"
     },
     "unit": {
       "series": "pro Umlauf",
       "block": "pro Sitz und Umlauf",
       "adhoc": "pro Umlauf",
-      "acmi": "pro Blockstunde"
+      "acmi": "pro Blockstunde",
+      "cargoBlock": "pro kg",
+      "cargoAcmi": "pro Blockstunde",
+      "cmi": "pro Blockstunde"
     },
     "noTenders": "Gerade keine Anfragen. Reiseveranstalter schreiben jede Saison etwa 7 bis 2 Monate vor ihrem Beginn aus.",
     "acmiAt": "Flugzeug mit Crew, stationiert in {{base}}",
@@ -3633,7 +3642,9 @@
       "pilgrims": "Wallfahrt nach Lourdes"
     },
     "err": {
-      "aircraftHasFlights": "Für ACMI muss das Flugzeug frei sein: Nimm es zuerst aus deinem Flugplan."
+      "aircraftHasFlights": "Für ACMI muss das Flugzeug frei sein: Nimm es zuerst aus deinem Flugplan.",
+      "noTypeRating": "Deine Airline fliegt diese Flugzeugfamilie nicht: Für CMI muss der Typ in deinem Luftverkehrsbetreiberzeugnis stehen (ein Flugzeug dieser Familie in deiner Flotte), und du brauchst Piloten mit dieser Musterberechtigung.",
+      "notFreighter": "Integratoren mieten Frachter, andere Airlines Passagierflugzeuge: Wähle die passende Art von Flugzeug."
     }
   },
   "occ": {
@@ -3958,6 +3969,31 @@
       "open": "Frachtstrecke eröffnen",
       "dirLine": "Platz {{capacity}} t pro Woche; an Bord: {{legs}}; Erlöse {{revenue}}",
       "connecting": "steigt um"
+    },
+    "contracts": {
+      "title": "Frachtverträge",
+      "intro": "Speditionen kaufen festen Platz (Hard Blocks) auf deinen Flügen für eine Saison oder ein Jahr, etwa {{discount}} % unter der Marktrate, und zahlen dafür, ob sie ihn füllen oder nicht. Express-Integratoren mieten Frachter mit Crews (ACMI) oder Crews, Wartung und Versicherung für ihre eigenen Frachter (CMI) für ein bis vier Jahre, bezahlt pro garantierter Blockstunde. Du bietest gegen echte Fracht-Airlines; das Vertrauen des Kunden in dich zählt.",
+      "autoBid": {
+        "gsa": "Dein Generalverkaufsagent {{name}} bietet für Blockanfragen, um die du dich nicht kümmerst (zwei Tage vor der Entscheidung, zur Referenzrate des Kunden). Zieh ein Angebot zurück, wenn du das Geschäft nicht willst.",
+        "group": "{{name}} bietet für Blockanfragen, um die du dich nicht kümmerst (zwei Tage vor der Entscheidung, zur Referenzrate des Kunden). Zieh ein Angebot zurück, wenn du das Geschäft nicht willst.",
+        "own": "Deine Frachtleitung bietet für Blockanfragen, um die du dich nicht kümmerst (zwei Tage vor der Entscheidung, etwas unter der Referenzrate: mehr mit mehr Sternen). Zieh ein Angebot zurück, wenn du das Geschäft nicht willst."
+      },
+      "none": "Gerade keine Frachtanfragen. Speditionen fragen vor jeder IATA-Saison (und ab und zu währenddessen) nach Blockplatz an deinen Stationen; Integratoren fragen Airlines mit Frachtern nach ACMI und Airlines, die ihre Flugzeugfamilien fliegen, nach CMI.",
+      "signed": "Unterschriebene Frachtverträge",
+      "block": "Block",
+      "blockSize_one": "{{tonnes}} t auf {{count}} Flug pro Woche",
+      "blockSize_other": "{{tonnes}} t auf jedem von {{count}} Flügen pro Woche",
+      "type": "Ihr Frachter",
+      "by": {
+        "gsa": "Angebot deines GSA",
+        "group": "Angebot der Cargo-Gesellschaft des Konzerns",
+        "own": "Angebot deiner Frachtleitung"
+      },
+      "noFreighter": "Du hast keinen freien Frachter dieser Größe: Integratoren mieten nur Frachter, und das Flugzeug darf keine Flüge in deinem Flugplan haben.",
+      "blockNote": "Die Spedition zahlt über die ganze Laufzeit etwa {{total}}, ob sie den Platz füllt oder nicht. Der Platz wird nicht mehr frei verkauft; ein Teil ihrer Fracht wäre ohnehin zu dir gekommen.",
+      "cmiNote": "Der Integrator besitzt den Frachter und zahlt Treibstoff, Gebühren und schwere Checks. Deine Piloten am Drehkreuz fliegen ihn (sie zählen in der Crewplanung); du zahlst ihre Hotels, die Line-Wartung und die Versicherung.",
+      "contractsNote": "Blocks werden für jeden geflogenen Flug bezahlt; ein gestrichener Flug bringt nichts. Wer eine Strecke mit Block einstellt, bricht den Vertrag (30 % des Restwerts). ACMI und CMI werden pro Tag bezahlt, an dem Flugzeug oder Crews verfügbar sind.",
+      "estimateCmi": "Pro Blockstunde: Line-Wartung, Versicherung und Hotels der Piloten etwa {{costs}}, Piloten etwa {{crew}} → etwa {{result}} bleiben für Gemeinkosten und Gewinn."
     }
   }
 }

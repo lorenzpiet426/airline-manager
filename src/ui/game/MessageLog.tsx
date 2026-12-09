@@ -166,6 +166,10 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       // Charter and ACMI (Phase 11.4).
       case 'charterTenders':
         return t('msg.charterTenders', { count: Number(p.count) });
+      case 'cargoTenders':
+        return t('msg.cargoTenders', { count: Number(p.count) });
+      case 'cmiShort':
+        return t('msg.cmiShort', { client: clientLabel(t, language, String(p.client ?? ''), p.who), share: Number(p.share) });
       case 'charterWon':
       case 'charterLost':
       case 'charterBidInvalid':
@@ -175,7 +179,7 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'charterBroken':
       case 'acmiGrounded': {
         const iata = (id: string | number | undefined) => world?.airportById.get(String(id))?.iata ?? String(id ?? '');
-        const route = p.kind === 'acmi' ? t('charter.acmiAt', { base: iata(p.origin) }) : `${iata(p.origin)}–${iata(p.destination)}`;
+        const route = p.kind === 'acmi' || p.kind === 'cargoAcmi' || p.kind === 'cmi' ? t('charter.acmiAt', { base: iata(p.origin) }) : `${iata(p.origin)}–${iata(p.destination)}`;
         const what = p.kind ? `${t(`charter.kind.${p.kind}`)} ${route}` : route;
         return t(`msg.${m.kind}`, {
           ...p,

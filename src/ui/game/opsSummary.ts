@@ -1,7 +1,7 @@
 // The Ops screen's overview: what needs the player's attention, and the key numbers of money, today's operation, the
 // network and the fleet and people — worked out from the game state so the Ops screen shows the important things of
 // every other screen in one place.
-import { acmiContractOf } from '../../engine/charter';
+import { acmiContractOf, isCargoKind } from '../../engine/charter';
 import { ON_TIME_MIN } from '../../data/delays';
 import { crewShortages } from '../../engine/crews';
 import { pairsOfAircraft, grounded } from '../../engine/schedule';
@@ -58,8 +58,12 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (airline.allianceMembership?.status === 'invited') add('info', 'allianceInvited', {}, 'alliances');
   if (airline.takeover) add('info', 'takeoverRunning', { stage: airline.takeover.stage }, 'investments');
   // Charter requests deciding within a week without a bid (Phase 11.4).
-  const tenders = Object.values(game.charter?.tenders ?? {}).filter((x) => x.airlineId === airline.id && !x.bid && x.closesAt - game.time <= 7 * DAY).length;
+  const soon = Object.values(game.charter?.tenders ?? {}).filter((x) => x.airlineId === airline.id && !x.bid && x.closesAt - game.time <= 7 * DAY);
+  const tenders = soon.filter((x) => !isCargoKind(x.kind)).length;
   if (tenders) add('info', 'charterRequests', { count: tenders }, 'charter');
+  // Cargo blocks get a bid from whoever sells the space; freighter and crew requests need the player.
+  const cargo = soon.filter((x) => x.kind === 'cargoAcmi' || x.kind === 'cmi').length;
+  if (cargo) add('info', 'cargoRequests', { count: cargo }, 'cargo');
   // Fleet.
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < 90 * DAY && a.lease.endAt > game.time).length;

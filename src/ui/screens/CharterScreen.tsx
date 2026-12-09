@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import { CHARTER } from '../../data/charter';
 import { stationOf } from '../../engine/bases';
-import { bidEstimate, CHARTER_KINDS, contractsOf, contractValueUsd, openTenders, operatingDays, trustOf, winningRange } from '../../engine/charter';
+import { bidEstimate, CHARTER_KINDS, contractsOf, contractValueUsd, isAcmi, isCargoKind, openTenders, operatingDays, perHour, trustOf, winningRange } from '../../engine/charter';
+import { blockTermUsd, cmiEstimate } from '../../engine/cargoContracts';
+import { isFreighter } from '../../data/aircraft';
 import type { CommandError } from '../../engine/commands';
 import { pairsOfAircraft } from '../../engine/schedule';
 import type { Airline, CharterContract, CharterKind, CharterTender, GameState } from '../../engine/state';
@@ -41,7 +43,7 @@ export function CharterScreen() {
       </div>
     );
   }
-  const tenders = openTenders(game, airline.id).filter((x) => filter === 'all' || x.kind === filter);
+  const tenders = openTenders(game, airline.id).filter((x) => !isCargoKind(x.kind) && (filter === 'all' || x.kind === filter));
   return (
     <div className="screen">
       <h1 className="screen__title">{t('charter.title')}</h1>
@@ -65,9 +67,9 @@ export function CharterScreen() {
             <p className="muted">{t('charter.noTenders')}</p>
           )}
         </Panel>
-        <ContractsPanel game={game} world={world} airline={airline} />
-        <ResultsPanel game={game} world={world} airline={airline} />
-        <TrustPanel game={game} airline={airline} />
+        <ContractsPanel game={game} world={world} airline={airline} kinds={CHARTER_KINDS} />
+        <ResultsPanel game={game} world={world} airline={airline} kinds={CHARTER_KINDS} />
+        <TrustPanel game={game} airline={airline} kinds={CHARTER_KINDS} />
       </div>
     </div>
   );
@@ -76,7 +78,16 @@ export function CharterScreen() {
 function useBook(game: GameState, airline: Airline) {
   const { language } = useSettings();
   const k = (game.fx[airline.currency] ?? 1) / (game.fx.USD ?? 1);
-  return { k, money: (usd: number) => formatMoney(language, { amount: Math.round(usd * k), currency: airline.currency }) };
+  const money = (usd: number) => formatMoney(language, { amount: Math.round(usd * k), currency: airline.currency });
+  // Block rates are per kg (Phase 11.5c): two decimals.
+  const perKg = (usd: number) =>
+    new Intl.NumberFormat(language === 'de' ? 'de-AT' : 'en-GB', { style: 'currency', currency: airline.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(usd * k);
+  return { k, money, price: (kind: CharterKind, usd: number) => (kind === 'cargoBlock' ? perKg(usd) : money(usd)) };
+}
+
+/** Where a tender or contract flies: a route, or "aircraft with crew based at …". */
+function placeOf(t: (key: string, o?: Record<string, unknown>) => string, world: EngineWorld, x: Pick<CharterTender, 'kind' | 'originId' | 'destinationId'>): string {
+  return perHour(x.kind) ? t('charter.acmiAt', { base: code(world, x.originId) }) : `${code(world, x.originId)} ⇄ ${code(world, x.destinationId)}`;
 }
 
 const code = (world: EngineWorld, id?: string) => (id ? (world.airportById.get(id)?.iata ?? id) : '');
@@ -106,13 +117,13 @@ function OverviewPanel({ game, airline }: { game: GameState; airline: Airline })
   );
 }
 
-function TenderCard({ game, world, airline, tender }: { game: GameState; world: EngineWorld; airline: Airline; tender: CharterTender }) {
+export function TenderCard({ game, world, airline, tender }: { game: GameState; world: EngineWorld; airline: Airline; tender: CharterTender }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const { k, money } = useBook(game, airline);
+  const { k, price } = useBook(game, airline);
   const [open, setOpen] = useState(false);
   const date = (time: number) => formatGameDate(language, toDate(time), false);
-  const flights = tender.kind === 'acmi' ? 0 : operatingDays(tender.from, tender.until, tender.days);
+  const flights = perHour(tender.kind) || tender.kind === 'cargoBlock' ? 0 : operatingDays(tender.from, tender.until, tender.days);
   const [lo, hi] = winningRange(tender);
   const unit = t(`charter.unit.${tender.kind}`);
   const bid = tender.bid;
@@ -122,15 +133,25 @@ function TenderCard({ game, world, airline, tender }: { game: GameState; world: 
         <span className={`chip chip--small ${tender.kind === 'adhoc' ? 'chip--planned' : ''}`}>{t(`charter.kind.${tender.kind}`)}</span>
         <strong>{clientLabel(t, language, tender.client, tender.who)}</strong>
       </div>
-      <p className="mono">
-        {tender.kind === 'acmi' ? t('charter.acmiAt', { base: code(world, tender.originId) }) : `${code(world, tender.originId)} ⇄ ${code(world, tender.destinationId)}`}
-      </p>
+      <p className="mono">{placeOf(t, world, tender)}</p>
       <dl className="facts small">
         <dt>{t('charter.period')}</dt>
         <dd>
           {tender.kind === 'adhoc' ? date(tender.from) : `${date(tender.from)} – ${date(tender.until - 1440)}`}
         </dd>
-        {tender.kind !== 'acmi' && (
+        {tender.kind === 'cargoBlock' && (
+          <>
+            <dt>{t('cargo.contracts.block')}</dt>
+            <dd className="mono">{t('cargo.contracts.blockSize', { tonnes: formatNumber(language, tender.tonnes ?? 0, 1), count: tender.perWeek ?? 0 })}</dd>
+          </>
+        )}
+        {tender.kind === 'cmi' && tender.typeId && (
+          <>
+            <dt>{t('cargo.contracts.type')}</dt>
+            <dd>{getAircraftType(tender.typeId).name}</dd>
+          </>
+        )}
+        {!perHour(tender.kind) && tender.kind !== 'cargoBlock' && (
           <>
             <dt>{t('charter.days')}</dt>
             <dd className="mono">
@@ -147,9 +168,13 @@ function TenderCard({ game, world, airline, tender }: { game: GameState; world: 
             </dd>
           </>
         )}
-        <dt>{tender.kind === 'block' ? t('charter.blockSeats') : t('charter.minSeats')}</dt>
-        <dd className="mono">{formatNumber(language, tender.seats)}</dd>
-        {tender.kind === 'acmi' && (
+        {!isCargoKind(tender.kind) && (
+          <>
+            <dt>{tender.kind === 'block' ? t('charter.blockSeats') : t('charter.minSeats')}</dt>
+            <dd className="mono">{formatNumber(language, tender.seats)}</dd>
+          </>
+        )}
+        {perHour(tender.kind) && (
           <>
             <dt>{t('charter.hours')}</dt>
             <dd className="mono">
@@ -159,7 +184,7 @@ function TenderCard({ game, world, airline, tender }: { game: GameState; world: 
         )}
         <dt>{t('charter.rivals')}</dt>
         <dd className="mono">
-          {money(lo)} – {money(hi)} {unit}
+          {price(tender.kind, lo)} – {price(tender.kind, hi)} {unit}
         </dd>
         <dt>{t('charter.decision')}</dt>
         <dd>{date(tender.closesAt)}</dd>
@@ -179,14 +204,15 @@ function TenderCard({ game, world, airline, tender }: { game: GameState; world: 
 
 function BidShown({ game, airline, tender }: { game: GameState; airline: Airline; tender: CharterTender }) {
   const { t } = useTranslation();
-  const { money } = useBook(game, airline);
+  const { price } = useBook(game, airline);
   const [error, setError] = useState<CommandError | null>(null);
   const bid = tender.bid!;
   const reg = bid.aircraftId ? game.aircraft[bid.aircraftId]?.registration : undefined;
   return (
     <div className="notice notice--planned small">
       <p>
-        {t('charter.yourBid', { price: money(bid.priceUsd), unit: t(`charter.unit.${tender.kind}`) })}
+        {t('charter.yourBid', { price: price(tender.kind, bid.priceUsd), unit: t(`charter.unit.${tender.kind}`) })}
+        {bid.by ? ` · ${t(`cargo.contracts.by.${bid.by}`)}` : ''}
         {reg ? ` · ${reg}` : ''}
         {bid.dep !== undefined ? ` · ${hhmmText(bid.dep)}` : ''}
       </p>
@@ -211,7 +237,8 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
       Object.values(game.aircraft).filter((a) => {
         if (a.airlineId !== airline.id || a.seats < tender.seats) return false;
         const cat = getAircraftType(a.typeId).category;
-        if (tender.kind === 'acmi') return (cat === 'widebody') === !!tender.wide && cat !== 'turboprop' && cat !== 'regional' && !pairsOfAircraft(game, a.id).length;
+        if (isAcmi(tender.kind))
+          return (cat === 'widebody') === !!tender.wide && cat !== 'turboprop' && cat !== 'regional' && !pairsOfAircraft(game, a.id).length && (tender.kind === 'cargoAcmi') === isFreighter(getAircraftType(a.typeId));
         return stationOf(airline, a) === tender.originId;
       }),
     [game, airline, tender],
@@ -219,10 +246,12 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
   const [aircraftId, setAircraftId] = useState(fleet[0]?.id ?? '');
   const [dep, setDep] = useState(tender.depWindow ? hhmmText(Math.round((tender.depWindow[0] + 60) / 5) * 5) : '08:00');
   // Start at the client's reference price (rounded to hundreds for whole flights).
-  const [price, setPrice] = useState(tender.kind === 'acmi' || tender.kind === 'block' ? Math.round(tender.refUsd * k) : Math.round((tender.refUsd * k) / 100) * 100);
+  const [price, setPrice] = useState(
+    tender.kind === 'cargoBlock' ? Math.round(tender.refUsd * k * 100) / 100 : perHour(tender.kind) || tender.kind === 'block' ? Math.round(tender.refUsd * k) : Math.round((tender.refUsd * k) / 100) * 100,
+  );
   const [error, setError] = useState<CommandError | null>(null);
-  const needsAircraft = tender.kind !== 'block';
-  const est = needsAircraft && aircraftId ? bidEstimate(game, world, tender, aircraftId) : null;
+  const needsAircraft = tender.kind !== 'block' && tender.kind !== 'cargoBlock' && tender.kind !== 'cmi';
+  const est = tender.kind === 'cmi' ? cmiEstimate(game, world, tender) : needsAircraft && aircraftId ? bidEstimate(game, world, tender, aircraftId) : null;
   const priceUsd = price / k;
   const submit = async () => {
     const minutes = parseHhmm(dep);
@@ -249,7 +278,7 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
             </select>
           </label>
         ) : (
-          <p className="small text--caution">{t(tender.kind === 'acmi' ? 'charter.noAcmiAircraft' : 'charter.noAircraft')}</p>
+          <p className="small text--caution">{t(tender.kind === 'cargoAcmi' ? 'cargo.contracts.noFreighter' : tender.kind === 'acmi' ? 'charter.noAcmiAircraft' : 'charter.noAircraft')}</p>
         ))}
       <div className="field-row">
         {(tender.kind === 'series' || tender.kind === 'adhoc') && (
@@ -260,15 +289,17 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
         )}
         <label className="field">
           <span className="field__label">{t('charter.price', { currency: airline.currency, unit: t(`charter.unit.${tender.kind}`) })}</span>
-          <input className="input mono" type="number" min={1} value={price} onChange={(e) => setPrice(Number(e.target.value))} />
+          <input className="input mono" type="number" min={tender.kind === 'cargoBlock' ? 0.01 : 1} step={tender.kind === 'cargoBlock' ? 0.01 : 1} value={price} onChange={(e) => setPrice(Number(e.target.value))} />
         </label>
       </div>
       {est && (
         <p className="small muted">
-          {tender.kind === 'acmi'
+          {tender.kind === 'cmi'
+            ? t('cargo.contracts.estimateCmi', { costs: money(est.costsUsd), crew: money(est.crewUsd), result: money(priceUsd - est.costsUsd - est.crewUsd) })
+            : perHour(tender.kind)
             ? t('charter.estimateAcmi', { costs: money(est.costsUsd), crew: money(est.crewUsd), result: money(priceUsd - est.costsUsd - est.crewUsd) })
             : t('charter.estimate', {
-                hours: formatNumber(language, est.blockHours, 1),
+                hours: formatNumber(language, 'blockHours' in est ? Number(est.blockHours) : 1, 1),
                 costs: money(est.costsUsd),
                 crew: money(est.crewUsd),
                 result: money(priceUsd - est.costsUsd - est.crewUsd),
@@ -276,7 +307,9 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
         </p>
       )}
       {tender.kind === 'block' && <p className="small muted">{t('charter.blockNote', { total: money(priceUsd * tender.seats) })}</p>}
-      <p className="small muted">{t('charter.estimateNote')}</p>
+      {tender.kind === 'cargoBlock' && <p className="small muted">{t('cargo.contracts.blockNote', { total: money(blockTermUsd(tender, priceUsd)) })}</p>}
+      {tender.kind === 'cmi' && <p className="small muted">{t('cargo.contracts.cmiNote')}</p>}
+      {!isCargoKind(tender.kind) && <p className="small muted">{t('charter.estimateNote')}</p>}
       <div className="button-row">
         <button type="button" className="button button--primary" disabled={(needsAircraft && !aircraftId) || !(price > 0)} onClick={() => void submit()}>
           {t('charter.sendBid')}
@@ -290,12 +323,12 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
   );
 }
 
-function ContractsPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
+export function ContractsPanel({ game, world, airline, kinds, title }: { game: GameState; world: EngineWorld; airline: Airline; kinds: readonly CharterKind[]; title?: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const { money } = useBook(game, airline);
   const [error, setError] = useState<CommandError | null>(null);
-  const contracts = contractsOf(game, airline.id);
+  const contracts = contractsOf(game, airline.id).filter((c) => kinds.includes(c.kind));
   const date = (time: number) => formatGameDate(language, toDate(time), false);
   const book = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
   const breakIt = (c: CharterContract) => {
@@ -303,7 +336,7 @@ function ContractsPanel({ game, world, airline }: { game: GameState; world: Engi
     void sendCommand({ type: 'BreakCharter', airlineId: airline.id, payload: { contractId: c.id } }).then((r) => setError(r.ok ? null : r.error));
   };
   return (
-    <Panel title={t('charter.contractsTitle')} code="CNTR" className="panel--wide">
+    <Panel title={title ?? t('charter.contractsTitle')} code="CNTR" className="panel--wide">
       {contracts.length ? (
         <div className="table-scroll">
           <table className="table">
@@ -326,7 +359,9 @@ function ContractsPanel({ game, world, airline }: { game: GameState; world: Engi
                     <span className="chip chip--small">{t(`charter.kind.${c.kind}`)}</span> {clientLabel(t, language, c.client, c.who)}
                   </td>
                   <td className="mono">
-                    {c.kind === 'acmi' ? t('charter.acmiAt', { base: code(world, c.originId) }) : `${c.flightNumber ? `${airline.iata} ${c.flightNumber} ` : ''}${code(world, c.originId)}–${code(world, c.destinationId)}`}
+                    {perHour(c.kind) ? t('charter.acmiAt', { base: code(world, c.originId) }) : `${c.flightNumber ? `${airline.iata} ${c.flightNumber} ` : ''}${code(world, c.originId)}–${code(world, c.destinationId)}`}
+                    {c.kind === 'cargoBlock' ? ` · ${t('cargo.contracts.blockSize', { tonnes: formatNumber(language, c.tonnes ?? 0, 1), count: c.perWeek ?? 0 })}` : ''}
+                    {c.kind === 'cmi' && c.typeId ? ` · ${getAircraftType(c.typeId).name}` : ''}
                     {c.aircraftId && game.aircraft[c.aircraftId] ? ` · ${game.aircraft[c.aircraftId]!.registration}` : ''}
                     {c.dep !== undefined ? ` · ${hhmmText(c.dep)} ${daysText(c.days)}` : ''}
                   </td>
@@ -356,17 +391,17 @@ function ContractsPanel({ game, world, airline }: { game: GameState; world: Engi
       ) : (
         <p className="muted">{t('charter.noContracts')}</p>
       )}
-      <p className="small muted">{t('charter.contractsNote', { sub: CHARTER.subCharter })}</p>
+      <p className="small muted">{kinds.includes('series') ? t('charter.contractsNote', { sub: CHARTER.subCharter }) : t('cargo.contracts.contractsNote')}</p>
       {error && <p className="notice notice--error">{t(`charter.err.${error}`, { defaultValue: t(`errors.${error}`) })}</p>}
     </Panel>
   );
 }
 
-function ResultsPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
+export function ResultsPanel({ game, world, airline, kinds }: { game: GameState; world: EngineWorld; airline: Airline; kinds: readonly CharterKind[] }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const { money } = useBook(game, airline);
-  const results = (game.charter?.results ?? []).filter((r) => r.airlineId === airline.id).slice(-12).reverse();
+  const { price } = useBook(game, airline);
+  const results = (game.charter?.results ?? []).filter((r) => r.airlineId === airline.id && kinds.includes(r.kind)).slice(-12).reverse();
   return (
     <Panel title={t('charter.resultsTitle')} code="RSLT">
       {results.length ? (
@@ -376,8 +411,8 @@ function ResultsPanel({ game, world, airline }: { game: GameState; world: Engine
               {r.won ? '✓' : '✗'} {t(`charter.kind.${r.kind}`)} · {clientLabel(t, language, r.client, r.who)} · {code(world, r.originId)}
               {r.destinationId ? `–${code(world, r.destinationId)}` : ''} ·{' '}
               {r.won
-                ? t('charter.wonAt', { price: money(r.priceUsd) })
-                : t('charter.lostTo', { winner: r.winner || t('charter.anotherAirline'), price: money(r.winnerPriceUsd), mine: money(r.priceUsd) })}
+                ? t('charter.wonAt', { price: price(r.kind, r.priceUsd) })
+                : t('charter.lostTo', { winner: r.winner || t('charter.anotherAirline'), price: price(r.kind, r.winnerPriceUsd), mine: price(r.kind, r.priceUsd) })}
             </li>
           ))}
         </ul>
@@ -388,10 +423,12 @@ function ResultsPanel({ game, world, airline }: { game: GameState; world: Engine
   );
 }
 
-function TrustPanel({ game, airline }: { game: GameState; airline: Airline }) {
+export function TrustPanel({ game, airline, kinds }: { game: GameState; airline: Airline; kinds: readonly CharterKind[] }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const clients = Object.keys(game.charter?.trust[airline.id] ?? {});
+  // Cargo clients (forwarders "fwd:…", integrators "int:…") on the Cargo screen, the others on the Charter screen.
+  const cargo = kinds.some(isCargoKind);
+  const clients = Object.keys(game.charter?.trust[airline.id] ?? {}).filter((c) => (c.startsWith('fwd:') || c.startsWith('int:')) === cargo);
   // Airlines (ACMI) are named by their contracts and results.
   const names = new Map<string, string>();
   for (const x of [...Object.values(game.charter?.contracts ?? {}), ...(game.charter?.results ?? [])]) if (x.who) names.set(x.client, x.who);

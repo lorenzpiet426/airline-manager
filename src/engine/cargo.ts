@@ -15,6 +15,7 @@ import {
   BAG_T_PER_PAX,
   BELLY_T_PER_SEAT,
   CARGO_AIRLINES,
+  CARGO_CONTRACTS,
   CONNECT_DETOUR,
   CONNECT_PULL,
   FEEDER_SHARE,
@@ -291,6 +292,24 @@ export const validRate = (x: number) => Number.isFinite(x) && x >= RATE_RANGE[0]
 
 // ─── A route's freight ─────────────────────────────────────────────────────────
 
+/**
+ * Hard blocks sold to forwarders on a route's outbound flights on a day (Phase 11.5c): tonnes per flight (all contracts
+ * together) and their average price (USD/kg). The forwarder pays for the block whether it fills it or not.
+ */
+export function cargoBlockOn(state: GameState, routeId: string, time: SimTime): { tonnes: number; priceUsd: number } {
+  let tonnes = 0;
+  let paid = 0;
+  for (const c of Object.values(state.charter?.contracts ?? {})) {
+    if (c.kind !== 'cargoBlock' || c.routeId !== routeId || (c.status !== 'upcoming' && c.status !== 'live') || time < c.from || time >= c.until) continue;
+    tonnes += c.tonnes ?? 0;
+    paid += (c.tonnes ?? 0) * c.priceUsd;
+  }
+  return { tonnes, priceUsd: tonnes > 0 ? paid / tonnes : 0 };
+}
+
+/** A block's tonnes on one flight with this much space (never more than the flight can take). */
+const blockOnFlight = (blockT: number, space: number) => Math.max(0, Math.min(blockT, MAX_LOAD * space));
+
 const popcount = (x: number) => {
   let n = 0;
   for (let v = x; v; v &= v - 1) n++;
@@ -304,6 +323,8 @@ export interface CargoDir {
   tonnes: number;
   rateUsd: number;
   rivals: number;
+  /** Space sold as hard blocks a week (outbound only; not part of `capacity`, which is what is sold freely). */
+  block?: number;
 }
 
 /**
@@ -320,26 +341,38 @@ export function cargoOutlook(
   rateLevel: number,
   cond: Conditions | undefined,
   time = state.time,
+  blockT = 0,
 ): [CargoDir, CargoDir] {
   const km = distanceKm(from, to);
   const channel = cargoChannel(state, airline);
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
-  const dirs = [0, 1].map((dir) => {
+  const dirs = [0, 1].map((dir): CargoDir => {
     const [a, b] = dir === 0 ? [from, to] : [to, from];
-    let capacity = 0;
-    for (const f of flights) if (f.dir === dir) capacity += popcount(f.days) * bellyTonnes(f.type, f.seats, f.seats * 0.8, km);
+    let all = 0;
+    let block = 0;
+    for (const f of flights) {
+      if (f.dir !== dir) continue;
+      const space = bellyTonnes(f.type, f.seats, f.seats * 0.8, km);
+      all += popcount(f.days) * space;
+      if (dir === 0) block += popcount(f.days) * blockOnFlight(blockT, space);
+    }
+    // Hard blocks (outbound) take their space out of what is sold freely; part of the forwarder's freight would have
+    // come to the airline anyway.
+    const capacity = all - block;
     const market0 = cargoWeekly(world, a, b, time, cond);
     const rivals = cargoRivals(state, world, a, b, time).reduce((s, r) => s + r.tonnes, 0);
     const market = market0 * rateLevel ** -RATE_ELASTICITY.market;
     const q = channel.reach * rateLevel ** -RATE_ELASTICITY.share;
-    const share = capacity > 0 ? (q * capacity) / (q * capacity + rivals + OTHER_WAYS * market0) : 0;
-    const tonnes = Math.min(MAX_LOAD * capacity, share * market);
+    const share = all > 0 ? (q * all) / (q * all + rivals + OTHER_WAYS * market0) : 0;
+    const overlap = CARGO_CONTRACTS.blockOverlap * CARGO_CONTRACTS.blockFill * block;
+    const tonnes = Math.max(0, Math.min(MAX_LOAD * all - block, share * market) - overlap);
     return {
       market: market0,
       capacity,
       tonnes,
       rateUsd: cargoRateUsd(world, a, b) * rateLevel * levels.fares,
       rivals,
+      ...(block > 0 ? { block } : {}),
     };
   });
   return [dirs[0]!, dirs[1]!];
@@ -370,8 +403,9 @@ export function addCargo(
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   if (!from || !to) return;
-  const dirs = cargoOutlook(state, world, airline, from, to, flights, cargoRateOf(airline, route.id), cond, time);
-  if (!dirs[0].capacity && !dirs[1].capacity) return;
+  const blocks = cargoBlockOn(state, route.id, time);
+  const dirs = cargoOutlook(state, world, airline, from, to, flights, cargoRateOf(airline, route.id), cond, time, blocks.tonnes);
+  if (!dirs[0].capacity && !dirs[1].capacity && !dirs[0].block) return;
   const km = distanceKm(from, to);
   const channel = cargoChannel(state, airline);
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
@@ -382,10 +416,14 @@ export function addCargo(
     if (!r || !r.flights) return;
     const d = dirs[f.dir];
     const load = d.capacity > 0 ? d.tonnes / d.capacity : 0;
-    const capacity = bellyTonnes(f.type, f.seats, r.pax / r.flights, km) * r.flights;
-    const tonnes = capacity * load;
+    const space = bellyTonnes(f.type, f.seats, r.pax / r.flights, km);
+    const capacity = space * r.flights;
+    // Hard blocks on outbound flights: paid in full, filled to the forwarders' usual share.
+    const block = f.dir === 0 ? blockOnFlight(blocks.tonnes, space) * r.flights : 0;
+    const free = (capacity - block) * load;
+    const tonnes = free + block * CARGO_CONTRACTS.blockFill;
     const kg = tonnes * 1000;
-    const revenue = kg * d.rateUsd;
+    const revenue = free * 1000 * d.rateUsd + block * 1000 * blocks.priceUsd;
     const handling = kg * HANDLING_USD_PER_KG * levels.costs;
     const fuel = kg * FUEL_KG_PER_KG_HOUR * (r.blockMin / 60) * fuelUsdPerKg;
     const sales = revenue * channel.commission;
@@ -432,7 +470,7 @@ export function routeCargo(
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   if (!from || !to || route.charter || route.freight) return null;
-  return cargoOutlook(state, world, airline, from, to, flights, rateLevel, cond);
+  return cargoOutlook(state, world, airline, from, to, flights, rateLevel, cond, state.time, cargoBlockOn(state, route.id, state.time).tonnes);
 }
 
 // ─── The head of cargo ─────────────────────────────────────────────────────────
@@ -620,6 +658,8 @@ export interface FreightDir {
   tonnes: number;
   revenueUsd: number;
   rivals: number;
+  /** Space sold as hard blocks a week (outbound only; not part of `capacity`). */
+  block?: number;
 }
 
 /**
@@ -646,10 +686,18 @@ export function freighterOutlook(
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
   const q = channel.reach * rateLevel ** -RATE_ELASTICITY.share;
   const feeders = feedersAt(state, world, airline, route.originId, time).filter((f) => !stops.some((s) => s.id === f.airport.id));
+  const blockT = cargoBlockOn(state, route.id, time).tonnes;
   const dirs = ([0, 1] as const).map((dir): FreightDir => {
     const seq = dir === 0 ? stops : [...stops].reverse();
     let capacity = 0;
-    for (const f of flights) if (f.dir === dir) capacity += popcount(f.days) * (f.type.payloadT ?? 0);
+    let block = 0;
+    for (const f of flights) {
+      if (f.dir !== dir) continue;
+      capacity += popcount(f.days) * (f.type.payloadT ?? 0);
+      if (dir === 0) block += popcount(f.days) * blockOnFlight(blockT, f.type.payloadT ?? 0);
+    }
+    // Hard blocks (outbound, Phase 11.5c) take their space out of what is sold freely.
+    capacity -= block;
     type Seg = FreightSegment & { span: [number, number] };
     const segs: Seg[] = [];
     let rivalsFirst = 0;
@@ -708,7 +756,15 @@ export function freighterOutlook(
       g.tonnes *= k;
       for (let l = g.span[0]; l < g.span[1]; l++) legs[l]!.tonnes += g.tonnes;
     }
+    // Part of the forwarders' block freight would have come to the airline anyway.
+    if (block > 0) {
+      const before = segs.reduce((s, g) => s + g.tonnes, 0);
+      const k = before > 0 ? Math.max(0, 1 - (CARGO_CONTRACTS.blockOverlap * CARGO_CONTRACTS.blockFill * block) / before) : 1;
+      for (const g of segs) g.tonnes *= k;
+      for (const l of legs) l.tonnes *= k;
+    }
     return {
+      ...(block > 0 ? { block } : {}),
       capacity,
       legs,
       segments: segs.map(({ span: _span, ...g }) => g),
@@ -728,21 +784,25 @@ export function freighterOutlook(
 function addFreight(state: GameState, world: EngineWorld, airline: Airline, route: Route, week: RouteWeek, cond: Conditions | undefined, time: SimTime): void {
   const dirs = freighterOutlook(state, world, airline, route, week.timetable, cargoRateOf(airline, route.id), cond, time);
   if (!dirs) return;
+  const blocks = cargoBlockOn(state, route.id, time);
   const channel = cargoChannel(state, airline);
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
   const total: CargoResult = { tonnes: 0, capacity: 0, revenue: 0 };
   week.timetable.forEach((f, i) => {
     const r = week.byFlight[i];
     const d = dirs[f.dir];
-    if (!r || !r.flights || !d.capacity) return;
-    // Tonnes on board on the fullest leg; revenue per tonne flown.
+    if (!r || !r.flights || (!d.capacity && !d.block)) return;
+    // Tonnes on board on the fullest leg; revenue per tonne flown. Hard blocks (outbound) are paid in full.
     const peak = Math.max(0, ...d.legs.map((l) => l.tonnes));
-    const capacity = (f.type.payloadT ?? 0) * r.flights;
-    const tonnes = (capacity * peak) / d.capacity;
+    const payload = f.type.payloadT ?? 0;
+    const capacity = payload * r.flights;
+    const block = f.dir === 0 ? blockOnFlight(blocks.tonnes, payload) * r.flights : 0;
+    const share = d.capacity > 0 ? (capacity - block) / d.capacity : 0;
+    const tonnes = share * peak + block * CARGO_CONTRACTS.blockFill;
     const perT = d.tonnes > 0 ? d.revenueUsd / d.tonnes : 0;
-    const carried = (capacity * d.tonnes) / d.capacity;
-    const revenue = carried * perT;
-    const handledT = (capacity / d.capacity) * d.segments.reduce((s, g) => s + g.tonnes * (g.connecting ? 1.5 : 1), 0);
+    const carried = share * d.tonnes;
+    const revenue = carried * perT + block * 1000 * blocks.priceUsd;
+    const handledT = share * d.segments.reduce((s, g) => s + g.tonnes * (g.connecting ? 1.5 : 1), 0) + block * CARGO_CONTRACTS.blockFill;
     const handling = handledT * 1000 * HANDLING_USD_PER_KG * levels.costs;
     const sales = revenue * channel.commission;
     r.revenue += revenue;

@@ -1315,7 +1315,7 @@ Managers' job market: arrivals and stays are modelled (executive searches for ai
   tonnage (it is in Lufthansa Cargo's figures), so this is checked against Vienna's 125 kt of belly cargo of all
   airlines and Lufthansa Group's cargo share of revenue, not against an Austrian figure.
 - Simplifications: no volume/density, no special cargo (pharma, dangerous goods, live animals) yet; belly freight
-  doesn't change planes between two passenger flights (it does onto freighters since 11.5b); cargo contracts come in 11.5c.
+  doesn't change planes between two passenger flights (it does onto freighters since 11.5b); cargo contracts since 11.5c.
 
 ## Own freighters and conversions (Phase 11.5b, 2026-12-10)
 - **Freighter types** (`src/data/aircraft.ts`, `aircraftHistorical.ts`): payload, range at that payload, list price,
@@ -1344,6 +1344,32 @@ Managers' job market: arrivals and stays are modelled (executive searches for ai
   being thin businesses outside integrator networks. Loads may be optimistic (real narrow-body freighters fly ≈ 60–70 %).
 - Simplifications: no volume limits (a narrow-body freighter fills by volume before weight), no ULD/pallet positions,
   no special cargo; the map draws a stop route as one line.
+
+## Cargo contracts (Phase 11.5c, 2026-12-10)
+- **Clients** (`FORWARDERS`, `INTEGRATORS`, `CARGO_ACMI_PROVIDERS` in `src/data/cargo.ts`): real companies by name with
+  the years they traded under that name (e.g. Panalpina until 2019 when DSV bought it, Danzas until 2002, Schenker →
+  DB Schenker 2007–2024, Bolloré Logistics until 2023, Amazon Air from 2016, TNT Express until 2016 when FedEx bought
+  it), forwarders' relative size from the published top-25 air freight forwarder rankings (tonnes, roughly), regional
+  forwarders (Gebrüder Weiss, cargo-partner, Sinotrans, Kerry) only in their countries. Integrators' hubs by years
+  (DHL Brussels → Leipzig 2008, East Midlands, Cincinnati, Hong Kong; UPS Louisville, Cologne, Shenzhen; FedEx Memphis,
+  Paris CDG, Subic Bay → Guangzhou 2009; TNT Liège; Amazon Cincinnati, Leipzig; Cainiao Hangzhou; SF Shenzhen → Ezhou
+  2022) and the freighter types they wet-lease, from Wikipedia articles and company press releases. ACMI rivals are real
+  freighter ACMI/CMI operators (Atlas Air, ASL, ATI, ABX, Kalitta, Air Atlanta Icelandic, Swiftair, West Atlantic …)
+  with their years. Names only, no logos; requests and figures are modelled.
+- **Hard blocks** (modelled): forwarders ask for 15–35 % of a route's smallest outbound hold (belly or freighter) for
+  a season, 30 % of them for a year; at 85 % of the open-market rate (volume rates are typically 10–20 % below spot);
+  paid per flight flown whether used or not, filled to 85 %; half of the forwarder's freight would have come to the
+  airline anyway (it leaves the free market). Requests come 150–45 days before each IATA season (more at stations
+  with more freight space) and now and then for the rest of a season. The space seller (GSA, group cargo company,
+  head of cargo) bids two days before the decision if the player hasn't (a head a little below the rate).
+- **Freighter ACMI** (modelled): the passenger ACMI rate (Phase 11.4) less the cabin crew; 737-800BCF ≈ US$ 2,300–2,700
+  and wide-body freighters ≈ 1.5–2× per block hour, 200–420 guaranteed hours a month, 1–4 years — in line with
+  published freighter ACMI rates of the 2020s (narrow-body ≈ US$ 2,000–3,500, 767/A330F ≈ US$ 3,500–5,500).
+- **CMI** (modelled): the integrator owns the freighter and pays fuel, fees and heavy checks; the airline supplies
+  pilots (counted in its crew needs at the hub), half the maintenance (line), insurance and crews' hotels; rate =
+  those costs × 1.15. The airline needs the family on its certificate (an aircraft of that rating family).
+- Simplifications: blocks only on outbound flights from the station; no block-space agreements on the way back; no
+  allotments (soft blocks); integrators' own network isn't flown on the map.
 
 ## How to refresh the data
 ```bash

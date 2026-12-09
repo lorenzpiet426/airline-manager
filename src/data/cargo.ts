@@ -682,3 +682,149 @@ export function conversionWaitMonths(year: number): number {
   if (year === 2028) return 6;
   return 3;
 }
+
+// ─── Cargo contracts (Phase 11.5c) ─────────────────────────────────────────────
+
+/**
+ * Freight forwarders that buy block space (hard blocks: a fixed number of tonnes on a flight for a season, paid whether
+ * used or not). Real companies with the years they traded under that name; `countries` = only offices there (else
+ * worldwide); `size` = share of air freight (relative). Names only, no logos; their requests and figures are modelled.
+ */
+export interface Forwarder {
+  id: string;
+  name: string;
+  since: number;
+  until?: number;
+  countries?: readonly string[];
+  size: number;
+}
+export const FORWARDERS: readonly Forwarder[] = [
+  { id: 'kn', name: 'Kuehne+Nagel', since: 1970, size: 10 },
+  { id: 'danzas', name: 'Danzas', since: 1970, until: 2002, size: 7 },
+  { id: 'dhlgf', name: 'DHL Global Forwarding', since: 2003, size: 10 },
+  { id: 'schenker', name: 'Schenker', since: 1970, until: 2006, size: 7 },
+  { id: 'dbschenker', name: 'DB Schenker', since: 2007, until: 2024, size: 8 },
+  { id: 'dsv', name: 'DSV', since: 1976, size: 7 },
+  { id: 'expeditors', name: 'Expeditors', since: 1979, size: 7 },
+  { id: 'panalpina', name: 'Panalpina', since: 1970, until: 2019, size: 6 },
+  { id: 'ceva', name: 'CEVA Logistics', since: 2007, size: 4 },
+  { id: 'nippon', name: 'Nippon Express', since: 1970, size: 5 },
+  { id: 'kwe', name: 'Kintetsu World Express', since: 1970, size: 3 },
+  { id: 'yusen', name: 'Yusen Logistics', since: 2010, size: 3 },
+  { id: 'bollore', name: 'Bolloré Logistics', since: 2008, until: 2023, size: 3 },
+  { id: 'geodis', name: 'Geodis', since: 1995, size: 3 },
+  { id: 'hellmann', name: 'Hellmann Worldwide Logistics', since: 1970, size: 2.5 },
+  { id: 'agility', name: 'Agility', since: 2006, size: 2 },
+  { id: 'emery', name: 'Emery Worldwide', since: 1970, until: 2004, size: 4 },
+  { id: 'aei', name: 'Air Express International', since: 1970, until: 2000, size: 3 },
+  { id: 'chr', name: 'C.H. Robinson', since: 2012, size: 2 },
+  { id: 'upsscs', name: 'UPS Supply Chain Solutions', since: 2001, size: 3 },
+  { id: 'dachser', name: 'Dachser', since: 1970, size: 2 },
+  { id: 'rhenus', name: 'Rhenus Logistics', since: 1970, size: 1.5 },
+  { id: 'gw', name: 'Gebrüder Weiss', since: 1970, countries: ['AT', 'CH', 'DE', 'CZ', 'SK', 'HU', 'SI', 'HR', 'RS', 'RO', 'BG'], size: 1.5 },
+  { id: 'cargopartner', name: 'cargo-partner', since: 1983, countries: ['AT', 'CZ', 'SK', 'HU', 'SI', 'HR', 'RO', 'BG', 'PL', 'RS'], size: 1.5 },
+  { id: 'sinotrans', name: 'Sinotrans', since: 1970, countries: ['CN', 'HK'], size: 3 },
+  { id: 'kerry', name: 'Kerry Logistics', since: 1981, countries: ['HK', 'CN', 'TW', 'SG', 'TH', 'VN', 'MY'], size: 2 },
+];
+
+/**
+ * Express integrators that lease freighters with crews (ACMI) or crews for their own freighters (CMI): real companies,
+ * their hubs by years and the freighter types they lease. Names only; contracts modelled.
+ */
+export interface Integrator {
+  id: string;
+  name: string;
+  since: number;
+  until?: number;
+  hubs: readonly { id: string; since: number; until?: number }[];
+  /** Freighter types they wet-lease (narrow, wide), newest last; the first type in service in a year is asked for. */
+  narrow: readonly string[];
+  wide: readonly string[];
+  size: number;
+}
+export const INTEGRATORS: readonly Integrator[] = [
+  {
+    id: 'dhl', name: 'DHL Express', since: 1970, size: 10,
+    hubs: [{ id: 'EBBR', since: 1985, until: 2007 }, { id: 'EDDP', since: 2008 }, { id: 'EGNX', since: 2000 }, { id: 'KCVG', since: 2009 }, { id: 'VHHH', since: 2004 }],
+    narrow: ['B722-F', 'B752-F', 'B738-F', 'A321-F'], wide: ['A30B-F', 'B763-BCF', 'A333-F', 'B77L-F'],
+  },
+  {
+    id: 'ups', name: 'UPS Airlines', since: 1988, size: 6,
+    hubs: [{ id: 'KSDF', since: 1988 }, { id: 'EDDK', since: 1988 }, { id: 'ZGSZ', since: 2010 }],
+    narrow: ['B752-F'], wide: ['DC86-F', 'B763-F', 'MD11-F', 'B77L-F'],
+  },
+  {
+    id: 'fedex', name: 'FedEx Express', since: 1973, size: 7,
+    hubs: [{ id: 'KMEM', since: 1973 }, { id: 'LFPG', since: 1999 }, { id: 'RPLC', since: 1995, until: 2009 }, { id: 'ZGGG', since: 2009 }],
+    narrow: ['B722-F', 'B752-F'], wide: ['DC10-F', 'A30B-F', 'MD11-F', 'B763-F', 'B77L-F'],
+  },
+  {
+    id: 'tnt', name: 'TNT Express', since: 1970, until: 2016, size: 4,
+    hubs: [{ id: 'EDDK', since: 1987, until: 1997 }, { id: 'EBLG', since: 1998, until: 2016 }],
+    narrow: ['B722-F', 'B752-F', 'B738-F'], wide: ['A30B-F', 'B77L-F'],
+  },
+  {
+    id: 'amazon', name: 'Amazon Air', since: 2016, size: 5,
+    hubs: [{ id: 'KCVG', since: 2017 }, { id: 'EDDP', since: 2020 }],
+    narrow: ['B738-F', 'A321-F'], wide: ['B763-BCF', 'A333-F'],
+  },
+  {
+    id: 'cainiao', name: 'Cainiao', since: 2013, size: 3,
+    hubs: [{ id: 'ZSHC', since: 2013 }],
+    narrow: ['B738-F'], wide: ['B763-BCF', 'A333-F', 'B77L-F'],
+  },
+  {
+    id: 'sf', name: 'SF Express', since: 1993, size: 3,
+    hubs: [{ id: 'ZGSZ', since: 1993, until: 2021 }, { id: 'ZHEC', since: 2022 }],
+    narrow: ['B752-F', 'B738-F'], wide: ['B763-BCF', 'B77L-F'],
+  },
+];
+
+/** Freighter ACMI providers that bid against the player (real airlines, with their years). */
+export const CARGO_ACMI_PROVIDERS: readonly { name: string; since: number; until?: number }[] = [
+  { name: 'Flying Tiger Line', since: 1970, until: 1988 },
+  { name: 'Seaboard World Airlines', since: 1970, until: 1980 },
+  { name: 'Evergreen International Airlines', since: 1975, until: 2013 },
+  { name: 'Air Atlanta Icelandic', since: 1986 },
+  { name: 'Atlas Air', since: 1993 },
+  { name: 'Air Contractors', since: 1998, until: 2014 },
+  { name: 'ASL Airlines', since: 2015 },
+  { name: 'Kalitta Air', since: 2000 },
+  { name: 'ABX Air', since: 1980 },
+  { name: 'Air Transport International', since: 1988 },
+  { name: 'Southern Air', since: 1999, until: 2020 },
+  { name: 'Swiftair', since: 1986 },
+  { name: 'West Atlantic', since: 2008 },
+  { name: 'Bluebird Nordic', since: 2001 },
+  { name: 'Western Global Airlines', since: 2013, until: 2024 },
+  { name: 'MNG Airlines', since: 1997 },
+];
+
+export const CARGO_CONTRACTS = {
+  /** Block space: price of a hard block relative to the open-market rate (forwarders get volume rates). */
+  blockRate: 0.85,
+  /** Share of a flight's freight space (out of the station) a forwarder asks for, how full it fills it, and how much of
+   * its freight would have come to the airline anyway (it doesn't add to the market all of it). */
+  blockShare: [0.15, 0.35] as [number, number],
+  blockFill: 0.85,
+  blockOverlap: 0.5,
+  /** Smallest block (tonnes a flight) and the smallest freight space a flight must have to get requests. */
+  blockMinT: 1,
+  minSpaceT: 3,
+  /** Block requests per season at a station: base + 1 per this many tonnes of weekly freight space, at most `max`. */
+  blocksPerSeason: { base: 0.6, perT: 400, max: 6 },
+  /** A block for a whole year instead of one season (two IATA seasons). */
+  yearShare: 0.3,
+  /** Freighter ACMI for integrators: requests a month (airlines with freighters), hours a month, contract years. */
+  acmiPerMonth: 0.45,
+  acmiHours: { narrow: [200, 280] as [number, number], wide: [300, 420] as [number, number] },
+  acmiMonths: [12, 48] as [number, number],
+  /** CMI (crews, maintenance and insurance for the integrator's own freighter): requests a month (airlines whose pilots
+   * fly a family the integrators use), hours a month, contract months. */
+  cmiPerMonth: 0.3,
+  cmiHours: [250, 380] as [number, number],
+  cmiMonths: [12, 36] as [number, number],
+  /** The operator's share of maintenance in CMI (line maintenance; heavy checks are the owner's). */
+  cmiMaintShare: 0.5,
+  openDays: [14, 30] as [number, number],
+} as const;

@@ -324,7 +324,7 @@ and codeshares (real or fictional).
 Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** ✅ own subsidiaries (LCC/regional
 brands); **11.4** ✅ charter + tour operators (series, seat blocks, ad-hoc, ACMI); **11.5** cargo, split (2026-12-10) into
 **11.5a** ✅ belly cargo (markets, rates, rivals, GSA / group / head of cargo), **11.5b** ✅ own freighters + passenger-to-freighter
-conversions, **11.5c** cargo contracts (block space with forwarders, ACMI for integrators).
+conversions, **11.5c** ✅ cargo contracts (hard blocks for forwarders, freighter ACMI + CMI for integrators). Phase 11 complete.
 
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
@@ -602,6 +602,11 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 11.5b: **freight changes aircraft at the hub and bases** (belly flights feed freighters and the other way round) | Owner choice (recommended) |
 | 2026-12-10 | 11.5b: **realistic conversions** (real programmes and shops, minimum airframe age, price, months in the shop, waiting list ≈ 10 months in the boom); only owned aircraft; it keeps flying until its slot | Owner choice (recommended) |
 | 2026-12-10 | 11.5b: **today's and historical freighters** (factory freighters orderable, converted ones leased/bought used or converted; ≈ 1 market offer in 10 is a freighter) | Owner choice (recommended) |
+| 2026-12-10 | 11.5c: **hard blocks** (a forwarder buys fixed tonnes on every outbound flight of a route for a season or a year, ≈ 15 % below market, paid whether used or not; the space leaves the free sale) | Owner choice (recommended) |
+| 2026-12-10 | 11.5c: **ACMI + CMI** for integrators (own freighter with crew, maintenance, insurance; or crews, line maintenance and insurance for their own freighter; per guaranteed block hour, 1–4 years) | Owner choice (recommended) |
+| 2026-12-10 | 11.5c: **tenders like charter** (rival cargo airlines bid around the reference price, trust counts); the GSA / group cargo company / head of cargo bids for block requests the player leaves alone | Owner choice (recommended) |
+| 2026-12-10 | 11.5c: **real forwarders and integrators, modelled** (names and years, hubs by years; no logos) | Owner choice (recommended) |
+| 2026-12-10 | Cargo contracts are **new kinds of the charter contracts** (same tenders, bids, trust, settlement), shown on the Cargo screen; revenue in the freight line | One tender system to maintain |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1961,6 +1966,33 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 76 (Phase 11.5c: cargo contracts) ✅ — Phase 11 complete
+- Owner decisions (all recommended): hard blocks, ACMI + CMI, tenders like charter, real names modelled (§7).
+- Data `src/data/cargo.ts`: `FORWARDERS` (26 with years and countries), `INTEGRATORS` (DHL, UPS, FedEx, TNT, Amazon,
+  Cainiao, SF with hubs by years and freighter types), `CARGO_ACMI_PROVIDERS` (16 real ACMI/CMI operators), `CARGO_CONTRACTS`.
+- Engine: `CharterKind` + `cargoBlock`, `cargoAcmi`, `cmi` (tender/contract fields `tonnes`, `perWeek`, `typeId`;
+  `CharterBid.by`, `CharterTender.noAuto`). New `src/engine/cargoContracts.ts`: clients, `outboundSpace`, reference prices
+  (`cargoBlockRefUsd`, `cargoAcmiRefUsd`, `cmiRefUsd`), tender makers (blocks per station before each season + spot
+  requests, integrators monthly: ACMI for airlines with freighters, CMI for airlines flying the family),
+  `checkCargoBid` (errors `noTypeRating`, `notFreighter`, `blockTooBig`), `autoCargoBids`, `cargoRivalName`,
+  `settleCargoBlock` (closing the route breaks the contract), `settleCmi` (paid for the share of pilots available,
+  message `cmiShort`), `cmiCrewHours`. `charter.ts`: `isAcmi`/`perHour`/`isCargoKind`, helpers exported, `charge(…, 'cargo')`,
+  block prices kept to the cent, message `cargoTenders`. `cargo.ts`: `cargoBlockOn` — blocks leave the freely sold space
+  (`CargoDir.block`, `FreightDir.block`) and their payment goes into the flight's freight revenue. Crews: CMI pilots at
+  the hub, cargo ACMI like ACMI. No save version change.
+- UI: Cargo screen **Cargo contracts** (requests with filter, who bids for you, bid forms with block value / CMI
+  estimate), signed contracts, decisions, clients' trust (`src/ui/cargo/CargoContracts.tsx`, panels exported from
+  `CharterScreen.tsx` with a `kinds` filter); Charter screen shows only passenger work; Ops action for integrator
+  requests; messages; EN/DE.
+- Tests: `cargoContracts.test.ts` (5, in LONG_TESTS): prices, a block won/paid/out of the free space/broken by closing the
+  route, freighter ACMI, CMI with pilots and `noTypeRating`, requests appearing. Full suite 341 tests passed.
+- Verified in browser (Austrian save, Oct–Dec 2027): DHL Express / UPS freighter ACMI, FedEx 777F CMI at CDG, blocks
+  from DHL Global Forwarding (VIE–EWR 4.5 t × 6 a week, ≈ €2.5 m a year), Hellmann (VIE–MRU) won, Kuehne+Nagel lost to
+  Martinair Cargo; phone 375 px without sideways scrolling.
+- Known: blocks only outbound; no soft allotments; the integrators' network isn't on the map; the head of cargo doesn't
+  bid for ACMI/CMI (fleet and crews are the player's call).
+- **Next:** Phase 12 (regulation and Hardcore depth) — or what the owner prefers.
 
 ### 2026-12-10 — Session 75 (Phase 11.5b: own freighters and conversions) ✅
 - Owner decisions (all recommended): one stop, hub transfers, realistic conversions, today's + historical types (§7).

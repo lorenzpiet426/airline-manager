@@ -1265,7 +1265,7 @@ export interface GameMessage {
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
-    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
+    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
@@ -1414,10 +1414,12 @@ export const pnlCosts = (l: PnlLines): number =>
 
 /** Series charter (a whole aircraft once or twice a week for a season), a block of seats on a scheduled route, a single
  * trip for a group, or an aircraft with crew for another airline (ACMI). */
-export type CharterKind = 'series' | 'block' | 'adhoc' | 'acmi';
+/** Passenger charter (Phase 11.4) and cargo contracts (Phase 11.5c): block space for forwarders, a freighter with crew
+ * for an integrator (cargoAcmi), crews, maintenance and insurance for an integrator's own freighter (cmi). */
+export type CharterKind = 'series' | 'block' | 'adhoc' | 'acmi' | 'cargoBlock' | 'cargoAcmi' | 'cmi';
 
 /** A request for flying that airlines bid for. Prices in USD: per round trip (series, ad-hoc), per seat and round
- * trip (block), per block hour (ACMI). */
+ * trip (block), per block hour (ACMI, cargo ACMI, CMI), per kg (cargo blocks). */
 export interface CharterTender {
   id: string;
   kind: CharterKind;
@@ -1445,11 +1447,17 @@ export interface CharterTender {
   /** ACMI: guaranteed block hours a month and the aircraft size wanted. */
   hoursPerMonth?: number;
   wide?: boolean;
+  /** Cargo blocks: tonnes on each outbound flight and outbound flights a week; CMI: the client's freighter type. */
+  tonnes?: number;
+  perWeek?: number;
+  typeId?: string;
   /** The client's reference price (what flying it costs a typical airline plus a margin). */
   refUsd: number;
   /** Bids are decided on this day. */
   closesAt: SimTime;
   bid?: CharterBid;
+  /** The player withdrew a bid made for them (cargo blocks): no new automatic bid. */
+  noAuto?: boolean;
 }
 
 export interface CharterBid {
@@ -1459,6 +1467,8 @@ export interface CharterBid {
   dep?: number;
   priceUsd: number;
   at: SimTime;
+  /** Made for the airline by whoever sells its freight space (cargo blocks): its GSA, group cargo company or head. */
+  by?: 'gsa' | 'group' | 'own';
 }
 
 export interface CharterContract {
@@ -1479,6 +1489,9 @@ export interface CharterContract {
   groundMin?: number;
   seats: number;
   hoursPerMonth?: number;
+  tonnes?: number;
+  perWeek?: number;
+  typeId?: string;
   /** Great-circle distance of the trip (series, ad-hoc, block). */
   km?: number;
   priceUsd: number;

@@ -15,6 +15,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { FreighterPanel } from '../cargo/FreighterRoutes';
+import { CargoContractsPanels } from '../cargo/CargoContracts';
 
 const LEVELS = Array.from({ length: Math.round((RATE_RANGE[1] - RATE_RANGE[0]) / 0.05) + 1 }, (_, i) => Math.round((RATE_RANGE[0] + i * 0.05) * 100) / 100);
 
@@ -43,6 +44,7 @@ export function CargoScreen() {
         <SalesPanel game={game} airline={airline} />
         <RoutesPanel game={game} world={world} airline={airline} />
         <FreighterPanel game={game} world={world} airline={airline} />
+        <CargoContractsPanels game={game} world={world} airline={airline} />
       </div>
     </div>
   );
