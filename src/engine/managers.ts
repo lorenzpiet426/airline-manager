@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { productReview } from './product';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
 import { regulatedRange } from '../data/eras';
@@ -112,7 +113,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
       candidates: [],
       proposals: [],
       decisions: [],
@@ -1071,6 +1072,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || !airline.mgmt) continue;
     const mg = airline.mgmt;
+    // Departments added later (games from before them): they wait for the player's OK.
+    mg.delegation.product ??= 'approve';
     actedToday = proposedToday = 0;
     // Salaries (an overhead of the day).
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
@@ -1101,6 +1104,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
+    // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
+    if (day === 20 && h.product && certified(airline, state.time)) productReview(state, world, airline, h.product);
     flushMessages(state, airline);
   }
 }

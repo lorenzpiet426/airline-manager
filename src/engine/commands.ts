@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
@@ -494,6 +495,14 @@ export interface AnswerBid {
   payload: { tender: boolean };
 }
 
+/** Standard cabin layouts (2026-12-08): create or change one, remove it, give an aircraft one (refit now or at the
+ * next heavy check; free before delivery). */
+export interface LayoutCommand {
+  type: 'SetLayout' | 'RemoveLayout' | 'AssignLayout';
+  airlineId: string;
+  payload: { id?: string; typeId?: string; name?: string; cabin?: CabinLayout; aircraftId?: string; layoutId?: string; when?: 'now' | 'atCheck' };
+}
+
 /** Ops control (2026-12-08): keep an aircraft as a spare; when ops control may wet-lease aircraft. */
 export interface OccCommand {
   type: 'SetSpare' | 'SetOcc';
@@ -525,7 +534,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -595,6 +604,7 @@ export type CommandError =
   | BusinessError
   | GroupError
   | CharterError
+  | LayoutError
   | 'charterRoute'
   | 'noCertificate';
 
@@ -762,6 +772,42 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
       return withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes));
+    }
+    case 'SetLayout': {
+      const p = command.payload;
+      const r = setLayout(state, command.airlineId, { ...(p.id ? { id: p.id } : {}), typeId: p.typeId ?? '', name: p.name ?? '', cabin: p.cabin ?? [] });
+      return 'error' in r ? fail(r.error) : { ok: true, id: r.id };
+    }
+    case 'RemoveLayout': {
+      const error = removeLayout(state, command.airlineId, command.payload.id ?? '');
+      return error ? fail(error) : { ok: true };
+    }
+    case 'AssignLayout': {
+      const airline = state.airlines[command.airlineId];
+      const a = state.aircraft[command.payload.aircraftId ?? ''];
+      if (!airline) return fail('airlineUnknown');
+      if (!a || a.airlineId !== airline.id) return fail('aircraftUnknown');
+      const l = airline.layouts?.find((x) => x.id === command.payload.layoutId);
+      if (!l) return fail('layoutUnknown');
+      if (l.typeId !== a.typeId) return fail('wrongType');
+      a.layoutId = l.id;
+      delete a.refitAtCheck;
+      if (layoutStatus(airline, a) === 'standard') return { ok: true, id: a.id };
+      if (a.status === 'delivering') {
+        refitNow(state, a, l);
+        return { ok: true, id: a.id };
+      }
+      if (command.payload.when === 'atCheck') {
+        a.refitAtCheck = true;
+        return { ok: true, id: a.id };
+      }
+      if (inRefit(a, state.time)) return fail('inRefit');
+      if (grounded(a, state.time)) return fail('inCheck');
+      const quote = refitQuote(getAircraftType(a.typeId), a.cabin, l.cabin, priceLevelAt(state.time));
+      if (airline.cash.amount < convert(money(quote.costUsd, 'USD'), airline.currency, state.fx).amount) return fail('insufficientCash');
+      const r = refitNow(state, a, l);
+      postMessage(state, { airlineId: airline.id, kind: 'refitStarted', level: 'caution', params: { registration: a.registration, cabin: cabinCode(l.cabin), days: r.days, amount: Math.round(convert(money(r.costUsd, 'USD'), airline.currency, state.fx).amount), currency: airline.currency, until: a.refitUntil ?? state.time } });
+      return { ok: true, id: a.id };
     }
     case 'SetSpare': {
       const a = state.aircraft[command.payload.aircraftId ?? ''];

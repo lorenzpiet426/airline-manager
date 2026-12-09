@@ -1,5 +1,6 @@
 // Moves the world forward in time. All three time modes use this one function:
 // real-time calls it in small steps, turn-based mode a week at a time, real-clock mode catches up.
+import { layoutOnDelivery } from './layouts';
 import { plannedArrival } from './fleetPlanning';
 import { worldMonthlyStep } from './worldEvents';
 import { refreshPartners } from './takeover';
@@ -83,6 +84,8 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
 function deliver(state: GameState, aircraftId: string): void {
   const aircraft = state.aircraft[aircraftId];
   if (!aircraft || aircraft.status !== 'delivering') return;
+  // Its standard cabin layout, put in with the transition work (free; 2026-12-08).
+  layoutOnDelivery(state, aircraft);
   aircraft.status = 'active';
   paintOnDelivery(state, aircraft);
   // A factory order: the balance is paid now and the aircraft is owned.

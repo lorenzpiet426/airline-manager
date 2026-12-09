@@ -1,3 +1,4 @@
+import { AircraftLayout, LayoutsTab } from '../fleet/Layouts';
 import { lineDay, linesFlownBy } from '../../engine/occ';
 import { useEffect, useMemo, useState } from 'react';
 import { AIRLINE_LESSOR } from '../../engine/market';
@@ -31,7 +32,7 @@ import { BuyUsed, OrderNew } from '../fleet/BuyAndOrder';
 import { FleetSummary } from '../fleet/FleetSummary';
 import { CrewTab } from '../fleet/Crews';
 
-type Tab = 'fleet' | 'maint' | 'crew' | 'market' | 'buy' | 'order';
+type Tab = 'fleet' | 'cabins' | 'maint' | 'crew' | 'market' | 'buy' | 'order';
 type Filter = 'all' | AircraftCategory;
 
 /** In a check or grounded by a failure right now (the card shows a maintenance chip instead of the location). */
@@ -78,6 +79,7 @@ export function FleetScreen() {
         value={tab}
         options={[
           { value: 'fleet', label: t('fleet.tabFleet', { count: fleetSize }) },
+          { value: 'cabins', label: t('layouts.tab') },
           { value: 'maint', label: t('fleet.tabMaint') },
           { value: 'crew', label: t('fleet.tabCrew') },
           { value: 'market', label: t('fleet.tabMarket', { count: game.market.offers.length }) },
@@ -88,6 +90,8 @@ export function FleetScreen() {
       />
       {tab === 'fleet' ? (
         <MyFleet game={game} airline={airline} onMarket={() => setTab('market')} />
+      ) : tab === 'cabins' ? (
+        <LayoutsTab game={game} airline={airline} />
       ) : tab === 'maint' ? (
         <MaintenanceTab game={game} airline={airline} />
       ) : tab === 'crew' ? (
@@ -157,6 +161,7 @@ function MyFleet({ game, airline, onMarket }: { game: GameState; airline: Airlin
             </div>
             <AircraftPaint game={game} airline={airline} aircraft={aircraft} />
             <CabinBar type={type} cabin={aircraft.cabin} compact />
+            <AircraftLayout game={game} airline={airline} aircraft={aircraft} />
             <dl className="facts facts--compact">
               <dt>{t('fleet.cabin')}</dt>
               <dd className="mono">{cabinText(aircraft.cabin)}</dd>

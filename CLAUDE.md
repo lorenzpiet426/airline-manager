@@ -580,8 +580,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Automatic OCC** (built) swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
 | 2026-12-08 | **Optional spare aircraft** (built) at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
 | 2026-12-08 | **Group departments**: a subsidiary without its own head of network, revenue or fleet is planned for by the parent's head (`headsOf`); crews/HR, maintenance and operations stay per airline | Owner report: an ultra-low-cost subsidiary's aircraft stood idle without any advice |
-| 2026-12-08 | (planned) **Standard cabin layouts**: up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
-| 2026-12-08 | (planned) **Head of product** (7th department: cabins and service) proposes layouts and refits; **managers work together** on proposals (details to be agreed) | Owner request |
+| 2026-12-08 | **Standard cabin layouts** (built): up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
+| 2026-12-08 | **Head of product** (built; 7th department) proposes layouts and refits; **managers work together** on proposals (partly: product judges cabins with the network's timetable and fares; more to be agreed) | Owner request |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1941,6 +1941,27 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-08 — Session 65 (standard cabin layouts, head of product) ✅
+- Owner: "the realistic option" — a few layouts per type; a new manager; managers working together.
+- `src/engine/layouts.ts`: `Airline.layouts` (`CabinStandard`: id, type, name, cabin; ≤ 3 per type), `Aircraft.layoutId`
+  / `refitAtCheck`; `setLayout` (aircraft already in the cabin join it), `removeLayout`, `layoutStatus`
+  (standard / refitDue / none), `chargeRefit` (cash, written off over 6 years or the lease), `refitWithCheck` (called by
+  `startCheck` for C/D checks; the check lasts as long as the longer of the two), `layoutOnDelivery` (the chosen or the
+  type's first layout, free, in `deliver`), `refitNow`, `layoutSummary`. Commands `SetLayout`, `RemoveLayout`,
+  `AssignLayout` (now / atCheck; free before delivery). Message `layoutRefit`.
+- `src/engine/product.ts`: department `product` (7th; delegation approve by default, also for old games):
+  `productReview` on the 20th: per type without layouts, a choice of layouts (cabins flying now, the type's styles,
+  the business model's cabin) scored by `cabinScore` = the type's routes' weekly result with that cabin
+  (`routeOutlook`: timetable, fares, rivals); with layouts, refits of non-standard aircraft (1 + skill a month) at the
+  next heavy check when due within 400 days, else now.
+- UI: Fleet tab **Cabins** (`src/ui/fleet/Layouts.tsx`: per type its layouts with counts, add from the type's styles or
+  a cabin flying now, remove), fleet cards show the layout (standard / at next check / non-standard with refit
+  buttons), Management panel for product; EN/DE.
+- Tests: `layouts.test.ts` (4); managers candidate count 21.
+- Verified in browser (Austrian takeover): Cabins tab per type, adding "J20 Y142" makes all 29 A320ceo standard, phone
+  375 px without sideways scrolling.
+- Still open from the owner: share price 521 and the idle subsidiary with heads (need the owner's save).
 
 ### 2026-12-08 — Session 64 (fix: idle subsidiary, money not visible) ✅
 - Owner report: an ultra-low-cost subsidiary got no advice and sat idle with bought aircraft; founding, buying used and

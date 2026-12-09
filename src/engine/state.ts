@@ -81,6 +81,8 @@ export interface Airline {
   /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
    * checks, refits and repaints; or also after failures). Absent = planned. */
   occ?: { wetLease: 'off' | 'planned' | 'all' };
+  /** Standard cabin layouts, up to three per aircraft type (2026-12-08). */
+  layouts?: CabinStandard[];
   /** Alliance membership, an own alliance and codeshare agreements (Phase 11.1). */
   allianceMembership?: AllianceMembership;
   ownAlliance?: OwnAlliance;
@@ -701,6 +703,14 @@ export interface CabinSection {
 /** A cabin layout, front to back (F, J, W, Y; each class at most once). */
 export type CabinLayout = CabinSection[];
 
+/** One of an airline's standard layouts for an aircraft type (e.g. "A320 Europe"). */
+export interface CabinStandard {
+  id: string;
+  typeId: string;
+  name: string;
+  cabin: CabinLayout;
+}
+
 /** Fares of the premium classes relative to their market fares (economy uses the route's fareFactor). */
 export type ClassFares = Record<'W' | 'J' | 'F', number>;
 
@@ -762,6 +772,9 @@ export interface Aircraft {
   /** A spare aircraft (2026-12-08): no rotation of its own; ops control uses it when another aircraft of its subfleet
    * at its base is late, broken or in a check. */
   spare?: boolean;
+  /** Its standard cabin layout (Airline.layouts), and whether it gets it at the next heavy check (2026-12-08). */
+  layoutId?: string;
+  refitAtCheck?: boolean;
   /** What the head of fleet got this aircraft for (fleet planning): on arrival it takes the flights of the aircraft it
    * replaces, or the head of network plans its flights. */
   plan?: AircraftPlan;
@@ -1167,7 +1180,7 @@ export interface GameMessage {
     // Charter and tour operators (Phase 11.4).
     | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
     // Ops control (2026-12-08).
-    | 'occDay' | 'occCover'
+    | 'occDay' | 'occCover' | 'layoutRefit'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';

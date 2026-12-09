@@ -342,7 +342,8 @@
     "charterBroken": "Vertrag gebrochen: {{route}} für {{client}}. Strafe {{amount}}; der Kunde wird sich daran erinnern.",
     "acmiGrounded": "{{registration}} kann heute nicht für {{client}} fliegen (Check, Defekt oder Umbau): kein Geld für den Tag, und der Kunde vertraut dir weniger.",
     "occDay": "Einsatzsteuerung heute: {{moved}} Umläufe mit einem anderen Flugzeug, {{wet}} im Wetlease ({{amount}}), {{cancelled}} gestrichen.",
-    "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist."
+    "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist.",
+    "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -560,7 +561,10 @@
     "charterRoute": "Charterflüge laufen nach ihrem Vertrag (Charter-Seite).",
     "aircraftOnAcmi": "Dieses Flugzeug fliegt in dieser Zeit für eine andere Airline (ACMI).",
     "aircraftSpare": "Dieses Flugzeug ist eine Reserve: Es hat keine eigenen Flüge (Flotte: „Keine Reserve mehr“).",
-    "modelInvalid": "Unbekanntes Geschäftsmodell."
+    "modelInvalid": "Unbekanntes Geschäftsmodell.",
+    "layoutUnknown": "Diese Kabinenversion gibt es nicht mehr.",
+    "tooManyLayouts": "Höchstens drei Standard-Kabinen pro Flugzeugtyp.",
+    "wrongType": "Diese Kabine ist für einen anderen Flugzeugtyp."
   },
   "fleet": {
     "title": "Flotte",
@@ -1300,7 +1304,8 @@
       "fleet": "Flotte",
       "maintenance": "Technik",
       "hr": "Personal",
-      "operations": "Einsatzsteuerung (OCC)"
+      "operations": "Einsatzsteuerung (OCC)",
+      "product": "Produkt (Kabinen)"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
@@ -1308,7 +1313,8 @@
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
-      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort."
+      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort.",
+      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
@@ -1392,7 +1398,10 @@
       "startupPlan_one": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
       "startupPlan_other": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
       "growthOrder": "Wachstums-Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, für neue Strecken und mehr Flüge, dazu {{options}} Kaufoptionen.",
-      "switchModel": "Wechsel zum Modell {{model}}: Wir verlieren seit drei Monaten etwa {{loss}} pro Woche. Mit denselben Strecken — Tickets so bepreist wie bei diesem Modell, mit seinen Zusatzerlösen, Vertriebswegen, Service, Crew-Bezahlung und Verwaltung — würden wir deutlich mehr verdienen."
+      "switchModel": "Wechsel zum Modell {{model}}: Wir verlieren seit drei Monaten etwa {{loss}} pro Woche. Mit denselben Strecken — Tickets so bepreist wie bei diesem Modell, mit seinen Zusatzerlösen, Vertriebswegen, Service, Crew-Bezahlung und Verwaltung — würden wir deutlich mehr verdienen.",
+      "createLayout": "Standard-Kabine für die {{type}} ({{aircraft}} Flugzeuge): „{{name}}“, {{cabin}}.",
+      "refitAtCheck": "{{registration}} beim nächsten schweren Check (fällig {{due}}) auf „{{layout}}“ ({{cabin}}) umbauen: keine zusätzlichen Tage am Boden.",
+      "refitNow": "{{registration}} jetzt auf „{{layout}}“ ({{cabin}}) umbauen: {{days}} Tage außer Betrieb."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -3563,5 +3572,37 @@
     "spareHint": "Eine Reserve fliegt keinen eigenen Umlauf: Die Einsatzsteuerung nutzt sie, wenn ein anderes Flugzeug gleichen Typs und gleicher Kabine an ihrer Basis verspätet, defekt oder im Check ist.",
     "swappedFor": "eingetauscht für {{registration}}",
     "flyingFor": "fliegt den Umlauf von {{registration}}"
+  },
+  "layouts": {
+    "tab": "Kabinen",
+    "title": "Standard-Kabinen",
+    "intro": "Airlines fliegen pro Flugzeugtyp wenige Standard-Kabinen (bis zu {{max}}), z. B. eine Europa-Version mit verschiebbarem Business-Vorhang und eine reine Economy-Ferienversion: Flugzeuge können einander ersetzen, die Crews kennen die Kabine und das Produkt ist auf jedem Flug gleich. Geleaste oder gebraucht gekaufte Flugzeuge kommen mit der Kabine der Vorbesitzerin: Sie sind nicht standardisiert, bis sie umgebaut sind — vor der Auslieferung gratis, mit dem nächsten C- oder D-Check (ohne zusätzliche Tage) oder sofort (zusätzliche Tage am Boden). Neue Flugzeuge kommen in der ersten Kabine des Typs.",
+    "head": "Produktleitung: {{name}} ({{skill}} ★) schlägt jeden Monat Kabinen und Umbauten vor (Management).",
+    "noHead": "Keine Produktleitung: Du wählst Kabinen und Umbauten hier (Management: Stelle jemanden ein, um Vorschläge zu bekommen).",
+    "noFleet": "Noch keine Flugzeuge.",
+    "none": "Noch keine Standard-Kabine für diesen Typ.",
+    "count": "{{standard}} von {{aircraft}} Flugzeugen darin",
+    "without_one": "{{count}} Flugzeug hat noch keine Standard-Kabine.",
+    "without_other": "{{count}} Flugzeuge haben noch keine Standard-Kabine.",
+    "newName": "Name (optional)",
+    "namePlaceholder": "z. B. {{type}} Europa",
+    "add": "„{{label}}“ hinzufügen",
+    "remove": "Entfernen",
+    "removeConfirm": "Kabine „{{name}}“ entfernen? Ihre Flugzeuge behalten ihre Kabinen, gelten aber nicht mehr als Standard.",
+    "aircraftOfType": "Flugzeuge dieses Typs",
+    "layout": "Kabine",
+    "nonStandard": "nicht Standard",
+    "atNextCheck": "„{{name}}“ beim nächsten Check",
+    "beforeDelivery": "Vor der Auslieferung einbauen (gratis)",
+    "withCheck": "Mit dem nächsten Check",
+    "now": "Sofort ({{days}} Tage, {{cost}})",
+    "short": {
+      "dense": "Hohe Dichte",
+      "single": "Economy",
+      "twoShort": "Europa",
+      "twoLong": "Langstrecke",
+      "threeLong": "3 Klassen",
+      "fourLong": "4 Klassen"
+    }
   }
 }

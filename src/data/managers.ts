@@ -3,8 +3,8 @@
 // Salaries are modelled on published pay for airline department heads (vice-president level at a mid-size European
 // airline ≈ €150–400k a year; the very best are paid much more and are poached by others).
 
-export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations';
-export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'fleet', 'maintenance', 'operations', 'hr'];
+export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product';
+export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'fleet', 'product', 'maintenance', 'operations', 'hr'];
 export type Delegation = 'advise' | 'approve' | 'auto';
 
 /** What a manager is especially good at (decisions matching it are judged better). */
@@ -15,6 +15,7 @@ export const SPECIALTIES: Readonly<Record<Department, readonly string[]>> = {
   maintenance: ['narrowbody', 'widebody'],
   hr: ['negotiation', 'recruiting'],
   operations: ['shortHaul', 'longHaul'],
+  product: ['shortHaul', 'longHaul', 'premium'],
 };
 
 /** Yearly salary (2025 USD, Austrian wage level) by skill 1–5. */

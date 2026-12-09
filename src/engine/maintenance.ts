@@ -4,6 +4,7 @@
 // by an MRO (maintenance company) or in the airline's own hangar. Leased aircraft pay maintenance reserves to the lessor,
 // who pays the heavy checks from them. Technical failures ground aircraft for hours or days: flights are cancelled,
 // passengers are compensated (EU 261) and the reputation suffers.
+import { refitWithCheck } from './layouts';
 import { acmiHoursOn, charterOff } from './charter';
 import { coverFailure, linesFlownBy, subfleetOf } from './occ';
 import { reliabilityFactor } from './managers';
@@ -278,7 +279,9 @@ function startCheck(state: GameState, a: Aircraft, kind: 'A' | HeavyCheck, booke
     const until = Math.min(a.lease?.endAt ?? Infinity, addMonths(today, kind === 'C' ? p.cMonths : p.dYears * 12));
     m.amort = { perDay: (paid + left) / Math.max(1, (until - today) / DAY), until };
   }
-  m.inCheck = { kind, until: startOfDay(state.time) + offer.days * DAY, where: offer.where };
+  // A refit to the aircraft's standard cabin waiting for this hangar visit is done in it (2026-12-08); it may take longer.
+  const refitDays = kind !== 'A' ? refitWithCheck(state, a) : 0;
+  m.inCheck = { kind, until: startOfDay(state.time) + Math.max(offer.days, refitDays) * DAY, where: offer.where };
   // A repaint waiting for this hangar visit is done at the same time.
   if (kind !== 'A') repaintWithCheck(state, a);
   delete m.plan;
