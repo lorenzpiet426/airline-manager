@@ -583,7 +583,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Standard cabin layouts** (built): up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
 | 2026-12-08 | **Head of product** (built; 7th department) proposes layouts and refits; **managers work together** on proposals (partly: product judges cabins with the network's timetable and fares; more to be agreed) | Owner request |
 | 2026-12-08 | (planned) **Managers work together**: big decisions as **joint packages** (one memo, one approval: each department's part) for **new aircraft, a new base/hub, a business-model change and a season plan**; heads **may disagree** (each from their department's view; the memo shows where and why; better heads are wrong less often); a **monthly management meeting** report (each head's top issue, the plan for the coming months, decisions waiting) | Owner interview (all recommended) |
-| 2026-12-08 | (planned) Build order: 1 monthly meeting → 2 opinions/disagreement on proposals → 3 joint aircraft plan → 4 base, model change and season plans | Each step testable on its own |
+| 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan → 4 base, model change and season plans | Each step testable on its own |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1943,6 +1943,26 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-08 — Session 66 (managers together: monthly meeting, opinions) ✅
+- Owner interview (all recommended): joint packages for aircraft, bases, model change and season plans; heads may
+  disagree; monthly meeting. Built steps 1 and 2 of 4.
+- `src/engine/committee.ts`: `opinionsOn` (every other head, own or the group's via `headsOf`, judges a proposal's
+  command from their side: HR crews (shortage now, or pilots of the family at the base vs ≈ 10 per narrow-body / 16 per
+  wide-body flown), new pilot family, model pay; operations a rotation > 85 % busy incl. the new flights, spares for a
+  refit; maintenance a heavy check within 6 weeks, aircraft > 18 years; revenue connecting share of a route to close,
+  low/full loads; network fare cuts (price war), connecting passengers' fares, growth; fleet lease ending, idle aircraft
+  used; product non-standard cabin) — a head misjudges with probability `JUDGEMENT_NOISE[skill] / 2` (flag `misjudged`,
+  not shown); attached in `propose` to the proposal and each option (`Proposal.opinions`, `ProposalOption.opinions`).
+  `holdMeeting` on the 2nd of each month (when the airline has any head): one item per department (or "no head"), the
+  next three months (arrivals, heavy checks, lease ends, planned timetables, charter starts), proposals waiting
+  (`Management.meetings`, last 6); message `managementMeeting`.
+- UI: Management: **Management meeting** panel (earlier meetings selectable) and the heads' opinions (✓ ! ✗ with name,
+  stars and reason) under each proposal and option; EN/DE.
+- Tests: `committee.test.ts` (3).
+- Verified in browser (Austrian takeover, 2 Mar 2027): meeting with 2 leases ending, 4 heavy checks, 78 % on time,
+  arrivals; revenue head against closing routes with 68 %/81 % connecting passengers; HR concerns where crews are short.
+- **Next:** step 3, the joint aircraft plan (aircraft + routes + cabin + crews + fares + cash in one memo).
 
 ### 2026-12-08 — Session 65 (standard cabin layouts, head of product) ✅
 - Owner: "the realistic option" — a few layouts per type; a new manager; managers working together.

@@ -157,6 +157,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.occDay', { moved: Number(p.moved), wet: Number(p.wet), cancelled: Number(p.cancelled), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       case 'occCover':
         return t('msg.occCover', p);
+      case 'managementMeeting':
+        return t('msg.managementMeeting', { issues: Number(p.issues), waiting: Number(p.waiting) });
       case 'layoutRefit':
         return t('msg.layoutRefit', { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       // Charter and ACMI (Phase 11.4).

@@ -95,7 +95,7 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
           command: { type: 'SetLayout', airlineId: airline.id, payload: { typeId, name: `${type.name} ${c.name}`.slice(0, 30), cabin: c.cabin } },
           forecastUsd: Math.round(est),
           actualUsd: Math.round(truth),
-          memo: { low: Math.round(est - sigma * 0.2 * Math.abs(base)), high: Math.round(est + sigma * 0.2 * Math.abs(base)), cashNowUsd: 0, startAt: state.time, facts: { cabin: cabinCode(c.cabin), seats: totalSeats(c.cabin), refitAll: Math.round(refitUsd) } },
+          memo: { low: Math.round(est - sigma * 0.2 * Math.abs(base)), high: Math.round(est + sigma * 0.2 * Math.abs(base)), cashNowUsd: 0, startAt: state.time, facts: { cabin: cabinCode(c.cabin), seats: totalSeats(c.cabin), refitAllUsd: Math.round(refitUsd) } },
         });
       }
       proposeChoice(state, world, airline, 'product', m, ideas, false);

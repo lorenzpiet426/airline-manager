@@ -3153,3 +3153,16 @@ a.button {
 .charter-bid .field-row {
   flex-wrap: wrap;
 }
+
+/* The management meeting and the heads' opinions (2026-12-08). */
+.panel__subtitle {
+  margin: 12px 0 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, inherit);
+}
+.opinions {
+  margin-top: 6px;
+}

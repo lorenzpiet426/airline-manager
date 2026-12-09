@@ -344,7 +344,8 @@
     "occDay": "Einsatzsteuerung heute: {{moved}} Umläufe mit einem anderen Flugzeug, {{wet}} im Wetlease ({{amount}}), {{cancelled}} gestrichen.",
     "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist.",
     "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}.",
-    "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen."
+    "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen.",
+    "managementMeeting": "Managementsitzung: {{issues}} Themen brauchen Aufmerksamkeit, {{waiting}} Vorschläge warten auf dich (Management)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1489,7 +1490,11 @@
       "crewUsd": "Crew-Kosten gespart pro Woche",
       "overheadUsd": "Verwaltung gespart pro Woche",
       "paybackWeeks": "Rechnet sich nach Wochen",
-      "fareChange": "Preise (von heute)"
+      "fareChange": "Preise (von heute)",
+      "cabin": "Kabine",
+      "refitAllUsd": "Alle umbauen",
+      "refitUsd": "Umbau",
+      "days": "Tage außer Betrieb"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3604,6 +3609,100 @@
       "twoLong": "Langstrecke",
       "threeLong": "3 Klassen",
       "fourLong": "4 Klassen"
+    }
+  },
+  "committee": {
+    "title": "Managementsitzung",
+    "none": "Die Abteilungsleitungen treffen sich am 2. jedes Monats; der erste Bericht kommt dann.",
+    "planTitle": "Demnächst (drei Monate)",
+    "planNone": "In den nächsten drei Monaten ist nichts geplant.",
+    "waiting_one": "{{count}} Vorschlag wartet auf deine Entscheidung.",
+    "waiting_other": "{{count}} Vorschläge warten auf deine Entscheidung.",
+    "stance": {
+      "support": "unterstützt",
+      "concern": "hat Bedenken",
+      "against": "ist dagegen"
+    },
+    "reason": {
+      "crewsShort": "es fehlen schon {{count}} Crewmitglieder; mehr Flüge heißt Streichungen, bis neue Crews ausgebildet sind",
+      "crewsReady": "die Crews sind da",
+      "sameFamily": "unsere Pilotinnen und Piloten fliegen die {{family}}-Familie schon",
+      "newFamily": "eine neue Pilotenfamilie ({{family}}): Musterberechtigungen dauern etwa 7 Wochen und kosten Geld",
+      "modelPay": "das neue Modell kürzt Crewlöhne oder verlängert Dienstzeiten: harte Lohnverhandlungen zu erwarten",
+      "tightRotation": "{{registration}} wäre zu {{share}} % seiner Stunden verplant: kein Puffer für Verspätungen",
+      "spareCovers": "eine Reserve kann einspringen, solange es im Hangar ist",
+      "noSpare": "keine Reserve dieses Typs für die Flüge von {{registration}}, solange es weg ist",
+      "withCheck": "mit dem Check erledigt: keine zusätzlichen Tage",
+      "checkSoon": "{{registration}} geht innerhalb von sechs Wochen in seinen {{check}}-Check",
+      "oldAircraft": "das Flugzeug ist {{age}} Jahre alt: mehr Wartung, mehr Defekte",
+      "feedsConnections": "{{share}} % seiner Fluggäste steigen an unserem Drehkreuz um: andere Strecken verlieren sie",
+      "cutLoss": "es verliert Geld",
+      "lowLoad": "die Flüge sind nur zu {{lf}} % voll",
+      "fullFlights": "die Flüge sind zu {{lf}} % voll",
+      "productSells": "eine bessere, einheitliche Kabine verkauft sich",
+      "priceWar": "eine Preissenkung lädt die Konkurrenz ein, ebenfalls zu senken",
+      "transfersPrice": "{{share}} % sind Umsteiger, die ganze Reisen vergleichen",
+      "growth": "mehr Flugzeuge lassen das Netz wachsen",
+      "modelNetwork": "Umsteiger und Premium-Fluggäste könnten verloren gehen",
+      "leaseEnding": "das Leasing von {{registration}} endet innerhalb von sechs Monaten",
+      "usesIdle": "es bringt das stehende {{registration}} in die Luft",
+      "cabinOnArrival": "es sollte in einer unserer Standard-Kabinen ankommen",
+      "modelProduct": "das Produkt ändert sich: Fluggäste werden es merken",
+      "nonStandard": "{{registration}} hat noch nicht unsere Standard-Kabine"
+    },
+    "item": {
+      "network": {
+        "noHead": "keine Leitung: niemand plant das Netz",
+        "idle_one": "{{count}} Flugzeug steht am Boden",
+        "idle_other": "{{count}} Flugzeuge stehen am Boden",
+        "losingRoute": "{{route}} verliert etwa {{amount}} pro Woche",
+        "fine": "alle {{routes}} Strecken verdienen Geld",
+        "noRoutes": "noch keine Strecken"
+      },
+      "revenue": {
+        "noHead": "keine Leitung: Tarife ändern nur du",
+        "lowLoad": "{{route}} ist nur zu {{lf}} % voll",
+        "fullRoute": "{{route}} ist zu {{lf}} % voll: Raum für höhere Tarife oder mehr Flüge",
+        "fine": "Auslastung und Tarife sind im Gleichgewicht"
+      },
+      "fleet": {
+        "noHead": "keine Leitung: niemand plant die Flotte",
+        "leasesEnding_one": "{{count}} Leasing endet innerhalb von sechs Monaten",
+        "leasesEnding_other": "{{count}} Leasings enden innerhalb von sechs Monaten",
+        "arriving_one": "{{count}} Flugzeug kommt innerhalb von drei Monaten",
+        "arriving_other": "{{count}} Flugzeuge kommen innerhalb von drei Monaten"
+      },
+      "product": {
+        "noHead": "keine Leitung: die Kabinen sind, wie die Flugzeuge kamen",
+        "nonStandard_one": "{{count}} Flugzeug hat keine Standard-Kabine",
+        "nonStandard_other": "{{count}} Flugzeuge haben keine Standard-Kabine",
+        "fine": "jedes Flugzeug hat seine Standard-Kabine"
+      },
+      "maintenance": {
+        "noHead": "keine Leitung: Checks plant das Spiel",
+        "checks_one": "{{count}} schwerer Check in den nächsten zwei Monaten",
+        "checks_other": "{{count}} schwere Checks in den nächsten zwei Monaten"
+      },
+      "operations": {
+        "noHead": "keine Leitung: ein Dienstteam führt den Tag",
+        "late": "letzten Monat nur {{share}} % pünktlich (Europa-Schnitt 72 %)",
+        "punctual": "letzten Monat {{share}} % pünktlich",
+        "quiet": "letzten Monat noch keine Flüge"
+      },
+      "hr": {
+        "noHead": "keine Leitung: die Personalabteilung plant die Crews",
+        "crewsShort": "heute fehlen {{count}} Crewmitglieder",
+        "talks_one": "Lohnverhandlungen mit {{count}} Gewerkschaft",
+        "talks_other": "Lohnverhandlungen mit {{count}} Gewerkschaften",
+        "fine": "Crews und Gewerkschaften sind in Ordnung"
+      }
+    },
+    "plan": {
+      "arrival": "{{registration}} ({{type}}) kommt",
+      "check": "{{registration}}: {{check}}-Check",
+      "leaseEnd": "{{registration}}: Leasing endet",
+      "timetable": "neuer Flugplan gilt: {{label}} ({{count}} Strecken)",
+      "charter": "Chartervertrag beginnt ({{kind}})"
     }
   }
 }

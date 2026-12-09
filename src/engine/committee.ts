@@ -1,0 +1,257 @@
+// Managers working together (2026-12-08). Every proposal is looked at by the other heads of department, each from their
+// own side — network wants growth, revenue the fares and loads, fleet the aircraft and their cost, product the cabin, HR
+// the crews, maintenance the checks and reliability, operations the spare aircraft and punctuality — and they say
+// whether they support it or have concerns, and why. They may be wrong: a head misjudges more often the lower their
+// skill. Once a month the heads meet: each brings the most pressing matter of their department, and the report lists
+// what is planned for the coming months and what waits for the CEO.
+import { getAircraftType } from '../data/aircraft';
+import { JUDGEMENT_NOISE, type Department } from '../data/managers';
+import { ratingFamily } from '../data/crews';
+import { stationOf } from './bases';
+import type { Command } from './commands';
+import { crewShortWithin, crewShortages } from './crews';
+import { roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
+import { distanceKm } from './geo';
+import { dayCount } from './timetable';
+import { layoutStatus } from './layouts';
+import { dueOf } from './maintenance';
+import { headsOf } from './managers';
+import { aircraftHours, pairsOfAircraft } from './schedule';
+import type { Airline, GameState, Manager, MeetingItem, MeetingReport, Opinion } from './state';
+import { MINUTES_PER_DAY, type SimTime } from './time';
+import type { EngineWorld } from './world';
+
+const DAY = MINUTES_PER_DAY;
+const MAX_MEETINGS = 6;
+
+/** A stable number in [0, 1) for a head's judgement of a proposal (doesn't touch the game's other random numbers). */
+function h01(text: string): number {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+
+/** Last weeks' load factor and weekly result (book currency) of a route, null without data. */
+function recent(state: GameState, airline: Airline, routeId: string, weeks = 4): { lf: number; result: number; transfer: number } | null {
+  const rows = (state.finance[airline.id]?.history.slice(-weeks) ?? []).map((w) => w.routes[routeId]).filter((x): x is NonNullable<typeof x> => !!x);
+  if (!rows.length) return null;
+  const seats = rows.reduce((n, r) => n + r.seats, 0);
+  const pax = rows.reduce((n, r) => n + r.pax, 0);
+  // Not flown lately (a seasonal route resting): nothing to judge.
+  if (!seats) return null;
+  return { lf: seats ? pax / seats : 0, result: rows.reduce((n, r) => n + r.revenue - r.directCosts, 0) / rows.length, transfer: pax ? rows.reduce((n, r) => n + (r.transfer ?? 0), 0) / pax : 0 };
+}
+
+type Raw = { stance: Opinion['stance']; reason: string; params?: Record<string, string | number> };
+
+/** What one department thinks of a command (null: nothing to say). */
+function view(state: GameState, world: EngineWorld, airline: Airline, dept: Department, c: Command): Raw | null {
+  const p = (c as { payload?: Record<string, unknown> }).payload ?? {};
+  const aircraftId = (p.aircraftId as string | undefined) || (Array.isArray(p.flights) ? (p.flights[0] as { aircraftId?: string } | undefined)?.aircraftId : undefined);
+  const a = aircraftId ? state.aircraft[aircraftId] : undefined;
+  const routeId = p.routeId as string | undefined;
+  const route = routeId ? state.routes[routeId] : undefined;
+  switch (dept) {
+    case 'hr': {
+      if (c.type === 'OpenRoute' || c.type === 'UpdateTimetable' || c.type === 'UpdateRoute') {
+        const short = crewShortWithin(state, world, airline.id, 0);
+        if (short > 0) return { stance: 'concern', reason: 'crewsShort', params: { count: short } };
+        // The aircraft's family at its base: pilots for the aircraft flying now plus this one (≈ 10 per narrow-body,
+        // 16 per wide-body flown every day).
+        if (a && airline.crew) {
+          const family = ratingFamily(a.typeId);
+          const station = stationOf(airline, a);
+          const have = Object.entries(airline.crew.stations[station]?.pilots ?? {}).filter(([f]) => f === family).reduce((n, [, x]) => n + x.captains + x.firstOfficers, 0);
+          const per = getAircraftType(a.typeId).category === 'widebody' ? 16 : 10;
+          const flying = Object.values(state.aircraft).filter((x) => x.airlineId === airline.id && x.id !== a.id && ratingFamily(x.typeId) === family && stationOf(airline, x) === station && pairsOfAircraft(state, x.id).length).length;
+          const need = (flying + 1) * per;
+          if (have < need) return { stance: 'concern', reason: 'crewsShort', params: { count: need - have } };
+        }
+        return { stance: 'support', reason: 'crewsReady' };
+      }
+      if (c.type === 'AcquireAircraft' || c.type === 'LeaseAircraft' || c.type === 'BuyAircraft' || c.type === 'OrderAircraft' || c.type === 'OrderFleet') {
+        const typeId = (p.typeId as string | undefined) ?? state.market.offers.find((o) => o.id === p.offerId)?.typeId ?? state.market.sales.find((o) => o.id === p.offerId)?.typeId;
+        if (!typeId) return null;
+        const family = ratingFamily(typeId);
+        const flown = Object.values(state.aircraft).some((x) => x.airlineId === airline.id && ratingFamily(x.typeId) === family);
+        return flown ? { stance: 'support', reason: 'sameFamily', params: { family } } : { stance: 'concern', reason: 'newFamily', params: { family } };
+      }
+      if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelPay' };
+      return null;
+    }
+    case 'operations': {
+      if (a && (c.type === 'OpenRoute' || c.type === 'UpdateTimetable')) {
+        // Its hours now plus the new flights (a new route's distance from the airports).
+        const type = getAircraftType(a.typeId);
+        let extra = 0;
+        if (c.type === 'OpenRoute') {
+          const from = world.airportById.get((p.originId as string | undefined) || airline.hubId);
+          const to = world.airportById.get(p.destinationId as string);
+          if (from && to) for (const f of (p.flights as { aircraftId: string; days: number }[] | undefined) ?? []) if (f.aircraftId === a.id) extra += roundTripHours(type, distanceKm(from, to)) * dayCount(f.days);
+        }
+        const used = (aircraftHours(state, a.id) + extra) / WEEKLY_AVAILABLE_HOURS[type.category];
+        if (used > 0.85) return { stance: 'concern', reason: 'tightRotation', params: { registration: a.registration, share: Math.round(used * 100) } };
+        return null;
+      }
+      if (c.type === 'AssignLayout' && p.when === 'now' && a) {
+        const spare = Object.values(state.aircraft).some((x) => x.airlineId === airline.id && x.spare && x.typeId === a.typeId && stationOf(airline, x) === stationOf(airline, a));
+        return spare ? { stance: 'support', reason: 'spareCovers' } : { stance: 'concern', reason: 'noSpare', params: { registration: a.registration } };
+      }
+      return null;
+    }
+    case 'maintenance': {
+      if (a && (c.type === 'OpenRoute' || c.type === 'UpdateTimetable' || c.type === 'AssignLayout')) {
+        const due = dueOf(state, world, a);
+        if (due && due.next.due - state.time < 45 * DAY) {
+          return c.type === 'AssignLayout' && p.when === 'atCheck' ? { stance: 'support', reason: 'withCheck' } : { stance: 'concern', reason: 'checkSoon', params: { registration: a.registration, check: due.next.kind } };
+        }
+        return null;
+      }
+      if (c.type === 'BuyAircraft') {
+        const sale = state.market.sales.find((o) => o.id === p.offerId);
+        if (sale && new Date(Date.UTC(1950, 0, 1) + state.time * 60_000).getUTCFullYear() - sale.builtYear > 18) return { stance: 'concern', reason: 'oldAircraft', params: { age: new Date(Date.UTC(1950, 0, 1) + state.time * 60_000).getUTCFullYear() - sale.builtYear } };
+        return null;
+      }
+      return null;
+    }
+    case 'revenue': {
+      if (c.type === 'CloseRoute' && route) {
+        const r = recent(state, airline, route.id);
+        if (r && r.transfer > 0.2) return { stance: 'against', reason: 'feedsConnections', params: { share: Math.round(r.transfer * 100) } };
+        return { stance: 'support', reason: 'cutLoss' };
+      }
+      if ((c.type === 'UpdateRoute' || c.type === 'UpdateTimetable') && route) {
+        const r = recent(state, airline, route.id);
+        if (r && r.lf < 0.6) return { stance: 'concern', reason: 'lowLoad', params: { lf: Math.round(r.lf * 100) } };
+        if (r && r.lf > 0.85) return { stance: 'support', reason: 'fullFlights', params: { lf: Math.round(r.lf * 100) } };
+        return null;
+      }
+      if (c.type === 'AssignLayout' || c.type === 'SetLayout') return { stance: 'support', reason: 'productSells' };
+      return null;
+    }
+    case 'network': {
+      if (c.type === 'SetFares' && route) {
+        const r = recent(state, airline, route.id);
+        const mult = (p.fareFactor as number | undefined) ?? route.fareFactor;
+        if (mult < route.fareFactor - 0.04) return { stance: 'concern', reason: 'priceWar' };
+        if (r && r.transfer > 0.25 && mult > route.fareFactor + 0.04) return { stance: 'concern', reason: 'transfersPrice', params: { share: Math.round(r.transfer * 100) } };
+        return null;
+      }
+      if (c.type === 'AcquireAircraft' || c.type === 'OrderFleet') return { stance: 'support', reason: 'growth' };
+      if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelNetwork' };
+      return null;
+    }
+    case 'fleet': {
+      if (a && (c.type === 'OpenRoute' || c.type === 'UpdateTimetable') && a.lease && a.lease.endAt - state.time < 180 * DAY) {
+        return { stance: 'concern', reason: 'leaseEnding', params: { registration: a.registration } };
+      }
+      if (c.type === 'OpenRoute' && a && !pairsOfAircraft(state, a.id).length) return { stance: 'support', reason: 'usesIdle', params: { registration: a.registration } };
+      return null;
+    }
+    case 'product': {
+      if (c.type === 'AcquireAircraft' || c.type === 'LeaseAircraft' || c.type === 'BuyAircraft') {
+        return { stance: 'concern', reason: 'cabinOnArrival' };
+      }
+      if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelProduct' };
+      if (a && c.type === 'OpenRoute' && layoutStatus(airline, a) !== 'standard' && (airline.layouts?.length ?? 0) > 0) return { stance: 'concern', reason: 'nonStandard', params: { registration: a.registration } };
+      return null;
+    }
+  }
+  return null;
+}
+
+/** The other heads' opinions on a proposal's command (each may misjudge: the worse the head, the more often). */
+export function opinionsOn(state: GameState, world: EngineWorld, airline: Airline, from: Department, c: Command, key: string): Opinion[] {
+  const heads = headsOf(state, airline);
+  const out: Opinion[] = [];
+  for (const [dept, m] of Object.entries(heads) as [Department, Manager | undefined][]) {
+    if (!m || dept === from) continue;
+    const raw = view(state, world, airline, dept, c);
+    if (!raw) continue;
+    // A misjudgement: support where there is reason for concern, or the other way round.
+    const wrong = h01(`${m.id}|${key}`) < JUDGEMENT_NOISE[Math.min(5, Math.max(1, m.skill)) - 1]! * 0.5;
+    const stance: Opinion['stance'] = wrong ? (raw.stance === 'support' ? 'concern' : 'support') : raw.stance;
+    out.push({ dept, name: m.name, skill: m.skill, stance, reason: raw.reason, ...(raw.params ? { params: raw.params } : {}), ...(wrong ? { misjudged: true } : {}) });
+  }
+  return out;
+}
+
+// ─── The monthly meeting ─────────────────────────────────────────────────────────
+
+/** Each department's most pressing matter (or that nobody leads it). */
+function items(state: GameState, world: EngineWorld, airline: Airline): MeetingItem[] {
+  const heads = headsOf(state, airline);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter);
+  const out: MeetingItem[] = [];
+  const add = (dept: Department, key: string, level: MeetingItem['level'], params: Record<string, string | number> = {}) => out.push({ dept, key, level, params, ...(heads[dept] ? { name: heads[dept]!.name } : {}) });
+  const code = (id: string) => world.airportById.get(id)?.iata ?? id;
+  // Network: the route losing most, or idle aircraft.
+  const results = routes.map((r) => ({ r, x: recent(state, airline, r.id) })).filter((x) => x.x);
+  const worst = results.sort((x, y) => x.x!.result - y.x!.result)[0];
+  const idle = fleet.filter((a) => a.status === 'active' && !a.spare && !pairsOfAircraft(state, a.id).length).length;
+  if (!heads.network) add('network', 'noHead', 'info');
+  else if (idle) add('network', 'idle', 'caution', { count: idle });
+  else if (worst && worst.x!.result < 0) add('network', 'losingRoute', 'caution', { route: `${code(worst.r.originId)}–${code(worst.r.destinationId)}`, amount: Math.round(-worst.x!.result), currency: airline.currency });
+  else add('network', routes.length ? 'fine' : 'noRoutes', 'normal', { routes: routes.length });
+  // Revenue: the emptiest and the fullest route.
+  const byLf = results.sort((x, y) => x.x!.lf - y.x!.lf);
+  if (!heads.revenue) add('revenue', 'noHead', 'info');
+  else if (byLf[0] && byLf[0].x!.lf < 0.6) add('revenue', 'lowLoad', 'caution', { route: `${code(byLf[0].r.originId)}–${code(byLf[0].r.destinationId)}`, lf: Math.round(byLf[0].x!.lf * 100) });
+  else if (byLf.at(-1) && byLf.at(-1)!.x!.lf > 0.9) add('revenue', 'fullRoute', 'info', { route: `${code(byLf.at(-1)!.r.originId)}–${code(byLf.at(-1)!.r.destinationId)}`, lf: Math.round(byLf.at(-1)!.x!.lf * 100) });
+  else add('revenue', 'fine', 'normal');
+  // Fleet: leases ending within half a year, aircraft arriving.
+  const ending = fleet.filter((a) => a.lease && a.lease.endAt > state.time && a.lease.endAt - state.time < 182 * DAY).length;
+  const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - state.time < 90 * DAY).length;
+  if (!heads.fleet) add('fleet', 'noHead', 'info');
+  else if (ending) add('fleet', 'leasesEnding', 'caution', { count: ending });
+  else add('fleet', 'arriving', 'normal', { count: arriving });
+  // Product: aircraft not in a standard cabin.
+  const nonStandard = fleet.filter((a) => a.status === 'active' && layoutStatus(airline, a) !== 'standard').length;
+  if (!heads.product) add('product', 'noHead', 'info');
+  else add('product', nonStandard ? 'nonStandard' : 'fine', nonStandard ? 'caution' : 'normal', { count: nonStandard });
+  // Maintenance: heavy checks in the next two months.
+  const checks = fleet.filter((a) => a.maint?.plan && a.maint.plan.start - state.time < 60 * DAY).length;
+  if (!heads.maintenance) add('maintenance', 'noHead', 'info');
+  else add('maintenance', 'checks', checks ? 'info' : 'normal', { count: checks });
+  // Operations: last month's punctuality.
+  const last = state.finance[airline.id]?.months.at(-1);
+  const flights = Object.values(last?.routes ?? {}).reduce((n, s) => n + (s.opsFlights ?? 0), 0);
+  const onTime = Object.values(last?.routes ?? {}).reduce((n, s) => n + (s.onTime ?? 0), 0);
+  if (!heads.operations) add('operations', 'noHead', 'info');
+  else if (flights) add('operations', onTime / flights < 0.72 ? 'late' : 'punctual', onTime / flights < 0.72 ? 'caution' : 'normal', { share: Math.round((onTime / flights) * 100) });
+  else add('operations', 'quiet', 'normal');
+  // HR: crews short today, wage talks or strikes.
+  const short = [...crewShortages(state, world, airline.id).values()].reduce((n, x) => n + Math.max(0, x), 0);
+  const talks = Object.values(airline.labour ?? {}).filter((x) => x.talks).length;
+  if (!heads.hr) add('hr', 'noHead', 'info');
+  else if (short > 0) add('hr', 'crewsShort', 'warning', { count: Math.round(short) });
+  else if (talks) add('hr', 'talks', 'caution', { count: talks });
+  else add('hr', 'fine', 'normal');
+  return out;
+}
+
+/** What is planned for the next three months (aircraft arriving, heavy checks, timetables, charter contracts). */
+function plan(state: GameState, airline: Airline): { at: SimTime; key: string; params: Record<string, string | number> }[] {
+  const out: { at: SimTime; key: string; params: Record<string, string | number> }[] = [];
+  const until = state.time + 92 * DAY;
+  for (const a of Object.values(state.aircraft)) {
+    if (a.airlineId !== airline.id) continue;
+    if (a.status === 'delivering' && a.deliveryAt < until) out.push({ at: a.deliveryAt, key: 'arrival', params: { registration: a.registration, type: getAircraftType(a.typeId).name } });
+    if (a.maint?.plan && a.maint.plan.start < until) out.push({ at: a.maint.plan.start, key: 'check', params: { registration: a.registration, check: a.maint.plan.kind } });
+    if (a.lease && a.lease.endAt > state.time && a.lease.endAt < until) out.push({ at: a.lease.endAt, key: 'leaseEnd', params: { registration: a.registration } });
+  }
+  for (const t of airline.plannedTimetables ?? []) if (t.at < until) out.push({ at: t.at, key: 'timetable', params: { label: t.label, count: t.routes.length } });
+  for (const c of Object.values(state.charter?.contracts ?? {})) if (c.airlineId === airline.id && c.status === 'upcoming' && c.from < until) out.push({ at: c.from, key: 'charter', params: { kind: c.kind } });
+  return out.sort((x, y) => x.at - y.at).slice(0, 12);
+}
+
+/** On the 2nd of each month (after the month is filed): the management meeting. */
+export function holdMeeting(state: GameState, world: EngineWorld, airline: Airline): MeetingReport | null {
+  const mg = airline.mgmt;
+  if (!mg) return null;
+  const report: MeetingReport = { at: state.time, items: items(state, world, airline), plan: plan(state, airline), waiting: mg.proposals.filter((p) => !p.advice).length };
+  mg.meetings = [...(mg.meetings ?? []), report].slice(-MAX_MEETINGS);
+  return report;
+}

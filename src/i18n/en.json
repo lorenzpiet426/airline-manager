@@ -344,7 +344,8 @@
     "occDay": "Ops control today: {{moved}} rotations on another aircraft, {{wet}} wet-leased ({{amount}}), {{cancelled}} cancelled.",
     "occCover": "{{registration}} has a technical problem: {{by}} takes over its flights until it is repaired.",
     "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}.",
-    "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model."
+    "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model.",
+    "managementMeeting": "Management meeting: {{issues}} matters need attention, {{waiting}} proposals wait for you (Management)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1489,7 +1490,11 @@
       "crewUsd": "Crew costs saved a week",
       "overheadUsd": "Head office saved a week",
       "paybackWeeks": "Pays back in weeks",
-      "fareChange": "Fares (of today's)"
+      "fareChange": "Fares (of today's)",
+      "cabin": "Cabin",
+      "refitAllUsd": "Refitting all",
+      "refitUsd": "Refit",
+      "days": "Days out of service"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3604,6 +3609,100 @@
       "twoLong": "Long-haul",
       "threeLong": "3-class",
       "fourLong": "4-class"
+    }
+  },
+  "committee": {
+    "title": "Management meeting",
+    "none": "The heads of department meet on the 2nd of each month; the first report comes then.",
+    "planTitle": "Coming up (three months)",
+    "planNone": "Nothing planned in the next three months.",
+    "waiting_one": "{{count}} proposal waits for your decision.",
+    "waiting_other": "{{count}} proposals wait for your decision.",
+    "stance": {
+      "support": "supports",
+      "concern": "has concerns",
+      "against": "is against"
+    },
+    "reason": {
+      "crewsShort": "crews are already short by {{count}}; more flying means cancellations until new crews are trained",
+      "crewsReady": "the crews are there",
+      "sameFamily": "our pilots already fly the {{family}} family",
+      "newFamily": "a new pilot family ({{family}}): type ratings take about 7 weeks and cost money",
+      "modelPay": "the new model cuts crew pay or adds hours: expect hard wage talks",
+      "tightRotation": "{{registration}} would be busy {{share}} % of its hours: no buffer for delays",
+      "spareCovers": "a spare can cover while it is in the hangar",
+      "noSpare": "no spare of this type for {{registration}}'s flights while it is out",
+      "withCheck": "done with the check: no extra days out",
+      "checkSoon": "{{registration}} goes into its {{check}}-check within six weeks",
+      "oldAircraft": "the aircraft is {{age}} years old: more maintenance, more failures",
+      "feedsConnections": "{{share}} % of its passengers connect at our hub: other routes lose them",
+      "cutLoss": "it loses money",
+      "lowLoad": "the flights are only {{lf}} % full",
+      "fullFlights": "the flights are {{lf}} % full",
+      "productSells": "a better, consistent cabin sells",
+      "priceWar": "a fare cut invites rivals to cut too",
+      "transfersPrice": "{{share}} % are connecting passengers who compare whole journeys",
+      "growth": "more aircraft let the network grow",
+      "modelNetwork": "connections and premium passengers may be lost",
+      "leaseEnding": "{{registration}}'s lease ends within six months",
+      "usesIdle": "it puts the idle {{registration}} to work",
+      "cabinOnArrival": "it should arrive in one of our standard cabins",
+      "modelProduct": "the product changes: passengers will notice",
+      "nonStandard": "{{registration}} doesn't have our standard cabin yet"
+    },
+    "item": {
+      "network": {
+        "noHead": "no head: nobody plans the network",
+        "idle_one": "{{count}} aircraft stands idle",
+        "idle_other": "{{count}} aircraft stand idle",
+        "losingRoute": "{{route}} loses about {{amount}} a week",
+        "fine": "all {{routes}} routes earn money",
+        "noRoutes": "no routes yet"
+      },
+      "revenue": {
+        "noHead": "no head: fares are only changed by you",
+        "lowLoad": "{{route}} is only {{lf}} % full",
+        "fullRoute": "{{route}} is {{lf}} % full: room for higher fares or more flights",
+        "fine": "loads and fares are in balance"
+      },
+      "fleet": {
+        "noHead": "no head: nobody plans the fleet",
+        "leasesEnding_one": "{{count}} lease ends within six months",
+        "leasesEnding_other": "{{count}} leases end within six months",
+        "arriving_one": "{{count}} aircraft arrives within three months",
+        "arriving_other": "{{count}} aircraft arrive within three months"
+      },
+      "product": {
+        "noHead": "no head: cabins are as the aircraft came",
+        "nonStandard_one": "{{count}} aircraft is not in a standard cabin",
+        "nonStandard_other": "{{count}} aircraft are not in a standard cabin",
+        "fine": "every aircraft has its standard cabin"
+      },
+      "maintenance": {
+        "noHead": "no head: checks are planned by the game",
+        "checks_one": "{{count}} heavy check in the next two months",
+        "checks_other": "{{count}} heavy checks in the next two months"
+      },
+      "operations": {
+        "noHead": "no head: a duty team runs the day",
+        "late": "only {{share}} % on time last month (European average 72 %)",
+        "punctual": "{{share}} % on time last month",
+        "quiet": "no flights last month yet"
+      },
+      "hr": {
+        "noHead": "no head: the HR staff plan crews",
+        "crewsShort": "{{count}} crew members short today",
+        "talks_one": "wage talks with {{count}} union",
+        "talks_other": "wage talks with {{count}} unions",
+        "fine": "crews and unions are fine"
+      }
+    },
+    "plan": {
+      "arrival": "{{registration}} ({{type}}) arrives",
+      "check": "{{registration}}: {{check}}-check",
+      "leaseEnd": "{{registration}}: lease ends",
+      "timetable": "new timetable in force: {{label}} ({{count}} routes)",
+      "charter": "charter contract starts ({{kind}})"
     }
   }
 }

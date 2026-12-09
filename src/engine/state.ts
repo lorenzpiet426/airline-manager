@@ -408,6 +408,38 @@ export interface Proposal {
   exclusive?: boolean;
   /** How many alternatives the manager turned down (decisions taken alone). */
   alternatives?: number;
+  /** The other heads' views (2026-12-08). */
+  opinions?: Opinion[];
+}
+
+/** Another head's view of a proposal: support, concern or against, and why (they can be wrong). */
+export interface Opinion {
+  dept: Department;
+  name: string;
+  skill: number;
+  stance: 'support' | 'concern' | 'against';
+  reason: string;
+  params?: Record<string, string | number>;
+  /** The head misjudged it (not shown to the player). */
+  misjudged?: boolean;
+}
+
+/** One department's matter in the monthly management meeting. */
+export interface MeetingItem {
+  dept: Department;
+  name?: string;
+  key: string;
+  level: 'normal' | 'info' | 'caution' | 'warning';
+  params: Record<string, string | number>;
+}
+
+export interface MeetingReport {
+  at: SimTime;
+  items: MeetingItem[];
+  /** What is planned for the next three months. */
+  plan: { at: SimTime; key: string; params: Record<string, string | number> }[];
+  /** Proposals waiting for the CEO. */
+  waiting: number;
 }
 
 /** One option of a choice, with the numbers of a decision memo. */
@@ -423,6 +455,8 @@ export interface ProposalOption {
   memo: OptionMemo;
   /** Why it can't be taken any more (after another option of the choice was taken), as an error code. */
   unavailable?: string;
+  /** The other heads' views of this option (2026-12-08). */
+  opinions?: Opinion[];
 }
 
 /** A decision memo: the manager's estimate with its range, the cash it needs now, when it starts, and facts to compare. */
@@ -466,6 +500,8 @@ export interface Management {
   recheckOpen?: SimTime;
   /** The head of fleet's last monthly look at the fleet's future. */
   fleetReport?: FleetReviewReport;
+  /** The last monthly management meetings (2026-12-08; newest last). */
+  meetings?: MeetingReport[];
 }
 
 /** What the head of fleet's review found: needs looked at, proposals made, needs whose options were all too expensive, and
@@ -1180,7 +1216,7 @@ export interface GameMessage {
     // Charter and tour operators (Phase 11.4).
     | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
     // Ops control (2026-12-08).
-    | 'occDay' | 'occCover' | 'layoutRefit'
+    | 'occDay' | 'occCover' | 'layoutRefit' | 'managementMeeting'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';

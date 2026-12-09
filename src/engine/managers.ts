@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { holdMeeting, opinionsOn } from './committee';
 import { productReview } from './product';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
@@ -233,6 +234,13 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
   const mg = airline.mgmt!;
   if (mg.proposals.some((p) => p.target === idea.target)) return;
   const p: Proposal = { ...idea, id: `P${state.nextId++}`, dept, at: state.time, expiresAt: state.time + (dept === 'fleet' ? FLEET_PLAN.proposalDays : PROPOSAL_DAYS) * DAY, advice: mg.delegation[dept] === 'advise' };
+  // The other heads look at it (2026-12-08): their support or concerns travel with the proposal.
+  const views = opinionsOn(state, world, airline, dept, p.command, p.id);
+  if (views.length) p.opinions = views;
+  for (const o of p.options ?? []) {
+    const v = opinionsOn(state, world, airline, dept, o.command, `${p.id}${o.id}`);
+    if (v.length) o.opinions = v;
+  }
   if (mg.delegation[dept] === 'auto') {
     if (applyCommand(state, world, p.command).ok) {
       record(state, mg, p, 'manager');
@@ -1104,6 +1112,11 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
+    // The monthly management meeting (2026-12-08), once last month is filed.
+    if (day === 2 && Object.values(h).some(Boolean)) {
+      const report = holdMeeting(state, world, airline);
+      if (report) postMessage(state, { airlineId: airline.id, kind: 'managementMeeting', level: report.items.some((i) => i.level === 'warning') ? 'caution' : 'info', params: { waiting: report.waiting, issues: report.items.filter((i) => i.level === 'caution' || i.level === 'warning').length } });
+    }
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
     if (day === 20 && h.product && certified(airline, state.time)) productReview(state, world, airline, h.product);
     flushMessages(state, airline);

@@ -6,7 +6,7 @@ import { DEPARTMENTS, type Delegation, type Department } from '../../data/manage
 import type { CommandError } from '../../engine/commands';
 import { leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
 import { convert, money } from '../../engine/money';
-import type { Airline, GameState, Manager, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
+import type { Airline, GameState, Manager, Opinion, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
@@ -89,6 +89,7 @@ export function ManagementScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <Inbox game={game} airline={airline} />
+      <MeetingPanel airline={airline} />
       {DEPARTMENTS.map((dept) => (
         <DepartmentPanel key={dept} game={game} world={world} airline={airline} dept={dept} />
       ))}
@@ -126,6 +127,7 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
             {p.changes && p.changes.length > 0 && <ChangesTable changes={p.changes} />}
             {p.effectiveAt !== undefined && <p className="small text--info">{t('mgmt.effectiveAt', { date: formatGameDate(language, toDate(p.effectiveAt), false) })}</p>}
             {p.forecastUsd !== null && <p className="small mono">{t('mgmt.expected', { value: signed(p.forecastUsd) })}</p>}
+            <Opinions list={p.opinions} />
               </>
             )}
             {p.options?.length ? (
@@ -223,6 +225,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
                 </Fragment>
               ))}
             </dl>
+            <Opinions list={o.opinions} />
             {o.changes && o.changes.length > 0 && (
               <details>
                 <summary className="small">{t('mgmt.showFlights', { count: o.changes.length })}</summary>
@@ -444,6 +447,75 @@ function TrackRecord({ game, airline }: { game: GameState; airline: Airline }) {
           </li>
         ))}
       </ul>
+    </Panel>
+  );
+}
+
+/** The other heads' views of a proposal (2026-12-08): support, concerns, against — and why. */
+function Opinions({ list }: { list?: Opinion[] }) {
+  const { t } = useTranslation();
+  if (!list?.length) return null;
+  const cls = (s: Opinion['stance']) => (s === 'support' ? 'text--normal' : s === 'against' ? 'text--warning' : 'text--caution');
+  return (
+    <ul className="plain-list small opinions">
+      {list.map((o) => (
+        <li key={o.dept} className={cls(o.stance)}>
+          {o.stance === 'support' ? '✓' : o.stance === 'against' ? '✗' : '!'} <strong>{t(`mgmt.dept.${o.dept}`)}</strong> <span className="muted">({o.name}, {o.skill} ★)</span>: {t(`committee.stance.${o.stance}`)} — {t(`committee.reason.${o.reason}`, o.params ?? {})}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The last monthly management meeting (2026-12-08). */
+function MeetingPanel({ airline }: { airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const meetings = airline.mgmt?.meetings ?? [];
+  const [index, setIndex] = useState(meetings.length - 1);
+  const m = meetings[Math.min(index, meetings.length - 1)];
+  if (!m) {
+    return (
+      <Panel title={t('committee.title')} code="MEET">
+        <p className="muted small">{t('committee.none')}</p>
+      </Panel>
+    );
+  }
+  const date = (time: number) => formatGameDate(language, toDate(time), false);
+  const cls = (l: string) => (l === 'warning' ? 'text--warning' : l === 'caution' ? 'text--caution' : l === 'normal' ? 'text--normal' : '');
+  const money = (p: Record<string, string | number>) => (p.amount !== undefined ? { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) } : p);
+  return (
+    <Panel title={t('committee.title')} code={date(m.at)}>
+      {meetings.length > 1 && (
+        <div className="toolbar-row">
+          {meetings.map((x, i) => (
+            <button key={x.at} type="button" className={`button button--small${i === Math.min(index, meetings.length - 1) ? ' button--primary' : ''}`} onClick={() => setIndex(i)}>
+              {date(x.at)}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul className="plain-list small">
+        {m.items.map((i) => (
+          <li key={i.dept} className={cls(i.level)}>
+            <strong>{t(`mgmt.dept.${i.dept}`)}</strong>
+            {i.name ? <span className="muted"> ({i.name})</span> : null}: {t(`committee.item.${i.dept}.${i.key}`, { ...money(i.params), count: Number(i.params.count ?? 0) })}
+          </li>
+        ))}
+      </ul>
+      <h3 className="panel__subtitle">{t('committee.planTitle')}</h3>
+      {m.plan.length ? (
+        <ul className="plain-list small">
+          {m.plan.map((x, k) => (
+            <li key={k}>
+              <span className="mono">{date(x.at)}</span> · {t(`committee.plan.${x.key}`, { ...x.params, ...(x.params.kind ? { kind: t(`charter.kind.${x.params.kind}`) } : {}), count: Number(x.params.count ?? 0) })}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted">{t('committee.planNone')}</p>
+      )}
+      <p className="small">{t('committee.waiting', { count: m.waiting })}</p>
     </Panel>
   );
 }
