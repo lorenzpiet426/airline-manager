@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 const LONG_TESTS = [
   'src/engine/fleetPlanning.test.ts',
   'src/engine/cargo.test.ts',
+  'src/engine/freighters.test.ts',
   'src/engine/era.test.ts',
   'src/engine/takeover.test.ts',
   'src/engine/managers.test.ts',

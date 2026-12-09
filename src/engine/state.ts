@@ -821,6 +821,9 @@ export interface Aircraft {
   order?: FactoryOrder;
   /** In the hangar for a cabin refit until this time (flights are cancelled). */
   refitUntil?: SimTime;
+  /** Passenger-to-freighter conversion (Phase 11.5b): a shop slot from `startAt`, back as `toTypeId` at `until`; the
+   * price (USD) was paid when the slot was booked (`paid` in the book currency, added to the book value when done). */
+  conversion?: { toTypeId: string; shop: string; startAt: SimTime; until: SimTime; costUsd: number; paid?: number; started?: boolean };
   /** Refit costs written off day by day (book currency), until `until`. */
   cabinDepreciation?: { perDay: number; until: SimTime };
   /** Checks, failures and reserves (Phase 4.2; set when the aircraft enters service). */
@@ -897,6 +900,9 @@ export interface Route {
   charter?: string;
   /** Seasonal route (2026-12-10): flies only in this IATA season (and period inside it); absent = all year. */
   season?: RouteSeason;
+  /** A freighter route (Phase 11.5b): flown by freighters, carries freight only; optionally with one stop on the way
+   * (out: origin → via → destination, back the other way round). `distanceKm` is then the distance flown. */
+  freight?: { viaId?: string };
 }
 
 /** When a seasonal route flies: an IATA season, optionally only between two dates ("MM-DD") inside it. */
@@ -1261,7 +1267,7 @@ export interface GameMessage {
     // Charter and tour operators (Phase 11.4).
     | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded'
     // Ops control (2026-12-08).
-    | 'occDay' | 'occCover' | 'layoutRefit' | 'managementMeeting'
+    | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
@@ -1271,6 +1277,8 @@ export interface GameMessage {
 
 export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
+  // Passenger-to-freighter conversions (Phase 11.5b).
+  | 'conversion'
   // Charter penalties: flights flown by another airline, contracts broken (Phase 11.4).
   | 'charter'
   | 'orderPayment' | 'purchase' | 'sale' | 'leaseReturnFee' | 'depositBack'

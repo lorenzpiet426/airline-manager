@@ -278,7 +278,7 @@ export function realTransfersOn(world: EngineWorld, a: string, b: string): numbe
 /** The player's legs at their hub: every route's destination with its weekly round trips. */
 export function playerHubLegs(state: GameState, airlineId: string): Map<string, number> {
   const legs = new Map<string, number>();
-  for (const r of Object.values(state.routes)) if (r.airlineId === airlineId && !r.charter && !outOfSeason(r, state.time)) legs.set(r.destinationId, (legs.get(r.destinationId) ?? 0) + r.frequency);
+  for (const r of Object.values(state.routes)) if (r.airlineId === airlineId && !r.charter && !r.freight && !outOfSeason(r, state.time)) legs.set(r.destinationId, (legs.get(r.destinationId) ?? 0) + r.frequency);
   return legs;
 }
 
@@ -294,7 +294,7 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
   const D = world.airportById.get(destination);
   if (!airline || !H || !D) return undefined;
   const legs = new Map<string, number>();
-  for (const r of Object.values(state.routes)) if (r.airlineId === airlineId && !r.charter && !outOfSeason(r, state.time) && r.originId === station && r.destinationId !== destination) legs.set(r.destinationId, (legs.get(r.destinationId) ?? 0) + r.frequency);
+  for (const r of Object.values(state.routes)) if (r.airlineId === airlineId && !r.charter && !r.freight && !outOfSeason(r, state.time) && r.originId === station && r.destinationId !== destination) legs.set(r.destinationId, (legs.get(r.destinationId) ?? 0) + r.frequency);
   const feed = airline.partners?.length ? partnerFeed(world, state, airlineId, station) : new Map<string, number>();
   if (!legs.size && !feed.size) return undefined;
   // Only the pairs through the new route (the whole table would be rebuilt for every destination tried).
@@ -413,7 +413,7 @@ export function hubFlights(world: EngineWorld, state: GameState, airlineId: stri
   const group = new Set(groupIds(state, airlineId));
   for (const route of Object.values(state.routes)) {
     // Charter flights (Phase 11.4) carry tour operators' passengers only.
-    if (!group.has(route.airlineId) || route.charter || route.originId !== hubId || !world.airportById.has(route.destinationId) || outOfSeason(route, state.time)) continue;
+    if (!group.has(route.airlineId) || route.charter || route.freight || route.originId !== hubId || !world.airportById.has(route.destinationId) || outOfSeason(route, state.time)) continue;
     for (const pair of pairsOfRoute(state, route.id) as FlightPair[]) {
       const aircraft = state.aircraft[pair.aircraftId];
       if (!aircraft) continue;
@@ -587,7 +587,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   }
   const legs = new Map<string, [LegTransfers, LegTransfers]>();
   for (const route of Object.values(state.routes)) {
-    if (!members.has(route.airlineId) || route.charter || route.originId !== hubId) continue;
+    if (!members.has(route.airlineId) || route.charter || route.freight || route.originId !== hubId) continue;
     const p = legPax.get(route.id) ?? [0, 0];
     const r = legRev.get(route.id) ?? [0, 0];
     const leg = (dir: 0 | 1): LegTransfers => ({

@@ -6,7 +6,7 @@
 // whole station: the routes' own results plus every connecting passenger there (moving one flight changes others'
 // connections); then it is put back. Packages are applied all at once or not at all; season packages on the season's
 // first day.
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { stationOf } from './bases';
 import { applyCommand, type CommandResult } from './commands';
 import { postMessage } from './core';
@@ -225,7 +225,7 @@ const sameCategory = (state: GameState, a: string, b: string) =>
 /** Other aircraft of the airline stationed at the route's origin (same category, or bigger ones). */
 function stationFleet(state: GameState, airline: Airline, route: Route, except: string): string[] {
   return Object.values(state.aircraft)
-    .filter((x) => x.airlineId === airline.id && x.status === 'active' && x.id !== except && stationOf(airline, x) === route.originId)
+    .filter((x) => x.airlineId === airline.id && x.status === 'active' && x.id !== except && !isFreighter(getAircraftType(x.typeId)) && stationOf(airline, x) === route.originId)
     .map((x) => x.id);
 }
 
@@ -265,7 +265,7 @@ export function routeOptions(state: GameState, world: EngineWorld, airline: Airl
           break;
         }
         // Tail swap: the other aircraft's flight at that time takes this flight's aircraft instead.
-        const clash = pairsOfAircraft(state, other).find((q) => q.routeId !== route.id && !state.routes[q.routeId]?.charter && q.days & p.days && Math.abs(q.dep - dep) < 4 * 60);
+        const clash = pairsOfAircraft(state, other).find((q) => q.routeId !== route.id && !state.routes[q.routeId]?.charter && !state.routes[q.routeId]?.freight && q.days & p.days && Math.abs(q.dep - dep) < 4 * 60);
         if (clash) {
           const swap: Package = new Map([[route.id, withPair(p.id, { dep, aircraftId: other })]]);
           const qSpecs = specsOf(state, clash.routeId).map((s) => (s.id === clash.id ? { ...s, aircraftId: p.aircraftId } : s));
@@ -280,7 +280,7 @@ export function routeOptions(state: GameState, world: EngineWorld, airline: Airl
       }
       if (placed) continue;
       // Chain shift: the aircraft's flights after (later) or before (earlier) this one move by the same time.
-      const chain = pairsOfAircraft(state, p.aircraftId).filter((q) => !state.routes[q.routeId]?.charter && q.days & p.days && (shift > 0 ? q.dep >= p.dep : q.dep <= p.dep)).slice(0, 4);
+      const chain = pairsOfAircraft(state, p.aircraftId).filter((q) => !state.routes[q.routeId]?.charter && !state.routes[q.routeId]?.freight && q.days & p.days && (shift > 0 ? q.dep >= p.dep : q.dep <= p.dep)).slice(0, 4);
       if (chain.length > 1 && chain.every((q) => q.dep + shift >= 4 * 60 + 30 && q.dep + shift <= 23 * 60 + 30)) {
         const pkg: Package = new Map();
         for (const q of chain) {
@@ -335,7 +335,7 @@ export function routeOptions(state: GameState, world: EngineWorld, airline: Airl
           add('peakAircraft', new Map([[route.id, list]]), { flight: `${airline.iata} ${p.flightNumber}`, registration: state.aircraft[big]!.registration });
         }
         // Gauge swap: a flight of the bigger aircraft on a quieter route trades aircraft with this one.
-        const q = pairsOfAircraft(state, big).find((x) => x.routeId !== route.id && !state.routes[x.routeId]?.charter && Math.abs(x.dep - p.dep) <= 90 && (x.days & p.days) === p.days);
+        const q = pairsOfAircraft(state, big).find((x) => x.routeId !== route.id && !state.routes[x.routeId]?.charter && !state.routes[x.routeId]?.freight && Math.abs(x.dep - p.dep) <= 90 && (x.days & p.days) === p.days);
         if (q) {
           const swap: Package = new Map([[route.id, withPair(p.id, { aircraftId: big })]]);
           swap.set(q.routeId, specsOf(state, q.routeId).map((s) => (s.id === q.id ? { ...s, aircraftId: p.aircraftId } : s)));
@@ -371,7 +371,7 @@ export function waveRebuild(state: GameState, world: EngineWorld, airline: Airli
   const transferOf = (p: FlightPair) => (conn.legs.get(p.routeId)?.[0].perFlight?.get(`${p.id}:0`) ?? []).reduce((a, b) => a + b, 0) / Math.max(1, dayCount(p.days));
   const candidates = Object.values(state.flights)
     
-    .filter((p) => p.airlineId === airline.id && !state.routes[p.routeId]?.charter && state.routes[p.routeId]?.originId === station && p.dep >= 6 * 60 && p.dep <= 22 * 60)
+    .filter((p) => p.airlineId === airline.id && !state.routes[p.routeId]?.charter && !state.routes[p.routeId]?.freight && state.routes[p.routeId]?.originId === station && p.dep >= 6 * 60 && p.dep <= 22 * 60)
     .sort((x, y) => transferOf(x) - transferOf(y))
     .slice(0, flights);
   if (candidates.length < 2) return null;

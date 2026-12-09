@@ -323,7 +323,7 @@ Low-cost, regional, charter + tour operator contracts, cargo (freighters + belly
 and codeshares (real or fictional).
 Split (2026-10-30): **11.1** ✅ alliances and codeshares; **11.2** ✅ business model; **11.3** ✅ own subsidiaries (LCC/regional
 brands); **11.4** ✅ charter + tour operators (series, seat blocks, ad-hoc, ACMI); **11.5** cargo, split (2026-12-10) into
-**11.5a** ✅ belly cargo (markets, rates, rivals, GSA / group / head of cargo), **11.5b** own freighters + passenger-to-freighter
+**11.5a** ✅ belly cargo (markets, rates, rivals, GSA / group / head of cargo), **11.5b** ✅ own freighters + passenger-to-freighter
 conversions, **11.5c** cargo contracts (block space with forwarders, ACMI for integrators).
 
 ### Phase 12 — Regulation and Hardcore depth
@@ -598,6 +598,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 11.5: **all four cargo businesses**: belly cargo on passenger flights, own freighters, passenger-to-freighter conversions, contracts with integrators/forwarders (block space, ACMI) | Owner choice (all four) |
 | 2026-12-10 | 11.5: **real airlines' cargo competes, modelled** (every rival's belly + real all-cargo airlines' freighter networks from their hubs, tagged `modelled`) | Owner choice (recommended) |
 | 2026-12-10 | 11.5: cargo management **"make it realistic"**: an optional **head of cargo** (8th department, like the cargo divisions of big airlines); without one, belly space is sold through a **general sales agent (GSA)** for commission, as small airlines do | Owner: "make it realistic" |
+| 2026-12-10 | 11.5b: freighter routes **out and back or with one stop** (every pair of stops is a market) | Owner choice (recommended); how freighter networks really fly (e.g. via the Gulf to Asia) |
+| 2026-12-10 | 11.5b: **freight changes aircraft at the hub and bases** (belly flights feed freighters and the other way round) | Owner choice (recommended) |
+| 2026-12-10 | 11.5b: **realistic conversions** (real programmes and shops, minimum airframe age, price, months in the shop, waiting list ≈ 10 months in the boom); only owned aircraft; it keeps flying until its slot | Owner choice (recommended) |
+| 2026-12-10 | 11.5b: **today's and historical freighters** (factory freighters orderable, converted ones leased/bought used or converted; ≈ 1 market offer in 10 is a freighter) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1957,6 +1961,35 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 75 (Phase 11.5b: own freighters and conversions) ✅
+- Owner decisions (all recommended): one stop, hub transfers, realistic conversions, today's + historical types (§7).
+- Data: 6 more freighters today (A320P2F, 767-300BCF, A330-300P2F, 777-300ERSF, A350F, 777-8F) and 6 historical
+  (707-320C, DC-8-63F, 747-200F, 727-200F, DC-10-30F, A300B4F); `CONVERSIONS` (16 programmes) and
+  `conversionWaitMonths` in `src/data/cargo.ts`; `orderBlock` 'converted' (converted types can't be ordered, factory
+  freighters can); `ratingFamily` treats freighters like their passenger family.
+- Engine: `Route.freight` (`{ viaId? }`; flight numbers from 8001; a freight and a passenger route per pair allowed),
+  `checkLegs`/`STOP_MIN` and `pairBlocks` with a stop (schedule.ts), errors `freighterNeeded`/`passengerAircraftNeeded`/
+  `aircraftConverting`/`freightRoute`; `freighterWeek`, `freighterOutlook` (markets per pair of stops + connecting
+  freight from the station's other flights), `freighterRouteOutlook`, `addFreight` (cargo.ts); daily booking books
+  freighter routes; `conversion.ts` (`conversionFor`, `conversionQuote`, `convertAircraft`, `conversionDailyStep`,
+  command `ConvertAircraft`, ledger 'conversion', messages conversionBooked/Started/Done); freighters in the lease and
+  sale market (own random numbers and ids, so passenger markets and later ids of old games are unchanged); no cabin
+  crew; managers, AI views, transfers, network/fleet planning, product, group, board and committee skip freight routes
+  and freighters (the head of cargo doesn't plan freighters yet).
+- UI: Cargo → **Your freighters** (`src/ui/cargo/FreighterRoutes.tsx`: routes with flights, tonnes, load, revenue,
+  flight result; details per direction with every market and the freight changing aircraft; planner with station,
+  destination, optional stop, timetable or frequency, forecast from a trial run, missing slots with buy/ask); Fleet:
+  "Freighters" filter, payload instead of cabin, "Convert to freighter" with shop, price, wait and dates; EN/DE.
+- Tests: `freighters.test.ts` (3, in LONG_TESTS): market, a VIE–DXB–HKG 777F route with hub feed, conversion rules and
+  flow. Full suite 336 tests passed.
+- Verified in browser (Austrian save): freighters in the order list and the lease market, leased a 737-800BCF, planned
+  VIE–LCA–TLV (07:00 refused for Vienna slots, 22:00 ≈ €607 k revenue / €469 k flight costs a week, much of it
+  connecting freight from Chicago, New York, Shanghai), route opened; flights cancelled until 737 pilots finish their
+  type rating (Austrian has none, realistic); conversion question on an A320ceo (EFW, €4.5 m, 8 months' wait); phone 375 px.
+- Known: freighter loads may be optimistic (no volume limits); the map draws a stop route as one line; no managers'
+  freighter proposals; Network screen doesn't list freighter routes (Cargo screen does).
+- **Next:** 11.5c cargo contracts (block space with forwarders, ACMI for integrators).
 
 ### 2026-12-10 — Session 74 (Phase 11.5a: belly cargo) ✅
 - Owner decisions: realistic markets, all four cargo businesses, modelled rivals, "make it realistic" for managers (§7).

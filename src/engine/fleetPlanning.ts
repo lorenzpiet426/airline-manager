@@ -135,7 +135,7 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
   // The business model's fleet (2026-12-09): the categories it flies (and those the airline already has); low-cost,
   // ultra-low-cost and leisure airlines stay with one aircraft family once they have one.
   const profile = planOf(airline);
-  const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.id !== TEMP);
+  const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.id !== TEMP && !isFreighter(getAircraftType(a.typeId)));
   const ownCats = new Set(own.map((a) => getAircraftType(a.typeId).category));
   const ownFamilies = new Set(own.map((a) => ratingFamily(a.typeId)));
   const modelFits = (type: AircraftType) =>
@@ -152,13 +152,13 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
     arrival <= need.to;
   const arrivalIn = (days: number) => startOfDay(state.time) + days * DAY + 9 * 60;
   const leases: FleetOption[] = state.market.offers
-    .filter((o) => o.expiresAt > state.time && fits(getAircraftType(o.typeId), o.seats, arrivalIn(o.deliveryDays)))
+    .filter((o) => o.expiresAt > state.time && !isFreighter(getAircraftType(o.typeId)) && fits(getAircraftType(o.typeId), o.seats, arrivalIn(o.deliveryDays)))
     .map((o) => {
       const rent = convert(o.monthlyRent, 'USD', state.fx).amount;
       return { how: 'lease', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: (rent * 12) / 52, upfrontUsd: convert(o.deposit, 'USD', state.fx).amount, priceUsd: rent, offerId: o.id };
     });
   const used: FleetOption[] = state.market.sales
-    .filter((o) => o.expiresAt > state.time && fits(getAircraftType(o.typeId), o.seats, arrivalIn(o.deliveryDays)))
+    .filter((o) => o.expiresAt > state.time && !isFreighter(getAircraftType(o.typeId)) && fits(getAircraftType(o.typeId), o.seats, arrivalIn(o.deliveryDays)))
     .map((o) => ({ how: 'buy', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: ownWeeklyUsd(o.priceUsd, year - o.builtYear), upfrontUsd: o.priceUsd, priceUsd: o.priceUsd, offerId: o.id }));
   const orders: FleetOption[] = [];
   for (const type of AIRCRAFT_TYPES) {
@@ -265,7 +265,7 @@ function earning(state: GameState, airline: Airline): boolean {
 }
 
 function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need[] {
-  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
   const growthComing = fleet.some((a) => a.status === 'delivering' && a.plan && !a.plan.replaces);
@@ -302,7 +302,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   if (!idle && !growthComing && earning(state, airline)) {
     // Full routes whose aircraft are all busy: another aircraft for more flights.
     for (const route of Object.values(state.routes)) {
-      if (route.airlineId !== airline.id || route.charter) continue;
+      if (route.airlineId !== airline.id || route.charter || route.freight) continue;
       const lf = recentLoad(state, airline, route.id);
       const ac = [...new Set(pairsOfRoute(state, route.id).map((p) => p.aircraftId))].map((id) => state.aircraft[id]).filter((x): x is Aircraft => !!x);
       if (lf === null || lf < P.fullLoad || !ac.length || !ac.every(busy)) continue;
@@ -494,7 +494,7 @@ function newRouteValue(state: GameState, world: EngineWorld, airline: Airline, o
 /** Destinations worth trying from a station: busy airports not served yet, flights allowed — the biggest markets and the
  * busiest measured routes from the station (holiday islands are small cities but big routes). */
 function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline, station: Airport, count = 12): Airport[] {
-  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && r.originId === station.id).map((r) => r.destinationId));
+  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === station.id).map((r) => r.destinationId));
   const all = [...world.airportById.values()]
     .filter((d) => d.id !== station.id && !served.has(d.id) && (d.size === 'large' || d.size === 'medium'))
     .filter((d) => {
@@ -744,7 +744,7 @@ function fleetPlanOrders(state: GameState, world: EngineWorld, airline: Airline,
   const mg = airline.mgmt!;
   const year = yearOf(state.time);
   const toBook = usdToBook(state, airline.currency);
-  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
   let used = 0;
   for (const cat of ['narrowbody', 'widebody', 'regional', 'turboprop'] as AircraftCategory[]) {
@@ -837,7 +837,7 @@ function growthOrders(state: GameState, world: EngineWorld, airline: Airline, m:
   const weeks = state.finance[airline.id]?.history.slice(-12) ?? [];
   const profit = weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0);
   if (!hub || weeks.length < 12 || profit <= 0) return 0;
-  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   let used = 0;
   for (const cat of ['narrowbody', 'widebody', 'regional', 'turboprop'] as AircraftCategory[]) {
     const key = `growthplan|${cat}`;
@@ -1217,7 +1217,7 @@ export function startupDailyStep(state: GameState, world: EngineWorld): void {
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || !airline.mgmt) continue;
     const mg = airline.mgmt;
-    const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
+    const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
     // A new subsidiary plans from about three months before its certificate (aircraft arrive in 1–3 months).
     if (!fleet.length && certified(airline, state.time + PLAN_BEFORE_CERTIFICATE_DAYS * DAY) && !Object.values(state.routes).some((r) => r.airlineId === airline.id) && !mg.proposals.some((p) => p.kind === 'startupPlan') && state.time - (mg.reviewed.startup ?? -Infinity) >= 28 * DAY && (mg.reviewed.startupCount ?? 0) < 6) {
       startupPlans(state, world, airline);

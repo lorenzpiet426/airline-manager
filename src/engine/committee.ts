@@ -190,7 +190,7 @@ export function opinionsOn(state: GameState, world: EngineWorld, airline: Airlin
 function items(state: GameState, world: EngineWorld, airline: Airline): MeetingItem[] {
   const heads = headsOf(state, airline);
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id);
-  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter);
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
   const out: MeetingItem[] = [];
   const add = (dept: Department, key: string, level: MeetingItem['level'], params: Record<string, string | number> = {}) => out.push({ dept, key, level, params, ...(heads[dept] ? { name: heads[dept]!.name } : {}) });
   const code = (id: string) => world.airportById.get(id)?.iata ?? id;
@@ -280,7 +280,7 @@ const partOf = (state: GameState, airline: Airline, dept: Department, key: strin
 
 /** A model change: routes and timetable kept, fares, crews' pay and hours, the cabins to come. */
 export function modelParts(state: GameState, airline: Airline, model: string, fareMult: number, payRatio: number, hoursRatio: number): PackagePart[] {
-  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter).length;
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).length;
   return [
     partOf(state, airline, 'network', 'modelRoutes', { count: routes }),
     partOf(state, airline, 'revenue', 'modelFares', { share: Math.round(fareMult * 100) }),

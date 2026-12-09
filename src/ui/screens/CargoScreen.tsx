@@ -14,6 +14,7 @@ import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { FreighterPanel } from '../cargo/FreighterRoutes';
 
 const LEVELS = Array.from({ length: Math.round((RATE_RANGE[1] - RATE_RANGE[0]) / 0.05) + 1 }, (_, i) => Math.round((RATE_RANGE[0] + i * 0.05) * 100) / 100);
 
@@ -41,6 +42,7 @@ export function CargoScreen() {
       <div className="grid">
         <SalesPanel game={game} airline={airline} />
         <RoutesPanel game={game} world={world} airline={airline} />
+        <FreighterPanel game={game} world={world} airline={airline} />
       </div>
     </div>
   );
@@ -162,7 +164,7 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
     const cond = conditionsOf(game, world);
     const code = (id: string) => world.airportById.get(id)?.iata ?? id;
     return Object.values(game.routes)
-      .filter((r) => r.airlineId === airline.id && !r.charter)
+      .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight)
       .map((r) => {
         const s = week?.routes[r.id];
         const plan = planFor(game, world, r, game.time, true);

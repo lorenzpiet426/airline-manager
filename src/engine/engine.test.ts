@@ -56,8 +56,11 @@ describe('new game', () => {
       if (type.built[1] !== null) expect(offer.builtYear).toBeLessThanOrEqual(type.built[1]);
     }
     expect(state.market.offers.some((o) => o.typeId === 'B779')).toBe(false);
-    // Freighters are not offered to a passenger startup.
-    expect(state.market.offers.every((o) => getAircraftType(o.typeId).payloadT === undefined)).toBe(true);
+    // About one offer in ten is a freighter (Phase 11.5b), with no cabin.
+    const freighters = state.market.offers.filter((o) => getAircraftType(o.typeId).payloadT !== undefined);
+    expect(freighters.length).toBeGreaterThanOrEqual(1);
+    expect(freighters.length).toBeLessThan(state.market.offers.length / 4);
+    expect(freighters.every((o) => o.cabin.length === 0 && o.seats === 0)).toBe(true);
   });
 
   it('is deterministic: same seed → same world', () => {

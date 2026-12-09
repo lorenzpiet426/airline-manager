@@ -225,7 +225,7 @@ export function groupDailyStep(state: GameState): void {
 export function siblingSuppliers(state: GameState, world: EngineWorld, airlineId: string, a: string, b: string): ExtraSupplier[] {
   const out: ExtraSupplier[] = [];
   for (const r of Object.values(state.routes)) {
-    if (r.airlineId === airlineId || r.charter || !((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a))) continue;
+    if (r.airlineId === airlineId || r.charter || r.freight || !((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a))) continue;
     if (!sameGroup(state, r.airlineId, airlineId)) continue;
     const flights = plannedFlights(state, world, r, state.time).map((f) => ({ dir: (r.originId === a ? f.dir : 1 - f.dir) as 0 | 1, days: f.days, dep: f.dep, cabin: f.cabin, ...(f.fare ? { fare: f.fare } : {}) }));
     const rep = state.reputation[r.airlineId];
@@ -244,7 +244,7 @@ export function groupExtra(state: GameState, world: EngineWorld, airlineId: stri
 /** True when another group airline flies the airport pair (then its flights join the travellers' choice). */
 export function siblingOnPair(state: GameState, airlineId: string, a: string, b: string): boolean {
   return Object.values(state.routes).some(
-    (r) => r.airlineId !== airlineId && !r.charter && ((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a)) && sameGroup(state, r.airlineId, airlineId),
+    (r) => r.airlineId !== airlineId && !r.charter && !r.freight && ((r.originId === a && r.destinationId === b) || (r.originId === b && r.destinationId === a)) && sameGroup(state, r.airlineId, airlineId),
   );
 }
 

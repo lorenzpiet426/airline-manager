@@ -225,7 +225,7 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
   for (const route of Object.values(state.routes)) {
     const airline = state.airlines[route.airlineId];
     // Charter routes sell no tickets (Phase 11.4).
-    if (airline?.controller !== 'human' || route.charter) continue;
+    if (airline?.controller !== 'human' || route.charter || route.freight) continue;
     const demand = routeForecast(state, world, route);
     const open = salesOpenDays(route.distanceKm);
     for (const pair of pairsOfRoute(state, route.id)) {

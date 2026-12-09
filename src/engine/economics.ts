@@ -613,7 +613,7 @@ export const CABIN_CREW_COST_USD = 45_000;
 export function crewPerAircraft(type: AircraftType, seats: number, cabin?: CabinLayout) {
   const wide = type.category === 'widebody';
   // EU rules: at least one cabin crew member per 50 seats; long-haul service needs more, premium cabins even more.
-  const cabinPerFlight = Math.max(1, Math.ceil(seats / (wide ? 35 : 50))) + (cabin ? premiumCrew(type, cabin) : 0);
+  const cabinPerFlight = type.payloadT !== undefined ? 0 : Math.max(1, Math.ceil(seats / (wide ? 35 : 50))) + (cabin ? premiumCrew(type, cabin) : 0);
   return { pilots: wide ? 18 : 10, cabin: cabinPerFlight * (wide ? 8 : 5) };
 }
 

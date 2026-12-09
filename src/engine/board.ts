@@ -77,7 +77,7 @@ export function staffOf(airline: Airline): number {
   return n;
 }
 
-export const destinationsOf = (state: GameState, airline: Airline): number => Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter).length;
+export const destinationsOf = (state: GameState, airline: Airline): number => Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).length;
 
 /** A target's value today (null without data). */
 export function measure(state: GameState, airline: Airline, board: Board, t: BoardTarget): number | null {

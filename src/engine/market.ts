@@ -1,6 +1,8 @@
 // The aircraft lease market: lessors offer used aircraft that a startup can lease.
 // Offers appear and expire every month. Rents depend on type and age, like in reality.
-import { AIRCRAFT_TYPES, isFreighter, isInService, PRICE_YEAR, type AircraftType } from '../data/aircraft';
+import { AIRCRAFT_TYPES, getAircraftType, isFreighter, isInService, PRICE_YEAR, type AircraftType } from '../data/aircraft';
+import { seedOf } from './timetable';
+import { CONVERSIONS } from '../data/cargo';
 import { usdInYear } from '../data/inflation';
 import { priceLevel } from '../data/eras';
 import { standardCabin, stylesFor, totalSeats, type CabinStyle } from './cabins';
@@ -75,7 +77,10 @@ export function typicalRentUsd(type: AircraftType, age: number, year = PRICE_YEA
 /** Build years a used aircraft of this type could have in `year` (at least one year old). */
 function buildYears(type: AircraftType, year: number): [number, number] | null {
   const from = Math.max(type.built[0], year - MAX_AGE_YEARS);
-  const to = Math.min(type.built[1] ?? year - 1, year - 1);
+  // A converted freighter's airframe is at least as old as its conversion programme takes them, plus a few years
+  // (Phase 11.5b: most are converted at 15–20).
+  const conv = CONVERSIONS.find((c) => c.to === type.id);
+  const to = Math.min(type.built[1] ?? year - 1, year - 1, conv ? year - conv.minAge - 3 : Infinity);
   return from <= to ? [from, to] : null;
 }
 
@@ -160,8 +165,10 @@ export function refreshMarket(state: GameState): void {
   const year = yearOf(now);
   const avail = availability(state, now);
   state.market.availability = Math.round(avail * 100) / 100;
-  state.market.offers = state.market.offers.filter((o) => o.expiresAt > now);
-  // Passenger aircraft only: cargo operations come in a later phase.
+  const freighter = (o: { typeId: string }) => isFreighter(getAircraftType(o.typeId));
+  const live = state.market.offers.filter((o) => o.expiresAt > now);
+  state.market.offers = live.filter((o) => !freighter(o));
+  // Passenger aircraft (freighters have their own small market below).
   const types = AIRCRAFT_TYPES.filter((t) => !isFreighter(t) && isInService(t, year) && buildYears(t, year) && !behindIronCurtain(t, year));
   if (!types.length) return;
   // Common types show up more often, but rare ones still appear (square root of fleet size).
@@ -169,8 +176,40 @@ export function refreshMarket(state: GameState): void {
   const offers = sizeNow(state, MARKET_SIZE, avail, 0.9, OFFER_LIMITS);
   while (state.market.offers.length > offers) state.market.offers.splice(Math.floor(random(state) * state.market.offers.length), 1);
   while (state.market.offers.length < offers) state.market.offers.push(makeOffer(state, pick(state, types, weights), now, avail));
-  state.market.sales = (state.market.sales ?? []).filter((o) => o.expiresAt > now);
+  const liveSales = (state.market.sales ?? []).filter((o) => o.expiresAt > now);
+  state.market.sales = liveSales.filter((o) => !freighter(o));
   const sales = sizeNow(state, SALES_SIZE, avail, 1, SALE_LIMITS);
   while (state.market.sales.length > sales) state.market.sales.splice(Math.floor(random(state) * state.market.sales.length), 1);
   while (state.market.sales.length < sales) state.market.sales.push(makeSale(state, pick(state, types, weights), now, avail));
+  freighterMarket(state, now, avail, offers, sales, live.filter(freighter), liveSales.filter(freighter));
 }
+
+/**
+ * Freighters on lease and for sale (Phase 11.5b): about one offer in ten, from cargo lessors and traders, with no cabin.
+ * They use their own random numbers so that the passenger market of a game stays as it was before freighters came.
+ */
+function freighterMarket(state: GameState, now: SimTime, avail: number, offers: number, sales: number, keepOffers: LeaseOffer[], keepSales: SaleOffer[]): void {
+  const year = yearOf(now);
+  const types = AIRCRAFT_TYPES.filter((t) => isFreighter(t) && isInService(t, year) && buildYears(t, year) && !behindIronCurtain(t, year));
+  if (!types.length) return;
+  const weights = types.map((t) => Math.sqrt(t.fleetWeight));
+  // Own random numbers and own ids (the game's id counter stays untouched, so later ids are the same as without them).
+  const saved = state.rng;
+  const savedId = state.nextId;
+  state.rng = seedOf(`${state.seed}|freighters|${now}`);
+  let n = 0;
+  const strip = <T extends { id: string; cabin: unknown[]; seats: number }>(o: T): T => ({ ...o, id: `${o.id[0]}F${now}-${n++}`, cabin: [], seats: 0 });
+  const nOffers = Math.max(1, Math.round(offers * FREIGHTER_SHARE));
+  const nSales = Math.max(1, Math.round(sales * FREIGHTER_SHARE));
+  const fo = keepOffers.slice(0, nOffers);
+  while (fo.length < nOffers) fo.push(strip(makeOffer(state, pick(state, types, weights), now, avail)));
+  const fs = keepSales.slice(0, nSales);
+  while (fs.length < nSales) fs.push(strip(makeSale(state, pick(state, types, weights), now, avail)));
+  state.rng = saved;
+  state.nextId = savedId;
+  state.market.offers.push(...fo);
+  state.market.sales!.push(...fs);
+}
+
+/** Share of the market's offers that are freighters (roughly their share of the world's leased jets). */
+const FREIGHTER_SHARE = 0.1;

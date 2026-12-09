@@ -10,10 +10,11 @@ import { acmiContractOf, charterOff, contractBusy, contractHours } from './chart
 import { periodsOverlap } from './seasons';
 import { tailOn } from './occ';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
-import { getAircraftType, TURNAROUND_MIN } from '../data/aircraft';
+import { getAircraftType, isFreighter, TURNAROUND_MIN, type AircraftType } from '../data/aircraft';
+import { distanceKm } from './geo';
 import type { Airport } from '../data/types';
 import { nextId } from './core';
-import { checkRoute, roundTripHours, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
+import { checkRoute, roundTripHours, type RouteProblem, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
 import type { Aircraft, FlightPair, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
 import { blockMinutes, dayBit, dayCount, DAYS_ALL, hasDay, shiftDays, wrapDay } from './timetable';
@@ -34,7 +35,19 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
+export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
+
+/** Time on the ground at a freighter route's stop (unloading part of the freight, loading more, fuel; Phase 11.5b). */
+export const STOP_MIN = 75;
+
+/** Range and runways for every leg a route flies (a freighter route with a stop has two). */
+export function checkLegs(world: EngineWorld, type: AircraftType, route: Pick<Route, 'originId' | 'destinationId' | 'freight'>): RouteProblem | null {
+  const a = world.airportById.get(route.originId)!;
+  const b = world.airportById.get(route.destinationId)!;
+  const via = route.freight?.viaId ? world.airportById.get(route.freight.viaId) : undefined;
+  if (!via) return checkRoute(world, type, a, b);
+  return checkRoute(world, type, a, via) ?? checkRoute(world, type, via, b);
+}
 
 /** Longest planned stay at the destination (a night stop, or a day and a night). */
 export const MAX_GROUND_MIN = 36 * 60;
@@ -47,10 +60,20 @@ export const pairsOfRoute = (state: GameState, routeId: string) =>
     .sort((a, b) => a.dep - b.dep || a.flightNumber - b.flightNumber);
 
 /** Block times out and back in minutes (wind makes them differ). */
-export function pairBlocks(world: EngineWorld, typeId: string, route: Pick<Route, 'originId' | 'destinationId' | 'distanceKm'>) {
+export function pairBlocks(world: EngineWorld, typeId: string, route: Pick<Route, 'originId' | 'destinationId' | 'distanceKm' | 'freight'>) {
   const hub = world.airportById.get(route.originId)!;
   const dest = world.airportById.get(route.destinationId)!;
   const cruise = getAircraftType(typeId).cruiseKmh;
+  // A freighter route with a stop (Phase 11.5b): both legs plus the time on the ground at the stop.
+  const via = route.freight?.viaId ? world.airportById.get(route.freight.viaId) : undefined;
+  if (via) {
+    const a = distanceKm(hub, via);
+    const b = distanceKm(via, dest);
+    return {
+      out: blockMinutes(cruise, hub, via, a) + STOP_MIN + blockMinutes(cruise, via, dest, b),
+      back: blockMinutes(cruise, dest, via, b) + STOP_MIN + blockMinutes(cruise, via, hub, a),
+    };
+  }
   return { out: blockMinutes(cruise, hub, dest, route.distanceKm), back: blockMinutes(cruise, dest, hub, route.distanceKm) };
 }
 
@@ -97,7 +120,10 @@ export const inRefit = (aircraft: Aircraft, time: SimTime): boolean => (aircraft
 
 /** True while the aircraft can't fly at all: in the hangar for a refit, a maintenance check (4.2) or a repaint (4.3). */
 export const grounded = (aircraft: Aircraft, time: SimTime): boolean =>
-  inRefit(aircraft, time) || (aircraft.maint?.inCheck?.until ?? 0) > time || (aircraft.paintUntil ?? 0) > time;
+  inRefit(aircraft, time) ||
+  (aircraft.maint?.inCheck?.until ?? 0) > time ||
+  (aircraft.paintUntil ?? 0) > time ||
+  (!!aircraft.conversion && aircraft.conversion.startAt <= time && aircraft.conversion.until > time);
 
 /** UTC departure of a pair's outbound flight on the UTC day starting at `day`, or null if it doesn't fly that day. */
 export function pairDepartureUtc(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'dep' | 'days'>, day: SimTime): SimTime | null {
@@ -208,8 +234,6 @@ export function validateSpecs(
   specs: readonly FlightSpec[],
 ): { error: ScheduleError | 'aircraftUnknown' | 'range' | 'runwayOrigin' | 'runwayDestination' | 'etops'; index: number } | null {
   if (!specs.length) return { error: 'noFlights', index: -1 };
-  const hub = world.airportById.get(route.originId)!;
-  const dest = world.airportById.get(route.destinationId)!;
   const hours = new Map<string, number>();
   const busy = specs.map((spec) => {
     const aircraft = state.aircraft[spec.aircraftId];
@@ -223,6 +247,8 @@ export function validateSpecs(
     if ((aircraft.baseId ?? state.airlines[route.airlineId]?.hubId) !== route.originId) return { error: 'aircraftElsewhere', index: i };
     // An aircraft flying for another airline (ACMI), now or later (Phase 11.4).
     if (acmiContractOf(state, aircraft.id)) return { error: 'aircraftOnAcmi', index: i };
+    // In the conversion shop (Phase 11.5b).
+    if (aircraft.conversion?.started) return { error: 'aircraftConverting', index: i };
     // A spare has no rotation of its own (ops control uses it).
     if (aircraft.spare) return { error: 'aircraftSpare', index: i };
     if (!Number.isInteger(spec.dep) || spec.dep < 0 || spec.dep >= 1440 || spec.dep % 5 !== 0) return { error: 'timeInvalid', index: i };
@@ -230,7 +256,9 @@ export function validateSpecs(
     const type = getAircraftType(aircraft.typeId);
     if (!Number.isInteger(spec.groundMin) || spec.groundMin < minTurn(state, route.airlineId, type.category)) return { error: 'groundTooShort', index: i };
     if (spec.groundMin > MAX_GROUND_MIN) return { error: 'groundTooLong', index: i };
-    const problem = checkRoute(world, type, hub, dest);
+    // Freighters fly freighter routes, passenger aircraft passenger routes (Phase 11.5b).
+    if (isFreighter(type) !== !!route.freight) return { error: route.freight ? 'freighterNeeded' : 'passengerAircraftNeeded', index: i };
+    const problem = checkLegs(world, type, route);
     if (problem) return { error: problem, index: i };
     const curfew = curfewProblem(world, type.id, route, spec, state.time);
     if (curfew) return { error: curfew, index: i };

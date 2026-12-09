@@ -9,7 +9,7 @@ import { AircraftTimeline } from "../components/AircraftTimeline";
 import { useEngineWorld } from "../game/useEngineWorld";
 import { pairDepartureUtc, pairsOfAircraft } from "../../engine/schedule";
 import { usePlayer } from "../game/usePlayer";
-import { getAircraftType, type AircraftCategory } from "../../data/aircraft";
+import { getAircraftType } from "../../data/aircraft";
 import { aircraftHours } from "../../engine/commands";
 import { WEEKLY_AVAILABLE_HOURS } from "../../engine/economics";
 import { useGameWorld } from "../game/useEngineWorld";
@@ -37,13 +37,12 @@ import {
 } from "../fleet/Maintenance";
 import { AircraftPaint, AircraftTail } from "../livery/AircraftPaint";
 import { Ownership } from "../fleet/Ownership";
-import { BuyUsed, OrderNew } from "../fleet/BuyAndOrder";
+import { BuyUsed, OrderNew, passesFilter, type Filter } from "../fleet/BuyAndOrder";
 import { FleetSummary } from "../fleet/FleetSummary";
 import { MarketCycleNote } from "../fleet/MarketCycle";
 import { CrewTab } from "../fleet/Crews";
 
 type Tab = "fleet" | "cabins" | "maint" | "crew" | "market" | "buy" | "order";
-type Filter = "all" | AircraftCategory;
 
 /** In a check or grounded by a failure right now (the card shows a maintenance chip instead of the location). */
 const maintenanceChip = (game: GameState, a: Aircraft) =>
@@ -233,14 +232,20 @@ function MyFleet({
                 aircraft={aircraft}
               />
               <CabinBar type={type} cabin={aircraft.cabin} compact />
-              <AircraftLayout
-                game={game}
-                airline={airline}
-                aircraft={aircraft}
-              />
+              {type.payloadT === undefined && (
+                <AircraftLayout
+                  game={game}
+                  airline={airline}
+                  aircraft={aircraft}
+                />
+              )}
               <dl className="facts facts--compact">
-                <dt>{t("fleet.cabin")}</dt>
-                <dd className="mono">{cabinText(aircraft.cabin)}</dd>
+                {type.payloadT === undefined && (
+                  <>
+                    <dt>{t("fleet.cabin")}</dt>
+                    <dd className="mono">{cabinText(aircraft.cabin)}</dd>
+                  </>
+                )}
                 <dt>{t("fleet.built")}</dt>
                 <dd className="mono">
                   {aircraft.builtYear}
@@ -334,7 +339,7 @@ function MyFleet({
               <Ownership game={game} airline={airline} aircraft={aircraft} />
               <CheckFacts game={game} airline={airline} aircraft={aircraft} />
               <div className="button-row">
-                <button
+                {type.payloadT === undefined && <button
                   type="button"
                   className="button button--small"
                   aria-expanded={editing === aircraft.id}
@@ -344,7 +349,7 @@ function MyFleet({
                   }
                 >
                   {t("cabin.edit")}
-                </button>
+                </button>}
                 {engineWorld &&
                   pairsOfAircraft(game, aircraft.id).length > 0 && (
                     <button
@@ -427,10 +432,7 @@ function Market({ game, airline }: { game: GameState; airline: Airline }) {
   const offers = useMemo(
     () =>
       game.market.offers
-        .filter(
-          (o) =>
-            filter === "all" || getAircraftType(o.typeId).category === filter,
-        )
+        .filter((o) => passesFilter(getAircraftType(o.typeId), filter))
         .sort((a, b) => a.monthlyRent.amount - b.monthlyRent.amount),
     [game.market.offers, filter],
   );
@@ -460,7 +462,7 @@ function Market({ game, airline }: { game: GameState; airline: Airline }) {
         label={t("fleet.filter")}
         value={filter}
         options={(
-          ["all", "turboprop", "regional", "narrowbody", "widebody"] as const
+          ["all", "turboprop", "regional", "narrowbody", "widebody", "freighter"] as const
         ).map((value) => ({
           value,
           label: t(`fleet.category.${value}`),
@@ -563,8 +565,12 @@ function OfferCard({
         <dd className="mono">
           {offer.builtYear} ({t("fleet.age", { count: age })})
         </dd>
-        <dt>{t("fleet.cabin")}</dt>
-        <dd className="mono">{cabinText(offer.cabin)}</dd>
+        {offer.cabin.length > 0 && (
+          <>
+            <dt>{t("fleet.cabin")}</dt>
+            <dd className="mono">{cabinText(offer.cabin)}</dd>
+          </>
+        )}
         <dt>{t("fleet.range")}</dt>
         <dd className="mono">{formatNumber(language, type.rangeKm)} km</dd>
         <dt>{t("fleet.takeoff")}</dt>

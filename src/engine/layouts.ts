@@ -3,7 +3,7 @@
 // cabin and the product is the same on every flight. Aircraft leased or bought used arrive with their previous
 // operator's cabin: they are "non-standard" until refitted — free before delivery (part of the transition work), with
 // the next C- or D-check (the hangar time is there anyway), or at once at the price of extra days out of service.
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { cabinCode, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { book, postMessage, schedule } from './core';
 import { priceLevelAt } from './era';
@@ -139,7 +139,7 @@ export function refitNow(state: GameState, a: Aircraft, l: CabinStandard): { day
 /** What the screens show per type: layouts, and how many aircraft are standard, waiting or without one. */
 export function layoutSummary(state: GameState, airline: Airline): { typeId: string; layouts: (CabinStandard & { aircraft: number; standard: number })[]; none: number }[] {
   const types = new Map<string, Aircraft[]>();
-  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) (types.get(a.typeId) ?? types.set(a.typeId, []).get(a.typeId)!).push(a);
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId))) (types.get(a.typeId) ?? types.set(a.typeId, []).get(a.typeId)!).push(a);
   for (const l of airline.layouts ?? []) if (!types.has(l.typeId)) types.set(l.typeId, []);
   return [...types.entries()].map(([typeId, fleet]) => ({
     typeId,

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { stationOf } from '../../engine/bases';
-import { getAircraftType } from '../../data/aircraft';
+import { getAircraftType, isFreighter } from '../../data/aircraft';
 import { minTurn } from '../../engine/businessModel';
 import { MAX_GROUND_MIN, pairTimes, type FlightSpec } from '../../engine/schedule';
 import type { GameState, Route } from '../../engine/state';
@@ -49,7 +49,10 @@ export function TimetableEditor({
   const { language } = useSettings();
   // Only aircraft stationed where the route starts (Phase 7.4).
   const airline = game.airlines[route.airlineId];
-  const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === route.airlineId && stationOf(airline, a) === route.originId);
+  // Freighter routes take freighters, passenger routes passenger aircraft (Phase 11.5b).
+  const fleet = Object.values(game.aircraft).filter(
+    (a) => a.airlineId === route.airlineId && stationOf(airline, a) === route.originId && isFreighter(getAircraftType(a.typeId)) === !!route.freight,
+  );
   const names = weekdayNames(language, 'narrow');
   const update = (i: number, change: Partial<FlightSpec>) => onChange(specs.map((s, j) => (j === i ? { ...s, ...change } : s)));
   const hub = code(route.originId);

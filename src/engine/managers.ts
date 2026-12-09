@@ -16,7 +16,7 @@ import { certified, groupExtra, groupStations } from './group';
 import { regulatedRange } from '../data/eras';
 import { crewHoursFactor, crewPayFactor, minTurn, modelContext, overheadFactor, ownerRefuses, setupOf, switchCostUsd, withModel } from './businessModel';
 import { MODELS } from '../data/businessModels';
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
 import {
   ARRIVALS_PER_WEEK,
@@ -537,7 +537,7 @@ const MULTS = [0.94, 0.97, 1, 1.03, 1.06];
 function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && !outOfSeason(r, state.time) && state.time - r.openedAt > 4 * WEEK)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && state.time - r.openedAt > 4 * WEEK)
     .sort((a, b) => (mg.reviewed[a.id] ?? 0) - (mg.reviewed[b.id] ?? 0))
     .slice(0, 2 + m.skill);
   for (const route of routes) {
@@ -682,7 +682,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
   if (state.options.scheduling !== 'detailed') return;
   const mg = airline.mgmt!;
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && !outOfSeason(r, state.time) && state.time - r.openedAt > 6 * WEEK)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && state.time - r.openedAt > 6 * WEEK)
     .sort((x, y) => (mg.reviewed[`t|${x.id}`] ?? 0) - (mg.reviewed[`t|${y.id}`] ?? 0))
     .slice(0, 1 + Math.floor(m.skill / 2));
   const offer = (o: PlanOption, target: string, revenue: number, effectiveAt?: SimTime) => {
@@ -722,7 +722,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
   // Before the next season: a rebuild of the hub's flights around its waves (once per season and station).
   const season = seasonAhead(state.time);
   if (season) {
-    for (const station of new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter).map((r) => r.originId))) {
+    for (const station of new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => r.originId))) {
       const key = `wave|${station}|${season}`;
       if (mg.reviewed[key]) continue;
       mg.reviewed[key] = state.time;
@@ -769,7 +769,7 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
   const revenue = weeks.reduce((n, w) => n + w.lines.revenue, 0) / weeks.length;
   if (result >= 0) return;
   mg.reviewed.model = state.time;
-  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter);
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
   if (!routes.length) return;
   const conditions = conditionsOf(state, world);
   const date = toDate(state.time);
@@ -857,7 +857,7 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
   // Close: routes that have lost money for two months and still look bad.
   let closes = 0;
   for (const route of Object.values(state.routes)) {
-    if (route.airlineId !== airline.id || route.charter || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
+    if (route.airlineId !== airline.id || route.charter || route.freight || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
     const past = recentResultUsd(state, airline, route.id, 8);
     if (past === null || past >= 0) continue;
     const o = routeOutlook(state, world, route);
@@ -905,7 +905,7 @@ export function seasonalReview(state: GameState, world: EngineWorld, airline: Ai
   const jan = simTime(year, 1, 15);
   const jul = simTime(year, 7, 15);
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && !r.season && state.time - r.openedAt > 8 * WEEK)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !r.season && state.time - r.openedAt > 8 * WEEK)
     .sort((a, b) => (mg.reviewed[`season|${a.id}`] ?? 0) - (mg.reviewed[`season|${b.id}`] ?? 0))
     .slice(0, SEASONAL_PER_REVIEW);
   for (const route of routes) {
@@ -959,7 +959,7 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
   if (!certified(airline, state.time)) return;
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare)
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
     // Seasonal routes (2026-12-10): an aircraft flying only summer routes has its winter free (and the other way round).
     .map((a) => ({ a, free: Math.max(...Object.values(freeHours(state, a))), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
     .filter((x) => x.free >= 0.3 * x.avail)
@@ -980,7 +980,7 @@ export function entryFares(state: GameState, from: { country: string }, to: { co
 export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
   if (!certified(airline, state.time)) return;
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare)
+    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
     .map((a) => {
       const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
       const f = freeHours(state, a);
@@ -994,7 +994,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const originId = stationOf(airline, a);
   const origin = world.airportById.get(originId);
   if (!origin) return;
-  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && r.originId === originId).map((r) => r.destinationId));
+  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === originId).map((r) => r.destinationId));
   // Destinations already offered for another aircraft wait for the player's answer there.
   for (const p of airline.mgmt!.proposals) {
     for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) if (o.command.type === 'OpenRoute' && !o.unavailable) served.add(o.command.payload.destinationId);
@@ -1300,7 +1300,7 @@ export function managerWageOffer(m: Manager, t: WageTalks, seed: string): number
 /** New-route ideas for routes the airline flies by now (opened by hand or from another proposal) can't be taken: gone. */
 function dropStaleRouteIdeas(state: GameState, airline: Airline): void {
   const mg = airline.mgmt!;
-  const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter).map((r) => `${r.originId}|${r.destinationId}`));
+  const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => `${r.originId}|${r.destinationId}`));
   const stale = (c: Command) => c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`);
   mg.proposals = mg.proposals.filter((p) => {
     if (!p.options?.length) return !stale(p.command);

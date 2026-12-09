@@ -15,6 +15,9 @@ import {
   BAG_T_PER_PAX,
   BELLY_T_PER_SEAT,
   CARGO_AIRLINES,
+  CONNECT_DETOUR,
+  CONNECT_PULL,
+  FEEDER_SHARE,
   CARGO_SEASON,
   COUNTRY_KT,
   DEFAULT_EXPORT_SHARE,
@@ -40,13 +43,14 @@ import {
 import { INTO_PLANE_USD_PER_GAL, KG_PER_GALLON } from '../data/fuel';
 import { TAKEOVERS } from '../data/takeovers';
 import type { Airport } from '../data/types';
-import { competitorsOn, market, type PlannedFlight, type RouteWeek } from './economics';
+import { competitorsOn, market, routeWeek, type PlannedFlight, type RouteContext, type RouteCosts, type RoutePlan, type RouteWeek } from './economics';
+import { STOP_MIN } from './schedule';
 import { distanceKm } from './geo';
 import { gauss, headsOf, noiseOf, proposeChoice, type ChoiceIdea } from './managers';
 import { planFor } from './operations';
 import { conditionsOf } from './worldEvents';
 import type { Airline, GameState, Manager, Route } from './state';
-import { fromDate, toDate, yearOf, type SimTime } from './time';
+import { fromDate, startOfDay, toDate, utcOffsetMin, yearOf, type SimTime } from './time';
 import type { Conditions } from './worldEvents';
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
@@ -362,6 +366,7 @@ export function addCargo(
   time: SimTime,
 ): void {
   if (route.charter) return;
+  if (route.freight) return addFreight(state, world, airline, route, week, cond, time);
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   if (!from || !to) return;
@@ -426,7 +431,7 @@ export function routeCargo(
 ) {
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
-  if (!from || !to || route.charter) return null;
+  if (!from || !to || route.charter || route.freight) return null;
   return cargoOutlook(state, world, airline, from, to, flights, rateLevel, cond);
 }
 
@@ -522,4 +527,250 @@ export function cargoReview(state: GameState, world: EngineWorld, airline: Airli
     }
     proposeChoice(state, world, airline, 'cargo', m, ideas, true);
   }
+}
+
+// ─── Freighters (Phase 11.5b) ──────────────────────────────────────────────────
+
+/** The airports a freighter route calls at, outbound (origin, the stop if any, destination); the return is reversed. */
+export function freighterStops(world: EngineWorld, route: Pick<Route, 'originId' | 'destinationId' | 'freight'>): Airport[] | null {
+  const ids = [route.originId, ...(route.freight?.viaId ? [route.freight.viaId] : []), route.destinationId];
+  const out = ids.map((id) => world.airportById.get(id));
+  return out.every(Boolean) ? (out as Airport[]) : null;
+}
+
+/**
+ * A freighter route's week (no passengers): the costs of flying it, leg by leg when it has a stop (fuel, maintenance,
+ * landing fees, navigation, a ramp handling charge per landing). The freight comes afterwards in `addFreight`.
+ */
+export function freighterWeek(world: EngineWorld, route: Route, plan: RoutePlan, date: Date, ctx: RouteContext = {}): RouteWeek | null {
+  const stops = freighterStops(world, route);
+  if (!stops) return null;
+  const c: RouteContext = { ...ctx, charter: { loadFactor: 0, perFlightUsd: 0 } };
+  if (stops.length === 2) return routeWeek(world, stops[0]!, stops[1]!, plan, date, c);
+  const [a, v, b] = stops as [Airport, Airport, Airport];
+  const legA = routeWeek(world, a, v, plan, date, c);
+  const legB = routeWeek(world, v, b, plan, date, c);
+  const add = (x: RouteCosts, y: RouteCosts) => {
+    for (const k of Object.keys(x) as (keyof RouteCosts)[]) x[k] += y[k];
+  };
+  add(legA.costs, legB.costs);
+  legA.blockHours += legB.blockHours;
+  const time = fromDate(date);
+  const off = (x: Airport) => utcOffsetMin(x.tz, time);
+  legA.byFlight.forEach((r, i) => {
+    const s = legB.byFlight[i];
+    const f = legA.timetable[i];
+    if (!s || !f) return;
+    add(r.costs, s.costs);
+    r.blockMin += STOP_MIN + s.blockMin;
+    const [dep, arr] = f.dir === 0 ? [a, b] : [b, a];
+    r.arr = f.dep - off(dep) + r.blockMin + off(arr);
+  });
+  return legA;
+}
+
+interface Feeder {
+  airport: Airport;
+  /** Freight space a week from the feeder airport to the station and back (tonnes). */
+  capIn: number;
+  capOut: number;
+}
+let feederCache: { key: string; byStation: Map<string, Feeder[]> } | null = null;
+
+/** The airline's other flights at a station (passenger holds and freighters): where connecting freight comes from. */
+function feedersAt(state: GameState, world: EngineWorld, airline: Airline, station: string, time: SimTime): Feeder[] {
+  const key = `${airline.id}|${startOfDay(time)}|${Object.keys(state.routes).length}|${Object.keys(state.flights).length}`;
+  if (feederCache?.key !== key) feederCache = { key, byStation: new Map() };
+  const hit = feederCache.byStation.get(station);
+  if (hit) return hit;
+  const out: Feeder[] = [];
+  for (const r of Object.values(state.routes)) {
+    if (r.airlineId !== airline.id || r.charter || r.originId !== station) continue;
+    const x = world.airportById.get(r.destinationId);
+    const plan = x ? planFor(state, world, r, time, true) : null;
+    if (!x || !plan?.flights) continue;
+    const f: Feeder = { airport: x, capIn: 0, capOut: 0 };
+    for (const fl of plan.flights) {
+      const t = popcount(fl.days) * bellyTonnes(fl.type, fl.seats, fl.seats * 0.8, r.distanceKm);
+      if (fl.dir === 0) f.capOut += t;
+      else f.capIn += t;
+    }
+    out.push(f);
+  }
+  feederCache.byStation.set(station, out);
+  return out;
+}
+
+export interface FreightSegment {
+  from: Airport;
+  to: Airport;
+  /** Freight a week at the market rate (tonnes), what the route carries of it, the rate (USD/kg). */
+  market: number;
+  tonnes: number;
+  rateUsd: number;
+  /** Changing aircraft at the station: from a feeder flight (outbound) or onto one (return). */
+  connecting: boolean;
+}
+
+export interface FreightDir {
+  /** Space a week (tonnes) and what is carried on each leg. */
+  capacity: number;
+  legs: { from: Airport; to: Airport; tonnes: number }[];
+  segments: FreightSegment[];
+  tonnes: number;
+  revenueUsd: number;
+  rivals: number;
+}
+
+/**
+ * A freighter route's freight in a typical week, per direction. Each pair of the airports it calls at is a market
+ * (with a stop: origin → stop, stop → destination and origin → destination); shippers choose between the freighter
+ * (at the airline's rate, reach of its sales channel), other airlines and other ways, as for belly freight. At the
+ * airline's station, freight also changes aircraft: from the airline's other flights there (passenger holds and
+ * freighters, up to 30 % of their space) onto the freighter, and the other way round on the return. Each leg is filled
+ * to at most 90 % of the freighter's payload; if more wants to fly, every market on that leg gets less.
+ */
+export function freighterOutlook(
+  state: GameState,
+  world: EngineWorld,
+  airline: Airline,
+  route: Route,
+  flights: readonly PlannedFlight[],
+  rateLevel: number,
+  cond: Conditions | undefined,
+  time = state.time,
+): [FreightDir, FreightDir] | null {
+  const stops = freighterStops(world, route);
+  if (!stops) return null;
+  const channel = cargoChannel(state, airline);
+  const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
+  const q = channel.reach * rateLevel ** -RATE_ELASTICITY.share;
+  const feeders = feedersAt(state, world, airline, route.originId, time).filter((f) => !stops.some((s) => s.id === f.airport.id));
+  const dirs = ([0, 1] as const).map((dir): FreightDir => {
+    const seq = dir === 0 ? stops : [...stops].reverse();
+    let capacity = 0;
+    for (const f of flights) if (f.dir === dir) capacity += popcount(f.days) * (f.type.payloadT ?? 0);
+    type Seg = FreightSegment & { span: [number, number] };
+    const segs: Seg[] = [];
+    let rivalsFirst = 0;
+    for (let i = 0; i < seq.length; i++)
+      for (let j = i + 1; j < seq.length; j++) {
+        const a = seq[i]!;
+        const b = seq[j]!;
+        const market0 = cargoWeekly(world, a, b, time, cond);
+        const rivals = cargoRivals(state, world, a, b, time).reduce((s, r) => s + r.tonnes, 0);
+        if (i === 0 && j === 1) rivalsFirst = rivals;
+        if (market0 <= 0 || capacity <= 0) continue;
+        const share = (q * capacity) / (q * capacity + rivals + OTHER_WAYS * market0);
+        segs.push({
+          from: a,
+          to: b,
+          market: market0,
+          tonnes: share * market0 * rateLevel ** -RATE_ELASTICITY.market,
+          rateUsd: cargoRateUsd(world, a, b) * rateLevel * levels.fares,
+          connecting: false,
+          span: [i, j],
+        });
+        // Freight connecting at the station (the first airport outbound, the last on the return).
+        const station = dir === 0 ? i === 0 : j === seq.length - 1;
+        if (!station) continue;
+        const h = dir === 0 ? a : b;
+        const far = dir === 0 ? b : a;
+        for (const fd of feeders) {
+          const x = fd.airport;
+          const direct = distanceKm(x, far);
+          if (distanceKm(x, h) + distanceKm(h, far) > CONNECT_DETOUR * direct) continue;
+          const [ca, cb] = dir === 0 ? [x, far] : [far, x];
+          const m0 = cargoWeekly(world, ca, cb, time, cond) * CONNECT_PULL;
+          if (m0 <= 0) continue;
+          const sh = (q * capacity) / (q * capacity + rivals + OTHER_WAYS * m0);
+          const feederSpace = FEEDER_SHARE * (dir === 0 ? fd.capIn : fd.capOut);
+          const tonnes = Math.min(feederSpace, sh * m0 * rateLevel ** -RATE_ELASTICITY.market);
+          if (tonnes <= 0) continue;
+          segs.push({
+            from: ca,
+            to: cb,
+            market: m0,
+            tonnes,
+            rateUsd: cargoRateUsd(world, ca, cb) * rateLevel * levels.fares,
+            connecting: true,
+            span: [i, j],
+          });
+        }
+      }
+    // Each leg holds at most 90 % of the space: markets crossing a full leg are cut in proportion.
+    const legs = seq.slice(0, -1).map((from, k) => ({ from, to: seq[k + 1]!, tonnes: 0 }));
+    const want = legs.map((_, k) => segs.reduce((s, g) => s + (g.span[0] <= k && g.span[1] > k ? g.tonnes : 0), 0));
+    const cut = want.map((w) => (w > MAX_LOAD * capacity ? (MAX_LOAD * capacity) / w : 1));
+    for (const g of segs) {
+      let k = 1;
+      for (let l = g.span[0]; l < g.span[1]; l++) k = Math.min(k, cut[l]!);
+      g.tonnes *= k;
+      for (let l = g.span[0]; l < g.span[1]; l++) legs[l]!.tonnes += g.tonnes;
+    }
+    return {
+      capacity,
+      legs,
+      segments: segs.map(({ span: _span, ...g }) => g),
+      tonnes: segs.reduce((s, g) => s + g.tonnes, 0),
+      revenueUsd: segs.reduce((s, g) => s + g.tonnes * 1000 * g.rateUsd, 0),
+      rivals: rivalsFirst,
+    };
+  });
+  return [dirs[0]!, dirs[1]!];
+}
+
+/**
+ * Adds a day's freight to a freighter route: each flight carries its payload × the direction's load (the fullest leg),
+ * earns the direction's average revenue per tonne; handling at every airport the freight passes (once more for freight
+ * changing aircraft) and the sales channel's commission. (A freighter's fuel burn already includes a typical payload.)
+ */
+function addFreight(state: GameState, world: EngineWorld, airline: Airline, route: Route, week: RouteWeek, cond: Conditions | undefined, time: SimTime): void {
+  const dirs = freighterOutlook(state, world, airline, route, week.timetable, cargoRateOf(airline, route.id), cond, time);
+  if (!dirs) return;
+  const channel = cargoChannel(state, airline);
+  const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
+  const total: CargoResult = { tonnes: 0, capacity: 0, revenue: 0 };
+  week.timetable.forEach((f, i) => {
+    const r = week.byFlight[i];
+    const d = dirs[f.dir];
+    if (!r || !r.flights || !d.capacity) return;
+    // Tonnes on board on the fullest leg; revenue per tonne flown.
+    const peak = Math.max(0, ...d.legs.map((l) => l.tonnes));
+    const capacity = (f.type.payloadT ?? 0) * r.flights;
+    const tonnes = (capacity * peak) / d.capacity;
+    const perT = d.tonnes > 0 ? d.revenueUsd / d.tonnes : 0;
+    const carried = (capacity * d.tonnes) / d.capacity;
+    const revenue = carried * perT;
+    const handledT = (capacity / d.capacity) * d.segments.reduce((s, g) => s + g.tonnes * (g.connecting ? 1.5 : 1), 0);
+    const handling = handledT * 1000 * HANDLING_USD_PER_KG * levels.costs;
+    const sales = revenue * channel.commission;
+    r.revenue += revenue;
+    r.costs.handling += handling;
+    r.costs.distribution += sales;
+    r.cargo = { tonnes, capacity, revenue };
+    week.revenue += revenue;
+    week.costs.handling += handling;
+    week.costs.distribution += sales;
+    total.tonnes += tonnes;
+    total.capacity += capacity;
+    total.revenue += revenue;
+  });
+  if (total.capacity > 0) week.cargo = total;
+}
+
+/**
+ * A freighter route's typical week as planned (for screens, planners and tests): the costs of flying, the freight
+ * carried with its revenue, and each direction's markets.
+ */
+export function freighterRouteOutlook(state: GameState, world: EngineWorld, airline: Airline, route: Route, at = state.time) {
+  const plan = planFor(state, world, route, at, true);
+  if (!plan?.flights?.length) return null;
+  const cond = conditionsOf(state, world, at);
+  const week = freighterWeek(world, route, { ...plan, rampUp: 1 }, toDate(at), { checksSeparate: true, conditions: cond });
+  if (!week) return null;
+  addFreight(state, world, airline, route, week, cond, at);
+  const dirs = freighterOutlook(state, world, airline, route, week.timetable, cargoRateOf(airline, route.id), cond, at);
+  const costs = Object.values(week.costs).reduce((s, x) => s + x, 0);
+  return { week, dirs, plan, revenueUsd: week.revenue, costsUsd: costs, resultUsd: week.revenue - costs };
 }

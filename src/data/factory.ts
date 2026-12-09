@@ -1,6 +1,7 @@
 // Buying aircraft (Phase 4.1): what an airline pays the manufacturer, how long the queue for new aircraft is, and which
 // types a new European airline can order at all. All values are modelled from public news reporting (2025–2026):
 // manufacturers' own order-and-delivery files may not be reused (docs/DATA_SOURCES.md), so nothing here is copied.
+import { CONVERSIONS } from './cargo';
 import { listPriceUsd, type AircraftCategory, type AircraftType } from './aircraft';
 import { PRICE_BASE_YEAR, priceLevel } from './eras';
 
@@ -17,6 +18,8 @@ const BACKLOG_YEARS: Record<string, number> = {
   B788: 5, B789: 5, B78X: 5, B779: 5,
   E175: 2.5, E290: 2.5, E295: 2.5,
   AT46: 2, AT76: 2,
+  // Factory freighters (Phase 11.5b): 777F and 767-300F lines busy, A350F from 2027, 777-8F from 2028.
+  'B77L-F': 3, 'B763-F': 2, A35F: 3, 'B778-F': 3.5, 'AT76-F': 2,
   DHC6: 1.5, L410: 1.5, C208: 1, PC12: 1, BE20: 1, C408: 1.5, D228: 1.5, BN2P: 1.5,
 };
 
@@ -47,11 +50,12 @@ export const behindIronCurtain = (type: AircraftType, year: number): boolean => 
 /** New aircraft of one type a single airline gets per month at most. */
 export const DELIVERIES_PER_MONTH: Record<AircraftCategory, number> = { narrowbody: 2, widebody: 1, regional: 2, turboprop: 2 };
 
-export type OrderBlock = 'notBuilt' | 'freighter' | 'sanctions' | 'chinaOnly' | 'notInService' | 'eastBloc';
+export type OrderBlock = 'notBuilt' | 'freighter' | 'converted' | 'sanctions' | 'chinaOnly' | 'notInService' | 'eastBloc';
 
 /** Can a startup order this type new from the factory in `year`? */
 export function orderBlock(type: AircraftType, year: number): OrderBlock | null {
-  if (type.payloadT !== undefined) return 'freighter';
+  // Converted freighters come from conversion shops (or the used market), not from the factory (Phase 11.5b).
+  if (CONVERSIONS.some((c) => c.to === type.id)) return 'converted';
   if (year < PRICE_BASE_YEAR) {
     // Historical games: every type in production then (until the end of its production line).
     const [from, to] = type.built;

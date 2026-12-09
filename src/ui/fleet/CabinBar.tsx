@@ -9,6 +9,8 @@ import type { CabinLayout } from '../../engine/state';
  */
 export function CabinBar({ type, cabin, compact }: { type: AircraftType; cabin: CabinLayout; compact?: boolean }) {
   const { t } = useTranslation();
+  // A freighter (Phase 11.5b): its payload instead of a cabin.
+  if (type.payloadT !== undefined) return <p className="small muted">{t('fleet.freighterPayload', { tonnes: type.payloadT })}</p>;
   const length = cabinLengthIn(type);
   const used = usedLengthIn(type, cabin);
   const scale = Math.max(length, used);

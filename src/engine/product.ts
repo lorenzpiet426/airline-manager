@@ -3,7 +3,7 @@
 // now, judged with the network department's timetable and the revenue department's fares), and they propose bringing
 // non-standard aircraft into a layout — at the next C- or D-check when it is due within about a year (no extra days out
 // of service), else now.
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, totalSeats, type CabinStyle } from './cabins';
 import { effectiveModel, setupOf } from './businessModel';
 import { layoutStatus, layoutsOf } from './layouts';
@@ -32,7 +32,7 @@ export function cabinScore(state: GameState, world: EngineWorld, fleet: Aircraft
   try {
     for (const id of routes) {
       const r = state.routes[id];
-      if (!r || r.charter) continue;
+      if (!r || r.charter || r.freight) continue;
       sum += routeOutlook(state, world, r)?.result ?? 0;
     }
   } finally {
@@ -71,7 +71,7 @@ function candidates(airline: Airline, fleet: Aircraft[]): { name: string; cabin:
 /** The monthly review of the head of product. */
 export function productReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const byType = new Map<string, Aircraft[]>();
-  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active') (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId))) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
   const sigma = noiseOf(m);
   let refits = 1 + m.skill;
   for (const [typeId, fleet] of byType) {

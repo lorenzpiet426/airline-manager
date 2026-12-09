@@ -6,13 +6,14 @@ import type { CommandError } from '../../engine/commands';
 import { aircraftMarketValueUsd, bookValue, earlyReturnFeeUsd, extensionRentUsd } from '../../engine/fleet';
 import { convert, money } from '../../engine/money';
 import { pairsOfAircraft } from '../../engine/schedule';
+import { conversionFor, conversionQuote } from '../../engine/conversion';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { addMonths, toDate, yearOf } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 
-type Action = 'sell' | 'scrap' | 'return' | 'extend' | 'cancel';
+type Action = 'sell' | 'scrap' | 'return' | 'extend' | 'cancel' | 'convert';
 
 /**
  * How the airline holds an aircraft (leased, owned or on order) with the matching facts, and what it can do with it:
@@ -42,7 +43,9 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
           ? { type: 'ReturnLease', airlineId: airline.id, payload: { aircraftId: id } }
           : action === 'extend'
             ? { type: 'ExtendLease', airlineId: airline.id, payload: { aircraftId: id, years } }
-            : { type: 'CancelOrder', airlineId: airline.id, payload: { aircraftId: id } },
+            : action === 'convert'
+              ? { type: 'ConvertAircraft', airlineId: airline.id, payload: { aircraftId: id } }
+              : { type: 'CancelOrder', airlineId: airline.id, payload: { aircraftId: id } },
     );
     setBusy(false);
     if (result.ok) setAsking(null);
@@ -73,6 +76,27 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
       [t('fleet.marketValue'), local(market)],
     ];
     actions = aircraft.status === 'active' ? ['sell', 'scrap'] : [];
+    // Passenger-to-freighter conversion (Phase 11.5b): where a real programme takes this type now.
+    const c = aircraft.conversion;
+    if (c) {
+      facts.push([t('fleet.conversion.title'), c.started ? t('fleet.conversion.inShop', { shop: c.shop, until: date(c.until) }) : t('fleet.conversion.booked', { shop: c.shop, start: date(c.startAt), until: date(c.until) })]);
+      actions = [];
+    } else if (aircraft.status === 'active' && conversionFor(aircraft.typeId, yearOf(now))) actions.push('convert');
+    if (asking === 'convert') {
+      const q = conversionQuote(game, aircraft);
+      question =
+        'error' in q
+          ? t(`errors.${q.error}`, { age: q.programme?.minAge ?? 0 })
+          : t('fleet.ask.convert', {
+              to: getAircraftType(q.programme.to).name,
+              shop: q.programme.shop,
+              price: local(q.costUsd),
+              wait: q.waitMonths,
+              start: date(q.startAt),
+              until: date(q.until),
+              count: routes,
+            });
+    }
     if (asking === 'sell') question = t('fleet.ask.sell', { price: local(Math.round(market * 0.97)), count: routes });
     if (asking === 'scrap') question = t('fleet.ask.scrap', { price: local(partsValueUsd(getAircraftType(aircraft.typeId), yearOf(game.time))), count: routes });
   } else if (aircraft.order) {

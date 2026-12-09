@@ -32,7 +32,7 @@ export function FaresView({ game, world, airline, code }: { game: GameState; wor
   const { t } = useTranslation();
   const classes = classesOf(game, airline);
   const [cls, setCls] = useState<CabinClass>('Y');
-  const routes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter);
+  const routes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
   const [routeId, setRouteId] = useState<string>(routes[0]?.id ?? '');
   const route = game.routes[routeId] ?? routes[0];
   return (

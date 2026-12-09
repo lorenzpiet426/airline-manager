@@ -445,4 +445,47 @@ export const HISTORICAL_TYPES: AircraftType[] = [
     etopsMin: 420, listPriceUsdM: 200, priceYear: 2005, lease: { ageYears: 10, usdK: 800 }, fleetWeight: 2,
     fuelKgPerHour: 9500, maintUsdPerBlockHour: 3200,
   },
+  // ── Historical freighters (Phase 11.5b, 2026-12-10) ─────────────────────────────────────────────────────────
+  {
+    id: 'B703-F', icao: 'B703', manufacturer: 'Boeing', name: '707-320C', category: 'widebody',
+    engines: 'P&W JT3D', eis: 1963, built: [1963, 1978], retired: 2013,
+    seats: { typical: 0, max: 0 }, rangeKm: 6000, cruiseKmh: 890, mtowKg: 151500, takeoffM: 3050,
+    etopsMin: 420, listPriceUsdM: 8.5, priceYear: 1965, lease: { ageYears: 10, usdK: 45 }, fleetWeight: 6,
+    fuelKgPerHour: 7600, maintUsdPerBlockHour: 3500, payloadT: 40,
+  },
+  {
+    id: 'DC86-F', icao: 'DC86', manufacturer: 'Douglas', name: 'DC-8-63F', category: 'widebody',
+    engines: 'P&W JT3D / CFM56 (-73F)', eis: 1968, built: [1967, 1972], retired: 2013,
+    seats: { typical: 0, max: 0 }, rangeKm: 6000, cruiseKmh: 870, mtowKg: 161000, takeoffM: 3300,
+    etopsMin: 420, listPriceUsdM: 11, priceYear: 1968, lease: { ageYears: 10, usdK: 60 }, fleetWeight: 6,
+    fuelKgPerHour: 8100, maintUsdPerBlockHour: 3500, payloadT: 50,
+  },
+  {
+    id: 'B742-F', icao: 'B742', manufacturer: 'Boeing', name: '747-200F', category: 'widebody',
+    engines: 'JT9D / CF6-50', eis: 1972, built: [1971, 1991], retired: 2020,
+    seats: { typical: 0, max: 0 }, rangeKm: 7600, cruiseKmh: 900, mtowKg: 377800, takeoffM: 3300,
+    etopsMin: 420, listPriceUsdM: 40, priceYear: 1976, lease: { ageYears: 10, usdK: 200 }, fleetWeight: 10,
+    fuelKgPerHour: 13200, maintUsdPerBlockHour: 4600, payloadT: 110,
+  },
+  {
+    id: 'B722-F', icao: 'B722', manufacturer: 'Boeing', name: '727-200F (converted)', category: 'narrowbody',
+    engines: 'P&W JT8D-15/17', eis: 1983, built: [1971, 1984], retired: 2020,
+    seats: { typical: 0, max: 0 }, rangeKm: 3500, cruiseKmh: 860, mtowKg: 95000, takeoffM: 3000,
+    etopsMin: 420, listPriceUsdM: 9, priceYear: 1985, lease: { ageYears: 15, usdK: 40 }, fleetWeight: 25,
+    fuelKgPerHour: 4900, maintUsdPerBlockHour: 2400, payloadT: 28,
+  },
+  {
+    id: 'DC10-F', icao: 'DC10', manufacturer: 'McDonnell Douglas', name: 'DC-10-30F', category: 'widebody',
+    engines: 'GE CF6-50', eis: 1986, built: [1972, 1988], retired: 2022,
+    seats: { typical: 0, max: 0 }, rangeKm: 5900, cruiseKmh: 900, mtowKg: 263000, takeoffM: 3200,
+    etopsMin: 420, listPriceUsdM: 30, priceYear: 1986, lease: { ageYears: 15, usdK: 150 }, fleetWeight: 10,
+    fuelKgPerHour: 9100, maintUsdPerBlockHour: 3600, payloadT: 70,
+  },
+  {
+    id: 'A30B-F', icao: 'A30B', manufacturer: 'Airbus', name: 'A300B4F (converted)', category: 'widebody',
+    engines: 'GE CF6-50', eis: 1990, built: [1974, 1984], retired: 2020,
+    seats: { typical: 0, max: 0 }, rangeKm: 4000, cruiseKmh: 847, mtowKg: 165000, takeoffM: 2700,
+    etopsMin: 90, listPriceUsdM: 20, priceYear: 1995, lease: { ageYears: 20, usdK: 110 }, fleetWeight: 8,
+    fuelKgPerHour: 6900, maintUsdPerBlockHour: 2600, payloadT: 44,
+  },
 ];

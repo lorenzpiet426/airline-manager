@@ -51,7 +51,7 @@ export interface AircraftType {
   payloadT?: number;
 }
 
-/** Freighters carry cargo, not passengers (cargo operations come in a later phase). */
+/** Freighters carry cargo, not passengers (own freighters: Phase 11.5b). */
 export const isFreighter = (type: AircraftType): boolean => type.payloadT !== undefined;
 
 /** Minimum ground time between two flights (minutes): unload, clean, refuel, board. */
@@ -795,6 +795,49 @@ const CURRENT_TYPES: AircraftType[] = [
     seats: { typical: 0, max: 0 }, rangeKm: 1528, cruiseKmh: 510, mtowKg: 23000, takeoffM: 1367,
     etopsMin: 0, listPriceUsdM: 27, lease: { ageYears: 3, usdK: 200 }, fleetWeight: 40,
     fuelKgPerHour: 650, maintUsdPerBlockHour: 340, payloadT: 8.6,
+  },
+  // ── Freighters added in Phase 11.5b (2026-12-10): conversions and the next factory freighters ─────────────────
+  {
+    id: 'A320-F', icao: 'A320', manufacturer: 'Airbus', name: 'A320P2F (converted)', category: 'narrowbody',
+    engines: 'CFM56-5B / V2500', eis: 2022, built: [1988, 2020], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 3300, cruiseKmh: 829, mtowKg: 78000, takeoffM: 2200,
+    etopsMin: 180, listPriceUsdM: 28, lease: { ageYears: 22, usdK: 180 }, fleetWeight: 30,
+    fuelKgPerHour: 2550, maintUsdPerBlockHour: 860, payloadT: 21,
+  },
+  {
+    id: 'B763-BCF', icao: 'B763', manufacturer: 'Boeing', name: '767-300BCF (converted)', category: 'widebody',
+    engines: 'CF6-80C2 / PW4060', eis: 2008, built: [1986, 2014], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 6000, cruiseKmh: 851, mtowKg: 186880, takeoffM: 2700,
+    etopsMin: 180, listPriceUsdM: 40, lease: { ageYears: 25, usdK: 300 }, fleetWeight: 150,
+    fuelKgPerHour: 5000, maintUsdPerBlockHour: 1800, payloadT: 52,
+  },
+  {
+    id: 'A333-F', icao: 'A333', manufacturer: 'Airbus', name: 'A330-300P2F (converted)', category: 'widebody',
+    engines: 'Trent 700 / CF6-80E / PW4000', eis: 2017, built: [1994, 2020], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 6400, cruiseKmh: 871, mtowKg: 233000, takeoffM: 2600,
+    etopsMin: 240, listPriceUsdM: 60, lease: { ageYears: 18, usdK: 380 }, fleetWeight: 60,
+    fuelKgPerHour: 5800, maintUsdPerBlockHour: 1800, payloadT: 61.5,
+  },
+  {
+    id: 'B77W-F', icao: 'B77W', manufacturer: 'Boeing', name: '777-300ERSF (converted)', category: 'widebody',
+    engines: 'GE90-115B', eis: 2023, built: [2004, 2023], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 7400, cruiseKmh: 892, mtowKg: 351535, takeoffM: 3050,
+    etopsMin: 330, listPriceUsdM: 130, lease: { ageYears: 15, usdK: 900 }, fleetWeight: 30,
+    fuelKgPerHour: 7900, maintUsdPerBlockHour: 2400, payloadT: 101.6,
+  },
+  {
+    id: 'A35F', icao: 'A35K', manufacturer: 'Airbus', name: 'A350F', category: 'widebody',
+    engines: 'Trent XWB-97', eis: 2027, built: [2026, null], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 8700, cruiseKmh: 903, mtowKg: 319000, takeoffM: 2800,
+    etopsMin: 370, listPriceUsdM: 450, lease: { ageYears: 1, usdK: 1500 }, fleetWeight: 50,
+    fuelKgPerHour: 7000, maintUsdPerBlockHour: 2000, payloadT: 111,
+  },
+  {
+    id: 'B778-F', icao: 'B778', manufacturer: 'Boeing', name: '777-8F', category: 'widebody',
+    engines: 'GE9X', eis: 2028, built: [2027, null], retired: null,
+    seats: { typical: 0, max: 0 }, rangeKm: 8165, cruiseKmh: 905, mtowKg: 365000, takeoffM: 3050,
+    etopsMin: 330, listPriceUsdM: 460, lease: { ageYears: 1, usdK: 1600 }, fleetWeight: 50,
+    fuelKgPerHour: 7600, maintUsdPerBlockHour: 2100, payloadT: 112,
   },
 ];
 

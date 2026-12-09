@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AIRLINE_LESSOR } from '../../engine/market';
 import { useTranslation } from 'react-i18next';
-import { AIRCRAFT_TYPES, getAircraftType, type AircraftCategory, type AircraftType } from '../../data/aircraft';
+import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../../data/aircraft';
 import { newPriceUsd, orderBlock, PAYMENT_PLAN } from '../../data/factory';
 import { standardCabin, stylesFor, totalSeats, type CabinStyle } from '../../engine/cabins';
 import type { CommandError } from '../../engine/commands';
@@ -18,10 +18,14 @@ import { cabinText } from './cabinText';
 import { MarketCycleNote } from './MarketCycle';
 import { SaleCheckFact } from './Maintenance';
 
-type Filter = 'all' | AircraftCategory;
-const FILTERS: Filter[] = ['all', 'turboprop', 'regional', 'narrowbody', 'widebody'];
+export type Filter = 'all' | AircraftCategory | 'freighter';
+const FILTERS: Filter[] = ['all', 'turboprop', 'regional', 'narrowbody', 'widebody', 'freighter'];
 
-function CategoryFilter({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
+/** Does a type pass the filter? Categories list passenger aircraft, "freighter" the freighters (Phase 11.5b). */
+export const passesFilter = (type: AircraftType, filter: Filter): boolean =>
+  filter === 'all' || (filter === 'freighter' ? isFreighter(type) : !isFreighter(type) && type.category === filter);
+
+export function CategoryFilter({ value, onChange }: { value: Filter; onChange: (f: Filter) => void }) {
   const { t } = useTranslation();
   return <Segmented label={t('fleet.filter')} value={value} options={FILTERS.map((v) => ({ value: v, label: t(`fleet.category.${v}`) }))} onChange={onChange} />;
 }
@@ -33,7 +37,7 @@ export function BuyUsed({ game, airline, hubRunwayM }: { game: GameState; airlin
   const [asking, setAsking] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const offers = useMemo(
-    () => game.market.sales.filter((o) => filter === 'all' || getAircraftType(o.typeId).category === filter).sort((a, b) => a.priceUsd - b.priceUsd),
+    () => game.market.sales.filter((o) => passesFilter(getAircraftType(o.typeId), filter)).sort((a, b) => a.priceUsd - b.priceUsd),
     [game.market.sales, filter],
   );
   const buy = async (offer: SaleOffer) => {
@@ -85,8 +89,12 @@ function SaleCard({
         <dd className="mono">
           {offer.builtYear} ({t('fleet.age', { count: yearOf(game.time) - offer.builtYear })})
         </dd>
-        <dt>{t('fleet.cabin')}</dt>
-        <dd className="mono">{cabinText(offer.cabin)}</dd>
+        {offer.cabin.length > 0 && (
+          <>
+            <dt>{t('fleet.cabin')}</dt>
+            <dd className="mono">{cabinText(offer.cabin)}</dd>
+          </>
+        )}
         <dt>{t('fleet.range')}</dt>
         <dd className="mono">{formatNumber(language, type.rangeKm)} km</dd>
         <dt>{t('fleet.takeoff')}</dt>
@@ -123,7 +131,7 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
   const { t } = useTranslation();
   const [filter, setFilter] = useState<Filter>('all');
   const year = yearOf(game.time);
-  const types = AIRCRAFT_TYPES.filter((type) => filter === 'all' || type.category === filter);
+  const types = AIRCRAFT_TYPES.filter((type) => passesFilter(type, filter));
   const orderable = types.filter((type) => !orderBlock(type, year)).sort((a, b) => a.manufacturer.localeCompare(b.manufacturer) || a.listPriceUsdM - b.listPriceUsdM);
   const blocked = types.filter((type) => {
     const b = orderBlock(type, year);
@@ -253,7 +261,7 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
             </button>
           </div>
         </div>
-        <label className="field">
+        {type.payloadT === undefined && <label className="field">
           <span className="field__label">{t('fleet.orderCabin', { seats: totalSeats(cabin) })}</span>
           <select className="input" value={style} onChange={(e) => setStyle(e.target.value as CabinStyle)}>
             {styles.map((s) => (
@@ -262,7 +270,7 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
               </option>
             ))}
           </select>
-        </label>
+        </label>}
       </div>
       <p className="muted small">
         {t('fleet.paymentPlan', {

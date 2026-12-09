@@ -29,15 +29,17 @@ import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } 
 import { acquireSlots, buySlots, ensureSlots, requestSlots, type SlotShortfall } from './slots';
 import { takeOver, type TakeoverError } from './takeover';
 import { defaultLivery, repaint, setLivery, type LiveryError, type RepaintError } from './livery';
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { ECB_RATES } from '../data/currencies';
 import { regulatedRange } from '../data/eras';
 import { currencyAt } from '../data/fxHistory';
 import { priceLevelAt } from './era';
 import { registrationPattern } from '../data/registrations';
 import { book, nextId, postMessage, schedule } from './core';
-import { checkRoute, roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
-import { aircraftHours, autoPlanAircraft, grounded, inRefit, makeDetailed, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
+import { roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
+import type { Airport } from '../data/types';
+import { convertAircraft, type ConversionError } from './conversion';
+import { aircraftHours, autoPlanAircraft, checkLegs, grounded, inRefit, makeDetailed, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
 import { distanceKm } from './geo';
 import { convert, money, roundNice, type FxRates, type Money } from './money';
 import { newFinance } from './operations';
@@ -103,6 +105,8 @@ export interface RouteSettings {
   /** Seasonal route (2026-12-10): summer or winter only, optionally between two dates; null = all year (changing a
    * route: undefined keeps its setting). */
   season?: RouteSeason | null;
+  /** A freighter route (Phase 11.5b), optionally with one stop; fixed once the route is open. */
+  freight?: { viaId?: string };
 }
 
 export interface OpenRoute {
@@ -547,6 +551,13 @@ export interface SetCargoRate {
   payload: { rate: number | null; routeId?: string | null };
 }
 
+/** Converts an owned passenger aircraft into a freighter at a conversion shop (Phase 11.5b). */
+export interface ConvertAircraft {
+  type: 'ConvertAircraft';
+  airlineId: string;
+  payload: { aircraftId: string };
+}
+
 /** Charter (Phase 11.4): bid for a tender (price in the airline's book currency), withdraw a bid, break a contract. */
 export interface CharterCommand {
   type: 'BidCharter' | 'WithdrawCharterBid' | 'BreakCharter';
@@ -571,7 +582,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -611,6 +622,8 @@ export type CommandError =
   | 'alreadyRealClock'
   | 'inRefit'
   | 'cabinUnchanged'
+  | 'freightRoute'
+  | ConversionError
   | CabinError
   | FleetError
   | MaintError
@@ -888,6 +901,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       } else delete a.spare;
       return { ok: true };
     }
+    case 'ConvertAircraft': {
+      const r = convertAircraft(state, command.airlineId, command.payload.aircraftId);
+      return r.ok ? { ok: true } : fail(r.error);
+    }
     case 'SetCargoRate': {
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');
@@ -1094,6 +1111,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const route = state.routes[command.payload.routeId];
       if (!route || route.airlineId !== command.airlineId) return fail('routeUnknown');
       if (route.charter) return fail('charterRoute');
+      if (route.freight) return fail('freightRoute');
       const from = world.airportById.get(route.originId);
       const to = world.airportById.get(route.destinationId);
       if (!from || !to) return fail('airportUnknown');
@@ -1362,8 +1380,15 @@ export function validateRoute(
   if (seasonProblem(settings.season ?? undefined)) return 'seasonInvalid';
   const existing = exceptRouteId ? state.routes[exceptRouteId] : undefined;
   const season = settings.season === undefined ? existing?.season : (settings.season ?? undefined);
+  const freight = existing ? existing.freight : settings.freight;
+  let via: Airport | undefined;
+  if (freight?.viaId) {
+    via = world.airportById.get(freight.viaId);
+    if (!via) return 'airportUnknown';
+    if (via.id === from.id || via.id === to.id) return 'sameAirport';
+  }
   if (state.options.scheduling === 'detailed') {
-    const base: Route = existing ?? { ...draftRoute(airlineId, from, to), id: '' };
+    const base: Route = existing ?? { ...draftRoute(airlineId, from, to, freight ? { ...freight, via } : undefined), id: '' };
     const route: Route = { ...base };
     if (season) route.season = season;
     else delete route.season;
@@ -1374,21 +1399,31 @@ export function validateRoute(
   if (stationOf(airline, aircraft) !== originId) return 'aircraftElsewhere';
   if (!Number.isInteger(settings.frequency) || settings.frequency < 1 || settings.frequency > MAX_FREQUENCY) return 'frequencyInvalid';
   const type = getAircraftType(aircraft.typeId);
-  const problem = checkRoute(world, type, from, to);
+  if (isFreighter(type) !== !!freight) return freight ? 'freighterNeeded' : 'passengerAircraftNeeded';
+  const problem = checkLegs(world, type, { originId: from.id, destinationId: to.id, ...(freight ? { freight } : {}) });
   if (problem) return problem;
-  const hours = aircraftHours(state, aircraft.id, exceptRouteId, season) + roundTripHours(type, distanceKm(from, to)) * settings.frequency;
+  const km = via ? distanceKm(from, via) + distanceKm(via, to) : distanceKm(from, to);
+  const hours = aircraftHours(state, aircraft.id, exceptRouteId, season) + roundTripHours(type, km) * settings.frequency;
   if (hours > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return 'aircraftBusy';
   return null;
 }
 
 /** A route that is not saved yet (for checks and forecasts in the planner). */
-export function draftRoute(airlineId: string, from: { id: string; lat: number; lon: number }, to: { id: string; lat: number; lon: number }): Route {
+export function draftRoute(
+  airlineId: string,
+  from: { id: string; lat: number; lon: number },
+  to: { id: string; lat: number; lon: number },
+  freight?: { viaId?: string; via?: { lat: number; lon: number } },
+): Route {
+  const via = freight?.via;
   return {
     id: 'draft',
     airlineId,
     originId: from.id,
     destinationId: to.id,
-    distanceKm: Math.round(distanceKm(from, to)),
+    // A freighter route with a stop: the distance flown (both legs).
+    distanceKm: Math.round(via ? distanceKm(from, via) + distanceKm(via, to) : distanceKm(from, to)),
+    ...(freight ? { freight: freight.viaId ? { viaId: freight.viaId } : {} } : {}),
     aircraftId: '',
     frequency: 0,
     fareFactor: 1,
@@ -1402,8 +1437,10 @@ function openRoute(state: GameState, world: EngineWorld, airlineId: string, p: O
   const error = validateRoute(state, world, airlineId, p.destinationId, p);
   if (error) return fail(error);
   const airline = state.airlines[airlineId]!;
-  // Charter routes (Phase 11.4) don't count: a scheduled route can fly to the same airport.
-  const routes = Object.values(state.routes).filter((r) => r.airlineId === airlineId && !r.charter);
+  // Charter routes (Phase 11.4) don't count: a scheduled route can fly to the same airport. A freighter route (11.5b)
+  // can fly where a passenger route flies (one of each kind per pair).
+  const all = Object.values(state.routes).filter((r) => r.airlineId === airlineId && !r.charter);
+  const routes = all.filter((r) => !!r.freight === !!p.freight);
   const originId = p.originId ?? airline.hubId;
   // One route per pair of airports (either way round).
   if (routes.some((r) => (r.originId === originId && r.destinationId === p.destinationId) || (r.originId === p.destinationId && r.destinationId === originId))) {
@@ -1411,12 +1448,13 @@ function openRoute(state: GameState, world: EngineWorld, airlineId: string, p: O
   }
   const from = world.airportById.get(originId)!;
   const to = world.airportById.get(p.destinationId)!;
-  // Flight numbers: outbound odd (101, 103 …), return = outbound + 1, like most airlines.
-  const used = new Set(routes.map((r) => r.flightNumber));
-  let flightNumber = 101;
+  // Flight numbers: outbound odd (101, 103 …), return = outbound + 1, like most airlines; freighters from 8001 (many
+  // cargo airlines use 8000s).
+  const used = new Set(all.map((r) => r.flightNumber));
+  let flightNumber = p.freight ? 8001 : 101;
   while (used.has(flightNumber)) flightNumber += 2;
   const route: Route = {
-    ...draftRoute(airlineId, from, to),
+    ...draftRoute(airlineId, from, to, p.freight ? { ...p.freight, via: p.freight.viaId ? world.airportById.get(p.freight.viaId) : undefined } : undefined),
     id: nextId(state, 'R'),
     aircraftId: p.aircraftId,
     frequency: p.frequency,

@@ -69,6 +69,8 @@ const EU261_FROM_DAY = '2005-02-17';
 /** Cabin crew on one flight (EU: one per 50 seats; long-haul service and premium cabins need more). */
 export function cabinCrewPerFlight(type: AircraftType, seats: number, cabin?: Parameters<typeof premiumCrew>[1]): number {
   const wide = type.category === 'widebody';
+  // Freighters (Phase 11.5b) fly with pilots only.
+  if (type.payloadT !== undefined) return 0;
   return Math.max(1, Math.ceil(seats / (wide ? 35 : 50))) + (cabin ? premiumCrew(type, cabin) : 0);
 }
 

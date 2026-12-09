@@ -1314,8 +1314,36 @@ Managers' job market: arrivals and stays are modelled (executive searches for ai
   PVG ≈ 90 %, JFK ≈ 65 %), freight ≈ 4.7 % of revenue (≈ €107 m a year). Austrian doesn't publish its own cargo
   tonnage (it is in Lufthansa Cargo's figures), so this is checked against Vienna's 125 kt of belly cargo of all
   airlines and Lufthansa Group's cargo share of revenue, not against an Austrian figure.
-- Simplifications: no volume/density, no special cargo (pharma, dangerous goods, live animals) yet; freight doesn't
-  change planes at the player's hub; freighters, conversions and cargo contracts come in 11.5b/c.
+- Simplifications: no volume/density, no special cargo (pharma, dangerous goods, live animals) yet; belly freight
+  doesn't change planes between two passenger flights (it does onto freighters since 11.5b); cargo contracts come in 11.5c.
+
+## Own freighters and conversions (Phase 11.5b, 2026-12-10)
+- **Freighter types** (`src/data/aircraft.ts`, `aircraftHistorical.ts`): payload, range at that payload, list price,
+  lease rate and fuel burn from manufacturers' freighter brochures / airport-planning documents and press releases
+  (Boeing 777F, 767-300F, 777-8F; Airbus A350F, A330-200F; ATR 72-600F), conversion houses' brochures for converted
+  types (737-800BCF, A320/A321P2F, 757-200SF, 767-300BCF, A330-300P2F, 777-300ERSF) and historical figures for the
+  707-320C, DC-8-63F, 747-200F, 727-200F, DC-10-30F and A300B4F. Rounded facts, typed in by hand.
+- **Conversion programmes** (`CONVERSIONS` in `src/data/cargo.ts`): shop, price (USD of a given year), days in the
+  shop, youngest airframe taken, years the programme ran: Boeing BCF, IAI Bedek, AEI, Mammoth, Precision, EFW (Airbus),
+  Pemco, from the programmes' announcements and trade press (e.g. 737-800BCF ≈ US$ 4.5 m, A321P2F ≈ US$ 6 m, 777-300ERSF
+  ≈ US$ 35 m; 3–5 months in the shop). The waiting list (`conversionWaitMonths`): ≈ 10 months during the 2021–26
+  e-commerce boom (conversion houses sold out years ahead), 8 in 2027, 6 in 2028, then 3 — modelled.
+- **Market**: about one lease/sale offer in ten is a freighter (roughly freighters' share of leased jets), from its own
+  random numbers (the passenger market of a game stays as before); converted airframes are at least the programme's
+  minimum age + 3 years old. Factory freighters (777F, 767F, A350F, 777-8F, ATR 72F) can be ordered; converted types
+  can't (convert your own aircraft or lease/buy a converted one).
+- **Freighter routes** (modelled): out and back or with one stop (75 min on the ground). Every pair of stops along the
+  route is a market (11.5a's markets, rates and rivals); freight changes onto the freighter at the station from the
+  airline's other flights there (belly or freighter) when the detour is ≤ 1.4 × the direct distance, the connection
+  winning 35 % of what a direct flight would and using at most 30 % of the feeding flight's space. Each leg is filled
+  to at most 90 % (weight), cut in proportion. Freight handling × 1.5 for connecting freight; no extra fuel for the
+  freight (a freighter's burn already includes a typical payload); no cabin crew.
+- **Check** (Austrian, Sept 2027, 737-800BCF daily VIE–LCA–TLV at 22:00): ≈ 150 t a leg a week (≈ 90 % full, about
+  half of it changing aircraft at Vienna from Austrian's long-haul holds), revenue ≈ €600 k a week, flight costs ≈
+  €470 k: after the lease and crews roughly break-even to slightly positive, which matches narrow-body freighters
+  being thin businesses outside integrator networks. Loads may be optimistic (real narrow-body freighters fly ≈ 60–70 %).
+- Simplifications: no volume limits (a narrow-body freighter fills by volume before weight), no ULD/pallet positions,
+  no special cargo; the map draws a stop route as one line.
 
 ## How to refresh the data
 ```bash

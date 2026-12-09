@@ -277,6 +277,13 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.orderCancelled', { ...p, amount: money(p) });
       case 'bought':
         return t('msg.bought', { ...p, amount: money(p), date: date(p.deliveryAt) });
+      // Passenger-to-freighter conversions (Phase 11.5b).
+      case 'conversionBooked':
+        return t('msg.conversionBooked', { ...p, amount: money(p), start: date(p.startAt), until: date(p.until) });
+      case 'conversionStarted':
+        return t('msg.conversionStarted', { ...p, until: date(p.until) });
+      case 'conversionDone':
+        return t('msg.conversionDone', p);
       case 'sold':
       case 'scrapped':
         return t(`msg.${m.kind}`, { ...p, amount: money(p) });

@@ -13,6 +13,8 @@
 
 /** The licence family a type belongs to (pilots can fly every type of their family). */
 export function ratingFamily(typeId: string): string {
+  // A freighter shares its passenger version's type rating (Phase 11.5b).
+  typeId = typeId.replace(/-(F|BCF)$/, '');
   if (/^(A31[89]|A32[01]|A19N|A20N|A21N)/.test(typeId)) return 'A320';
   if (/^B73[6789]|^B3[789X]M/.test(typeId)) return 'B737NG';
   if (/^B73[345]/.test(typeId)) return 'B737CL';

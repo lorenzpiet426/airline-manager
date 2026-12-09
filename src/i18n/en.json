@@ -347,7 +347,10 @@
     "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}.",
     "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model.",
     "managementMeeting": "Management meeting: {{issues}} matters need attention, {{waiting}} proposals wait for you (Management).",
-    "headhuntDone": "Your headhunter found {{count}} candidates for head of {{deptName}}."
+    "headhuntDone": "Your headhunter found {{count}} candidates for head of {{deptName}}.",
+    "conversionBooked": "{{registration}} ({{type}}) booked for conversion to a {{to}} at {{shop}}: {{amount}} paid; in the shop from {{start}} until {{until}}.",
+    "conversionStarted": "{{registration}} has gone into the conversion shop at {{shop}} (back on {{until}}); its passenger flights have ended.",
+    "conversionDone": "{{registration}} is back from conversion: the {{from}} is now a {{to}}. Plan its freighter routes on the Cargo screen."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -570,7 +573,14 @@
     "tooManyLayouts": "At most three standard layouts per aircraft type.",
     "wrongType": "This layout is for another aircraft type.",
     "searchRunning": "A headhunter is already searching for this department.",
-    "seasonInvalid": "The season dates aren’t valid: they must lie inside the chosen IATA season and be at least two weeks apart."
+    "seasonInvalid": "The season dates aren’t valid: they must lie inside the chosen IATA season and be at least two weeks apart.",
+    "freighterNeeded": "A freighter route needs a freighter.",
+    "passengerAircraftNeeded": "Freighters can only fly freighter routes (Cargo screen).",
+    "aircraftConverting": "This aircraft is in the conversion shop.",
+    "freightRoute": "A freighter route has no passenger fares (set its freight rate on the Cargo screen).",
+    "noConversion": "No conversion programme takes this type now.",
+    "tooYoung": "Too young to convert: conversion shops take this type from {{age}} years old (it is worth more carrying passengers).",
+    "converting": "This aircraft is already booked for conversion."
   },
   "fleet": {
     "title": "Fleet",
@@ -596,7 +606,8 @@
       "turboprop": "Turboprop",
       "regional": "Regional jet",
       "narrowbody": "Narrow-body",
-      "widebody": "Wide-body"
+      "widebody": "Wide-body",
+      "freighter": "Freighters"
     },
     "leased": "Lease signed! Your {{type}} will be registered as {{registration}}.",
     "range": "Range",
@@ -643,7 +654,8 @@
       "extend": "Extend lease",
       "cancel": "Cancel order",
       "buy": "Buy",
-      "order": "Order"
+      "order": "Order",
+      "convert": "Convert to freighter"
     },
     "ask": {
       "return_one": "Return this aircraft to the lessor now? The lessor charges {{fee}} (60 % of the rent still owed) and pays back the deposit of {{deposit}}. Its flights on {{count}} route are cancelled.",
@@ -656,7 +668,9 @@
       "cancel": "Cancel the order? The {{lost}} already paid is lost (deposits are not refunded).",
       "buy": "Buy for {{price}}, paid now? It arrives on {{date}} after inspection, paperwork and repaint.",
       "order_one": "Order {{count}} {{type}} for {{total}}? {{now}} deposit now, the first aircraft arrives on {{first}}.",
-      "order_other": "Order {{count}} {{type}} for {{total}}? {{now}} deposit now, the first aircraft arrives on {{first}}."
+      "order_other": "Order {{count}} {{type}} for {{total}}? {{now}} deposit now, the first aircraft arrives on {{first}}.",
+      "convert_one": "Convert to a {{to}} at {{shop}} for {{price}} (paid now)? The shop has a waiting list of about {{wait}} months: in the shop from {{start}} until {{until}}. It keeps flying passengers until then; its flights on {{count}} route end when it goes into the shop.",
+      "convert_other": "Convert to a {{to}} at {{shop}} for {{price}} (paid now)? The shop has a waiting list of about {{wait}} months: in the shop from {{start}} until {{until}}. It keeps flying passengers until then; its flights on {{count}} routes end when it goes into the shop."
     },
     "buyIntro": "Used aircraft for sale by lessors and traders, priced around their market value. You pay the full price now; the aircraft is yours, so there is no rent, but it is written off in your accounts over its remaining life.",
     "orderIntro": "New aircraft from the manufacturers. The order books are full: popular jets ordered today arrive years from now. You pay a 1 % deposit now, pre-delivery payments (30 %) in the two years before delivery and the rest on delivery. Prices are typical prices after discounts (about half the list price); bigger orders get a bit more off.",
@@ -667,7 +681,8 @@
       "notBuilt": "no longer built",
       "freighter": "freighter",
       "notInService": "not yet available",
-      "eastBloc": "Soviet type: not for sale to Western airlines before 1992"
+      "eastBloc": "Soviet type: not for sale to Western airlines before 1992",
+      "converted": "converted (from a conversion shop or the used market)"
     },
     "orderNote": "Backlog years and prices are modelled from public news reports (manufacturers' order files may not be reused). Leasing (also new aircraft from lessors) and buying used are the quick ways to grow.",
     "boughtNotice": "{{type}} bought.",
@@ -694,6 +709,12 @@
       "tight": "Aircraft are scarce this month: airlines are short of aircraft, few are on offer and rents and prices are about {{pct}} % higher than usual. The market changes every month.",
       "normal": "A normal market this month. How many aircraft are on offer changes every month with the industry's ups and downs.",
       "plenty": "Plenty of aircraft this month: airlines are parking and returning aircraft in the downturn, so many are on offer at about {{pct}} % lower rents and prices."
+    },
+    "freighterPayload": "Freighter · {{tonnes}} t payload",
+    "conversion": {
+      "title": "Conversion",
+      "booked": "{{shop}}: in the shop {{start}} – {{until}}",
+      "inShop": "In the shop at {{shop}} until {{until}}"
     }
   },
   "network": {
@@ -3915,6 +3936,28 @@
     "kind": {
       "belly": "holds",
       "freighter": "freighter"
+    },
+    "freighters": {
+      "title": "Your freighters",
+      "intro": "Freighter routes start at your hub or a base and fly out and back, or with one stop on the way (e.g. Vienna – Dubai – Hong Kong). Every market along the route sends freight, and freight from your other flights at the station changes onto the freighter. Each leg is filled to at most 90 %.",
+      "none": "You have no freighters yet: lease or buy one (Fleet, filter \"Freighters\"), order a factory freighter, or convert an owned older passenger aircraft (fleet card: \"Convert to freighter\").",
+      "toFleet": "To the fleet",
+      "flights": "Flights a week",
+      "flightResult": "Flight result",
+      "noFlights": "No flights this week.",
+      "outlook": "A typical week: freight revenue {{revenue}}, flight costs {{costs}}, result {{result}} (before crews, the aircraft and overheads).",
+      "outlookNote": "Forecast with today's fuel price, economy and season.",
+      "askClose": "Close this freighter route? Its flights end at once.",
+      "close": "Close route",
+      "plan": "Plan a freighter route",
+      "destination": "Destination",
+      "change": "Change",
+      "stop": "Stop on the way (optional)",
+      "stopHint": "Freight is loaded and unloaded there too (75 minutes on the ground). Each leg must be in the freighter's range.",
+      "noStop": "No stop",
+      "open": "Open freighter route",
+      "dirLine": "space {{capacity}} t a week; on board: {{legs}}; revenue {{revenue}}",
+      "connecting": "changes aircraft"
     }
   }
 }

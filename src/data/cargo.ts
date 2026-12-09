@@ -629,3 +629,56 @@ export const CARGO_AIRLINES: readonly CargoAirline[] = [
     color: '#1f3c88',
   },
 ];
+
+// ─── Freighters (Phase 11.5b) ──────────────────────────────────────────────────
+
+/** Freight that changes aircraft at the airline's hub or base: share of the market between a feeder airport and the
+ * freighter's destination that the connection can win (before shippers compare it with the others). */
+export const CONNECT_PULL = 0.35;
+/** At most this share of a feeder flight's space carries freight for connecting freighters. */
+export const FEEDER_SHARE = 0.3;
+/** A connection via the hub only counts when the detour is at most this much longer than the direct way. */
+export const CONNECT_DETOUR = 1.4;
+
+/**
+ * Passenger-to-freighter conversion programmes (shop price in USD of `priceYear`, days in the shop, the youngest
+ * aircraft converted, the years the programme takes aircraft). Prices and times from the programmes' public figures
+ * (Boeing BCF, Airbus/EFW P2F, IAI Bedek, AEI, Mammoth, Precision); see docs/DATA_SOURCES.md.
+ */
+export interface Conversion {
+  from: readonly string[];
+  to: string;
+  shop: string;
+  costUsdM: number;
+  priceYear: number;
+  days: number;
+  minAge: number;
+  since: number;
+  until?: number;
+}
+export const CONVERSIONS: readonly Conversion[] = [
+  { from: ['B738'], to: 'B738-F', shop: 'Boeing / IAI Bedek / AEI', costUsdM: 4.5, priceYear: 2024, days: 100, minAge: 12, since: 2018 },
+  { from: ['A320'], to: 'A320-F', shop: 'EFW (Elbe Flugzeugwerke)', costUsdM: 5, priceYear: 2024, days: 100, minAge: 15, since: 2022 },
+  { from: ['A321'], to: 'A321-F', shop: 'EFW (Elbe Flugzeugwerke)', costUsdM: 6, priceYear: 2024, days: 110, minAge: 15, since: 2020 },
+  { from: ['B752'], to: 'B752-F', shop: 'Precision Aircraft Solutions', costUsdM: 4, priceYear: 2015, days: 90, minAge: 15, since: 2001 },
+  { from: ['B763'], to: 'B763-BCF', shop: 'Boeing / IAI Bedek', costUsdM: 14, priceYear: 2018, days: 120, minAge: 15, since: 2008 },
+  { from: ['A333'], to: 'A333-F', shop: 'EFW (Elbe Flugzeugwerke)', costUsdM: 16, priceYear: 2022, days: 130, minAge: 12, since: 2017 },
+  { from: ['A332'], to: 'A332-F', shop: 'EFW (Elbe Flugzeugwerke)', costUsdM: 15, priceYear: 2022, days: 130, minAge: 12, since: 2017 },
+  { from: ['B77W'], to: 'B77W-F', shop: 'IAI Bedek / Mammoth', costUsdM: 35, priceYear: 2024, days: 150, minAge: 10, since: 2023 },
+  { from: ['B744'], to: 'B744-F', shop: 'Boeing / IAI Bedek', costUsdM: 25, priceYear: 2008, days: 140, minAge: 12, since: 2005, until: 2017 },
+  { from: ['MD11'], to: 'MD11-F', shop: 'Boeing (McDonnell Douglas)', costUsdM: 15, priceYear: 2000, days: 120, minAge: 5, since: 1994, until: 2010 },
+  { from: ['B722'], to: 'B722-F', shop: 'FedEx / Pemco', costUsdM: 3, priceYear: 1985, days: 80, minAge: 10, since: 1983, until: 2005 },
+  { from: ['DC10'], to: 'DC10-F', shop: 'McDonnell Douglas / Pemco', costUsdM: 8, priceYear: 1990, days: 100, minAge: 10, since: 1986, until: 2010 },
+  { from: ['A30B', 'A306'], to: 'A30B-F', shop: 'EADS EFW', costUsdM: 6, priceYear: 1995, days: 100, minAge: 12, since: 1990, until: 2012 },
+  { from: ['B742'], to: 'B742-F', shop: 'Boeing / Pemco', costUsdM: 10, priceYear: 1985, days: 120, minAge: 8, since: 1980, until: 2000 },
+  { from: ['DC86'], to: 'DC86-F', shop: 'McDonnell Douglas', costUsdM: 4, priceYear: 1975, days: 90, minAge: 6, since: 1975, until: 1995 },
+  { from: ['B703'], to: 'B703-F', shop: 'Boeing', costUsdM: 2.5, priceYear: 1972, days: 80, minAge: 5, since: 1970, until: 1990 },
+];
+
+/** Months to wait for a slot at the conversion shop: long in the 2021–2026 e-commerce boom, easing after it. */
+export function conversionWaitMonths(year: number): number {
+  if (year >= 2021 && year <= 2026) return 10;
+  if (year === 2027) return 8;
+  if (year === 2028) return 6;
+  return 3;
+}

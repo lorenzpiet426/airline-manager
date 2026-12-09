@@ -30,7 +30,7 @@ export const modelCabin = (airline: Airline, type: AircraftType): CabinLayout =>
  * in the order of the kinds.
  */
 export function modelDestinations(state: GameState, world: EngineWorld, airline: Airline, station: Airport, kinds: readonly DestinationKind[], count: number): Airport[] {
-  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && r.originId === station.id).map((r) => r.destinationId));
+  const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === station.id).map((r) => r.destinationId));
   const ok = (d: Airport) => closureAt(state, d, state.time, station).share < 0.5 && closureAt(state, station, state.time, d).share < 0.5;
   const real = world.realAirlines;
   const pax = (d: Airport) => real?.observedWeeklyPax(station.id, d.id) ?? real?.travellers?.(station.id, d.id)?.weekly ?? 0;

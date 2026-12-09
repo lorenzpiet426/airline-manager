@@ -207,7 +207,7 @@ describe('saves from before cabins', () => {
     for (const o of old.market.offers) delete (o as Partial<typeof o>).cabin;
     const upgraded = migrate(old)!;
     expect(upgraded.version).toBe(SAVE_VERSION);
-    expect(upgraded.market.offers.every((o) => o.cabin.length === 1 && o.cabin[0]!.cls === 'Y')).toBe(true);
+    expect(upgraded.market.offers.filter((o) => o.seats > 0).every((o) => o.cabin.length === 1 && o.cabin[0]!.cls === 'Y')).toBe(true);
     expect(Object.keys(upgraded.reputation)).toHaveLength(1);
   });
 });

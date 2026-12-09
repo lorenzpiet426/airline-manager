@@ -43,7 +43,9 @@ describe('aircraft values', () => {
     expect(orderBlock(getAircraftType('A320'), 2026)).toBe('notBuilt');
     expect(orderBlock(getAircraftType('SU95'), 2026)).toBe('sanctions');
     expect(orderBlock(getAircraftType('C919'), 2026)).toBe('chinaOnly');
-    expect(orderBlock(getAircraftType('B77L-F'), 2026)).toBe('freighter');
+    // Freighters (Phase 11.5b): factory freighters can be ordered, converted ones come from conversion shops.
+    expect(orderBlock(getAircraftType('B77L-F'), 2026)).toBeNull();
+    expect(orderBlock(getAircraftType('B738-F'), 2026)).toBe('converted');
   });
 });
 

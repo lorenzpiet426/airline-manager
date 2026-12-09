@@ -347,7 +347,10 @@
     "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}.",
     "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen.",
     "managementMeeting": "Managementsitzung: {{issues}} Themen brauchen Aufmerksamkeit, {{waiting}} Vorschläge warten auf dich (Management).",
-    "headhuntDone": "Dein Headhunter hat {{count}} Bewerbungen für die Leitung gefunden: {{deptName}}."
+    "headhuntDone": "Dein Headhunter hat {{count}} Bewerbungen für die Leitung gefunden: {{deptName}}.",
+    "conversionBooked": "{{registration}} ({{type}}) ist für den Umbau zur {{to}} bei {{shop}} gebucht: {{amount}} bezahlt; in der Werft von {{start}} bis {{until}}.",
+    "conversionStarted": "{{registration}} ist zum Umbau bei {{shop}} (zurück am {{until}}); ihre Passagierflüge sind beendet.",
+    "conversionDone": "{{registration}} ist vom Umbau zurück: aus der {{from}} wurde eine {{to}}. Plane ihre Frachtstrecken im Fracht-Bildschirm."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -570,7 +573,14 @@
     "tooManyLayouts": "Höchstens drei Standard-Kabinen pro Flugzeugtyp.",
     "wrongType": "Diese Kabine ist für einen anderen Flugzeugtyp.",
     "searchRunning": "Für diese Abteilung sucht schon ein Headhunter.",
-    "seasonInvalid": "Die Saisondaten passen nicht: Sie müssen in der gewählten IATA-Saison liegen und mindestens zwei Wochen auseinander sein."
+    "seasonInvalid": "Die Saisondaten passen nicht: Sie müssen in der gewählten IATA-Saison liegen und mindestens zwei Wochen auseinander sein.",
+    "freighterNeeded": "Eine Frachtstrecke braucht einen Frachter.",
+    "passengerAircraftNeeded": "Frachter fliegen nur Frachtstrecken (Fracht-Bildschirm).",
+    "aircraftConverting": "Dieses Flugzeug ist gerade im Umbau.",
+    "freightRoute": "Eine Frachtstrecke hat keine Passagiertarife (setze ihre Frachtrate im Fracht-Bildschirm).",
+    "noConversion": "Für diesen Typ gibt es gerade kein Umbauprogramm.",
+    "tooYoung": "Zu jung für den Umbau: Umbaubetriebe nehmen diesen Typ ab {{age}} Jahren (mit Passagieren ist es mehr wert).",
+    "converting": "Dieses Flugzeug ist schon für den Umbau gebucht."
   },
   "fleet": {
     "title": "Flotte",
@@ -596,7 +606,8 @@
       "turboprop": "Turboprop",
       "regional": "Regionaljet",
       "narrowbody": "Schmalrumpf",
-      "widebody": "Großraum"
+      "widebody": "Großraum",
+      "freighter": "Frachter"
     },
     "leased": "Leasingvertrag unterzeichnet! Deine {{type}} bekommt das Kennzeichen {{registration}}.",
     "range": "Reichweite",
@@ -643,7 +654,8 @@
       "extend": "Leasing verlängern",
       "cancel": "Bestellung stornieren",
       "buy": "Kaufen",
-      "order": "Bestellen"
+      "order": "Bestellen",
+      "convert": "Zum Frachter umbauen"
     },
     "ask": {
       "return_one": "Dieses Flugzeug jetzt an den Leasinggeber zurückgeben? Er verlangt {{fee}} (60 % der noch offenen Miete) und zahlt die Kaution von {{deposit}} zurück. Seine Flüge auf {{count}} Strecke fallen weg.",
@@ -656,7 +668,9 @@
       "cancel": "Bestellung stornieren? Die bereits bezahlten {{lost}} sind verloren (Anzahlungen gibt es nicht zurück).",
       "buy": "Für {{price}} kaufen, sofort bezahlt? Es kommt am {{date}} nach Prüfung, Papierkram und Neulackierung.",
       "order_one": "{{count}} {{type}} für {{total}} bestellen? {{now}} Anzahlung jetzt, das erste Flugzeug kommt am {{first}}.",
-      "order_other": "{{count}} {{type}} für {{total}} bestellen? {{now}} Anzahlung jetzt, das erste Flugzeug kommt am {{first}}."
+      "order_other": "{{count}} {{type}} für {{total}} bestellen? {{now}} Anzahlung jetzt, das erste Flugzeug kommt am {{first}}.",
+      "convert_one": "Bei {{shop}} für {{price}} (jetzt zu zahlen) zur {{to}} umbauen? Der Betrieb hat eine Warteliste von etwa {{wait}} Monaten: in der Werft von {{start}} bis {{until}}. Bis dahin fliegt es weiter Passagiere; seine Flüge auf {{count}} Strecke enden, wenn es in die Werft geht.",
+      "convert_other": "Bei {{shop}} für {{price}} (jetzt zu zahlen) zur {{to}} umbauen? Der Betrieb hat eine Warteliste von etwa {{wait}} Monaten: in der Werft von {{start}} bis {{until}}. Bis dahin fliegt es weiter Passagiere; seine Flüge auf {{count}} Strecken enden, wenn es in die Werft geht."
     },
     "buyIntro": "Gebrauchte Flugzeuge von Leasinggebern und Händlern, um ihren Marktwert. Du zahlst den vollen Preis jetzt; das Flugzeug gehört dir, also keine Miete, aber es wird in deiner Buchhaltung über seine restliche Lebensdauer abgeschrieben.",
     "orderIntro": "Neue Flugzeuge von den Herstellern. Die Auftragsbücher sind voll: Beliebte Jets, die heute bestellt werden, kommen erst in Jahren. Du zahlst jetzt 1 % Anzahlung, Vorauszahlungen (30 %) in den zwei Jahren vor der Auslieferung und den Rest bei der Auslieferung. Die Preise sind typische Preise nach Rabatt (etwa der halbe Listenpreis); größere Bestellungen bekommen etwas mehr Rabatt.",
@@ -667,7 +681,8 @@
       "notBuilt": "wird nicht mehr gebaut",
       "freighter": "Frachter",
       "notInService": "noch nicht verfügbar",
-      "eastBloc": "Sowjetischer Typ: vor 1992 nicht an westliche Airlines verkauft"
+      "eastBloc": "Sowjetischer Typ: vor 1992 nicht an westliche Airlines verkauft",
+      "converted": "umgebaut (vom Umbaubetrieb oder Gebrauchtmarkt)"
     },
     "orderNote": "Wartezeiten und Preise sind aus öffentlichen Nachrichten modelliert (die Bestelllisten der Hersteller dürfen nicht übernommen werden). Leasing (auch neue Flugzeuge von Leasinggebern) und Gebrauchtkauf sind die schnellen Wege zu wachsen.",
     "boughtNotice": "{{type}} gekauft.",
@@ -694,6 +709,12 @@
       "tight": "Flugzeuge sind diesen Monat knapp: den Airlines fehlen Flugzeuge, es gibt wenige Angebote, und Mieten und Preise liegen etwa {{pct}} % über dem Üblichen. Der Markt ändert sich jeden Monat.",
       "normal": "Diesen Monat ein normaler Markt. Wie viele Flugzeuge angeboten werden, ändert sich jeden Monat mit dem Auf und Ab der Branche.",
       "plenty": "Diesen Monat gibt es viele Flugzeuge: in der Krise stellen Airlines Flugzeuge ab und geben sie zurück, darum gibt es viele Angebote zu etwa {{pct}} % niedrigeren Mieten und Preisen."
+    },
+    "freighterPayload": "Frachter · {{tonnes}} t Nutzlast",
+    "conversion": {
+      "title": "Umbau",
+      "booked": "{{shop}}: in der Werft {{start}} – {{until}}",
+      "inShop": "Im Umbau bei {{shop}} bis {{until}}"
     }
   },
   "network": {
@@ -3915,6 +3936,28 @@
     "kind": {
       "belly": "Bauch",
       "freighter": "Frachter"
+    },
+    "freighters": {
+      "title": "Deine Frachter",
+      "intro": "Frachtstrecken beginnen an deinem Drehkreuz oder einer Basis und fliegen hin und zurück oder mit einem Zwischenstopp (z. B. Wien – Dubai – Hongkong). Jeder Markt entlang der Strecke liefert Fracht, und Fracht von deinen anderen Flügen an der Station steigt auf den Frachter um. Jeder Abschnitt wird höchstens zu 90 % gefüllt.",
+      "none": "Du hast noch keine Frachter: lease oder kaufe einen (Flotte, Filter „Frachter“), bestelle einen Werksfrachter oder baue ein eigenes älteres Passagierflugzeug um (Flottenkarte: „Zum Frachter umbauen“).",
+      "toFleet": "Zur Flotte",
+      "flights": "Flüge pro Woche",
+      "flightResult": "Flugergebnis",
+      "noFlights": "Diese Woche keine Flüge.",
+      "outlook": "Eine typische Woche: Frachterlöse {{revenue}}, Flugkosten {{costs}}, Ergebnis {{result}} (vor Crews, Flugzeug und Gemeinkosten).",
+      "outlookNote": "Prognose mit dem heutigen Treibstoffpreis, der Wirtschaftslage und der Saison.",
+      "askClose": "Diese Frachtstrecke schließen? Ihre Flüge enden sofort.",
+      "close": "Strecke schließen",
+      "plan": "Frachtstrecke planen",
+      "destination": "Ziel",
+      "change": "Ändern",
+      "stop": "Zwischenstopp (optional)",
+      "stopHint": "Dort wird auch Fracht ein- und ausgeladen (75 Minuten am Boden). Jeder Abschnitt muss in der Reichweite des Frachters liegen.",
+      "noStop": "Kein Zwischenstopp",
+      "open": "Frachtstrecke eröffnen",
+      "dirLine": "Platz {{capacity}} t pro Woche; an Bord: {{legs}}; Erlöse {{revenue}}",
+      "connecting": "steigt um"
     }
   }
 }

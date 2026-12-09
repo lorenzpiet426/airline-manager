@@ -133,6 +133,8 @@ export function stylesFor(type: AircraftType): CabinStyle[] {
 
 /** A typical layout of a given style, filling the rest of the cabin with economy. */
 export function standardCabin(type: AircraftType, style: CabinStyle): CabinLayout {
+  // Freighters have no cabin (Phase 11.5b).
+  if (type.payloadT !== undefined) return [];
   const wide = isWide(type);
   const front: CabinSection[] = [];
   const rows = (share: number, product: SeatProduct, min: number) => Math.max(min, Math.round((type.seats.typical * share) / abreast(type, product)));
