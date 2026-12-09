@@ -1412,7 +1412,12 @@
       "refitAtCheck": "{{registration}} beim nächsten schweren Check (fällig {{due}}) auf „{{layout}}“ ({{cabin}}) umbauen: keine zusätzlichen Tage am Boden.",
       "refitNow": "{{registration}} jetzt auf „{{layout}}“ ({{cabin}}) umbauen: {{days}} Tage außer Betrieb.",
       "basePlan": "Eine Basis in {{airport}} ({{city}}) eröffnen, mit einer geleasten {{type}}, die von dort {{routes}} Strecken fliegt.",
-      "startupCharters": "Er bietet auch für Charterketten von Reiseveranstaltern ({{charters}}); gewonnene Ketten fliegen ihre Saison."
+      "startupCharters": "Er bietet auch für Charterketten von Reiseveranstaltern ({{charters}}); gewonnene Ketten fliegen ihre Saison.",
+      "startupStop": {
+        "routes": "Warum nicht größer: ein weiteres Flugzeug fände heute von hier keine Strecke, die sich lohnt (die Konkurrenz fliegt die gefragten Strecken schon), es würde Geld verlieren.",
+        "cash": "Warum nicht größer: das Geld für ein weiteres Flugzeug fehlt (Kaution oder Kaufpreis plus acht Wochen Kosten als Reserve).",
+        "pilots": "Warum nicht größer: Pilotinnen und Piloten für ein weiteres Flugzeug lassen sich nicht rechtzeitig einstellen und schulen."
+      }
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1452,7 +1457,8 @@
       "lease": "Leasing",
       "buy": "gebraucht kaufen",
       "order": "Bestellung beim Hersteller",
-      "option": "Kaufoption"
+      "option": "Kaufoption",
+      "mixed": "teils gebraucht kaufen, teils leasen"
     },
     "memo": {
       "week": "Ergebnis pro Woche",

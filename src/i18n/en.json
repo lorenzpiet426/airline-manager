@@ -1412,7 +1412,12 @@
       "refitAtCheck": "Refit {{registration}} to “{{layout}}” ({{cabin}}) with its next heavy check (due {{due}}): no extra days out of service.",
       "refitNow": "Refit {{registration}} to “{{layout}}” ({{cabin}}) now: {{days}} days out of service.",
       "basePlan": "Open a base at {{airport}} ({{city}}) with a leased {{type}} flying {{routes}} routes from there.",
-      "startupCharters": "It also bids for tour operators' charter series ({{charters}}); won series fly their season."
+      "startupCharters": "It also bids for tour operators' charter series ({{charters}}); won series fly their season.",
+      "startupStop": {
+        "routes": "Why not bigger: another aircraft would find no route that pays from here today (rivals already fly the busy routes), so it would lose money.",
+        "cash": "Why not bigger: the cash for another aircraft isn't there (its deposit or price plus eight weeks of costs in reserve).",
+        "pilots": "Why not bigger: pilots for another aircraft can't be hired and trained in time."
+      }
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1452,7 +1457,8 @@
       "lease": "lease",
       "buy": "buy used",
       "order": "factory order",
-      "option": "purchase option"
+      "option": "purchase option",
+      "mixed": "buy some used, lease the rest"
     },
     "memo": {
       "week": "Result a week",

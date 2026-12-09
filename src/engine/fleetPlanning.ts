@@ -982,31 +982,53 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
   // One plan for a strategy and a group of offers (one aircraft family, leased or bought).
   const buildPlan = (strategy: Strategy, list: FleetOption[], dests: Airport[]): ChoiceIdea | null => {
     list.sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats);
-    const type = list[0]!.type;
     const used = new Set<string>();
     const tendersTaken = new Set<string>();
     const fleet: PlanAircraft[] = [];
     let cash = 0;
     let weekly = 0;
+    // Why the plan stops growing (shown in the memo: a one-aircraft plan says why it isn't bigger).
+    let stop: 'routes' | 'cash' | 'pilots' | 'offers' = 'offers';
     for (const o of list.slice(0, 6)) {
       // Pilots for one more aircraft within six weeks of its arrival (its routes open when the crews are there).
-      if ((fleet.length + 1) * pilotsPerAircraft(o.type) > pilotsReadyBy(state, world, airline, hub.id, Math.max(o.arrival, ...fleet.map((x) => x.o.arrival)) + CREW_GRACE_DAYS * DAY)) break;
+      if ((fleet.length + 1) * pilotsPerAircraft(o.type) > pilotsReadyBy(state, world, airline, hub.id, Math.max(o.arrival, ...fleet.map((x) => x.o.arrival)) + CREW_GRACE_DAYS * DAY)) {
+        stop = 'pilots';
+        break;
+      }
       // Leisure: tour operators' charter series first (they fill the weekends of the season), then scheduled routes.
       const charters = strategy.charter ? planCharters(state, world, airline, o, hub, tendersTaken).slice(0, PLAN_CHARTERS_PER_AIRCRAFT) : [];
       const routes = fillAircraft(state, world, airline, o, hub, dests, used, cache, { freqs: strategy.frequencies, maxRoutes: strategy.routesPerAircraft, usedHours: charters.reduce((n, c) => n + c.hours, 0) });
-      if (!routes.length && !charters.length) break;
+      if (!routes.length && !charters.length) {
+        stop = 'routes';
+        break;
+      }
       const value = routes.reduce((n, r) => n + r.value, 0) + charters.reduce((n, c) => n + c.value, 0) - o.weeklyUsd - overhead;
-      if (value <= 0) break;
+      if (value <= 0) {
+        stop = 'routes';
+        break;
+      }
       // Cash: the deposits or prices, and a reserve of eight weeks of the plan's costs.
       const reserve = (weekly + o.weeklyUsd + overhead) * P.reserveWeeks * 2;
-      if ((cash + o.upfrontUsd + reserve) * toBook > airline.cash.amount * (weak && o.how === 'buy' ? 0.5 : 1)) break;
+      if ((cash + o.upfrontUsd + reserve) * toBook > airline.cash.amount * (weak && o.how === 'buy' ? 0.5 : 1)) {
+        stop = 'cash';
+        break;
+      }
       cash += o.upfrontUsd;
       weekly += o.weeklyUsd + overhead;
       for (const r of routes) used.add(r.d.id);
       for (const c of charters) tendersTaken.add(c.tenderId);
       fleet.push({ o, dests: routes.map((r) => r.d), freqs: routes.map((r) => r.freq), fares: routes.map((r) => r.fare), value, charters });
     }
+    return planFrom(strategy, fleet, stop);
+  };
+  const fleets = new Map<ChoiceIdea, PlanAircraft[]>();
+  const stops = new Map<ChoiceIdea, string>();
+  // The plan's memo and command for a chosen fleet (all leased, all bought, or some of each).
+  const planFrom = (strategy: Strategy, fleet: PlanAircraft[], stop: string): ChoiceIdea | null => {
     if (!fleet.length) return null;
+    const type = fleet[0]!.o.type;
+    const cash = fleet.reduce((n, a) => n + a.o.upfrontUsd, 0);
+    const weekly = fleet.reduce((n, a) => n + a.o.weeklyUsd + overhead, 0);
     // The first aircraft family's set-up (tooling, spares, manuals) once for the plan; its pilots' training is in the
     // crew costs and its engineering is the start-up's head office (2026-12-09: the extra-family cost of an established
     // airline counted both twice).
@@ -1020,11 +1042,12 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
     const charters = fleet.flatMap((a) => a.charters.map((c) => `${code(hub)}–${c.destination}`)).join(', ');
     const typeNames = [...new Set(fleet.map((a) => a.o.type.name))].join(', ');
     const costs = fleet.map((a) => costOverYears(state, a.o));
-    const how = fleet[0]!.o.how;
-    return {
+    const hows = new Set(fleet.map((a) => a.o.how));
+    const how = hows.size > 1 ? 'mixed' : fleet[0]!.o.how;
+    const idea: ChoiceIdea = {
       kind: 'startupPlan',
       target: 'startupPlan',
-      params: { type: typeNames, count: fleet.length, how, routes, strategy: strategy.id, ...(charters ? { charters } : {}) },
+      params: { type: typeNames, count: fleet.length, how, routes, strategy: strategy.id, stop, ...(charters ? { charters } : {}) },
       command: {
         type: 'StartupPlan',
         airlineId: airline.id,
@@ -1062,6 +1085,45 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
         },
       },
     };
+    fleets.set(idea, fleet);
+    stops.set(idea, stop);
+    return idea;
+  };
+  /**
+   * The same plan the other way (2026-12-10): the same aircraft count and routes, each aircraft bought instead of leased
+   * (or leased instead of bought) where the market has one of the family and the cash allows — the rest stays as it
+   * was, so a plan can be "buy some, lease the rest". Planning the other way from scratch gave a much smaller plan (one
+   * bought aircraft for one route next to two leased ones for six routes).
+   */
+  const otherWay = (strategy: Strategy, plan: ChoiceIdea): ChoiceIdea | null => {
+    const fleet = fleets.get(plan);
+    if (!fleet) return null;
+    const want = fleet[0]!.o.how === 'lease' ? 'buy' : 'lease';
+    const taken = new Set(fleet.map((a) => a.o.offerId));
+    const out: PlanAircraft[] = [];
+    let cash = 0;
+    let weekly = 0;
+    let swapped = 0;
+    for (const a of fleet) {
+      const routesValue = a.value + a.o.weeklyUsd + overhead;
+      const alt = offers
+        .filter((o) => o.how === want && !taken.has(o.offerId) && ratingFamily(o.type.id) === ratingFamily(a.o.type.id) && Math.abs(o.seats - a.o.seats) <= a.o.seats * 0.15 && o.arrival <= a.o.arrival + 60 * DAY)
+        .sort((x, y) => x.weeklyUsd - y.weeklyUsd)[0];
+      let pick = a.o;
+      if (alt) {
+        const reserve = (weekly + alt.weeklyUsd + overhead) * P.reserveWeeks * 2;
+        const fits = (cash + alt.upfrontUsd + reserve) * toBook <= airline.cash.amount * (weak && alt.how === 'buy' ? 0.5 : 1);
+        if (fits && routesValue - alt.weeklyUsd - overhead > 0) pick = alt;
+      }
+      if (pick !== a.o) {
+        taken.add(pick.offerId);
+        swapped++;
+      }
+      cash += pick.upfrontUsd;
+      weekly += pick.weeklyUsd + overhead;
+      out.push({ ...a, o: pick, value: routesValue - pick.weeklyUsd - overhead });
+    }
+    return swapped ? planFrom(strategy, out, stops.get(plan) ?? 'offers') : null;
   };
   // Three strategies of the model; for each the best aircraft family, leased and bought side by side.
   const chosen: ChoiceIdea[] = [];
@@ -1100,7 +1162,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
     fresh.sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0));
     const best = fresh[0]!;
     chosen.push(best);
-    const other = fresh.find((p) => p !== best && p.params.type === best.params.type && p.params.how !== best.params.how);
+    const other = otherWay(strategy, best);
     if (other) chosen.push(other);
   }
   // Nothing pays from this hub with this business model: the founders say so once (rather than an empty inbox), with

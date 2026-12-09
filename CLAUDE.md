@@ -1947,6 +1947,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-10 — Session 71 (fix: start-up plan's purchase option much smaller) ✅
+- Owner: a low-cost start-up plan opened many routes, its purchase option "1 737 for 1 route". Cause: the purchase next to
+  a lease plan was planned from scratch (more cash tied up → fewer aircraft). Now `otherWay` (fleetPlanning.ts) gives the
+  same aircraft count and routes, each aircraft bought instead of leased (or the reverse) where the market and the cash
+  allow, the rest as it was (`how: 'mixed'` = buy some, lease the rest). Every plan says why it isn't bigger
+  (`params.stop`: no more routes that pay / cash / pilots; `mgmt.proposal.startupStop`). Test in modelPlans.test.ts.
+- Seen: in today's tight market a low-cost start-up at Vienna, Warsaw or Rome often gets one aircraft on one or two
+  routes (more would lose money in the model); Berlin and Manchester sometimes none in December.
+
 ### 2026-12-09 — Session 70 (job market for managers, aircraft market cycle) ✅
 - Owner: always the same manager candidates (and always 3), always the same number of aircraft on offer (§7).
 - `src/data/managers.ts` (`ARRIVALS_PER_WEEK`, `STAY_WEEKS`, `MAX_CANDIDATES`, `FOREIGN_CANDIDATES`, `HEADHUNT`, more

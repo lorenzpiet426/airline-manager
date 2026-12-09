@@ -55,6 +55,17 @@ describe('business model plans', () => {
         expect(i.cabin!.reduce((n, c) => n + c.seats, 0)).toBeGreaterThanOrEqual(150);
       }
     }
+    // Lease and purchase side by side fly the same routes with the same number of aircraft (2026-12-10), and every plan
+    // says why it isn't bigger.
+    for (let i = 1; i < options.length; i++) {
+      const o = options[i]!;
+      const prev = options[i - 1]!;
+      if (o.params.strategy !== prev.params.strategy) continue;
+      expect(o.params.routes).toBe(prev.params.routes);
+      expect(o.params.count).toBe(prev.params.count);
+      expect(o.params.how).not.toBe(prev.params.how);
+    }
+    expect(options.every((o) => ['routes', 'cash', 'pilots', 'offers'].includes(String(o.params.stop)))).toBe(true);
     // Newcomers' promotion fares go to −30 %.
     expect(entryFares(state, { country: 'DE' }, { country: 'ES' }, state.airlines[airlineId])).toContain(0.7);
     expect(entryFares(state, { country: 'DE' }, { country: 'ES' })).not.toContain(0.7);

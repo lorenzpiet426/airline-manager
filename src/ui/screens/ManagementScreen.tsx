@@ -57,6 +57,7 @@ function useProposalText() {
         q.strategy ? `${t(`mgmt.strategy.${q.strategy}`)}: ${t(`mgmt.strategyHint.${q.strategy}`)}` : '',
         t('mgmt.proposal.startupPlan', { ...q, count: Number(q.count), how: t(`mgmt.how.${q.how}`) }),
         q.charters ? t('mgmt.proposal.startupCharters', { charters: q.charters }) : '',
+        q.stop && q.stop !== 'offers' ? t(`mgmt.proposal.startupStop.${q.stop}`) : '',
       ];
       return text.filter(Boolean).join(' ');
     }
