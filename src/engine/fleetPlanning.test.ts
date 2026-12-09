@@ -12,6 +12,7 @@ import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
+import { addCandidate } from './managers';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfAircraft } from './schedule';
@@ -65,7 +66,7 @@ function partnerWithAustrian(state: GameState, airlineId: string) {
 
 function hire(state: GameState, airlineId: string, dept: Department, skill: number) {
   const mg = state.airlines[airlineId]!.mgmt!;
-  const c = mg.candidates.find((x) => x.dept === dept)!;
+  const c = mg.candidates.find((x) => x.dept === dept) ?? addCandidate(state, world, state.airlines[airlineId]!, dept);
   c.skill = skill;
   expect(applyCommand(state, world, { type: 'HireManager', airlineId, payload: { candidateId: c.id } }).ok).toBe(true);
 }

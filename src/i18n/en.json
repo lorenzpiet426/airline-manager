@@ -345,7 +345,8 @@
     "occCover": "{{registration}} has a technical problem: {{by}} takes over its flights until it is repaired.",
     "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}.",
     "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model.",
-    "managementMeeting": "Management meeting: {{issues}} matters need attention, {{waiting}} proposals wait for you (Management)."
+    "managementMeeting": "Management meeting: {{issues}} matters need attention, {{waiting}} proposals wait for you (Management).",
+    "headhuntDone": "Your headhunter found {{count}} candidates for head of {{deptName}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -566,7 +567,8 @@
     "modelInvalid": "Unknown business model.",
     "layoutUnknown": "This layout no longer exists.",
     "tooManyLayouts": "At most three standard layouts per aircraft type.",
-    "wrongType": "This layout is for another aircraft type."
+    "wrongType": "This layout is for another aircraft type.",
+    "searchRunning": "A headhunter is already searching for this department."
   },
   "fleet": {
     "title": "Fleet",
@@ -685,6 +687,11 @@
       "intro": "From your fleet-plan orders: the right to order one more aircraft at the agreed price for a reserved delivery. Firm it up before the deadline (the 1 % fee counts as the deposit), or it lapses and the fee is lost.",
       "line": "{{type}} · delivery {{delivery}} · {{price}} · firm up by {{deadline}}",
       "firm": "Firm up"
+    },
+    "cycle": {
+      "tight": "Aircraft are scarce this month: airlines are short of aircraft, few are on offer and rents and prices are about {{pct}} % higher than usual. The market changes every month.",
+      "normal": "A normal market this month. How many aircraft are on offer changes every month with the industry's ups and downs.",
+      "plenty": "Plenty of aircraft this month: airlines are parking and returning aircraft in the downturn, so many are on offer at about {{pct}} % lower rents and prices."
     }
   },
   "network": {
@@ -1343,7 +1350,7 @@
     "showCandidates_one": "Show {{count}} candidate",
     "showCandidates_other": "Show {{count}} candidates",
     "hideCandidates": "Hide candidates",
-    "candidatesNote": "New candidates every month. Better ones cost much more, and the best are sometimes poached by other airlines.",
+    "candidatesNote": "People come onto the job market and leave it again (hired elsewhere) every week, so how many apply changes: about {{count}} at a time for an airline like yours. Bigger, better-known airlines attract more and better people; in downturns more are looking. Better ones cost much more and are snapped up sooner.",
     "skillLabel_one": "{{count}} star",
     "skillLabel_other": "{{count}} stars",
     "experience_one": "{{count}} year in the industry",
@@ -1540,7 +1547,13 @@
       "business": "the biggest business cities, two-class aircraft, flown often.",
       "connections": "many destinations whose passengers change planes at the hub.",
       "longHaul": "a wide-body to long-haul markets, fed by the hub."
-    }
+    },
+    "noCandidates": "Nobody is looking for this job right now. New people come onto the market every week, or a headhunter can search for you.",
+    "availableUntil": "available until {{date}}",
+    "headhunted": "found by your headhunter",
+    "headhunt": "Hire a headhunter ({{fee}})",
+    "headhuntNote": "An executive search firm looks among people in work: 2–3 mostly good candidates in 4–8 weeks. The fee (about 30 % of a good head's yearly salary) is paid now, whether you hire anyone or not.",
+    "headhuntRunning": "A headhunter is searching: candidates around {{date}}."
   },
   "board": {
     "title": "Departures today",

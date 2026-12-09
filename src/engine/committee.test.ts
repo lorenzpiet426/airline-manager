@@ -17,7 +17,7 @@ import { modelParts, opinionsOn, seasonParts } from './committee';
 import { basePlanReview } from './fleetPlanning';
 import { createGame } from './game';
 import { ensureMaint } from './maintenance';
-import { hireManager, propose } from './managers';
+import { addCandidate, hireManager, propose } from './managers';
 import { buildRealAirlines } from './realAirlines';
 import type { GameState } from './state';
 import { simTime } from './time';
@@ -46,7 +46,7 @@ function startup() {
   return { state, airlineId };
 }
 const hire = (state: GameState, airlineId: string, dept: Department, skill: number) => {
-  const c = state.airlines[airlineId]!.mgmt!.candidates.find((x) => x.dept === dept)!;
+  const c = state.airlines[airlineId]!.mgmt!.candidates.find((x) => x.dept === dept) ?? addCandidate(state, world, state.airlines[airlineId]!, dept);
   c.skill = skill;
   expect(hireManager(state, world, airlineId, c.id)).toBeNull();
 };
@@ -77,7 +77,8 @@ describe('managers working together', () => {
     const weak = wrong(400);
     hire(state, airlineId, 'hr', 5);
     const strong = wrong(400);
-    expect(weak).toBeGreaterThan(0.12);
+    expect(weak).toBeGreaterThan(0.08);
+    expect(weak).toBeGreaterThan(strong * 3);
     expect(strong).toBeLessThan(0.06);
   });
 

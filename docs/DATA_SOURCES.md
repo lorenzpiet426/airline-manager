@@ -1255,6 +1255,18 @@ Known: at big hubs few new routes pay in the market model (Berlin: Antalya, Athe
 for most models); holiday routes are valued all year (no summer-only routes yet); Rome Fiumicino rates some routes far
 too high (e.g. Rome–Amsterdam ≈ US$ 340 k a week for one 737, also at the market fare) — to check.
 
+## Aircraft market cycle and managers' job market (2026-12-09)
+
+Aircraft availability by year in `src/engine/marketCycle.ts` is **modelled** from the industry's well-known cycles:
+mass storage of aircraft in the deserts in 1981–83, 1991–93 (Gulf War and recession), after 9/11 (2001–03), 2009 and
+2020–21 (COVID; about two thirds of the world fleet grounded in spring 2020), tight markets in the late 1980s, 1997–2000,
+2006–08, 2015–19 and the shortage of 2023–26 (engine inspections, late deliveries; lessors reported record lease rates).
+Rent and price effects (−20 % at 2× availability, +17 % at 0.6×) follow lessors' published lease-rate swings in 2020 and
+2023–24. After the real data the shortage eases over three years; the game's own recessions and pandemics add aircraft.
+
+Managers' job market: arrivals and stays are modelled (executive searches for airline department heads typically take
+2–4 months with a handful of candidates; retained search fees are about a third of the first year's pay).
+
 ## How to refresh the data
 ```bash
 export PATH=~/.local/node/bin:$PATH

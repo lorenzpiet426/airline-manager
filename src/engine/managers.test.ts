@@ -15,7 +15,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
-import { managerWageOffer, reliabilityFactor, rivalsSettle } from './managers';
+import { addCandidate, managerWageOffer, reliabilityFactor, rivalsSettle } from './managers';
 import { competitorsOn } from './economics';
 import { aircraftHours } from './schedule';
 import { schedule } from './core';
@@ -56,7 +56,7 @@ function airline() {
 /** Hires the first candidate of a department, made to have `skill` stars. */
 function hire(state: GameState, airlineId: string, dept: Department, skill: number) {
   const mg = state.airlines[airlineId]!.mgmt!;
-  const c = mg.candidates.find((x) => x.dept === dept)!;
+  const c = mg.candidates.find((x) => x.dept === dept) ?? addCandidate(state, world, state.airlines[airlineId]!, dept);
   c.skill = skill;
   expect(applyCommand(state, world, { type: 'HireManager', airlineId, payload: { candidateId: c.id } }).ok).toBe(true);
   return mg.heads[dept]!;
@@ -66,8 +66,8 @@ describe('managers (8.3)', () => {
   it('candidates: made-up local names, rare stars, salaries rising with skill; a head costs a salary', () => {
     const { state, airlineId, a } = airline();
     const c = a().mgmt!.candidates;
-    expect(c.length).toBe(21);
-    expect(new Set(c.map((x) => x.dept)).size).toBe(7);
+    expect(c.length).toBeGreaterThan(3);
+    expect(c.every((x) => x.until! > state.time)).toBe(true);
     expect(c.every((x) => x.skill >= 1 && x.skill <= 5 && /^\S+ \S+/.test(x.name))).toBe(true);
     const bySkill = [...c].sort((x, y) => x.skill - y.skill);
     if (bySkill[0]!.skill < bySkill.at(-1)!.skill) expect(bySkill[0]!.salaryUsd).toBeLessThan(bySkill.at(-1)!.salaryUsd);

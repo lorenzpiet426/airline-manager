@@ -110,6 +110,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'managerHired':
       case 'managerLeft':
         return t(`msg.${m.kind}`, { name: p.name, deptName: t(`mgmt.dept.${p.dept}`) });
+      case 'headhuntDone':
+        return t('msg.headhuntDone', { count: Number(p.count), deptName: t(`mgmt.dept.${p.dept}`) });
       case 'managerActions':
       case 'proposalsWaiting':
         return t(`msg.${m.kind}`, { count: Number(p.count) });

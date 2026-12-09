@@ -25,8 +25,21 @@ export const SKILL_ODDS = [0.2, 0.35, 0.28, 0.13, 0.04] as const;
 /** How far off a manager's estimates are (share of the effect), by skill 1–5; a matching specialty narrows it. */
 export const JUDGEMENT_NOISE = [0.45, 0.3, 0.2, 0.12, 0.06] as const;
 export const SPECIALTY_NOISE = 0.65;
-/** Candidates per department each month. */
-export const CANDIDATES = 3;
+/**
+ * The job market for department heads (2026-12-09): people come onto the market and leave it again (hired by someone
+ * else) every week. Arrivals per department and week at a typical airline; a big, well-known airline attracts more and
+ * better people, a recession puts more on the market. Executive searches of this kind typically fill a vice-president
+ * post in 2–4 months with a handful of serious candidates (search firms' published averages).
+ */
+export const ARRIVALS_PER_WEEK = 0.45;
+/** Weeks a candidate stays on the market, by skill 1–5 (the best are snapped up soonest). */
+export const STAY_WEEKS: readonly (readonly [number, number])[] = [[4, 12], [4, 10], [3, 9], [2, 7], [2, 5]];
+/** At most this many candidates per department at once. */
+export const MAX_CANDIDATES = 8;
+/** Share of candidates from abroad (international management hires). */
+export const FOREIGN_CANDIDATES = 0.18;
+/** A headhunter (retained executive search): fee as a share of a 3-star head's yearly salary, weeks, candidates found. */
+export const HEADHUNT = { feeShare: 0.3, weeks: [4, 8] as const, found: [2, 3] as const, stayWeeks: [4, 8] as const };
 /** Severance when a manager is let go (months of salary). */
 export const MANAGER_SEVERANCE_MONTHS = 6;
 /** Managers leaving each month: everyone a little, the best are poached more often. */
@@ -39,12 +52,18 @@ export const REVEAL_DAYS = 28;
 /** Names typical of a region (made-up combinations of common first and last names). */
 const NAMES: Readonly<Record<string, { first: readonly string[]; last: readonly string[] }>> = {
   de: {
-    first: ['Anna', 'Lukas', 'Katharina', 'Michael', 'Julia', 'Stefan', 'Sabine', 'Thomas', 'Lena', 'Andreas', 'Eva', 'Markus', 'Sophie', 'Florian', 'Birgit', 'Matthias'],
-    last: ['Gruber', 'Huber', 'Wagner', 'Bauer', 'Müller', 'Pichler', 'Steiner', 'Moser', 'Hofer', 'Leitner', 'Berger', 'Fuchs', 'Schmid', 'Weber', 'Mayer', 'Winkler'],
+    first: ['Anna', 'Lukas', 'Katharina', 'Michael', 'Julia', 'Stefan', 'Sabine', 'Thomas', 'Lena', 'Andreas', 'Eva', 'Markus', 'Sophie', 'Florian', 'Birgit', 'Matthias',
+      'Christina', 'Martin', 'Daniela', 'Alexander', 'Claudia', 'Wolfgang', 'Petra', 'Bernhard', 'Nina', 'Georg', 'Theresa', 'Johannes', 'Verena', 'Christoph', 'Melanie', 'Philipp',
+      'Elisabeth', 'Robert', 'Barbara', 'Simon', 'Karin', 'Tobias', 'Monika', 'Dominik', 'Susanne', 'Manuel', 'Isabella', 'Jakob', 'Carina', 'Patrick', 'Marlene', 'Gerald'],
+    last: ['Gruber', 'Huber', 'Wagner', 'Bauer', 'Müller', 'Pichler', 'Steiner', 'Moser', 'Hofer', 'Leitner', 'Berger', 'Fuchs', 'Schmid', 'Weber', 'Mayer', 'Winkler',
+      'Eder', 'Schwarz', 'Reiter', 'Brunner', 'Lang', 'Baumgartner', 'Auer', 'Wimmer', 'Egger', 'Lehner', 'Haas', 'Schuster', 'Holzer', 'Koller', 'Wolf', 'Aigner',
+      'Schneider', 'Fischer', 'Becker', 'Hoffmann', 'Koch', 'Richter', 'Klein', 'Neumann', 'Zimmermann', 'Krüger', 'Hartmann', 'Lange', 'Krause', 'Schulz', 'Kaiser', 'Vogel'],
   },
   en: {
-    first: ['James', 'Emma', 'Oliver', 'Charlotte', 'Daniel', 'Sarah', 'Thomas', 'Laura', 'Michael', 'Hannah', 'David', 'Rachel', 'Andrew', 'Grace', 'Robert', 'Megan'],
-    last: ['Smith', 'Jones', 'Taylor', 'Brown', 'Wilson', 'Evans', 'Walker', 'Wright', 'Robinson', 'Thompson', 'Hughes', 'Clarke', 'Hall', 'Green', 'Baker', 'Turner'],
+    first: ['James', 'Emma', 'Oliver', 'Charlotte', 'Daniel', 'Sarah', 'Thomas', 'Laura', 'Michael', 'Hannah', 'David', 'Rachel', 'Andrew', 'Grace', 'Robert', 'Megan',
+      'Jessica', 'Matthew', 'Emily', 'Christopher', 'Sophie', 'Richard', 'Katherine', 'Jonathan', 'Amy', 'Paul', 'Lucy', 'Mark', 'Olivia', 'Steven', 'Natalie', 'Ben'],
+    last: ['Smith', 'Jones', 'Taylor', 'Brown', 'Wilson', 'Evans', 'Walker', 'Wright', 'Robinson', 'Thompson', 'Hughes', 'Clarke', 'Hall', 'Green', 'Baker', 'Turner',
+      'Johnson', 'Williams', 'Miller', 'Davis', 'Anderson', 'Martin', 'Moore', 'Jackson', 'White', 'Harris', 'Lewis', 'Young', 'King', 'Scott', 'Mitchell', 'Carter'],
   },
   fr: {
     first: ['Camille', 'Julien', 'Claire', 'Nicolas', 'Sophie', 'Antoine', 'Élodie', 'Mathieu', 'Céline', 'Pierre', 'Manon', 'Laurent'],
@@ -87,7 +106,9 @@ const REGION: Readonly<Record<string, string>> = {
 };
 
 /** A made-up name typical of the country (two numbers in [0, 1) pick it). */
-export function managerName(country: string, a: number, b: number): string {
-  const n = NAMES[REGION[country] ?? 'intl']!;
+export function managerName(country: string, a: number, b: number, abroad?: number): string {
+  // Some candidates come from abroad (a third number picks where from).
+  const regions = Object.keys(NAMES);
+  const n = NAMES[abroad !== undefined ? regions[Math.floor(abroad * regions.length)]! : (REGION[country] ?? 'intl')]!;
   return `${n.first[Math.floor(a * n.first.length)]} ${n.last[Math.floor(b * n.last.length)]}`;
 }

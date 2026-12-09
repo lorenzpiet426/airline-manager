@@ -15,7 +15,7 @@ import { applyCommand, type Command } from './commands';
 import { balanceSheet } from './debt';
 import { createGame } from './game';
 import { groupIds, subsidiaryCosts } from './group';
-import { headsOf, routeOutlook } from './managers';
+import { addCandidate, headsOf, routeOutlook } from './managers';
 import { buildRealAirlines } from './realAirlines';
 import { slotHolding, slotNeeds } from './slots';
 import { simTime } from './time';
@@ -170,7 +170,7 @@ describe('own subsidiaries (11.3)', () => {
     delete sub.crew;
     // The parent has a head of network; the subsidiary none.
     const mg = state.airlines[parentId]!.mgmt!;
-    const c = mg.candidates.find((x) => x.dept === 'network')!;
+    const c = mg.candidates.find((x) => x.dept === 'network') ?? addCandidate(state, world, state.airlines[parentId]!, 'network');
     expect(applyCommand(state, world, { type: 'HireManager', airlineId: parentId, payload: { candidateId: c.id } }).ok).toBe(true);
     expect(headsOf(state, sub).network?.id).toBe(c.id);
     expect(headsOf(state, sub).hr).toBeUndefined();

@@ -115,7 +115,8 @@ describe('refits in the game', () => {
       payload: { name: 'Danube Air', iata: 'D7', icao: 'DNB', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 200_000_000, controller: 'human' },
     });
     const airlineId = (r as { id: string }).id;
-    const offer = state.market.offers.find((o) => o.typeId === 'A20N' || getAircraftType(o.typeId).category === 'narrowbody')!;
+    // A used narrow-body that arrives soon (not a brand-new one due in two years).
+    const offer = state.market.offers.filter((o) => getAircraftType(o.typeId).category === 'narrowbody').sort((x, y) => x.deliveryDays - y.deliveryDays)[0]!;
     const leased = applyCommand(state, world, { type: 'LeaseAircraft', airlineId, payload: { offerId: offer.id } });
     return { state, airlineId, aircraftId: (leased as { id: string }).id };
   }
@@ -148,8 +149,9 @@ describe('refits in the game', () => {
     // No passengers while in the hangar, but the write-off runs.
     const until = aircraft.refitUntil!;
     advance(state, world, until - 1440);
-    const month = state.finance[airlineId]!.month;
-    expect(month.lines.depreciation).toBeGreaterThan(0);
+    // (This month so far, or the month just closed when the day before is the 1st.)
+    const fin = state.finance[airlineId]!;
+    expect(fin.month.lines.depreciation + (fin.months.at(-1)?.lines.depreciation ?? 0)).toBeGreaterThan(0);
     advance(state, world, until + 3 * 1440);
     expect(aircraft.refitUntil).toBeUndefined();
     expect(state.messages.some((m) => m.kind === 'refitDone')).toBe(true);

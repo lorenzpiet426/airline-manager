@@ -40,10 +40,11 @@ function foundedGame(seed = 42) {
 }
 
 describe('new game', () => {
-  it('starts on 1 January 2026 with a full lease market', () => {
+  it('starts on 1 January 2026 with a lease market (small in the 2023–26 aircraft shortage)', () => {
     const state = newGame();
     expect(toDate(state.time).toISOString()).toBe('2026-01-01T00:00:00.000Z');
-    expect(state.market.offers.length).toBe(36);
+    expect(state.market.offers.length).toBeGreaterThanOrEqual(8);
+    expect(state.market.offers.length).toBeLessThan(36);
     // No aircraft that has not entered service yet, and only used aircraft (≥ 1 year old).
     for (const offer of state.market.offers) {
       const type = getAircraftType(offer.typeId);
@@ -155,7 +156,7 @@ describe('time and market', () => {
     const state = newGame();
     advance(state, world, simTime(2027, 1, 1));
     expect(toDate(state.time).toISOString()).toBe('2027-01-01T00:00:00.000Z');
-    expect(state.market.offers.length).toBe(36);
+    expect(state.market.offers.length).toBeGreaterThanOrEqual(8);
     expect(state.market.offers.every((o) => o.expiresAt > state.time)).toBe(true);
     // The 777-9 enters service in 2027 but needs to be a year old to be offered used.
     expect(state.market.offers.some((o) => o.typeId === 'B779')).toBe(false);

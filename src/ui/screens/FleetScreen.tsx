@@ -30,6 +30,7 @@ import { AircraftPaint, AircraftTail } from '../livery/AircraftPaint';
 import { Ownership } from '../fleet/Ownership';
 import { BuyUsed, OrderNew } from '../fleet/BuyAndOrder';
 import { FleetSummary } from '../fleet/FleetSummary';
+import { MarketCycleNote } from '../fleet/MarketCycle';
 import { CrewTab } from '../fleet/Crews';
 
 type Tab = 'fleet' | 'cabins' | 'maint' | 'crew' | 'market' | 'buy' | 'order';
@@ -274,6 +275,7 @@ function Market({ game, airline }: { game: GameState; airline: Airline }) {
   return (
     <>
       <p className="muted">{t('fleet.marketIntro')}</p>
+      <MarketCycleNote game={game} />
       <Segmented
         label={t('fleet.filter')}
         value={filter}

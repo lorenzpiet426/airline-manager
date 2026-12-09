@@ -17,7 +17,7 @@ import { ensureBoard } from './board';
 import type { HedgePolicy } from '../data/hedging';
 import type { Tier } from '../data/loyalty';
 import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
-import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, type ManagerError } from './managers';
+import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
 import type { Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
@@ -339,6 +339,12 @@ export interface HireManager {
   airlineId: string;
   payload: { candidateId: string };
 }
+/** A headhunter looks for heads of a department (2026-12-09). */
+export interface Headhunt {
+  type: 'Headhunt';
+  airlineId: string;
+  payload: { dept: Department };
+}
 export interface FireManager {
   type: 'FireManager';
   airlineId: string;
@@ -552,7 +558,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -925,6 +931,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return error ? fail(error) : { ok: true };
     }
     case 'HireManager':
+    case 'Headhunt':
     case 'FireManager':
     case 'SetDelegation':
     case 'ApproveProposal':
@@ -939,6 +946,8 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const error =
         command.type === 'HireManager'
           ? hireManager(state, world, command.airlineId, command.payload.candidateId)
+          : command.type === 'Headhunt'
+            ? startHeadhunt(state, world, command.airlineId, command.payload.dept)
           : command.type === 'FireManager'
             ? fireManager(state, world, command.airlineId, command.payload.dept)
             : command.type === 'SetDelegation'

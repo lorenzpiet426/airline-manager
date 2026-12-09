@@ -4,7 +4,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
 import type { CommandError } from '../../engine/commands';
-import { leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
+import { candidateOutlook, headhuntFeeUsd, leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
 import { convert, money } from '../../engine/money';
 import type { Airline, GameState, Manager, Opinion, PackagePart, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
 import { toDate } from '../../engine/time';
@@ -328,6 +328,7 @@ function ManagerCard({ m, salary, extra }: { m: Manager; salary: string; extra?:
 
 function DepartmentPanel({ game, world, airline, dept }: { game: GameState; world: EngineWorld; airline: Airline; dept: Department }) {
   const { t } = useTranslation();
+  const { language } = useSettings();
   const { fmt } = useMoney(game, airline);
   const [error, setError] = useState<CommandError | null>(null);
   const [showCandidates, setShowCandidates] = useState(!airline.mgmt?.heads[dept]);
@@ -337,6 +338,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
   const parent = airline.parentId ? game.airlines[airline.parentId] : undefined;
   const groupHead = !head ? headsOf(game, airline)[dept] : undefined;
   const candidates = mg.candidates.filter((c) => c.dept === dept);
+  const search = mg.searches?.find((x) => x.dept === dept);
   const salary = (m: Manager) => fmt(salaryUsdNow(world, airline, m, game.time));
   const run = async (command: Parameters<typeof sendCommand>[0]) => {
     const r = await sendCommand(command);
@@ -402,19 +404,36 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
       </button>
       {showCandidates && (
         <>
-          <p className="small muted">{t('mgmt.candidatesNote')}</p>
+          <p className="small muted">{t('mgmt.candidatesNote', { count: Math.round(candidateOutlook(game, airline) * 10) / 10 })}</p>
+          {!candidates.length && <p className="small">{t('mgmt.noCandidates')}</p>}
           {candidates.map((c) => (
             <ManagerCard
               key={c.id}
               m={c}
               salary={salary(c)}
               extra={
-                <button type="button" className="button button--primary button--small" onClick={() => void run({ type: 'HireManager', airlineId: airline.id, payload: { candidateId: c.id } })}>
-                  {head ? t('mgmt.replace') : t('mgmt.hire')}
-                </button>
+                <>
+                  <span className="small muted">
+                    {c.headhunted ? `${t('mgmt.headhunted')} · ` : ''}
+                    {c.until !== undefined && t('mgmt.availableUntil', { date: formatGameDate(language, toDate(c.until), false) })}
+                  </span>
+                  <button type="button" className="button button--primary button--small" onClick={() => void run({ type: 'HireManager', airlineId: airline.id, payload: { candidateId: c.id } })}>
+                    {head ? t('mgmt.replace') : t('mgmt.hire')}
+                  </button>
+                </>
               }
             />
           ))}
+          {search ? (
+            <p className="small muted">{t('mgmt.headhuntRunning', { date: formatGameDate(language, toDate(search.readyAt), false) })}</p>
+          ) : (
+            <>
+              <button type="button" className="button button--small" onClick={() => void run({ type: 'Headhunt', airlineId: airline.id, payload: { dept } })}>
+                {t('mgmt.headhunt', { fee: fmt(headhuntFeeUsd(game, world, airline)) })}
+              </button>
+              <p className="small muted">{t('mgmt.headhuntNote')}</p>
+            </>
+          )}
         </>
       )}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}

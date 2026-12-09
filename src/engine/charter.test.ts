@@ -95,7 +95,13 @@ describe('charter (11.4)', () => {
       expect(t.refUsd).toBeGreaterThan(10_000);
       expect(t.depWindow).toBeDefined();
     }
-    expect(all.some((t) => t.kind === 'adhoc' || t.kind === 'acmi')).toBe(true);
+    // Single trips and aircraft requests come at short notice and close within days: look every two days.
+    const seen = new Set(all.map((t) => t.kind));
+    for (let d = 0; d < 50 && !seen.has('adhoc'); d += 2) {
+      advance(state, world, state.time + 2 * DAY);
+      for (const t of Object.values(state.charter!.tenders)) seen.add(t.kind);
+    }
+    expect(seen.has('adhoc')).toBe(true);
   }, slow(60_000));
 
   it('a won series flies for the season: revenue without ticket sales, crews and maintenance like other flights', () => {

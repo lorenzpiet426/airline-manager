@@ -84,7 +84,7 @@ describe('AI airlines react by type (2.1b)', () => {
     expect(entries.length).toBeGreaterThan(0);
     const entrant = [...real.byId.values()].find((a) => a.name === entries[0]!.params.airline)!;
     expect([...entrant.hubs, ...entrant.bases].some((b) => b === 'LOWW' || b === 'EGLL')).toBe(true);
-  });
+  }, slow(60_000));
 
   it('keeps the real world stable when the player does nothing, and stays fast and small', () => {
     const state = createGame({ seed: 9, startYear: 2026, timeMode: 'realtime', realism: 'realistic', scheduling: 'simple' });

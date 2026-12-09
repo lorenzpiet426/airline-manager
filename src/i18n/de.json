@@ -345,7 +345,8 @@
     "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist.",
     "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}.",
     "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen.",
-    "managementMeeting": "Managementsitzung: {{issues}} Themen brauchen Aufmerksamkeit, {{waiting}} Vorschläge warten auf dich (Management)."
+    "managementMeeting": "Managementsitzung: {{issues}} Themen brauchen Aufmerksamkeit, {{waiting}} Vorschläge warten auf dich (Management).",
+    "headhuntDone": "Dein Headhunter hat {{count}} Bewerbungen für die Leitung gefunden: {{deptName}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -566,7 +567,8 @@
     "modelInvalid": "Unbekanntes Geschäftsmodell.",
     "layoutUnknown": "Diese Kabinenversion gibt es nicht mehr.",
     "tooManyLayouts": "Höchstens drei Standard-Kabinen pro Flugzeugtyp.",
-    "wrongType": "Diese Kabine ist für einen anderen Flugzeugtyp."
+    "wrongType": "Diese Kabine ist für einen anderen Flugzeugtyp.",
+    "searchRunning": "Für diese Abteilung sucht schon ein Headhunter."
   },
   "fleet": {
     "title": "Flotte",
@@ -685,6 +687,11 @@
       "intro": "Aus deinen Flottenplan-Bestellungen: das Recht, ein weiteres Flugzeug zum vereinbarten Preis für eine reservierte Auslieferung zu bestellen. Löse sie vor der Frist ein (die Gebühr von 1 % zählt als Anzahlung), sonst verfällt sie samt Gebühr.",
       "line": "{{type}} · Auslieferung {{delivery}} · {{price}} · einlösen bis {{deadline}}",
       "firm": "Einlösen"
+    },
+    "cycle": {
+      "tight": "Flugzeuge sind diesen Monat knapp: den Airlines fehlen Flugzeuge, es gibt wenige Angebote, und Mieten und Preise liegen etwa {{pct}} % über dem Üblichen. Der Markt ändert sich jeden Monat.",
+      "normal": "Diesen Monat ein normaler Markt. Wie viele Flugzeuge angeboten werden, ändert sich jeden Monat mit dem Auf und Ab der Branche.",
+      "plenty": "Diesen Monat gibt es viele Flugzeuge: in der Krise stellen Airlines Flugzeuge ab und geben sie zurück, darum gibt es viele Angebote zu etwa {{pct}} % niedrigeren Mieten und Preisen."
     }
   },
   "network": {
@@ -1343,7 +1350,7 @@
     "showCandidates_one": "{{count}} Bewerbung zeigen",
     "showCandidates_other": "{{count}} Bewerbungen zeigen",
     "hideCandidates": "Bewerbungen ausblenden",
-    "candidatesNote": "Jeden Monat neue Bewerbungen. Bessere kosten viel mehr, und die besten werden manchmal von anderen Airlines abgeworben.",
+    "candidatesNote": "Jede Woche kommen Leute auf den Arbeitsmarkt und verschwinden wieder (anderswo eingestellt), darum ändert sich die Zahl der Bewerbungen: für eine Airline wie deine etwa {{count}} gleichzeitig. Größere, bekanntere Airlines ziehen mehr und bessere Leute an; in Krisen suchen mehr einen Job. Bessere kosten viel mehr und sind schneller weg.",
     "skillLabel_one": "{{count}} Stern",
     "skillLabel_other": "{{count}} Sterne",
     "experience_one": "{{count}} Jahr in der Branche",
@@ -1540,7 +1547,13 @@
       "business": "die größten Wirtschaftsstädte, Flugzeuge mit zwei Klassen, oft geflogen.",
       "connections": "viele Ziele, deren Passagiere am Drehkreuz umsteigen.",
       "longHaul": "ein Großraumflugzeug auf Langstreckenmärkte, gespeist vom Drehkreuz."
-    }
+    },
+    "noCandidates": "Gerade sucht niemand diesen Job. Jede Woche kommen neue Leute auf den Markt, oder ein Headhunter sucht für dich.",
+    "availableUntil": "verfügbar bis {{date}}",
+    "headhunted": "von deinem Headhunter gefunden",
+    "headhunt": "Headhunter beauftragen ({{fee}})",
+    "headhuntNote": "Eine Personalberatung sucht unter Leuten, die schon einen Job haben: 2–3 meist gute Bewerbungen in 4–8 Wochen. Das Honorar (etwa 30 % des Jahresgehalts einer guten Führungskraft) zahlst du jetzt, egal ob du jemanden einstellst.",
+    "headhuntRunning": "Ein Headhunter sucht: Bewerbungen um den {{date}}."
   },
   "board": {
     "title": "Abflüge heute",

@@ -585,6 +585,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | (planned) **Managers work together**: big decisions as **joint packages** (one memo, one approval: each department's part) for **new aircraft, a new base/hub, a business-model change and a season plan**; heads **may disagree** (each from their department's view; the memo shows where and why; better heads are wrong less often); a **monthly management meeting** report (each head's top issue, the plan for the coming months, decisions waiting) | Owner interview (all recommended) |
 | 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan ✅ → 4 base, model change and season plans ✅ | Each step testable on its own |
 | 2026-12-09 | **Start-up plans by business model** (owner: "more personalized to the model and realistic"): aircraft, destinations, timetable, cabin and fares follow the model; **3 strategies per model** (e.g. low-cost: focus / spread / secondary airports), lease and buy side by side; **all heads follow the model later** (fleet, network, product); **leisure start-ups bring tour-operator charter series** into the plan | Owner interview (all recommended); every start-up looked the same whatever the model |
+| 2026-12-09 | **Job market for managers**: candidates arrive weekly (random number, Poisson) and leave after 2–12 weeks (the best soonest); more and better ones for big, well-known airlines and in downturns; names differ per game and some from abroad; **headhunter** for a fee (≈ 30 % of a good head's salary, 2–3 mostly good candidates in 4–8 weeks) | Owner: always the same people and always 3 |
+| 2026-12-09 | **Aircraft market follows the industry cycle**: offers and sales per month = normal size × availability (modelled by year: plenty 1982, 1991–93, 2001–03, 2009, 2020–21; shortage 2023–26 easing over 3 years after the real data; game recessions/pandemics add) × chance (±20 %); rents ∝ availability^−0.3, prices ^−0.35; when the market shrinks, other airlines take offers | Owner: always the same number of aircraft |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1944,6 +1946,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-09 — Session 70 (job market for managers, aircraft market cycle) ✅
+- Owner: always the same manager candidates (and always 3), always the same number of aircraft on offer (§7).
+- `src/data/managers.ts` (`ARRIVALS_PER_WEEK`, `STAY_WEEKS`, `MAX_CANDIDATES`, `FOREIGN_CANDIDATES`, `HEADHUNT`, more
+  names), `managers.ts`: `candidateMarket` every Monday (seeded with the game's seed: games differ), `employerPull`
+  (fleet size, reputation, awareness), `jobMarket` (cycle), `candidateOutlook`, `startHeadhunt`/`finishSearches`
+  (command `Headhunt`, message `headhuntDone`, error `searchRunning`), `addCandidate` (tests). `Manager.until/headhunted`,
+  `Management.searches`. Old games' candidates get an end date.
+- `src/engine/marketCycle.ts` (`availability` by year + game downturns, `rentFactor`, `priceFactor`); `refreshMarket`
+  sizes vary (8–100 offers, 5–80 for sale); `state.market.availability`; Fleet market tabs say tight/normal/plenty.
+- UI: Management candidates show "available until", none-right-now note, headhunter button; EN/DE.
+- Tests: `marketCycle.test.ts` (4); test helpers add a candidate where a department has none.
 
 ### 2026-12-09 — Session 69 (start-ups and planning by business model) ✅
 - Owner: every start-up looked the same whatever the model (e.g. a CRJ900 for a low-cost airline); interview (§7).

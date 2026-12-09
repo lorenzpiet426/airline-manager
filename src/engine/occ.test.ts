@@ -15,7 +15,7 @@ import { applyCommand } from './commands';
 import { opsDailyStep } from './delays';
 import { createGame } from './game';
 import { ensureMaint, failureStarts } from './maintenance';
-import { hireManager } from './managers';
+import { addCandidate, hireManager } from './managers';
 import { lineDay, tailOn } from './occ';
 import { buildRealAirlines } from './realAirlines';
 import { planFor } from './operations';
@@ -109,7 +109,7 @@ describe('ops control (rotations by subfleet)', () => {
     expect(tailOn(state, 'T2', state.time)).toBe('T2');
     // With a head (skill 4) the next day: the Graz aircraft flies Krakow, Graz is cancelled.
     const mg = state.airlines[airlineId]!.mgmt!;
-    const c = mg.candidates.find((x) => x.dept === 'operations')!;
+    const c = mg.candidates.find((x) => x.dept === 'operations') ?? addCandidate(state, world, state.airlines[airlineId]!, 'operations');
     c.skill = 4;
     expect(hireManager(state, world, airlineId, c.id)).toBeNull();
     advance(state, world, startOfDay(state.time) + DAY + 60);

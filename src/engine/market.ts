@@ -10,11 +10,16 @@ import { pick, random, randomInt } from './rng';
 import type { GameState, LeaseOffer, SaleOffer } from './state';
 import { behindIronCurtain, marketValueUsd } from '../data/factory';
 import { startOfNextMonth, yearOf, type SimTime } from './time';
+import { availability, priceFactor, rentFactor } from './marketCycle';
 
-/** How many offers the market holds after each monthly refresh. */
+/** How many offers the market holds in a normal year (2026-12-09: more in downturns, fewer in shortages, ± chance). */
 export const MARKET_SIZE = 36;
-/** Used aircraft for sale (Phase 4.1). */
+/** Used aircraft for sale (Phase 4.1), in a normal year. */
 export const SALES_SIZE = 24;
+/** The month-to-month spread of the market's size (share), and its limits. */
+const SIZE_NOISE = 0.2;
+const OFFER_LIMITS = [8, 100] as const;
+const SALE_LIMITS = [5, 80] as const;
 /** Share of lease offers that are new aircraft from a lessor's own factory orders (arriving in months, not days). */
 const NEW_LEASE_SHARE = 0.15;
 /** Lessors rarely place aircraft older than this with a new airline. */
@@ -74,7 +79,7 @@ function buildYears(type: AircraftType, year: number): [number, number] | null {
   return from <= to ? [from, to] : null;
 }
 
-function makeOffer(state: GameState, type: AircraftType, now: SimTime): LeaseOffer {
+function makeOffer(state: GameState, type: AircraftType, now: SimTime, avail: number): LeaseOffer {
   const year = yearOf(now);
   const [from, to] = buildYears(type, year)!;
   // Lessors also place brand-new aircraft from their own factory orders: they arrive in 6–30 months.
@@ -82,7 +87,7 @@ function makeOffer(state: GameState, type: AircraftType, now: SimTime): LeaseOff
   const freshDays = fresh ? randomInt(state, 180, 900) : 0;
   const builtYear = fresh ? yearOf(now + freshDays * 1440) : randomInt(state, from, to);
   const age = Math.max(0, year - builtYear);
-  const rent = Math.round((typicalRentUsd(type, age, year) * (0.92 + random(state) * 0.16)) / 1000) * 1000;
+  const rent = Math.round((typicalRentUsd(type, age, year) * rentFactor(avail) * (0.92 + random(state) * 0.16)) / 1000) * 1000;
   const wide = type.category === 'widebody';
   // Deposit: usually 2–3 months of rent, held by the lessor until the aircraft is returned.
   const depositMonths = wide ? 3 : 2;
@@ -119,7 +124,7 @@ function lessorStyle(state: GameState, type: AircraftType): CabinStyle {
 const SELLERS = (year: number) => [...lessorsIn(year).names, ...(year >= 1996 ? ['GA Telesis'] : []), ...(year >= 2008 ? ['AerSale'] : []), ...(year >= 1985 ? ['Willis Lease'] : [])];
 
 /** A used aircraft for sale: priced around its market value. */
-function makeSale(state: GameState, type: AircraftType, now: SimTime): SaleOffer {
+function makeSale(state: GameState, type: AircraftType, now: SimTime, avail: number): SaleOffer {
   const year = yearOf(now);
   const [from, to] = buildYears(type, year)!;
   const builtYear = randomInt(state, Math.max(from, year - 25), to);
@@ -134,27 +139,38 @@ function makeSale(state: GameState, type: AircraftType, now: SimTime): SaleOffer
     builtYear,
     seats: totalSeats(cabin),
     cabin,
-    priceUsd: Math.round((value * (0.92 + random(state) * 0.16)) / 10_000) * 10_000,
+    priceUsd: Math.round((value * priceFactor(avail) * (0.92 + random(state) * 0.16)) / 10_000) * 10_000,
     deliveryDays: type.category === 'widebody' ? randomInt(state, 30, 75) : randomInt(state, 20, 60),
     expiresAt,
   };
 }
 
-/** Removes expired offers and adds new ones until the market is full again. */
+/** A market size for this month: the normal size × the cycle × chance. */
+function sizeNow(state: GameState, normal: number, avail: number, power: number, [lo, hi]: readonly [number, number]): number {
+  const g = Math.sqrt(-2 * Math.log(Math.max(1e-9, random(state)))) * Math.cos(2 * Math.PI * random(state));
+  return Math.round(Math.min(hi, Math.max(lo, normal * avail ** power * Math.exp(g * SIZE_NOISE))));
+}
+
+/**
+ * Each month: expired offers go, and the market fills up to this month's size, which follows the industry cycle (many
+ * aircraft in downturns, few in shortages) and chance. When the market shrinks, other airlines take some offers.
+ */
 export function refreshMarket(state: GameState): void {
   const now = state.time;
   const year = yearOf(now);
+  const avail = availability(state, now);
+  state.market.availability = Math.round(avail * 100) / 100;
   state.market.offers = state.market.offers.filter((o) => o.expiresAt > now);
   // Passenger aircraft only: cargo operations come in a later phase.
   const types = AIRCRAFT_TYPES.filter((t) => !isFreighter(t) && isInService(t, year) && buildYears(t, year) && !behindIronCurtain(t, year));
   if (!types.length) return;
   // Common types show up more often, but rare ones still appear (square root of fleet size).
   const weights = types.map((t) => Math.sqrt(t.fleetWeight));
-  while (state.market.offers.length < MARKET_SIZE) {
-    state.market.offers.push(makeOffer(state, pick(state, types, weights), now));
-  }
+  const offers = sizeNow(state, MARKET_SIZE, avail, 0.9, OFFER_LIMITS);
+  while (state.market.offers.length > offers) state.market.offers.splice(Math.floor(random(state) * state.market.offers.length), 1);
+  while (state.market.offers.length < offers) state.market.offers.push(makeOffer(state, pick(state, types, weights), now, avail));
   state.market.sales = (state.market.sales ?? []).filter((o) => o.expiresAt > now);
-  while (state.market.sales.length < SALES_SIZE) {
-    state.market.sales.push(makeSale(state, pick(state, types, weights), now));
-  }
+  const sales = sizeNow(state, SALES_SIZE, avail, 1, SALE_LIMITS);
+  while (state.market.sales.length > sales) state.market.sales.splice(Math.floor(random(state) * state.market.sales.length), 1);
+  while (state.market.sales.length < sales) state.market.sales.push(makeSale(state, pick(state, types, weights), now, avail));
 }

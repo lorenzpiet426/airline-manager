@@ -15,6 +15,7 @@ import { useSettings } from '../../settings/settings';
 import { Segmented } from '../components/Segmented';
 import { CabinBar } from './CabinBar';
 import { cabinText } from './cabinText';
+import { MarketCycleNote } from './MarketCycle';
 import { SaleCheckFact } from './Maintenance';
 
 type Filter = 'all' | AircraftCategory;
@@ -43,6 +44,7 @@ export function BuyUsed({ game, airline, hubRunwayM }: { game: GameState; airlin
   return (
     <>
       <p className="muted">{t('fleet.buyIntro')}</p>
+      <MarketCycleNote game={game} />
       <CategoryFilter value={filter} onChange={setFilter} />
       {notice && <p className={`notice notice--${notice.ok ? 'ok' : 'error'}`}>{notice.text}</p>}
       <ul className="cards">

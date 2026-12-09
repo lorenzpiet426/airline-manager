@@ -16,7 +16,7 @@ import { schedule } from './core';
 import { createGame } from './game';
 import { layoutStatus } from './layouts';
 import { ensureMaint } from './maintenance';
-import { hireManager } from './managers';
+import { addCandidate, hireManager } from './managers';
 import { buildRealAirlines } from './realAirlines';
 import type { GameState } from './state';
 import { addMonths, simTime } from './time';
@@ -110,7 +110,7 @@ describe('standard cabin layouts', () => {
       applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: dest, aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: id, dep: 8 * 60, days: DAYS_ALL, groundMin: 45 }] } });
     }
     const mg = state.airlines[airlineId]!.mgmt!;
-    const c = mg.candidates.find((x) => x.dept === 'product')!;
+    const c = mg.candidates.find((x) => x.dept === 'product') ?? addCandidate(state, world, state.airlines[airlineId]!, 'product');
     c.skill = 3;
     expect(hireManager(state, world, airlineId, c.id)).toBeNull();
     // To the 20th of the month.
