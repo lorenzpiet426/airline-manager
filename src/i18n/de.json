@@ -3648,7 +3648,8 @@
       "usesIdle": "es bringt das stehende {{registration}} in die Luft",
       "cabinOnArrival": "es sollte in einer unserer Standard-Kabinen ankommen",
       "modelProduct": "das Produkt ändert sich: Fluggäste werden es merken",
-      "nonStandard": "{{registration}} hat noch nicht unsere Standard-Kabine"
+      "nonStandard": "{{registration}} hat noch nicht unsere Standard-Kabine",
+      "morePilots": "wir fliegen die {{family}}-Familie, brauchen aber {{count}} weitere Pilotinnen und Piloten: Einstellung und Ausbildung dauern etwa 13 Wochen"
     },
     "item": {
       "network": {
@@ -3703,6 +3704,29 @@
       "leaseEnd": "{{registration}}: Leasing endet",
       "timetable": "neuer Flugplan gilt: {{label}} ({{count}} Strecken)",
       "charter": "Chartervertrag beginnt ({{kind}})"
+    },
+    "jointPlan": "Gemeinsamer Plan — wird zusammen genehmigt:",
+    "part": {
+      "network": {
+        "routes_one": "eröffnet bei Ankunft {{routes}} pro Woche",
+        "routes_other": "eröffnet bei Ankunft {{count}} Strecken: {{routes}} pro Woche",
+        "takesOver": "übernimmt alle Flüge von {{registration}}, das dann die Flotte verlässt",
+        "more": "mehr Umläufe auf {{route}}, geplant bei Ankunft"
+      },
+      "revenue": {
+        "fares": "Einstiegstarife (vom Marktpreis): {{fares}}"
+      },
+      "product": {
+        "layout": "kommt in unserer Standard-Kabine „{{name}}“ ({{cabin}}), vor der Auslieferung gratis eingebaut",
+        "noLayout": "kommt in ihrer bisherigen Kabine ({{cabin}}); für den Typ gibt es noch keine Standard-Kabine"
+      },
+      "hr": {
+        "crewsThere": "Pilotinnen und Piloten der {{family}}-Familie sind da",
+        "hire_one": "stellt {{count}} weitere {{family}}-Pilotin oder -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
+        "hire_other": "stellt {{count}} weitere {{family}}-Pilotinnen und -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
+        "newFamily_one": "eine neue Pilotenfamilie ({{family}}): {{count}} Person einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
+        "newFamily_other": "eine neue Pilotenfamilie ({{family}}): {{count}} Personen einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}"
+      }
     }
   }
 }

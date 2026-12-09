@@ -71,7 +71,7 @@ function hire(state: GameState, airlineId: string, dept: Department, skill: numb
 }
 
 describe('fleet planning (head of fleet)', () => {
-  it('a busy fleet: the head proposes another aircraft for a new route; on arrival the head of network plans it', () => {
+  it('a busy fleet: a joint plan for another aircraft (routes, fares, cabin, crews); its routes open on arrival', () => {
     const { state, airlineId, mg } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
     hire(state, airlineId, 'fleet', 4);
     hire(state, airlineId, 'network', 4);
@@ -92,13 +92,18 @@ describe('fleet planning (head of fleet)', () => {
     expect(mg().fleetReport!.proposed).toBeGreaterThan(0);
     // Fleet proposals wait six weeks for an answer.
     expect(p!.expiresAt - p!.at).toBe(42 * 24 * 60);
+    // A joint plan (2026-12-09): each department's part travels with the aircraft.
+    const parts = (p!.options?.[0] ?? p!).parts ?? [];
+    expect(parts.map((x) => x.dept)).toEqual(expect.arrayContaining(['network', 'revenue', 'product', 'hr']));
+    expect(parts.find((x) => x.dept === 'network')?.key).toBe('routes');
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
     const a = Object.values(state.aircraft).find((x) => x.plan)!;
     expect(a.plan!.reason).toBe('newRoute');
+    expect(a.plan!.destinations!.length).toBeGreaterThan(0);
     advance(state, world, a.deliveryAt + 2 * 24 * 60);
-    expect(state.messages.some((m) => m.kind === 'planArrived')).toBe(true);
-    // The head of network plans its route now, or once its crews are there.
-    expect(mg().proposals.some((x) => x.kind === 'openRoute') || !!mg().recheckOpen).toBe(true);
+    // Approved together: its routes open on arrival (or as soon as its crews are there) without a second proposal.
+    const flying = Object.values(state.flights).some((f) => f.aircraftId === a.id);
+    expect(flying || state.messages.some((m) => m.kind === 'planWaitsCrews')).toBe(true);
   }, slow(300_000));
 
   it('too big for its route: a smaller aircraft takes over all its flights and the old one leaves the fleet', () => {

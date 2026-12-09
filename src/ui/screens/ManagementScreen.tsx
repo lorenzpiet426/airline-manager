@@ -6,7 +6,7 @@ import { DEPARTMENTS, type Delegation, type Department } from '../../data/manage
 import type { CommandError } from '../../engine/commands';
 import { leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
 import { convert, money } from '../../engine/money';
-import type { Airline, GameState, Manager, Opinion, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
+import type { Airline, GameState, Manager, Opinion, PackagePart, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
@@ -127,6 +127,7 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
             {p.changes && p.changes.length > 0 && <ChangesTable changes={p.changes} />}
             {p.effectiveAt !== undefined && <p className="small text--info">{t('mgmt.effectiveAt', { date: formatGameDate(language, toDate(p.effectiveAt), false) })}</p>}
             {p.forecastUsd !== null && <p className="small mono">{t('mgmt.expected', { value: signed(p.forecastUsd) })}</p>}
+            <Parts list={p.parts} />
             <Opinions list={p.opinions} />
               </>
             )}
@@ -225,6 +226,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
                 </Fragment>
               ))}
             </dl>
+            <Parts list={o.parts} />
             <Opinions list={o.opinions} />
             {o.changes && o.changes.length > 0 && (
               <details>
@@ -517,5 +519,31 @@ function MeetingPanel({ airline }: { airline: Airline }) {
       )}
       <p className="small">{t('committee.waiting', { count: m.waiting })}</p>
     </Panel>
+  );
+}
+
+/** A joint plan's parts (2026-12-09): what each department does when it is approved. */
+function Parts({ list }: { list?: PackagePart[] }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  if (!list?.length) return null;
+  const fmt = (p: Record<string, string | number>) => ({
+    ...p,
+    count: Number(p.count ?? p.pilots ?? 0),
+    ...(p.cost !== undefined ? { cost: formatMoney(language, { amount: Number(p.cost), currency: 'USD' }) } : {}),
+    ...(p.ready ? { ready: formatGameDate(language, new Date(String(p.ready)), false) } : {}),
+  });
+  return (
+    <div className="plan-parts">
+      <p className="small"><strong>{t('committee.jointPlan')}</strong></p>
+      <ul className="plain-list small">
+        {list.map((x) => (
+          <li key={`${x.dept}|${x.key}`}>
+            <strong>{t(`mgmt.dept.${x.dept}`)}</strong>
+            {x.name ? <span className="muted"> ({x.name})</span> : null}: {t(`committee.part.${x.dept}.${x.key}`, fmt(x.params))}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

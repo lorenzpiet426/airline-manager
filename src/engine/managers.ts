@@ -222,7 +222,7 @@ export function leaseRentFactor(airline: Airline | undefined): number {
 let actedToday = 0;
 let proposedToday = 0;
 
-type Idea = Pick<Proposal, 'kind' | 'params' | 'target' | 'command' | 'forecastUsd' | 'actualUsd' | 'changes' | 'effectiveAt'> & Partial<Pick<Proposal, 'options' | 'exclusive' | 'alternatives'>>;
+type Idea = Pick<Proposal, 'kind' | 'params' | 'target' | 'command' | 'forecastUsd' | 'actualUsd' | 'changes' | 'effectiveAt'> & Partial<Pick<Proposal, 'options' | 'exclusive' | 'alternatives' | 'parts'>>;
 
 function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | 'player'): void {
   mg.decisions.push({ ...p, by, decidedAt: state.time, revealAt: state.time + REVEAL_DAYS * DAY });
@@ -277,6 +277,7 @@ export function proposeChoice(state: GameState, world: EngineWorld, airline: Air
     memo: o.memo,
     ...(o.changes ? { changes: o.changes } : {}),
     ...(o.effectiveAt !== undefined ? { effectiveAt: o.effectiveAt } : {}),
+    ...(o.parts ? { parts: o.parts } : {}),
   }));
   const { memo: _memo, ...idea } = first;
   void _memo;

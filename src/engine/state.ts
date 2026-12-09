@@ -410,6 +410,17 @@ export interface Proposal {
   alternatives?: number;
   /** The other heads' views (2026-12-08). */
   opinions?: Opinion[];
+  /** A joint plan: each department's part of it (2026-12-09). */
+  parts?: PackagePart[];
+}
+
+/** One department's part of a joint plan (e.g. network: the routes; HR: the crews), approved together. */
+export interface PackagePart {
+  dept: Department;
+  /** The head who prepared it (absent: the department has none). */
+  name?: string;
+  key: string;
+  params: Record<string, string | number>;
 }
 
 /** Another head's view of a proposal: support, concern or against, and why (they can be wrong). */
@@ -457,6 +468,8 @@ export interface ProposalOption {
   unavailable?: string;
   /** The other heads' views of this option (2026-12-08). */
   opinions?: Opinion[];
+  /** A joint plan: each department's part (2026-12-09). */
+  parts?: PackagePart[];
 }
 
 /** A decision memo: the manager's estimate with its range, the cash it needs now, when it starts, and facts to compare. */

@@ -9,7 +9,7 @@ import { JUDGEMENT_NOISE, type Department } from '../data/managers';
 import { ratingFamily } from '../data/crews';
 import { stationOf } from './bases';
 import type { Command } from './commands';
-import { crewShortWithin, crewShortages } from './crews';
+import { crewShortWithin, crewShortages, pilotsForOneMore } from './crews';
 import { roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
 import { distanceKm } from './geo';
 import { dayCount } from './timetable';
@@ -73,9 +73,12 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
       if (c.type === 'AcquireAircraft' || c.type === 'LeaseAircraft' || c.type === 'BuyAircraft' || c.type === 'OrderAircraft' || c.type === 'OrderFleet') {
         const typeId = (p.typeId as string | undefined) ?? state.market.offers.find((o) => o.id === p.offerId)?.typeId ?? state.market.sales.find((o) => o.id === p.offerId)?.typeId;
         if (!typeId) return null;
-        const family = ratingFamily(typeId);
-        const flown = Object.values(state.aircraft).some((x) => x.airlineId === airline.id && ratingFamily(x.typeId) === family);
-        return flown ? { stance: 'support', reason: 'sameFamily', params: { family } } : { stance: 'concern', reason: 'newFamily', params: { family } };
+        // The same count as the plan's HR part (2026-12-09): a new family, more pilots of a known one, or enough.
+        const plan = p.plan as { station?: string; replaces?: string } | undefined;
+        const replaces = plan?.replaces ? state.aircraft[plan.replaces]?.typeId : undefined;
+        const { family, have, needed } = pilotsForOneMore(state, airline, typeId, plan?.station ?? airline.hubId, replaces);
+        if (!needed) return { stance: 'support', reason: 'sameFamily', params: { family } };
+        return have ? { stance: 'concern', reason: 'morePilots', params: { family, count: needed } } : { stance: 'concern', reason: 'newFamily', params: { family } };
       }
       if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelPay' };
       return null;

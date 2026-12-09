@@ -3648,7 +3648,8 @@
       "usesIdle": "it puts the idle {{registration}} to work",
       "cabinOnArrival": "it should arrive in one of our standard cabins",
       "modelProduct": "the product changes: passengers will notice",
-      "nonStandard": "{{registration}} doesn't have our standard cabin yet"
+      "nonStandard": "{{registration}} doesn't have our standard cabin yet",
+      "morePilots": "we fly the {{family}} family, but need {{count}} more pilots: hiring and training take about 13 weeks"
     },
     "item": {
       "network": {
@@ -3703,6 +3704,29 @@
       "leaseEnd": "{{registration}}: lease ends",
       "timetable": "new timetable in force: {{label}} ({{count}} routes)",
       "charter": "charter contract starts ({{kind}})"
+    },
+    "jointPlan": "Joint plan — approved together:",
+    "part": {
+      "network": {
+        "routes_one": "opens {{routes}} a week when it arrives",
+        "routes_other": "opens {{count}} routes when it arrives: {{routes}} a week",
+        "takesOver": "takes over all flights of {{registration}}, which then leaves the fleet",
+        "more": "more round trips on {{route}}, planned when it arrives"
+      },
+      "revenue": {
+        "fares": "entry fares (of the market fare): {{fares}}"
+      },
+      "product": {
+        "layout": "arrives in our standard cabin “{{name}}” ({{cabin}}), fitted free before delivery",
+        "noLayout": "arrives in its previous cabin ({{cabin}}); there is no standard layout for the type yet"
+      },
+      "hr": {
+        "crewsThere": "pilots of the {{family}} family are there",
+        "hire_one": "hires {{count}} more {{family}} pilot, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
+        "hire_other": "hires {{count}} more {{family}} pilots, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
+        "newFamily_one": "a new pilot family ({{family}}): {{count}} pilot to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
+        "newFamily_other": "a new pilot family ({{family}}): {{count}} pilots to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}"
+      }
     }
   }
 }

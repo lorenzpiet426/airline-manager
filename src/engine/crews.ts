@@ -760,3 +760,17 @@ export function crewTotals(airline: Airline): { pilots: number; cabin: number; t
   }
   return { pilots, cabin, training };
 }
+
+/**
+ * Pilots of a type's family a station still needs for one more aircraft (2026-12-09): pilots there now minus those its
+ * flying aircraft of the family need (≈ 10 per narrow-body, 16 per wide-body); `have` = 0 means a new family there.
+ */
+export function pilotsForOneMore(state: GameState, airline: Airline, typeId: string, station: string, replacesTypeId?: string): { family: string; have: number; needed: number } {
+  const family = ratingFamily(typeId);
+  const per = getAircraftType(typeId).category === 'widebody' ? 16 : 10;
+  const have = Object.entries(airline.crew?.stations[station]?.pilots ?? {}).filter(([f]) => f === family).reduce((n, [, x]) => n + x.captains + x.firstOfficers, 0);
+  if (replacesTypeId && ratingFamily(replacesTypeId) === family) return { family, have, needed: 0 };
+  const flying = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && ratingFamily(a.typeId) === family && stationOf(airline, a) === station && pairsOfAircraftHere(state, a.id)).length;
+  return { family, have, needed: Math.max(0, per - Math.max(0, have - flying * per)) };
+}
+const pairsOfAircraftHere = (state: GameState, aircraftId: string) => Object.values(state.flights).some((p) => p.aircraftId === aircraftId);

@@ -17,7 +17,9 @@ import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
 import { stationOf } from './bases';
 import { overheadFactor, setupOf } from './businessModel';
-import { standardCabin, stylesFor, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
+import { cabinCode, standardCabin, stylesFor, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
+import { layoutsOf } from './layouts';
+import type { Department } from '../data/managers';
 import type { Command } from './commands';
 import { postMessage } from './core';
 import { creditView } from './debt';
@@ -29,13 +31,13 @@ import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
 import { entryFares, headsOf, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
-import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota } from './crews';
+import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota, pilotsForOneMore } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
 import { plannedTransfers } from './transfers';
-import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PlanReason, type Route } from './state';
+import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PackagePart, type PlanReason, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -447,9 +449,9 @@ function fillAircraft(state: GameState, world: EngineWorld, airline: Airline, o:
 
 /** The best new routes from a station for an aircraft (USD a week before ownership, with crews): its week filled with
  * up to four routes; the destination is the first of them. */
-function newRouteValue(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[]): { d: Airport; value: number } | null {
+function newRouteValue(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, station: Airport, dests: Airport[]): { d: Airport; value: number; routes: PlannedRoute[] } | null {
   const routes = fillAircraft(state, world, airline, o, station, dests, new Set(), valueCache(state));
-  return routes.length ? { d: routes[0]!.d, value: routes.reduce((n, r) => n + r.value, 0) } : null;
+  return routes.length ? { d: routes[0]!.d, value: routes.reduce((n, r) => n + r.value, 0), routes } : null;
 }
 
 /** Destinations worth trying from a station: busy airports not served yet, flights allowed — the biggest markets and the
@@ -495,6 +497,8 @@ interface Weighed {
   o: FleetOption;
   truth: number;
   destinationId?: string;
+  /** A new route need: the routes the aircraft would fly (joint plan, 2026-12-09). */
+  routes?: { id: string; freq: number; fare: number }[];
   fee?: number;
 }
 
@@ -553,7 +557,7 @@ function weigh(state: GameState, world: EngineWorld, airline: Airline, need: Nee
   }
   // A new route.
   const r = newRouteValue(state, world, airline, o, station, dests);
-  return r ? { o, truth: r.value - own, destinationId: r.d.id } : null;
+  return r ? { o, truth: r.value - own, destinationId: r.d.id, routes: r.routes.map((x) => ({ id: x.d.id, freq: x.freq, fare: x.fare })) } : null;
 }
 
 // ─── The review ─────────────────────────────────────────────────────────────────
@@ -628,6 +632,8 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
         ...(need.old ? { replaces: need.old.id } : {}),
         ...(need.route ? { routeId: need.route.id } : {}),
         ...(pick.w.destinationId ? { destinationId: pick.w.destinationId } : {}),
+        // Joint plan (2026-12-09): the routes, their flights a week and entry fares open with the aircraft.
+        ...(pick.w.routes?.length ? { destinations: pick.w.routes.map((r) => r.id), frequencies: pick.w.routes.map((r) => r.freq), fares: pick.w.routes.map((r) => r.fare) } : {}),
       };
       const command: Command = {
         type: 'AcquireAircraft',
@@ -656,6 +662,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
         command,
         forecastUsd: Math.round(pick.est),
         actualUsd: Math.round(pick.w.truth),
+        parts: aircraftParts(state, world, airline, o, need, plan),
         memo: {
           low: Math.round(pick.est - spread),
           high: Math.round(pick.est + spread),
@@ -1122,7 +1129,7 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
   }
   // A start-up plan's aircraft: the routes the player chose with the plan open now (the head of network, if there is one,
   // fills any hours left in the weekly look at idle aircraft).
-  if (plan.reason === 'startup' && plan.destinations?.length) {
+  if ((plan.reason === 'startup' || plan.reason === 'newRoute' || plan.reason === 'growth') && plan.destinations?.length) {
     aircraft.plan = plan;
     openPlannedRoutes(state, world, airline, aircraft);
     return;
@@ -1157,4 +1164,36 @@ function moreFlightsIdea(state: GameState, world: EngineWorld, airline: Airline,
     forecastUsd: Math.round(est),
     actualUsd: Math.round(best.gain),
   });
+}
+
+// ─── Joint plans (2026-12-09) ────────────────────────────────────────────────────
+
+/**
+ * Each department's part of an aircraft proposal: network (routes or flights it takes over), revenue (entry fares),
+ * product (the cabin it arrives in) and HR (the crews it needs and when they are ready).
+ */
+export function aircraftParts(state: GameState, world: EngineWorld, airline: Airline, o: FleetOption, need: Need, plan: AircraftPlan): PackagePart[] {
+  const heads = headsOf(state, airline);
+  const code = (id: string) => world.airportById.get(id)?.iata ?? id;
+  const part = (dept: Department, key: string, params: Record<string, string | number>): PackagePart => ({ dept, key, params, ...(heads[dept] ? { name: heads[dept]!.name } : {}) });
+  const parts: PackagePart[] = [];
+  const station = code(plan.station);
+  // Network.
+  if (plan.destinations?.length) {
+    parts.push(part('network', 'routes', { routes: plan.destinations.map((d, i) => `${station}–${code(d)} ${plan.frequencies?.[i] ?? 7}×`).join(', '), count: plan.destinations.length }));
+    // Revenue: entry fares.
+    parts.push(part('revenue', 'fares', { fares: plan.destinations.map((d, i) => `${station}–${code(d)} ${Math.round((plan.fares?.[i] ?? 1) * 100)} %`).join(', ') }));
+  } else if (need.old) parts.push(part('network', 'takesOver', { registration: need.old.registration }));
+  else if (need.route) parts.push(part('network', 'more', { route: `${code(need.route.originId)}–${code(need.route.destinationId)}` }));
+  // Product: the cabin it arrives in.
+  const layout = layoutsOf(airline, o.type.id)[0];
+  if (layout) parts.push(part('product', 'layout', { name: layout.name, cabin: cabinCode(layout.cabin) }));
+  else parts.push(part('product', 'noLayout', { cabin: cabinCode(o.cabin) }));
+  // HR: pilots of the family at the station, those flying now, and what this aircraft adds.
+  const { family, have, needed } = pilotsForOneMore(state, airline, o.type.id, plan.station, need.old?.typeId);
+  const ready = MONTHS(Math.max(o.arrival, state.time + (HIRE_WEEKS + TYPE_RATING_WEEKS) * 7 * DAY));
+  if (!needed) parts.push(part('hr', 'crewsThere', { family }));
+  else if (!have) parts.push(part('hr', 'newFamily', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, cost: Math.round(needed * TYPE_RATING_USD * priceLevelAt(state.time)), ready }));
+  else parts.push(part('hr', 'hire', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, ready }));
+  return parts;
 }

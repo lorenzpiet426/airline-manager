@@ -3166,3 +3166,8 @@ a.button {
 .opinions {
   margin-top: 6px;
 }
+.plan-parts {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--magenta, #d16ad1);
+}

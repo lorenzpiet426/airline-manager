@@ -583,7 +583,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Standard cabin layouts** (built): up to 3 named layouts per aircraft type (e.g. "A320 Europe", "A320 Leisure"); each aircraft is assigned one; aircraft arriving with another airline's cabin are "non-standard" until refitted (free before delivery, else with the next C/D-check or now at extra cost); ops control swaps only within the same layout | Owner: "the realistic option" (airlines run a few layouts per type) |
 | 2026-12-08 | **Head of product** (built; 7th department) proposes layouts and refits; **managers work together** on proposals (partly: product judges cabins with the network's timetable and fares; more to be agreed) | Owner request |
 | 2026-12-08 | (planned) **Managers work together**: big decisions as **joint packages** (one memo, one approval: each department's part) for **new aircraft, a new base/hub, a business-model change and a season plan**; heads **may disagree** (each from their department's view; the memo shows where and why; better heads are wrong less often); a **monthly management meeting** report (each head's top issue, the plan for the coming months, decisions waiting) | Owner interview (all recommended) |
-| 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan → 4 base, model change and season plans | Each step testable on its own |
+| 2026-12-08 | Build order: 1 monthly meeting ✅ → 2 opinions/disagreement on proposals ✅ → 3 joint aircraft plan ✅ → 4 base, model change and season plans | Each step testable on its own |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1943,6 +1943,23 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-09 — Session 67 (managers together: joint aircraft plan) ✅
+- Step 3 of 4. Every aircraft the head of fleet proposes is a **joint plan** (`PackagePart[]` on `Proposal.parts` /
+  `ProposalOption.parts`, built by `aircraftParts` in fleetPlanning.ts): network (new routes with flights a week, or the
+  aircraft whose flights it takes over, or more flights on a full route), revenue (entry fares), product (the type's
+  first standard layout it arrives in, free, or "no standard yet"), HR (pilots there / more pilots of a known family /
+  a new family with type-rating cost and the day they are ready) — each with the head who prepared it.
+- New-route aircraft carry their routes in the plan (`AircraftPlan.destinations/frequencies/fares` from the fleet
+  head's `fillAircraft` estimate, `Weighed.routes`); `plannedArrival` opens them on arrival for `newRoute`/`growth` like
+  start-up plans (crews checked, agency crews or a later day) — no second proposal.
+- `pilotsForOneMore` (crews.ts) is the one count for both the HR part and HR's opinion (new reason `morePilots`), so they
+  no longer contradict each other ("hires 16 more" vs "our pilots already fly the family").
+- UI: Management inbox shows "Joint plan — approved together" with each department's part above the opinions; EN/DE.
+- Tests: fleetPlanning test "a joint plan for another aircraft … routes open on arrival"; full suite 311 passed.
+- Verified in browser (Austrian takeover, April 2027): a 787-8 lease to renew OE-LPE with network (takes over its
+  flights), product (no standard layout for the type yet) and HR (16 more pilots, ready 10 Jul 2027) parts.
+- **Next:** step 4: joint plans for a new base, a business-model change and the season plan.
 
 ### 2026-12-08 — Session 66 (managers together: monthly meeting, opinions) ✅
 - Owner interview (all recommended): joint packages for aircraft, bases, model change and season plans; heads may
