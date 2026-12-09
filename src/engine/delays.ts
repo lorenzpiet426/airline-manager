@@ -6,10 +6,10 @@
 // delay, care and EU 261 compensation where the airline is to blame, missed connections at the hub, the passengers'
 // verdict for the reputation, and punctuality statistics per route. Random numbers come from stable hashes, so the
 // rest of the game's random events stay the same.
-import { charterOff } from './charter';
-import { minTurn } from './businessModel';
-import { getAircraftType } from '../data/aircraft';
-import { curfewAtTime } from '../data/curfews';
+import { charterOff } from "./charter";
+import { minTurn } from "./businessModel";
+import { getAircraftType } from "../data/aircraft";
+import { curfewAtTime } from "../data/curfews";
 import {
   AIRLINE_DELAY,
   AIRPORT_DELAY,
@@ -35,27 +35,51 @@ import {
   WEATHER_DELAY,
   WEATHER_DIVERSION,
   type DelayCause,
-} from '../data/delays';
-import { CLAIM_SHARE, careEur, EU261_COUNTRIES, eu261Eur } from '../data/maintenance';
-import { slotAirport } from '../data/slots';
-import type { Airport } from '../data/types';
-import { stationsOf } from './bases';
-import { closureCancelsPair } from './closures';
-import { book, postMessage } from './core';
-import { crewCancelsPair } from './crews';
-import { priceLevelAt } from './era';
-import { bookPnl } from './fleet';
-import { distanceKm } from './geo';
-import { money } from './money';
-import { addExperience } from './reputation';
-import { aogCancels, grounded, pairBlocks, pairDepartureUtc, pairsOfAircraft } from './schedule';
-import { freeForSwap, lineDay, planTails, subfleetOf, swapThresholdMin, tailOn } from './occ';
-import type { Airline, GameState, OpsFlight, RouteStats } from './state';
-import { MINUTES_PER_DAY, startOfDay, toDate, utcOffsetMin, type SimTime } from './time';
-import { strikeCancelsPair } from './unions';
-import type { EngineWorld } from './world';
+} from "../data/delays";
+import {
+  CLAIM_SHARE,
+  careEur,
+  EU261_COUNTRIES,
+  eu261Eur,
+} from "../data/maintenance";
+import { slotAirport } from "../data/slots";
+import type { Airport } from "../data/types";
+import { stationsOf } from "./bases";
+import { closureCancelsPair } from "./closures";
+import { book, postMessage } from "./core";
+import { crewCancelsPair } from "./crews";
+import { priceLevelAt } from "./era";
+import { bookPnl } from "./fleet";
+import { distanceKm } from "./geo";
+import { money } from "./money";
+import { addExperience } from "./reputation";
+import {
+  aogCancels,
+  grounded,
+  pairBlocks,
+  pairDepartureUtc,
+  pairsOfAircraft,
+} from "./schedule";
+import {
+  freeForSwap,
+  lineDay,
+  planTails,
+  subfleetOf,
+  swapThresholdMin,
+  tailOn,
+} from "./occ";
+import type { Airline, GameState, OpsFlight, RouteStats } from "./state";
+import {
+  MINUTES_PER_DAY,
+  startOfDay,
+  toDate,
+  utcOffsetMin,
+  type SimTime,
+} from "./time";
+import { strikeCancelsPair } from "./unions";
+import type { EngineWorld } from "./world";
 
-const EU261_FROM_DAY = '2005-02-17';
+const EU261_FROM_DAY = "2005-02-17";
 
 function h01(text: string): number {
   let h = 2166136261;
@@ -66,13 +90,22 @@ function h01(text: string): number {
   return (h >>> 0) / 4294967296;
 }
 /** Minutes of one cause: happens with `chance`, then lasts on average `mean` (exponential). */
-const draw = (key: string, chance: number, mean: number) => (h01(`${key}|c`) < chance ? Math.round(-mean * Math.log(Math.max(1e-6, h01(`${key}|m`)))) : 0);
+const draw = (key: string, chance: number, mean: number) =>
+  h01(`${key}|c`) < chance
+    ? Math.round(-mean * Math.log(Math.max(1e-6, h01(`${key}|m`))))
+    : 0;
 
 /** How bad the weather is at an airport on a day (0 fine … 1 very bad); bad days more often in winter up north. */
 export function weatherAt(airport: Airport, day: SimTime): number {
   const month = toDate(day).getUTCMonth();
-  const northWinter = airport.lat > 35 && (month <= 1 || month === 11) ? 1.6 : airport.lat < -35 && month >= 5 && month <= 7 ? 1.6 : 1;
-  const summerStorms = Math.abs(airport.lat) < 50 && month >= 5 && month <= 8 ? 1.3 : 1;
+  const northWinter =
+    airport.lat > 35 && (month <= 1 || month === 11)
+      ? 1.6
+      : airport.lat < -35 && month >= 5 && month <= 7
+        ? 1.6
+        : 1;
+  const summerStorms =
+    Math.abs(airport.lat) < 50 && month >= 5 && month <= 8 ? 1.3 : 1;
   const r = h01(`wx|${airport.id}|${day}`);
   const p = BAD_WEATHER_DAY * northWinter * summerStorms;
   return r < p ? 0.5 + (0.5 * (p - r)) / p : 0;
@@ -80,27 +113,40 @@ export function weatherAt(airport: Airport, day: SimTime): number {
 
 /** Single flights are kept this many days (older ones live on in the route and finance statistics). */
 export const HISTORY_DAYS = 7;
-const eurToBook = (state: GameState, currency: string) => (state.fx[currency] ?? 1) / (state.fx.EUR ?? 1);
+const eurToBook = (state: GameState, currency: string) =>
+  (state.fx[currency] ?? 1) / (state.fx.EUR ?? 1);
 
 /** Why a pair doesn't fly on a day (null = it flies). */
-function cancelReason(state: GameState, world: EngineWorld, routeId: string, pairId: string, time: SimTime, tail: string | null): string | null {
+function cancelReason(
+  state: GameState,
+  world: EngineWorld,
+  routeId: string,
+  pairId: string,
+  time: SimTime,
+  tail: string | null,
+): string | null {
   const route = state.routes[routeId]!;
   const pair = state.flights[pairId]!;
   // Ops control found no aircraft for the rotation (2026-12-08): the reason its own aircraft is out.
-  if (tail === null) return lineDay(state, pair.aircraftId, time)?.reason ?? 'noAircraft';
-  const a = tail === 'wet' ? undefined : state.aircraft[tail];
-  if (a && grounded(a, time)) return 'maintenance';
-  if (a && aogCancels(world, route, pair, a, time)) return 'technical';
-  if (closureCancelsPair(state, world, route, pair, time)) return 'closure';
-  if (strikeCancelsPair(state, world, route, pair, time)) return 'strike';
-  if (crewCancelsPair(state, world, route, pair, time)) return 'crew';
+  if (tail === null)
+    return lineDay(state, pair.aircraftId, time)?.reason ?? "noAircraft";
+  const a = tail === "wet" ? undefined : state.aircraft[tail];
+  if (a && grounded(a, time)) return "maintenance";
+  if (a && aogCancels(world, route, pair, a, time)) return "technical";
+  if (closureCancelsPair(state, world, route, pair, time)) return "closure";
+  if (strikeCancelsPair(state, world, route, pair, time)) return "strike";
+  if (crewCancelsPair(state, world, route, pair, time)) return "crew";
   return null;
 }
 
-const localMinute = (a: Airport, t: SimTime) => t - startOfDay(t) + utcOffsetMin(a.tz, t);
-const inBan = (a: Airport, t: SimTime) => curfewAtTime(a.id, localMinute(a, t), toDate(t).getUTCFullYear())?.kind === 'ban';
+const localMinute = (a: Airport, t: SimTime) =>
+  t - startOfDay(t) + utcOffsetMin(a.tz, t);
+const inBan = (a: Airport, t: SimTime) =>
+  curfewAtTime(a.id, localMinute(a, t), toDate(t).getUTCFullYear())?.kind ===
+  "ban";
 /** Too late even for the grace a curfew gives delayed flights. */
-const pastGrace = (a: Airport, t: SimTime) => inBan(a, t) && inBan(a, t - CURFEW_GRACE_MIN);
+const pastGrace = (a: Airport, t: SimTime) =>
+  inBan(a, t) && inBan(a, t - CURFEW_GRACE_MIN);
 
 /** The nearest other airport a diverted flight can land at. */
 function diversionFor(world: EngineWorld, to: Airport): Airport | null {
@@ -118,22 +164,37 @@ function diversionFor(world: EngineWorld, to: Airport): Airport | null {
 }
 
 /** Last week's passengers per flight of a route (and the transfer share). */
-function loadOf(state: GameState, airlineId: string, routeId: string): { pax: number; transfer: number } {
+function loadOf(
+  state: GameState,
+  airlineId: string,
+  routeId: string,
+): { pax: number; transfer: number } {
   const s = state.finance[airlineId]?.history.at(-1)?.routes[routeId];
   if (!s || !s.flights) return { pax: 0, transfer: 0 };
   return { pax: s.pax / s.flights, transfer: (s.transfer ?? 0) / s.flights };
 }
 
 /** Plays through one airline's flights of the UTC day starting at `day`. */
-function simulateAirline(state: GameState, world: EngineWorld, airline: Airline, day: SimTime, ready: Record<string, SimTime>): OpsFlight[] {
+function simulateAirline(
+  state: GameState,
+  world: EngineWorld,
+  airline: Airline,
+  day: SimTime,
+  ready: Record<string, SimTime>,
+): OpsFlight[] {
   const result: OpsFlight[] = [];
-  const congested = (a: Airport) => (slotAirport(a.id) ? AIRPORT_DELAY.congested : 1);
-  const atcFactor = (a: Airport) => (ATC_REGION[world.countries[a.country]?.continent ?? ''] ?? 0.5) * (toDate(day).getUTCMonth() >= 5 && toDate(day).getUTCMonth() <= 8 ? 1.5 : 0.8);
+  const congested = (a: Airport) =>
+    slotAirport(a.id) ? AIRPORT_DELAY.congested : 1;
+  const atcFactor = (a: Airport) =>
+    (ATC_REGION[world.countries[a.country]?.continent ?? ""] ?? 0.5) *
+    (toDate(day).getUTCMonth() >= 5 && toDate(day).getUTCMonth() <= 8
+      ? 1.5
+      : 0.8);
   // Every rotation (the timetable's aircraft), flown by the aircraft ops control chose (2026-12-08).
   const swapAfter = swapThresholdMin(airline);
   const swapsUsed = new Set<string>();
   for (const a of Object.values(state.aircraft)) {
-    if (a.airlineId !== airline.id || a.status !== 'active') continue;
+    if (a.airlineId !== airline.id || a.status !== "active") continue;
     const turn = minTurn(state, airline.id, getAircraftType(a.typeId).category);
     const legs: OpsFlight[] = [];
     for (const pair of pairsOfAircraft(state, a.id)) {
@@ -145,37 +206,72 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
       const tail = tailOn(state, a.id, dep);
       const reason = cancelReason(state, world, route.id, pair.id, dep, tail);
       const load = loadOf(state, airline.id, route.id);
-      const flier = tail && tail !== 'wet' ? tail : a.id;
+      const flier = tail && tail !== "wet" ? tail : a.id;
       const base = {
-        airlineId: airline.id, routeId: route.id, pairId: pair.id, aircraftId: flier, depDelay: 0, arrDelay: 0, cause: null, pax: load.pax, transfer: load.transfer / 2,
-        ...(flier !== a.id || tail === 'wet' ? { line: a.id } : {}), ...(tail === 'wet' ? { wet: true } : {}),
+        airlineId: airline.id,
+        routeId: route.id,
+        pairId: pair.id,
+        aircraftId: flier,
+        depDelay: 0,
+        arrDelay: 0,
+        cause: null,
+        pax: load.pax,
+        transfer: load.transfer / 2,
+        ...(flier !== a.id || tail === "wet" ? { line: a.id } : {}),
+        ...(tail === "wet" ? { wet: true } : {}),
       };
-      const status = reason ? ('cancelled' as const) : ('ok' as const);
+      const status = reason ? ("cancelled" as const) : ("ok" as const);
       const backDep = dep + out + pair.groundMin;
-      legs.push({ ...base, dir: 0, flightNumber: pair.flightNumber, fromId: route.originId, toId: route.destinationId, dep, arr: dep + out, status, ...(reason ? { reason } : {}) });
-      legs.push({ ...base, dir: 1, flightNumber: pair.flightNumber + 1, fromId: route.destinationId, toId: route.originId, dep: backDep, arr: backDep + back, status, ...(reason ? { reason } : {}) });
+      legs.push({
+        ...base,
+        dir: 0,
+        flightNumber: pair.flightNumber,
+        fromId: route.originId,
+        toId: route.destinationId,
+        dep,
+        arr: dep + out,
+        status,
+        ...(reason ? { reason } : {}),
+      });
+      legs.push({
+        ...base,
+        dir: 1,
+        flightNumber: pair.flightNumber + 1,
+        fromId: route.destinationId,
+        toId: route.originId,
+        dep: backDep,
+        arr: backDep + back,
+        status,
+        ...(reason ? { reason } : {}),
+      });
     }
     legs.sort((x, y) => x.dep - y.dep);
-    let current = legs.find((f) => f.status !== 'cancelled')?.aircraftId ?? a.id;
+    // Readiness per aircraft; a wet-leased aircraft has its own (since 2026-12-10 the line's planned aircraft may fly
+    // another line the same day).
+    const rk = (f: OpsFlight) => (f.wet ? `wet:${a.id}` : f.aircraftId);
+    const firstLeg = legs.find((f) => f.status !== "cancelled");
+    let current = firstLeg ? rk(firstLeg) : a.id;
     let readyAt = ready[current] ?? 0;
     let prevArr: number | null = null;
     let swappedTo: string | null = null;
     for (const f of legs) {
-      if (f.status === 'cancelled') continue;
+      if (f.status === "cancelled") continue;
       // Another aircraft took over from here (a failure cover, or a swap earlier today).
       if (swappedTo) {
         f.aircraftId = swappedTo;
         f.line = a.id;
         f.swapped = true;
-      } else if (f.aircraftId !== current) {
+      } else if (rk(f) !== current) {
         ready[current] = readyAt;
-        current = f.aircraftId;
+        current = rk(f);
         readyAt = Math.max(ready[current] ?? 0, prevArr ?? 0);
       }
       // Very late at its base: ops control swaps in a free aircraft of the subfleet (2026-12-08).
       if (!swappedTo && !f.wet && f.dir === 0 && readyAt - f.dep >= swapAfter) {
         const group = subfleetOf(airline, a);
-        const free = freeForSwap(state, world, airline, group, day).find((b) => !swapsUsed.has(b.id) && (ready[b.id] ?? 0) <= f.dep);
+        const free = freeForSwap(state, world, airline, group, day).find(
+          (b) => !swapsUsed.has(b.id) && (ready[b.id] ?? 0) <= f.dep,
+        );
         if (free) {
           swapsUsed.add(free.id);
           ready[current] = readyAt;
@@ -190,54 +286,108 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
       const from = world.airportById.get(f.fromId)!;
       const to = world.airportById.get(f.toId)!;
       const key = `${f.pairId}|${f.dir}|${day}`;
-      const tight = prevArr !== null && f.dep - prevArr - turn < TIGHT_BUFFER_MIN;
+      const tight =
+        prevArr !== null && f.dep - prevArr - turn < TIGHT_BUFFER_MIN;
       const wxFrom = weatherAt(from, day);
       const wxTo = weatherAt(to, day);
       f.weather = [wxFrom, wxTo];
       const causes: [DelayCause, number][] = [
-        ['airline', draw(`${key}|al`, AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0), AIRLINE_DELAY.mean)],
-        ['atc', draw(`${key}|atc`, ATC_DELAY.chance * Math.max(atcFactor(from), atcFactor(to)), ATC_DELAY.mean)],
-        ['airport', draw(`${key}|ap`, AIRPORT_DELAY.chance * congested(from), AIRPORT_DELAY.mean)],
         [
-          'weather',
+          "airline",
+          draw(
+            `${key}|al`,
+            AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0),
+            AIRLINE_DELAY.mean,
+          ),
+        ],
+        [
+          "atc",
+          draw(
+            `${key}|atc`,
+            ATC_DELAY.chance * Math.max(atcFactor(from), atcFactor(to)),
+            ATC_DELAY.mean,
+          ),
+        ],
+        [
+          "airport",
+          draw(
+            `${key}|ap`,
+            AIRPORT_DELAY.chance * congested(from),
+            AIRPORT_DELAY.mean,
+          ),
+        ],
+        [
+          "weather",
           Math.max(wxFrom, wxTo) > 0
-            ? draw(`${key}|wx`, WEATHER_DELAY.badChance * Math.max(wxFrom, wxTo), WEATHER_DELAY.badMean * (1 + Math.max(wxFrom, wxTo)))
-            : draw(`${key}|wx`, WEATHER_DELAY.goodChance, WEATHER_DELAY.goodMean),
+            ? draw(
+                `${key}|wx`,
+                WEATHER_DELAY.badChance * Math.max(wxFrom, wxTo),
+                WEATHER_DELAY.badMean * (1 + Math.max(wxFrom, wxTo)),
+              )
+            : draw(
+                `${key}|wx`,
+                WEATHER_DELAY.goodChance,
+                WEATHER_DELAY.goodMean,
+              ),
         ],
       ];
-      const [primaryCause, primary] = causes.reduce((x, y) => (y[1] > x[1] ? y : x));
+      const [primaryCause, primary] = causes.reduce((x, y) =>
+        y[1] > x[1] ? y : x,
+      );
       const others = causes.reduce((n, c) => n + c[1], 0) - primary;
       const knockOn = Math.max(0, readyAt - f.dep);
-      const depDelay = Math.round(Math.max(primary, knockOn) + 0.3 * Math.min(primary + others, knockOn) + (knockOn > 0 ? 0 : 0.3 * others));
+      const depDelay = Math.round(
+        Math.max(primary, knockOn) +
+          0.3 * Math.min(primary + others, knockOn) +
+          (knockOn > 0 ? 0 : 0.3 * others),
+      );
       const block = f.arr - f.dep;
       const pad = Math.min(MAX_PADDING_MIN, PADDING_SHARE * block);
       f.depDelay = depDelay;
       f.arrDelay = Math.round(depDelay - pad);
-      f.cause = depDelay <= 0 ? null : knockOn >= primary ? 'reactionary' : primaryCause;
+      f.cause =
+        depDelay <= 0
+          ? null
+          : knockOn >= primary
+            ? "reactionary"
+            : primaryCause;
       // A late departure into the night ban at the origin: cancelled. A late arrival into it at the destination: diverted.
-      if (depDelay > 0 && pastGrace(from, f.dep + depDelay) && !inBan(from, f.dep)) {
-        f.status = 'cancelled';
-        f.reason = 'curfew';
-        f.cause = 'curfew';
+      if (
+        depDelay > 0 &&
+        pastGrace(from, f.dep + depDelay) &&
+        !inBan(from, f.dep)
+      ) {
+        f.status = "cancelled";
+        f.reason = "curfew";
+        f.cause = "curfew";
         readyAt = f.dep + depDelay;
         continue;
       }
-      const lateIntoBan = f.arrDelay > 0 && pastGrace(to, f.arr + f.arrDelay) && !inBan(to, f.arr);
-      const storm = wxTo > 0.85 && h01(`${key}|div`) < WEATHER_DIVERSION * 4 * (wxTo - 0.75);
+      const lateIntoBan =
+        f.arrDelay > 0 &&
+        pastGrace(to, f.arr + f.arrDelay) &&
+        !inBan(to, f.arr);
+      const storm =
+        wxTo > 0.85 &&
+        h01(`${key}|div`) < WEATHER_DIVERSION * 4 * (wxTo - 0.75);
       if (lateIntoBan || storm) {
         const alt = diversionFor(world, to);
         if (alt) {
-          f.status = 'diverted';
+          f.status = "diverted";
           f.divertedTo = alt.id;
-          if (lateIntoBan) f.cause = 'curfew';
-          else if (!f.cause) f.cause = 'weather';
+          if (lateIntoBan) f.cause = "curfew";
+          else if (!f.cause) f.cause = "weather";
           // Passengers reach their airport by bus; the aircraft is back after a ferry flight the next morning.
           f.arrDelay += 150;
         }
       }
       prevArr = f.arr;
       // Late aircraft are turned around faster than the planned minimum.
-      readyAt = f.arr + f.arrDelay + (f.arrDelay > 0 ? turn * QUICK_TURN_SHARE : turn) + (f.status === 'diverted' ? 120 : 0);
+      readyAt =
+        f.arr +
+        f.arrDelay +
+        (f.arrDelay > 0 ? turn * QUICK_TURN_SHARE : turn) +
+        (f.status === "diverted" ? 120 : 0);
     }
     ready[current] = readyAt;
     result.push(...legs);
@@ -247,54 +397,78 @@ function simulateAirline(state: GameState, world: EngineWorld, airline: Airline,
 
 /** At the start of a day: the day before is settled, today's flights are played through. */
 export function opsDailyStep(state: GameState, world: EngineWorld): void {
-  if (!Object.values(state.airlines).some((a) => a.controller === 'human')) return;
+  if (!Object.values(state.airlines).some((a) => a.controller === "human"))
+    return;
   const day = startOfDay(state.time);
   const ops = (state.ops ??= { day, flights: [], prev: [], ready: {} });
   if (ops.day < day && ops.flights.length) {
     settleDay(state, world, ops.flights);
     // Kept seven days for the flight pages (Phase 9.2).
-    ops.history = [...(ops.history ?? []).filter((f) => f.dep >= day - HISTORY_DAYS * MINUTES_PER_DAY), ...ops.flights];
+    ops.history = [
+      ...(ops.history ?? []).filter(
+        (f) => f.dep >= day - HISTORY_DAYS * MINUTES_PER_DAY,
+      ),
+      ...ops.flights,
+    ];
   }
   ops.prev = ops.day < day ? ops.flights : ops.prev;
   // Carried delays only matter until the next morning.
-  for (const [id, t] of Object.entries(ops.ready)) if (t < day) delete ops.ready[id];
+  for (const [id, t] of Object.entries(ops.ready))
+    if (t < day) delete ops.ready[id];
   ops.day = day;
   ops.flights = [];
   // Which aircraft flies each rotation today (ops control).
   planTails(state, world);
   for (const airline of Object.values(state.airlines)) {
-    if (airline.controller !== 'human') continue;
+    if (airline.controller !== "human") continue;
     ops.flights.push(...simulateAirline(state, world, airline, day, ops.ready));
   }
 }
 
 /** The costs, statistics and passengers' verdict of a day's flights. */
-function settleDay(state: GameState, world: EngineWorld, flights: OpsFlight[]): void {
+function settleDay(
+  state: GameState,
+  world: EngineWorld,
+  flights: OpsFlight[],
+): void {
   const level = priceLevelAt(state.time);
   const byAirline = new Map<string, OpsFlight[]>();
-  for (const f of flights) (byAirline.get(f.airlineId) ?? byAirline.set(f.airlineId, []).get(f.airlineId)!).push(f);
+  for (const f of flights)
+    (
+      byAirline.get(f.airlineId) ??
+      byAirline.set(f.airlineId, []).get(f.airlineId)!
+    ).push(f);
   for (const [airlineId, list] of byAirline) {
     const airline = state.airlines[airlineId];
     const fin = state.finance[airlineId];
     if (!airline || !fin) continue;
-    const euCarrier = EU261_COUNTRIES.has(world.airportById.get(airline.hubId)?.country ?? '');
+    const euCarrier = EU261_COUNTRIES.has(
+      world.airportById.get(airline.hubId)?.country ?? "",
+    );
     const stations = new Set(stationsOf(airline));
     let eur = 0;
     let unhappy = 0;
     let pax = 0;
     for (const f of list) {
-      if (f.status === 'cancelled' && f.reason !== 'curfew') continue;
+      if (f.status === "cancelled" && f.reason !== "curfew") continue;
       const eurBefore = eur;
       const route = state.routes[f.routeId];
       const a = state.aircraft[f.aircraftId];
       if (!route || !a) continue;
       const seats = a.seats;
       const people = Math.round(f.pax);
-      const own = f.cause === 'airline' || f.cause === 'reactionary' || f.cause === 'curfew';
+      const own =
+        f.cause === "airline" ||
+        f.cause === "reactionary" ||
+        f.cause === "curfew";
       const day = toDate(f.dep).toISOString().slice(0, 10);
-      const covered = day >= EU261_FROM_DAY && (euCarrier || EU261_COUNTRIES.has(world.airportById.get(f.fromId)?.country ?? ''));
-      const comp = covered && own ? CLAIM_SHARE * eu261Eur(route.distanceKm) : 0;
-      if (f.status === 'cancelled') {
+      const covered =
+        day >= EU261_FROM_DAY &&
+        (euCarrier ||
+          EU261_COUNTRIES.has(world.airportById.get(f.fromId)?.country ?? ""));
+      const comp =
+        covered && own ? CLAIM_SHARE * eu261Eur(route.distanceKm) : 0;
+      if (f.status === "cancelled") {
         // Cancelled for the curfew: everybody is put up for the night and rebooked.
         eur += people * (careEur(12) + comp);
         unhappy += people * 40;
@@ -302,48 +476,109 @@ function settleDay(state: GameState, world: EngineWorld, flights: OpsFlight[]): 
         eur += Math.max(0, f.depDelay) * DELAY_COST_EUR_MIN * (seats / 150);
         if (f.depDelay >= CARE_FROM_MIN) eur += people * MEAL_EUR;
         if (f.arrDelay >= COMPENSATION_FROM_MIN) eur += people * comp;
-        if (f.status === 'diverted') eur += people * DIVERSION_EUR_PAX;
-        unhappy += people * (Math.max(0, f.arrDelay - ON_TIME_MIN) / 60) * 6 + (f.status === 'diverted' ? people * 20 : 0);
+        if (f.status === "diverted") eur += people * DIVERSION_EUR_PAX;
+        unhappy +=
+          people * (Math.max(0, f.arrDelay - ON_TIME_MIN) / 60) * 6 +
+          (f.status === "diverted" ? people * 20 : 0);
         // Passengers changing planes at the airline's hub miss their connection when the arrival is too late.
         if (stations.has(f.toId) && f.transfer > 0) {
-          const missed = f.transfer * Math.min(MISS_MAX_SHARE, Math.max(0, (f.arrDelay - MISS_FROM_MIN) / MISS_RANGE_MIN));
+          const missed =
+            f.transfer *
+            Math.min(
+              MISS_MAX_SHARE,
+              Math.max(0, (f.arrDelay - MISS_FROM_MIN) / MISS_RANGE_MIN),
+            );
           eur += missed * (MISSED_CONNECTION_EUR + comp);
           unhappy += missed * 20;
         }
       }
       pax += people;
-      f.disruption = Math.round((eur - eurBefore) * level * eurToBook(state, airline.currency));
+      f.disruption = Math.round(
+        (eur - eurBefore) * level * eurToBook(state, airline.currency),
+      );
       // Punctuality statistics for the route (in the running week and month).
       for (const period of [fin.week, fin.month]) {
-        const s: RouteStats = (period.routes[f.routeId] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
+        const s: RouteStats = (period.routes[f.routeId] ??= {
+          flights: 0,
+          seats: 0,
+          pax: 0,
+          revenue: 0,
+          directCosts: 0,
+        });
         s.opsFlights = (s.opsFlights ?? 0) + 1;
-        if (f.status === 'ok' && f.arrDelay <= ON_TIME_MIN) s.onTime = (s.onTime ?? 0) + 1;
+        if (f.status === "ok" && f.arrDelay <= ON_TIME_MIN)
+          s.onTime = (s.onTime ?? 0) + 1;
         s.delayMin = (s.delayMin ?? 0) + Math.max(0, f.depDelay);
-        if (f.status === 'diverted') s.diverted = (s.diverted ?? 0) + 1;
-        if (f.cause && f.depDelay > 0) (s.causes ??= {})[f.cause] = (s.causes[f.cause] ?? 0) + f.depDelay;
+        if (f.status === "diverted") s.diverted = (s.diverted ?? 0) + 1;
+        if (f.cause && f.depDelay > 0)
+          (s.causes ??= {})[f.cause] = (s.causes[f.cause] ?? 0) + f.depDelay;
       }
-      if (f.status === 'diverted') {
-        postMessage(state, { airlineId, kind: 'flightDiverted', level: 'caution', params: { flight: f.flightNumber, from: f.fromId, to: f.toId, alt: f.divertedTo ?? '', cause: f.cause ?? 'weather' } });
+      if (f.status === "diverted") {
+        postMessage(state, {
+          airlineId,
+          kind: "flightDiverted",
+          level: "caution",
+          params: {
+            flight: f.flightNumber,
+            from: f.fromId,
+            to: f.toId,
+            alt: f.divertedTo ?? "",
+            cause: f.cause ?? "weather",
+          },
+        });
       }
     }
     if (eur > 0) {
-      const cost = -book(state, airlineId, 'compensation', money(-Math.round(eur * level), 'EUR')).amount;
-      bookPnl(state, airlineId, 'disruption', cost);
+      const cost = -book(
+        state,
+        airlineId,
+        "compensation",
+        money(-Math.round(eur * level), "EUR"),
+      ).amount;
+      bookPnl(state, airlineId, "disruption", cost);
     }
     const rep = state.reputation[airlineId];
-    if (rep && pax > 0 && unhappy > 0) addExperience(rep, { Y: { pax: 0, product: 0, age: 0, value: 0, crowd: 0, disruption: -unhappy } });
+    if (rep && pax > 0 && unhappy > 0)
+      addExperience(rep, {
+        Y: {
+          pax: 0,
+          product: 0,
+          age: 0,
+          value: 0,
+          crowd: 0,
+          disruption: -unhappy,
+        },
+      });
   }
 }
 
 /** Today's delay of a flight on the map (minutes), if known. */
-export function delayOf(state: GameState, aircraftId: string, flightNumber: number, dep: SimTime): OpsFlight | undefined {
+export function delayOf(
+  state: GameState,
+  aircraftId: string,
+  flightNumber: number,
+  dep: SimTime,
+): OpsFlight | undefined {
   const ops = state.ops;
   if (!ops) return undefined;
-  return [...ops.flights, ...ops.prev].find((f) => f.aircraftId === aircraftId && f.flightNumber === flightNumber && Math.abs(f.dep - dep) < 5);
+  return [...ops.flights, ...ops.prev].find(
+    (f) =>
+      f.aircraftId === aircraftId &&
+      f.flightNumber === flightNumber &&
+      Math.abs(f.dep - dep) < 5,
+  );
 }
 
 /** On-time share and average delay of a set of route statistics (null without data). */
-export function punctuality(stats: Iterable<RouteStats>): { onTime: number; avgDelay: number; flights: number; diverted: number; causes: Partial<Record<DelayCause, number>> } | null {
+export function punctuality(
+  stats: Iterable<RouteStats>,
+): {
+  onTime: number;
+  avgDelay: number;
+  flights: number;
+  diverted: number;
+  causes: Partial<Record<DelayCause, number>>;
+} | null {
   let flights = 0;
   let onTime = 0;
   let delay = 0;
@@ -354,16 +589,28 @@ export function punctuality(stats: Iterable<RouteStats>): { onTime: number; avgD
     onTime += s.onTime ?? 0;
     delay += s.delayMin ?? 0;
     diverted += s.diverted ?? 0;
-    for (const [c, m] of Object.entries(s.causes ?? {}) as [DelayCause, number][]) causes[c] = (causes[c] ?? 0) + m;
+    for (const [c, m] of Object.entries(s.causes ?? {}) as [
+      DelayCause,
+      number,
+    ][])
+      causes[c] = (causes[c] ?? 0) + m;
   }
-  return flights ? { onTime: onTime / flights, avgDelay: delay / flights, flights, diverted, causes } : null;
+  return flights
+    ? {
+        onTime: onTime / flights,
+        avgDelay: delay / flights,
+        flights,
+        diverted,
+        causes,
+      }
+    : null;
 }
-
 
 // ─── Single flights for the screens (Phase 9.2) ──────────────────────────────────
 
 /** A flight's id in links: pair, direction and scheduled departure. */
-export const flightId = (f: Pick<OpsFlight, 'pairId' | 'dir' | 'dep'>) => `${f.pairId}|${f.dir}|${f.dep}`;
+export const flightId = (f: Pick<OpsFlight, "pairId" | "dir" | "dep">) =>
+  `${f.pairId}|${f.dir}|${f.dep}`;
 
 /** The last seven days' flights and today's, oldest first. */
 export function knownFlights(state: GameState): OpsFlight[] {
@@ -380,8 +627,15 @@ export function knownFlights(state: GameState): OpsFlight[] {
   return all.sort((a, b) => a.dep - b.dep);
 }
 
-export const findFlight = (state: GameState, id: string): OpsFlight | undefined => knownFlights(state).find((f) => flightId(f) === id);
+export const findFlight = (
+  state: GameState,
+  id: string,
+): OpsFlight | undefined => knownFlights(state).find((f) => flightId(f) === id);
 
 /** A flight's result before crews, leases and overheads (book currency), once known. */
 export const flightResult = (f: OpsFlight): number | null =>
-  f.econ ? f.econ.revenue - Object.values(f.econ.costs).reduce((a, b) => a + b, 0) - (f.disruption ?? 0) : null;
+  f.econ
+    ? f.econ.revenue -
+      Object.values(f.econ.costs).reduce((a, b) => a + b, 0) -
+      (f.disruption ?? 0)
+    : null;

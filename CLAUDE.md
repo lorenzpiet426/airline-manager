@@ -591,6 +591,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | Seasons in the timetable as **date-limited flights** (one timetable; a seasonal route uses its aircraft only in its period, so one aircraft can fly a summer and a winter route at the same times) | Owner choice (recommended) |
 | 2026-12-10 | Real airlines' **winter networks from Eurostat winter 2023/24** (Nov–Mar, the last complete winter); networks switch at each IATA season | Owner choice (recommended); §5b TODO "refresh winter data" |
 | 2026-12-10 | **Managers plan by season**: seasonal new routes (summer sun, ski, winter sun), "make it summer-only" for routes with weak winters, winter work for aircraft; leisure start-up plans use seasonal routes | Owner choice (recommended) |
+| 2026-12-10 | **Daily tail assignment** (owner: "realistic"): the timetable's per-aircraft weeks are **lines** of their subfleet; every morning ops control gives each line a registration: aircraft away on a night stop keep their line, the least-flown aircraft takes the longest line, an aircraft near its A-check gets the line back at base earliest and the check is done that night (≤ 14 h / 1 day before the limit; only at the limit does it lose a day), spares stay free when possible | Real airlines rotate registrations daily; utilisation evens out and A-checks stop costing flying days |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1950,6 +1951,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 73 (daily tail assignment) ✅
+- Owner: in real life different registrations fly a route from day to day → "I want this realistic" (§7).
+- `occ.ts`: `planTails` gives **every** line a tail each day (`assignTails`: away lines keep yesterday's aircraft
+  (`awayTails`), A-check-soon aircraft get the line ending earliest, the rest longest line ↔ least recent block minutes,
+  spares last; short subfleets as before: head ranks by value, duty team keeps lines whose own aircraft is there; wet/
+  cancelled lines carry a reason). `nightCheckUntil`, `lineNumber`, `linesOf`, `tailPlan`; failure covers and delay swaps
+  no longer exclude aircraft with their own lines. `maintenance.ts`: A-check overnight once within `A_CHECK_EARLY` of the
+  limit (`MaintState.nightCheck`: no line leaving before it). `delays.ts`: wet-leased legs keep their own readiness (they
+  had shared the planned aircraft's delays, which now flies another line). No save version change.
+- UI: Ops → Ops control **Tail plan today** (per subfleet: line number, registration, flights, block hours; aircraft still
+  on yesterday's line; free/spare/out), fleet cards "Today: flies line N", flight pages "line N"; EN/DE.
+- Tests: occ.test.ts 8 (registrations change daily and hours even out, A-check overnight after an early-ending line).
+- Seen in the Austrian save: VIE–ATQ (Amritsar) proposed at +€305 k a week, 99 % load — worth a calibration look.
 
 ### 2026-12-10 — Session 72 (seasons: winter networks, seasonal routes, planning by season) ✅
 - Owner interview (all recommended): season + optional dates per route, date-limited flights, Eurostat winter 2023/24,

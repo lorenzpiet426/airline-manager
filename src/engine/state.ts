@@ -698,6 +698,9 @@ export interface MaintState {
   amort?: { perDay: number; until: SimTime };
   /** Leased aircraft: maintenance reserves the lessor holds for this aircraft (USD). */
   reserves?: number;
+  /** An A-check done overnight at the base (2026-12-10): the aircraft is free again at this time, so ops control gives it
+   * no line leaving earlier that day. */
+  nightCheck?: SimTime;
 }
 
 /** An airline's own maintenance hangar (Phase 4.2). */
@@ -1025,10 +1028,12 @@ export interface OpsState {
   covers?: { aircraftId: string; by: string; from: SimTime; until: SimTime }[];
 }
 
-/** One rotation's day: the aircraft flying it (an aircraft id, "wet" for a wet-leased one, "none" = cancelled). */
+/** One line's day: the aircraft flying it (an aircraft id, "wet" for a wet-leased one, "none" = cancelled). Since
+ * 2026-12-10 ops control gives every line a tail each day (tail assignment), not only when its own aircraft is out. */
 export interface LineDay {
   tail: string;
-  /** Why its own aircraft doesn't fly it (maintenance, technical, other). */
+  /** Why the line has no aircraft of its own subfleet (maintenance, technical, other, noAircraft): set on wet-leased or
+   * cancelled lines. Before 2026-12-10 also on lines flown by another aircraft because their own was out. */
   reason?: string;
 }
 
