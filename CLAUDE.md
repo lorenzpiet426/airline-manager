@@ -579,6 +579,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-08 | **Subfleet rotations** (built): Detailed scheduling plans rotations ("lines") per subfleet (type + cabin layout); the game assigns registrations each day around checks; existing timetables and Simple games convert automatically (today's aircraft = first assignment) | Owner interview ("the realistic option"); how network planning and tail assignment really work |
 | 2026-12-08 | **Automatic OCC** (built) swaps aircraft of the same subfleet on the day (delays, failures, checks); when short it cancels the least valuable round trips or wet-leases cover (ACMI) within the player's limits; a new **Head of operations (OCC)** department (skill = better swaps; without a head a basic duty team) | Owner interview (recommended) |
 | 2026-12-08 | **Optional spare aircraft** (built) at a base (no rotation, covers failures/delays/checks); **heavy checks spread** per subfleet (≤ 1 out at a time, low season); screens: rotations with aircraft needed vs held, Ops shows today's tails and swaps | Owner interview (recommended) |
+| 2026-12-08 | **Group departments**: a subsidiary without its own head of network, revenue or fleet is planned for by the parent's head (`headsOf`); crews/HR, maintenance and operations stay per airline | Owner report: an ultra-low-cost subsidiary's aircraft stood idle without any advice |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1938,6 +1939,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-08 — Session 64 (fix: idle subsidiary, money not visible) ✅
+- Owner report: an ultra-low-cost subsidiary got no advice and sat idle with bought aircraft; founding, buying used and
+  ordering didn't seem to take money.
+- Checked in a replay and in the browser: the money **was** taken (parent €261.3 m → €230.8 m on founding; the
+  subsidiary's €27 m → €17.3 m for a used CRJ900; order deposits 1 %), but the screens switch to the new subsidiary after
+  founding, and purchases/deposits change cash, not the weekly result. New Finance panel **Cash in and out** (the last
+  12 payments from the ledger: aircraft bought, deposits, capital, loans …, with a note that they aren't costs).
+- Cause of the idle aircraft: a subsidiary had no heads of department, and the founders' start-up plans stop once it
+  has an aircraft. Now `headsOf` (managers.ts): network, revenue and fleet use the parent's head where the subsidiary
+  has none (daily step, start-up plans, arrivals); Management shows "the head at <parent> plans for this airline too".
+- `FoundSubsidiary` refuses unknown business models (`modelInvalid`; an unknown model gave NaN overheads in a test).
+- Tests: group test "the parent's heads plan for a subsidiary …".
 
 - (Earlier plan for 2.1a:) load real airlines into the engine (replace invisible
   incumbents; demand-model frequencies where `weekly` is null), screens (Airlines list/detail, competitors per route,

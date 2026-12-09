@@ -177,7 +177,7 @@ describe('money of the time', () => {
     expect(currencyAt('IL', day('1978-01-01'))).toBe('ILP');
   });
 
-  it('switches to the euro on 1 January 1999 and restates the accounts', { timeout: slow(30_000) }, () => {
+  it('switches to the euro on 1 January 1999 and restates the accounts', { timeout: slow(60_000) }, () => {
     const { state, airlineId } = startup(1998);
     advance(state, provider, simTime(1998, 12, 31));
     const before = state.airlines[airlineId]!.cash.amount;

@@ -15,7 +15,7 @@ import { applyCommand, type Command } from './commands';
 import { balanceSheet } from './debt';
 import { createGame } from './game';
 import { groupIds, subsidiaryCosts } from './group';
-import { routeOutlook } from './managers';
+import { headsOf, routeOutlook } from './managers';
 import { buildRealAirlines } from './realAirlines';
 import { slotHolding, slotNeeds } from './slots';
 import { simTime } from './time';
@@ -161,4 +161,29 @@ describe('own subsidiaries (11.3)', () => {
     expect(state.airlines[parentId]!.cash.amount).toBeLessThan(parentCash - 2_000_000);
     expect(state.messages.some((m) => m.kind === 'groupSupport')).toBe(true);
   }, slow(60_000));
+
+  it('the parent\'s heads plan for a subsidiary without its own (an idle aircraft gets routes); purchases leave its cash', () => {
+    const { state, parentId } = startup();
+    expect(found(state, parentId, { model: 'ulcc' as never })).toMatchObject({ ok: false, error: 'modelInvalid' });
+    const subId = (found(state, parentId, { model: 'ultralowcost' }) as { id: string }).id;
+    const sub = state.airlines[subId]!;
+    delete sub.crew;
+    // The parent has a head of network; the subsidiary none.
+    const mg = state.airlines[parentId]!.mgmt!;
+    const c = mg.candidates.find((x) => x.dept === 'network')!;
+    expect(applyCommand(state, world, { type: 'HireManager', airlineId: parentId, payload: { candidateId: c.id } }).ok).toBe(true);
+    expect(headsOf(state, sub).network?.id).toBe(c.id);
+    expect(headsOf(state, sub).hr).toBeUndefined();
+    // An aircraft of the subsidiary (bought with its own money), after the certificate.
+    const offer = state.market.sales.filter((o) => o.priceUsd < 30_000_000 && o.seats >= 100 && o.seats <= 200).sort((x, y) => x.deliveryDays - y.deliveryDays)[0]!;
+    const cash = sub.cash.amount;
+    expect(applyCommand(state, world, { type: 'BuyAircraft', airlineId: subId, payload: { offerId: offer.id } }).ok).toBe(true);
+    expect(sub.cash.amount).toBeLessThan(cash - 0.5 * offer.priceUsd);
+    expect(state.ledger.some((l) => l.airlineId === subId && l.kind === 'purchase')).toBe(true);
+    sub.certificateAt = state.time;
+    advance(state, world, state.time + (offer.deliveryDays + 21) * DAY);
+    const routes = Object.values(state.routes).filter((r) => r.airlineId === subId).length;
+    const ideas = sub.mgmt!.proposals.some((p) => p.dept === 'network') || state.messages.some((m) => m.airlineId === subId && m.kind === 'noProfitableRoute');
+    expect(routes > 0 || ideas).toBe(true);
+  }, slow(120_000));
 });

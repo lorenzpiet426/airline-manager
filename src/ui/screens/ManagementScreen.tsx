@@ -1,3 +1,4 @@
+import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -115,7 +116,7 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
         {proposals.map((p) => (
           <li key={p.id} className="notice">
             <p className="small muted">
-              {t(`mgmt.dept.${p.dept}`)} · {airline.mgmt!.heads[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : '')} · {formatGameDate(language, toDate(p.at), false)}
+              {t(`mgmt.dept.${p.dept}`)} · {headsOf(game, airline)[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : '')} · {formatGameDate(language, toDate(p.at), false)}
             </p>
             {p.options?.length ? (
               <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
@@ -183,7 +184,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
   };
   return (
     <>
-      <p className="small">{t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${airline.mgmt?.heads[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
+      <p className="small">{t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${headsOf(game, airline)[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
       <div className="options">
         {p.options!.map((o, i) => (
           <div key={o.id} className={`option${i === 0 ? ' option--pick' : ''}${o.unavailable ? ' option--off' : ''}`}>
@@ -319,6 +320,9 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
   const [showCandidates, setShowCandidates] = useState(!airline.mgmt?.heads[dept]);
   const mg = airline.mgmt!;
   const head = mg.heads[dept];
+  // A subsidiary without its own head: the parent's head plans for it (group department).
+  const parent = airline.parentId ? game.airlines[airline.parentId] : undefined;
+  const groupHead = !head ? headsOf(game, airline)[dept] : undefined;
   const candidates = mg.candidates.filter((c) => c.dept === dept);
   const salary = (m: Manager) => fmt(salaryUsdNow(world, airline, m, game.time));
   const run = async (command: Parameters<typeof sendCommand>[0]) => {
@@ -356,7 +360,15 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           }
         />
       ) : (
-        <p className="small">{dept === 'hr' ? t('mgmt.noHeadHr') : dept === 'operations' ? t('mgmt.noHeadOps') : t('mgmt.noHead')}</p>
+        <p className="small">
+          {groupHead && parent
+            ? t('mgmt.groupHead', { name: groupHead.name, skill: groupHead.skill, parent: parent.name })
+            : dept === 'hr'
+              ? t('mgmt.noHeadHr')
+              : dept === 'operations'
+                ? t('mgmt.noHeadOps')
+                : t('mgmt.noHead')}
+        </p>
       )}
       {!head && effect && <p className="small text--normal">{effect}</p>}
       {/* Ops control always acts at once (there is no time to wait for an OK on the day). */}

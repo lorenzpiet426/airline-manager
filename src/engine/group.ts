@@ -4,7 +4,7 @@
 // stations, share lounges and slots; money and aircraft move between them. Shares, the board and the CEO's career stay
 // with the parent, judged on the group's result.
 import { SUBSIDIARY } from '../data/subsidiaries';
-import type { ModelId } from '../data/businessModels';
+import { MODELS, type ModelId } from '../data/businessModels';
 import { baseRight, stationsOf } from './bases';
 import { startModel } from './businessModel';
 import { book, nextId, postMessage } from './core';
@@ -65,7 +65,8 @@ export type GroupError =
   | 'notInGroup'
   | 'amountInvalid'
   | 'aircraftUnknown'
-  | 'aircraftFlying';
+  | 'aircraftFlying'
+  | 'modelInvalid';
 
 export interface FoundSubsidiaryPayload {
   name: string;
@@ -105,6 +106,7 @@ export function foundSubsidiary(state: GameState, world: EngineWorld, parentId: 
   if (!/^[A-Z]{3}$/.test(icao)) return { error: 'icaoFormat' };
   if (Object.values(state.airlines).some((a) => a.iata === iata || a.icao === icao)) return { error: 'codeTaken' };
   if (![p.primary, p.secondary].every((c) => /^#[0-9a-f]{6}$/i.test(c))) return { error: 'colorFormat' };
+  if (!MODELS.includes(p.model)) return { error: 'modelInvalid' };
   const hub = world.airportById.get(p.hubId);
   if (!hub) return { error: 'hubUnknown' };
   // Where the parent may open a base (own country, the EU single aviation market) it may found an airline.

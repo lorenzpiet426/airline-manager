@@ -9,7 +9,7 @@ import { ResultChart, type ChartPeriod } from '../components/ResultChart';
 import { lfClass } from './NetworkScreen';
 import { useGameWorld } from '../game/useEngineWorld';
 import { sumPeriods, type PnlPeriod } from '../../engine/finance';
-import { pnlCosts, type AirlineFinance, type PnlLines } from '../../engine/state';
+import { pnlCosts, type Airline, type AirlineFinance, type GameState, type PnlLines } from '../../engine/state';
 import { MINUTES_PER_DAY, simTime, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
@@ -122,6 +122,7 @@ export function FinanceScreen() {
           </span>
           <p className="muted small">{t('finance.cashNote')}</p>
         </Panel>
+        <CashMovements game={game} airline={airline} />
       </div>
 
       <Segmented
@@ -266,5 +267,41 @@ function FactLine({ label, value }: { label: string; value: string }) {
       <dt>{label}</dt>
       <dd className="mono muted">{value}</dd>
     </>
+  );
+}
+
+/** Ledger kinds worth listing (daily salaries are left out: they are in the results). */
+const MOVEMENTS = new Set<string>([
+  'capital', 'group', 'purchase', 'orderPayment', 'sale', 'leaseDeposit', 'depositBack', 'leaseReturnFee', 'leaseRent', 'refit', 'repaint', 'hangar', 'lounge', 'base',
+  'check', 'repair', 'loan', 'repayment', 'saleLeaseback', 'slotPurchase', 'shares', 'dividend', 'investment', 'charter', 'collateral', 'alliance', 'business',
+]);
+
+/** The last payments in and out of the airline's cash (2026-12-08): aircraft bought, deposits, capital moved … */
+function CashMovements({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const list = game.ledger.filter((l) => l.airlineId === airline.id && MOVEMENTS.has(l.kind)).slice(-12).reverse();
+  const what = (ref?: string) => (ref ? (game.aircraft[ref]?.registration ?? game.airlines[ref]?.name ?? '') : '');
+  return (
+    <Panel title={t('finance.movementsTitle')} code="CASH">
+      {list.length ? (
+        <table className="table">
+          <tbody>
+            {list.map((l, i) => (
+              <tr key={`${l.at}|${i}`}>
+                <td className="small">{formatGameDate(language, toDate(l.at), false)}</td>
+                <td className="small">
+                  {t(`finance.movement.${l.kind}`)} {what(l.ref) && <span className="muted mono">{what(l.ref)}</span>}
+                </td>
+                <td className={`num mono ${l.amount.amount < 0 ? 'text--warning' : 'text--normal'}`}>{formatMoney(language, l.amount)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="muted small">{t('finance.noMovements')}</p>
+      )}
+      <p className="muted small">{t('finance.movementsNote')}</p>
+    </Panel>
   );
 }

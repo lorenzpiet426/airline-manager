@@ -559,7 +559,8 @@
     "blockTooBig": "Ein Block darf höchstens die Hälfte der Economy-Sitze eines Fluges belegen.",
     "charterRoute": "Charterflüge laufen nach ihrem Vertrag (Charter-Seite).",
     "aircraftOnAcmi": "Dieses Flugzeug fliegt in dieser Zeit für eine andere Airline (ACMI).",
-    "aircraftSpare": "Dieses Flugzeug ist eine Reserve: Es hat keine eigenen Flüge (Flotte: „Keine Reserve mehr“)."
+    "aircraftSpare": "Dieses Flugzeug ist eine Reserve: Es hat keine eigenen Flüge (Flotte: „Keine Reserve mehr“).",
+    "modelInvalid": "Unbekanntes Geschäftsmodell."
   },
   "fleet": {
     "title": "Flotte",
@@ -782,7 +783,39 @@
     "chartHint": "Grün = Gewinn, Rot = Verlust, hell = Zeitraum läuft noch. Tippe auf einen Balken, um diesen Zeitraum im Detail zu sehen; seitlich wischen für ältere Zeiträume. Wochen bleiben zwei Jahre gespeichert, Monate das ganze Spiel.",
     "vsPrevious": "{{change}} im Vergleich zu {{period}}",
     "closedRoute": "eingestellte Strecke",
-    "ofWhichCharter": "davon Charter und ACMI"
+    "ofWhichCharter": "davon Charter und ACMI",
+    "movementsTitle": "Geld rein und raus",
+    "noMovements": "Noch keine Zahlungen.",
+    "movementsNote": "Flugzeugkäufe, Anzahlungen, Kapital zwischen deinen Airlines und Kredite ändern dein Geld, sind aber keine Kosten der Woche: Sie erscheinen nicht im Ergebnis (ein Flugzeug ist seinen Preis wert; es wird über die Jahre abgeschrieben).",
+    "movement": {
+      "capital": "Startkapital",
+      "group": "Geld im Konzern",
+      "purchase": "Flugzeug gekauft",
+      "orderPayment": "Zahlung an den Hersteller",
+      "sale": "Flugzeug verkauft",
+      "leaseDeposit": "Leasing-Kaution",
+      "depositBack": "Kaution zurück",
+      "leaseReturnFee": "Vorzeitige Leasing-Rückgabe",
+      "leaseRent": "Leasingrate",
+      "refit": "Kabinenumbau",
+      "repaint": "Neulackierung",
+      "hangar": "Hangar",
+      "lounge": "Lounge",
+      "base": "Basis-Aufbau",
+      "check": "Wartungscheck",
+      "repair": "Reparatur",
+      "loan": "Kredit",
+      "repayment": "Kredit zurückgezahlt",
+      "saleLeaseback": "Sale-and-Leaseback",
+      "slotPurchase": "Slots gekauft",
+      "shares": "Aktien",
+      "dividend": "Dividende",
+      "investment": "Aktien anderer Airlines",
+      "charter": "Charter-Strafe",
+      "collateral": "Sicherheiten (Absicherung)",
+      "alliance": "Allianzgebühr",
+      "business": "Geschäftsmodell-Wechsel"
+    }
   },
   "airlines": {
     "title": "Airlines",
@@ -1459,7 +1492,8 @@
     "founders": "Gründungsteam",
     "choiceOneFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
     "choiceManyFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Nimm eine oder mehrere.",
-    "noHeadOps": "Keine Leitung: Ein Dienstteam deckt Checks und Defekte mit freien Flugzeugen ab und tauscht nur bei sehr großer Verspätung. Eine Leitung handelt früher und gibt (ab 2 Sternen) auch das Flugzeug eines billigen Umlaufs einem wertvollen."
+    "noHeadOps": "Keine Leitung: Ein Dienstteam deckt Checks und Defekte mit freien Flugzeugen ab und tauscht nur bei sehr großer Verspätung. Eine Leitung handelt früher und gibt (ab 2 Sternen) auch das Flugzeug eines billigen Umlaufs einem wertvollen.",
+    "groupHead": "Keine eigene Leitung: Die Leitung von {{parent}}, {{name}} ({{skill}} ★), plant auch für diese Airline (Konzernabteilung). Stelle eine eigene Leitung ein, um sie abzulösen."
   },
   "board": {
     "title": "Abflüge heute",

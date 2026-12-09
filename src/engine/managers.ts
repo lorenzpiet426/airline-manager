@@ -135,6 +135,19 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
   if (airline.crew) airline.crew.auto = airline.mgmt!.delegation.hr === 'auto';
 }
 
+/**
+ * The heads of department working for an airline: its own, and for a subsidiary the parent's where it has none of its
+ * own (2026-12-08: a group's network, fleet and revenue departments plan for all its airlines, as at Lufthansa Group).
+ */
+const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet']);
+export function headsOf(state: GameState, airline: Airline): Partial<Record<Department, Manager>> {
+  const parent = airline.parentId ? state.airlines[airline.parentId] : undefined;
+  const own = Object.fromEntries(Object.entries(airline.mgmt?.heads ?? {}).filter(([, m]) => m)) as Partial<Record<Department, Manager>>;
+  // Crews and unions, maintenance and the day's operation stay with each airline (own certificate, own staff).
+  const group = Object.fromEntries(Object.entries(parent?.mgmt?.heads ?? {}).filter(([d, m]) => m && GROUP_DEPARTMENTS.has(d as Department)));
+  return { ...group, ...own };
+}
+
 /** A manager's yearly salary in USD of the day (hub country's wage level, prices of the year). */
 export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, time: SimTime) => m.salaryUsd * wageFactor(world, hubCountry(world, airline)) * priceLevelAt(time);
 
@@ -1073,7 +1086,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
         postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'caution', params: { name: m.name, dept, skill: m.skill } });
       }
     }
-    const h = mg.heads;
+    const h = headsOf(state, airline);
     if (date.getUTCDay() === 1) {
       if (h.revenue) revenueReview(state, world, airline, h.revenue);
       if (h.hr) hrReview(state, world, airline);

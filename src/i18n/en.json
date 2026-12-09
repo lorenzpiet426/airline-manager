@@ -559,7 +559,8 @@
     "blockTooBig": "A block can take at most half of a flight's economy seats.",
     "charterRoute": "Charter flights are run by their contract (Charter screen).",
     "aircraftOnAcmi": "This aircraft flies for another airline (ACMI) during that time.",
-    "aircraftSpare": "This aircraft is a spare: it has no flights of its own (Fleet: 'No longer a spare')."
+    "aircraftSpare": "This aircraft is a spare: it has no flights of its own (Fleet: 'No longer a spare').",
+    "modelInvalid": "Unknown business model."
   },
   "fleet": {
     "title": "Fleet",
@@ -782,7 +783,39 @@
     "chartHint": "Green = profit, red = loss, light = period still running. Tap a bar to see that period in detail; swipe sideways for older periods. Weeks are kept for two years, months for the whole game.",
     "vsPrevious": "{{change}} compared with {{period}}",
     "closedRoute": "closed route",
-    "ofWhichCharter": "of which charter and ACMI"
+    "ofWhichCharter": "of which charter and ACMI",
+    "movementsTitle": "Cash in and out",
+    "noMovements": "No payments yet.",
+    "movementsNote": "Buying aircraft, deposits, capital moved between your airlines and loans change your cash but are not costs of the week: they don't show in the results (an aircraft is worth its price; it is written off over the years).",
+    "movement": {
+      "capital": "Starting capital",
+      "group": "Money within the group",
+      "purchase": "Aircraft bought",
+      "orderPayment": "Payment to the manufacturer",
+      "sale": "Aircraft sold",
+      "leaseDeposit": "Lease deposit",
+      "depositBack": "Deposit back",
+      "leaseReturnFee": "Early lease return",
+      "leaseRent": "Lease rent",
+      "refit": "Cabin refit",
+      "repaint": "Repaint",
+      "hangar": "Hangar",
+      "lounge": "Lounge",
+      "base": "Base set-up",
+      "check": "Maintenance check",
+      "repair": "Repair",
+      "loan": "Loan",
+      "repayment": "Loan repaid",
+      "saleLeaseback": "Sale and leaseback",
+      "slotPurchase": "Slots bought",
+      "shares": "Shares",
+      "dividend": "Dividend",
+      "investment": "Other airlines' shares",
+      "charter": "Charter penalty",
+      "collateral": "Hedging collateral",
+      "alliance": "Alliance fee",
+      "business": "Business model change"
+    }
   },
   "airlines": {
     "title": "Airlines",
@@ -1459,7 +1492,8 @@
     "founders": "Founding team",
     "choiceOneFounders": "The founding team found {{count}} options. Pick one (the others are then dropped).",
     "choiceManyFounders": "The founding team found {{count}} options. Take one or more.",
-    "noHeadOps": "No head: a duty team covers checks and failures with free aircraft and swaps only for very late aircraft. A head acts sooner and also gives a cheap rotation's aircraft to a valuable one (from 2 stars)."
+    "noHeadOps": "No head: a duty team covers checks and failures with free aircraft and swaps only for very late aircraft. A head acts sooner and also gives a cheap rotation's aircraft to a valuable one (from 2 stars).",
+    "groupHead": "No own head: the head at {{parent}}, {{name}} ({{skill}} ★), plans for this airline too (group department). Hire an own head to replace them."
   },
   "board": {
     "title": "Departures today",

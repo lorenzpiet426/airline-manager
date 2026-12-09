@@ -27,7 +27,7 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { entryFares, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { entryFares, headsOf, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, optionCount, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
 import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota } from './crews';
 import { modelContext } from './businessModel';
@@ -905,7 +905,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
   if (!hub || !airline.mgmt) return;
   airline.mgmt.reviewed.startup = state.time;
   airline.mgmt.reviewed.startupCount = (airline.mgmt.reviewed.startupCount ?? 0) + 1;
-  const m = airline.mgmt.heads.fleet ?? FOUNDERS;
+  const m = headsOf(state, airline).fleet ?? FOUNDERS;
   const dests = destinationsFrom(state, world, airline, hub, 30);
   const cache = valueCache(state);
   const toBook = usdToBook(state, airline.currency);
@@ -1055,7 +1055,7 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
       const fare = plan.fares?.[i] ?? 1;
       let command: Command;
       if (game.options.scheduling === 'detailed') {
-        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, airline.mgmt?.heads.network ?? FOUNDERS, fare, true);
+        const specs = newRouteSpecs(game, world, draftRoute(airline.id, hub, d), a, freq, headsOf(game, airline).network ?? FOUNDERS, fare, true);
         if (!specs) continue;
         command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: specs.length, fareFactor: fare, flights: specs } };
       } else {
@@ -1093,7 +1093,7 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
   if (!airline) return;
   // An aircraft the player got without a plan: the head of network looks for work for it at once.
   if (!plan) {
-    const head = airline.mgmt?.heads.network;
+    const head = headsOf(state, airline).network;
     if (head) openRouteIdea(state, world, airline, head, { aircraftId: aircraft.id });
     return;
   }
@@ -1127,7 +1127,7 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
     openPlannedRoutes(state, world, airline, aircraft);
     return;
   }
-  const head = airline.mgmt?.heads.network;
+  const head = headsOf(state, airline).network;
   postMessage(state, { airlineId: airline.id, kind: 'planArrived', level: 'info', params });
   if (!head) return;
   if (plan.reason === 'newRoute' || plan.reason === 'growth') openRouteIdea(state, world, airline, head, { aircraftId: aircraft.id, ...(plan.destinationId ? { destinationId: plan.destinationId } : {}) });
