@@ -1681,3 +1681,34 @@ Orlando 0 %, Chicago +6 %; Europe −8 … +18 % as before. Johannesburg (networ
 (AI view, a year): Ryanair +13 %, easyJet +13 %, Southwest +14 %, IndiGo +5 %, AirAsia +8 %; Austrian +11 %, Lufthansa
 +6 %, KLM +5 %, British Airways and Air France ≈ +1 % (≈ 2.5 points lower than before; BA was already below its real
 margin). Emirates, Singapore Airlines, ANA, Cathay still lose money (open: hub transfer volumes).
+
+## Hub airlines outside Europe: flights for their connecting passengers (2026-12-10)
+Outside Europe and the US most of a network airline's frequencies are modelled (no official numbers): Emirates 115 of
+143 legs at Dubai, Singapore Airlines 71 of 80, Cathay 74 of 80, ANA 110 of 114. They were sized for the local
+travellers of the city pair only, and the connecting passengers were limited to an assumed 7 flights a week of 280
+seats. Emirates carried 19 m passengers a year (real ≈ 53 m) at 61 % load; Cathay's modelled flights (Hong Kong–
+Zhengzhou 140 a week) needed 1.16 times the hours its 151 aircraft can fly, China Eastern 1.89 times.
+
+- **Modelled frequencies** (`modelledWeekly`): the airline's share of the market's seats (supplyRatio) plus seats for
+  the connecting passengers who want its leg (`realLegTransfersWanted`) at 85 % load, with its own aircraft.
+- **Fleet limit** (`fleetFactor`, `FLEET_USE` 0.8): the modelled flights are cut so measured + modelled flying uses at
+  most 80 % of the weekly hours of the airline's passenger aircraft (Austrian, KLM, Ryanair reach 0.75–0.82 on their
+  measured networks). Weekly hours needed / available after the fix: Emirates 0.80, Qatar 0.78, Cathay 0.79 (was 1.16),
+  China Eastern 0.82 (was 1.89), Delta 0.78, Austrian 0.82.
+- **Connecting passengers** on those legs are limited to 80 % of the seats the model gives the leg (as on measured legs).
+
+One simulated year (AI view, before overheads):
+
+| Airline | Passengers before → after | Load factor | Margin before → after |
+|---|---|---|---|
+| Emirates | 19 m → 51 m (real ≈ 53 m) | 0.61 → 0.77 | −14.7 % → −8.7 % |
+| Qatar | — → 44 m (real ≈ 40 m) | → 0.71 | → −13.2 % |
+| Singapore | — → 25 m | 0.66 → 0.82 | −10.5 % → −4.1 % |
+| Cathay Pacific | — → 29 m (real ≈ 28 m) | 0.62 → 0.89 | −4.5 % → +15.4 % |
+| ANA | — → 36.5 m | 0.70 → 0.84 | −20.6 % → −4.5 % |
+| Austrian | 15.7 m → 15.6 m | 0.74 → 0.73 | 11.4 % → 10.4 % |
+| British Airways | 45.5 m → 39.1 m | → 0.76 | +0.8 % → −4.3 % |
+
+Still open: the Gulf airlines earn ≈ $390–450 a passenger against ≈ $500 in their reports. Raising long-haul fares by
+20 % (from 4,000 to 9,000 km) brought Emirates to +5 %, but Lufthansa to +15 % and Austrian over its calibration, so the
+long-haul fare and cost levels have to be looked at together (not changed).

@@ -641,6 +641,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | **Demand by world region** (factors fitted so low-cost and domestic airlines outside Europe/US carry their real 2024 passengers) and modelled frequencies with each airline's own aircraft size | Owner: check the whole world, not only Vienna; Jetstar, AirAsia, Ethiopian, Qantas were 3–10× too small |
 | 2026-12-10 | **Network vs low-cost**: rivals' paid extras counted by travellers, network rivals' frequent-flyer pull, full rivals' overflow (spill) goes to the other flights; measured demand × 1.35 | Owner chose this fix; network airlines next to low-cost rivals flew half empty (Qantas 45 % on Sydney–Melbourne) |
 | 2026-12-10 | **Start-ups worldwide**: a pair missing from one long destination list (≥ 15 routes) counts as unflown; rivals' seats on modelled routes follow Europe's measured spread of travellers per seat (some routes over-full, some half empty; long-haul unchanged); founders rank routes real airlines fly by the market estimate where nothing is measured | Owner chose "Tiny airports": plans outside Europe picked Tsushima, Ezhou, Toluca at +40 % margins, and once those were gone found nothing in Delhi, Sydney, Toronto … |
+| 2026-12-10 | **Hub airlines' modelled flights**: where the data gives no frequency, an airline also flies seats for its own connecting passengers (at 85 % load), cut so it uses at most 80 % of the hours its passenger fleet can fly; its connecting passengers fill those seats instead of an assumed 7 flights a week | Owner chose "Gulf & Asian hubs": Emirates carried 19 m passengers (real ≈ 53 m) at 61 % load, Cathay's modelled flights needed 1.16 × its fleet |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2000,6 +2001,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 88 (hub airlines outside Europe: flights for their connecting passengers, fleet limit) ✅
+- `economics.ts`: `modelledWeekly` (local share + own connecting passengers / `TRANSFER_LOAD` 0.85), `fleetFactor`
+  (`FLEET_USE` 0.8 of the passenger fleet's weekly hours, measured flights first), `modelledLegSeats`; `transfers.ts`:
+  `realLegTransfersWanted` (unlimited, for sizing), `unknownLegs`, `transferTable(…, open)` (seats from the model).
+- AI year (details in DATA_SOURCES "Hub airlines outside Europe"): Emirates 19 → 51 m passengers (LF .61 → .77), Cathay
+  29 m (LF .89, +15 %), Singapore −10.5 → −4 %, ANA −21 → −4.5 %; Emirates −9 %, Qatar −13 % still below their reports.
+- Guard against the market ↔ connecting-passengers loop in past years (`building`); AI year test limit 40 s.
+- Tried and dropped: long-haul fares +20 % (Emirates +5 %, but Lufthansa +15 % and Austrian over its calibration).
+- Open: Gulf/Ethiopian margins (yields ≈ 20 % under their reports); BA −4 %; Johannesburg network start-up.
 
 ### 2026-12-10 — Session 87 (start-ups worldwide: tiny airports, rivals' seats, founders' shortlist) ✅
 - `economics.ts`: `knownUnserved` with one long list (≥ 15) or two short ones; `supplyRatio` (`SUPPLY_RATIO` quantiles from

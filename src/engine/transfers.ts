@@ -9,7 +9,7 @@ import { outOfSeason } from './seasons';
 import { groupIds } from './group';
 import { CODESHARE_FEED } from '../data/allianceRules';
 import type { Airport } from '../data/types';
-import { gravityAnnualPax, marketFareUsd } from './economics';
+import { gravityAnnualPax, marketFareUsd, modelledLegSeats } from './economics';
 import { distanceKm } from './geo';
 import type { RealAirline } from './realAirlines';
 import type { AiState, FlightPair, GameState, Route } from './state';
@@ -158,10 +158,10 @@ function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, d
 }
 
 /** Transfer passengers on every leg of a hub's network (cached per hub and network). */
-export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, self = '', feed: HubLegs = new Map()): Map<string, LegTransfers> {
+export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, self = '', feed: HubLegs = new Map(), open: ReadonlyMap<string, number> = new Map()): Map<string, LegTransfers> {
   // Only what changes the result goes into the key: legs flown daily or more all connect fully.
   const legKey = (m: HubLegs) => [...m].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([d, w]) => (w >= FULL_CONNECTIVITY_WEEKLY ? d : `${d}:${Math.round(w * 2)}`)).join(',');
-  const key = `${self}@${hubId}|${legKey(feed)}|${[...legs].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([d, w]) => (w >= FULL_CONNECTIVITY_WEEKLY ? d : `${d}:${Math.round(w * 2)}`)).join(',')}`;
+  const key = `${self}@${hubId}|${open.size}:${Math.round([...open.values()].reduce((n, x) => n + Math.min(x, 1e9), 0))}|${legKey(feed)}|${[...legs].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([d, w]) => (w >= FULL_CONNECTIVITY_WEEKLY ? d : `${d}:${Math.round(w * 2)}`)).join(',')}`;
   let cache = tables.get(world);
   if (!cache) tables.set(world, (cache = new Map()));
   const hit = cache.get(key);
@@ -217,7 +217,9 @@ export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, 
     const wanted = new Map<string, number>();
     for (const j of journeys) for (const leg of j.legs) wanted.set(leg, (wanted.get(leg) ?? 0) + j.flow);
     const seatsOn = (leg: string) => world.realAirlines?.observedSeatsPerFlight(hubId, leg) ?? null;
-    const fit = new Map([...wanted].map(([leg, w]) => [leg, fitShare(w, legRoom(legs.get(leg)!, toHub.get(leg)!, seatsOn(leg)))]));
+    // Legs without official frequencies (`open`) carry their connecting passengers in the seats the market model gives
+    // them (competitorsOn), not in an assumed schedule.
+    const fit = new Map([...wanted].map(([leg, w]) => [leg, fitShare(w, open.has(leg) ? open.get(leg)! : legRoom(legs.get(leg)!, toHub.get(leg)!, seatsOn(leg)))]));
     for (const j of journeys) {
       const flow = j.flow * Math.min(...j.legs.map((leg) => fit.get(leg)!));
       j.legs.forEach((leg, k) => {
@@ -258,6 +260,17 @@ export function realHubLegs(world: EngineWorld, airline: RealAirline, hubId: str
   return legs;
 }
 
+/** The legs at a hub whose frequencies the data doesn't give (modelled from demand; unchanged by the AI). */
+function unknownLegs(world: EngineWorld, airline: RealAirline, hubId: string, ai?: AiState): Set<string> {
+  const out = new Set<string>();
+  const key = (x: string, y: string) => (x < y ? `${airline.id}|${x}|${y}` : `${airline.id}|${y}|${x}`);
+  for (const r of world.realAirlines?.routesOf(airline.id) ?? []) {
+    if ((r.a !== hubId && r.b !== hubId) || r.weeklyAB !== null || r.weeklyBA !== null || ai?.routes[key(r.a, r.b)]) continue;
+    out.add(r.a === hubId ? r.b : r.a);
+  }
+  return out;
+}
+
 const revisions = new WeakMap<AiState, Map<string, number>>();
 /** The AI changed an airline's network (routes, frequencies, bankruptcy): its hub tables must be worked out again. */
 export function networkChanged(ai: AiState, airlineId: string): void {
@@ -271,16 +284,46 @@ const tablesNow = new WeakMap<EngineWorld, WeakMap<AiState, Map<string, Map<stri
 
 /** Transfer passengers of a real airline on its route a–b (the end that is its hub), as the game is now. */
 export function realLegTransfers(world: EngineWorld, airline: RealAirline, a: string, b: string, ai?: AiState): LegTransfers | null {
+  return legTransfers(world, airline, a, b, ai, false);
+}
+
+/**
+ * The connecting passengers who would like to fly a real airline's leg if its seats were no limit, on legs without
+ * official frequencies — used to size those frequencies (competitorsOn); on the other legs as realLegTransfers.
+ */
+export function realLegTransfersWanted(world: EngineWorld, airline: RealAirline, a: string, b: string): LegTransfers | null {
+  return legTransfers(world, airline, a, b, undefined, true);
+}
+
+/** Tables being built (see legTransfers). */
+const building = new Set<string>();
+
+function legTransfers(world: EngineWorld, airline: RealAirline, a: string, b: string, ai: AiState | undefined, wanted: boolean): LegTransfers | null {
   const hub = connectsAt(airline, a) ? a : connectsAt(airline, b) ? b : null;
   if (!hub) return null;
   let byAi = tablesNow.get(world);
   if (!byAi) tablesNow.set(world, (byAi = new WeakMap()));
   let memo = byAi.get(ai ?? NO_AI);
   if (!memo) byAi.set(ai ?? NO_AI, (memo = new Map()));
-  const key = `${airline.id}@${hub}#${(ai && revisions.get(ai)?.get(airline.id)) ?? 0}`;
+  const key = `${airline.id}@${hub}#${(ai && revisions.get(ai)?.get(airline.id)) ?? 0}${wanted ? '+' : ''}`;
   let table = memo.get(key);
   if (!table) {
-    table = transferTable(world, hub, realHubLegs(world, airline, hub, ai), airline.id);
+    // The seats on modelled legs come from the market model, which itself asks for connecting passengers: while this
+    // table is being built, the unlimited one stands in.
+    if (!wanted && building.has(key)) return legTransfers(world, airline, a, b, ai, true);
+    building.add(key);
+    // Legs without official frequencies: unlimited (wanted), or a share of the seats the market model gives them.
+    const H = world.airportById.get(hub);
+    const open = new Map<string, number>();
+    try {
+      for (const leg of unknownLegs(world, airline, hub, ai)) {
+        const D = world.airportById.get(leg);
+        open.set(leg, wanted || !H || !D ? Infinity : TRANSFER_SEAT_SHARE * modelledLegSeats(world, airline, H, D));
+      }
+    } finally {
+      building.delete(key);
+    }
+    table = transferTable(world, hub, realHubLegs(world, airline, hub, ai), airline.id, undefined, open);
     memo.set(key, table);
   }
   return table.get(hub === a ? b : a) ?? null;

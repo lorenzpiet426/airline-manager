@@ -14,7 +14,7 @@ import { fuelUsdPerKg, INTO_PLANE_USD_PER_GAL, jetFuelSpot, KG_PER_GALLON } from
 import type { Conditions } from './worldEvents';
 import type { Airport } from '../data/types';
 import { distanceKm, greatCirclePoints } from './geo';
-import { realTransfersOn, type LegTransfers } from './transfers';
+import { realLegTransfersWanted, realTransfersOn, type LegTransfers } from './transfers';
 import type { BusinessModel, RealAirline, SourceTag } from './realAirlines';
 import { aircraftFor } from './ai';
 import { FEE_DISLIKE_BUSINESS, LONG_HAUL_ANCILLARY, UNNOTICED_LEISURE } from '../data/businessModels';
@@ -503,6 +503,89 @@ const SPILL_LOAD = 0.92;
 export const aiRouteKey = (airline: string, x: string, y: string) => (x < y ? `${airline}|${x}|${y}` : `${airline}|${y}|${x}`);
 
 /**
+ * An airline's weekly flights (one direction) on a route without official numbers, before the fleet check: its share of
+ * the seats the market gets (supplyRatio), with its own aircraft, plus seats for the passengers changing planes at its
+ * hub onto this route (2026-12-10: sized for local travellers only, Emirates flew a third of what its 270 aircraft
+ * fly; on measured routes the real frequencies carry both).
+ */
+function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market, airlines: number, seasonal: boolean, charter: boolean): number {
+  // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
+  // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
+  const onboard = m.trips ? m.weeklyPax + (world.realAirlines?.on(from.id, to.id) ?? []).reduce((n, c) => n + (realLegTransfersWanted(world, c.airline, from.id, to.id)?.pax ?? 0), 0) : m.weeklyPax;
+  // Seats the market gets, as on Europe's measured routes (supplyRatio). Each airline flies its share with its own
+  // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
+  // their passengers fill).
+  const seats = modelledSeatsPerFlight(world, airline, from, to, m);
+  const local = onboard / supplyRatio(from.id, to.id, m.distanceKm) / airlines;
+  const transfer = m.trips ? 0 : (realLegTransfersWanted(world, airline, from.id, to.id)?.pax ?? 0) / TRANSFER_LOAD;
+  return ((local + transfer) / seats) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1);
+}
+/** Seats per flight of an airline on a route (its own aircraft; an ordinary one for airlines without a known fleet). */
+function modelledSeatsPerFlight(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market): number {
+  const typicalSeats = m.distanceKm < 1500 ? 150 : m.distanceKm < 4000 ? 190 : 280;
+  const observed = world.realAirlines?.observedSeatsPerFlight(from.id, to.id) ?? null;
+  return (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observed)?.seats : null) ?? typicalSeats;
+}
+
+/** Weekly seats (one direction) of a real airline on a route without official frequencies, as competitorsOn flies it. */
+export function modelledLegSeats(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport): number {
+  const m = market(world, from, to);
+  const n = world.realAirlines?.on(from.id, to.id).length || 1;
+  const weekly = Math.max(1, modelledWeekly(world, airline, from, to, m, n, false, false) * fleetFactor(world, airline));
+  return weekly * modelledSeatsPerFlight(world, airline, from, to, m);
+}
+
+/** Load of the seats added for an airline's own connecting passengers (as Europe's hub airlines' long-haul flights). */
+const TRANSFER_LOAD = 0.85;
+
+/**
+ * The share of its modelled flights an airline can really fly with its fleet (2026-12-10). Outside Europe and the US most
+ * frequencies are modelled from the demand of the city pair, given to whichever airlines are listed for it; Cathay
+ * Pacific came to 1.16 times the hours its 151 aircraft can fly (Hong Kong–Zhengzhou 140 times a week), China Eastern
+ * 1.89 times, all half empty. The modelled flights are cut so the airline flies at most FLEET_USE of the weekly hours
+ * its fleet could fly — what Austrian, KLM and Ryanair reach on their measured networks (0.75–0.82). Airlines flying mostly
+ * measured routes keep theirs (their fleet lists are often incomplete: Wizz Air's lists 118 of its ≈ 230 aircraft).
+ */
+const FLEET_USE = 0.8;
+const fleetFactors = new WeakMap<EngineWorld, Map<string, number>>();
+export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
+  if (!airline.fleet.length || airline.era || airline.modelled || airline.startup) return 1;
+  let cache = fleetFactors.get(world);
+  if (!cache) fleetFactors.set(world, (cache = new Map()));
+  const hit = cache.get(airline.id);
+  if (hit !== undefined) return hit;
+  cache.set(airline.id, 1); // while working it out
+  const real = world.realAirlines!;
+  let available = 0;
+  for (const f of airline.fleet) {
+    let type: AircraftType | undefined;
+    try {
+      type = getAircraftType(f.type);
+    } catch {
+      type = undefined;
+    }
+    // Passenger aircraft only (Qatar's and Emirates' fleet lists include their freighters).
+    if (type && type.payloadT === undefined) available += f.inService * WEEKLY_AVAILABLE_HOURS[type.category];
+  }
+  let measured = 0;
+  let modelled = 0;
+  for (const r of real.routesOf(airline.id)) {
+    const A = world.airportById.get(r.a);
+    const B = world.airportById.get(r.b);
+    if (!A || !B) continue;
+    const m = market(world, A, B);
+    const ac = aircraftFor(airline, m.distanceKm, 2025, real.observedSeatsPerFlight(A.id, B.id));
+    if (!ac) continue;
+    const hours = roundTripHours(ac.type, m.distanceKm);
+    if (r.weeklyAB !== null || r.weeklyBA !== null) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
+    else modelled += hours * modelledWeekly(world, airline, A, B, m, real.on(A.id, B.id).length || 1, r.seasonal, r.charter);
+  }
+  const factor = available > 0 && modelled > measured ? Math.min(1, Math.max(0.25, (FLEET_USE * available - measured) / modelled)) : 1;
+  cache.set(airline.id, factor);
+  return factor;
+}
+
+/**
  * The real airlines on a route (in this direction), including the AI's changes in this game (2.1b): new and closed
  * routes, changed frequencies and fares, bankrupt airlines. Routes without official numbers get frequencies from the
  * demand model: the flights the market needs at ~80 % load, shared between the airlines listed for the route.
@@ -528,22 +611,11 @@ export function competitorsOn(
     });
   const list = [...base, ...added];
   if (!list.length) return [];
-  const typicalSeats = m.distanceKm < 1500 ? 150 : m.distanceKm < 4000 ? 190 : 280;
-  // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
-  // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
-  const onboard = m.trips ? m.weeklyPax + realTransfersOn(world, from.id, to.id) : m.weeklyPax;
-  // Seats the market gets, as on Europe's measured routes (supplyRatio). Each airline flies its share with its own
-  // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
-  // their passengers fill).
-  const neededSeats = onboard / supplyRatio(from.id, to.id, m.distanceKm);
-  const observedSeats = real.observedSeatsPerFlight(from.id, to.id);
-  const seatsOf = (airline: RealAirline) =>
-    (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observedSeats)?.seats : null) ?? typicalSeats;
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   const unmeasured = real.measuredAt(from.id) || real.measuredAt(to.id);
   const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) =>
-    Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(((neededSeats / list.length / seatsOf(airline)) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1)) * 2) / 2));
+    Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(modelledWeekly(world, airline, from, to, m, list.length, seasonal, charter) * fleetFactor(world, airline) * 2) / 2));
   const result: Competitor[] = [];
   for (const c of list) {
     // Bankrupt, or taken over by the player (whose own flights are the supply then).
