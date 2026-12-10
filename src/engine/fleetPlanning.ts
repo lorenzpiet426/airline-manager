@@ -21,7 +21,7 @@ import { baseRight, BASE_RUN_USD_YEAR, BASE_SETUP_USD, stationOf, stationsOf } f
 import { overheadFactor, setupOf } from './businessModel';
 import { cabinCode, standardCabin, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
 import { layoutsOf } from './layouts';
-import { modelCabin, modelCabinStyle, modelDestinations, planOf } from './modelPlans';
+import { modelCabin, modelCabinStyle, modelDestinations, planOf, routePax } from './modelPlans';
 import { PLAN_CHARTER_BID, PLAN_CHARTER_WIN, PLAN_CHARTERS_PER_AIRCRAFT, type Strategy } from '../data/modelPlans';
 import type { Department } from '../data/managers';
 import type { Command } from './commands';
@@ -507,15 +507,14 @@ function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline
     // Only where the airline has (or needs no) traffic rights (Phase 12.1).
     .filter((d) => rightsAllow(state, world, airline, station, d, true));
   const byMarket = [...all].sort((x, y) => y.marketPop - x.marketPop).slice(0, count);
-  const real = world.realAirlines;
-  const byRoute = real
-    ? all
-        .map((d) => ({ d, pax: real.observedWeeklyPax(station.id, d.id) ?? real.travellers?.(station.id, d.id)?.weekly ?? 0 }))
-        .filter((x) => x.pax > 0)
-        .sort((x, y) => y.pax - x.pax)
-        .slice(0, count)
-        .map((x) => x.d)
-    : [];
+  // The busiest real routes: measured, or estimated where nothing is measured (routePax).
+  const pax = routePax(world, station);
+  const byRoute = all
+    .map((d) => ({ d, pax: pax(d) }))
+    .filter((x) => x.pax > 0)
+    .sort((x, y) => y.pax - x.pax)
+    .slice(0, count)
+    .map((x) => x.d);
   // And what the business model looks for (holiday airports, secondary airports, thin routes, long haul …).
   const allowed = new Set(all.map((d) => d.id));
   const model = modelDestinations(state, world, airline, station, planOf(airline).destinations, Math.ceil(count / 2)).filter((d) => allowed.has(d.id) || d.size === 'small');

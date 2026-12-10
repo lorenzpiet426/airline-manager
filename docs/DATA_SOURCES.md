@@ -1646,3 +1646,38 @@ After (Sydney–Melbourne Qantas 4,230 a week / 52 %; Vienna–Barcelona Austria
 The player's Austrian (June 2027, day by day): +10 % a week. Still open: Gulf and Asian hub airlines (Emirates, Qatar,
 Singapore, Cathay, ANA) stay at ≈ 60 % load and lose money: on routes without measured numbers the modelled
 frequencies put ≈ 40 % more seats in the air than there are travellers, and their transfer traffic is too small.
+
+## Start-ups outside Europe: tiny airports, rivals' seats, the founders' shortlist (2026-12-10)
+Probe (not kept): 24 start-ups on five continents following their managers for a year. Before, plans outside Europe
+picked tiny or second airports nobody flies to (Tokyo → Tsushima and Hanamaki at 98 % load and +41 %, Delhi → Ezhou, a
+cargo airport near Wuhan, Bangkok → Weifang, Toronto/Mexico City → Varadero and Holguín, Dubai → Delhi-Hindon) and found
+nothing at all at São Paulo, Johannesburg, Denver, Las Vegas, Orlando and New York-JFK. Three causes, three fixes:
+
+1. **Routes nobody flies** (economics.ts `knownUnserved`): the "thin route" limit (Session 55) needed long destination
+   lists at *both* ends, so a pair with a small airport was never limited. Wikipedia lists are nearly complete — of 938
+   US pairs with ≥ 1,000 travellers a week (US DOT DB1B), ≥ 80 % non-stop, 924 (99 %) are on a list at one end; of 1,612
+   with ≥ 300, 97 % — so one long list (≥ 15 routes) is now enough, or two short ones.
+2. **Rivals' seats on modelled routes** (`supplyRatio`): routes without measured numbers got 1.4 seats per traveller
+   everywhere (0.71 travellers per seat), so their flights ran ~70 % full and a newcomer found no traveller left over.
+   Measured on 2,032 Eurostat routes with ≥ 14 flights a week (S24), the model's travellers per real seat:
+
+   | Distance | 10 % | 25 % | middle | 75 % | 90 % |
+   |---|---|---|---|---|---|
+   | < 800 km | 0.41 | 0.56 | 0.81 | 1.00 | 1.08 |
+   | 800–1,500 km | 0.49 | 0.68 | 0.92 | 1.07 | 1.11 |
+   | 1,500–3,000 km | 0.56 | 0.76 | 0.97 | 1.07 | 1.11 |
+
+   Modelled routes under 3,000 km now draw their place in this spread from a stable hash of the airport pair: some are
+   over-full (a newcomer's chance, as in Europe), some half empty. Long-haul keeps 0.71 (Europe's long-haul seats carry
+   connecting passengers the model adds separately; middle 0.54).
+3. **The founders' shortlist** (modelPlans.ts `routePax`): "the busiest routes" counted only measured numbers; outside
+   Europe and the US only routes *to Europe* are measured (at the European end), so Delhi's founders looked at Istanbul,
+   Frankfurt and Paris and never at Mumbai or Bangalore. Routes real airlines fly from the station now count with the
+   market model's estimate where nothing is measured (founders and the heads of fleet and network).
+
+After (first year, following every proposal): Delhi −0.6 % (Abu Dhabi, Surat), Bangkok +2.7 % (Kuala Lumpur, Hanoi),
+Toronto +13 %, Mexico City +13.5 %, Sydney −23 %, São Paulo +19 %, New York-JFK +12 %, Denver −13 %, Las Vegas +2 %,
+Orlando 0 %, Chicago +6 %; Europe −8 … +18 % as before. Johannesburg (network model) still finds no plan. Real airlines
+(AI view, a year): Ryanair +13 %, easyJet +13 %, Southwest +14 %, IndiGo +5 %, AirAsia +8 %; Austrian +11 %, Lufthansa
++6 %, KLM +5 %, British Airways and Air France ≈ +1 % (≈ 2.5 points lower than before; BA was already below its real
+margin). Emirates, Singapore Airlines, ANA, Cathay still lose money (open: hub transfer volumes).

@@ -640,6 +640,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | **Realism check-up**: measured demand × 1.5 (was 1.15), default fare buckets 0.7/0.9/1.1/1.6, long-haul demand lower from poorer countries, connecting passengers limited to 80 % of each flight's seats (TRANSFER_K 0.3), every pair has other routings besides the hubs in the data | Owner chose "Realism check-up": the player's Austrian lost ≈ 20 % a year, new routes like Vienna–Amritsar showed +€305 k a week (details in DATA_SOURCES) |
 | 2026-12-10 | **Demand by world region** (factors fitted so low-cost and domestic airlines outside Europe/US carry their real 2024 passengers) and modelled frequencies with each airline's own aircraft size | Owner: check the whole world, not only Vienna; Jetstar, AirAsia, Ethiopian, Qantas were 3–10× too small |
 | 2026-12-10 | **Network vs low-cost**: rivals' paid extras counted by travellers, network rivals' frequent-flyer pull, full rivals' overflow (spill) goes to the other flights; measured demand × 1.35 | Owner chose this fix; network airlines next to low-cost rivals flew half empty (Qantas 45 % on Sydney–Melbourne) |
+| 2026-12-10 | **Start-ups worldwide**: a pair missing from one long destination list (≥ 15 routes) counts as unflown; rivals' seats on modelled routes follow Europe's measured spread of travellers per seat (some routes over-full, some half empty; long-haul unchanged); founders rank routes real airlines fly by the market estimate where nothing is measured | Owner chose "Tiny airports": plans outside Europe picked Tsushima, Ezhou, Toluca at +40 % margins, and once those were gone found nothing in Delhi, Sydney, Toronto … |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1999,6 +2000,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 87 (start-ups worldwide: tiny airports, rivals' seats, founders' shortlist) ✅
+- `economics.ts`: `knownUnserved` with one long list (≥ 15) or two short ones; `supplyRatio` (`SUPPLY_RATIO` quantiles from
+  Eurostat, stable hash per pair, long-haul 0.71) in `competitorsOn`. `modelPlans.ts`: `routePax` (measured, else market
+  estimate on routes real airlines fly) for `modelDestinations` and `destinationsFrom` (fleetPlanning.ts).
+- 24 start-ups worldwide: all cities but Johannesburg get a plan, year one −23 … +19 % (DATA_SOURCES "Start-ups outside
+  Europe"). AI: BA/AF ≈ +1 % (−2.5 points).
+- Open: Johannesburg network start-up; Gulf/Asian hub airlines' transfers; BA/AF margins low.
 
 ### 2026-12-10 — Session 86 (network vs low-cost airlines) ✅
 - `economics.ts`: `RIVAL_EXTRAS_EUR`/`RIVAL_COUNTED`/`RIVAL_LOYALTY`, two-pass travellers' choice in `routeWeek` (first pass

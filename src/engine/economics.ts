@@ -234,7 +234,11 @@ const longHaulWealth = (poorer: number, km: number) =>
  * distance: longer routes need more travellers for a viable schedule (bigger aircraft, a few flights a week).
  */
 const UNSERVED_K = { short: 450, medium: 700, long: 1000 };
-/** Airports with at least this many real routes have complete destination lists (Wikipedia), so a missing pair is real. */
+/** Airports with at least this many real routes have complete destination lists (Wikipedia), so a pair missing from
+ * such a list is not flown. Checked against the US DOT's ticket sample (2026-12-10): of 938 US pairs with ≥ 1,000
+ * travellers a week, 80 % or more of them non-stop, 924 (99 %) are on a list at one end; of 1,612 with ≥ 300, 97 %. One
+ * long list is enough (Tokyo Haneda's 220 routes don't include Tsushima), and two short lists together (both airports
+ * have scheduled flights and name each other nowhere). */
 const LISTED_ROUTES_MIN = 15;
 /** Pairs missing from the data for politics, not for lack of travellers (EU and Russia/Belarus close their skies to
  * each other since 2022): not reduced. */
@@ -251,7 +255,9 @@ export function knownUnserved(world: EngineWorld, a: Airport, b: Airport): boole
   // since, winter-only or outdated — those fly a thin schedule, see competitorsOn).
   if (real.measuredAt(a.id) || real.measuredAt(b.id)) return true;
   if (real.on(a.id, b.id).length || real.on(b.id, a.id).length) return false;
-  return real.routesAt(a.id).length >= LISTED_ROUTES_MIN && real.routesAt(b.id).length >= LISTED_ROUTES_MIN;
+  const na = real.routesAt(a.id).length;
+  const nb = real.routesAt(b.id).length;
+  return Math.max(na, nb) >= LISTED_ROUTES_MIN || Math.min(na, nb) > 0;
 }
 
 /** The weekly travellers of a route estimated by the gravity model, reduced when nobody flies it in reality. */
@@ -454,6 +460,36 @@ const rivalExtrasUsd = (model: BusinessModel, longHaul: boolean, fareLevel: numb
   RIVAL_EXTRAS_EUR[model] * 1.08 * fareLevel * (longHaul ? LONG_HAUL_ANCILLARY : 1);
 
 /**
+ * How many travellers (the model's year average, each way) a route has for every seat its airlines fly in the summer, on
+ * routes whose flights are modelled (2026-12-10). Measured on Eurostat's routes with at least 14 flights a week (S24):
+ * the middle route has 0.81 (under 800 km) to 0.97 (1,500–3,000 km) travellers per seat, a quarter of the routes more
+ * than 1.0 (full flights, room for newcomers), a tenth below 0.5 (half-empty flights). Modelled routes draw their place in
+ * that spread from a stable hash of the airport pair, so a world outside Europe has over- and under-supplied routes like
+ * Europe's (before: everywhere 0.71, so a newcomer found no route where travellers were left over). Long-haul keeps the
+ * earlier 0.71: Europe's long-haul seats carry many connecting passengers the model adds separately.
+ */
+const SUPPLY_QUANTILES = [0.1, 0.25, 0.5, 0.75, 0.9];
+const SUPPLY_RATIO: Record<'short' | 'medium' | 'long', number[]> = {
+  short: [0.41, 0.56, 0.81, 1.0, 1.08],
+  medium: [0.49, 0.68, 0.92, 1.07, 1.11],
+  long: [0.56, 0.76, 0.97, 1.07, 1.11],
+};
+const LONG_HAUL_SUPPLY = 0.8 / SUMMER_AVERAGE_SEASON;
+function supplyRatio(a: string, b: string, km: number): number {
+  if (km >= 3000) return LONG_HAUL_SUPPLY;
+  const table = SUPPLY_RATIO[km < 800 ? 'short' : km < 1500 ? 'medium' : 'long'];
+  const key = a < b ? a + b : b + a;
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  const u = Math.min(0.9, Math.max(0.1, (h >>> 0) / 4294967296));
+  let i = 1;
+  while (i < SUPPLY_QUANTILES.length - 1 && u > SUPPLY_QUANTILES[i]!) i++;
+  const q0 = SUPPLY_QUANTILES[i - 1]!;
+  const q1 = SUPPLY_QUANTILES[i]!;
+  return table[i - 1]! + ((table[i]! - table[i - 1]!) * (u - q0)) / (q1 - q0);
+}
+
+/**
  * Full rivals pass their overflow on (2026-12-10): travellers choose flights by their appeal, but a rival whose flights
  * would carry more than they hold can't take them all — the rest book the other flights on the route (at a network
  * airline next to full low-cost flights, the "spill"). Estimated in a first pass of the travellers' choice
@@ -496,9 +532,10 @@ export function competitorsOn(
   // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
   // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
   const onboard = m.trips ? m.weeklyPax + realTransfersOn(world, from.id, to.id) : m.weeklyPax;
-  // Seats the market needs at ~80 % load. Each airline flies its share with its own aircraft (2026-12-10: counting
-  // ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights their passengers fill).
-  const neededSeats = (onboard * SUMMER_AVERAGE_SEASON) / 0.8;
+  // Seats the market gets, as on Europe's measured routes (supplyRatio). Each airline flies its share with its own
+  // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
+  // their passengers fill).
+  const neededSeats = onboard / supplyRatio(from.id, to.id, m.distanceKm);
   const observedSeats = real.observedSeatsPerFlight(from.id, to.id);
   const seatsOf = (airline: RealAirline) =>
     (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observedSeats)?.seats : null) ?? typicalSeats;

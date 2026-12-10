@@ -7,6 +7,7 @@ import { LONG_HAUL_KM, MODEL_PLANS, THIN_ABROAD_KM, THIN_KM, THIN_MAX_ROUTES, ty
 import type { Airport } from '../data/types';
 import { isSecondary, setupOf } from './businessModel';
 import { standardCabin, stylesFor, type CabinLayout, type CabinStyle } from './cabins';
+import { market } from './economics';
 import { distanceKm } from './geo';
 import type { Airline, GameState } from './state';
 import { closureAt } from './worldEvents';
@@ -30,11 +31,32 @@ export const modelCabin = (airline: Airline, type: AircraftType): CabinLayout =>
  * Destinations of the given kinds from a station (not served by the airline yet, flights allowed), `count` of each kind,
  * in the order of the kinds.
  */
+/**
+ * Travellers a week from a station to each destination, for ranking "the busiest routes": measured where Eurostat or the
+ * US DOT count them, otherwise — on routes real airlines fly from the station — the market model's estimate (2026-12-10:
+ * outside Europe and the US only routes to Europe were measured, so Delhi's founders ranked Istanbul and Frankfurt first
+ * and never looked at Mumbai or Bangalore). Destinations nobody flies to from the station get 0.
+ */
+export function routePax(world: EngineWorld, station: Airport): (d: Airport) => number {
+  const real = world.realAirlines;
+  if (!real) return () => 0;
+  const flown = new Set(real.routesAt(station.id).map((r) => (r.a === station.id ? r.b : r.a)));
+  const cache = new Map<string, number>();
+  return (d: Airport) => {
+    let v = cache.get(d.id);
+    if (v === undefined) {
+      v = real.observedWeeklyPax(station.id, d.id) ?? real.travellers?.(station.id, d.id)?.weekly ?? (flown.has(d.id) ? market(world, station, d).weeklyPax : 0);
+      cache.set(d.id, v);
+    }
+    return v;
+  };
+}
+
 export function modelDestinations(state: GameState, world: EngineWorld, airline: Airline, station: Airport, kinds: readonly DestinationKind[], count: number): Airport[] {
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === station.id).map((r) => r.destinationId));
   const ok = (d: Airport) => closureAt(state, d, state.time, station).share < 0.5 && closureAt(state, station, state.time, d).share < 0.5;
   const real = world.realAirlines;
-  const pax = (d: Airport) => real?.observedWeeklyPax(station.id, d.id) ?? real?.travellers?.(station.id, d.id)?.weekly ?? 0;
+  const pax = routePax(world, station);
   const routesAt = (d: Airport) => real?.routesAt(d.id).length ?? 0;
   const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && rightsAllow(state, world, airline, station, d, true));
   const near = (d: Airport, lo: number, hi = Infinity) => {
