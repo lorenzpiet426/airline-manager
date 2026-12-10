@@ -363,7 +363,8 @@
     "hushkitFitted": "{{registration}}: hush kit being fitted, back in service on {{until}} (now Chapter 3).",
     "noiseBanSoon": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). Replace it in time.",
     "noiseBanSoonKit": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). A hush kit would keep it flying (Fleet).",
-    "hardcoreOn": "This game now uses Hardcore realism: detailed charges, local currencies, fuel by airport, payload limits and corporate tax."
+    "hardcoreOn": "This game now uses Hardcore realism: detailed charges, local currencies, fuel by airport, payload limits and corporate tax.",
+    "scenarioResult": "Scenario \"{{scenario}}\" decided: {{medal}}. The game goes on."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -4158,5 +4159,61 @@
     "offset": "Loss offset",
     "offsetValue": "Old losses can offset at most {{pct}} % of a year's profit",
     "intro": "Hardcore: tax on the year's profit before tax, booked at each month's end (a refund within the year when profits fall again). Losses are carried into later years and reduce their tax."
+  },
+  "goals": {
+    "title": "Goal scenario",
+    "free": "Free game",
+    "freeHint": "No goals: play as long as you like.",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "name": {
+      "austrian2008": "Rescue Austrian (2008)",
+      "swissair2001": "Save Swissair (2001)",
+      "alitalia2008": "Turn Alitalia around (2008)",
+      "malev2011": "Keep Malév flying (2011)",
+      "longHaulHub": "Long-haul hub in 10 years",
+      "lowCostLeader": "Biggest low-cost airline in the country",
+      "regionalSmall": "Profitable regional airline",
+      "sandbox": "Sandbox"
+    },
+    "hint": {
+      "austrian2008": "Losses of about €430 m in 2008 and a fuel spike; in reality sold to Lufthansa in 2009.",
+      "swissair2001": "Debts from buying stakes in other airlines; in reality grounded on 2 October 2001.",
+      "alitalia2008": "Years of losses; in reality bankrupt in August 2008 and restarted as a new company.",
+      "malev2011": "Small, state-owned and short of cash; in reality stopped flying on 3 February 2012.",
+      "longHaulHub": "Start a network airline and build long-haul routes and connecting traffic at your hub.",
+      "lowCostLeader": "Start a low-cost airline and fly more departures in your country than the biggest low-cost rival.",
+      "regionalSmall": "Start a regional airline at a small or medium airport and make it pay.",
+      "sandbox": "€10 billion, the owners top up your cash, no board and no bankruptcy: try anything."
+    },
+    "metric": {
+      "survive": "Still flying at the deadline (no bankruptcy, not dismissed)",
+      "margin": "Profit margin over the last 12 months: bronze {{bronze}} %, silver {{silver}} %, gold {{gold}} %",
+      "longHaul": "Long-haul routes from the hub (over 4,000 km): bronze {{bronze}}, silver {{silver}}, gold {{gold}}",
+      "transfers": "Passengers changing planes at your hub in a week: bronze {{bronze}}, silver {{silver}}, gold {{gold}}",
+      "fleet": "Aircraft in service: bronze {{bronze}}, silver {{silver}}, gold {{gold}}",
+      "routes": "Routes flown: bronze {{bronze}}, silver {{silver}}, gold {{gold}}",
+      "countryShare": "Weekly departures in your country compared with the biggest low-cost rival: bronze {{bronze}} %, silver {{silver}} %, gold {{gold}} %"
+    },
+    "medal": {
+      "0": "No medal",
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold"
+    },
+    "medals": "Scenario medals",
+    "deadline": "Deadline",
+    "result": "Result",
+    "todayMedal": "Medal if the deadline were today",
+    "goal": "Goal",
+    "now": "Now",
+    "level": "Reached",
+    "flying": "Flying",
+    "notFlying": "Not flying",
+    "rule": "At the deadline you get the lowest level reached by every goal. The game goes on afterwards.",
+    "afterNote": "The scenario is decided; the game goes on without goals.",
+    "sandboxNote": "Sandbox: the owners top up your cash when it falls below €1 billion, there is no board and no bankruptcy.",
+    "smallHubNeeded": "This scenario needs a small or medium airport as the hub (not a large one).",
+    "rescueNotes": "{{year}}: the fleet of that year from Wikipedia (types; numbers partly modelled), registrations made up in the airline's real series, all aircraft owned. Main destinations from Wikipedia's lists of the time, the rest modelled; the timetable is planned by the game. The cash is the crisis cash of the scenario (modelled). Partners follow history."
   }
 }

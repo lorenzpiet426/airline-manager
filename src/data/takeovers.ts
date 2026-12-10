@@ -51,6 +51,14 @@ export interface TakeoverScenario {
   parentRating?: { before: string; from: number; after: string };
   /** The group's frequent-flyer programme the airline belongs to, from a year (Phase 9.4). */
   loyalty?: { name: string; from: number };
+  /** Hub when it isn't the first of the airline's listed hubs (Phase 13.1: Swissair at Zurich, Alitalia at Rome). */
+  hubId?: string;
+  /** Registration prefix before the series letters (default Austrian's "OE-L"). */
+  regPrefix?: string;
+  /** Rescue scenarios: main destinations from the hub in the crisis year (Wikipedia destination lists of the time). */
+  destinations?: readonly string[];
+  /** Only playable as a rescue scenario (Phase 13.1), not as a free takeover. */
+  rescueOnly?: boolean;
 }
 
 export const TAKEOVERS: Record<string, TakeoverScenario> = {
@@ -142,6 +150,102 @@ export const TAKEOVERS: Record<string, TakeoverScenario> = {
       { type: 'E195', from: 2016, until: 2025, count: 4, series: 'W', source: 'wikipedia' }, // 17, 13 left in 2026
       { type: 'A20N', from: 2023, until: null, count: 7, series: 'Z', source: 'wikipedia' },
       { type: 'B789', from: 2024, until: null, count: 4, series: 'P', source: 'wikipedia' },
+    ],
+  },
+  // ─── Rescue scenarios (Phase 13.1): fleets of the crisis year, hand-entered from Wikipedia's fleet history (counts
+  // rounded, `modelled` where Wikipedia gives none); everything else modelled like Austrian's past years.
+  Q694098: {
+    rescueOnly: true,
+    realId: 'Q694098', // Swissair, grounded 2 Oct 2001
+    cashEur: 900_000_000,
+    builtYears: {},
+    leased: {},
+    incoming: [],
+    firstIncomingMonths: 0,
+    group: 'SAirGroup',
+    extraPartners: [],
+    livery: { tail: 'solid', titles: 'swissair' },
+    groupFrom: '2100-01-01',
+    ownGroup: [{ id: 'Q667656', from: '1998-01-01', until: '2002-04-01' }], // Crossair
+    alliances: [QUALIFLYER],
+    hubLounge: { seats: 400, quality: 'premium' },
+    parentRating: { before: 'BBB', from: 2001, after: 'B' },
+    hubId: 'LSZH',
+    regPrefix: 'HB-I',
+    destinations: ['EGLL', 'LFPG', 'EDDF', 'EDDM', 'EDDT', 'EDDH', 'EDDL', 'EHAM', 'EBBR', 'LEMD', 'LEBL', 'LIRF', 'LIMC', 'LOWW',
+      'EKCH', 'ESSA', 'ENGM', 'EFHK', 'LPPT', 'LGAV', 'LTBA', 'EPWA', 'LKPR', 'LHBP', 'UUEE', 'EIDW', 'LFMN', 'LSGG',
+      'KJFK', 'KEWR', 'KBOS', 'KORD', 'KMIA', 'KLAX', 'CYUL', 'SBGR', 'SAEZ', 'FAJS', 'HECA', 'LLBG', 'OMDB', 'VIDP', 'VABB',
+      'VTBD', 'WSSS', 'VHHK', 'RJAA', 'ZBAA'],
+    fleetHistory: [
+      { type: 'MD11', from: 1991, until: null, count: 16, series: 'W', source: 'wikipedia' },
+      { type: 'A332', from: 1998, until: null, count: 13, series: 'Q', source: 'wikipedia' },
+      { type: 'A321', from: 1995, until: null, count: 12, series: 'O', source: 'modelled' },
+      { type: 'A320', from: 1995, until: null, count: 20, series: 'J', source: 'modelled' },
+      { type: 'A319', from: 1996, until: null, count: 9, series: 'P', source: 'modelled' },
+    ],
+  },
+  Q153975: {
+    rescueOnly: true,
+    realId: 'Q153975', // Alitalia, bankrupt August 2008
+    cashEur: 500_000_000,
+    builtYears: {},
+    leased: {},
+    incoming: [],
+    firstIncomingMonths: 0,
+    group: 'Alitalia',
+    extraPartners: [],
+    livery: { tail: 'band', titles: 'Alitalia' },
+    groupFrom: '2100-01-01',
+    ownGroup: [{ id: 'Q1057130', from: '1997-01-01' }], // Alitalia Express
+    alliances: [[
+      { id: 'Q153975', from: '2001-07-27', until: '2021-10-15' }, { id: 'AFR', from: '2000-06-22' }, { id: 'DAL', from: '2000-06-22' },
+      { id: 'KLM', from: '2004-09-13' }, { id: 'KAL', from: '2000-06-22' }, { id: 'CSA', from: '2001-03-25' },
+    ]],
+    hubLounge: { seats: 300, quality: 'standard' },
+    parentRating: { before: 'BB', from: 2008, after: 'CCC' },
+    hubId: 'LIRF',
+    regPrefix: 'I-',
+    destinations: ['LIML', 'LIMC', 'LICC', 'LICJ', 'LIRN', 'LIBD', 'LIEE', 'LIPZ', 'LIMF', 'LIPE', 'LIMJ', 'LIRQ', 'LIPX', 'LIEO',
+      'LICA', 'LIBR', 'LFPG', 'EGLL', 'EDDF', 'EDDM', 'LEMD', 'LEBL', 'EHAM', 'EBBR', 'LSZH', 'LSGG', 'LOWW', 'LGAV',
+      'LTBA', 'HECA', 'LLBG', 'DTTA', 'DAAG', 'GMMN', 'KJFK', 'KEWR', 'KBOS', 'KMIA', 'KORD', 'SBGR', 'SAEZ', 'CYYZ',
+      'RJAA', 'VHHK', 'OSDI', 'OKBK'],
+    fleetHistory: [
+      { type: 'MD82', from: 1985, until: null, count: 44, series: 'DA', source: 'wikipedia' },
+      { type: 'A321', from: 1994, until: null, count: 23, series: 'BIX', source: 'wikipedia' },
+      { type: 'A320', from: 1999, until: null, count: 11, series: 'BIK', source: 'wikipedia' },
+      { type: 'A319', from: 1999, until: null, count: 12, series: 'BIM', source: 'wikipedia' },
+      { type: 'B763', from: 1995, until: null, count: 12, series: 'DE', source: 'wikipedia' },
+      { type: 'B772', from: 2002, until: null, count: 10, series: 'DIS', source: 'wikipedia' },
+    ],
+  },
+  Q208372: {
+    rescueOnly: true,
+    realId: 'Q208372', // Malév Hungarian Airlines, stopped flying 3 Feb 2012
+    cashEur: 40_000_000,
+    builtYears: {},
+    leased: {},
+    incoming: [],
+    firstIncomingMonths: 0,
+    group: 'Malév',
+    extraPartners: [],
+    livery: { tail: 'band', titles: 'MALÉV' },
+    groupFrom: '2100-01-01',
+    ownGroup: [],
+    alliances: [[
+      { id: 'Q208372', from: '2007-03-29', until: '2012-02-03' }, { id: 'BAW', from: '1999-02-01' }, { id: 'AAL', from: '1999-02-01' },
+      { id: 'IBE', from: '1999-09-01' }, { id: 'FIN', from: '1999-09-01' }, { id: 'QFA', from: '1999-02-01' }, { id: 'CPA', from: '1999-02-01' },
+    ]],
+    hubLounge: { seats: 120, quality: 'standard' },
+    parentRating: { before: 'B', from: 2011, after: 'CCC' },
+    regPrefix: 'HA-L',
+    destinations: ['EGLL', 'LFPG', 'EDDF', 'EDDM', 'EDDT', 'EHAM', 'EBBR', 'LIRF', 'LIMC', 'LEMD', 'LEBL', 'LSZH', 'LOWW',
+      'EKCH', 'ESSA', 'EPWA', 'LKPR', 'LROP', 'LBSF', 'LWSK', 'LYBE', 'LGAV', 'LTBA', 'UKBB', 'UUEE', 'LLBG', 'HECA', 'OLBA',
+      'EIDW', 'EFHK'],
+    fleetHistory: [
+      { type: 'B736', from: 2003, until: null, count: 6, series: 'O', source: 'wikipedia' },
+      { type: 'B737', from: 2003, until: null, count: 6, series: 'O', source: 'modelled' },
+      { type: 'B738', from: 2003, until: null, count: 6, series: 'O', source: 'modelled' },
+      { type: 'DH8D', from: 2007, until: null, count: 4, series: 'Q', source: 'wikipedia' },
     ],
   },
 };

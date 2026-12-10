@@ -359,6 +359,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
+      case 'scenarioResult':
+        return t('msg.scenarioResult', { scenario: t(`goals.name.${p.scenario}`), medal: t(`goals.medal.${p.medal}`) });
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
       // Noise rules (Phase 12.3)

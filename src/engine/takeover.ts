@@ -3,6 +3,7 @@
 // registrations made up in its real series) and its routes from the hub; the game plans a complete timetable on that
 // fleet (real timetables may not be copied, so it is "modelled"). The real airline stops flying as an AI airline, and its
 // partners of the time (its group, subsidiaries, alliance) leave its routes alone and feed it passengers.
+import { goalScenario } from '../data/scenarios';
 import { getAircraftType, isFreighter, TURNAROUND_MIN, type AircraftType } from '../data/aircraft';
 import { TAKEOVERS, type FleetEra, type TakeoverScenario } from '../data/takeovers';
 import { membersOn } from '../data/alliances';
@@ -96,6 +97,8 @@ export function takeoverCashEur(scenario: TakeoverScenario, year: number | undef
   if (year === undefined || year >= REAL_AIRLINES_FROM) return scenario.cashEur;
   const seats = (y: number) => fleetLinesIn(scenario, y).reduce((s, x) => s + x.count * getAircraftType(x.line.type).seats.typical, 0);
   // Rounded to 2 significant digits, like a startup's capital.
+  // Airlines that no longer fly today (rescue scenarios): their own amount for their year.
+  if (!seats(REAL_AIRLINES_FROM)) return scenario.cashEur;
   const eur = (scenario.cashEur * seats(year)) / Math.max(1, seats(REAL_AIRLINES_FROM));
   const e = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, eur))) - 1);
   return Math.round(eur / e) * e;
@@ -122,7 +125,7 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   const past = state.options.startYear !== undefined && state.options.startYear < REAL_AIRLINES_FROM;
   if (past && !fleetLinesIn(scenario, yearOf(state.time)).length) return { ok: false, error: 'notYet' };
   if (Object.values(state.airlines).some((a) => a.controller === 'human')) return { ok: false, error: 'alreadyPlaying' };
-  const hub = world.airportById.get(real.hubs[0] ?? '');
+  const hub = world.airportById.get(scenario.hubId ?? real.hubs[0] ?? '');
   if (!hub) return { ok: false, error: 'noRealAirline' };
 
   const id = nextId(state, 'AL');
@@ -148,12 +151,15 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   // A well-known brand: everybody knows it, with a network airline's usual standing.
   state.reputation[id] = { ...newReputation(1), score: MODEL_REPUTATION[real.model] };
   state.ai.airlines[realId] = { status: 'player', health: 0, since: state.time };
-  if (past) book(state, id, 'capital', startingCapital(state.fx, takeoverCashEur(scenario, yearOf(state.time)), currency, priceLevelAt(state.time)));
+  // A rescue scenario (Phase 13.1) starts with the crisis cash of its definition.
+  const rescue = state.goal ? goalScenario(state.goal.id) : undefined;
+  const crisisCash = rescue?.realId === realId ? rescue.cashEur : undefined;
+  if (past) book(state, id, 'capital', startingCapital(state.fx, crisisCash ?? takeoverCashEur(scenario, yearOf(state.time)), currency, priceLevelAt(state.time)));
   else book(state, id, 'capital', convert(money(scenario.cashEur, 'EUR'), currency, state.fx));
 
   if (past) addFleetOfYear(state, airline.id, real, scenario, hub);
   else addFleet(state, airline.id, real, scenario, hub);
-  const result = addNetwork(state, world, airline.id, real, hub);
+  const result = addNetwork(state, world, airline.id, real, hub, undefined, scenario.destinations);
   postMessage(state, { airlineId: id, kind: 'takenOver', level: 'info', params: { name: real.name, aircraft: Object.values(state.aircraft).filter((a) => a.airlineId === id && a.status === 'active').length, routes: result.routes } });
   if (result.seasonalSkipped || result.unplanned || result.notFromHub) {
     postMessage(state, { airlineId: id, kind: 'takeoverRoutes', level: 'caution', params: { seasonal: result.seasonalSkipped, unplanned: result.unplanned, other: result.notFromHub } });
@@ -359,7 +365,7 @@ function addFleetOfYear(state: GameState, airlineId: string, real: RealAirline, 
         id: aircraftId,
         typeId: line.type,
         airlineId,
-        registration: registrationInSeries(state, `OE-L${line.series}`),
+        registration: registrationInSeries(state, `${scenario.regPrefix ?? 'OE-L'}${line.series}`),
         builtYear: Math.min(year - 1, spread(i, count, lo, hi)),
         seats: totalSeats(cabin),
         cabin,
@@ -476,6 +482,9 @@ export function addNetwork(
   real: RealAirline,
   hub: Airport,
   only?: ReadonlySet<string>,
+  /** Rescue scenarios (Phase 13.1): the airline's main destinations of the year, hand-entered where the modelled
+   * network of a closed airline is too thin. */
+  extraDestinations: readonly string[] = [],
 ): Omit<TakeoverResult, 'airlineId'> {
   const date = toDate(state.time);
   const conditions = conditionsOf(state, world);
@@ -486,7 +495,11 @@ export function addNetwork(
   let seasonalSkipped = 0;
   let notFromHub = 0;
   const units: Unit[] = [];
-  for (const r of world.realAirlines!.routesOf(real.id)) {
+  const listed = new Set<string>();
+  const extra = extraDestinations
+    .filter((id) => id !== hub.id && !world.realAirlines!.routesOf(real.id).some((r) => (r.a === hub.id && r.b === id) || (r.b === hub.id && r.a === id)))
+    .map((id) => ({ a: hub.id, b: id, seasonal: false, charter: false, weeklyAB: null, weeklyBA: null, airline: real.id, extra: true }));
+  for (const r of [...world.realAirlines!.routesOf(real.id), ...extra]) {
     if (r.a !== hub.id && r.b !== hub.id) {
       notFromHub++;
       continue;
@@ -506,7 +519,10 @@ export function addNetwork(
     }
     if (!dest || !types.some((t) => !checkRoute(world, t, hub, dest))) continue;
     // Past years: the frequencies of the time (air travel was smaller), like the AI airlines' (Phase 5.3).
-    const weekly = weeklyNow(world, real, hub, dest, date, conditions.growth(hub, dest));
+    if (listed.has(dest.id)) continue;
+    listed.add(dest.id);
+    // Hand-entered destinations: a daily flight within Europe, three a week further away (more where aircraft are idle).
+    const weekly = 'extra' in r ? (distanceKm(hub, dest) < 3000 ? 7 : 3) : weeklyNow(world, real, hub, dest, date, conditions.growth(hub, dest));
     const route: Route = existing.get(dest.id) ?? {
       id: nextId(state, 'R'),
       airlineId,

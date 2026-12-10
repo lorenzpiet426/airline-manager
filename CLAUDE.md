@@ -334,6 +334,7 @@ CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** ✅ Har
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
 achievements and milestones (no rewards).
+Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** rankings + industry awards; **13.3** achievements.
 
 ### Phase 14 (optional) — Multiplayer groundwork
 Server-authoritative shared world running the same engine (free tier to be researched at that time).
@@ -623,6 +624,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 12.4: **Hardcore = all detailed sub-models chosen by Claude** (owner: "make it realistic"): EUROCONTROL route charges per country, real airport charges at big airports, ground costs in local currency, fuel by airport, payload limits, corporate tax with loss carry-forward | Owner choice |
 | 2026-12-10 | 12.4: Hardcore chosen **in the wizard or switched on once** in Settings (one way) | Owner choice (recommended) |
 | 2026-12-10 | 12.4: **same average costs as Realistic, more detail** (tables scaled to the Realistic average; tax shown after the operating result, the board and managers judge before tax) | Owner choice (recommended) |
+| 2026-12-10 | Phase 13 order: **13.1 scenarios + sandbox → 13.2 rankings + awards → 13.3 achievements** | Owner choice (recommended) |
+| 2026-12-10 | 13.1: **real historical rescues** (Austrian 2008, Swissair 2001, Alitalia 2008, Malév 2011, each 3 years), **build-up goals** (long-haul hub in 10 years, biggest low-cost airline in the country in 8, profitable regional at a small airport in 3) and a **sandbox** (€10 bn, cash topped up, no board, no bankruptcy) | Owner choice |
+| 2026-12-10 | 13.1: **medals** (bronze/silver/gold = the lowest level every goal reaches; "still flying" required) stored in the career; the game goes on after the deadline | Owner choice (recommended) |
+| 2026-12-10 | 13.2 (planned): rankings of **all airlines in the game** (size, profit, punctuality, satisfaction; also by region) + yearly modelled industry awards | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1982,6 +1987,24 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 81 (Phase 13.1: goal scenarios and sandbox) ✅
+- Owner decisions (§7): rescues + build-ups + sandbox, medals and keep playing; rankings of all airlines next.
+- Data `src/data/scenarios.ts` (8 scenarios, goals with bronze/silver/gold levels, crisis cash, `SANDBOX`);
+  `src/data/takeovers.ts`: Swissair 2001 (Zurich, HB-I), Alitalia 2008 (Fiumicino, I-), Malév 2011 (Budapest, HA-L) with
+  their fleets of the year, main destinations from Wikipedia lists of the time (`destinations`, added to the thin modelled
+  networks by `addNetwork`), `hubId`, `regPrefix`, `rescueOnly` (only as a scenario).
+- Engine `src/engine/scenarios.ts`: `startGoal` (from `NewGameOptions.goal`), `measureGoal` (survive, margin of the last
+  12 months, long-haul routes > 4,000 km, transfers last week, fleet, routes, departures in the country vs the biggest
+  low-cost rival), `levelOf`, `goalView`, `goalDailyStep` (medal at the deadline or on bankruptcy → `career.medals`, message
+  `scenarioResult`; sandbox cash topped up to €2 bn when below €1 bn), `goalOnDismissal`. `state.goal`,
+  `options.sandbox` (no board reviews). Rescues start with the scenario's crisis cash. No save version change.
+- UI: wizard **Goal scenario** panel (rescue fixes airline and year, build-up the model and a small hub, sandbox hides the
+  capital), Ops goal panel (deadline, each goal now and its level, medal if the deadline were today), medals in the Board
+  career; EN/DE.
+- Tests: `scenarios.test.ts` (8).
+- First two months (model): Swissair −30 %, Alitalia −15 %, Malév −14 %, Austrian 2008 +4 % margin — the rescues are hard.
+- Verified in browser: Swissair 2001 from the wizard (70 aircraft, 56 routes from Zurich, CHF 900 m), goal panel on Ops.
 
 ### 2026-12-10 — Session 80 (Phase 12.4: Hardcore realism) ✅ — Phase 12 complete
 - Owner decisions (§7): all sub-models ("make it realistic"), wizard + one-way switch, same average with more detail.

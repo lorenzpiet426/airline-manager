@@ -234,6 +234,18 @@ function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
           ))}
         </ul>
       )}
+      {(game.career?.medals?.length ?? 0) > 0 && (
+        <>
+          <h3 className="small">{t('goals.medals')}</h3>
+          <ul className="plain-list small">
+            {game.career!.medals!.map((m) => (
+              <li key={`${m.scenario}-${m.at}`}>
+                <strong>{t(`goals.name.${m.scenario}`)}</strong> · {m.airline} · {formatGameDate(language, toDate(m.at), false)} · {t(`goals.medal.${m.medal}`)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <p className="small muted">{t('directors.careerNote')}</p>
     </Panel>
   );

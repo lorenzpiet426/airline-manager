@@ -363,7 +363,8 @@
     "hushkitFitted": "{{registration}}: Hushkit wird eingebaut, ab {{until}} wieder im Einsatz (jetzt Kapitel 3).",
     "noiseBanSoon": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ersetze ihn rechtzeitig.",
     "noiseBanSoonKit": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ein Hushkit hält ihn im Einsatz (Flotte).",
-    "hardcoreOn": "Dieses Spiel nutzt jetzt Hardcore-Realismus: genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen und Körperschaftsteuer."
+    "hardcoreOn": "Dieses Spiel nutzt jetzt Hardcore-Realismus: genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen und Körperschaftsteuer.",
+    "scenarioResult": "Szenario „{{scenario}}“ entschieden: {{medal}}. Das Spiel geht weiter."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -4158,5 +4159,61 @@
     "offset": "Verlustverrechnung",
     "offsetValue": "Alte Verluste mindern höchstens {{pct}} % des Jahresgewinns",
     "intro": "Hardcore: Steuer auf den Gewinn vor Steuern des Jahres, gebucht zu jedem Monatsende (Erstattung im selben Jahr, wenn der Gewinn wieder sinkt). Verluste werden in spätere Jahre vorgetragen und mindern deren Steuer."
+  },
+  "goals": {
+    "title": "Zielszenario",
+    "free": "Freies Spiel",
+    "freeHint": "Keine Ziele: spiel so lange du willst.",
+    "years_one": "{{count}} Jahr",
+    "years_other": "{{count}} Jahre",
+    "name": {
+      "austrian2008": "Rette Austrian (2008)",
+      "swissair2001": "Rette die Swissair (2001)",
+      "alitalia2008": "Bring Alitalia auf Kurs (2008)",
+      "malev2011": "Halte Malév in der Luft (2011)",
+      "longHaulHub": "Langstrecken-Drehkreuz in 10 Jahren",
+      "lowCostLeader": "Größte Billigairline im Land",
+      "regionalSmall": "Profitable Regionalairline",
+      "sandbox": "Sandkasten"
+    },
+    "hint": {
+      "austrian2008": "Rund 430 Mio. € Verlust 2008 und ein Ölpreisschock; in Wirklichkeit 2009 an die Lufthansa verkauft.",
+      "swissair2001": "Schulden aus Beteiligungen an anderen Airlines; in Wirklichkeit am 2. Oktober 2001 am Boden (Grounding).",
+      "alitalia2008": "Jahrelange Verluste; in Wirklichkeit im August 2008 insolvent und als neue Firma neu gestartet.",
+      "malev2011": "Klein, staatlich und knapp bei Kasse; in Wirklichkeit am 3. Februar 2012 eingestellt.",
+      "longHaulHub": "Gründe eine Netzwerkairline und bau Langstrecken und Umsteigeverkehr an deinem Drehkreuz auf.",
+      "lowCostLeader": "Gründe eine Billigairline und fliege in deinem Land mehr Abflüge als der größte Billig-Konkurrent.",
+      "regionalSmall": "Gründe eine Regionalairline an einem kleinen oder mittleren Flughafen und mach sie profitabel.",
+      "sandbox": "10 Mrd. €, die Eigentümer füllen dein Geld auf, kein Aufsichtsrat und keine Pleite: probier alles aus."
+    },
+    "metric": {
+      "survive": "Fliegt am Stichtag noch (keine Pleite, nicht entlassen)",
+      "margin": "Gewinnmarge der letzten 12 Monate: Bronze {{bronze}} %, Silber {{silver}} %, Gold {{gold}} %",
+      "longHaul": "Langstrecken ab dem Drehkreuz (über 4.000 km): Bronze {{bronze}}, Silber {{silver}}, Gold {{gold}}",
+      "transfers": "Umsteiger an deinem Drehkreuz pro Woche: Bronze {{bronze}}, Silber {{silver}}, Gold {{gold}}",
+      "fleet": "Flugzeuge im Einsatz: Bronze {{bronze}}, Silber {{silver}}, Gold {{gold}}",
+      "routes": "Geflogene Strecken: Bronze {{bronze}}, Silber {{silver}}, Gold {{gold}}",
+      "countryShare": "Abflüge pro Woche in deinem Land im Vergleich zum größten Billig-Konkurrenten: Bronze {{bronze}} %, Silber {{silver}} %, Gold {{gold}} %"
+    },
+    "medal": {
+      "0": "Keine Medaille",
+      "1": "Bronze",
+      "2": "Silber",
+      "3": "Gold"
+    },
+    "medals": "Szenario-Medaillen",
+    "deadline": "Stichtag",
+    "result": "Ergebnis",
+    "todayMedal": "Medaille, wenn heute Stichtag wäre",
+    "goal": "Ziel",
+    "now": "Jetzt",
+    "level": "Erreicht",
+    "flying": "Fliegt",
+    "notFlying": "Fliegt nicht",
+    "rule": "Am Stichtag bekommst du die niedrigste Stufe, die jedes Ziel erreicht. Danach geht das Spiel weiter.",
+    "afterNote": "Das Szenario ist entschieden; das Spiel geht ohne Ziele weiter.",
+    "sandboxNote": "Sandkasten: Die Eigentümer füllen dein Geld auf, wenn es unter 1 Mrd. € fällt; kein Aufsichtsrat und keine Pleite.",
+    "smallHubNeeded": "Dieses Szenario braucht einen kleinen oder mittleren Flughafen als Drehkreuz (keinen großen).",
+    "rescueNotes": "{{year}}: die Flotte dieses Jahres laut Wikipedia (Typen; Anzahl teils modelliert), Kennzeichen in der echten Serie der Airline erfunden, alle Flugzeuge im Eigentum. Hauptziele aus den Wikipedia-Listen der Zeit, der Rest modelliert; den Flugplan plant das Spiel. Das Geld ist das Krisen-Geld des Szenarios (modelliert). Partner folgen der Geschichte."
   }
 }

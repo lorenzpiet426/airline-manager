@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { GOAL_SCENARIOS, goalScenario, SANDBOX } from '../../data/scenarios';
+import { goalText } from '../game/GoalPanel';
 import { MODELS, type ModelId } from '../../data/businessModels';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
@@ -66,6 +68,18 @@ export function NewGameScreen() {
   const world = base && engine ? screenWorld(base, engine) : null;
 
   const [realism, setRealism] = useState<'realistic' | 'hardcore'>('realistic');
+  // A goal scenario (Phase 13.1): a rescue fixes the airline and year, a build-up the model (and a small hub).
+  const [goalId, setGoalId] = useState<string | null>(null);
+  const goal = goalId ? goalScenario(goalId) : undefined;
+  const chooseGoal = (id: string | null) => {
+    setGoalId(id);
+    const g = id ? goalScenario(id) : undefined;
+    if (g?.kind === 'rescue') {
+      setScenario(g.realId!);
+      setStartYear(g.startYear!);
+    } else if (g) setScenario('startup');
+    if (g?.model) setModel(g.model);
+  };
   const [name, setName] = useState('');
   const [codes, setCodes] = useState({ iata: '', icao: '' });
   const [codesEdited, setCodesEdited] = useState(false);
@@ -95,13 +109,18 @@ export function NewGameScreen() {
   if (historical && takeover) for (const { line, count } of fleetLinesIn(takeover, startYear)) fleetByType.set(line.type, (fleetByType.get(line.type) ?? 0) + count);
   else for (const [, type] of real?.registered ?? []) fleetByType.set(type, (fleetByType.get(type) ?? 0) + 1);
   const fleetCount = [...fleetByType.values()].reduce((x, y) => x + y, 0);
-  const realHub = real ? world?.airportById.get(real.hubs[0] ?? '') : undefined;
-  const realRoutes = real && engine?.realAirlines ? engine.realAirlines.routesOf(real.id).filter((r) => r.a === realHub?.id || r.b === realHub?.id).length : 0;
+  const realHub = real ? world?.airportById.get(takeover?.hubId ?? real.hubs[0] ?? '') : undefined;
+  const realRoutes = real && engine?.realAirlines
+    ? new Set([
+        ...engine.realAirlines.routesOf(real.id).filter((r) => r.a === realHub?.id || r.b === realHub?.id).map((r) => (r.a === realHub?.id ? r.b : r.a)),
+        ...(takeover?.destinations ?? []),
+      ]).size
+    : 0;
   const partners = takeover && engine ? partnersAt(engine, takeover, startDate).map((id) => engine.realAirlines?.byId.get(id)?.name ?? id) : [];
   const takeoverCurrency = realHub ? currencyAt(realHub.country, historical ? startDate : new Date()) : 'EUR';
   const takeoverCash = takeover
     ? historical
-      ? startingCapital(fx, takeoverCashEur(takeover, startYear), fx[takeoverCurrency] ? takeoverCurrency : 'USD', priceLevel(startYear))
+      ? startingCapital(fx, (goal?.kind === 'rescue' && goal.cashEur) || takeoverCashEur(takeover, startYear), fx[takeoverCurrency] ? takeoverCurrency : 'USD', priceLevel(startYear))
       : { amount: takeover.cashEur, currency: 'EUR' }
     : null;
   const typeName = (id: string) => {
@@ -130,12 +149,13 @@ export function NewGameScreen() {
       timeMode: mode,
       realism,
       scheduling,
+      ...(goalId ? { goal: goalId } : {}),
     };
     const result = await startNewGame(
       options,
       takeover
         ? { type: 'TakeOverAirline', payload: { realId: takeover.realId } }
-        : { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur, controller: 'human', model } },
+        : { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur: goal?.kind === 'sandbox' ? SANDBOX.capitalEur : capitalEur, controller: 'human', model } },
     );
     setBusy(false);
     if (result.ok) window.location.hash = hrefFor('ops');
@@ -152,6 +172,32 @@ export function NewGameScreen() {
         </p>
       )}
 
+      {!careerGame && (
+        <Panel title={t('goals.title')} code="0">
+          <div className="choices" role="radiogroup" aria-label={t('goals.title')}>
+            <button type="button" role="radio" aria-checked={!goalId} className="choice" onClick={() => chooseGoal(null)}>
+              <span className="choice__title">{t('goals.free')}</span>
+              <span className="muted small">{t('goals.freeHint')}</span>
+            </button>
+            {GOAL_SCENARIOS.map((g) => (
+              <button key={g.id} type="button" role="radio" aria-checked={goalId === g.id} className="choice" onClick={() => chooseGoal(g.id)}>
+                <span className="choice__title">{t(`goals.name.${g.id}`)}</span>
+                <span className="muted small">{t(`goals.hint.${g.id}`)}</span>
+                {g.years ? <span className="mono small">{t('goals.years', { count: g.years })}</span> : null}
+              </button>
+            ))}
+          </div>
+          {goal && goal.goals.length > 0 && (
+            <ul className="small">
+              {goal.goals.map((x) => (
+                <li key={x.metric}>{goalText(t, x)}</li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      )}
+
+      {goal?.kind !== 'rescue' && (
       <Panel title={t('newGame.scenarioTitle')} code="1">
         <div className="choices" role="radiogroup" aria-label={t('newGame.scenarioTitle')}>
           <button type="button" role="radio" aria-checked={scenario === 'startup'} className="choice" onClick={() => setScenario('startup')}>
@@ -159,7 +205,7 @@ export function NewGameScreen() {
             <span className="muted small">{t('newGame.scenarioStartupHint')}</span>
           </button>
           {Object.values(TAKEOVERS)
-            .filter((x) => !offers || offers.includes(x.realId))
+            .filter((x) => !goal && !x.rescueOnly && (!offers || offers.includes(x.realId)))
             .map((x) => (
             <button key={x.realId} type="button" role="radio" aria-checked={scenario === x.realId} className="choice" onClick={() => setScenario(x.realId)}>
               <span className="choice__title">{t('newGame.takeoverTitle', { name: engine?.realAirlines?.byId.get(x.realId)?.name ?? x.realId })}</span>
@@ -168,8 +214,9 @@ export function NewGameScreen() {
           ))}
         </div>
       </Panel>
+      )}
 
-      {!careerGame && (
+      {!careerGame && goal?.kind !== 'rescue' && (
         <Panel title={t('newGame.era')} code="2">
           <div className="choices choices--years" role="radiogroup" aria-label={t('newGame.era')}>
             {[...YEAR_PRESETS, REAL_AIRLINES_FROM].map((y) => (
@@ -227,7 +274,13 @@ export function NewGameScreen() {
                   <dd className="small">{partners.length ? partners.join(', ') : t('newGame.takeoverNoPartners')}</dd>
                 </dl>
               </div>
-              <p className="muted small">{historical ? t('newGame.takeoverNotesPast', { year: startYear }) : t('newGame.takeoverNotes')}</p>
+              <p className="muted small">
+                {takeover.rescueOnly
+                  ? t('goals.rescueNotes', { year: startYear })
+                  : historical
+                    ? t('newGame.takeoverNotesPast', { year: startYear })
+                    : t('newGame.takeoverNotes')}
+              </p>
             </>
           ) : (
             <p className="muted">{t('map.loading')}</p>
@@ -326,6 +379,7 @@ export function NewGameScreen() {
         <p className="muted small">{t('newGame.hubHint', { currency: shownCurrency })}</p>
       </Panel>
 
+      {goal?.kind !== 'sandbox' && (
       <Panel title={t('newGame.capital')} code="5">
         <div className="choices" role="radiogroup" aria-label={t('newGame.capital')}>
           {CAPITAL_OPTIONS_EUR.map((eur, i) => (
@@ -344,7 +398,9 @@ export function NewGameScreen() {
           ))}
         </div>
       </Panel>
+      )}
 
+      {!goal?.model && (
       <Panel title={t('business.wizardTitle')} code="5b">
         <div className="choices" role="radiogroup" aria-label={t('business.wizardTitle')}>
           {MODELS.map((m) => (
@@ -356,6 +412,8 @@ export function NewGameScreen() {
         </div>
         <p className="muted small">{t('business.wizardNote')}</p>
       </Panel>
+      )}
+      {goal?.smallHub && hub?.size === 'large' && <p className="notice notice--error">{t('goals.smallHubNeeded')}</p>}
       </>
       )}
 
@@ -419,7 +477,7 @@ export function NewGameScreen() {
         <a href={hrefFor('ops')} className="button">
           {t('common.cancel')}
         </a>
-        <button type="button" className="button button--primary" disabled={busy || (takeover ? !real : !hub)} onClick={() => void found()}>
+        <button type="button" className="button button--primary" disabled={busy || (takeover ? !real : !hub) || (!!goal?.smallHub && hub?.size === 'large')} onClick={() => void found()}>
           {takeover ? t('newGame.takeoverStart') : t('newGame.found')}
         </button>
       </div>

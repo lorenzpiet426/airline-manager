@@ -1,4 +1,5 @@
 // Creating a new game world.
+import { startGoal } from './scenarios';
 import { newWorldState } from './worldEvents';
 import { defaultLivery } from './livery';
 import { ensureMaint } from './maintenance';
@@ -23,6 +24,8 @@ export interface NewGameOptions extends GameOptions {
   startTime?: SimTime;
   /** The player's career so far, when a dismissed CEO starts a new job (Phase 10.4). */
   career?: Career;
+  /** A goal scenario (Phase 13.1). */
+  goal?: string;
 }
 
 export function createGame(options: NewGameOptions, world?: EngineWorld): GameState {
@@ -64,6 +67,7 @@ export function createGame(options: NewGameOptions, world?: EngineWorld): GameSt
   refreshMarket(state);
   schedule(state, { at: startOfNextMonth(startTime), kind: 'monthStart' });
   schedule(state, { at: startOfDay(startTime) + MINUTES_PER_DAY, kind: 'dayStart' });
+  if (options.goal) startGoal(state, options.goal);
   return state;
 }
 

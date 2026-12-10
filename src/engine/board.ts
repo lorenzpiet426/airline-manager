@@ -4,6 +4,7 @@
 // cash below zero cost confidence between reviews. Below 40 the board gives a formal warning; still below 20 at a later
 // review it dismisses the CEO, unless the player holds the majority of the shares. Bankruptcy ends the job too. The
 // player keeps their wealth and can start a new job (a startup, or a real airline that offers one): their career.
+import { goalOnDismissal } from './scenarios';
 import { groupMonths } from './group';
 import {
   BOARD_RULES,
@@ -245,11 +246,13 @@ export function dismiss(state: GameState, airline: Airline, reason: CareerJob['r
   career.jobs.push({ airline: airline.name, ...(airline.realId ? { realId: airline.realId } : {}), from: board.since, to: state.time, reason, margin: k?.margin ?? null });
   career.wealthEur = Math.round(playerWealth(airline.equity) / eurToBook(state, airline.currency));
   postMessage(state, { airlineId: airline.id, kind: 'ceoDismissed', level: 'warning', params: { reason } });
+  goalOnDismissal(state);
 }
 
 /** Daily: strikes and cash below zero cost confidence; quarterly reviews; new targets every January; bankruptcy. */
 export function boardDailyStep(state: GameState, world: EngineWorld): void {
-  if (state.dismissed) return;
+  // The sandbox has no board (Phase 13.1).
+  if (state.dismissed || state.options.sandbox) return;
   ensureBoard(state);
   const date = toDate(state.time);
   for (const airline of Object.values(state.airlines)) {

@@ -1501,3 +1501,11 @@ Hand-entered in `src/data/hardcore.ts` (published figures, rounded; no dataset c
   loss carry-forward with minimum-taxation limits (Germany 60 %, Austria 75 %, …).
 - **Calibration:** 40 routes from Vienna (A320neo, May 2026): Hardcore ground costs (airport, handling, navigation,
   fuel) are 0.99 × Realistic on average (0.94 … 1.05 by destination).
+
+## Goal scenarios (Phase 13.1, 2026-12-10)
+- **Swissair 2001, Alitalia 2008, Malév 2011:** fleets of the year from the English Wikipedia articles (fleet history
+  sections; counts partly modelled), main destinations from Wikipedia's destination lists of the time; registrations made
+  up in the real national series (HB-I, I-, HA-L). Crisis cash modelled (Swissair €900 m, Alitalia €700 m, Malév €40 m,
+  Austrian 2008 €250 m in today's euros) so a capable player can survive the first months. CC BY-SA 4.0 (Wikipedia).
+- **Crisis facts in the texts:** Austrian 2008 losses (~€430 m) and sale to Lufthansa 2009; Swissair grounding 2 Oct 2001;
+  Alitalia bankruptcy Aug 2008; Malév ended 3 Feb 2012 (Wikipedia).

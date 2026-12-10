@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { goalDailyStep } from './scenarios';
 import { taxMonthEnd } from './hardcore';
 import { noiseDailyStep } from './noise';
 import { bookClimate, climateDailyStep, climateOf } from './climate';
@@ -171,6 +172,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   }
   // The board: targets, confidence, quarterly reviews with last month filed, dismissal (Phase 10.4).
   boardDailyStep(state, world);
+  // Goal scenarios: medals at the deadline, the sandbox's money (Phase 13.1).
+  goalDailyStep(state, world);
 }
 
 function bookDay(state: GameState, world: EngineWorld): void {

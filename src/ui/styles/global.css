@@ -60,6 +60,10 @@ button {
 
 .text--normal { color: var(--green); }
 .text--caution { color: var(--amber); }
+/* Scenario medals (Phase 13.1). */
+.medal--bronze { color: #c47a3a; }
+.medal--silver { color: #b9c2cc; }
+.medal--gold { color: #e3b23c; }
 .text--warning { color: var(--red); }
 .text--info { color: var(--cyan); }
 

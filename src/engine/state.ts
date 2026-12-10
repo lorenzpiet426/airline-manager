@@ -35,6 +35,8 @@ export interface GameOptions {
   startYear?: number;
   /** Hardcore games (Phase 12.4): exchange rates when the game became Hardcore (ground costs in local money start here). */
   hardcoreFx?: Record<string, number>;
+  /** Sandbox (Phase 13.1): endless money, no board, no bankruptcy. */
+  sandbox?: boolean;
 }
 
 /** A purchase option from an order (fleet plan): the right to order one more aircraft at the agreed price for a delivery
@@ -200,6 +202,8 @@ export interface CareerJob {
 export interface Career {
   jobs: CareerJob[];
   wealthEur: number;
+  /** Goal scenarios finished (Phase 13.1): medal 0 none, 1 bronze, 2 silver, 3 gold. */
+  medals?: { scenario: string; medal: number; at: SimTime; airline: string }[];
 }
 
 export interface Shareholder {
@@ -1303,7 +1307,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';
@@ -1395,6 +1399,8 @@ export interface GameState {
   career?: Career;
   /** The player was dismissed (or the airline went bankrupt): the game stands still from here. */
   dismissed?: SimTime;
+  /** A goal scenario being played (Phase 13.1): its id, start, deadline and, once decided, the medal. */
+  goal?: { id: string; startedAt: SimTime; deadline?: SimTime; result?: { medal: 0 | 1 | 2 | 3; at: SimTime } };
   /** The stock market's mood (1 = normal) and its weekly history (Phase 10.3). */
   stocks?: { mood: number; history: [SimTime, number][]; listed?: Record<string, ListedState> };
   /** Upcoming flights' bookings by "pairId:dir:dep" (Phase 9.3; absent in older games until used). */
