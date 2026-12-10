@@ -202,7 +202,8 @@ describe('managers (8.3)', () => {
       for (const p of open()) applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id } });
       advance(state, world, state.time + 7 * DAY);
     }
-    for (const id of ['T2', 'T3']) expect(hours(id)).toBeGreaterThan(0.5 * 126);
+    // (Since 12.2 routes carry climate costs, so a little less pays: ≥ 45 % of the hours.)
+    for (const id of ['T2', 'T3']) expect(hours(id)).toBeGreaterThan(0.45 * 126);
   }, slow(300_000));
 
   it('the head of network planning waits for crews; HR books agency crews for the route they want', () => {

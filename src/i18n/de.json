@@ -596,7 +596,10 @@
     "notBilateral": "Keine Designierung nötig: Die beiden Länder haben Open Skies.",
     "notYourSide": "Nur dein Heimatland (oder im europäischen Binnenmarkt das Land einer deiner Basen) kann deine Airline designieren.",
     "designationExists": "Diese Designierung hast du schon oder hast sie beantragt.",
-    "designationRecent": "Vor Kurzem abgelehnt: Ein neuer Antrag geht 6 Monate nach der Ablehnung."
+    "designationRecent": "Vor Kurzem abgelehnt: Ein neuer Antrag geht 6 Monate nach der Ablehnung.",
+    "tonnesInvalid": "Kaufe zwischen 100 und 5.000.000 Tonnen.",
+    "notEts": "Es gibt noch keinen Emissionshandel für Airlines (ab 2012).",
+    "safInvalid": "Der freiwillige SAF-Anteil muss zwischen 0 und 20 % liegen."
   },
   "fleet": {
     "title": "Flotte",
@@ -805,6 +808,7 @@
       "airport": "Flughafengebühren",
       "handling": "Bodenabfertigung & Catering",
       "navigation": "Flugsicherungsgebühren",
+      "climate": "Klima (Emissionszertifikate, Kompensation, SAF)",
       "distribution": "Vertrieb",
       "lease": "Flugzeug-Leasing",
       "overhead": "Gemeinkosten (Zentrale, IT, Marketing, Versicherung)",
@@ -979,7 +983,8 @@
       "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
-      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert."
+      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
+      "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert."
     }
   },
   "timetable": {
@@ -4059,5 +4064,37 @@
     "apply": "Bei {{side}} Designierung beantragen",
     "capNote": "Bilaterales Abkommen {{side}}–{{other}}: Du darfst {{allowed}} Flüge pro Woche fliegen, dieser Plan hat {{used}}.",
     "byHead": " (durch {{name}}, Leitung Netzplanung)"
+  },
+  "climate": {
+    "title": "Klimakosten",
+    "beforeEts": "Noch keine Klimaregeln: Der EU-Emissionshandel für Airlines beginnt 2012, CORSIA 2021 und die SAF-Quoten 2025.",
+    "intro": "Flüge innerhalb Europas brauchen für jede Tonne CO2 ein Emissionszertifikat (EU-ETS; ab Großbritannien das UK-ETS), bis 2025 teilweise gratis für Airlines, die 2010 schon geflogen sind. Internationale Flüge zwischen Staaten in ICAOs CORSIA kompensieren einen Teil ihrer Emissionen. An Flughäfen in der EU und in Großbritannien muss ein Teil des Treibstoffs nachhaltiger Flugkraftstoff (SAF) sein, der ein Mehrfaches kostet. Die Kosten fallen mit jedem Flug an; die Ticketpreise enthalten, was eine typische Airline zahlt – ein Neuling ohne Gratiszertifikate zahlt also mehr, als seine Tarife decken.",
+    "eua": "EU-Zertifikat (EUA)",
+    "uka": "UK-Zertifikat (UKA)",
+    "corsia": "CORSIA-Einheit",
+    "offsetShare": "{{share}} der Emissionen kompensiert",
+    "free": "Deine Gratiszertifikate",
+    "freeNew": "(nach 2010 gegründete Airlines bekommen keine)",
+    "safMandate": "SAF-Quote an deinem Drehkreuz",
+    "safPrice": "SAF kostet das {{ratio}}-Fache von fossilem Kerosin",
+    "co2Year": "CO2-Ausstoß {{year}}",
+    "etsYear": "Emissionszertifikate dieses Jahr",
+    "corsiaYear": "CORSIA-Kompensation dieses Jahr",
+    "safYear": "SAF-Aufpreis dieses Jahr",
+    "permitsTitle": "EU-Zertifikate im Voraus kaufen",
+    "permitsIntro": "Deine Finanzabteilung kauft täglich die Zertifikate, die deine Flüge brauchen, zum Marktpreis. Du kannst jetzt Zertifikate kaufen, um den heutigen Preis zu sichern: Sie werden zuerst verbraucht, und der Unterschied zum Tagespreis wird als Gewinn oder Verlust in der Klimazeile gebucht.",
+    "held": "Bestand: {{tonnes}} t, im Schnitt zu €{{cost}} gekauft, heute {{value}} wert.",
+    "tonnes": "Tonnen CO2",
+    "buyQuote": "Kostet jetzt etwa {{cost}} (Marktpreis + 1 % Gebühren).",
+    "buy": "Zertifikate kaufen",
+    "bought": "Zertifikate gekauft.",
+    "safTitle": "Freiwilliges SAF",
+    "safIntro": "Kaufe mehr SAF als gesetzlich verlangt (bis zu {{max}} % deines gesamten Treibstoffs, auch außerhalb Europas über „Book and Claim“). Das kostet den SAF-Aufpreis auf diesen Treibstoff; Firmen, die die Emissionen ihrer Dienstreisen berichten, bevorzugen solche Airlines (Geschäftsreisende wählen dich etwas öfter).",
+    "safExtra": "Zusätzliches SAF (% des Treibstoffs)",
+    "safSave": "SAF-Anteil speichern",
+    "safSaved": "SAF-Anteil gespeichert.",
+    "taxesTitle": "Steuern der Fluggäste",
+    "taxesNone": "Auf dieser Strecke keine Ticketsteuern.",
+    "taxesNote": "Von den Reisenden zusätzlich zu deinem Tarif bezahlt (nicht dein Umsatz): Höhere Steuern bedeuten weniger Reisende, billige Urlaubstarife leiden am meisten."
   }
 }

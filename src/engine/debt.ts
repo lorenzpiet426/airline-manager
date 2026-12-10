@@ -4,6 +4,7 @@
 // unsecured bank loans, cheaper loans secured on owned aircraft, and — for big, sound airlines — bonds; an owned aircraft
 // can also be sold to a lessor and leased back. Interest is a cost of every day (P&L "interest", together with what the
 // cash earns); the cash goes out monthly. An airline whose cash stays below zero for 60 days is insolvent.
+import { permitsValue } from './climate';
 import { subsidiariesValue } from './group';
 import { investmentsValue } from './investments';
 import { getAircraftType } from '../data/aircraft';
@@ -77,7 +78,8 @@ export function balanceSheet(state: GameState, airline: Airline): BalanceSheet {
       leases += usdToBook(state, a.lease.monthlyRent.amount * months, airline.currency) * 0.85;
     }
   }
-  let other = 0;
+  // Emission permits bought ahead (Phase 12.2), at today's price.
+  let other = permitsValue(state, airline);
   for (const h of Object.values(state.hangars ?? {})) {
     if (h.airlineId !== airline.id) continue;
     const age = Math.max(0, state.time - h.readyAt) / YEAR;
@@ -123,7 +125,7 @@ function lastYear(state: GameState, airline: Airline): { revenue: number; ebitda
   for (const m of months) {
     const l = m.lines;
     revenue += l.revenue;
-    costs += l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead + (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0);
+    costs += l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead + (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.climate ?? 0);
     lease += l.lease;
     depr += l.depreciation ?? 0;
     interest += l.interest ?? 0;

@@ -1,3 +1,4 @@
+import { ClimatePanel } from '../finance/Climate';
 import { BalanceAndLoans } from '../finance/BalanceAndLoans';
 import { HedgingPanel } from '../finance/Hedging';
 import { useMemo, useState } from 'react';
@@ -15,7 +16,7 @@ import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 
-const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'overhead', 'interest', 'hedging', 'investments'];
+const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'overhead', 'interest', 'hedging', 'investments'];
 
 type Granularity = 'week' | 'month' | 'quarter' | 'year';
 
@@ -151,6 +152,7 @@ export function FinanceScreen() {
 
       <BalanceAndLoans game={game} airline={airline} />
       <HedgingPanel game={game} airline={airline} />
+      <ClimatePanel game={game} airline={airline} />
     </div>
   );
 

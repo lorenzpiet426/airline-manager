@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { bookClimate, climateDailyStep, climateOf } from './climate';
 import { rightsDailyStep } from './trafficRights';
 import { groupDailyStep, groupExtra } from './group';
 import { startupDailyStep } from './fleetPlanning';
@@ -149,6 +150,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   groupDailyStep(state);
   // Traffic rights: governments answer designation applications (Phase 12.1).
   rightsDailyStep(state, world);
+  climateDailyStep(state);
   // Flights open for sale and today's bookings (Phase 9.3).
   bookingsDailyStep(state, world);
   if (startOfWeek(state.time) === state.time) {
@@ -207,7 +209,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const ground = groundContext(state, world, airline.id);
     const loyalty = loyaltyPull(state, airline);
     const model = modelContext(state, world, airline);
-    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}) });
+    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}), ...climateOf(state, airline) });
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
     // Freight in the holds of the player's flights (Phase 11.5).
@@ -303,6 +305,8 @@ function bookRouteDay(
   lines.navigation += week.costs.navigation * k;
   lines.distribution += week.costs.distribution * k;
   lines.service += week.costs.service * k;
+  if (week.costs.climate) lines.climate = (lines.climate ?? 0) + week.costs.climate * k;
+  if (week.climateDetail) bookClimate(state, airlineId, week.climateDetail, k);
   const stats: RouteStats = (dayOf(airlineId).routes[route.id] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
   stats.flights += week.flights;
   stats.seats += week.seats;

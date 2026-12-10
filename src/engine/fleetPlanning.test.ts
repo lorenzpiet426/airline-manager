@@ -114,7 +114,9 @@ describe('fleet planning (head of fleet)', () => {
     const p = mg().proposals.find((x) => x.kind === 'acquire' && (x.params.reason === 'smaller' || x.params.reason === 'renewal'));
     expect(p).toBeDefined();
     expect(p!.params.registration).toBe('OE-LT1');
-    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
+    // The manager's pick, or another option if that aircraft was taken by another airline in the meantime (offerGone).
+    const tries = [undefined, ...(p!.options ?? []).map((o) => o.id)];
+    expect(tries.some((optionId) => applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, ...(optionId ? { optionId } : {}) } }).ok)).toBe(true);
     const next = Object.values(state.aircraft).find((x) => x.plan?.replaces === 'T1')!;
     expect(next).toBeDefined();
     const flights = pairsOfAircraft(state, 'T1').length;

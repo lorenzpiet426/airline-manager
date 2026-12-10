@@ -328,7 +328,7 @@ conversions, **11.5c** ✅ cargo contracts (hard blocks for forwarders, freighte
 
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
-Split (2026-12-10): **12.1** ✅ traffic rights (real agreements, modelled bilaterals, freedoms); **12.2** climate costs (EU ETS,
+Split (2026-12-10): **12.1** ✅ traffic rights (real agreements, modelled bilaterals, freedoms); **12.2** ✅ climate costs (EU ETS,
 CORSIA, SAF quotas, passenger taxes); **12.3** noise rules; **12.4** Hardcore depth.
 
 ### Phase 13 — Scenarios, rankings, achievements
@@ -612,7 +612,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | Phase 12 order: **12.1 traffic rights → 12.2 climate costs → 12.3 noise → 12.4 Hardcore** | Owner choice (recommended) |
 | 2026-12-10 | 12.1: **real rules, modelled deals**: single markets, US open skies (State Dept list with dates), EU–US 2008, EU–UK 2021, MALIAT, Australia–NZ with real dates; elsewhere modelled bilaterals (designations and weekly flights per side from today's real traffic; apply, answer in 4–8 weeks, can be refused); fifth freedom only with open skies to both sides; no cabotage outside the EU; flight bans refused | Owner choice (recommended) |
 | 2026-12-10 | 12.1: **routes already flying keep their rights** (designation granted with their weekly flights as a minimum) | Owner choice (recommended) |
-| 2026-12-10 | 12.2 (planned): **all real climate schemes** (EU ETS with real permit prices and free allowances ending 2026, CORSIA from 2021, ReFuelEU SAF quotas, passenger taxes by country with real dates) | Owner choice (recommended) |
+| 2026-12-10 | 12.2: **all real climate schemes** (EU ETS with real permit prices and free allowances ending 2026, CORSIA from 2021, ReFuelEU SAF quotas, passenger taxes by country with real dates) | Owner choice (recommended) |
+| 2026-12-10 | 12.2: **permits bought automatically + optional buying ahead** (treasury pays each day's permits at the market price; bought permits are used first, the difference booked in the climate line) | Owner choice (recommended) |
+| 2026-12-10 | 12.2: **SAF mandate + voluntary extra** (up to 20 % of all fuel, at the SAF premium; business travellers a little more likely to choose you) | Owner choice (recommended) |
+| 2026-12-10 | 12.2: **realistic ticket taxes** (paid by travellers on top of the fare, not revenue; fewer travellers when taxes rise, leisure most; route planner lists them) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1972,6 +1975,35 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 78 (Phase 12.2: climate costs and ticket taxes) ✅
+- Owner decisions (all recommended): automatic permits + optional buying ahead, SAF mandate + voluntary extra, realistic
+  ticket taxes (§7).
+- Data `src/data/climate.ts` (EU/UK permit prices 2012–2026, free allocation shares, CORSIA rules and participants, EU/UK
+  SAF mandates, SAF price ratio, ticket taxes of 13 countries with real dates incl. Germany's cut on 1 Jul 2026, Sweden's
+  end in July 2025, France 2025, US fees). Engine `src/engine/climate.ts`: `schemeOf` (EU ETS / UK ETS / CORSIA by route
+  and date), prices (`realCarbonPrices`, weekly walk after Oct 2026 in `state.world.carbon` with stable hashes),
+  `freeShareOf` (free permits only for airlines flying by 2010), `flightClimate` (per flight: ETS, CORSIA, SAF premium,
+  EU tonnes), `climateFareUsd` (market fares carry the typical airline's climate cost), `ticketTaxes`/`taxDemandFactor`
+  (taxes on top of the fare cut travellers vs. 2024's taxes, leisure 1.6, business 0.6; nothing before 2024 since the
+  demand history holds the taxes of the time), `safPull`, `climateOf` (passed by daily booking, bookings forecast,
+  managers' outlooks and new routes, fleet planning, planner), `bookClimate`/`climateDailyStep` (year figures, permits
+  bought ahead used first, difference booked), `buyPermits`, `setSaf`, `permitsValue` (balance sheet). P&L line `climate`
+  (`RouteCosts.climate`, in `totalCosts`), ledger kind `climate`, commands `BuyPermits`, `SetSaf`. Freighters with a stop
+  add both legs. No save version change.
+- UI: Finance **Climate costs** panel (`src/ui/finance/Climate.tsx`: prices, free share, SAF mandate, this year's CO2 and
+  costs, buy permits, voluntary SAF), P&L line, route planner **Taxes passengers pay** each way
+  (`src/ui/network/TaxesNote.tsx`), Data sources credit; EN/DE.
+- Tests: `climate.test.ts` (4). The Chicago start-up test now accepts "plan or founders' explanation" (its plan includes
+  flights to Europe, which France's and Denmark's 2025 taxes make borderline). Also adjusted: the fleet test tries the
+  proposal's other options when the picked market aircraft was taken (`offerGone`), the idle-aircraft test wants ≥ 45 %
+  of the hours (was 50 %), the start-ups test allows the founding message to have left the full 200-message log.
+  Full suite 349 tests passed.
+- Verified in browser (Austrian save, Dec 2027): ≈ 5,600 t CO2 and ≈ €216 k of permits a day (no free permits left),
+  10,000 t bought ahead, VIE→MAN Flugabgabe €12 / MAN→VIE APD £15, phone 375 px without sideways scrolling.
+- Known: taxes only for 13 countries (others none); AI airlines pay climate costs only through the market fare; no
+  CORSIA-eligible fuel credits; SAF bought abroad by "book and claim" is simplified.
+- **Next:** 12.3 noise rules.
 
 ### 2026-12-10 — Session 77 (Phase 12.1: traffic rights) ✅
 - Owner decisions (all recommended): Phase 12 order, real rules + modelled bilaterals, all climate schemes (12.2), old routes

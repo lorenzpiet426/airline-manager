@@ -55,7 +55,9 @@ describe('fictional startups (6.4)', () => {
     const [key] = Object.entries(state.ai.routes).find(([k, r]) => k.startsWith(`${s.id}|`) && !r.closed)!;
     const [, a, b] = key.split('|');
     expect(competitorsOn(w, w.airportById.get(a!)!, w.airportById.get(b!)!, undefined, state.ai)!.some((c) => c.airlineId === s.id)).toBe(true);
-    expect(state.messages.some((m) => m.kind === 'startupFounded')).toBe(true);
+    // Announced in the messages (unless the 200-message log has moved past every founding day).
+    const oldest = state.messages[0]!.at;
+    expect(state.messages.some((m) => m.kind === 'startupFounded') || startups.every((x) => x.founded < oldest)).toBe(true);
   }, slow(300_000));
 
   it('none in 1975, when fares were still fixed everywhere', () => {

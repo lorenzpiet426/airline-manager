@@ -6,6 +6,7 @@
 // will have in the end comes from the route's market model (economics.ts: competition, timetable, fares, brand),
 // worked out once a week; bookings are expected numbers (fractions of passengers), like the rest of the market model.
 // When the flight has flown, its bookings replace the market model's passengers and revenue.
+import { climateOf } from './climate';
 import { outOfSeason } from './seasons';
 import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
@@ -107,6 +108,7 @@ export function routeForecast(state: GameState, world: EngineWorld, route: Route
     const week = routeWeek(world, from, to, { ...plan, rampUp: 1 }, toDate(state.time), {
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
+      ...climateOf(state, state.airlines[route.airlineId]),
       ai: state.ai,
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
       checksSeparate: true,

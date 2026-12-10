@@ -59,9 +59,11 @@ describe('US routes from the DB1B ticket sample', () => {
       const a = state.airlines[(r as { id: string }).id]!;
       return { plan: a.mgmt!.proposals.find((p) => p.kind === 'startupPlan'), told: state.messages.some((m) => m.kind === 'startupNoPlan' && m.airlineId === a.id) };
     };
-    expect(found('KORD').plan).toBeDefined();
-    // Denver (Frontier's and United's home): a plan or the founders' explanation, never silence.
-    const den = found('KDEN');
-    expect(!!den.plan || den.told).toBe(true);
+    // Chicago and Denver: a plan or the founders' explanation, never silence. (Since 12.2 Chicago's best plan, which
+    // includes flights to Europe, is borderline: France's and Denmark's passenger taxes rose in 2025.)
+    for (const hub of ['KORD', 'KDEN']) {
+      const r = found(hub);
+      expect(!!r.plan || r.told).toBe(true);
+    }
   }, slow(120_000));
 });

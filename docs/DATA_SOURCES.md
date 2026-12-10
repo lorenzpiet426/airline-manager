@@ -1424,3 +1424,31 @@ npm run data:airlines:history  # Phase 6.3: closed airlines + historical fleets 
   designations are taken (new try after 180 days). Routes already flying when the rules first apply keep their rights.
 - Simplifications: ECAA and other EU external agreements count as bilaterals; AI airlines and charter flights aren't
   checked; former states use today's countries.
+
+## Climate costs and ticket taxes (Phase 12.2, 2026-12-10)
+Hand-entered in `src/data/climate.ts` (facts from public sources; no dataset copied).
+- **EU ETS permit prices (EUA), yearly averages 2012–2026:** ESMA carbon markets reports and the EEA "EU ETS trends and
+  projections" reports. UK permit prices (UKA) 2021–2026 from UK government ETS market reports (rounded; partly modelled).
+  After 24 Oct 2026 prices move as a weekly random walk around the last real level.
+- **Free allocation share for aircraft operators:** EASA/EEA European Aviation Environmental Report and the EU ETS
+  Directive 2023/958 (free allowances falling 25 % in 2024, 50 % in 2025, none from 2026). 2012/2020 values modelled.
+  Free permits only for airlines that flew in the benchmark year 2010 (real airlines, older startups).
+- **Scope:** intra-EEA from 2012 ("stop the clock"), Switzerland linked from 2020, flights from the EEA to the UK/CH
+  and the UK ETS for flights from the UK from 2021.
+- **CORSIA:** ICAO Assembly resolutions (pilot phase 2021–23, 85 % of 2019 baseline from 2024), voluntary participant
+  list (modelled until 2026), mandatory phase from 2027 with the least-developed-state exemption (modelled as GDP per head
+  below $2,500). Offset share and unit prices modelled.
+- **SAF:** ReFuelEU Aviation Regulation (EU) 2023/2405 (2 % 2025, 6 % 2030, 20 % 2035 …); UK SAF Mandate (2 % 2025 rising
+  to 10 % 2030); price ratio SAF/fossil from IATA statements (≈ 2.8–3× in 2024), falling over time (modelled).
+- **Ticket taxes** with real dates and rates: Austria Flugabgabe (usp.gv.at), Germany Luftverkehrsteuer incl. the cut on
+  1 Jul 2026 (Bundesregierung), UK Air Passenger Duty (gov.uk rates tables), France TSBA (ecologie.gouv.fr; the economy
+  EU rate is uncertain, 7.40 vs. 9.50 in some sources), Netherlands vliegbelasting (Belastingdienst, €30.25 in 2026),
+  Sweden (abolished July 2025), Norway, Denmark, Belgium, Ireland, Italy, Portugal, United States (ticket tax, segment
+  fee, security fee, international departure/arrival taxes).
+- **Model:** CO2 = 3.16 × fuel burnt; climate costs per flight by scheme; market fares carry a typical (established)
+  airline's climate cost per passenger, because the real results the model is calibrated to already include them; a
+  newcomer without free permits pays more than the fares cover. Taxes cut travellers against 2024's taxes with elasticity
+  0.6 (business) / 1.6 (leisure); before 2024 nothing changes (the demand history already holds the taxes of the time).
+- **Calibration after 12.2:** Austrian, Ryanair, the decade and first-winter checks still pass. A Chicago start-up's
+  best plan (with flights to Europe) became borderline because France's TSBA (2025) and Denmark's new tax (2025) raised
+  long-haul taxes by about $40–60 a ticket.

@@ -4,6 +4,7 @@
 // ends (October 2026) the world follows the real fuel prices and the real event timeline since 1970 (Phase 5.2,
 // data/history.ts); only small random events (storms, short strikes) are added there. Air travel before 2024 follows the
 // economy data (data/economyHistory.ts). All randomness uses the game's seeded generator, so a save always plays out the same.
+import { carbonPrices, carbonUsd, fx2024, type CarbonUsd } from './climate';
 import { demandIndex, worldDemandIndex } from '../data/economyHistory';
 import { jetFuelSpot } from '../data/fuel';
 import { HISTORIC_EVENTS } from '../data/history';
@@ -274,6 +275,10 @@ export interface Conditions {
   /** Money of the time (Phase 5.3), as multipliers for amounts in 2025 dollars: consumer prices, fares, the airline's
    * own operating costs (all 1 from 2025 on). */
   levels: { prices: number; fares: number; costs: number };
+  /** Carbon prices in US dollars per tonne (Phase 12.2). */
+  carbon: CarbonUsd;
+  /** Units of a currency per US dollar now (for taxes in their currency). */
+  perUsd: (currency: string) => number;
 }
 
 /** Calendar year as a fraction (e.g. 1985.5 = 1 July 1985). */
@@ -289,7 +294,10 @@ export function conditionsOf(state: GameState, world: EngineWorld, time = state.
   const after = (1 + TRAFFIC_GROWTH) ** Math.max(0, (time - REAL_DATA_END) / YEAR);
   const year = fractionalYear(time);
   const past = year < 2025;
+  const perUsd = (c: string) => (state.fx[c] !== undefined && state.fx.USD ? state.fx[c]! / state.fx.USD : fx2024(c));
   return {
+    perUsd,
+    carbon: carbonUsd(carbonPrices(state, time), perUsd),
     fuelSpot: time < REAL_DATA_END || !w ? jetFuelSpot(toDate(time)) : w.fuel,
     levels: eraLevels(year),
     trend: past ? worldDemandIndex(year) : after,

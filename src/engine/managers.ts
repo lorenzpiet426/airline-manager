@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
 import { stationsOf } from './bases';
 import { rightsAllow } from './trafficRights';
@@ -520,6 +521,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(at), {
     ...(loyalty ? { loyalty } : {}),
     ...(model ? { model } : {}),
+    ...climateOf(state, state.airlines[route.airlineId]),
     ai: state.ai,
     brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     checksSeparate: true,
@@ -636,7 +638,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, at));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...climateOf(state, state.airlines[route.airlineId]), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + style(specs) * 0.02 * Math.max(1, w.revenue) + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -808,6 +810,7 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
         ...(ground ? { ground } : {}),
         ...(loyalty ? { loyalty } : {}),
         ...(model ? { model } : {}),
+        ...climateOf(state, who),
         ...groupExtra(state, world, airline.id, from.id, to.id),
         anticipate,
       });
@@ -1067,7 +1070,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
         const weeks =
           weeksOf.get(key) ??
           weeksOf
-            .set(key, dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly, ...(connecting ? { transfer: connecting } : {}) })))
+            .set(key, dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...(modelCtx ? { model: modelCtx } : {}), ...climateOf(state, airline), ...groupExtra(state, world, airline.id, origin.id, d.id), anticipate, anticipateWeekly, ...(connecting ? { transfer: connecting } : {}) })))
             .get(key)!;
         // The weeks that count: January and July for all year, July for summer only, January for winter only.
         const counted = season === 'summer' ? [weeks[1]!] : season === 'winter' ? [weeks[0]!] : weeks;

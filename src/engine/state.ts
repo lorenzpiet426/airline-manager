@@ -65,6 +65,8 @@ export interface Airline {
   currency: Currency;
   cash: Money;
   foundedAt: SimTime;
+  /** Climate (Phase 12.2): voluntary SAF share, EU permits bought ahead, this year's emissions. */
+  climate?: AirlineClimate;
   /**
    * The airline's liveries, oldest first (Phase 4.3): the last one is current; aircraft not repainted yet keep an older
    * one (their `paint`). Old liveries no aircraft wears any more are set to null to keep saves small.
@@ -218,6 +220,19 @@ export interface AllianceMembership {
   reasons?: string[];
   /** A taken-over airline's real membership (not stored, worked out from history). */
   historic?: boolean;
+}
+
+/** An airline's climate settings and permit bank (Phase 12.2). */
+export interface AirlineClimate {
+  /** Voluntary SAF bought on top of the mandate (share of all fuel). */
+  safExtra?: number;
+  /** EU allowances held (tonnes of CO2) and their average cost (euros per tonne). */
+  permits?: number;
+  permitCostEur?: number;
+  /** EU ETS tonnes to pay for, accumulated by the day's flights (settled each day). */
+  euTonnesDue?: number;
+  /** This year: tonnes of CO2 emitted and costs by scheme (book currency). */
+  year?: { year: number; co2: number; ets: number; corsia: number; saf: number; taxPax: number };
 }
 
 /** An alliance founded by the player (Phase 11.1) with the real airlines that joined. */
@@ -965,6 +980,8 @@ export interface PnlLines {
   hedging?: number;
   /** Other airlines: dividends and subsidiaries' results (income negative), integration costs (Phase 10.5). */
   investments?: number;
+  /** Emissions trading, CORSIA offsets and the SAF premium (Phase 12.2). */
+  climate?: number;
   /** Part of the revenue: extras sold (bags, seats, food; Phase 11.2). Not a cost. */
   ancillary?: number;
   /** Part of the revenue: paid by tour operators and airlines for charters, seat blocks and ACMI (Phase 11.4). Not a cost. */
@@ -1230,6 +1247,8 @@ export interface WorldState {
   fxHistory: [SimTime, number][];
   /** Events running now and those of the last two years. */
   events: WorldEvent[];
+  /** Carbon prices after the real data (Phase 12.2): EU and UK allowances, CORSIA units. */
+  carbon?: { euaEur: number; ukaGbp: number; corsiaUsd: number };
 }
 
 /** Things that will happen at a fixed time. Processed in time order by advance(). */
@@ -1281,6 +1300,8 @@ export interface GameMessage {
 
 export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
+  // Emission permits bought ahead and settled against the ETS bill (Phase 12.2).
+  | 'climate'
   // Passenger-to-freighter conversions (Phase 11.5b).
   | 'conversion'
   // Charter penalties: flights flown by another airline, contracts broken (Phase 11.4).
@@ -1412,7 +1433,7 @@ export const emptyPnl = (): PnlLines => ({
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +
-  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0);
+  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0);
 
 // ─── Charter (Phase 11.4) ──────────────────────────────────────────────────────
 

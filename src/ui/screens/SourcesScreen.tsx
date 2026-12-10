@@ -29,6 +29,7 @@ const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
   { key: 'reports', name: 'Airline and airport annual reports (Austrian Airlines / Lufthansa Group, Ryanair, Flughafen Wien)', licence: 'Facts', url: 'https://www.austrianairlines.ag/' },
   { key: 'listed', name: 'Listed airlines: annual reports and stock exchange prices (Lufthansa, IAG, Air France-KLM, Ryanair, easyJet, Wizz Air, Delta …); EU takeover, transparency and air services rules', licence: 'Facts', url: 'https://eur-lex.europa.eu/eli/reg/2008/1008/oj' },
   { key: 'openskies', name: 'U.S. Department of State — Open Skies Partners (list of 19 August 2013, via ICAO); Wikipedia "Freedoms of the air", "EU–UK Trade and Cooperation Agreement"', licence: 'Public domain / CC BY-SA 4.0', url: 'https://www.state.gov/open-skies-partners/' },
+  { key: 'climate', name: 'EU ETS (ESMA, EEA), UK ETS, ICAO CORSIA, ReFuelEU Aviation (EU) 2023/2405, UK SAF Mandate; national ticket taxes (usp.gv.at, Bundesregierung, gov.uk APD, Belastingdienst, ecologie.gouv.fr, IRS …)', licence: 'Facts / public domain', url: 'https://climate.ec.europa.eu/eu-action/transport-decarbonisation/reducing-emissions-aviation_en' },
   { key: 'manufacturers', name: 'Aircraft manufacturers (published figures)', licence: 'Facts', url: 'https://www.airbus.com/' },
   { key: 'plex', name: 'IBM Plex fonts', licence: 'SIL OFL', url: 'https://github.com/IBM/plex' },
 ];

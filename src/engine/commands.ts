@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { buyPermits, setSaf } from './climate';
 import { applyDesignation, applyForRoutes, capExceeded, ensureRights, routeRightsProblem, usageNow, type DesignationError, type RightsError } from './trafficRights';
 import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { seasonProblem } from './seasons';
@@ -574,6 +575,13 @@ export interface ApplyDesignation {
   payload: { side: string; other: string };
 }
 
+/** Climate (Phase 12.2): buy EU emission permits ahead; set the voluntary SAF share (0 … 0.2). */
+export interface ClimateCommand {
+  type: 'BuyPermits' | 'SetSaf';
+  airlineId: string;
+  payload: { tonnes?: number; share?: number };
+}
+
 /** Own subsidiaries (Phase 11.3): found one, move money or an aircraft between the group's airlines. */
 export interface FoundSubsidiary {
   type: 'FoundSubsidiary';
@@ -591,7 +599,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -606,6 +614,9 @@ export type CommandError =
   | RightsError
   | DesignationError
   | 'rightsCap'
+  | 'tonnesInvalid'
+  | 'notEts'
+  | 'safInvalid'
   | 'notDetailed'
   | 'seasonInvalid'
   | 'nameLength'
@@ -947,6 +958,14 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (mode !== 'off' && mode !== 'planned' && mode !== 'all') return fail('delegationInvalid');
       airline.occ = { wetLease: mode };
       return { ok: true };
+    }
+    case 'BuyPermits': {
+      const error = buyPermits(state, command.airlineId, command.payload.tonnes ?? 0);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetSaf': {
+      const error = setSaf(state, command.airlineId, command.payload.share ?? 0);
+      return error ? fail(error) : { ok: true };
     }
     case 'ApplyDesignation': {
       const error = applyDesignation(state, world, command.airlineId, command.payload.side, command.payload.other);

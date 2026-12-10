@@ -593,6 +593,10 @@ export function freighterWeek(world: EngineWorld, route: Route, plan: RoutePlan,
   };
   add(legA.costs, legB.costs);
   legA.blockHours += legB.blockHours;
+  if (legB.climateDetail) {
+    const d = (legA.climateDetail ??= { ets: 0, corsia: 0, saf: 0, euTonnes: 0, co2: 0 });
+    for (const k of Object.keys(d) as (keyof typeof d)[]) d[k] += legB.climateDetail[k];
+  }
   const time = fromDate(date);
   const off = (x: Airport) => utcOffsetMin(x.tz, time);
   legA.byFlight.forEach((r, i) => {

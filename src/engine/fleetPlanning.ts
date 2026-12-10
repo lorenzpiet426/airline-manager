@@ -7,6 +7,7 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { climateOf } from './climate';
 import { applyForRoutes, rightsAllow } from './trafficRights';
 import { acmiContractOf, operatingDays, tripCosts } from './charter';
 import { certified } from './group';
@@ -376,6 +377,7 @@ function routeSeasonMargins(state: GameState, world: EngineWorld, airline: Airli
       checksSeparate: true,
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
+      ...climateOf(state, airline),
       ...(ground ? { ground } : {}),
       ...groupExtra(state, world, airline.id, station.id, d.id),
       // Rivals answer the entry fare (low-cost airlines go below it, network airlines follow most of the way).

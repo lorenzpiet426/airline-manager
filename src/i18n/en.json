@@ -596,7 +596,10 @@
     "notBilateral": "No designation needed: the two countries have open skies.",
     "notYourSide": "Only your home country (or, in the European single market, the country of one of your bases) can designate your airline.",
     "designationExists": "You already hold or asked for this designation.",
-    "designationRecent": "Refused not long ago: apply again 6 months after the refusal."
+    "designationRecent": "Refused not long ago: apply again 6 months after the refusal.",
+    "tonnesInvalid": "Buy between 100 and 5,000,000 tonnes.",
+    "notEts": "There is no emissions trading for airlines yet (from 2012).",
+    "safInvalid": "The voluntary SAF share must be between 0 and 20 %."
   },
   "fleet": {
     "title": "Fleet",
@@ -805,6 +808,7 @@
       "airport": "Airport fees",
       "handling": "Ground handling & catering",
       "navigation": "Air navigation charges",
+      "climate": "Climate (emission permits, offsets, SAF)",
       "distribution": "Sales & distribution",
       "lease": "Aircraft leases",
       "overhead": "Overheads (office, IT, marketing, insurance)",
@@ -979,7 +983,8 @@
       "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
-      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights."
+      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
+      "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled."
     }
   },
   "timetable": {
@@ -4059,5 +4064,37 @@
     "apply": "Apply to {{side}} for a designation",
     "capNote": "Bilateral agreement {{side}}–{{other}}: you may fly {{allowed}} flights a week, this plan has {{used}}.",
     "byHead": " (by your head of network, {{name}})"
+  },
+  "climate": {
+    "title": "Climate costs",
+    "beforeEts": "No climate rules yet: the EU emissions trading for airlines starts in 2012, CORSIA in 2021 and the SAF mandates in 2025.",
+    "intro": "Flights inside Europe need an emission permit for every tonne of CO2 (EU ETS; from the UK the UK ETS), part of them free for airlines that flew in 2010 until 2025. International flights between states in ICAO's CORSIA offset part of their emissions. At EU and UK airports a share of the fuel must be sustainable aviation fuel (SAF), which costs several times as much. The costs are charged with each flight; fares carry what a typical airline pays, so a newcomer without free permits pays more than its fares cover.",
+    "eua": "EU permit (EUA)",
+    "uka": "UK permit (UKA)",
+    "corsia": "CORSIA unit",
+    "offsetShare": "{{share}} of emissions offset",
+    "free": "Your free permits",
+    "freeNew": "(airlines founded after 2010 get none)",
+    "safMandate": "SAF mandate at your hub",
+    "safPrice": "SAF costs {{ratio}}× fossil fuel",
+    "co2Year": "CO2 emitted in {{year}}",
+    "etsYear": "Emission permits this year",
+    "corsiaYear": "CORSIA offsets this year",
+    "safYear": "SAF premium this year",
+    "permitsTitle": "Buy EU permits ahead",
+    "permitsIntro": "Your treasury buys the permits your flights need each day at the market price. You can buy permits now to fix today's price: they are used first, and the difference to the day's price is booked as a gain or loss in the climate line.",
+    "held": "Held: {{tonnes}} t bought at €{{cost}} on average, worth {{value}} today.",
+    "tonnes": "Tonnes of CO2",
+    "buyQuote": "Costs about {{cost}} now (market price + 1 % fees).",
+    "buy": "Buy permits",
+    "bought": "Permits bought.",
+    "safTitle": "Voluntary SAF",
+    "safIntro": "Buy more SAF than the law asks (up to {{max}} % of all your fuel, also outside Europe through \"book and claim\"). It costs the SAF premium on that fuel; companies that report their travel emissions prefer airlines that do (business travellers a little more likely to choose you).",
+    "safExtra": "Extra SAF (% of fuel)",
+    "safSave": "Save SAF share",
+    "safSaved": "SAF share saved.",
+    "taxesTitle": "Taxes passengers pay",
+    "taxesNone": "No ticket taxes on this route.",
+    "taxesNote": "Paid by travellers on top of your fare (not your revenue): higher taxes mean fewer travellers, cheap holiday fares suffer most."
   }
 }

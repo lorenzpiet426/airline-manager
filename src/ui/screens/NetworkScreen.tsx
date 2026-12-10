@@ -13,6 +13,8 @@ import { ConnectionsView } from '../network/ConnectionsView';
 import { SlotsView } from '../network/SlotsView';
 import { designationFor } from '../../engine/trafficRights';
 import { RightsNote, RightsView } from '../network/RightsView';
+import { TaxesNote } from '../network/TaxesNote';
+import { climateOf } from '../../engine/climate';
 import { HubView } from '../network/HubView';
 import { BasesView } from '../network/BasesView';
 import { SeasonPicker, seasonText } from '../network/SeasonPicker';
@@ -449,6 +451,8 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       ...(loyalty ? { loyalty } : {}),
       // Your other group airline's flights on the same route share its travellers (Phase 11.3).
       ...groupExtra(sim, engineWorld, airline.id, hub.id, dest.id),
+      // Free permits and voluntary SAF (Phase 12.2).
+      ...climateOf(sim, sim.airlines[airline.id]),
     });
     const pairs = pairsOfRoute(sim, simRoute.id).filter((p) => sim.aircraft[p.aircraftId]);
     const used = [...new Set(pairs.map((p) => p.aircraftId))].map((id) => game.aircraft[id]!).filter(Boolean);
@@ -648,6 +652,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
         </div>
 
         {engineWorld && hub && dest && !route && <RightsNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
+        {hub && dest && <TaxesNote game={game} from={hub} to={dest} fareUsd={forecast ? classMarketFare('Y') : 0} />}
         {shown && !RIGHTS_SHOWN.has(shown) && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
         {shown === 'rightsCap' && rightsOver && (
           <p className="notice notice--error">{t('rights.capNote', { side: rightsOver.side, other: rightsOver.other, allowed: rightsOver.allowed, used: rightsOver.used })}</p>

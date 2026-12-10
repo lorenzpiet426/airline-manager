@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { benchmarkFreeShare, carbonUsd, climateFareUsd, flightClimate, fx2024, jetUsdPerKg, realCarbonPrices, safPull, taxDemandFactor, type ClimateContext } from './climate';
 import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
 import { curfewAtTime } from '../data/curfews';
@@ -691,6 +692,8 @@ export interface RouteCosts {
   distribution: number;
   /** Catering, amenities and lounges. */
   service: number;
+  /** Emissions trading, CORSIA offsets, SAF premium (Phase 12.2). */
+  climate: number;
 }
 
 /** Result per timetable flight (summed over its weekdays). */
@@ -739,6 +742,8 @@ export interface ClassResult {
 }
 
 export interface RouteWeek {
+  /** Climate costs by scheme (USD) and the EU ETS tonnes paid for (Phase 12.2). */
+  climateDetail?: { ets: number; corsia: number; saf: number; euTonnes: number; co2: number };
   /** Extras sold (USD; included in revenue; Phase 11.2). */
   ancillary?: number;
   flights: number;
@@ -793,6 +798,8 @@ export type ExtraSupplier = Supplier & { flights?: TimedSupplierFlight[]; cabin?
 
 /** Who else is on the route, seen from the airline being calculated. */
 export interface RouteContext {
+  /** The airline's free allowances and voluntary SAF (Phase 12.2). Default: an established airline, no extra SAF. */
+  climate?: ClimateContext;
   /** The AI's changes in this game. */
   ai?: AiState;
   /** Leave this real airline out of the competitors (when calculating that airline's own route). */
@@ -961,8 +968,22 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   // fare's fuel surcharge the price is turned into today's money first). Fuel burn and maintenance per hour come from
   // each aircraft type, so old types already cost more: they only follow consumer prices.
   const lv = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
+  // Climate costs (Phase 12.2): carbon prices, and fares following the climate costs of a typical airline partly.
+  const carbon = cond?.carbon ?? carbonUsd(realCarbonPrices(time), fx2024);
+  const jetKg = jetUsdPerKg(cond ? cond.fuelSpot : jetFuelSpot(date));
+  const climateCtx = ctx.climate ?? { free: benchmarkFreeShare(time), safExtra: 0 };
   const average =
-    marketFareUsd(world, from, to, date, cond ? cond.fuelSpot / lv.prices : undefined) * (cond ? cond.demand(from, to, 'leisure') ** 0.3 : 1) * lv.fares;
+    marketFareUsd(world, from, to, date, cond ? cond.fuelSpot / lv.prices : undefined) * (cond ? cond.demand(from, to, 'leisure') ** 0.3 : 1) * lv.fares +
+    Math.max(0, climateFareUsd(from, to, m.distanceKm, time, carbon, jetKg, world.countries));
+  // Ticket taxes travellers pay on top (Phase 12.2), against the calibration year's.
+  const perUsd = cond?.perUsd ?? fx2024;
+  const taxFactor = [0, 1].map((d) => {
+    const [x, y] = d === 0 ? [from, to] : [to, from];
+    return {
+      business: taxDemandFactor(x, y, m.distanceKm, time, average, lv.fares, perUsd, 'business'),
+      leisure: taxDemandFactor(x, y, m.distanceKm, time, average, lv.fares, perUsd, 'leisure'),
+    };
+  });
   const marketFare = (cls: CabinClass) => average * classFareRatio(cls, t);
   const myFactor = (cls: CabinClass) => fareFactorOf(cls, plan.fareFactor, plan.classFares);
   const biz = m.businessShare;
@@ -1076,7 +1097,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       const md = ctx.model;
       const extrasShare = md ? md.ancillaryUsd[longHaul ? 'long' : 'short'] / Math.max(1, marketFare('Y') * myFactor('Y')) : 0;
       const seen = md ? 1 + md.counted[segment] * extrasShare : 1;
-      const myBrandAppeal = brandAppeal(segment, myBrand.reputation, myBrand.awareness) * (ctx.loyalty?.[segment] ?? 1) * (md && segment === 'business' ? md.businessReach : 1);
+      const myBrandAppeal =
+        brandAppeal(segment, myBrand.reputation, myBrand.awareness) * (ctx.loyalty?.[segment] ?? 1) * (md && segment === 'business' ? md.businessReach : 1) * safPull(ctx.climate, segment);
       for (const wanted of CLASSES) {
         const classShare = classDemandShare(segment, wanted, t);
         if (classShare < 1e-4) continue;
@@ -1110,7 +1132,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
             shares = dayShares(options, segment, longHaul, M.m.connectingFlights / 7, CONNECTING_PULL);
             cache.set(key, shares);
           }
-          const world5 = cond ? cond.growth(A, B) * cond.demand(A, B, segment) : 1;
+          const world5 = (cond ? cond.growth(A, B) * cond.demand(A, B, segment) : 1) * taxFactor[dir]![segment];
           const travellers = (M.m.weeklyPax / 7) * segShare * classShare * weekdayFactor(segment, day) * season * plan.rampUp * world5;
           today.forEach((k, n) => {
             const pax = travellers * stimulation[k]! * shares[n]!;
@@ -1153,7 +1175,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   }
 
   // Passengers, revenue and costs flight by flight.
-  const costs: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0 };
+  const costs: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0, climate: 0 };
+  const climateDetail = { ets: 0, corsia: 0, saf: 0, euTonnes: 0, co2: 0 };
   const fuelPrice = cond ? (cond.fuelSpot + INTO_PLANE_USD_PER_GAL * lv.prices) / KG_PER_GALLON : fuelUsdPerKg(date);
   const nav = new Map<string, number>();
   const byClass: Partial<Record<CabinClass, ClassResult>> = {};
@@ -1257,7 +1280,15 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     }
     const h = info[i]!.blockMin / 60;
     const mtowT = f.type.mtowKg / 1000;
-    costs.fuel += f.type.fuelKgPerHour * (h + 0.15) * n * fuelPrice;
+    const fuelKg = f.type.fuelKgPerHour * (h + 0.15) * n;
+    costs.fuel += fuelKg * fuelPrice;
+    const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
+    costs.climate += cl.usd;
+    climateDetail.ets += cl.ets;
+    climateDetail.corsia += cl.corsia;
+    climateDetail.saf += cl.saf;
+    climateDetail.euTonnes += cl.euTonnes;
+    climateDetail.co2 += cl.co2;
     costs.maintenance += f.type.maintUsdPerBlockHour * (1 + 0.01 * f.ageYears) * (ctx.checksSeparate ? 1 - CHECK_SHARE : 1) * h * n * lv.prices;
     // Landing fee per tonne of MTOW at the arrival airport, passenger fee at the departure airport; take-offs and
     // landings in a night quota period pay double landing fees (night noise charges, Phase 7.2).
@@ -1290,6 +1321,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     season,
     pax,
     transferPax,
+    ...(climateDetail.co2 ? { climateDetail } : {}),
     loadFactor: seats > 0 ? pax / seats : 0,
     fareUsd: marketFare('Y') * myFactor('Y'),
     ...(ancillary ? { ancillary } : {}),
@@ -1303,7 +1335,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   };
 }
 
-const NO_COSTS: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0 };
+const NO_COSTS: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0, climate: 0 };
 
 export const totalCosts = (c: RouteCosts): number =>
-  c.fuel + c.maintenance + c.airport + c.handling + c.navigation + c.distribution + c.service;
+  c.fuel + c.maintenance + c.airport + c.handling + c.navigation + c.distribution + c.service + (c.climate ?? 0);
