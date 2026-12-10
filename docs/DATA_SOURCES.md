@@ -1509,3 +1509,12 @@ Hand-entered in `src/data/hardcore.ts` (published figures, rounded; no dataset c
   Austrian 2008 €250 m in today's euros) so a capable player can survive the first months. CC BY-SA 4.0 (Wikipedia).
 - **Crisis facts in the texts:** Austrian 2008 losses (~€430 m) and sale to Lufthansa 2009; Swissair grounding 2 Oct 2001;
   Alitalia bankruptcy Aug 2008; Malév ended 3 Feb 2012 (Wikipedia).
+
+## Rankings and industry awards (Phase 13.2, 2026-12-10)
+- **Service leaders:** Skytrax World Airline Awards 2025 (top 20 airlines; best low-cost and regional airlines of recent
+  years) — only the lists of names are used, as a satisfaction bonus for those airlines (facts, no text copied).
+- **Punctuality by region:** EUROCONTROL CODA 2024 (≈ 72 % within 15 min), US BTS 2024 (≈ 78 %), other regions and Japan
+  modelled from Cirium's yearly On-Time Performance reviews.
+- **Margins:** IATA industry outlook (net/operating margins ≈ 5–7 % 2023–24), low-cost leaders higher; listed groups use
+  their real margin from `listedAirlines.ts`.
+- Everything for AI airlines is `modelled`; the player's figures come from the game's accounts.

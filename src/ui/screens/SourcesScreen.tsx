@@ -15,6 +15,7 @@ const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
   { key: 'eurostat', name: 'Eurostat — air passenger transport (avia_par)', licence: 'Eurostat reuse policy', url: 'https://ec.europa.eu/eurostat' },
   { key: 'bts', name: 'U.S. DOT Bureau of Transportation Statistics — Airline Origin and Destination Survey (DB1B)', licence: 'Public domain', url: 'https://www.transtats.bts.gov/' },
   { key: 'aircargo', name: 'Air cargo: airport tonnages (ACI World, airport annual reports incl. Vienna Airport 2024), market rates (IATA, TAC Index press releases), cargo airlines (Wikipedia)', licence: 'Facts / CC BY-SA 4.0', url: 'https://www.viennaairport.com/en/company/investor_relations/news/traffic_results' },
+  { key: 'rankings', name: 'Rankings and awards: Skytrax World Airline Awards 2025 (lists of winners), EUROCONTROL CODA 2024 and US BTS on-time statistics, Cirium on-time reports, IATA industry margins', licence: 'Facts', url: 'https://www.worldairlineawards.com/' },
   { key: 'touroperators', name: 'Tour operators and ACMI companies (Wikipedia articles; destination lists of European leisure airlines)', licence: 'Facts / CC BY-SA 4.0', url: 'https://en.wikipedia.org/wiki/Tour_operator' },
   { key: 'eia', name: 'U.S. Energy Information Administration — jet fuel prices', licence: 'Public domain', url: 'https://www.eia.gov/' },
   { key: 'bls', name: 'U.S. Bureau of Labor Statistics — consumer price index (CPI-U)', licence: 'Public domain', url: 'https://www.bls.gov/cpi/' },

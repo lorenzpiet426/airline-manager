@@ -122,7 +122,9 @@ export function eraFleet(
     const end = to ?? (from !== null ? Math.min(from + MAX_TYPE_YEARS, ceasedYear ?? Infinity) : null);
     if (year < start || (end !== null && year > end)) continue;
     const e = lines.get(typeId) ?? { type: typeId, inService: 0, orders: 0, seats: null };
-    e.inService += Math.max(1, Math.round((count ?? 3) * AT_ONCE));
+    // A count that is the type's own number (727 for a Boeing 727) was misread from the fleet table: unknown.
+    const n = count !== null && count >= 100 && type.name.includes(String(count)) ? null : count;
+    e.inService += Math.max(1, Math.round((n ?? 3) * AT_ONCE));
     lines.set(typeId, e);
   }
   // Types still in today's fleet without a historical row: flown since the type (or the airline) began.

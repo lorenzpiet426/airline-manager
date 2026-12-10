@@ -359,6 +359,10 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
+      case 'awardsPresented':
+        return t('msg.awardsPresented', { airline: p.airline, year: p.year });
+      case 'awardWon':
+        return t('msg.awardWon', { year: p.year, award: p.award === 'region' ? t('rankings.award.region', { region: t(`rankings.region.${p.region}`) }) : t(`rankings.award.${p.award}`) });
       case 'scenarioResult':
         return t('msg.scenarioResult', { scenario: t(`goals.name.${p.scenario}`), medal: t(`goals.medal.${p.medal}`) });
       case 'hardcoreOn':

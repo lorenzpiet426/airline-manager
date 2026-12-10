@@ -1307,7 +1307,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';
@@ -1399,6 +1399,8 @@ export interface GameState {
   career?: Career;
   /** The player was dismissed (or the airline went bankrupt): the game stands still from here. */
   dismissed?: SimTime;
+  /** Industry awards of the last years (Phase 13.2). */
+  awards?: import('./rankings').Award[];
   /** A goal scenario being played (Phase 13.1): its id, start, deadline and, once decided, the medal. */
   goal?: { id: string; startedAt: SimTime; deadline?: SimTime; result?: { medal: 0 | 1 | 2 | 3; at: SimTime } };
   /** The stock market's mood (1 = normal) and its weekly history (Phase 10.3). */

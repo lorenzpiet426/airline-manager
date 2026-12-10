@@ -30,7 +30,8 @@
     "business": "Geschäftsmodell",
     "group": "Konzern",
     "charter": "Charter",
-    "cargo": "Fracht"
+    "cargo": "Fracht",
+    "rankings": "Rankings"
   },
   "status": {
     "sim": "SIM",
@@ -364,7 +365,9 @@
     "noiseBanSoon": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ersetze ihn rechtzeitig.",
     "noiseBanSoonKit": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ein Hushkit hält ihn im Einsatz (Flotte).",
     "hardcoreOn": "Dieses Spiel nutzt jetzt Hardcore-Realismus: genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen und Körperschaftsteuer.",
-    "scenarioResult": "Szenario „{{scenario}}“ entschieden: {{medal}}. Das Spiel geht weiter."
+    "scenarioResult": "Szenario „{{scenario}}“ entschieden: {{medal}}. Das Spiel geht weiter.",
+    "awardsPresented": "Branchenpreise {{year}}: {{airline}} ist die beste Airline der Welt.",
+    "awardWon": "Deine Airline hat einen Preis gewonnen: {{award}} {{year}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -4215,5 +4218,62 @@
     "sandboxNote": "Sandkasten: Die Eigentümer füllen dein Geld auf, wenn es unter 1 Mrd. € fällt; kein Aufsichtsrat und keine Pleite.",
     "smallHubNeeded": "Dieses Szenario braucht einen kleinen oder mittleren Flughafen als Drehkreuz (keinen großen).",
     "rescueNotes": "{{year}}: die Flotte dieses Jahres laut Wikipedia (Typen; Anzahl teils modelliert), Kennzeichen in der echten Serie der Airline erfunden, alle Flugzeuge im Eigentum. Hauptziele aus den Wikipedia-Listen der Zeit, der Rest modelliert; den Flugplan plant das Spiel. Das Geld ist das Krisen-Geld des Szenarios (modelliert). Partner folgen der Geschichte."
+  },
+  "rankings": {
+    "title": "Rankings",
+    "noGame": "Starte oder öffne ein Spiel, um die Rankings zu sehen.",
+    "intro": "Alle {{count}} Airlines, die in deinem Spiel fliegen, im Vergleich. Deine Airlines sind hervorgehoben.",
+    "yourPlaces": "Deine Plätze",
+    "measure": "Kennzahl",
+    "value": "Wert",
+    "world": "Welt",
+    "regionLabel": "Region",
+    "yourNote": "Deine Zahlen: Flugzeuge und Strecken jetzt; Marge, Pünktlichkeit und Zufriedenheit der letzten 12 Monate (Marge ab 3 Monaten, Pünktlichkeit ab 50 Flügen).",
+    "metric": {
+      "fleet": "Flugzeuge",
+      "routes": "Strecken",
+      "margin": "Gewinnmarge",
+      "onTime": "Pünktlichkeit",
+      "satisfaction": "Zufriedenheit"
+    },
+    "explain": {
+      "fleet": "Flugzeuge im Einsatz.",
+      "routes": "Geflogene Strecken.",
+      "margin": "Operative Marge der letzten 12 Monate (Ergebnis vor Steuern ÷ Umsatz).",
+      "onTime": "Anteil der Flüge, die höchstens 15 Minuten zu spät ankommen, letzte 12 Monate.",
+      "satisfaction": "Zufriedenheit der Fluggäste 0–100 (dein Markenwert aus den Erfahrungen aller Fluggäste)."
+    },
+    "modelledNote": "Die Zahlen der anderen Airlines sind modelliert: aus Typ, Region und echten Service-Bewertungen (Skytrax), echten Pünktlichkeitsstatistiken je Region (EUROCONTROL, US BTS, Cirium), echten Margen börsennotierter Konzerne und wie ihr Netz in deinem Spiel läuft. Marge, Pünktlichkeit und Zufriedenheit zeigen Airlines ab 10 Flugzeugen (und deine).",
+    "region": {
+      "EU": "Europa",
+      "NA": "Nordamerika",
+      "LA": "Lateinamerika",
+      "ME": "Naher Osten",
+      "AS": "Asien",
+      "AF": "Afrika",
+      "OC": "Ozeanien"
+    },
+    "model": {
+      "legacy": "Netzwerk",
+      "lowcost": "Billig",
+      "regional": "Regional",
+      "charter": "Ferien"
+    },
+    "airline": "Airline",
+    "country": "Land",
+    "type": "Typ",
+    "year": "Jahr",
+    "awardsTitle": "Branchenpreise",
+    "awardsIntro": "Verliehen jedes Jahr am 20. Juni (nach dem Vorbild der Skytrax World Airline Awards): bewertet nach Zufriedenheit, die Airline des Jahres auch nach Marge und Pünktlichkeit. Preise bringen kein Geld und keine Boni.",
+    "noAwards": "In diesem Spiel wurden noch keine Preise verliehen: die ersten gibt es am 20. Juni.",
+    "yourAwards": "Deine Preise",
+    "award": {
+      "world": "Beste Airline der Welt",
+      "airlineOfYear": "Airline des Jahres",
+      "punctual": "Pünktlichste Airline",
+      "lowcost": "Beste Billigairline",
+      "regional": "Beste Regionalairline",
+      "region": "Beste Airline in {{region}}"
+    }
   }
 }

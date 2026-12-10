@@ -3175,3 +3175,7 @@ a.button {
   padding: 6px 8px;
   border-left: 2px solid var(--magenta, #d16ad1);
 }
+
+/* Rankings (Phase 13.2): the player's airlines highlighted. */
+.row--mine td { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+.rank-name { display: inline-flex; align-items: center; gap: 0.5rem; }

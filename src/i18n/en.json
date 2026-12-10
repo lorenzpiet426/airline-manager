@@ -30,7 +30,8 @@
     "business": "Business model",
     "group": "Group",
     "charter": "Charter",
-    "cargo": "Cargo"
+    "cargo": "Cargo",
+    "rankings": "Rankings"
   },
   "status": {
     "sim": "SIM",
@@ -364,7 +365,9 @@
     "noiseBanSoon": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). Replace it in time.",
     "noiseBanSoonKit": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). A hush kit would keep it flying (Fleet).",
     "hardcoreOn": "This game now uses Hardcore realism: detailed charges, local currencies, fuel by airport, payload limits and corporate tax.",
-    "scenarioResult": "Scenario \"{{scenario}}\" decided: {{medal}}. The game goes on."
+    "scenarioResult": "Scenario \"{{scenario}}\" decided: {{medal}}. The game goes on.",
+    "awardsPresented": "Industry awards {{year}}: {{airline}} is the world's best airline.",
+    "awardWon": "Your airline won an award: {{award}} {{year}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -4215,5 +4218,62 @@
     "sandboxNote": "Sandbox: the owners top up your cash when it falls below €1 billion, there is no board and no bankruptcy.",
     "smallHubNeeded": "This scenario needs a small or medium airport as the hub (not a large one).",
     "rescueNotes": "{{year}}: the fleet of that year from Wikipedia (types; numbers partly modelled), registrations made up in the airline's real series, all aircraft owned. Main destinations from Wikipedia's lists of the time, the rest modelled; the timetable is planned by the game. The cash is the crisis cash of the scenario (modelled). Partners follow history."
+  },
+  "rankings": {
+    "title": "Rankings",
+    "noGame": "Start or open a game to see the rankings.",
+    "intro": "All {{count}} airlines flying in your game, ranked. Your airlines are highlighted.",
+    "yourPlaces": "Your places",
+    "measure": "Measure",
+    "value": "Value",
+    "world": "World",
+    "regionLabel": "Region",
+    "yourNote": "Your figures: aircraft and routes now; margin, punctuality and satisfaction over the last 12 months (margin after 3 months, punctuality after 50 flights).",
+    "metric": {
+      "fleet": "Aircraft",
+      "routes": "Routes",
+      "margin": "Profit margin",
+      "onTime": "Punctuality",
+      "satisfaction": "Satisfaction"
+    },
+    "explain": {
+      "fleet": "Aircraft in service.",
+      "routes": "Routes flown.",
+      "margin": "Operating margin over the last 12 months (result before tax ÷ revenue).",
+      "onTime": "Share of flights arriving within 15 minutes of schedule, last 12 months.",
+      "satisfaction": "Passenger satisfaction 0–100 (your brand score from every passenger's experience)."
+    },
+    "modelledNote": "Other airlines' figures are modelled: from their type, region and real service ratings (Skytrax), real on-time statistics by region (EUROCONTROL, US BTS, Cirium), real margins of listed groups, and how their network does in your game. Margin, punctuality and satisfaction list airlines with 10 or more aircraft (and yours).",
+    "region": {
+      "EU": "Europe",
+      "NA": "North America",
+      "LA": "Latin America",
+      "ME": "Middle East",
+      "AS": "Asia",
+      "AF": "Africa",
+      "OC": "Oceania"
+    },
+    "model": {
+      "legacy": "Network",
+      "lowcost": "Low-cost",
+      "regional": "Regional",
+      "charter": "Leisure"
+    },
+    "airline": "Airline",
+    "country": "Country",
+    "type": "Type",
+    "year": "Year",
+    "awardsTitle": "Industry awards",
+    "awardsIntro": "Presented every 20 June (modelled after the Skytrax World Airline Awards): judged on satisfaction, the airline of the year also on margin and punctuality. Awards bring no money or bonuses.",
+    "noAwards": "No awards presented yet in this game: the first ones come on 20 June.",
+    "yourAwards": "Your awards",
+    "award": {
+      "world": "World's best airline",
+      "airlineOfYear": "Airline of the year",
+      "punctual": "Most punctual airline",
+      "lowcost": "Best low-cost airline",
+      "regional": "Best regional airline",
+      "region": "Best airline in {{region}}"
+    }
   }
 }

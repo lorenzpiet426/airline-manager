@@ -334,7 +334,7 @@ CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** ✅ Har
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
 achievements and milestones (no rewards).
-Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** rankings + industry awards; **13.3** achievements.
+Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** ✅ rankings + industry awards; **13.3** achievements.
 
 ### Phase 14 (optional) — Multiplayer groundwork
 Server-authoritative shared world running the same engine (free tier to be researched at that time).
@@ -628,6 +628,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 13.1: **real historical rescues** (Austrian 2008, Swissair 2001, Alitalia 2008, Malév 2011, each 3 years), **build-up goals** (long-haul hub in 10 years, biggest low-cost airline in the country in 8, profitable regional at a small airport in 3) and a **sandbox** (€10 bn, cash topped up, no board, no bankruptcy) | Owner choice |
 | 2026-12-10 | 13.1: **medals** (bronze/silver/gold = the lowest level every goal reaches; "still flying" required) stored in the career; the game goes on after the deadline | Owner choice (recommended) |
 | 2026-12-10 | 13.2 (planned): rankings of **all airlines in the game** (size, profit, punctuality, satisfaction; also by region) + yearly modelled industry awards | Owner choice (recommended) |
+| 2026-12-10 | 13.2: **rankings by aircraft, routes, margin, punctuality, satisfaction** (world + 7 regions: Europe, North America, Latin America, Middle East, Asia, Africa, Oceania); AI figures **modelled** (type, region, Skytrax service leaders, home wealth, real on-time levels by region, listed groups' real margins, AI health; stable noise per airline and year); quality lists only airlines ≥ 10 aircraft | Defaults chosen by Claude within the owner's choice "all airlines in the game" |
+| 2026-12-10 | 13.2: **yearly industry awards on 20 June** (world's best, airline of the year, most punctual, best low-cost, best regional, best per region), judged on the same figures with a little jury noise; **no rewards** (rule 9), shown on the Rankings screen and in the news | Modelled after the Skytrax World Airline Awards |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1987,6 +1989,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 82 (Phase 13.2: rankings and industry awards) ✅
+- Data `src/data/rankings.ts` (regions, base margins by type, on-time levels by region + Japan, Skytrax 2025 service
+  leaders incl. low-cost and regional lists, spreads, award rules). Engine `src/engine/rankings.ts`: `rankingRows` (player
+  airlines from their last 12 months; AI airlines modelled), `ranked`, `placeOf`, `judgeAwards`, `awardsDailyStep`
+  (20 June: `state.awards` for 15 years, world news `awardsPresented`, message `awardWon`). No save version change.
+- Fix: a Wikipedia fleet count equal to the type's number (727 Boeing 727s at Pacific East Asia Cargo) is ignored
+  (`eraFleet`).
+- UI: **Rankings** screen (`#/rankings`, rail + More, trophy icon): your places (world + your region), five measures ×
+  world/regions, top 50 with your airlines highlighted (and added below when further down), awards by year and your
+  awards; Data sources credit; EN/DE.
+- Tests: `rankings.test.ts` (3).
+- Seen today: biggest Delta/American/United; best rated Qatar, Cathay, Air France, Singapore, ANA; 2001: Swissair 49th
+  of 686 by aircraft.
+- Known: AI airlines' figures are modelled, not measured; punctuality of AI airlines doesn't follow the game's delays;
+  rankings don't keep a history (only the awards do).
 
 ### 2026-12-10 — Session 81 (Phase 13.1: goal scenarios and sandbox) ✅
 - Owner decisions (§7): rescues + build-ups + sandbox, medals and keep playing; rankings of all airlines next.
