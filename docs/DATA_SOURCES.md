@@ -1612,3 +1612,37 @@ Still open (seen in the probes):
 - **Small and unserved airports rated too high everywhere**: start-up plans pick Tsushima/Hanamaki (Tokyo, 98 % load,
   +41 %), Ezhou/Weifang (Bangkok, Delhi), Varadero/Holguín (Toronto, Mexico City), White Plains (Chicago).
 - **No start-up plan** at São Paulo, Johannesburg (and Denver, Las Vegas, Orlando earlier).
+
+## Network airlines next to low-cost airlines (2026-12-10)
+Probe (not kept): travellers per airline on single routes (AI view, July 2025). Before: Sydney–Melbourne Jetstar 9,626 a
+week, Virgin 9,206, Qantas 1,244 (45 % load); Singapore–Saigon Scoot/VietJet 83–98 % load, Singapore Airlines 29 %;
+low-cost flights full and the travellers who found no seat simply lost. In reality network airlines keep a large share
+(business travellers, frequent flyers, bags included) and take the low-cost airlines' overflow.
+
+Changes (economics.ts):
+- **Rivals' paid extras** (`RIVAL_EXTRAS_EUR`: low-cost €19.50, charter €17.50 a short trip, ×1.5 long-haul, 2024 euros
+  as the player's presets) are counted like the player's own (holidaymakers half, business travellers all + dislike).
+- **Network rivals' frequent-flyer pull** = an established programme (`RIVAL_LOYALTY` = loyalty.ts `PULL`).
+- **Spill** (`SPILL_LOAD` 0.92): a first pass of the travellers' choice (holidaymakers, economy, including the rivals'
+  own fare stimulation) finds rivals with more travellers than SPILL_LOAD of their seats (each rival's own aircraft from
+  `aircraftFor`, now cached); their weight is cut for the real pass, so their overflow books the other flights.
+- `MEASURED_DEMAND_FACTOR` 1.5 → 1.35 (with the overflow Austrian's AI-view margin rose to 14 %).
+- Cost: a simulated world year ≈ 25 % slower (ai.test limit 25 → 32 s).
+
+After (Sydney–Melbourne Qantas 4,230 a week / 52 %; Vienna–Barcelona Austrian 72 → 89 %; London Gatwick–Málaga BA
+68 → 87 %). AI view, a year:
+
+| Airline | before | after |
+|---|---|---|
+| British Airways | −1.8 % | +3.0 % |
+| Air France | +0.9 % | +3.4 % |
+| KLM | +3.8 % | +7.1 % |
+| Delta | 68.7 m, +6.7 % | 77.5 m, +12.5 % |
+| Qantas | 6.8 m, −0.6 % | 9.7 m, +4.5 % |
+| Singapore Airlines | −16.9 % | −12.2 % |
+| Emirates | −14.2 % | −13.5 % |
+| Ryanair / easyJet / Wizz Air | LF 0.86–0.88 | LF 0.80–0.89, margins 10–14 % |
+
+The player's Austrian (June 2027, day by day): +10 % a week. Still open: Gulf and Asian hub airlines (Emirates, Qatar,
+Singapore, Cathay, ANA) stay at ≈ 60 % load and lose money: on routes without measured numbers the modelled
+frequencies put ≈ 40 % more seats in the air than there are travellers, and their transfer traffic is too small.

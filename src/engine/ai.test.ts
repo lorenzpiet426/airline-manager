@@ -98,7 +98,7 @@ describe('AI airlines react by type (2.1b)', () => {
     expect(Object.values(state.ai.routes).filter((r) => r.added).length).toBeGreaterThan(100); // airlines grow
     expect(JSON.stringify(state).length).toBeLessThan(1_500_000);
     // ≈ 6.5 s on a laptop (transfer passengers since 6.1); GitHub's small build machine runs other test files at the same time.
-    expect(seconds).toBeLessThan(25 * CI_SLOWDOWN);
+    expect(seconds).toBeLessThan(32 * CI_SLOWDOWN);
   }, slow(60_000));
 
   it('is deterministic', () => {

@@ -13,6 +13,7 @@ import { SAVE_VERSION, type GameState, type WorldEvent } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate } from './time';
 import { conditionsOf, REAL_DATA_END } from './worldEvents';
 import { buildEngineWorld } from './world';
+import { slow } from '../testing/slow';
 
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>);
 const DAY = MINUTES_PER_DAY;
@@ -83,7 +84,7 @@ describe('the simulated world', () => {
       return JSON.stringify([state.world.events.map((e) => [e.kind, e.start]), state.world.fuel, state.fx.USD]);
     };
     expect(run()).toBe(run());
-  });
+  }, slow(30_000));
 });
 
 describe('effects on the airlines', () => {

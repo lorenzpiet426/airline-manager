@@ -136,7 +136,19 @@ function typicalTypeOf(km: number, year: number): AircraftType | null {
 }
 
 /** The aircraft an airline would use: its most common type that can fly the distance. */
+const aircraftCache = new WeakMap<RealAirline, Map<string, { type: AircraftType; seats: number } | null>>();
+/** The airline's aircraft for a route (cached: it is asked for every rival on every route the game prices). */
 export function aircraftFor(airline: RealAirline, km: number, year: number, seatsWanted: number | null = null): { type: AircraftType; seats: number } | null {
+  let cache = aircraftCache.get(airline);
+  if (!cache) aircraftCache.set(airline, (cache = new Map()));
+  const key = `${Math.round(km)}|${year}|${seatsWanted ?? ''}`;
+  if (cache.has(key)) return cache.get(key)!;
+  const result = pickAircraft(airline, km, year, seatsWanted);
+  cache.set(key, result);
+  return result;
+}
+
+function pickAircraft(airline: RealAirline, km: number, year: number, seatsWanted: number | null): { type: AircraftType; seats: number } | null {
   const seatsOf = (x: { f: (typeof airline.fleet)[number]; type: AircraftType }) => x.f.seats ?? x.type.seats.typical;
   const usable = airline.fleet
     .map((f) => ({ f, type: safeType(f.type) }))

@@ -17,6 +17,8 @@ import { distanceKm, greatCirclePoints } from './geo';
 import { realTransfersOn, type LegTransfers } from './transfers';
 import type { BusinessModel, RealAirline, SourceTag } from './realAirlines';
 import { aircraftFor } from './ai';
+import { FEE_DISLIKE_BUSINESS, LONG_HAUL_ANCILLARY, UNNOTICED_LEISURE } from '../data/businessModels';
+import { PULL as LOYALTY_PULL } from '../data/loyalty';
 import {
   abreast,
   brandAppeal,
@@ -35,6 +37,7 @@ import {
   seatScore,
   serviceCostUsd,
   START_REPUTATION,
+  totalSeats,
   type Segment,
 } from './cabins';
 import type { AiState, CabinClass, CabinLayout, CabinSection, ClassFares, ExperienceSums } from './state';
@@ -333,7 +336,7 @@ const MIN_LOCAL_SHARE = 0.45;
  * real airlines fly their real schedules (Phase 6.1 calibration; 1.15 → 1.5 on 2026-12-10, when the booking classes and
  * the seat limit for connecting passengers left Austrian's measured routes ≈ 25 % short: docs/DATA_SOURCES.md).
  */
-const MEASURED_DEMAND_FACTOR = 1.5;
+const MEASURED_DEMAND_FACTOR = 1.35;
 const LEISURE_SEASON = [0.75, 0.8, 0.9, 1.0, 1.05, 1.15, 1.3, 1.3, 1.1, 1.0, 0.8, 0.85];
 const BUSINESS_SEASON = [0.95, 1.05, 1.1, 1.05, 1.05, 1.0, 0.85, 0.75, 1.05, 1.1, 1.1, 0.9];
 
@@ -435,6 +438,30 @@ export interface Supplier {
   /** 0…1: slow aircraft (turboprops on long routes) attract fewer travellers. */
   speed?: number;
 }
+
+/**
+ * Paid extras of rival airlines by business model (2026-12-10), as the player's presets in businessModels.ts: low-cost
+ * airlines charge for bags, seats, food and online booking (€19.50 a short trip, 2024 euros), charter/leisure airlines
+ * for bags, seats and food (€17.50). Travellers count them as for the player's own extras (half for holidaymakers, all
+ * and some dislike for business travellers): compared at the bare ticket price, low-cost rivals won nearly everyone —
+ * Sydney–Melbourne gave Jetstar eight times Qantas's travellers.
+ */
+const RIVAL_EXTRAS_EUR: Record<BusinessModel, number> = { legacy: 0, regional: 0, lowcost: 19.5, charter: 17.5 };
+const RIVAL_COUNTED = { leisure: 1 - UNNOTICED_LEISURE, business: 1 + FEE_DISLIKE_BUSINESS } as const;
+/** Network rivals' frequent-flyer programmes: the pull of an established programme (as the player's, loyalty.ts PULL). */
+const RIVAL_LOYALTY = { business: LOYALTY_PULL.business, leisure: LOYALTY_PULL.leisure } as const;
+const rivalExtrasUsd = (model: BusinessModel, longHaul: boolean, fareLevel: number) =>
+  RIVAL_EXTRAS_EUR[model] * 1.08 * fareLevel * (longHaul ? LONG_HAUL_ANCILLARY : 1);
+
+/**
+ * Full rivals pass their overflow on (2026-12-10): travellers choose flights by their appeal, but a rival whose flights
+ * would carry more than they hold can't take them all — the rest book the other flights on the route (at a network
+ * airline next to full low-cost flights, the "spill"). Estimated in a first pass of the travellers' choice
+ * (economy travellers, day by day): each overfull rival's weight is cut so its passengers fit SPILL_LOAD of its seats;
+ * the shares the choice model then gives the others grow accordingly. Without it, Sydney–Melbourne's low-cost flights
+ * ran at 99 % and Qantas at 45 %, the overflow simply lost.
+ */
+const SPILL_LOAD = 0.92;
 
 /** Key of an AI route in the save: "airline|A|B" with A < B. */
 export const aiRouteKey = (airline: string, x: string, y: string) => (x < y ? `${airline}|${x}|${y}` : `${airline}|${y}|${x}`);
@@ -1088,7 +1115,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const competitors = competitorsOn(world, A, B, undefined, ctx.ai)?.filter((c) => c.airlineId !== ctx.exclude) ?? null;
     const capSeason = seasonCapacity(world, A, B, date);
     const relative = (x: number) => (!competitors && x < 1 ? 1 - INCUMBENT_PRICE_MATCH * (1 - x) : x);
-    type Other = { dep: number; arr: number; weight: number; fare: (cls: CabinClass) => number; speed: number; group: string; days?: number; cabin: CabinLayout; brand: Brand; pf?: Airport; pt?: Airport };
+    type Other = { dep: number; arr: number; weight: number; fare: (cls: CabinClass) => number; speed: number; group: string; days?: number; cabin: CabinLayout; brand: Brand; pf?: Airport; pt?: Airport; extras?: number; model?: BusinessModel; seats?: number };
     const others: Other[] = [];
     // Cities with several airports: the other airports' routes between the same two cities (see nearbyCompetitors).
     const near = competitors ? nearbyCounted(world, A, B, ctx.ai) : [];
@@ -1099,7 +1126,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         // Competitors' capacity grows with the market over the years and follows the seasons.
         const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason * (ctx.anticipateWeekly ? ctx.anticipateWeekly(c, A, B) : 1);
         const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
-        for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => cf, speed: 1, group: c.airlineId, cabin, brand });
+        const extras = rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * cf);
+        const rival = world.realAirlines?.byId.get(c.airlineId);
+        const seats = rival ? aircraftFor(rival, m.distanceKm, date.getUTCFullYear(), world.realAirlines!.observedSeatsPerFlight(A.id, B.id))?.seats : undefined;
+        for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => cf, speed: 1, group: c.airlineId, cabin, brand, extras, model: c.model, seats });
       }
       // Flights between the same cities from their other airports (weighed per market below).
       for (const n of near) {
@@ -1109,7 +1139,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
           const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * seasonCapacity(world, n.from, n.to, date);
           for (const d of competitorDepartures(world, c.airlineId, n.from, n.to, weekly, time)) {
-            others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: `${c.airlineId}@${n.from.id}${n.to.id}`, cabin, brand, pf: n.from, pt: n.to });
+            others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: `${c.airlineId}@${n.from.id}${n.to.id}`, cabin, brand, pf: n.from, pt: n.to, extras: rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * c.fareFactor), model: c.model });
           }
         }
       }
@@ -1142,8 +1172,29 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const M = { m: { weeklyPax: m.weeklyPax + nearbyPax, connectingFlights: m.connectingFlights } };
     const mineWeight = 1;
     const otherWeight = others.map((o) => o.weight * (o.pf ? sideWeight(o.pf, A) * sideWeight(o.pt!, B) : 1));
+    // Full rivals pass their overflow on (2026-12-10, see SPILL_LOAD): a first, economy-only pass counts each rival's
+    // travellers per day; the second pass cuts the weight of rivals with more than SPILL_LOAD of their seats wanted.
+    const rivalWanted = new Map<string, number>();
+    const rivalScale = new Map<string, number>();
+    for (let pass = 0; pass < (others.length ? 2 : 1); pass++) {
+    const estimate = others.length > 0 && pass === 0;
+    if (pass === 1) {
+      const cap = new Map<string, number>();
+      others.forEach((o, j) => {
+        if (o.pf) return;
+        const flying = o.days === undefined ? 7 : [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(o.days!, d) && hasDay(days, d)).length;
+        cap.set(o.group, (cap.get(o.group) ?? 0) + (o.seats ?? totalSeats(o.cabin)) * otherWeight[j]! * flying);
+      });
+      for (const [g, want] of rivalWanted) {
+        const c = cap.get(g);
+        if (c && want > c * SPILL_LOAD) rivalScale.set(g, (c * SPILL_LOAD) / want);
+      }
+      if (!rivalScale.size && !mineIdx.length) break;
+    }
     for (const segment of ['business', 'leisure'] as const) {
-      const segShare = segment === 'business' ? biz : 1 - biz;
+      // The first pass looks at holidaymakers only (the bulk of travellers), counted for everybody.
+      if (estimate && segment === 'business') continue;
+      const segShare = estimate ? 1 : segment === 'business' ? biz : 1 - biz;
       // Holidaymakers react much more strongly to price than business travellers; cheaper fares also make more
       // people fly at all ("stimulation").
       const pull = (x: number) => Math.max(0.3, x) ** (segment === 'business' ? -1.2 : -2.6);
@@ -1156,13 +1207,19 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       const myBrandAppeal =
         brandAppeal(segment, myBrand.reputation, myBrand.awareness) * (ctx.loyalty?.[segment] ?? 1) * (md && segment === 'business' ? md.businessReach : 1) * safPull(ctx.climate, segment);
       for (const wanted of CLASSES) {
-        const classShare = classDemandShare(segment, wanted, t);
+        if (estimate && wanted !== 'Y') continue;
+        const classShare = estimate ? 1 : classDemandShare(segment, wanted, t);
         if (classShare < 1e-4) continue;
         // Each flight's best class for these travellers, and its appeal (class, seat, price, brand, speed).
         // Each flight can be priced above or below the route's fares (by its time of day, Phase 9.3 per-flight fares).
         const mine = mineIdx.map((i) => bestClass(timetable[i]!.cabin, wanted, segment, t, (c) => relative(myFactor(c) * (timetable[i]!.fare ?? 1) * (c === 'Y' || c === 'W' ? seen : 1)), pull));
-        const theirs = others.map((o) => bestClass(o.cabin, wanted, segment, t, o.fare, pull)?.appeal ?? 0);
-        const theirBrand = others.map((o) => brandAppeal(segment, o.brand.reputation, o.brand.awareness));
+        // Rivals with paid extras are compared at their ticket price plus the extras travellers count (as the player's
+        // own extras above); network rivals' frequent flyers prefer them (2026-12-10, see RIVAL_EXTRAS_EUR).
+        const theirs = others.map((o) => {
+          const seenO = o.extras ? 1 + RIVAL_COUNTED[segment] * o.extras : 1;
+          return bestClass(o.cabin, wanted, segment, t, seenO === 1 ? o.fare : (c) => o.fare(c) * (c === 'Y' || c === 'W' ? seenO : 1), pull)?.appeal ?? 0;
+        });
+        const theirBrand = others.map((o) => brandAppeal(segment, o.brand.reputation, o.brand.awareness) * (o.model === 'legacy' ? 1 + RIVAL_LOYALTY[segment] : 1));
         const firstClass = mine.find(Boolean)?.cls ?? 'Y';
         // Cheaper fares make more people fly at all, flight by flight (each flight's own fare level).
         const stimulation = mineIdx.map((i) => Math.max(0.3, myFactor(firstClass) * (timetable[i]!.fare ?? 1) * seen) ** (segment === 'business' ? -0.6 : -1.6));
@@ -1172,6 +1229,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           const today = mineIdx.map((i, k) => (hasDay(timetable[i]!.days, day) && mine[k] ? k : -1)).filter((k) => k >= 0);
           if (!today.length) continue;
           const otherIdx = others.map((o, j) => ((o.days === undefined || hasDay(o.days, day)) && otherWeight[j]! > 0 ? j : -1)).filter((j) => j >= 0);
+          const scaleOf = (g: string) => rivalScale.get(g) ?? 1;
           const key = `${today.join(',')}|${otherIdx.length}`;
           let shares = cache.get(key);
           if (!shares) {
@@ -1182,7 +1240,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               }),
               ...otherIdx.map((j) => {
                 const o = others[j]!;
-                return { dep: o.dep, arr: o.arr, pull: theirs[j]! * o.speed * theirBrand[j]!, weight: otherWeight[j]!, group: o.group };
+                return { dep: o.dep, arr: o.arr, pull: theirs[j]! * o.speed * theirBrand[j]!, weight: otherWeight[j]! * scaleOf(o.group), group: o.group };
               }),
             ];
             shares = dayShares(options, segment, longHaul, M.m.connectingFlights / 7, CONNECTING_PULL);
@@ -1190,6 +1248,16 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           }
           const world5 = (cond ? cond.growth(A, B) * cond.demand(A, B, segment) : 1) * taxFactor[dir]![segment];
           const travellers = (M.m.weeklyPax / 7) * segShare * classShare * weekdayFactor(segment, day) * season * plan.rampUp * world5;
+          if (estimate) {
+            otherIdx.forEach((j, n) => {
+              const g = others[j]!.group;
+              // Their cheap fares make more people fly too (stimulation, as for the airline's own flights).
+              const o = others[j]!;
+              const stim = Math.max(0.3, o.fare('Y') * (o.extras ? 1 + RIVAL_COUNTED[segment] * o.extras : 1)) ** (segment === 'business' ? -0.6 : -1.6);
+              rivalWanted.set(g, (rivalWanted.get(g) ?? 0) + (travellers / Math.max(0.05, plan.rampUp)) * stim * shares![today.length + n]!);
+            });
+            continue;
+          }
           today.forEach((k, n) => {
             const pax = travellers * stimulation[k]! * shares[n]!;
             demand[mineIdx[k]!]![day]![CLASS_INDEX[mine[k]!.cls]]! += pax;
@@ -1199,6 +1267,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       }
     }
 
+
+    }
 
     // Transfer passengers connect to the airline's own flights only: on the flights that really connect (Phase 7.1,
     // the player's saved timetable), otherwise spread over the day's flights in this direction.

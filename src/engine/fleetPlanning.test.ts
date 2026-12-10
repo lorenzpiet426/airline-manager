@@ -80,9 +80,10 @@ describe('fleet planning (head of fleet)', () => {
     advance(state, world, simTime(2026, 7, 9));
     for (const w of state.finance[airlineId]!.history.slice(-8)) w.lines.revenue += 1_000_000;
     advance(state, world, simTime(2026, 7, 12));
-    const p = mg().proposals.find((x) => x.kind === 'acquire');
+    // Full routes may also bring a proposal for more flights on them (2026-12-10: rivals' overflow fills them); the
+    // aircraft for new routes is the one looked at here.
+    const p = mg().proposals.find((x) => x.kind === 'acquire' && x.params.reason === 'newRoute');
     expect(p).toBeDefined();
-    expect(p!.params.reason).toBe('newRoute');
     // A startup with a weak rating: leases, or used aircraft paid from plenty of own cash — no factory orders. Forecasts
     // are after crews, rent or ownership, and head office.
     const hows = (p!.options ?? [p!]).map((o) => String(o.params.how));
@@ -165,7 +166,7 @@ describe('fleet planning (head of fleet)', () => {
     advance(state, world, last.deadline + 2 * 24 * 60);
     expect(a().purchaseOptions!.length).toBe(0);
     expect(state.messages.some((m) => m.kind === 'optionLapsed')).toBe(true);
-  }, slow(300_000));
+  }, slow(480_000));
 
   it('several old aircraft of a kind: the head proposes a fleet plan order as a choice of types', () => {
     const { state, airlineId, mg } = airline('A320', 170, 2003, [6 * 60, 12 * 60], true, 1);
