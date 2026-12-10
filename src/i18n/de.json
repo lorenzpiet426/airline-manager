@@ -356,7 +356,10 @@
     "cmiShort": "Heute nicht genug Piloten für den Frachter von {{client}} ({{share}} % fehlen): Diese Stunden werden nicht bezahlt, und der Kunde vertraut dir weniger.",
     "designationApplied": "Antrag bei {{side}} auf Designierung für Flüge nach {{other}} gestellt{{by}}. Die Antwort kommt in 4–8 Wochen.",
     "designationGranted": "{{side}} hat deine Airline für Flüge nach {{other}} designiert: bis zu {{cap}} Flüge pro Woche.",
-    "designationRefused": "{{side}} hat die Designierung für {{other}} abgelehnt: Alle {{n}} Plätze sind vergeben ({{holders}}). Neuer Antrag in 6 Monaten."
+    "designationRefused": "{{side}} hat die Designierung für {{other}} abgelehnt: Alle {{n}} Plätze sind vergeben ({{holders}}). Neuer Antrag in 6 Monaten.",
+    "hushkitFitted": "{{registration}}: Hushkit wird eingebaut, ab {{until}} wieder im Einsatz (jetzt Kapitel 3).",
+    "noiseBanSoon": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ersetze ihn rechtzeitig.",
+    "noiseBanSoonKit": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ein Hushkit hält ihn im Einsatz (Flotte)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -599,7 +602,11 @@
     "designationRecent": "Vor Kurzem abgelehnt: Ein neuer Antrag geht 6 Monate nach der Ablehnung.",
     "tonnesInvalid": "Kaufe zwischen 100 und 5.000.000 Tonnen.",
     "notEts": "Es gibt noch keinen Emissionshandel für Airlines (ab 2012).",
-    "safInvalid": "Der freiwillige SAF-Anteil muss zwischen 0 und 20 % liegen."
+    "safInvalid": "Der freiwillige SAF-Anteil muss zwischen 0 und 20 % liegen.",
+    "nightQuota": "Nicht genug Nachtkontingent an diesem Flughafen.",
+    "noiseBanned": "Dieses Flugzeug ist zu laut: Kapitel-2-Jets sind an diesem Flughafen verboten (Hushkit einbauen oder ein anderes Flugzeug nehmen).",
+    "noiseNight": "Dieses Flugzeug ist nur knapp leise genug: Es darf hier nachts nicht starten oder landen.",
+    "noHushkit": "Für dieses Flugzeug gibt es kein Hushkit."
   },
   "fleet": {
     "title": "Flotte",
@@ -984,7 +991,8 @@
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
       "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
-      "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert."
+      "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
+      "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen."
     }
   },
   "timetable": {
@@ -4096,5 +4104,38 @@
     "taxesTitle": "Steuern der Fluggäste",
     "taxesNone": "Auf dieser Strecke keine Ticketsteuern.",
     "taxesNote": "Von den Reisenden zusätzlich zu deinem Tarif bezahlt (nicht dein Umsatz): Höhere Steuern bedeuten weniger Reisende, billige Urlaubstarife leiden am meisten."
+  },
+  "noise": {
+    "title": "Lärmregeln",
+    "cert": "Lärm",
+    "certValue": "{{chapter}} · {{margin}} EPNdB unter den Grenzwerten von Kapitel 3 · London-QC {{arr}} bei Landung / {{dep}} beim Start",
+    "chapter": {
+      "2": "Kapitel 2",
+      "3": "Kapitel 3",
+      "4": "Werte von Kapitel 4",
+      "14": "Werte von Kapitel 14"
+    },
+    "hushkitted": "mit Hushkit",
+    "ban": "Lärmverbot",
+    "bannedNow": "An Flughäfen in EU und USA verboten (Kapitel 2)",
+    "bannedFrom": "Ab {{from}} an Flughäfen in EU oder USA verboten (Kapitel 2)",
+    "hushkit": "Hushkit einbauen",
+    "hushkitAsk": "Ein Hushkit bringt es (knapp) auf Kapitel 3: {{price}}, {{days}} Tage in der Werft (seine Flüge fallen so lange aus).",
+    "hushkitConfirm": "Einbauen",
+    "charges": "Lärmentgelte",
+    "chargesValue": "Landeentgelt nach Lärmklasse: leiseste {{quiet}} %, lauteste {{noisy}} % des Durchschnitts; {{from}}–{{until}} × {{mult}}",
+    "quota": "Nachtkontingent",
+    "quotaSeason": "{{summer}} Bewegungen im Sommer, {{winter}} im Winter ({{windows}})",
+    "quotaWeek": "{{summer}} Bewegungen pro Woche ({{windows}})",
+    "quotaQc": "QC-Punkte {{summer}} Sommer / {{winter}} Winter",
+    "cap": "Jahresobergrenze",
+    "capValue": "{{cap}} Bewegungen pro Jahr",
+    "quotaTitle": "Nachtkontingente",
+    "quotaMovements": "Nachtbewegungen pro Woche (deine / erlaubt)",
+    "quotaPoints": "QC-Punkte pro Woche (deine / erlaubt)",
+    "quotaNone": "Keiner deiner Flughäfen hat ein Nachtkontingent.",
+    "quotaIntro": "An diesen Flughäfen ist in der Nacht pro Saison nur eine begrenzte Zahl an Starts und Landungen erlaubt (London zählt auch Lärmpunkte: eine laute 747 braucht 4 Punkte, ein leiser A320neo 0,25). Die Airlines dort nutzen fast alles; du behältst, was du schon fliegst, und kannst den Rest dazunehmen.",
+    "quotaNote": "Nachtkontingent in {{airport}}: Das braucht {{movements}} Nachtbewegungen pro Woche, dein Anteil erlaubt {{allowed}}.",
+    "quotaNoteQc": "Nachtkontingent in {{airport}}: Das braucht {{movements}} Nachtbewegungen und {{qc}} QC-Punkte pro Woche, dein Anteil erlaubt {{allowed}} Bewegungen und {{allowedQc}} Punkte."
   }
 }

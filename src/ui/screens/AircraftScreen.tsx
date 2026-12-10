@@ -1,4 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
+import { noiseOf } from '../../engine/noise';
+import { noiseText } from '../fleet/NoiseFacts';
 import { useTranslation } from 'react-i18next';
 import { AIRCRAFT_TYPES, isFreighter, isInService, listPriceUsd, PRICE_YEAR, type AircraftCategory, type AircraftType } from '../../data/aircraft';
 import { orderBlock } from '../../data/factory';
@@ -157,6 +159,7 @@ function TypeDetail({ type }: { type: AircraftType }) {
     [t('types.mtow'), `${formatNumber(language, type.mtowKg / 1000, 1)} t`],
     [t('fleet.takeoff'), `${formatNumber(language, type.takeoffM)} m`],
     [t('types.etops'), type.etopsMin >= 420 ? t('types.etopsMulti') : type.etopsMin ? t('types.etopsMin', { min: type.etopsMin }) : t('types.etopsNone')],
+    [t('noise.cert'), noiseText(t, noiseOf(type))],
     [t('types.fuel'), `${formatNumber(language, type.fuelKgPerHour)} kg/h`],
     [t('fleet.listPrice'), t('types.priceThen', { price: usd(type.listPriceUsdM * 1e6), year: priceYear })],
   ];

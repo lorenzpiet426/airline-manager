@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
 import { benchmarkFreeShare, carbonUsd, climateFareUsd, flightClimate, fx2024, jetUsdPerKg, realCarbonPrices, safPull, taxDemandFactor, type ClimateContext } from './climate';
 import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
@@ -1293,7 +1294,16 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // Landing fee per tonne of MTOW at the arrival airport, passenger fee at the departure airport; take-offs and
     // landings in a night quota period pay double landing fees (night noise charges, Phase 7.2).
     const year = date.getUTCFullYear();
-    const night = curfewAtTime(A.id, f.dep, year)?.kind === 'quota' || curfewAtTime(B.id, info[i]!.arr, year)?.kind === 'quota' ? 2 : 1;
+    // Noise-based charges (Phase 12.3): the landing fee by the aircraft's noise class at airports that charge by noise,
+    // and their own night surcharges (else the double fee of a quota period).
+    const margin = typeMargin(f.type);
+    const nightOf = (x: Airport, minute: number) => {
+      const c = noiseChargesAt(x.id, time);
+      if (c) return (noiseChargeFactor(x.id, 10, minute, time) ?? 1) / c.factors[2]!;
+      return curfewAtTime(x.id, minute, year)?.kind === 'quota' ? 2 : 1;
+    };
+    const classB = noiseChargesAt(B.id, time) ? (noiseChargeFactor(B.id, margin, 720, time) ?? 1) : 1;
+    const night = classB * Math.max(nightOf(A, f.dep), nightOf(B, info[i]!.arr));
     // Low-cost airlines get deals at secondary airports (Phase 11.2): a share off charges and handling.
     const offA = ctx.model?.airportDiscount(A) ?? 0;
     const offB = ctx.model?.airportDiscount(B) ?? 0;

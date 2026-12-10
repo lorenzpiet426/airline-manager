@@ -359,6 +359,11 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
+      // Noise rules (Phase 12.3)
+      case 'hushkitFitted':
+        return t('msg.hushkitFitted', { registration: p.registration, until: date(p.until) });
+      case 'noiseBanSoon':
+        return t(Number(p.hushkit) ? 'msg.noiseBanSoonKit' : 'msg.noiseBanSoon', { registration: p.registration, airport: p.airport, from: String(p.from) });
       case 'startupNoPlan':
         return t('msg.startupNoPlan', { hub: p.hub, model: t(`business.model.${p.model}`) });
       // Own subsidiaries (Phase 11.3)

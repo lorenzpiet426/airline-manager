@@ -7,6 +7,7 @@
 //    airport — get priority for half of the slots that come free), or bought where trading is allowed (UK, US).
 //  - Use it or lose it: a slot series used less than 80 % of the weeks of a season goes back to the pool.
 // The other airlines don't hold explicit slots: the airport's `use` (how full its peak hours are) stands for them.
+import { capFactor } from './noise';
 import { groupIds } from './group';
 import { demandIndex } from '../data/economyHistory';
 import { fractionalYearOf } from '../data/eras';
@@ -64,7 +65,9 @@ function hourFill(use: number, hour: number): number {
 export function freeSlots(state: GameState, world: EngineWorld, airportId: string, hourOfWeek: number): number {
   const a = slotAirport(airportId);
   if (!a) return Infinity;
-  const total = Math.floor(a.capacity * (1 - slotUse(world, airportId, state.time) * hourFill(a.use, hourOfWeek % 24)));
+  // A yearly movement cap other than today's scales the capacity (Phase 12.3).
+  const cap = capFactor(airportId, state.time);
+  const total = Math.floor(a.capacity * cap - a.capacity * slotUse(world, airportId, state.time) * hourFill(a.use, hourOfWeek % 24));
   return Math.max(0, total - (state.slots?.[airportId]?.held[hourOfWeek] ?? 0));
 }
 

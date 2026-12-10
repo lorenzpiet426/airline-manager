@@ -1452,3 +1452,30 @@ Hand-entered in `src/data/climate.ts` (facts from public sources; no dataset cop
 - **Calibration after 12.2:** Austrian, Ryanair, the decade and first-winter checks still pass. A Chicago start-up's
   best plan (with flights to Europe) became borderline because France's TSBA (2025) and Denmark's new tax (2025) raised
   long-haul taxes by about $40–60 a ticket.
+
+## Noise rules (Phase 12.3, 2026-12-10)
+Hand-entered in `src/data/noise.ts` and `src/data/curfews.ts` (facts from public sources; no dataset copied).
+- **Noise chapters per type:** ICAO Annex 16 Vol. I (Chapter 2 / 3 / 4 / 14); each type's cumulative margin below the
+  Chapter 3 limits is modelled from EASA type-certificate noise data sheets and the engine generation (e.g. A320neo
+  18 EPNdB, A320ceo 12, 747-400 8, MD-80 5, 727-200 Chapter 2). Hush kits (Quiet 707, FedEx/Raisbeck 727, Nordam 737-200,
+  ABS DC-9, Stage 3 One-Eleven) at modelled prices of about $1.5–3 m (mid-1990s dollars).
+- **Chapter 2 bans:** USA Airport Noise and Capacity Act 1990 (Stage 2 above 75,000 lb from 31 Dec 1999), FAA
+  Modernization and Reform Act 2012 (all Stage 2 jets from 31 Dec 2015); EU Council Directive 92/14/EEC (1 Apr 2002, also
+  EEA and Switzerland); Canada, Australia, New Zealand and Japan in 2002 (modelled date). Concorde exempt.
+- **Marginally compliant aircraft:** Directive 2002/30/EC (< 5 EPNdB) and Regulation (EU) 598/2014 (< 10 EPNdB from
+  13 June 2016): modelled as no take-offs or landings in the night period at EU airports with night rules.
+- **Noise charges:** which airports charge landing fees by noise class (Heathrow, Gatwick, Stansted, German airports,
+  Vienna, Zurich, Geneva, Amsterdam, Brussels, Paris, Nice, Nordic and Spanish/Italian airports, Dublin, Tokyo,
+  Osaka-Kansai, Sydney) from their published charges; the class factors and night multipliers are modelled so that a
+  typical aircraft pays the airport's average fee (the 2024 calibration is unchanged).
+- **Night quotas:** UK Department for Transport, night flight restrictions at Heathrow, Gatwick and Stansted (decision of
+  Dec 2024, unchanged Oct 2025 – Oct 2028; movements and Quota Count points per season). Frankfurt 133 movements a night
+  on yearly average (planning approval). Amsterdam 32,000 night movements a year, 27,000 from 1 Nov 2025 (Airport Traffic
+  Decree; kept by the Council of State on 11 Mar 2026). Brussels 16,000 night slots a year, Lisbon 91 a week, Dublin 65 a
+  night. QC bands from the DfT; each type's QC is modelled from its weight and margin (fitted to A320neo 0.25, A320ceo
+  0.5, 777-300ER 2, 747-400 4, A380 2). Newcomers get what the incumbents leave (3–10 %), flights already flying keep
+  their share.
+- **Movement caps:** Heathrow 480,000 (2008 T5 condition), Amsterdam 500,000 / 478,000 (1 Nov 2025, struck down
+  11 Mar 2026), London City 120,000 / 111,000.
+- **More curfews** (23 airports added): Wikipedia "Night flying restrictions" and the airports' pages; times marked
+  "modelled" in the notes are approximations.

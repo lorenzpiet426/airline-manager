@@ -84,7 +84,7 @@ const signed = (factor: number) => {
 type Editing = { mode: 'new' } | { mode: 'edit'; routeId: string } | null;
 
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
-const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap']);
+const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
 
 export function NetworkScreen() {
   const { t } = useTranslation();
@@ -366,6 +366,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   const [requested, setRequested] = useState(false);
   // Phase 12.1: the agreement whose weekly flights a refused plan would exceed.
   const [rightsOver, setRightsOver] = useState<{ side: string; other: string; allowed: number; used: number } | null>(null);
+  const [nightOver, setNightOver] = useState<{ airport: string; movements: number; allowedMovements: number; qc: number; allowedQc: number } | null>(null);
 
   const hub = world?.airportById.get(originId);
   const dest = destinationId ? world?.airportById.get(destinationId) : undefined;
@@ -503,6 +504,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       setError(result.error);
       setShortfall(result.slots ?? null);
       setRightsOver(result.rights ?? null);
+      setNightOver(result.nightQuota ?? null);
       setRequested(false);
     }
   };
@@ -654,6 +656,17 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
         {engineWorld && hub && dest && !route && <RightsNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
         {hub && dest && <TaxesNote game={game} from={hub} to={dest} fareUsd={forecast ? classMarketFare('Y') : 0} />}
         {shown && !RIGHTS_SHOWN.has(shown) && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
+        {shown === 'nightQuota' && nightOver && (
+          <p className="notice notice--error">
+            {t(Number.isFinite(nightOver.allowedQc) ? 'noise.quotaNoteQc' : 'noise.quotaNote', {
+              airport: engineWorld?.airportById.get(nightOver.airport)?.iata ?? nightOver.airport,
+              movements: nightOver.movements,
+              allowed: nightOver.allowedMovements,
+              qc: nightOver.qc,
+              allowedQc: nightOver.allowedQc,
+            })}
+          </p>
+        )}
         {shown === 'rightsCap' && rightsOver && (
           <p className="notice notice--error">{t('rights.capNote', { side: rightsOver.side, other: rightsOver.other, allowed: rightsOver.allowed, used: rightsOver.used })}</p>
         )}

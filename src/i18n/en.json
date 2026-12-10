@@ -356,7 +356,10 @@
     "cmiShort": "Not enough pilots for {{client}}'s freighter today ({{share}} % short): those hours aren't paid, and the client trusts you less.",
     "designationApplied": "Applied to {{side}} for a designation on flights to {{other}}{{by}}. The answer comes in 4–8 weeks.",
     "designationGranted": "{{side}} designated your airline for flights to {{other}}: up to {{cap}} flights a week.",
-    "designationRefused": "{{side}} refused the designation for {{other}}: all {{n}} places are taken ({{holders}}). Apply again in 6 months."
+    "designationRefused": "{{side}} refused the designation for {{other}}: all {{n}} places are taken ({{holders}}). Apply again in 6 months.",
+    "hushkitFitted": "{{registration}}: hush kit being fitted, back in service on {{until}} (now Chapter 3).",
+    "noiseBanSoon": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). Replace it in time.",
+    "noiseBanSoonKit": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). A hush kit would keep it flying (Fleet)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -599,7 +602,11 @@
     "designationRecent": "Refused not long ago: apply again 6 months after the refusal.",
     "tonnesInvalid": "Buy between 100 and 5,000,000 tonnes.",
     "notEts": "There is no emissions trading for airlines yet (from 2012).",
-    "safInvalid": "The voluntary SAF share must be between 0 and 20 %."
+    "safInvalid": "The voluntary SAF share must be between 0 and 20 %.",
+    "nightQuota": "Not enough night quota at this airport.",
+    "noiseBanned": "This aircraft is too loud: Chapter 2 jets are banned at this airport (fit a hush kit or use another aircraft).",
+    "noiseNight": "This aircraft is only marginally quiet enough: it may not take off or land here at night.",
+    "noHushkit": "There is no hush kit for this aircraft."
   },
   "fleet": {
     "title": "Fleet",
@@ -984,7 +991,8 @@
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
       "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
-      "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled."
+      "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
+      "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps."
     }
   },
   "timetable": {
@@ -4096,5 +4104,38 @@
     "taxesTitle": "Taxes passengers pay",
     "taxesNone": "No ticket taxes on this route.",
     "taxesNote": "Paid by travellers on top of your fare (not your revenue): higher taxes mean fewer travellers, cheap holiday fares suffer most."
+  },
+  "noise": {
+    "title": "Noise rules",
+    "cert": "Noise",
+    "certValue": "{{chapter}} · {{margin}} EPNdB below the Chapter 3 limits · London QC {{arr}} arriving / {{dep}} leaving",
+    "chapter": {
+      "2": "Chapter 2",
+      "3": "Chapter 3",
+      "4": "Chapter 4 levels",
+      "14": "Chapter 14 levels"
+    },
+    "hushkitted": "hush kit fitted",
+    "ban": "Noise ban",
+    "bannedNow": "Banned from EU and US airports (Chapter 2)",
+    "bannedFrom": "Banned from EU or US airports from {{from}} (Chapter 2)",
+    "hushkit": "Fit a hush kit",
+    "hushkitAsk": "A hush kit brings it to Chapter 3 (barely): {{price}}, {{days}} days in the shop (its flights are cancelled meanwhile).",
+    "hushkitConfirm": "Fit it",
+    "charges": "Noise charges",
+    "chargesValue": "Landing fee by noise class: quietest {{quiet}} %, noisiest {{noisy}} % of the average; {{from}}–{{until}} × {{mult}}",
+    "quota": "Night quota",
+    "quotaSeason": "{{summer}} movements in summer, {{winter}} in winter ({{windows}})",
+    "quotaWeek": "{{summer}} movements a week ({{windows}})",
+    "quotaQc": "QC points {{summer}} summer / {{winter}} winter",
+    "cap": "Yearly cap",
+    "capValue": "{{cap}} movements a year",
+    "quotaTitle": "Night quotas",
+    "quotaMovements": "Night movements a week (yours / allowed)",
+    "quotaPoints": "QC points a week (yours / allowed)",
+    "quotaNone": "None of your airports has a night quota.",
+    "quotaIntro": "At these airports only a limited number of take-offs and landings is allowed in the night period each season (London also counts noise points: a loud 747 uses 4 points, a quiet A320neo 0.25). The airlines flying there use almost all of it; you keep what you already fly and can add what is left.",
+    "quotaNote": "Night quota at {{airport}}: this needs {{movements}} night movements a week, your share allows {{allowed}}.",
+    "quotaNoteQc": "Night quota at {{airport}}: this needs {{movements}} night movements and {{qc}} QC points a week, your share allows {{allowed}} movements and {{allowedQc}} points."
   }
 }

@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { curfewsAt } from '../../data/curfews';
+import { movementCap, noiseChargesAt, quotaAt } from '../../engine/noise';
+import { fromDate } from '../../engine/time';
 import { slotAirport } from '../../data/slots';
 import type { Airport, Country } from '../../data/types';
 import { useSettings } from '../../settings/settings';
@@ -23,6 +25,11 @@ export function AirportPanel({ airport, country, onClose }: { airport: Airport; 
   // Phase 7.2: slot coordination and night rules as they are today.
   const slot = slotAirport(airport.id);
   const rules = curfewsAt(airport.id, new Date().getUTCFullYear());
+  // Phase 12.3: noise charges, night quota, yearly movement cap.
+  const now = fromDate(new Date());
+  const charges = noiseChargesAt(airport.id, now);
+  const quota = quotaAt(airport.id, now);
+  const cap = movementCap(airport.id, now);
 
   return (
     <aside className="airport-panel" aria-label={airport.name}>
@@ -84,6 +91,36 @@ export function AirportPanel({ airport, country, onClose }: { airport: Airport; 
         )}
       </section>
 
+      {(charges || quota || cap) && (
+        <section className="airport-panel__section">
+          <h3>{t('noise.title')}</h3>
+          <dl className="facts">
+            {charges && (
+              <>
+                <dt>{t('noise.charges')}</dt>
+                <dd className="small">
+                  {t('noise.chargesValue', { quiet: Math.round(charges.factors[0] * 100), noisy: Math.round(charges.factors[4] * 100), from: charges.night.from, until: charges.night.until, mult: n(charges.night.mult) })}
+                </dd>
+              </>
+            )}
+            {quota && (
+              <>
+                <dt>{t('noise.quota')}</dt>
+                <dd className="small">
+                  {t(quota.perWeek ? 'noise.quotaWeek' : 'noise.quotaSeason', { summer: n(Math.round(quota.movements[0])), winter: n(Math.round(quota.movements[1])), windows: quota.windows.map(([a, b]) => `${a}–${b}`).join(', ') })}
+                  {quota.qc && ` · ${t('noise.quotaQc', { summer: n(quota.qc[0]), winter: n(quota.qc[1]) })}`}
+                </dd>
+              </>
+            )}
+            {cap && (
+              <>
+                <dt>{t('noise.cap')}</dt>
+                <dd className="mono small">{t('noise.capValue', { cap: n(cap) })}</dd>
+              </>
+            )}
+          </dl>
+        </section>
+      )}
       {(slot || rules.length > 0) && (
         <section className="airport-panel__section">
           <h3>{t('airport.section.slots')}</h3>

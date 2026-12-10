@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { quotaAt, quotaLimits, quotaUse } from '../../engine/noise';
 import { useTranslation } from 'react-i18next';
 import { curfewsAt } from '../../data/curfews';
 import { slotAirport } from '../../data/slots';
@@ -38,6 +39,18 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
     for (const r of Object.values(game.routes)) if (r.airlineId === airline.id) ids.add(r.destinationId);
     return [...ids].flatMap((id) => curfewsAt(id, year).map((c) => ({ ...c, id })));
   }, [game.routes, airline, year]);
+  // Night quotas (Phase 12.3): the airline's weekly night movements and London's QC points against its share.
+  const quotas = useMemo(() => {
+    const ids = new Set<string>([airline.hubId, ...Object.values(game.routes).filter((r) => r.airlineId === airline.id).map((r) => r.destinationId)]);
+    return [...ids].flatMap((id) => {
+      const q = quotaAt(id, game.time);
+      if (!q) return [];
+      const use = quotaUse(game, world, airline.id, id);
+      const lim = quotaLimits(q, game.time);
+      const held = airline.nightQuota?.[id] ?? use;
+      return [{ id, use, windows: q.windows.map(([a, b]) => `${a}–${b}`).join(', '), allowedMovements: Math.max(held.movements, use.movements) + lim.freeMovements, allowedQc: Math.max(held.qc, use.qc) + lim.freeQc }];
+    });
+  }, [game, world, airline]);
   const when = formatGameDate(language, toDate(nextSeasonStart(game.time)), false);
 
   return (
@@ -102,6 +115,35 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
           <p className="muted">{t('slots.noCurfews')}</p>
         )}
         <p className="muted small">{t('slots.curfewNote')}</p>
+      </Panel>
+      <Panel title={t('noise.quotaTitle')} code="QUOTA">
+        {quotas.length ? (
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t('slots.airport')}</th>
+                  <th>{t('slots.hours')}</th>
+                  <th className="num">{t('noise.quotaMovements')}</th>
+                  <th className="num">{t('noise.quotaPoints')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {quotas.map((r) => (
+                  <tr key={r.id}>
+                    <td className="mono">{code(r.id)}</td>
+                    <td className="mono small">{r.windows}</td>
+                    <td className="num mono">{`${r.use.movements} / ${Math.floor(r.allowedMovements)}`}</td>
+                    <td className="num mono">{Number.isFinite(r.allowedQc) ? `${formatNumber(language, r.use.qc, 2)} / ${formatNumber(language, r.allowedQc, 1)}` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="muted">{t('noise.quotaNone')}</p>
+        )}
+        <p className="muted small">{t('noise.quotaIntro')}</p>
       </Panel>
     </>
   );

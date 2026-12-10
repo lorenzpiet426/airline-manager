@@ -9,6 +9,7 @@
 // Series and ad-hoc flights become a charter route (Route.charter) while the contract runs, so crews, maintenance,
 // delays, slots, the map and the accounts treat them like other flights; they sell no tickets and carry no connecting
 // passengers. Before and after, the contract's times keep the aircraft busy in the timetable checks.
+import { noiseProblem } from './noise';
 import { ACMI_PROVIDERS, ACMI_PROVIDERS_SINCE, CHARTER, HOLIDAY_AIRPORTS, LAPLAND_AIRPORTS, referenceType, SKI_AIRPORTS, TOUR_OPERATORS, type AdhocClient, type CharterSeason } from '../data/charter';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import type { Airport } from '../data/types';
@@ -53,7 +54,7 @@ export type CharterError =
   | 'noTypeRating' | 'notFreighter'
   | 'tenderUnknown' | 'tenderClosed' | 'priceInvalid' | 'aircraftUnknown' | 'aircraftElsewhere' | 'aircraftTooSmall' | 'aircraftWrongSize'
   | 'aircraftNotReady' | 'timeInvalid' | 'outsideWindow' | 'aircraftBusy' | 'aircraftHasFlights' | 'routeNotFlown' | 'contractUnknown'
-  | 'noCertificate' | 'range' | 'runwayOrigin' | 'runwayDestination' | 'etops' | 'curfewHub' | 'curfewDestination' | 'blockTooBig';
+  | 'noCertificate' | 'range' | 'runwayOrigin' | 'runwayDestination' | 'etops' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'blockTooBig';
 
 // ─── Small helpers ───────────────────────────────────────────────────────────────
 
@@ -450,6 +451,8 @@ export function checkBid(state: GameState, world: EngineWorld, tender: CharterTe
   const spec = { dep, days: tender.days, groundMin: Math.max(turn, tender.groundMin ?? 0) };
   const curfew = curfewProblem(world, type.id, route, spec, tender.from);
   if (curfew) return curfew;
+  const noise = noiseProblem(world, aircraft, route, spec, tender.from);
+  if (noise) return noise;
   const mine = busyIntervals(world, type.id, route, spec, turn);
   const others = [
     ...pairsOfAircraft(state, aircraft.id).flatMap((p) => {

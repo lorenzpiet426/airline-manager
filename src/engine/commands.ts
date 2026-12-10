@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { chapter2Ban, ensureNightQuota, fitHushkit, quotaExceeded, quotaUsage } from './noise';
 import { buyPermits, setSaf } from './climate';
 import { applyDesignation, applyForRoutes, capExceeded, ensureRights, routeRightsProblem, usageNow, type DesignationError, type RightsError } from './trafficRights';
 import { clearCargoRate, setCargoRate, validRate } from './cargo';
@@ -575,6 +576,13 @@ export interface ApplyDesignation {
   payload: { side: string; other: string };
 }
 
+/** Noise (Phase 12.3): a hush kit for a Chapter 2 jet. */
+export interface FitHushkit {
+  type: 'FitHushkit';
+  airlineId: string;
+  payload: { aircraftId: string };
+}
+
 /** Climate (Phase 12.2): buy EU emission permits ahead; set the voluntary SAF share (0 … 0.2). */
 export interface ClimateCommand {
   type: 'BuyPermits' | 'SetSaf';
@@ -599,7 +607,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -614,6 +622,10 @@ export type CommandError =
   | RightsError
   | DesignationError
   | 'rightsCap'
+  | 'nightQuota'
+  | 'noiseBanned'
+  | 'noiseNight'
+  | 'noHushkit'
   | 'tonnesInvalid'
   | 'notEts'
   | 'safInvalid'
@@ -683,7 +695,7 @@ export type CommandError =
   | 'noCertificate';
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
-export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall; rights?: { side: string; other: string; allowed: number; used: number } };
+export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall; rights?: { side: string; other: string; allowed: number; used: number }; nightQuota?: { airport: string; movements: number; allowedMovements: number; qc: number; allowedQc: number } };
 
 const fail = (error: CommandError): CommandResult => ({ ok: false, error });
 
@@ -706,6 +718,9 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   // Traffic rights (Phase 12.1): flights a week used under each bilateral agreement before the change.
   ensureRights(state, world);
   const rightsBefore = airline ? usageNow(state, world, airline) : new Map<string, number>();
+  ensureNightQuota(state, world);
+  const quotaBefore = airline ? quotaUsage(state, world, airline) : new Map();
+  const nightHeld = airline?.nightQuota ? structuredClone(airline.nightQuota) : undefined;
   const undo = (result: CommandResult): CommandResult => {
     state.routes = before.routes;
     state.flights = before.flights;
@@ -719,6 +734,15 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   if (!result.ok) return result;
   const over = airline ? capExceeded(state, world, airline, rightsBefore) : null;
   if (over) return undo({ ok: false, error: 'rightsCap', rights: over });
+  // Night quotas (Phase 12.3).
+  const night = airline ? quotaExceeded(state, world, airline, quotaBefore) : null;
+  if (night) {
+    if (airline) {
+      if (nightHeld) airline.nightQuota = nightHeld;
+      else delete airline.nightQuota;
+    }
+    return undo({ ok: false, error: 'nightQuota', nightQuota: night });
+  }
   const shortfall = acquireSlots(state, world, airlineId);
   if (shortfall) return undo({ ok: false, error: 'noSlot', slots: shortfall });
   // Enough gates at the hub for the busiest moment (remote stands are rented as needed, Phase 7.3).
@@ -958,6 +982,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (mode !== 'off' && mode !== 'planned' && mode !== 'all') return fail('delegationInvalid');
       airline.occ = { wetLease: mode };
       return { ok: true };
+    }
+    case 'FitHushkit': {
+      const error = fitHushkit(state, command.airlineId, command.payload.aircraftId);
+      return error ? fail(error) : { ok: true };
     }
     case 'BuyPermits': {
       const error = buyPermits(state, command.airlineId, command.payload.tonnes ?? 0);
@@ -1453,6 +1481,8 @@ export function validateRoute(
   if (isFreighter(type) !== !!freight) return freight ? 'freighterNeeded' : 'passengerAircraftNeeded';
   const problem = checkLegs(world, type, { originId: from.id, destinationId: to.id, ...(freight ? { freight } : {}) });
   if (problem) return problem;
+  // Chapter 2 jets banned at either end (Phase 12.3).
+  if ([from, to, ...(via ? [via] : [])].some((x) => chapter2Ban(type, aircraft, x.country, state.time))) return 'noiseBanned';
   const km = via ? distanceKm(from, via) + distanceKm(via, to) : distanceKm(from, to);
   const hours = aircraftHours(state, aircraft.id, exceptRouteId, season) + roundTripHours(type, km) * settings.frequency;
   if (hours > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return 'aircraftBusy';

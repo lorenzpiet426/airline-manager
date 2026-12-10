@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { noiseDailyStep } from './noise';
 import { bookClimate, climateDailyStep, climateOf } from './climate';
 import { rightsDailyStep } from './trafficRights';
 import { groupDailyStep, groupExtra } from './group';
@@ -151,6 +152,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // Traffic rights: governments answer designation applications (Phase 12.1).
   rightsDailyStep(state, world);
   climateDailyStep(state);
+  noiseDailyStep(state, world);
   // Flights open for sale and today's bookings (Phase 9.3).
   bookingsDailyStep(state, world);
   if (startOfWeek(state.time) === state.time) {

@@ -329,7 +329,7 @@ conversions, **11.5c** ✅ cargo contracts (hard blocks for forwarders, freighte
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
 Split (2026-12-10): **12.1** ✅ traffic rights (real agreements, modelled bilaterals, freedoms); **12.2** ✅ climate costs (EU ETS,
-CORSIA, SAF quotas, passenger taxes); **12.3** noise rules; **12.4** Hardcore depth.
+CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** Hardcore depth.
 
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
@@ -616,6 +616,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 12.2: **permits bought automatically + optional buying ahead** (treasury pays each day's permits at the market price; bought permits are used first, the difference booked in the climate line) | Owner choice (recommended) |
 | 2026-12-10 | 12.2: **SAF mandate + voluntary extra** (up to 20 % of all fuel, at the SAF premium; business travellers a little more likely to choose you) | Owner choice (recommended) |
 | 2026-12-10 | 12.2: **realistic ticket taxes** (paid by travellers on top of the fare, not revenue; fewer travellers when taxes rise, leisure most; route planner lists them) | Owner choice (recommended) |
+| 2026-12-10 | 12.3: **real noise chapters + bans** (Chapter 2 out of the US 2000/2016 and EU 2002, hush kits where they existed, marginal Chapter 3 aircraft kept out of EU airports at night) | Owner choice (recommended) |
+| 2026-12-10 | 12.3: **noise charges by class and time** (landing fees up or down by noise class at airports that charge so, real night surcharges; average unchanged) | Owner choice (recommended) |
+| 2026-12-10 | 12.3: **real night quota systems** (London movements + QC points per season, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin; newcomers get what is left, flights already flying keep theirs) | Owner choice (recommended) |
+| 2026-12-10 | 12.3: **yearly movement caps and 23 more curfew airports** | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1975,6 +1979,25 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 79 (Phase 12.3: noise rules) ✅
+- Owner decisions (all recommended): real chapters + bans, charges by noise class and time, real night quotas, movement
+  caps and more curfews (§7).
+- Data `src/data/noise.ts` (noise margin per type, hush kits, Chapter 2 bans US/EU/others, EU marginal rules 2002/2016,
+  noise charges at 30 airports, night quotas LHR/LGW/STN (movements + QC per season), FRA, AMS (27,000 from Nov 2025),
+  BRU, LIS, DUB; movement caps LHR/AMS/LCY); 23 more curfew airports in `src/data/curfews.ts`.
+- Engine `src/engine/noise.ts`: `noiseOf` (chapter, margin, QC arriving/leaving), `chapter2Ban`, `noiseProblem`
+  (banned or marginal aircraft at night in the EU; in `validateSpecs`, Simple `validateRoute`, charter bids),
+  `noiseCancels` (banned tail doesn't fly, `plannedFlights`), `noiseChargeFactor` (landing fee by class + night
+  multiplier in `routeWeek`, replacing the flat ×2 where an airport charges by noise), night quotas (`quotaUse`,
+  `quotaLimits`, `quotaExceeded` in `withSlots` → error `nightQuota`; `Airline.nightQuota` shares, flights already flying
+  keep theirs), `capFactor` in `freeSlots`, hush kits (`FitHushkit`, cash + shop days, `Aircraft.hushkit`), weekly
+  warnings a year before a ban (`noiseBanSoon`). No save version change.
+- UI: fleet cards and the aircraft encyclopedia show the noise class and QC; hush kit button; Slots tab "Night quotas";
+  airport panel noise charges / quota / cap; planner quota note; Data sources credit; EN/DE.
+- Tests: `noise.test.ts` (5).
+- Known: AI airlines aren't limited by noise rules (their results are calibrated); QC per type modelled from weight and
+  margin; Frankfurt's and others' detailed noise-class lists simplified to five bands.
 
 ### 2026-12-10 — Session 78 (Phase 12.2: climate costs and ticket taxes) ✅
 - Owner decisions (all recommended): automatic permits + optional buying ahead, SAF mandate + voluntary extra, realistic

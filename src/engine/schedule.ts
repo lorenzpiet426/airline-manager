@@ -2,6 +2,7 @@
 // departure time on certain weekdays, a ground time at the destination, and the return flight. In Simple scheduling
 // the game plans the pairs itself from the weekly frequency; in Detailed scheduling the player sets every pair.
 // Times are hub local time, like published timetables; the airports' time zones turn them into UTC.
+import { noiseCancels, noiseProblem } from './noise';
 import { minTurn } from './businessModel';
 import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
@@ -35,7 +36,7 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
+export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
 
 /** Time on the ground at a freighter route's stop (unloading part of the freight, loading more, fuel; Phase 11.5b). */
 export const STOP_MIN = 75;
@@ -159,7 +160,7 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
       (!includeDelivering &&
         (aircraft.status !== 'active' ||
           tail === null ||
-          (flier && (grounded(flier, time) || aogCancels(world, route, pair, flier, time))) ||
+          (flier && (grounded(flier, time) || aogCancels(world, route, pair, flier, time) || noiseCancels(world, flier, route, time))) ||
           (tail !== 'wet' && !flier) ||
           closureCancelsPair(state, world, route, pair, time) ||
           crewCancelsPair(state, world, route, pair, time) ||
@@ -262,6 +263,9 @@ export function validateSpecs(
     if (problem) return { error: problem, index: i };
     const curfew = curfewProblem(world, type.id, route, spec, state.time);
     if (curfew) return { error: curfew, index: i };
+    // Noise rules (Phase 12.3): Chapter 2 bans and night limits for marginally compliant aircraft.
+    const noise = noiseProblem(world, aircraft, route, spec, state.time);
+    if (noise) return { error: noise, index: i };
     // The aircraft can't be in two places: other routes' pairs and this route's other pairs.
     // Routes flying in another season don't use the aircraft at the same time (2026-12-10).
     const others = pairsOfAircraft(state, aircraft.id)

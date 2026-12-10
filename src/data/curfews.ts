@@ -53,6 +53,31 @@ export const CURFEWS: readonly Curfew[] = [
   { id: 'KSAN', kind: 'ban', from: '23:30', until: '06:30', note: 'San Diego: no departures 23:30–06:30' },
   { id: 'KLGB', kind: 'ban', from: '23:00', until: '07:00', note: 'Long Beach: noise curfew' },
   { id: 'CYTZ', kind: 'ban', from: '23:00', until: '06:45', note: 'Toronto Billy Bishop: curfew' },
+  // Added in Phase 12.3 (2026-12-10), from Wikipedia "Night flying restrictions", the airports' noise pages and national
+  // rules; times marked "modelled" are approximations of more detailed rules.
+  { id: 'LOWS', kind: 'ban', from: '23:00', until: '06:00', note: 'Salzburg: no scheduled jet flights at night (modelled times)' },
+  { id: 'LOWI', kind: 'ban', from: '23:00', until: '06:00', note: 'Innsbruck: night flight ban (modelled times)' },
+  { id: 'EDDW', kind: 'ban', from: '23:00', until: '06:00', note: 'Bremen: night restrictions for jets (modelled times)' },
+  { id: 'LFSB', kind: 'ban', from: '00:00', until: '05:00', note: 'Basel-Mulhouse: no scheduled take-offs at night' },
+  { id: 'LFSB', kind: 'quota', from: '23:00', until: '00:00', note: 'Basel-Mulhouse: restricted hour before midnight' },
+  { id: 'LFMN', kind: 'quota', from: '23:30', until: '06:00', since: 2003, note: 'Nice: night restrictions, noisier aircraft banned' },
+  { id: 'LIRA', kind: 'ban', from: '23:30', until: '06:00', since: 2008, note: 'Rome Ciampino: night closure (modelled times)' },
+  { id: 'LPPT', kind: 'quota', from: '00:00', until: '06:00', since: 2004, note: 'Lisbon: 91 night movements a week' },
+  { id: 'EHRD', kind: 'ban', from: '23:00', until: '07:00', note: 'Rotterdam The Hague: closed at night' },
+  { id: 'EHEH', kind: 'ban', from: '23:00', until: '06:00', note: 'Eindhoven: closed at night' },
+  { id: 'EPWA', kind: 'quota', from: '23:30', until: '05:30', since: 2011, note: 'Warsaw Chopin: night restrictions (limited use)' },
+  { id: 'LKPR', kind: 'quota', from: '00:00', until: '05:00', note: 'Prague: night restrictions (modelled times)' },
+  { id: 'EGCC', kind: 'quota', from: '23:30', until: '06:00', note: 'Manchester: night quota period' },
+  { id: 'EGBB', kind: 'quota', from: '23:30', until: '06:00', note: 'Birmingham: night quota period' },
+  { id: 'EGGW', kind: 'quota', from: '23:30', until: '06:00', note: 'London Luton: night quota period' },
+  { id: 'RJFF', kind: 'ban', from: '22:00', until: '07:00', note: 'Fukuoka: closed at night (city-centre airport)' },
+  { id: 'NZWN', kind: 'ban', from: '00:00', until: '06:00', note: 'Wellington: curfew' },
+  { id: 'YBCG', kind: 'ban', from: '23:00', until: '06:00', note: 'Gold Coast: curfew' },
+  { id: 'SBSP', kind: 'ban', from: '23:00', until: '06:00', note: 'São Paulo Congonhas: closed 23:00–06:00' },
+  { id: 'SBRJ', kind: 'ban', from: '23:00', until: '06:00', note: 'Rio de Janeiro Santos Dumont: closed at night' },
+  { id: 'CYYZ', kind: 'quota', from: '00:30', until: '06:30', note: 'Toronto Pearson: night flight budget (Transport Canada)' },
+  { id: 'KDCA', kind: 'quota', from: '22:00', until: '07:00', note: 'Washington National: night noise rules (quiet aircraft only)' },
+  { id: 'KSJC', kind: 'quota', from: '23:30', until: '06:30', note: 'San José: curfew for aircraft above 89 EPNdB' },
 ];
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));

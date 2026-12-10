@@ -82,6 +82,8 @@ export interface Airline {
   business?: BusinessSetup;
   /** Traffic rights (Phase 12.1): designations under bilateral agreements. */
   rights?: import('./trafficRights').AirlineRights;
+  /** Night quota shares held per airport: weekly movements and Quota Count points (Phase 12.3). */
+  nightQuota?: Record<string, { movements: number; qc: number }>;
   /** Freight (Phase 11.5a): rate level asked (share of the market rate) for all routes and per route. */
   cargo?: { rate?: number; routes?: Record<string, number> };
   /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
@@ -838,6 +840,10 @@ export interface Aircraft {
   order?: FactoryOrder;
   /** In the hangar for a cabin refit until this time (flights are cancelled). */
   refitUntil?: SimTime;
+  /** Hush kit fitted: a Chapter 2 jet now meets Chapter 3 (Phase 12.3). */
+  hushkit?: boolean;
+  /** The player was warned of a coming noise ban (Phase 12.3). */
+  noiseWarned?: boolean;
   /** Passenger-to-freighter conversion (Phase 11.5b): a shop slot from `startAt`, back as `toTypeId` at `until`; the
    * price (USD) was paid when the slot was booked (`paid` in the book currency, added to the book value when done). */
   conversion?: { toTypeId: string; shop: string; startAt: SimTime; until: SimTime; costUsd: number; paid?: number; started?: boolean };
@@ -1291,7 +1297,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';
@@ -1302,6 +1308,7 @@ export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
   // Emission permits bought ahead and settled against the ETS bill (Phase 12.2).
   | 'climate'
+  | 'hushkit'
   // Passenger-to-freighter conversions (Phase 11.5b).
   | 'conversion'
   // Charter penalties: flights flown by another airline, contracts broken (Phase 11.4).
