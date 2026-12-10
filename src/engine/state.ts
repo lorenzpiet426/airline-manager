@@ -204,6 +204,8 @@ export interface Career {
   wealthEur: number;
   /** Goal scenarios finished (Phase 13.1): medal 0 none, 1 bronze, 2 silver, 3 gold. */
   medals?: { scenario: string; medal: number; at: SimTime; airline: string }[];
+  /** Achievements reached (Phase 13.3), by id: when and with which airline. No rewards. */
+  achievements?: Record<string, { at: SimTime; airline: string }>;
 }
 
 export interface Shareholder {
@@ -1307,7 +1309,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';

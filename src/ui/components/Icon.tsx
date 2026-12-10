@@ -1,5 +1,5 @@
 // Small line icons drawn for this game (24×24 grid, colour follows the text colour).
-export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy';
+export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy' | 'medal';
 
 const PATHS: Record<IconName, string[]> = {
   // Radar scope
@@ -40,6 +40,7 @@ const PATHS: Record<IconName, string[]> = {
   briefcase: ['M4 8h16v11H4z', 'M9 8V5.5h6V8', 'M4 13h16'],
   // A suitcase under the sun: holiday flying (Phase 11.4).
   cargo: ['M12 3l8 4v10l-8 4-8-4V7z', 'M4 7l8 4 8-4', 'M12 11v10', 'M8 5l8 4'],
+  medal: ['M8 3l4 6 4-6', 'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12z', 'M12 12.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z'],
   trophy: ['M8 4h8v5a4 4 0 0 1-8 0z', 'M8 6H5a3 3 0 0 0 3 4', 'M16 6h3a3 3 0 0 1-3 4', 'M12 13v4', 'M8 20h8', 'M10 17h4v3h-4z'],
   charter: ['M3 12h14v8H3z', 'M7.5 12V9.5h5V12', 'M19 4a2 2 0 1 0 0.01 0', 'M19 0.8v1', 'M22.2 4h-1', 'M16.7 1.7l.7.7'],
   // A parent with two subsidiaries (an organisation chart): the group's airlines

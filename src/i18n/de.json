@@ -31,7 +31,8 @@
     "group": "Konzern",
     "charter": "Charter",
     "cargo": "Fracht",
-    "rankings": "Rankings"
+    "rankings": "Rankings",
+    "achievements": "Erfolge"
   },
   "status": {
     "sim": "SIM",
@@ -367,7 +368,10 @@
     "hardcoreOn": "Dieses Spiel nutzt jetzt Hardcore-Realismus: genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen und Körperschaftsteuer.",
     "scenarioResult": "Szenario „{{scenario}}“ entschieden: {{medal}}. Das Spiel geht weiter.",
     "awardsPresented": "Branchenpreise {{year}}: {{airline}} ist die beste Airline der Welt.",
-    "awardWon": "Deine Airline hat einen Preis gewonnen: {{award}} {{year}}."
+    "awardWon": "Deine Airline hat einen Preis gewonnen: {{award}} {{year}}.",
+    "achievement": "Erfolg erreicht: {{name}}.",
+    "achievements_one": "{{count}} Erfolg erreicht – siehe Erfolge.",
+    "achievements_other": "{{count}} Erfolge erreicht – siehe Erfolge."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -4274,6 +4278,208 @@
       "lowcost": "Beste Billigairline",
       "regional": "Beste Regionalairline",
       "region": "Beste Airline in {{region}}"
+    }
+  },
+  "achievements": {
+    "title": "Erfolge",
+    "intro": "{{done}} von {{total}} in deiner Karriere erreicht.",
+    "reached": "Erreicht am {{date}} mit {{airline}}",
+    "note": "Erfolge gehören zu deiner Karriere: sie bleiben, wenn du zum nächsten Job wechselst. Sie bringen kein Geld und keine Boni.",
+    "category": {
+      "start": "Erste Schritte",
+      "size": "Größe",
+      "money": "Geld",
+      "ops": "Betrieb",
+      "people": "Menschen",
+      "network": "Netz und Partner",
+      "corporate": "Unternehmen",
+      "history": "Luftfahrtgeschichte"
+    },
+    "item": {
+      "firstAircraft": {
+        "name": "Erstes Flugzeug",
+        "text": "Ein Flugzeug im Einsatz haben."
+      },
+      "firstRoute": {
+        "name": "Erste Strecke",
+        "text": "Eine Linienstrecke eröffnen."
+      },
+      "firstProfitWeek": {
+        "name": "Schwarze Zahlen",
+        "text": "In einer Woche Gewinn machen."
+      },
+      "firstProfitYear": {
+        "name": "Ein Jahr mit Gewinn",
+        "text": "Über 12 Monate Gewinn machen."
+      },
+      "firstLongHaul": {
+        "name": "Über den Ozean",
+        "text": "Eine Strecke über 4.000 km fliegen."
+      },
+      "ownAircraft": {
+        "name": "Unser eigenes Flugzeug",
+        "text": "Ein Flugzeug besitzen statt leasen."
+      },
+      "fleet10": {
+        "name": "Zehn Flugzeuge",
+        "text": "10 Flugzeuge im Einsatz."
+      },
+      "fleet50": {
+        "name": "Eine echte Airline",
+        "text": "50 Flugzeuge im Einsatz."
+      },
+      "fleet100": {
+        "name": "Große Airline",
+        "text": "100 Flugzeuge im Einsatz."
+      },
+      "fleet250": {
+        "name": "Weltkonzern",
+        "text": "250 Flugzeuge im Einsatz."
+      },
+      "routes25": {
+        "name": "Es wird mehr",
+        "text": "25 Strecken."
+      },
+      "routes100": {
+        "name": "Großes Netz",
+        "text": "100 Strecken."
+      },
+      "pax1m": {
+        "name": "Eine Million Fluggäste",
+        "text": "1 Million Fluggäste in 12 Monaten."
+      },
+      "pax10m": {
+        "name": "Zehn Millionen",
+        "text": "10 Millionen Fluggäste in 12 Monaten."
+      },
+      "pax50m": {
+        "name": "Fünfzig Millionen",
+        "text": "50 Millionen Fluggäste in 12 Monaten."
+      },
+      "continents": {
+        "name": "Sechs Kontinente",
+        "text": "Flughäfen auf allen sechs bewohnten Kontinenten anfliegen."
+      },
+      "revenue1bn": {
+        "name": "Milliarden-Airline",
+        "text": "1 Mrd. € Umsatz in 12 Monaten (Euro von heute)."
+      },
+      "revenue10bn": {
+        "name": "Zehn Milliarden",
+        "text": "10 Mrd. € Umsatz in 12 Monaten (Euro von heute)."
+      },
+      "profit100m": {
+        "name": "100 Mio. € Gewinn",
+        "text": "100 Mio. € Gewinn in 12 Monaten (Euro von heute)."
+      },
+      "profit1bn": {
+        "name": "1 Mrd. € Gewinn",
+        "text": "1 Mrd. € Gewinn in 12 Monaten (Euro von heute)."
+      },
+      "cash1bn": {
+        "name": "Notgroschen",
+        "text": "1 Mrd. € auf dem Konto (Euro von heute)."
+      },
+      "ipo": {
+        "name": "An der Börse",
+        "text": "Bring deine Airline an die Börse."
+      },
+      "dividend": {
+        "name": "Dividende",
+        "text": "Eine Dividende ausschütten."
+      },
+      "ratingA": {
+        "name": "Bonität A",
+        "text": "Ein Kreditrating von A oder besser erreichen."
+      },
+      "onTime85": {
+        "name": "Wie ein Uhrwerk",
+        "text": "85 % der Flüge pünktlich über ein ganzes Jahr (mindestens 1.000 Flüge)."
+      },
+      "loadFactor85": {
+        "name": "Volle Flieger",
+        "text": "85 % Auslastung über ein ganzes Jahr (mindestens 1.000 Flüge)."
+      },
+      "satisfaction80": {
+        "name": "Liebling der Fluggäste",
+        "text": "Zufriedenheit von 80 oder mehr."
+      },
+      "transfers10k": {
+        "name": "Drehkreuz-Bauer",
+        "text": "10.000 Umsteiger pro Woche an deinen Stationen."
+      },
+      "staff1000": {
+        "name": "Tausend Crew",
+        "text": "1.000 Piloten und Flugbegleiter."
+      },
+      "staff10000": {
+        "name": "Zehntausend Crew",
+        "text": "10.000 Piloten und Flugbegleiter."
+      },
+      "fullTeam": {
+        "name": "Volles Führungsteam",
+        "text": "Eine Leitung in jeder Abteilung."
+      },
+      "base": {
+        "name": "Zweites Zuhause",
+        "text": "Eine Basis eröffnen."
+      },
+      "lounge": {
+        "name": "Willkommen in der Lounge",
+        "text": "Eine eigene Lounge bauen."
+      },
+      "alliance": {
+        "name": "Allianz-Mitglied",
+        "text": "Mitglied einer globalen Allianz werden."
+      },
+      "ownAlliance": {
+        "name": "Gründervater",
+        "text": "Eine eigene Allianz gründen."
+      },
+      "codeshares5": {
+        "name": "Partner überall",
+        "text": "5 Codeshare-Partner."
+      },
+      "subsidiary": {
+        "name": "Konzern",
+        "text": "Eine Tochter-Airline gründen."
+      },
+      "control": {
+        "name": "Die Kontrolle",
+        "text": "Mehr als die Hälfte einer anderen Airline-Firma besitzen."
+      },
+      "award": {
+        "name": "Preisträger",
+        "text": "Einen Branchenpreis gewinnen."
+      },
+      "worldBest": {
+        "name": "Die Beste der Welt",
+        "text": "Zur besten Airline der Welt gewählt werden."
+      },
+      "goldMedal": {
+        "name": "Gold",
+        "text": "In einem Zielszenario Gold holen."
+      },
+      "tenYears": {
+        "name": "Zehn Jahre",
+        "text": "Deine Airline besteht seit 10 Jahren."
+      },
+      "jumbo": {
+        "name": "Königin der Lüfte",
+        "text": "Eine Boeing 747 fliegen."
+      },
+      "superjumbo": {
+        "name": "Superjumbo",
+        "text": "Einen Airbus A380 fliegen."
+      },
+      "concorde": {
+        "name": "Mach 2",
+        "text": "Die Concorde fliegen."
+      },
+      "propliner": {
+        "name": "Kolbenmotoren",
+        "text": "Ein Propellerflugzeug mit Kolbenmotoren fliegen."
+      }
     }
   }
 }

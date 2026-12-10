@@ -334,7 +334,7 @@ CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** ✅ Har
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
 achievements and milestones (no rewards).
-Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** ✅ rankings + industry awards; **13.3** achievements.
+Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** ✅ rankings + industry awards; **13.3** ✅ achievements. Phase 13 complete.
 
 ### Phase 14 (optional) — Multiplayer groundwork
 Server-authoritative shared world running the same engine (free tier to be researched at that time).
@@ -630,6 +630,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 13.2 (planned): rankings of **all airlines in the game** (size, profit, punctuality, satisfaction; also by region) + yearly modelled industry awards | Owner choice (recommended) |
 | 2026-12-10 | 13.2: **rankings by aircraft, routes, margin, punctuality, satisfaction** (world + 7 regions: Europe, North America, Latin America, Middle East, Asia, Africa, Oceania); AI figures **modelled** (type, region, Skytrax service leaders, home wealth, real on-time levels by region, listed groups' real margins, AI health; stable noise per airline and year); quality lists only airlines ≥ 10 aircraft | Defaults chosen by Claude within the owner's choice "all airlines in the game" |
 | 2026-12-10 | 13.2: **yearly industry awards on 20 June** (world's best, airline of the year, most punctual, best low-cost, best regional, best per region), judged on the same figures with a little jury noise; **no rewards** (rule 9), shown on the Rankings screen and in the news | Modelled after the Skytrax World Airline Awards |
+| 2026-12-10 | 13.3: **46 achievements in 8 groups** (first steps, size, money, operations, people, network, corporate, aviation history) with visible progress; checked every Monday for the whole group; money in today's euros; **kept in the career** (carry over to the next job); no rewards | Defaults chosen by Claude (owner: "no artificial rewards") |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1989,6 +1990,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 83 (Phase 13.3: achievements) ✅ — Phase 13 complete
+- Engine `src/engine/achievements.ts`: `ACHIEVEMENTS` (46: id, group, target, progress from `achievementFacts` = the
+  player's group: fleet, routes, last 12 months in today's euros, best week, transfers, crews, managers, partners,
+  holdings, awards, scenario medals, types flown), `achievementsView`, `achievementsDailyStep` (Mondays and a game's first
+  check; `career.achievements` with date and airline; message per achievement or one summary for more than 3). No save
+  version change.
+- UI: **Achievements** screen (`#/achievements`, rail + More, medal icon): groups with reached ★ (date, airline) or
+  progress bars; EN/DE.
+- Tests: `achievements.test.ts` (3).
+- Known: some achievements need a full year of data; old games' achievements are found at the first check (dated then).
 
 ### 2026-12-10 — Session 82 (Phase 13.2: rankings and industry awards) ✅
 - Data `src/data/rankings.ts` (regions, base margins by type, on-time levels by region + Japan, Skytrax 2025 service

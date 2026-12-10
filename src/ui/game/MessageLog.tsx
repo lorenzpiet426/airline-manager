@@ -359,6 +359,10 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
+      case 'achievement':
+        return t('msg.achievement', { name: t(`achievements.item.${p.id}.name`) });
+      case 'achievements':
+        return t('msg.achievements', { count: Number(p.count) });
       case 'awardsPresented':
         return t('msg.awardsPresented', { airline: p.airline, year: p.year });
       case 'awardWon':

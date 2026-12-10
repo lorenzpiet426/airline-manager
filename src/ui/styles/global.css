@@ -3179,3 +3179,14 @@ a.button {
 /* Rankings (Phase 13.2): the player's airlines highlighted. */
 .row--mine td { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
 .rank-name { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+/* Achievements (Phase 13.3). */
+.achievement-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.achievement { display: flex; gap: 0.6rem; align-items: flex-start; opacity: 0.75; }
+.achievement--done { opacity: 1; }
+.achievement__mark { font-size: 1.1rem; line-height: 1.2; color: var(--muted, #8a97a8); }
+.achievement--done .achievement__mark { color: #e3b23c; }
+.achievement__body { display: grid; gap: 0.15rem; min-width: 0; }
+.achievement__progress { display: flex; align-items: center; gap: 0.5rem; }
+.achievement__progress .bar { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--cyan) 15%, transparent); overflow: hidden; min-width: 60px; }
+.achievement__progress .bar__fill { display: block; height: 100%; background: var(--cyan); border-radius: 2px; }
