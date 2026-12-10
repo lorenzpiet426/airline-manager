@@ -94,7 +94,10 @@
     "timeMode": "Zeit",
     "realClockHint": "Stell dieses Spiel auf die echte Uhr um: ab dann ist 1 Spielminute = 1 echte Minute, und die Welt läuft weiter, während die App geschlossen ist. Das Spiel steht am {{date}}: Liegt das vor heute, wird die Zeit bis heute zuerst simuliert; liegt es später, behält das Spiel sein Datum und läuft in echter Geschwindigkeit weiter.",
     "realClockSwitch": "Auf echte Uhr umstellen",
-    "realClockConfirm": "Auf die echte Uhr umstellen? Pause- und Tempotasten verschwinden, und die Welt läuft weiter, während die App geschlossen ist. Das kann nicht rückgängig gemacht werden."
+    "realClockConfirm": "Auf die echte Uhr umstellen? Pause- und Tempotasten verschwinden, und die Welt läuft weiter, während die App geschlossen ist. Das kann nicht rückgängig gemacht werden.",
+    "hardcoreHint": "Dieses Spiel auf Hardcore-Realismus umstellen (genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen, Körperschaftsteuer). Das lässt sich nicht rückgängig machen.",
+    "hardcoreSwitch": "Auf Hardcore umstellen",
+    "hardcoreConfirm": "Dieses Spiel endgültig auf Hardcore-Realismus umstellen?"
   },
   "more": {
     "title": "Mehr"
@@ -359,7 +362,8 @@
     "designationRefused": "{{side}} hat die Designierung für {{other}} abgelehnt: Alle {{n}} Plätze sind vergeben ({{holders}}). Neuer Antrag in 6 Monaten.",
     "hushkitFitted": "{{registration}}: Hushkit wird eingebaut, ab {{until}} wieder im Einsatz (jetzt Kapitel 3).",
     "noiseBanSoon": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ersetze ihn rechtzeitig.",
-    "noiseBanSoonKit": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ein Hushkit hält ihn im Einsatz (Flotte)."
+    "noiseBanSoonKit": "{{registration}} ist ein Kapitel-2-Jet: Ab {{from}} darf er nicht mehr nach {{airport}} fliegen (Lärmregeln). Ein Hushkit hält ihn im Einsatz (Flotte).",
+    "hardcoreOn": "Dieses Spiel nutzt jetzt Hardcore-Realismus: genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen und Körperschaftsteuer."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -412,7 +416,6 @@
     "startDate": "Start",
     "realism": "Realismus",
     "realismRealistic": "Realistisch",
-    "laterHint": "Hardcore-Realismus und echte Airlines vergangener Jahre kommen in späteren Schritten.",
     "found": "Airline gründen",
     "replaceWarning": "Du hast bereits ein laufendes Spiel. Es bleibt unter „Spielstände“ gespeichert.",
     "scheduling": "Flugplanung",
@@ -439,7 +442,12 @@
     "takeoverFleetPast": "Flotte im Jahr {{year}}",
     "careerIntro": "Dein nächster Job beginnt am {{date}}. Du bringst deine Karriere und dein Privatvermögen mit.",
     "careerOffers": "Eine echte Airline hat dir den Job als CEO angeboten.",
-    "careerNoOffers": "Noch bietet dir keine echte Airline einen Job an (nötig: 3 Jahre als CEO mit durchschnittlich −2 % Marge oder besser) – gründe deine eigene Airline."
+    "careerNoOffers": "Noch bietet dir keine echte Airline einen Job an (nötig: 3 Jahre als CEO mit durchschnittlich −2 % Marge oder besser) – gründe deine eigene Airline.",
+    "realismHardcore": "Hardcore",
+    "realismHint": {
+      "realistic": "Glaubwürdige Daten und Wirtschaft, die du beim Spielen lernst.",
+      "hardcore": "Tabellen-tief: Streckengebühren Land für Land (EUROCONTROL-Formel), eigene Entgelte der großen Flughäfen, Bodenkosten in Landeswährung, Treibstoffpreise je Flughafen, Nutzlastgrenzen an heißen, hohen Flughäfen oder kurzen Pisten, Körperschaftsteuer. Im Schnitt etwa gleiche Kosten wie Realistisch, aber Strecken und Flughäfen unterscheiden sich stärker."
+    }
   },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
@@ -606,7 +614,8 @@
     "nightQuota": "Nicht genug Nachtkontingent an diesem Flughafen.",
     "noiseBanned": "Dieses Flugzeug ist zu laut: Kapitel-2-Jets sind an diesem Flughafen verboten (Hushkit einbauen oder ein anderes Flugzeug nehmen).",
     "noiseNight": "Dieses Flugzeug ist nur knapp leise genug: Es darf hier nachts nicht starten oder landen.",
-    "noHushkit": "Für dieses Flugzeug gibt es kein Hushkit."
+    "noHushkit": "Für dieses Flugzeug gibt es kein Hushkit.",
+    "alreadyHardcore": "Dieses Spiel nutzt schon Hardcore-Realismus."
   },
   "fleet": {
     "title": "Flotte",
@@ -826,7 +835,8 @@
       "loyalty": "Vielfliegerprogramm (netto)",
       "interest": "Zinsen (für Kredite bezahlt minus auf Kassa erhalten)",
       "hedging": "Absicherung (Verluste minus Gewinne, Optionsprämien)",
-      "investments": "Andere Airlines (Dividenden, Ergebnisse der Töchter, Integration; Erträge negativ)"
+      "investments": "Andere Airlines (Dividenden, Ergebnisse der Töchter, Integration; Erträge negativ)",
+      "tax": "Körperschaftsteuer"
     },
     "result": "Ergebnis",
     "margin": "Marge",
@@ -879,7 +889,8 @@
       "alliance": "Allianzgebühr",
       "business": "Geschäftsmodell-Wechsel"
     },
-    "ofWhichCargo": "davon Fracht"
+    "ofWhichCargo": "davon Fracht",
+    "afterTax": "Ergebnis nach Steuern"
   },
   "airlines": {
     "title": "Airlines",
@@ -992,7 +1003,8 @@
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
       "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
       "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
-      "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen."
+      "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
+      "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung."
     }
   },
   "timetable": {
@@ -4137,5 +4149,14 @@
     "quotaIntro": "An diesen Flughäfen ist in der Nacht pro Saison nur eine begrenzte Zahl an Starts und Landungen erlaubt (London zählt auch Lärmpunkte: eine laute 747 braucht 4 Punkte, ein leiser A320neo 0,25). Die Airlines dort nutzen fast alles; du behältst, was du schon fliegst, und kannst den Rest dazunehmen.",
     "quotaNote": "Nachtkontingent in {{airport}}: Das braucht {{movements}} Nachtbewegungen pro Woche, dein Anteil erlaubt {{allowed}}.",
     "quotaNoteQc": "Nachtkontingent in {{airport}}: Das braucht {{movements}} Nachtbewegungen und {{qc}} QC-Punkte pro Woche, dein Anteil erlaubt {{allowed}} Bewegungen und {{allowedQc}} Punkte."
+  },
+  "tax": {
+    "title": "Körperschaftsteuer",
+    "rate": "Steuersatz (Land des Hubs)",
+    "booked": "Steuer dieses Jahr bisher",
+    "losses": "Verlustvorträge",
+    "offset": "Verlustverrechnung",
+    "offsetValue": "Alte Verluste mindern höchstens {{pct}} % des Jahresgewinns",
+    "intro": "Hardcore: Steuer auf den Gewinn vor Steuern des Jahres, gebucht zu jedem Monatsende (Erstattung im selben Jahr, wenn der Gewinn wieder sinkt). Verluste werden in spätere Jahre vorgetragen und mindern deren Steuer."
   }
 }

@@ -18,6 +18,11 @@ export function SettingsScreen() {
     await sendCommand({ type: 'SetTimeMode', airlineId, payload: { timeMode: 'realclock', now: fromDate(new Date()) } });
   };
 
+  const switchToHardcore = async (airlineId: string) => {
+    if (!window.confirm(t('settings.hardcoreConfirm'))) return;
+    await sendCommand({ type: 'SetRealism', airlineId, payload: {} });
+  };
+
   return (
     <div className="screen screen--narrow">
       <h1 className="screen__title">{t('settings.title')}</h1>
@@ -64,6 +69,16 @@ export function SettingsScreen() {
                 <p className="muted small">{t('settings.realClockHint', { date: formatGameDate(settings.language, toDate(game!.time), false) })}</p>
                 <button type="button" className="button" onClick={() => void switchToRealClock(airline.id)}>
                   {t('settings.realClockSwitch')}
+                </button>
+              </>
+            )}
+            <span className="field__label">{t('newGame.realism')}</span>
+            <p className="mono">{t(game!.options.realism === 'hardcore' ? 'newGame.realismHardcore' : 'newGame.realismRealistic')}</p>
+            {game!.options.realism !== 'hardcore' && (
+              <>
+                <p className="muted small">{t('settings.hardcoreHint')}</p>
+                <button type="button" className="button" onClick={() => void switchToHardcore(airline.id)}>
+                  {t('settings.hardcoreSwitch')}
                 </button>
               </>
             )}

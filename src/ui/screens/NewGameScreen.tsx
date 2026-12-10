@@ -65,6 +65,7 @@ export function NewGameScreen() {
   const engine = useEngineWorldAt(historical ? startYear : undefined, startDate);
   const world = base && engine ? screenWorld(base, engine) : null;
 
+  const [realism, setRealism] = useState<'realistic' | 'hardcore'>('realistic');
   const [name, setName] = useState('');
   const [codes, setCodes] = useState({ iata: '', icao: '' });
   const [codesEdited, setCodesEdited] = useState(false);
@@ -127,7 +128,7 @@ export function NewGameScreen() {
             : {}),
       ...(careerGame?.career ? { career: careerGame.career } : {}),
       timeMode: mode,
-      realism: 'realistic' as const,
+      realism,
       scheduling,
     };
     const result = await startNewGame(
@@ -389,6 +390,17 @@ export function NewGameScreen() {
             <p className="muted small">{t(`timetable.modeHint.${scheduling}`)}</p>
           </>
         )}
+        <span className="field__label">{t('newGame.realism')}</span>
+        <Segmented
+          label={t('newGame.realism')}
+          value={realism}
+          options={[
+            { value: 'realistic', label: t('newGame.realismRealistic') },
+            { value: 'hardcore', label: t('newGame.realismHardcore') },
+          ]}
+          onChange={setRealism}
+        />
+        <p className="muted small">{t(`newGame.realismHint.${realism}`)}</p>
         <dl className="facts">
           <dt>{t('newGame.scenario')}</dt>
           <dd>{takeover ? t('newGame.takeoverTitle', { name: real?.name ?? takeover.realId }) : t('newGame.scenarioStartup')}</dd>
@@ -397,9 +409,8 @@ export function NewGameScreen() {
           <dt>{t('newGame.competitors')}</dt>
           <dd>{historical ? t('newGame.competitorsModelled') : t('newGame.competitorsReal')}</dd>
           <dt>{t('newGame.realism')}</dt>
-          <dd>{t('newGame.realismRealistic')}</dd>
+          <dd>{t(realism === 'hardcore' ? 'newGame.realismHardcore' : 'newGame.realismRealistic')}</dd>
         </dl>
-        <p className="muted small">{t('newGame.laterHint')}</p>
       </Panel>
 
       {existingGame && <p className="notice notice--error">{t('newGame.replaceWarning')}</p>}

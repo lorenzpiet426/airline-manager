@@ -2,6 +2,7 @@
 // voluntary SAF an airline buys, ticket taxes travellers pay on top of the fare. Pure functions plus the airline's
 // permit bank (permits bought ahead).
 
+import { hardcoreOf, type HardcoreContext } from './hardcore';
 import {
   CALIBRATION_YEAR,
   CARBON_WALK,
@@ -346,9 +347,10 @@ export function taxDemandFactor(
 export const fx2024 = (cur: string): number => FX_2024[cur] ?? 1;
 
 /** The route model's climate context for an airline (spread into a RouteContext). */
-export function climateOf(state: GameState, airline: Airline | undefined): { climate?: ClimateContext } {
-  if (!airline) return {};
-  return { climate: { free: freeShareOf(state, airline), safExtra: airline.climate?.safExtra ?? 0 } };
+/** The route context's rules for an airline: climate costs (Phase 12.2) and, in Hardcore games, the detailed sub-models (12.4). */
+export function climateOf(state: GameState, airline: Airline | undefined): { climate?: ClimateContext; hardcore?: HardcoreContext } {
+  if (!airline) return hardcoreOf(state);
+  return { climate: { free: freeShareOf(state, airline), safExtra: airline.climate?.safExtra ?? 0 }, ...hardcoreOf(state) };
 }
 
 // ─── The airline's climate account ──────────────────────────────────────────────

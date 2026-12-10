@@ -33,6 +33,8 @@ export interface GameOptions {
   /** Historical games (Phase 5.3): the start year. The world then has the airports of each date and modelled carriers
    * instead of today's real airlines; prices, fares and exchange rates are those of the time. Unset = started in 2026. */
   startYear?: number;
+  /** Hardcore games (Phase 12.4): exchange rates when the game became Hardcore (ground costs in local money start here). */
+  hardcoreFx?: Record<string, number>;
 }
 
 /** A purchase option from an order (fleet plan): the right to order one more aircraft at the agreed price for a delivery
@@ -84,6 +86,8 @@ export interface Airline {
   rights?: import('./trafficRights').AirlineRights;
   /** Night quota shares held per airport: weekly movements and Quota Count points (Phase 12.3). */
   nightQuota?: Record<string, { movements: number; qc: number }>;
+  /** Corporate income tax in Hardcore games (Phase 12.4): booked this year, losses carried forward. */
+  tax?: { year: number; booked: number; losses: number; paidYear: number; lastResult?: number; usedLastYear?: number; rate?: number };
   /** Freight (Phase 11.5a): rate level asked (share of the market rate) for all routes and per route. */
   cargo?: { rate?: number; routes?: Record<string, number> };
   /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
@@ -988,6 +992,8 @@ export interface PnlLines {
   investments?: number;
   /** Emissions trading, CORSIA offsets and the SAF premium (Phase 12.2). */
   climate?: number;
+  /** Corporate income tax (Hardcore, Phase 12.4). Not part of the operating costs: the result after tax subtracts it. */
+  tax?: number;
   /** Part of the revenue: extras sold (bags, seats, food; Phase 11.2). Not a cost. */
   ancillary?: number;
   /** Part of the revenue: paid by tour operators and airlines for charters, seat blocks and ACMI (Phase 11.4). Not a cost. */
@@ -1297,7 +1303,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';
@@ -1309,6 +1315,7 @@ export type LedgerKind =
   // Emission permits bought ahead and settled against the ETS bill (Phase 12.2).
   | 'climate'
   | 'hushkit'
+  | 'tax'
   // Passenger-to-freighter conversions (Phase 11.5b).
   | 'conversion'
   // Charter penalties: flights flown by another airline, contracts broken (Phase 11.4).

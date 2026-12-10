@@ -94,7 +94,10 @@
     "timeMode": "Time",
     "realClockHint": "Switch this game to the real clock: from now on 1 game minute = 1 real minute, and the world keeps running while the app is closed. The game is at {{date}}: if that is before today, the time until today is simulated first; if it is later, the game keeps its date and runs on at real speed.",
     "realClockSwitch": "Switch to real clock",
-    "realClockConfirm": "Switch to the real clock? Pause and speed buttons disappear, and the world keeps running while the app is closed. This can't be undone."
+    "realClockConfirm": "Switch to the real clock? Pause and speed buttons disappear, and the world keeps running while the app is closed. This can't be undone.",
+    "hardcoreHint": "Switch this game to Hardcore realism (detailed charges, local currencies, fuel by airport, payload limits, corporate tax). This can't be undone.",
+    "hardcoreSwitch": "Switch to Hardcore",
+    "hardcoreConfirm": "Switch this game to Hardcore realism for good?"
   },
   "more": {
     "title": "More"
@@ -359,7 +362,8 @@
     "designationRefused": "{{side}} refused the designation for {{other}}: all {{n}} places are taken ({{holders}}). Apply again in 6 months.",
     "hushkitFitted": "{{registration}}: hush kit being fitted, back in service on {{until}} (now Chapter 3).",
     "noiseBanSoon": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). Replace it in time.",
-    "noiseBanSoonKit": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). A hush kit would keep it flying (Fleet)."
+    "noiseBanSoonKit": "{{registration}} is a Chapter 2 jet: from {{from}} it may no longer fly to {{airport}} (noise rules). A hush kit would keep it flying (Fleet).",
+    "hardcoreOn": "This game now uses Hardcore realism: detailed charges, local currencies, fuel by airport, payload limits and corporate tax."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -412,7 +416,6 @@
     "startDate": "Start",
     "realism": "Realism",
     "realismRealistic": "Realistic",
-    "laterHint": "Hardcore realism and real airlines of past years arrive in later steps.",
     "found": "Found airline",
     "replaceWarning": "You already have a game running. It stays in Saves.",
     "scheduling": "Scheduling",
@@ -439,7 +442,12 @@
     "takeoverFleetPast": "Fleet in {{year}}",
     "careerIntro": "Your next job starts on {{date}}. You bring your career and your personal wealth.",
     "careerOffers": "A real airline has offered you the job of CEO.",
-    "careerNoOffers": "No real airline offers you a job yet (3 years as CEO with an average margin of −2 % or better needed): found your own airline."
+    "careerNoOffers": "No real airline offers you a job yet (3 years as CEO with an average margin of −2 % or better needed): found your own airline.",
+    "realismHardcore": "Hardcore",
+    "realismHint": {
+      "realistic": "Believable data and economics you learn by playing.",
+      "hardcore": "Spreadsheet-deep: route charges country by country (EUROCONTROL formula), each big airport's own charges, ground costs in local currency, fuel prices by airport, payload limits at hot, high or short-runway airports, corporate tax. About the same average costs as Realistic, but routes and airports differ more."
+    }
   },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
@@ -606,7 +614,8 @@
     "nightQuota": "Not enough night quota at this airport.",
     "noiseBanned": "This aircraft is too loud: Chapter 2 jets are banned at this airport (fit a hush kit or use another aircraft).",
     "noiseNight": "This aircraft is only marginally quiet enough: it may not take off or land here at night.",
-    "noHushkit": "There is no hush kit for this aircraft."
+    "noHushkit": "There is no hush kit for this aircraft.",
+    "alreadyHardcore": "This game already uses Hardcore realism."
   },
   "fleet": {
     "title": "Fleet",
@@ -826,7 +835,8 @@
       "loyalty": "Loyalty programme (net)",
       "interest": "Interest (paid on loans minus earned on cash)",
       "hedging": "Hedging (losses minus gains, option premiums)",
-      "investments": "Other airlines (dividends, subsidiaries' results, integration; income negative)"
+      "investments": "Other airlines (dividends, subsidiaries' results, integration; income negative)",
+      "tax": "Corporate income tax"
     },
     "result": "Result",
     "margin": "Margin",
@@ -879,7 +889,8 @@
       "alliance": "Alliance fee",
       "business": "Business model change"
     },
-    "ofWhichCargo": "of which freight"
+    "ofWhichCargo": "of which freight",
+    "afterTax": "Result after tax"
   },
   "airlines": {
     "title": "Airlines",
@@ -992,7 +1003,8 @@
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
       "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
       "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
-      "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps."
+      "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
+      "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb."
     }
   },
   "timetable": {
@@ -4137,5 +4149,14 @@
     "quotaIntro": "At these airports only a limited number of take-offs and landings is allowed in the night period each season (London also counts noise points: a loud 747 uses 4 points, a quiet A320neo 0.25). The airlines flying there use almost all of it; you keep what you already fly and can add what is left.",
     "quotaNote": "Night quota at {{airport}}: this needs {{movements}} night movements a week, your share allows {{allowed}}.",
     "quotaNoteQc": "Night quota at {{airport}}: this needs {{movements}} night movements and {{qc}} QC points a week, your share allows {{allowed}} movements and {{allowedQc}} points."
+  },
+  "tax": {
+    "title": "Corporate tax",
+    "rate": "Tax rate (hub country)",
+    "booked": "Tax this year so far",
+    "losses": "Losses carried forward",
+    "offset": "Loss offset",
+    "offsetValue": "Old losses can offset at most {{pct}} % of a year's profit",
+    "intro": "Hardcore: tax on the year's profit before tax, booked at each month's end (a refund within the year when profits fall again). Losses are carried into later years and reduce their tax."
   }
 }

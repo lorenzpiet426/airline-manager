@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { taxMonthEnd } from './hardcore';
 import { noiseDailyStep } from './noise';
 import { bookClimate, climateDailyStep, climateOf } from './climate';
 import { rightsDailyStep } from './trafficRights';
@@ -163,7 +164,11 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   }
   // A new IATA season: use it or lose it, and the slots asked for.
   if (isSeasonStart(state.time)) seasonChange(state, world);
-  if (startOfMonth(state.time) === state.time) closeMonth(state);
+  if (startOfMonth(state.time) === state.time) {
+    // Hardcore: corporate tax on the year's profit so far, booked into the month that just ended (Phase 12.4).
+    taxMonthEnd(state, world);
+    closeMonth(state);
+  }
   // The board: targets, confidence, quarterly reviews with last month filed, dismissal (Phase 10.4).
   boardDailyStep(state, world);
 }

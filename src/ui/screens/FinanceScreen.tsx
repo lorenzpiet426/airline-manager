@@ -1,4 +1,5 @@
 import { ClimatePanel } from '../finance/Climate';
+import { TaxPanel } from '../finance/Tax';
 import { BalanceAndLoans } from '../finance/BalanceAndLoans';
 import { HedgingPanel } from '../finance/Hedging';
 import { useMemo, useState } from 'react';
@@ -153,6 +154,7 @@ export function FinanceScreen() {
       <BalanceAndLoans game={game} airline={airline} />
       <HedgingPanel game={game} airline={airline} />
       <ClimatePanel game={game} airline={airline} />
+      <TaxPanel game={game} airline={airline} />
     </div>
   );
 
@@ -217,6 +219,13 @@ export function FinanceScreen() {
               ))}
               <dt className="pnl__total">{t('finance.result')}</dt>
               <dd className={`mono pnl__total ${result >= 0 ? 'text--normal' : 'text--warning'}`}>{m(result)}</dd>
+              {lines.tax ? (
+                <>
+                  <FactLine label={t('finance.line.tax')} value={`− ${m(lines.tax)}`} />
+                  <dt className="pnl__total">{t('finance.afterTax')}</dt>
+                  <dd className={`mono pnl__total ${result - lines.tax >= 0 ? 'text--normal' : 'text--warning'}`}>{m(result - lines.tax)}</dd>
+                </>
+              ) : null}
             </dl>
             <p className="muted small">{t('finance.pnlNote')}</p>
           </Panel>

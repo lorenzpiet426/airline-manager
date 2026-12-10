@@ -359,6 +359,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
+      case 'hardcoreOn':
+        return t('msg.hardcoreOn');
       // Noise rules (Phase 12.3)
       case 'hushkitFitted':
         return t('msg.hushkitFitted', { registration: p.registration, until: date(p.until) });

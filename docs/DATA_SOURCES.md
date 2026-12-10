@@ -1479,3 +1479,25 @@ Hand-entered in `src/data/noise.ts` and `src/data/curfews.ts` (facts from public
   11 Mar 2026), London City 120,000 / 111,000.
 - **More curfews** (23 airports added): Wikipedia "Night flying restrictions" and the airports' pages; times marked
   "modelled" in the notes are approximations.
+
+## Hardcore realism (Phase 12.4, 2026-12-10)
+Hand-entered in `src/data/hardcore.ts` (published figures, rounded; no dataset copied). Only Hardcore games use them.
+- **En-route charges:** EUROCONTROL route-charge formula (distance in each charging zone / 100 × √(MTOW/50) × unit
+  rate; 20 km left out per terminal area) with 2025 unit rates per zone, rounded (EUROCONTROL CRCO). Which zone a point
+  of the great circle is over = the country of the nearest airport (a modelled map); over 380 km from any airport =
+  oceanic (small flat rate). Outside Europe: modelled national/continental rates; no en-route charge within the USA (the
+  FAA is paid by ticket taxes), FAA overflight fees for foreign overflights.
+- **Airport charges:** 44 big airports' published 2025 charges per departing passenger (incl. security and PRM) and per
+  landing tonne, approximate, in local currency (airports' charges documents). Scaled by their average ratio to the
+  Realistic formula, so the average stays the same and airports differ.
+- **Local currency:** ground costs (airport charges, handling, European route charges) are paid in the station's
+  currency: their dollar value moves with the exchange rate since the game became Hardcore (ECB rates).
+- **Fuel by airport:** into-plane price differentials by country/continent and airport size (modelled from IATA fuel
+  monitor commentary and typical supplier spreads): Gulf and US cheaper, Africa and islands dearer.
+- **Payload limits:** take-off run × (1 + 7 % per 1,000 ft elevation) × (1 + 1 % per °C above 15 °C) (rules of thumb
+  from aircraft performance training); typical daily highs modelled from latitude, season and elevation. Seats are
+  off-loaded when the run exceeds the runway; beyond 85 % of the range payload falls up to 10 %.
+- **Corporate income tax:** statutory rates by country and year (OECD Corporate Tax Statistics, national laws, rounded),
+  loss carry-forward with minimum-taxation limits (Germany 60 %, Austria 75 %, …).
+- **Calibration:** 40 routes from Vienna (A320neo, May 2026): Hardcore ground costs (airport, handling, navigation,
+  fuel) are 0.99 × Realistic on average (0.94 … 1.05 by destination).

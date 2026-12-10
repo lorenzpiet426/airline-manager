@@ -41,6 +41,7 @@ export function createGame(options: NewGameOptions, world?: EngineWorld): GameSt
       realism: options.realism,
       scheduling: options.scheduling,
       ...(historical ? { startYear: options.startYear } : {}),
+      ...(options.realism === 'hardcore' ? { hardcoreFx: { ...fx } } : {}),
     },
     fx,
     fxDate: historical ? toDate(startTime).toISOString().slice(0, 10) : FX_DATE,

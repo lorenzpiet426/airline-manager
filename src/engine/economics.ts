@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { airportCharges, enRouteUsd, fuelFactor, localFactorAt, payloadShare, type HardcoreContext } from './hardcore';
 import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
 import { benchmarkFreeShare, carbonUsd, climateFareUsd, flightClimate, fx2024, jetUsdPerKg, realCarbonPrices, safPull, taxDemandFactor, type ClimateContext } from './climate';
 import type { ModelContext } from './businessModel';
@@ -801,6 +802,8 @@ export type ExtraSupplier = Supplier & { flights?: TimedSupplierFlight[]; cabin?
 export interface RouteContext {
   /** The airline's free allowances and voluntary SAF (Phase 12.2). Default: an established airline, no extra SAF. */
   climate?: ClimateContext;
+  /** Hardcore realism (Phase 12.4): detailed charges, local money, fuel by airport, payload limits. */
+  hardcore?: HardcoreContext;
   /** The AI's changes in this game. */
   ai?: AiState;
   /** Leave this real airline out of the competitors (when calculating that airline's own route). */
@@ -1180,6 +1183,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   const climateDetail = { ets: 0, corsia: 0, saf: 0, euTonnes: 0, co2: 0 };
   const fuelPrice = cond ? (cond.fuelSpot + INTO_PLANE_USD_PER_GAL * lv.prices) / KG_PER_GALLON : fuelUsdPerKg(date);
   const nav = new Map<string, number>();
+  const hc = ctx.hardcore;
   const byClass: Partial<Record<CabinClass, ClassResult>> = {};
   const experience: Partial<Record<CabinClass, ExperienceSums>> = {};
   let flights = 0;
@@ -1195,6 +1199,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const B = ends[1 - f.dir]!;
     const result: FlightResult = { flights: 0, seats: 0, pax: 0, revenue: 0, transferPax: 0, classes: {}, costs: { ...NO_COSTS }, arr: info[i]!.arr, blockMin: info[i]!.blockMin };
     const before = { ...costs };
+    const payload = hc && !f.type.payloadT ? payloadShare(f.type, A, m.distanceKm, date.getUTCMonth()) : 1;
     for (let day = 0; day < 7; day++) {
       if (!hasDay(days, day) || !hasDay(f.days, day)) continue;
       result.flights += 1;
@@ -1205,6 +1210,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const d = demand[i]![day]![CLASS_INDEX[s.cls]]!;
         let seatsToday = s.seats;
         if (s.cls === 'Y') seatsToday += freedRows * abreast(f.type, 'economy');
+        // Hardcore: hot, high or short runways and long stages leave seats empty (economy first).
+        if (payload < 1 && (s.cls === 'Y' || s.cls === 'W')) seatsToday = Math.floor(seatsToday * payload);
         const p = ctx.charter ? Math.min(d, seatsToday) : Math.min(carried(d, seatsToday), seatsToday);
         if (s.product === 'euro') {
           const per = abreast(f.type, 'euro');
@@ -1282,7 +1289,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const h = info[i]!.blockMin / 60;
     const mtowT = f.type.mtowKg / 1000;
     const fuelKg = f.type.fuelKgPerHour * (h + 0.15) * n;
-    costs.fuel += fuelKg * fuelPrice;
+    costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;
     climateDetail.ets += cl.ets;
@@ -1307,12 +1314,21 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // Low-cost airlines get deals at secondary airports (Phase 11.2): a share off charges and handling.
     const offA = ctx.model?.airportDiscount(A) ?? 0;
     const offB = ctx.model?.airportDiscount(B) ?? 0;
-    costs.airport += ((6 * mtowT * n * airportFactor(world, B) * night) * (1 - offB) + 13 * result.pax * airportFactor(world, A) * (1 - offA)) * lv.costs;
-    costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
+    if (hc) {
+      // Hardcore: each big airport's own charges, ground costs in local money (Phase 12.4).
+      const long = m.distanceKm > 4000;
+      const cA = airportCharges(world, A, long, airportFactor(world, A), (x) => airportFactor(world, x), hc);
+      const cB = airportCharges(world, B, long, airportFactor(world, B), (x) => airportFactor(world, x), hc);
+      costs.airport += ((cB.perTonne * mtowT * n * night) * (1 - offB) + cA.pax * result.pax * (1 - offA)) * lv.costs;
+      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * localFactorAt(B, hc) + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc)) * lv.costs * (1 - 0.5 * offB);
+    } else {
+      costs.airport += ((6 * mtowT * n * airportFactor(world, B) * night) * (1 - offB) + 13 * result.pax * airportFactor(world, A) * (1 - offA)) * lv.costs;
+      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
+    }
     // Buses to and from a remote stand at the hub (Phase 7.3).
     if (ctx.ground?.gateOf && f.key && ctx.ground.gateOf.get(f.key) === 'remote') costs.handling += BUS_USD_PER_FLIGHT * n * lv.costs;
     const navKey = `${f.type.id}|${f.dir}`;
-    if (!nav.has(navKey)) nav.set(navKey, navigationChargeUsd(world, f.type, A, B, m.distanceKm));
+    if (!nav.has(navKey)) nav.set(navKey, hc ? enRouteUsd(world, f.type, A, B, hc) : navigationChargeUsd(world, f.type, A, B, m.distanceKm));
     costs.navigation += nav.get(navKey)! * n * lv.costs;
     flights += n;
     seats += result.seats;

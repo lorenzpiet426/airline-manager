@@ -329,7 +329,7 @@ conversions, **11.5c** ✅ cargo contracts (hard blocks for forwarders, freighte
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
 Split (2026-12-10): **12.1** ✅ traffic rights (real agreements, modelled bilaterals, freedoms); **12.2** ✅ climate costs (EU ETS,
-CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** Hardcore depth.
+CORSIA, SAF quotas, passenger taxes); **12.3** ✅ noise rules; **12.4** ✅ Hardcore depth. Phase 12 complete.
 
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
@@ -620,6 +620,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 12.3: **noise charges by class and time** (landing fees up or down by noise class at airports that charge so, real night surcharges; average unchanged) | Owner choice (recommended) |
 | 2026-12-10 | 12.3: **real night quota systems** (London movements + QC points per season, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin; newcomers get what is left, flights already flying keep theirs) | Owner choice (recommended) |
 | 2026-12-10 | 12.3: **yearly movement caps and 23 more curfew airports** | Owner choice (recommended) |
+| 2026-12-10 | 12.4: **Hardcore = all detailed sub-models chosen by Claude** (owner: "make it realistic"): EUROCONTROL route charges per country, real airport charges at big airports, ground costs in local currency, fuel by airport, payload limits, corporate tax with loss carry-forward | Owner choice |
+| 2026-12-10 | 12.4: Hardcore chosen **in the wizard or switched on once** in Settings (one way) | Owner choice (recommended) |
+| 2026-12-10 | 12.4: **same average costs as Realistic, more detail** (tables scaled to the Realistic average; tax shown after the operating result, the board and managers judge before tax) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1979,6 +1982,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 80 (Phase 12.4: Hardcore realism) ✅ — Phase 12 complete
+- Owner decisions (§7): all sub-models ("make it realistic"), wizard + one-way switch, same average with more detail.
+- Data `src/data/hardcore.ts`; engine `src/engine/hardcore.ts`: `kmByZone`/`zoneAt` (great circle every 40 km, zone =
+  nearest airport's country, oceanic beyond 380 km), `enRouteUsd`, `airportCharges` (44 airports' tables scaled to the
+  Realistic average), `localFactor` (ground costs in local money since `options.hardcoreFx`), `fuelFactor`,
+  `payloadShare` (hot/high/short runways, edge of the range; economy and premium economy off-loaded), corporate tax
+  (`taxMonthEnd` at each month end into the ended month, `Airline.tax` with losses carried forward, P&L line `tax`
+  outside `pnlCosts`), `switchToHardcore` (command `SetRealism`). `routeWeek` takes `ctx.hardcore` (given by `climateOf`
+  wherever the climate context goes: daily booking, bookings, managers, fleet planning, planner). AI airlines stay on
+  the Realistic model (calibrated). No save version change.
+- UI: wizard Realistic/Hardcore choice with explanation, Settings switch, Finance "Corporate income tax" + "Result after
+  tax" and a **Corporate tax** panel; Data sources credit; EN/DE.
+- Tests: `hardcore.test.ts` (5; calibration: 40 Vienna routes 0.99 × Realistic, 0.94 … 1.05).
+- Known: the zone map uses nearest airports (borders approximate); terminal navigation charges are inside airport
+  charges; no fuel tankering; crews and maintenance stay in book currency / dollars.
 
 ### 2026-12-10 — Session 79 (Phase 12.3: noise rules) ✅
 - Owner decisions (all recommended): real chapters + bans, charges by noise class and time, real night quotas, movement
