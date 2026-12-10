@@ -338,6 +338,11 @@ Split (2026-12-10): **13.1** ✅ goal scenarios + sandbox; **13.2** ✅ rankings
 
 ### Phase 14 (optional) — Multiplayer groundwork
 Server-authoritative shared world running the same engine (free tier to be researched at that time).
+*Postponed (2026-12-10, owner: "not now").* Research: no free server can run the engine (Cloudflare Workers/Durable
+Objects free: 10 ms CPU per request, 3 MB code; Firebase Spark: no Cloud Functions), so online play would need the host's
+browser to run the shared world (friends' commands relayed through Firestore) or lockstep in every browser. Single-player
+assumptions to fix first: one human airline found by `controller === 'human' && !parentId` in ~25 places; global
+`state.career/goal/dismissed/charter/stocks`.
 
 ---
 
@@ -631,6 +636,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 13.2: **rankings by aircraft, routes, margin, punctuality, satisfaction** (world + 7 regions: Europe, North America, Latin America, Middle East, Asia, Africa, Oceania); AI figures **modelled** (type, region, Skytrax service leaders, home wealth, real on-time levels by region, listed groups' real margins, AI health; stable noise per airline and year); quality lists only airlines ≥ 10 aircraft | Defaults chosen by Claude within the owner's choice "all airlines in the game" |
 | 2026-12-10 | 13.2: **yearly industry awards on 20 June** (world's best, airline of the year, most punctual, best low-cost, best regional, best per region), judged on the same figures with a little jury noise; **no rewards** (rule 9), shown on the Rankings screen and in the news | Modelled after the Skytrax World Airline Awards |
 | 2026-12-10 | 13.3: **46 achievements in 8 groups** (first steps, size, money, operations, people, network, corporate, aviation history) with visible progress; checked every Monday for the whole group; money in today's euros; **kept in the career** (carry over to the next job); no rewards | Defaults chosen by Claude (owner: "no artificial rewards") |
+| 2026-12-10 | **Phase 14 (multiplayer) postponed** | Owner: "not now"; no free server can run the engine (only the host's browser or lockstep would work) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
