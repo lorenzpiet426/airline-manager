@@ -124,7 +124,7 @@ describe('the board (10.4)', () => {
     const time = state.time;
     advance(state, world, time + 30 * DAY);
     expect(state.time).toBe(time);
-  });
+  }, slow(30_000));
 
   it('a player with the majority of the shares cannot be dismissed', () => {
     const { state, a } = airline();

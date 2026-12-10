@@ -1573,3 +1573,42 @@ Still open: the takeover keeps the timetable of its start season all year (a Nov
 summer frequencies, so summer margins fall from June); AI network airlines' load factors stay ≈ 0.7 (real ≈ 0.8);
 BA is still below its real margin (UK routes not measured); a 1985 newcomer on four big-city routes reaches ≈ 32 % in
 spring at regulated fares (era.test limit raised to 35 %).
+
+## Demand outside Europe and the US (2026-12-10)
+Checked with throw-away probes (not kept): 20 start-ups on five continents played a year each, and the AI view of 20
+airlines outside Europe compared with their reported 2024 passengers (annual reports / results releases: Emirates
+FY2024-25 53.7 m, Qatar ≈ 43 m, Singapore Airlines ≈ 24 m without Scoot, Qantas brand ≈ 28 m, Jetstar ≈ 15 m (Australia),
+ANA brand ≈ 42 m, IndiGo FY25 ≈ 118 m, AirAsia Malaysia ≈ 30 m, GOL ≈ 32 m, Volaris ≈ 30 m, Air Canada ≈ 47 m incl.
+regional partners, Ethiopian FY24 ≈ 17 m, Southwest ≈ 140 m).
+
+Found: the gravity model (fitted on Eurostat routes) left every region without measured data far too small (Jetstar
+5.7 m, AirAsia 13.8 m, Ethiopian 5 m, Qantas 3 m), and modelled frequencies assumed 150–280-seat aircraft whatever
+the airline flew (Emirates' 777s ran Cairo–Dubai 17× a week at 40 % load).
+
+Changes (economics.ts):
+- `REGION_DEMAND` per `demandRegion` (country, continent): Europe 1, US 1 (DB1B), Canada 3.5, Latin America 1.2,
+  Middle East 3.5, South Asia 1.6, East Asia 1.6, South-East Asia 2.3, Oceania 3, Africa 3; pairs across regions take
+  the geometric mean. Fitted on the low-cost and domestic airlines, whose load factors already matched.
+- Modelled frequencies use each airline's own aircraft (`aircraftFor`) instead of typical seats.
+
+| Airline | before | after | real 2024 |
+|---|---|---|---|
+| Southwest | 141.8 m | 135.6 m | ≈ 140 m |
+| GOL | 30.9 m | 32.1 m | ≈ 32 m |
+| Jetstar | 5.7 m | 16.6 m | ≈ 15 m |
+| AirAsia | 13.8 m | 27.6 m | ≈ 30 m |
+| IndiGo | 83.9 m | 107.5 m | ≈ 118 m |
+| Ethiopian | 5.2 m, −33 % | 14.8 m, −16 % | ≈ 17 m, profitable |
+| Air Canada | 14.6 m | 28.5 m | ≈ 47 m incl. regional partners |
+| Emirates | 14.1 m, −18 % | 19.3 m, −14 % | 53.7 m, ≈ +15 % |
+| Singapore Airlines | 8.5 m, −24 % | 13.3 m, −17 % | ≈ 24 m, profitable |
+| Austrian, Lufthansa, Ryanair | unchanged | | |
+
+Still open (seen in the probes):
+- **Network airlines next to low-cost airlines win too few travellers outside Europe** (Sydney–Melbourne: Qantas 1,244
+  a week vs Jetstar 9,626; Singapore–Bangkok: SIA 24 % load, Scoot 86 %). Gulf and Asian hub airlines stay at ≈ 60 %
+  load and lose money. Giving low-cost airlines a bigger share of modelled frequencies was tried and dropped (load
+  factors unchanged, Southwest 162 m, Delta smaller).
+- **Small and unserved airports rated too high everywhere**: start-up plans pick Tsushima/Hanamaki (Tokyo, 98 % load,
+  +41 %), Ezhou/Weifang (Bangkok, Delhi), Varadero/Holguín (Toronto, Mexico City), White Plains (Chicago).
+- **No start-up plan** at São Paulo, Johannesburg (and Denver, Las Vegas, Orlando earlier).

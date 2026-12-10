@@ -15,7 +15,8 @@ import type { Conditions } from './worldEvents';
 import type { Airport } from '../data/types';
 import { distanceKm, greatCirclePoints } from './geo';
 import { realTransfersOn, type LegTransfers } from './transfers';
-import type { BusinessModel, SourceTag } from './realAirlines';
+import type { BusinessModel, RealAirline, SourceTag } from './realAirlines';
+import { aircraftFor } from './ai';
 import {
   abreast,
   brandAppeal,
@@ -171,8 +172,41 @@ export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km 
     (wealth(world, a) * wealth(world, b)) ** WEALTH_EXP *
     (km / 1000) ** -DISTANCE_EXP /
     (1 + (GROUND_KM / km) ** GROUND_EXP) *
-    longHaulWealth(Math.min(wealth(world, a), wealth(world, b)), km)
+    longHaulWealth(Math.min(wealth(world, a), wealth(world, b)), km) *
+    regionDemand(world, a, b)
   );
+}
+
+/** Regions whose travel the gravity model scales separately (see REGION_DEMAND). */
+export type DemandRegion = 'EU' | 'US' | 'CA' | 'LA' | 'ME' | 'SAS' | 'EAS' | 'SEA' | 'OC' | 'AF';
+const LATIN = new Set(['MX', 'GT', 'BZ', 'HN', 'SV', 'NI', 'CR', 'PA', 'CU', 'DO', 'HT', 'JM', 'BS', 'TT', 'BB', 'PR', 'AW', 'CW', 'KY', 'LC', 'VC', 'GD', 'AG', 'KN', 'DM', 'TC', 'VG', 'VI', 'SX', 'MQ', 'GP', 'BQ']);
+const MIDEAST = new Set(['AE', 'QA', 'SA', 'OM', 'BH', 'KW', 'JO', 'LB', 'IL', 'IR', 'IQ', 'SY', 'YE', 'PS', 'EG']);
+const SOUTH_ASIA = new Set(['IN', 'PK', 'BD', 'LK', 'NP', 'BT', 'MV', 'AF']);
+const EAST_ASIA = new Set(['CN', 'HK', 'MO', 'TW', 'JP', 'KR', 'KP', 'MN']);
+export function demandRegion(c: string, continent: string | undefined): DemandRegion {
+  if (MIDEAST.has(c)) return 'ME';
+  if (SOUTH_ASIA.has(c)) return 'SAS';
+  if (EAST_ASIA.has(c)) return 'EAS';
+  if (c === 'US') return 'US';
+  if (c === 'CA') return 'CA';
+  if (LATIN.has(c) || continent === 'SA') return 'LA';
+  if (continent === 'AS') return 'SEA';
+  if (continent === 'OC') return 'OC';
+  if (continent === 'AF') return 'AF';
+  return 'EU';
+}
+/**
+ * Travel per region relative to the model fitted on Europe (2026-12-10). The gravity model's constants come from
+ * Eurostat routes; outside Europe and the US (where measured numbers replace it) it left the real airlines far too
+ * small — Emirates 14 m passengers instead of 54 m, Qantas 3 m instead of ≈ 30 m. Each region's factor is fitted so its
+ * airlines carry about their reported 2024 passengers (docs/DATA_SOURCES.md "Demand outside Europe and the US"). A pair
+ * across two regions takes the geometric mean.
+ */
+const REGION_DEMAND: Record<DemandRegion, number> = { EU: 1, US: 1, CA: 3.5, LA: 1.2, ME: 3.5, SAS: 1.6, EAS: 1.6, SEA: 2.3, OC: 3, AF: 3 };
+function regionDemand(world: EngineWorld, a: Airport, b: Airport): number {
+  const fa = REGION_DEMAND[demandRegion(a.country, world.countries[a.country]?.continent)];
+  const fb = REGION_DEMAND[demandRegion(b.country, world.countries[b.country]?.continent)];
+  return fa === fb ? fa : Math.sqrt(fa * fb);
 }
 
 /**
@@ -435,19 +469,24 @@ export function competitorsOn(
   // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
   // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
   const onboard = m.trips ? m.weeklyPax + realTransfersOn(world, from.id, to.id) : m.weeklyPax;
-  const needed = (onboard * SUMMER_AVERAGE_SEASON) / (typicalSeats * 0.8);
+  // Seats the market needs at ~80 % load. Each airline flies its share with its own aircraft (2026-12-10: counting
+  // ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights their passengers fill).
+  const neededSeats = (onboard * SUMMER_AVERAGE_SEASON) / 0.8;
+  const observedSeats = real.observedSeatsPerFlight(from.id, to.id);
+  const seatsOf = (airline: RealAirline) =>
+    (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observedSeats)?.seats : null) ?? typicalSeats;
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   const unmeasured = real.measuredAt(from.id) || real.measuredAt(to.id);
-  const modelled = (seasonal: boolean, charter: boolean) =>
-    Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(((needed / list.length) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1)) * 2) / 2));
+  const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) =>
+    Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(((neededSeats / list.length / seatsOf(airline)) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1)) * 2) / 2));
   const result: Competitor[] = [];
   for (const c of list) {
     // Bankrupt, or taken over by the player (whose own flights are the supply then).
     if (ai?.airlines[c.airline.id] && ai.airlines[c.airline.id]!.status !== 'active') continue;
     const change = ai?.routes[aiRouteKey(c.airline.id, from.id, to.id)];
     if (change?.closed) continue;
-    const weekly = change ? (forward ? change.weeklyAB : change.weeklyBA) : (c.weekly ?? modelled(c.seasonal, c.charter));
+    const weekly = change ? (forward ? change.weeklyAB : change.weeklyBA) : (c.weekly ?? modelled(c.airline, c.seasonal, c.charter));
     result.push({
       airlineId: c.airline.id,
       name: c.airline.name,

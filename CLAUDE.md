@@ -638,6 +638,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 13.3: **46 achievements in 8 groups** (first steps, size, money, operations, people, network, corporate, aviation history) with visible progress; checked every Monday for the whole group; money in today's euros; **kept in the career** (carry over to the next job); no rewards | Defaults chosen by Claude (owner: "no artificial rewards") |
 | 2026-12-10 | **Phase 14 (multiplayer) postponed** | Owner: "not now"; no free server can run the engine (only the host's browser or lockstep would work) |
 | 2026-12-10 | **Realism check-up**: measured demand × 1.5 (was 1.15), default fare buckets 0.7/0.9/1.1/1.6, long-haul demand lower from poorer countries, connecting passengers limited to 80 % of each flight's seats (TRANSFER_K 0.3), every pair has other routings besides the hubs in the data | Owner chose "Realism check-up": the player's Austrian lost ≈ 20 % a year, new routes like Vienna–Amritsar showed +€305 k a week (details in DATA_SOURCES) |
+| 2026-12-10 | **Demand by world region** (factors fitted so low-cost and domestic airlines outside Europe/US carry their real 2024 passengers) and modelled frequencies with each airline's own aircraft size | Owner: check the whole world, not only Vienna; Jetstar, AirAsia, Ethiopian, Qantas were 3–10× too small |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1997,6 +1998,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 85 (world check: demand outside Europe/US) ✅ partly
+- Owner asked for realism and playability checked worldwide. Probes (not kept): 20 start-ups on five continents for a
+  year, 20 airlines outside Europe vs their reports. Europe's start-ups −20 … +6 % in year one (believable); six cities
+  without any start-up plan; Gulf/Asian/Australian airlines 3–10× too small.
+- `economics.ts`: `REGION_DEMAND`/`demandRegion`/`regionDemand` in `gravityAnnualPax`; `competitorsOn` modelled frequencies
+  from each airline's own seats (`aircraftFor`, imported from ai.ts).
+- Low-cost/domestic airlines now near their real size (DATA_SOURCES "Demand outside Europe and the US").
+- **Open, next:** network airlines vs low-cost airlines outside Europe (Qantas, SIA, Emirates, ANA lose most travellers to
+  low-cost rivals → ≈ 60 % load); small/unserved airports too profitable for start-up plans worldwide; no plan at São
+  Paulo, Johannesburg, Denver, Las Vegas, Orlando.
 
 ### 2026-12-10 — Session 84 (realism check-up) ✅
 - Owner chose a realism check-up after Phase 13. Probes against Austrian 2024 (Lufthansa Group report), Eurostat S24 and
