@@ -11,6 +11,8 @@ import { FaresView } from '../network/FaresView';
 import { loyaltyPull } from '../../engine/loyalty';
 import { ConnectionsView } from '../network/ConnectionsView';
 import { SlotsView } from '../network/SlotsView';
+import { designationFor } from '../../engine/trafficRights';
+import { RightsNote, RightsView } from '../network/RightsView';
 import { HubView } from '../network/HubView';
 import { BasesView } from '../network/BasesView';
 import { SeasonPicker, seasonText } from '../network/SeasonPicker';
@@ -79,13 +81,16 @@ const signed = (factor: number) => {
 
 type Editing = { mode: 'new' } | { mode: 'edit'; routeId: string } | null;
 
+/** Rights problems the planner's rights note explains itself (Phase 12.1). */
+const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap']);
+
 export function NetworkScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
   const world = useGameWorld();
   const engineWorld = useEngineWorld();
   const [editing, setEditing] = useState<Editing>(null);
-  type NetTab = 'routes' | 'timetable' | 'fares' | 'connections' | 'slots' | 'hub' | 'bases';
+  type NetTab = 'routes' | 'timetable' | 'fares' | 'connections' | 'slots' | 'hub' | 'bases' | 'rights';
   // A link can open a tab directly (#/network?tab=timetable, from the Ops screen's action list).
   const wanted = useRouteParam('tab') as NetTab | null;
   const [tab, setTab] = useState<NetTab>(wanted ?? 'routes');
@@ -157,6 +162,7 @@ export function NetworkScreen() {
                 { value: 'slots', label: t('slots.tab') },
                 { value: 'hub', label: t('hub.tab') },
                 { value: 'bases', label: t('bases.tab') },
+                { value: 'rights', label: t('rights.tab') },
                 { value: 'fares', label: t('fares.tab') },
               ]}
               onChange={setTab}
@@ -200,6 +206,8 @@ export function NetworkScreen() {
             <SlotsView game={game} world={engineWorld} airline={airline} code={code} />
           ) : tab === 'fares' && engineWorld ? (
             <FaresView game={game} world={engineWorld} airline={airline} code={code} />
+          ) : tab === 'rights' && engineWorld ? (
+            <RightsView game={game} world={engineWorld} airline={airline} />
           ) : tab === 'bases' && engineWorld ? (
             <BasesView game={game} world={engineWorld} airline={airline} code={code} />
           ) : routes.length === 0 ? (
@@ -354,6 +362,8 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   // Phase 7.2: the airport and hours without a free slot, after a refused plan; and a note after asking for slots.
   const [shortfall, setShortfall] = useState<SlotShortfall | null>(null);
   const [requested, setRequested] = useState(false);
+  // Phase 12.1: the agreement whose weekly flights a refused plan would exceed.
+  const [rightsOver, setRightsOver] = useState<{ side: string; other: string; allowed: number; used: number } | null>(null);
 
   const hub = world?.airportById.get(originId);
   const dest = destinationId ? world?.airportById.get(destinationId) : undefined;
@@ -386,6 +396,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   const problem =
     engineWorld && destinationId ? validateRoute(game, engineWorld, airline.id, destinationId, settings, route?.id) : null;
   const specProblem = detailed && engineWorld && draft ? validateSpecs(game, engineWorld, draft, specs) : null;
+  const rightsWait = problem === 'noDesignation' || problem === 'designationPending';
   const duplicate =
     !route &&
     destinationId &&
@@ -405,8 +416,13 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   // The forecast runs the command on a copy of the game: same timetable the engine will fly (Simple: the game's own
   // times for this aircraft; Detailed: the player's flights).
   const forecast = useMemo(() => {
-    if (!engineWorld || !hub || !dest || problem || duplicate) return null;
+    if (!engineWorld || !hub || !dest || (problem && !rightsWait) || duplicate) return null;
     const sim = structuredClone(game);
+    // Without the designation yet (Phase 12.1): the forecast as if it were granted.
+    if (rightsWait) {
+      const need = designationFor(sim, engineWorld, sim.airlines[airline.id]!, hub, dest);
+      if (need) ((sim.airlines[airline.id]!.rights ??= { designations: {} }).designations[`${need.side}|${need.other}`] = { status: 'granted', at: sim.time });
+    }
     const command: Command = route
       ? { type: 'UpdateRoute', airlineId: airline.id, payload: { routeId: route.id, ...settings } }
       : { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: dest.id, ...settings } };
@@ -482,6 +498,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
     else {
       setError(result.error);
       setShortfall(result.slots ?? null);
+      setRightsOver(result.rights ?? null);
       setRequested(false);
     }
   };
@@ -630,7 +647,11 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
           })}
         </div>
 
-        {shown && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
+        {engineWorld && hub && dest && !route && <RightsNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
+        {shown && !RIGHTS_SHOWN.has(shown) && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
+        {shown === 'rightsCap' && rightsOver && (
+          <p className="notice notice--error">{t('rights.capNote', { side: rightsOver.side, other: rightsOver.other, allowed: rightsOver.allowed, used: rightsOver.used })}</p>
+        )}
         {shown === 'noSlot' && shortfall && (
           <SlotShortfallNote
             game={game}

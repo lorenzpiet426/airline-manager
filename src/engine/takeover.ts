@@ -236,6 +236,7 @@ export function absorbSubsidiaries(state: GameState, world: EngineWorld): void {
         }
       }
       const result = added.size ? addNetwork(state, world, airline.id, sub, hub, added) : { routes: 0 };
+      if (airline.rights) airline.rights.checked = false;
       // The subsidiary's slots, gates and crews come with its flights.
       if (state.slots) grantHistoricSlots(state, world, airline.id);
       grantCrewForNeeds(state, world, airline.id);

@@ -24,6 +24,7 @@ import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { conditionsOf } from './worldEvents';
 import { buildEngineWorld } from './world';
+import { grantRights } from '../testing/rights';
 import { slow } from '../testing/slow';
 
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
@@ -37,6 +38,7 @@ function startup(time = simTime(2027, 3, 1)) {
     type: 'FoundAirline',
     payload: { name: 'Danube Freight', iata: 'D8', icao: 'DNF', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 200_000_000, controller: 'human' },
   }) as { ok: true; id: string };
+  grantRights(state, r.id, [['AT', 'AE']]);
   return { state, airlineId: r.id };
 }
 

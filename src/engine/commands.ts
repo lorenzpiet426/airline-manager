@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { applyDesignation, applyForRoutes, capExceeded, ensureRights, routeRightsProblem, usageNow, type DesignationError, type RightsError } from './trafficRights';
 import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { seasonProblem } from './seasons';
 import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
@@ -565,6 +566,14 @@ export interface CharterCommand {
   payload: { tenderId?: string; contractId?: string; aircraftId?: string; dep?: number; price?: number };
 }
 
+/** Traffic rights (Phase 12.1): apply for a designation under a bilateral agreement (side = the airline's country or a
+ * single-market state of one of its bases; other = the other country). */
+export interface ApplyDesignation {
+  type: 'ApplyDesignation';
+  airlineId: string;
+  payload: { side: string; other: string };
+}
+
 /** Own subsidiaries (Phase 11.3): found one, move money or an aircraft between the group's airlines. */
 export interface FoundSubsidiary {
   type: 'FoundSubsidiary';
@@ -582,7 +591,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -594,6 +603,9 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | 'dismissed'
+  | RightsError
+  | DesignationError
+  | 'rightsCap'
   | 'notDetailed'
   | 'seasonInvalid'
   | 'nameLength'
@@ -660,7 +672,7 @@ export type CommandError =
   | 'noCertificate';
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
-export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall };
+export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall; rights?: { side: string; other: string; allowed: number; used: number } };
 
 const fail = (error: CommandError): CommandResult => ({ ok: false, error });
 
@@ -680,6 +692,9 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
     messages: state.messages.length,
     next: state.nextId,
   };
+  // Traffic rights (Phase 12.1): flights a week used under each bilateral agreement before the change.
+  ensureRights(state, world);
+  const rightsBefore = airline ? usageNow(state, world, airline) : new Map<string, number>();
   const undo = (result: CommandResult): CommandResult => {
     state.routes = before.routes;
     state.flights = before.flights;
@@ -691,6 +706,8 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   };
   const result = change();
   if (!result.ok) return result;
+  const over = airline ? capExceeded(state, world, airline, rightsBefore) : null;
+  if (over) return undo({ ok: false, error: 'rightsCap', rights: over });
   const shortfall = acquireSlots(state, world, airlineId);
   if (shortfall) return undo({ ok: false, error: 'noSlot', slots: shortfall });
   // Enough gates at the hub for the busiest moment (remote stands are rented as needed, Phase 7.3).
@@ -774,6 +791,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
       if (a && plan) {
         a.plan = plan;
+        // Designations its routes need are asked for now, so the answers come before it arrives (Phase 12.1).
+        const station = world.airportById.get(plan.station ?? state.airlines[command.airlineId]?.hubId ?? '');
+        const owner = state.airlines[command.airlineId];
+        if (station && owner && plan.destinations?.length) applyForRoutes(state, world, owner, station, plan.destinations);
         // HR plans its crews now (station, family) so they are there when it arrives.
         if (plan.station !== state.airlines[command.airlineId]?.hubId) a.baseId = plan.station;
         planCrewsAhead(state, world, command.airlineId, r);
@@ -925,6 +946,12 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (!airline) return fail('airlineUnknown');
       if (mode !== 'off' && mode !== 'planned' && mode !== 'all') return fail('delegationInvalid');
       airline.occ = { wetLease: mode };
+      return { ok: true };
+    }
+    case 'ApplyDesignation': {
+      const error = applyDesignation(state, world, command.airlineId, command.payload.side, command.payload.other);
+      if (error) return fail(error);
+      postMessage(state, { airlineId: command.airlineId, kind: 'designationApplied', level: 'info', params: { side: command.payload.side, other: command.payload.other } });
       return { ok: true };
     }
     case 'BidCharter':
@@ -1379,6 +1406,11 @@ export function validateRoute(
   if (!fares.every((f) => f >= low - 1e-9 && f <= high + 1e-9)) return 'fareInvalid';
   if (seasonProblem(settings.season ?? undefined)) return 'seasonInvalid';
   const existing = exceptRouteId ? state.routes[exceptRouteId] : undefined;
+  // Traffic rights for a new route (Phase 12.1); existing routes keep theirs.
+  if (!existing) {
+    const rights = routeRightsProblem(state, world, airline, from.id, to.id, { ...(settings.freight?.viaId && { viaId: settings.freight.viaId }), ...(settings.freight && { freight: true }) });
+    if (rights) return rights;
+  }
   const season = settings.season === undefined ? existing?.season : (settings.season ?? undefined);
   const freight = existing ? existing.freight : settings.freight;
   let via: Airport | undefined;

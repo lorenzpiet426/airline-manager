@@ -84,25 +84,25 @@ describe('freighters (11.5b)', () => {
         applyCommand(state, world, {
           type: 'OpenRoute',
           airlineId: id,
-          payload: { destinationId: 'VHHH', aircraftId, frequency: 0, fareFactor: 1, flights: [{ ...spec, aircraftId }], ...(freight ? { freight } : {}) },
+          payload: { destinationId: 'KLAX', aircraftId, frequency: 0, fareFactor: 1, flights: [{ ...spec, aircraftId }], ...(freight ? { freight } : {}) },
         });
       // A passenger aircraft can't fly a freighter route, a freighter no passenger route.
-      expect(open(pax, { viaId: 'OMDB' })).toMatchObject({ ok: false, error: 'freighterNeeded' });
+      expect(open(pax, { viaId: 'BIKF' })).toMatchObject({ ok: false, error: 'freighterNeeded' });
       expect(open(f)).toMatchObject({ ok: false, error: 'passengerAircraftNeeded' });
-      const r = open(f, { viaId: 'OMDB' }) as { ok: true; id: string };
+      const r = open(f, { viaId: 'BIKF' }) as { ok: true; id: string };
       expect(r.ok).toBe(true);
       const route = state.routes[r.id]!;
-      expect(route.freight?.viaId).toBe('OMDB');
+      expect(route.freight?.viaId).toBe('BIKF');
       // Distance flown = both legs; block time = both legs + the stop.
       expect(route.distanceKm).toBeGreaterThan(9_500);
       const direct = pairBlocks(world, 'B77L-F', { ...route, freight: {} });
       expect(pairBlocks(world, 'B77L-F', route).out).toBeGreaterThan(direct.out + 60);
       const o = freighterRouteOutlook(state, world, state.airlines[id]!, route)!;
-      // Outbound: Vienna → Dubai, Vienna → Hong Kong, Dubai → Hong Kong.
-      expect(o.dirs![0].segments.filter((s) => !s.connecting).map((s) => `${s.from.id}-${s.to.id}`).sort()).toEqual(['LOWW-OMDB', 'LOWW-VHHH', 'OMDB-VHHH']);
+      // Outbound: Vienna → Keflavík, Vienna → Los Angeles, Keflavík → Los Angeles (a stop Austria may use: open skies with both).
+      expect(o.dirs![0].segments.filter((s) => !s.connecting).map((s) => `${s.from.id}-${s.to.id}`).sort()).toEqual(['BIKF-KLAX', 'LOWW-BIKF', 'LOWW-KLAX']);
       for (const d of o.dirs!) for (const l of d.legs) expect(l.tonnes).toBeLessThanOrEqual(0.9 * d.capacity + 1e-6);
-      // Asia → Europe is the strong direction.
-      expect(o.dirs![1].tonnes).toBeGreaterThan(o.dirs![0].tonnes * 0.9);
+      // Freight both ways.
+      expect(o.dirs![1].tonnes).toBeGreaterThan(o.dirs![0].tonnes * 0.5);
       expect(o.revenueUsd).toBeGreaterThan(200_000);
       // A passenger route from the hub feeds the freighter (holds → freighter at Vienna).
       const before = o.dirs![0].segments.filter((s) => s.connecting).length;

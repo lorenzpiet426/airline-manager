@@ -78,6 +78,8 @@ export interface Airline {
   subsidiaryPartners?: string[];
   /** Business model (Phase 11.2; absent = the network way, as before). */
   business?: BusinessSetup;
+  /** Traffic rights (Phase 12.1): designations under bilateral agreements. */
+  rights?: import('./trafficRights').AirlineRights;
   /** Freight (Phase 11.5a): rate level asked (share of the market rate) for all routes and per route. */
   cargo?: { rate?: number; routes?: Record<string, number> };
   /** Ops control (2026-12-08): when it may wet-lease an aircraft for a rotation that has none (off; for planned
@@ -1266,9 +1268,11 @@ export interface GameMessage {
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
     | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders'
+    // Traffic rights (Phase 12.1).
+    | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planRoutesOpened'
+    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'planRoutesOpened'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations';
   level: 'normal' | 'info' | 'caution' | 'warning';

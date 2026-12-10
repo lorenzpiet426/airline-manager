@@ -1,5 +1,6 @@
 // How the business model shapes plans (2026-12-09): the aircraft, cabin, destinations and timetable a start-up and the
 // heads of department look at (data/modelPlans.ts).
+import { rightsAllow } from './trafficRights';
 import type { AircraftType } from '../data/aircraft';
 import { HOLIDAY_AIRPORTS } from '../data/charter';
 import { LONG_HAUL_KM, MODEL_PLANS, THIN_ABROAD_KM, THIN_KM, THIN_MAX_ROUTES, type DestinationKind, type ModelPlan } from '../data/modelPlans';
@@ -35,7 +36,7 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
   const real = world.realAirlines;
   const pax = (d: Airport) => real?.observedWeeklyPax(station.id, d.id) ?? real?.travellers?.(station.id, d.id)?.weekly ?? 0;
   const routesAt = (d: Airport) => real?.routesAt(d.id).length ?? 0;
-  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id));
+  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && rightsAllow(state, world, airline, station, d, true));
   const near = (d: Airport, lo: number, hi = Infinity) => {
     const km = distanceKm(station, d);
     return km >= lo && km <= hi;

@@ -328,6 +328,8 @@ conversions, **11.5c** ✅ cargo contracts (hard blocks for forwarders, freighte
 
 ### Phase 12 — Regulation and Hardcore depth
 Traffic rights and freedoms of the air, open skies, EU rules, CO2 taxes/ETS, noise rules; full Hardcore sub-models.
+Split (2026-12-10): **12.1** ✅ traffic rights (real agreements, modelled bilaterals, freedoms); **12.2** climate costs (EU ETS,
+CORSIA, SAF quotas, passenger taxes); **12.3** noise rules; **12.4** Hardcore depth.
 
 ### Phase 13 — Scenarios, rankings, achievements
 Goal scenarios (rescue a bankrupt carrier, long-haul hub in 10 years), sandbox, rankings, industry awards,
@@ -607,6 +609,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 11.5c: **tenders like charter** (rival cargo airlines bid around the reference price, trust counts); the GSA / group cargo company / head of cargo bids for block requests the player leaves alone | Owner choice (recommended) |
 | 2026-12-10 | 11.5c: **real forwarders and integrators, modelled** (names and years, hubs by years; no logos) | Owner choice (recommended) |
 | 2026-12-10 | Cargo contracts are **new kinds of the charter contracts** (same tenders, bids, trust, settlement), shown on the Cargo screen; revenue in the freight line | One tender system to maintain |
+| 2026-12-10 | Phase 12 order: **12.1 traffic rights → 12.2 climate costs → 12.3 noise → 12.4 Hardcore** | Owner choice (recommended) |
+| 2026-12-10 | 12.1: **real rules, modelled deals**: single markets, US open skies (State Dept list with dates), EU–US 2008, EU–UK 2021, MALIAT, Australia–NZ with real dates; elsewhere modelled bilaterals (designations and weekly flights per side from today's real traffic; apply, answer in 4–8 weeks, can be refused); fifth freedom only with open skies to both sides; no cabotage outside the EU; flight bans refused | Owner choice (recommended) |
+| 2026-12-10 | 12.1: **routes already flying keep their rights** (designation granted with their weekly flights as a minimum) | Owner choice (recommended) |
+| 2026-12-10 | 12.2 (planned): **all real climate schemes** (EU ETS with real permit prices and free allowances ending 2026, CORSIA from 2021, ReFuelEU SAF quotas, passenger taxes by country with real dates) | Owner choice (recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1966,6 +1972,29 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 77 (Phase 12.1: traffic rights) ✅
+- Owner decisions (all recommended): Phase 12 order, real rules + modelled bilaterals, all climate schemes (12.2), old routes
+  keep their rights (§7).
+- Data `src/data/trafficRights.ts` (US open-skies partners with dates and seventh-freedom cargo, EU–US, EU–UK, MALIAT,
+  Australia–NZ, bilateral model constants). Engine `src/engine/trafficRights.ts`: `agreementBetween`, `legRights`
+  (freedoms 3/4/5/7/8, cabotage, flight bans), `routeRightsProblem` (via stops and freighters), `bilateralView`
+  (designations and weekly cap per side from the real airlines' flights between the two countries), `applyDesignation`
+  (command `ApplyDesignation`), `ensureRights` (grandfathering, again after mergers/absorbed subsidiaries),
+  `rightsDailyStep` (answers), `capExceeded` in `withSlots` (error `rightsCap`), `rightsAllow` in all planners (fleet and
+  start-up plans also count routes whose designation can still be had: `applyForRoutes` applies when the plan is taken,
+  routes wait for the answer, message `planWaitsRights`; managers' route proposals need it granted); head of network
+  applies for up to 2 designations a month. `Airline.rights` (optional, no save version change).
+- UI: Network → **Rights** tab (designations, network by agreement), planner rights note with "Apply for a designation",
+  messages, Data sources credit; EN/DE.
+- Tests: `trafficRights.test.ts` (4); older tests that fly to bilateral countries get designations (`src/testing/rights.ts`),
+  the freighter stop test flies Vienna–Keflavík–Los Angeles (Dubai–Hong Kong is a fifth freedom Austria doesn't have).
+- Also fixed: the "routes wait for crews" message had no text in the message log.
+- Verified in browser (Austrian save): after a game day Serbia, Montenegro, Egypt, Türkiye … kept from before with
+  their caps; phone 375 px without sideways scrolling.
+- Known: AI airlines and charter routes aren't checked; the US list is as of 2013; other EU external agreements (ECAA,
+  Morocco, Israel, Canada) count as bilaterals; former states use today's countries.
+- **Next:** 12.2 climate costs (EU ETS, CORSIA, SAF, passenger taxes).
 
 ### 2026-12-10 — Session 76 (Phase 11.5c: cargo contracts) ✅ — Phase 11 complete
 - Owner decisions (all recommended): hard blocks, ACMI + CMI, tenders like charter, real names modelled (§7).

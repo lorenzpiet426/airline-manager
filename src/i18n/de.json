@@ -323,6 +323,7 @@
     "optionFirmed": "Kaufoption eingelöst: eine {{type}} zur Auslieferung am {{date}}.",
     "optionLapsed_one": "{{count}} Kaufoption für {{type}} ist verfallen (nicht rechtzeitig eingelöst); die Gebühr ist verloren.",
     "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren.",
+    "planWaitsRights": "{{registration}} ist bereit für {{routes}}; die Designierungen sind noch nicht erteilt, daher öffnen die Strecken nach der Antwort der Regierungen (bis {{date}}).",
     "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
     "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan).",
     "subsidiaryFounded": "{{name}} in {{hub}} gegründet, {{capital}} von der Muttergesellschaft. Das Luftverkehrsbetreiberzeugnis kommt am {{date}}: bis dahin kann sie Flugzeuge leasen und Crews einstellen, aber nicht fliegen.",
@@ -352,7 +353,10 @@
     "conversionStarted": "{{registration}} ist zum Umbau bei {{shop}} (zurück am {{until}}); ihre Passagierflüge sind beendet.",
     "conversionDone": "{{registration}} ist vom Umbau zurück: aus der {{from}} wurde eine {{to}}. Plane ihre Frachtstrecken im Fracht-Bildschirm.",
     "cargoTenders": "Neue Frachtanfragen: {{count}} (Fracht).",
-    "cmiShort": "Heute nicht genug Piloten für den Frachter von {{client}} ({{share}} % fehlen): Diese Stunden werden nicht bezahlt, und der Kunde vertraut dir weniger."
+    "cmiShort": "Heute nicht genug Piloten für den Frachter von {{client}} ({{share}} % fehlen): Diese Stunden werden nicht bezahlt, und der Kunde vertraut dir weniger.",
+    "designationApplied": "Antrag bei {{side}} auf Designierung für Flüge nach {{other}} gestellt{{by}}. Die Antwort kommt in 4–8 Wochen.",
+    "designationGranted": "{{side}} hat deine Airline für Flüge nach {{other}} designiert: bis zu {{cap}} Flüge pro Woche.",
+    "designationRefused": "{{side}} hat die Designierung für {{other}} abgelehnt: Alle {{n}} Plätze sind vergeben ({{holders}}). Neuer Antrag in 6 Monaten."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -582,7 +586,17 @@
     "freightRoute": "Eine Frachtstrecke hat keine Passagiertarife (setze ihre Frachtrate im Fracht-Bildschirm).",
     "noConversion": "Für diesen Typ gibt es gerade kein Umbauprogramm.",
     "tooYoung": "Zu jung für den Umbau: Umbaubetriebe nehmen diesen Typ ab {{age}} Jahren (mit Passagieren ist es mehr wert).",
-    "converting": "Dieses Flugzeug ist schon für den Umbau gebucht."
+    "converting": "Dieses Flugzeug ist schon für den Umbau gebucht.",
+    "cabotage": "Kabotage ist nicht erlaubt: Eine ausländische Airline darf nicht innerhalb eines anderen Landes fliegen (außer im europäischen Luftverkehrsbinnenmarkt).",
+    "fifthFreedom": "Fünfte Freiheit nicht erlaubt: Zwischen zwei fremden Ländern darf deine Airline nur fliegen, wo dein Heimatland mit beiden Open Skies hat.",
+    "noDesignation": "Diese Strecke braucht eine Designierung nach dem bilateralen Abkommen zwischen den beiden Ländern.",
+    "designationPending": "Dein Antrag auf Designierung liegt noch bei der Regierung.",
+    "flightBan": "Flüge zwischen diesen Ländern sind verboten.",
+    "rightsCap": "Das bilaterale Abkommen erlaubt nicht so viele Flüge pro Woche.",
+    "notBilateral": "Keine Designierung nötig: Die beiden Länder haben Open Skies.",
+    "notYourSide": "Nur dein Heimatland (oder im europäischen Binnenmarkt das Land einer deiner Basen) kann deine Airline designieren.",
+    "designationExists": "Diese Designierung hast du schon oder hast sie beantragt.",
+    "designationRecent": "Vor Kurzem abgelehnt: Ein neuer Antrag geht 6 Monate nach der Ablehnung."
   },
   "fleet": {
     "title": "Flotte",
@@ -964,7 +978,8 @@
       "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5).",
       "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
-      "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert."
+      "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
+      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert."
     }
   },
   "timetable": {
@@ -3995,5 +4010,54 @@
       "contractsNote": "Blocks werden für jeden geflogenen Flug bezahlt; ein gestrichener Flug bringt nichts. Wer eine Strecke mit Block einstellt, bricht den Vertrag (30 % des Restwerts). ACMI und CMI werden pro Tag bezahlt, an dem Flugzeug oder Crews verfügbar sind.",
       "estimateCmi": "Pro Blockstunde: Line-Wartung, Versicherung und Hotels der Piloten etwa {{costs}}, Piloten etwa {{crew}} → etwa {{result}} bleiben für Gemeinkosten und Gewinn."
     }
+  },
+  "rights": {
+    "tab": "Rechte",
+    "title": "Verkehrsrechte",
+    "intro": "Zwischen zwei Ländern darf eine Airline nur fliegen, wo ein Abkommen es erlaubt. Im europäischen Luftverkehrsbinnenmarkt und bei Open Skies (z. B. den US-Abkommen) fliegst du so oft du willst. Sonst begrenzt ein bilaterales Abkommen, wie viele Airlines jedes Land designiert und wie viele Flüge pro Woche sie fliegen: Beantrage eine Designierung, bevor du eine Strecke eröffnest. Flüge innerhalb eines anderen Landes (Kabotage) sind nicht erlaubt. Strecken, die schon flogen, als die Regeln ins Spiel kamen, behalten ihre Rechte.",
+    "none": "Noch keine Designierungen: Alle deine Strecken fliegen unter Open Skies, im Binnenmarkt oder im Inland.",
+    "noRoutes": "Noch keine Strecken.",
+    "networkTitle": "Dein Netz nach Abkommen",
+    "col": {
+      "agreement": "Abkommen",
+      "status": "Designierung",
+      "used": "Flüge pro Woche (deine / erlaubt)",
+      "others": "Andere Airlines deiner Seite"
+    },
+    "status": {
+      "granted": "Erteilt",
+      "pending": "Beantragt",
+      "refused": "Abgelehnt"
+    },
+    "answerBy": "Antwort bis {{date}}",
+    "historic": "von früher behalten",
+    "kind": {
+      "domestic": "Inlandsflug.",
+      "singleMarket": "Europäischer Luftverkehrsbinnenmarkt: Fliege so oft du willst.",
+      "bilateral": "Bilaterales Abkommen {{side}}–{{other}}"
+    },
+    "agreement": {
+      "usOpenSkies": "Open Skies {{side}}–{{other}} (US-Abkommen seit {{date}}): keine Grenzen.",
+      "euUs": "Open Skies EU–USA (seit {{date}}): keine Grenzen.",
+      "euUk": "Handels- und Kooperationsabkommen EU–UK (seit {{date}}): keine Grenzen zwischen EU und UK.",
+      "maliat": "Open Skies (MALIAT, seit {{date}}): keine Grenzen.",
+      "anzSam": "Gemeinsamer Luftverkehrsmarkt Australien–Neuseeland: keine Grenzen.",
+      "domestic": "Inlandsflug.",
+      "singleMarket": "Europäischer Luftverkehrsbinnenmarkt.",
+      "bilateral": "Bilaterales Abkommen."
+    },
+    "fifth": "fünfte Freiheit (zwischen zwei fremden Ländern)",
+    "seventh": "siebte Freiheit für Nur-Fracht",
+    "limits": "(modelliert) Jede Seite darf {{cap}} Flüge pro Woche mit {{designations}} designierten Airlines fliegen.",
+    "anyNumber": "beliebig vielen",
+    "holders": "Deine Seite fliegt heute: {{names}}.",
+    "noHolders": "Heute fliegt keine Airline deiner Seite dorthin.",
+    "yours": "Du darfst {{allowed}} pro Woche fliegen (jetzt {{used}}).",
+    "pending": "Beantragt am {{date}}; die Antwort wird bis {{answer}} erwartet.",
+    "refusedRetry": "Abgelehnt am {{date}}; neuer Antrag ab {{retry}} möglich.",
+    "full": "Alle {{n}} Designierungen von {{side}} sind vergeben: Warte, bis eine dieser Airlines aufhört.",
+    "apply": "Bei {{side}} Designierung beantragen",
+    "capNote": "Bilaterales Abkommen {{side}}–{{other}}: Du darfst {{allowed}} Flüge pro Woche fliegen, dieser Plan hat {{used}}.",
+    "byHead": " (durch {{name}}, Leitung Netzplanung)"
   }
 }

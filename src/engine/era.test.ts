@@ -24,6 +24,7 @@ import { buildRealAirlines } from './realAirlines';
 import { pnlCosts, type GameState } from './state';
 import { simTime, toDate } from './time';
 import { worldCache } from './world';
+import { grantRights } from '../testing/rights';
 import { slow } from '../testing/slow';
 
 const airports = airportsJson as Airport[];
@@ -245,6 +246,8 @@ describe('historical economics', () => {
       id: 'T1', typeId, airlineId, registration: 'OE-ILA', builtYear, seats: type.seats.typical, cabin: economyCabin(type, type.seats.typical), status: 'active', deliveryAt: state.time, locationId: 'LOWW',
       lease: { lessor: 'GPA', monthlyRent: { amount: rent, currency: 'USD' }, deposit: { amount: 2 * rent, currency: 'USD' }, startAt: state.time, endAt: state.time + 1e7 },
     };
+    // Bilateral agreements before the single market: the startup holds Austria's designations (Phase 12.1).
+    grantRights(state, airlineId, dests.map(([d]) => ['AT', provider(state).airportById.get(d)!.country] as [string, string]));
     for (const [dest, frequency] of dests) {
       const opened = applyCommand(state, provider(state), { type: 'OpenRoute', airlineId, payload: { destinationId: dest, aircraftId: 'T1', frequency, fareFactor: 1 } });
       expect(opened.ok, dest).toBe(true);

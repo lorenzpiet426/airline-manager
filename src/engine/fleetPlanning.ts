@@ -7,6 +7,7 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { applyForRoutes, rightsAllow } from './trafficRights';
 import { acmiContractOf, operatingDays, tripCosts } from './charter';
 import { certified } from './group';
 import { groupExtra } from './group';
@@ -500,7 +501,9 @@ function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline
     .filter((d) => {
       const km = distanceKm(station, d);
       return km >= 300 && closureAt(state, d, state.time, station).share < 0.5 && closureAt(state, station, state.time, d).share < 0.5;
-    });
+    })
+    // Only where the airline has (or needs no) traffic rights (Phase 12.1).
+    .filter((d) => rightsAllow(state, world, airline, station, d, true));
   const byMarket = [...all].sort((x, y) => y.marketPop - x.marketPop).slice(0, count);
   const real = world.realAirlines;
   const byRoute = real
@@ -1237,6 +1240,15 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
   // A new subsidiary's certificate isn't there yet: the routes open on that day (Phase 11.3).
   if (!certified(airline, state.time)) {
     plan.retryAt = airline.certificateAt!;
+    return;
+  }
+  // Routes to countries with a bilateral agreement: the designations are asked for (if not yet) and the routes wait.
+  const due = applyForRoutes(state, world, airline, hub, plan.destinations);
+  if (due !== null && due > state.time) {
+    if (plan.retryAt === undefined || plan.retryAt < due) {
+      plan.retryAt = due + DAY;
+      postMessage(state, { airlineId: airline.id, kind: 'planWaitsRights', level: 'info', params: { registration: aircraft.registration, routes: plan.destinations.map((id) => world.airportById.get(id)?.iata ?? id).join(', '), date: due } });
+    }
     return;
   }
   const open = (game: GameState) => {

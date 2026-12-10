@@ -323,6 +323,7 @@
     "optionFirmed": "Purchase option firmed up: a {{type}} for delivery on {{date}}.",
     "optionLapsed_one": "{{count}} purchase option for {{type}} lapsed (not firmed up in time); its fee is lost.",
     "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost.",
+    "planWaitsRights": "{{registration}} is ready for {{routes}}; the designations aren’t granted yet, so the routes open when the governments have answered (by {{date}}).",
     "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
     "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan).",
     "subsidiaryFounded": "{{name}} founded at {{hub}} with {{capital}} from the parent. Its air operator certificate arrives on {{date}}: until then it can lease aircraft and hire crews, but not fly.",
@@ -352,7 +353,10 @@
     "conversionStarted": "{{registration}} has gone into the conversion shop at {{shop}} (back on {{until}}); its passenger flights have ended.",
     "conversionDone": "{{registration}} is back from conversion: the {{from}} is now a {{to}}. Plan its freighter routes on the Cargo screen.",
     "cargoTenders": "New cargo requests: {{count}} (Cargo).",
-    "cmiShort": "Not enough pilots for {{client}}'s freighter today ({{share}} % short): those hours aren't paid, and the client trusts you less."
+    "cmiShort": "Not enough pilots for {{client}}'s freighter today ({{share}} % short): those hours aren't paid, and the client trusts you less.",
+    "designationApplied": "Applied to {{side}} for a designation on flights to {{other}}{{by}}. The answer comes in 4–8 weeks.",
+    "designationGranted": "{{side}} designated your airline for flights to {{other}}: up to {{cap}} flights a week.",
+    "designationRefused": "{{side}} refused the designation for {{other}}: all {{n}} places are taken ({{holders}}). Apply again in 6 months."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -582,7 +586,17 @@
     "freightRoute": "A freighter route has no passenger fares (set its freight rate on the Cargo screen).",
     "noConversion": "No conversion programme takes this type now.",
     "tooYoung": "Too young to convert: conversion shops take this type from {{age}} years old (it is worth more carrying passengers).",
-    "converting": "This aircraft is already booked for conversion."
+    "converting": "This aircraft is already booked for conversion.",
+    "cabotage": "Cabotage isn't allowed: a foreign airline may not fly inside another country (except inside the European single aviation market).",
+    "fifthFreedom": "Fifth freedom not allowed: between two foreign countries your airline may only fly where your home country has open skies with both.",
+    "noDesignation": "This route needs a designation under the bilateral agreement between the two countries.",
+    "designationPending": "Your application for a designation is still with the government.",
+    "flightBan": "Flights between these countries are banned.",
+    "rightsCap": "The bilateral agreement doesn't allow that many flights a week.",
+    "notBilateral": "No designation needed: the two countries have open skies.",
+    "notYourSide": "Only your home country (or, in the European single market, the country of one of your bases) can designate your airline.",
+    "designationExists": "You already hold or asked for this designation.",
+    "designationRecent": "Refused not long ago: apply again 6 months after the refusal."
   },
   "fleet": {
     "title": "Fleet",
@@ -964,7 +978,8 @@
       "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5).",
       "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
-      "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled."
+      "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
+      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights."
     }
   },
   "timetable": {
@@ -3995,5 +4010,54 @@
       "contractsNote": "Blocks are paid for each flight flown; a cancelled flight earns nothing. Closing a route with a block breaks the contract (30 % of what is left). ACMI and CMI are paid per day the aircraft or crews are available.",
       "estimateCmi": "Per block hour: line maintenance, insurance and pilots' hotels about {{costs}}, pilots about {{crew}} → about {{result}} left for overheads and profit."
     }
+  },
+  "rights": {
+    "tab": "Rights",
+    "title": "Traffic rights",
+    "intro": "Between two countries an airline may only fly where an agreement lets it. Inside the European single aviation market and with open skies (e.g. the US agreements) you fly as often as you like. Elsewhere a bilateral agreement limits how many airlines each country designates and how many flights a week they fly: apply for a designation before opening a route. Flights inside another country (cabotage) aren't allowed. Routes that flew when the rules came into the game keep their rights.",
+    "none": "No designations yet: all your routes fly under open skies, the single market or at home.",
+    "noRoutes": "No routes yet.",
+    "networkTitle": "Your network by agreement",
+    "col": {
+      "agreement": "Agreement",
+      "status": "Designation",
+      "used": "Flights a week (yours / allowed)",
+      "others": "Other airlines of your side"
+    },
+    "status": {
+      "granted": "Granted",
+      "pending": "Applied",
+      "refused": "Refused"
+    },
+    "answerBy": "answer by {{date}}",
+    "historic": "kept from before",
+    "kind": {
+      "domestic": "Domestic flight.",
+      "singleMarket": "European single aviation market: fly as often as you like.",
+      "bilateral": "Bilateral agreement {{side}}–{{other}}"
+    },
+    "agreement": {
+      "usOpenSkies": "Open skies {{side}}–{{other}} (US agreement since {{date}}): no limits.",
+      "euUs": "EU–US open skies (since {{date}}): no limits.",
+      "euUk": "EU–UK Trade and Cooperation Agreement (since {{date}}): no limits between the EU and the UK.",
+      "maliat": "Open skies (MALIAT, since {{date}}): no limits.",
+      "anzSam": "Australia–New Zealand single aviation market: no limits.",
+      "domestic": "Domestic flight.",
+      "singleMarket": "European single aviation market.",
+      "bilateral": "Bilateral agreement."
+    },
+    "fifth": "fifth freedom (between two foreign countries)",
+    "seventh": "all-cargo seventh freedom",
+    "limits": "(modelled) Each side may fly {{cap}} flights a week with {{designations}} designated airlines.",
+    "anyNumber": "any number of",
+    "holders": "Your side flies today: {{names}}.",
+    "noHolders": "No airline of your side flies there today.",
+    "yours": "You may fly {{allowed}} a week (now {{used}}).",
+    "pending": "Applied on {{date}}; the answer is expected by {{answer}}.",
+    "refusedRetry": "Refused on {{date}}; you can apply again from {{retry}}.",
+    "full": "All {{n}} designations of {{side}} are taken: wait until one of those airlines leaves.",
+    "apply": "Apply to {{side}} for a designation",
+    "capNote": "Bilateral agreement {{side}}–{{other}}: you may fly {{allowed}} flights a week, this plan has {{used}}.",
+    "byHead": " (by your head of network, {{name}})"
   }
 }

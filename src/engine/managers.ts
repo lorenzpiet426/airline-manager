@@ -5,6 +5,9 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
+import { stationsOf } from './bases';
+import { rightsAllow } from './trafficRights';
 import { nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
@@ -1007,7 +1010,9 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     .map((d) => ({ d, km: distanceKm(origin, d) }))
     .filter((x) => x.km >= 300 && x.km <= type.rangeKm * 0.9)
     // Not where flights are banned or airports closed now (e.g. EU–Russia since 2022).
-    .filter((x) => closureAt(state, x.d, state.time, origin).share < 0.5 && closureAt(state, origin, state.time, x.d).share < 0.5);
+    .filter((x) => closureAt(state, x.d, state.time, origin).share < 0.5 && closureAt(state, origin, state.time, x.d).share < 0.5)
+    // Only where the airline has (or needs no) traffic rights (Phase 12.1).
+    .filter((x) => rightsAllow(state, world, airline, origin, x.d));
   // The biggest markets and the busiest real routes from the station (holiday islands are small cities but big routes).
   const real = world.realAirlines;
   const byMarket = [...reachable].sort((x, y) => y.d.marketPop - x.d.marketPop).slice(0, 30);
@@ -1341,6 +1346,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
     if (day === 5 && (h.network ?? h.revenue)) modelReview(state, world, airline, (h.network ?? h.revenue)!);
+    // Traffic rights: the head of network applies for designations where the biggest markets need one (Phase 12.1).
+    if (day === 4 && h.network) designationReview(state, world, airline, h.network);
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
@@ -1370,3 +1377,39 @@ export function flushMessages(state: GameState, airline: Airline): void {
 
 /** Waiting proposals, for the screens. */
 export const openProposals = (airline: Airline): Proposal[] => airline.mgmt?.proposals ?? [];
+
+/**
+ * Traffic rights (Phase 12.1): once a month the head of network applies for designations (paperwork, free) under the
+ * bilateral agreements of the biggest markets the fleet can reach from the airline's stations, one per star a month at
+ * most two, where a place is free.
+ */
+function designationReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
+  if (!range) return;
+  const sides = designatingSides(world, airline, state.time);
+  const wanted = new Map<string, { side: string; other: string; pop: number }>();
+  for (const stationId of stationsOf(airline)) {
+    const station = world.airportById.get(stationId);
+    if (!station || !sides.includes(station.country)) continue;
+    for (const d of world.airportById.values()) {
+      if ((d.size !== 'large' && d.size !== 'medium') || d.country === station.country) continue;
+      const km = distanceKm(station, d);
+      if (km < 300 || km > range) continue;
+      const r = legRights(state, world, airline, station, d, { fromStation: true });
+      if (!('error' in r) || r.error !== 'noDesignation') continue;
+      const k = `${station.country}|${d.country}`;
+      const w = wanted.get(k) ?? { side: station.country, other: d.country, pop: 0 };
+      w.pop += d.marketPop;
+      wanted.set(k, w);
+    }
+  }
+  let left = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  for (const w of [...wanted.values()].sort((a, b) => b.pop - a.pop)) {
+    if (left <= 0) break;
+    const v = bilateralView(state, world, airline, w.side, w.other);
+    if (v.holders.length >= v.designations) continue;
+    if (applyDesignation(state, world, airline.id, w.side, w.other)) continue;
+    postMessage(state, { airlineId: airline.id, kind: 'designationApplied', level: 'info', params: { side: w.side, other: w.other, by: m.name } });
+    left--;
+  }
+}

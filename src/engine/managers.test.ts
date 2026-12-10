@@ -24,6 +24,7 @@ import type { GameState, WageTalks } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
+import { grantRights } from '../testing/rights';
 import { slow } from '../testing/slow';
 
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
@@ -313,6 +314,7 @@ describe('managers (8.3)', () => {
     const { state, airlineId, a } = airline();
     // Four aircraft on holiday routes (the network way: bags and food included, travel agents, full head office).
     const dests = ['LEPA', 'LTAI', 'LGIR'];
+    grantRights(state, airlineId, [['AT', 'TR']]);
     for (const [i, d] of dests.entries()) {
       const id = i === 0 ? 'T2' : `T${i + 2}`;
       state.aircraft[id] ??= { ...structuredClone(state.aircraft.T2!), id, registration: `OE-L${id}` };

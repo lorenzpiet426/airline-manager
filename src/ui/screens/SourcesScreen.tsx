@@ -28,6 +28,7 @@ const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
   { key: 'slots', name: 'IATA Worldwide Airport Slot Guidelines; slot coordinators (ACL, FHKD, SCA …)', licence: 'Facts', url: 'https://www.iata.org/en/programs/ops-infra/slots/' },
   { key: 'reports', name: 'Airline and airport annual reports (Austrian Airlines / Lufthansa Group, Ryanair, Flughafen Wien)', licence: 'Facts', url: 'https://www.austrianairlines.ag/' },
   { key: 'listed', name: 'Listed airlines: annual reports and stock exchange prices (Lufthansa, IAG, Air France-KLM, Ryanair, easyJet, Wizz Air, Delta …); EU takeover, transparency and air services rules', licence: 'Facts', url: 'https://eur-lex.europa.eu/eli/reg/2008/1008/oj' },
+  { key: 'openskies', name: 'U.S. Department of State — Open Skies Partners (list of 19 August 2013, via ICAO); Wikipedia "Freedoms of the air", "EU–UK Trade and Cooperation Agreement"', licence: 'Public domain / CC BY-SA 4.0', url: 'https://www.state.gov/open-skies-partners/' },
   { key: 'manufacturers', name: 'Aircraft manufacturers (published figures)', licence: 'Facts', url: 'https://www.airbus.com/' },
   { key: 'plex', name: 'IBM Plex fonts', licence: 'SIL OFL', url: 'https://github.com/IBM/plex' },
 ];

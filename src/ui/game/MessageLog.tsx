@@ -168,6 +168,12 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.charterTenders', { count: Number(p.count) });
       case 'cargoTenders':
         return t('msg.cargoTenders', { count: Number(p.count) });
+      case 'designationApplied':
+      case 'designationGranted':
+      case 'designationRefused': {
+        const c = (x: unknown) => countryName(language, String(x ?? ''), String(x ?? ''));
+        return t(`msg.${m.kind}`, { side: c(p.side), other: c(p.other), cap: Number(p.cap ?? 0), holders: String(p.holders ?? ''), n: Number(p.n ?? 0), by: p.by ? t('rights.byHead', { name: String(p.by) }) : '' });
+      }
       case 'cmiShort':
         return t('msg.cmiShort', { client: clientLabel(t, language, String(p.client ?? ''), p.who), share: Number(p.share) });
       case 'charterWon':
@@ -350,6 +356,9 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         // The best route earns a little, but too little to propose (shown as "earns only", not as a negative loss).
         if (Number(p.loss) < 0) return t('msg.noProfitableRouteThin', { registration: p.registration, route: p.route, frequency: p.frequency, earn: formatMoney(language, { amount: -Number(p.loss), currency: String(p.currency) }) });
         return t(Number(p.wide) ? 'msg.noProfitableRouteWide' : 'msg.noProfitableRoute', { registration: p.registration, route: p.route, frequency: p.frequency, loss: formatMoney(language, { amount: Number(p.loss), currency: String(p.currency) }) });
+      case 'planWaitsCrews':
+      case 'planWaitsRights':
+        return t(`msg.${m.kind}`, { ...p, date: date(p.date) });
       case 'startupNoPlan':
         return t('msg.startupNoPlan', { hub: p.hub, model: t(`business.model.${p.model}`) });
       // Own subsidiaries (Phase 11.3)

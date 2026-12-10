@@ -1408,3 +1408,19 @@ npm run data:airlines:history  # Phase 6.3: closed airlines + historical fleets 
   missing; both come from Wikipedia articles in the next step. A few cargo airlines not tagged as such (Atlas Air,
   Cargolux, Kalitta) remain until airlines without passenger routes are dropped.
 - **Book currency:** only currencies the ECB publishes are used; airlines in other countries keep books in USD.
+
+## Traffic rights (Phase 12.1, 2026-12-10)
+- **US open-skies partners**: US Department of State, "Open Skies Partners" (status August 2013, public domain as a US
+  government work), read from the copy ICAO hosts
+  (icao.int, `List partners OSA US.pdf`); date of each agreement and whether it includes seventh-freedom all-cargo rights.
+  The EU group counts from the EU–US agreement (30 Mar 2008).
+- **EU–US Open Skies** (30 Mar 2008), **EU–UK Trade and Cooperation Agreement** (1 Jan 2021, no fifth freedom),
+  **MALIAT** (2001: US, Singapore, Brunei, Chile, New Zealand, later Samoa, Tonga, Cook Islands, Mongolia) and the
+  **Australia–New Zealand single aviation market** (1996): Wikipedia (CC BY-SA), facts only.
+- **Bilaterals (modelled)**: no open data lists bilateral air services agreements. The game derives them from today's
+  real flights between the two countries (Eurostat/Wikipedia networks): fewer than 14 a week → 1 designated airline per
+  side (2 from 1990), fewer than 70 → 2 (3), otherwise unlimited; weekly cap per side = busier side × 1.3 rounded up to
+  whole daily flights, at least 7 (14 from 1990). Applications are answered after 28–56 days; refused when the side's
+  designations are taken (new try after 180 days). Routes already flying when the rules first apply keep their rights.
+- Simplifications: ECAA and other EU external agreements count as bilaterals; AI airlines and charter flights aren't
+  checked; former states use today's countries.

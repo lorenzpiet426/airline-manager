@@ -479,6 +479,8 @@ export function mergeAirline(state: GameState, world: EngineWorld, airlineId: st
   state.ai.airlines[memberId] = { status: 'player', health: 0, since: state.time };
   (h.merged ??= []).push(memberId);
   const result = added.size ? addNetwork(state, world, airline.id, real, hub, added) : { routes: 0 };
+  // Its routes keep their traffic rights (Phase 12.1).
+  if (airline.rights) airline.rights.checked = false;
   if (state.slots) grantHistoricSlots(state, world, airline.id);
   grantCrewForNeeds(state, world, airline.id);
   ensureGates(state, world, airline.id);
