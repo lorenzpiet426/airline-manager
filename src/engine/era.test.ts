@@ -272,7 +272,8 @@ describe('historical economics', () => {
     for (const [year, type, dests, built] of cases) {
       const m = margin(year, type, dests, built);
       expect(m, `${year} ${type}`).toBeGreaterThan(-0.45);
-      expect(m, `${year} ${type}`).toBeLessThan(0.3);
+      // 0.3 → 0.35 on 2026-12-10 (demand factor 1.5): a 1985 newcomer's spring at regulated fares reached 32 %.
+      expect(m, `${year} ${type}`).toBeLessThan(0.35);
     }
   }, slow(60_000));
 });

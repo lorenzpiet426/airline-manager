@@ -21,12 +21,14 @@ export interface FareBucket {
   share: number | null;
 }
 
-/** The buckets new airlines start with (every class the same steps around its own fare). */
+/** The buckets new airlines start with (every class the same steps around its own fare). Raised on 2026-12-10 (was
+ * 0.6/0.8/1.0/1.5): with the old steps most seats went at Saver and Basic, and Austrian's revenue per passenger was
+ * ≈ 15 % below its report (docs/DATA_SOURCES.md). */
 export const DEFAULT_BUCKETS: readonly FareBucket[] = [
-  { id: 'saver', name: 'Saver', factor: 0.6, flexible: false, closeDays: 14, share: 0.2 },
-  { id: 'basic', name: 'Basic', factor: 0.8, flexible: false, closeDays: 3, share: 0.3 },
-  { id: 'classic', name: 'Classic', factor: 1, flexible: false, closeDays: 0, share: null },
-  { id: 'flex', name: 'Flex', factor: 1.5, flexible: true, closeDays: 0, share: null },
+  { id: 'saver', name: 'Saver', factor: 0.7, flexible: false, closeDays: 14, share: 0.2 },
+  { id: 'basic', name: 'Basic', factor: 0.9, flexible: false, closeDays: 3, share: 0.3 },
+  { id: 'classic', name: 'Classic', factor: 1.1, flexible: false, closeDays: 0, share: null },
+  { id: 'flex', name: 'Flex', factor: 1.6, flexible: true, closeDays: 0, share: null },
 ];
 export const MAX_BUCKETS = 6;
 /** One flight's fares relative to its route's (per-flight pricing by time of day): −30 % … +30 %. Revenue managers

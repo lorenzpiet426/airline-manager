@@ -637,6 +637,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | 13.2: **yearly industry awards on 20 June** (world's best, airline of the year, most punctual, best low-cost, best regional, best per region), judged on the same figures with a little jury noise; **no rewards** (rule 9), shown on the Rankings screen and in the news | Modelled after the Skytrax World Airline Awards |
 | 2026-12-10 | 13.3: **46 achievements in 8 groups** (first steps, size, money, operations, people, network, corporate, aviation history) with visible progress; checked every Monday for the whole group; money in today's euros; **kept in the career** (carry over to the next job); no rewards | Defaults chosen by Claude (owner: "no artificial rewards") |
 | 2026-12-10 | **Phase 14 (multiplayer) postponed** | Owner: "not now"; no free server can run the engine (only the host's browser or lockstep would work) |
+| 2026-12-10 | **Realism check-up**: measured demand × 1.5 (was 1.15), default fare buckets 0.7/0.9/1.1/1.6, long-haul demand lower from poorer countries, connecting passengers limited to 80 % of each flight's seats (TRANSFER_K 0.3), every pair has other routings besides the hubs in the data | Owner chose "Realism check-up": the player's Austrian lost ≈ 20 % a year, new routes like Vienna–Amritsar showed +€305 k a week (details in DATA_SOURCES) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -1996,6 +1997,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 84 (realism check-up) ✅
+- Owner chose a realism check-up after Phase 13. Probes against Austrian 2024 (Lufthansa Group report), Eurostat S24 and
+  the AI airlines' totals (details and tables in DATA_SOURCES "Realism check-up").
+- `economics.ts`: `MEASURED_DEMAND_FACTOR` 1.5, `longHaulWealth` in `gravityAnnualPax`. `fares.ts`: default buckets
+  0.7/0.9/1.1/1.6. `transfers.ts`: `TRANSFER_SEAT_SHARE` 0.8 (seat limit per leg in `transferTable`, per flight in
+  `playerConnections` (new `wanted`/`room` per route), feeder room + own seats in `plannedTransfers`), `TRANSFER_K` 0.3,
+  `OTHER_ROUTES_MIN` 1.5, `HubFlight.seats`.
+- Results: AI Austrian 14.7 m pax / +8 %, Ryanair LF 0.86 / +13 %; player's Austrian June +8–9 % a week, a year from a
+  November takeover −5 % (was −20 %); Vienna–Amritsar planned transfers 3,900 → ≈ 1,500 a week.
+- Tests: 373 (era.test 1985 limit 0.3 → 0.35).
+- Known: a takeover keeps its start season's timetable all year; AI network airlines' LF ≈ 0.7; BA below its real margin.
 
 ### 2026-12-10 — Session 83 (Phase 13.3: achievements) ✅ — Phase 13 complete
 - Engine `src/engine/achievements.ts`: `ACHIEVEMENTS` (46: id, group, target, progress from `achievementFacts` = the

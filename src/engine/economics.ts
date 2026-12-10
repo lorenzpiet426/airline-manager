@@ -170,9 +170,21 @@ export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km 
     (marketPeople(a) * marketPeople(b) * tourism) ** POP_EXP *
     (wealth(world, a) * wealth(world, b)) ** WEALTH_EXP *
     (km / 1000) ** -DISTANCE_EXP /
-    (1 + (GROUND_KM / km) ** GROUND_EXP)
+    (1 + (GROUND_KM / km) ** GROUND_EXP) *
+    longHaulWealth(Math.min(wealth(world, a), wealth(world, b)), km)
   );
 }
+
+/**
+ * Long journeys from poorer countries (2026-12-10): the gravity model's wealth term was fitted to European routes; on
+ * flights longer than 2,000–4,000 km few people in poorer countries can afford the ticket. Measured long-haul routes
+ * from EU airports (Eurostat S24) carry about 2.5× less, relative to the model, when the far country is below $3,000 GDP
+ * per head than when it is above $35,000 (docs/DATA_SOURCES.md). The poorer end's wealth (40,000 = 1) counts once more
+ * with this power, phased in between 2,000 and 4,000 km; rich pairs are unchanged.
+ */
+const LONG_WEALTH_EXP = 0.35;
+const longHaulWealth = (poorer: number, km: number) =>
+  poorer >= 1 || km <= 2000 ? 1 : Math.min(1, poorer) ** (LONG_WEALTH_EXP * Math.min(1, (km - 2000) / 2000));
 
 // ─── Routes nobody flies (2026-12-07) ─────────────────────────────────────────────
 
@@ -284,9 +296,10 @@ const MIN_LOCAL_SHARE = 0.45;
 /**
  * Measured passengers are what the airlines carried at their fares and times; the choice model loses some travellers
  * to price, connections via other hubs and full flights. This brings the totals back to the measured ones when the
- * real airlines fly their real schedules (Phase 6.1 calibration, see docs/DATA_SOURCES.md).
+ * real airlines fly their real schedules (Phase 6.1 calibration; 1.15 → 1.5 on 2026-12-10, when the booking classes and
+ * the seat limit for connecting passengers left Austrian's measured routes ≈ 25 % short: docs/DATA_SOURCES.md).
  */
-const MEASURED_DEMAND_FACTOR = 1.15;
+const MEASURED_DEMAND_FACTOR = 1.5;
 const LEISURE_SEASON = [0.75, 0.8, 0.9, 1.0, 1.05, 1.15, 1.3, 1.3, 1.1, 1.0, 0.8, 0.85];
 const BUSINESS_SEASON = [0.95, 1.05, 1.1, 1.05, 1.05, 1.0, 0.85, 0.75, 1.05, 1.1, 1.1, 0.9];
 

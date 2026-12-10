@@ -1518,3 +1518,58 @@ Hand-entered in `src/data/hardcore.ts` (published figures, rounded; no dataset c
 - **Margins:** IATA industry outlook (net/operating margins ≈ 5–7 % 2023–24), low-cost leaders higher; listed groups use
   their real margin from `listedAirlines.ts`.
 - Everything for AI airlines is `modelled`; the player's figures come from the game's accounts.
+
+## Realism check-up: demand, fares, connecting passengers (2026-12-10)
+Targets: Austrian Airlines 2024 from the Lufthansa Group annual report (Austrian segment: 14.6 m passengers, seat load
+factor 81.3 %, revenue €2,457 m, adjusted EBIT €76 m = 3.1 %;
+https://report.lufthansagroup.com/2024/annual-report/en/combined-management-report/business-segments/passenger-airlines-business-segment/austrian-airlines/)
+and Austrian's own results release (traffic revenue €2,360 m; https://www.austrianairlines.ag/en/?p=9126). Ryanair,
+easyJet, Wizz Air, Lufthansa, BA, Air France, KLM as in the Phase 6.1 table.
+
+What was wrong (measured with throw-away probe tests, not kept):
+- **Player's Austrian lost money and flew too empty.** A year from a takeover (1 Nov 2026, fuel pinned at $2.4/gal)
+  gave −20 % margin; June alone −4.7 %. Austrian's measured Eurostat routes carried about the real passengers, but the
+  booking classes (Phase 9.3) sold most seats in Saver/Basic (€140 a passenger vs ≈ €170 without bookings), and the
+  choice model's losses (price, other hubs, full flights) left the demand ≈ 25 % short when fares were right.
+- **Some new routes far too profitable** (Vienna–Amritsar +€305 k a week): a destination few hubs serve drew *all*
+  of Europe's travellers to it as connecting passengers, without asking whether the feeder flights had seats left
+  (planned transfers ≈ 3,900 a week for a daily flight).
+- **Long-haul to poorer countries overrated.** Eurostat S24 long-haul routes from EU hubs vs the gravity model
+  (geometric mean of measured/model, non-tourist routes): far country < $3k GDP per head 1.7, $3–6k 2.9, $6–15k 2.4,
+  $15–35k 4.1, > $35k 6.9 — the poorer end travels ≈ 2.5–4× less than the model said.
+
+Changes:
+- `MEASURED_DEMAND_FACTOR` 1.15 → 1.5 (economics.ts).
+- Default fare buckets 0.6/0.8/1.0/1.5 → 0.7/0.9/1.1/1.6 of the class fare (fares.ts).
+- Long-haul wealth term: the poorer end's wealth counts once more with power 0.35, phased in between 2,000 and
+  4,000 km (`longHaulWealth`). With 0.35 the bands above become 4.6 / 6.4 / 4.0 / 4.9 / 7.0 (flatter; 0.5 would be
+  almost flat but cut long-haul demand more than the airline totals allow).
+- **Seat limit for connecting passengers** (transfers.ts `TRANSFER_SEAT_SHARE` 0.8): on every leg (real airlines:
+  weekly flights × observed seats; the player: flight by flight; planners: the feeder routes' remaining room plus the
+  new route's own seats) connecting passengers take at most 80 % of the seats; journeys over full legs are cut in
+  proportion. With it `TRANSFER_K` was refitted 0.07 → 0.3.
+- **Other ways to travel** (`OTHER_ROUTES_MIN` 1.5): a hub that is the only one serving a pair in the data still
+  competes with 1.5 hubs' worth of other routings.
+
+Results after the changes (AI view = `evaluate` over 4 months of 2025, as calibration.test.ts):
+
+| Airline | Passengers | Load factor | Margin | before |
+|---|---|---|---|---|
+| Austrian | 14.7 m (real 14.6) | 0.68 | +8.3 % | 13.0 m, 0.62, −0.3 % |
+| Lufthansa | 47.3 m | 0.75 | +9.0 % | 48.2 m, +7.9 % |
+| Ryanair | 200.8 m | 0.86 | +13.3 % | 191 m, 0.81, +9.3 % |
+| Wizz Air | 70.6 m | 0.76 | +6.7 % | 67.4 m, +2.5 % |
+| easyJet | 95.4 m | 0.88 | +13.1 % | 92.5 m, +10.6 % |
+| British Airways | 28.5 m | 0.69 | −2.8 % | −9.3 % |
+| Air France | 33.4 m | 0.74 | +0.9 % | −1.0 % |
+| KLM | 28.8 m | 0.68 | +3.6 % | +4.9 % |
+
+The player's Austrian (takeover, simulated day by day with bookings): June 2027 +7.9 … +9.5 % a week (measured
+routes 292 k passengers a week vs real 265 k, load factors close to Eurostat's); a whole year from 1 Nov 2026 at
+$2.4 fuel −4.9 % (was −20 %), 13.0 m passengers, LF 79 %, 46–58 % transfer passengers. Vienna–Amritsar's planned
+connecting passengers fell from ≈ 3,900 to ≈ 1,500 a week (now limited by the flights' seats).
+
+Still open: the takeover keeps the timetable of its start season all year (a November takeover never gets Austrian's
+summer frequencies, so summer margins fall from June); AI network airlines' load factors stay ≈ 0.7 (real ≈ 0.8);
+BA is still below its real margin (UK routes not measured); a 1985 newcomer on four big-city routes reaches ≈ 32 % in
+spring at regulated fares (era.test limit raised to 35 %).

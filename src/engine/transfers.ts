@@ -26,7 +26,14 @@ const SHARE_NO_NONSTOP = 0.5;
 const SHARE_WITH_NONSTOP = 0.08;
 /** Calibration: the gravity model counts all travellers between two places, also those who never fly (fitted so that
  * Austrian at Vienna and Lufthansa at Frankfurt carry about as many transfer passengers as they report). */
-const TRANSFER_K = 0.07;
+const TRANSFER_K = 0.3;
+/**
+ * Travellers always have other ways than the hubs in the data (2026-12-10): two stops, the destination country's main
+ * gateway with a domestic flight, other alliances' hubs. A hub that is the only one serving a pair in the data competes
+ * with at least this much (as if with OTHER_ROUTES_MIN equally good hubs): without it, a new route to a city few hubs
+ * serve (Vienna–Amritsar) drew all of Europe's travellers to it.
+ */
+const OTHER_ROUTES_MIN = 1.5;
 /** Detours up to this ratio (via the hub vs direct) cost nothing; beyond it fewer travellers connect, none from DETOUR_MAX. */
 const DETOUR_FREE = 1.15;
 const DETOUR_MAX = 1.8;
@@ -42,6 +49,20 @@ const UNKNOWN_WEEKLY = 7;
 const MIN_OD_KM = 300;
 /** Business models that sell connections at their hubs. Low-cost and charter airlines fly point to point. */
 const CONNECTING_MODELS = new Set<RealAirline['model']>(['legacy']);
+/**
+ * Connecting passengers share the seats that are really there (2026-12-10): on a leg they can take at most this share
+ * of its seats (Austrian's long-haul flights carry 70–80 % transfer passengers, its short ones 30–50 %). With the
+ * limit, TRANSFER_K was refitted from 0.07 to 0.3 (2026-12-10) so that Austrian keeps ≈ 46 % transfer passengers. Where the
+ * travellers wanting to connect onto a leg are more, every journey using it is cut in proportion — so a new
+ * destination wins only its share of the feeder flights, not seats that are already taken.
+ */
+const TRANSFER_SEAT_SHARE = 0.8;
+/** Seats per flight assumed on a leg whose aircraft isn't known (as the market model's typical aircraft). */
+const typicalSeats = (km: number) => (km < 1500 ? 150 : km < 4000 ? 190 : 280);
+/** Weekly transfer seats of a leg flown this often (one direction). */
+const legRoom = (weekly: number, km: number, seats: number | null = null) => TRANSFER_SEAT_SHARE * weekly * (seats ?? typicalSeats(km));
+/** The share of a leg's would-be transfer passengers that find a seat. */
+const fitShare = (wanted: number, room: number) => (wanted > room && wanted > 0 ? room / wanted : 1);
 
 /** Transfer passengers on the leg hub ⇄ destination: per week in each direction, and what they pay relative to the leg's market fare. */
 export interface LegTransfers {
@@ -129,7 +150,7 @@ function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, d
     // Long journeys are made via hubs much more often than the gravity model (fitted to short routes) suggests.
     const share = nonstopExists(world, E.id, D.id) ? SHARE_WITH_NONSTOP : SHARE_NO_NONSTOP;
     const flow = (gravityAnnualPax(world, E, D, direct) / 104) * share * TRANSFER_K * longJourney(direct);
-    if (flow > 0) data = { flow, detour, others, through: marketFareUsd(world, E, D, fareRef, 2.2) };
+    if (flow > 0) data = { flow, detour, others: Math.max(others, OTHER_ROUTES_MIN), through: marketFareUsd(world, E, D, fareRef, 2.2) };
   }
   if (cache.size > 2_000_000) cache.clear();
   cache.set(key, data);
@@ -154,6 +175,8 @@ export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, 
   const revenue = new Map<string, number>(); // in units of the leg's market fare
   const index = hubsServing(world);
   const selfTag = `${self}@${hubId}`;
+  // Journeys first (legs, travellers, revenue per leg), then cut to the seats there are.
+  const journeys: { legs: string[]; flow: number; rev: number[] }[] = [];
   if (H) {
     const toHub = new Map([...ends, ...feeders].map((e) => [e.id, Math.max(50, distanceKm(e, H))]));
     // The other connecting hubs at each destination, with their distance from it.
@@ -180,10 +203,7 @@ export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, 
         const mine = pair.detour * connectivity(Math.min(legs.get(E.id)!, legs.get(D.id)!));
         // Travellers per week in each direction between E and D who connect here, sharing them with the other hubs.
         const flow = (pair.flow * mine) / (mine + pair.others);
-        for (const [leg, d] of [[E.id, dE], [D.id, dD]] as const) {
-          pax.set(leg, (pax.get(leg) ?? 0) + flow);
-          revenue.set(leg, (revenue.get(leg) ?? 0) + (flow * pair.through * (d / (dE + dD))) / legFare.get(leg)!);
-        }
+        journeys.push({ legs: [E.id, D.id], flow, rev: [(pair.through * (dE / (dE + dD))) / legFare.get(E.id)!, (pair.through * (dD / (dE + dD))) / legFare.get(D.id)!] });
       }
       for (const F of feeders) {
         const dF = toHub.get(F.id)!;
@@ -191,9 +211,19 @@ export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, 
         if (!pair) continue;
         const mine = pair.detour * connectivity(Math.min(feed.get(F.id)!, legs.get(E.id)!));
         const flow = (pair.flow * mine) / (mine + pair.others);
-        pax.set(E.id, (pax.get(E.id) ?? 0) + flow);
-        revenue.set(E.id, (revenue.get(E.id) ?? 0) + (flow * pair.through * (dE / (dE + dF))) / legFare.get(E.id)!);
+        journeys.push({ legs: [E.id], flow, rev: [(pair.through * (dE / (dE + dF))) / legFare.get(E.id)!] });
       }
+    }
+    const wanted = new Map<string, number>();
+    for (const j of journeys) for (const leg of j.legs) wanted.set(leg, (wanted.get(leg) ?? 0) + j.flow);
+    const seatsOn = (leg: string) => world.realAirlines?.observedSeatsPerFlight(hubId, leg) ?? null;
+    const fit = new Map([...wanted].map(([leg, w]) => [leg, fitShare(w, legRoom(legs.get(leg)!, toHub.get(leg)!, seatsOn(leg)))]));
+    for (const j of journeys) {
+      const flow = j.flow * Math.min(...j.legs.map((leg) => fit.get(leg)!));
+      j.legs.forEach((leg, k) => {
+        pax.set(leg, (pax.get(leg) ?? 0) + flow);
+        revenue.set(leg, (revenue.get(leg) ?? 0) + flow * j.rev[k]!);
+      });
     }
   }
   const table = new Map<string, LegTransfers>();
@@ -309,6 +339,17 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
     }))).get(e.id)!;
   const dD = Math.max(50, distanceKm(D, H));
   const fare = marketFareUsd(world, H, D, fareRef, 2.2);
+  // The feeder flights' seats for connecting passengers (TRANSFER_SEAT_SHARE): a new destination gets its share of them.
+  const now = playerConnections(world, state, airlineId, station);
+  const feederFit = new Map<string, [number, number]>(); // destination → [wanted, room], both directions averaged
+  for (const r of Object.values(state.routes)) {
+    if (r.airlineId !== airlineId || r.originId !== station) continue;
+    const w = now.wanted?.get(r.id);
+    const room = now.room?.get(r.id);
+    if (!room) continue;
+    const f = feederFit.get(r.destinationId) ?? [0, 0];
+    feederFit.set(r.destinationId, [f[0] + ((w?.[0] ?? 0) + (w?.[1] ?? 0)) / 2, f[1] + (room[0] + room[1]) / 2]);
+  }
   let pax = 0;
   let revenue = 0;
   const add = (id: string, theirs: number) => {
@@ -319,13 +360,19 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
     const pair = pairData(world, selfTag, E, D, dE, dD, map);
     if (!pair) return;
     const mine = pair.detour * connectivity(Math.min(theirs, weekly));
-    const flow = (pair.flow * mine) / (mine + pair.others);
+    const wanted = (pair.flow * mine) / (mine + pair.others);
+    const fit = feederFit.get(E.id);
+    const flow = fit ? wanted * fitShare(fit[0] + wanted, fit[1]) : wanted;
     pax += flow;
     revenue += (flow * pair.through * (dD / (dE + dD))) / fare;
   };
   for (const [id, w] of legs) add(id, w);
   for (const [id, w] of feed) if (!legs.has(id)) add(id, w);
   if (pax <= 0) return undefined;
+  // …and the new flights' own seats.
+  const own = fitShare(pax, legRoom(weekly, dD));
+  pax *= own;
+  revenue *= own;
   const t: LegTransfers = { pax, yield: revenue / pax };
   return [t, t];
 }
@@ -403,6 +450,8 @@ export interface HubFlight {
   at: number;
   day: number;
   longHaul: boolean;
+  /** Seats of the aircraft flying it. */
+  seats: number;
 }
 
 /** The player's departures from and arrivals at the hub, per destination. */
@@ -422,9 +471,9 @@ export function hubFlights(world: EngineWorld, state: GameState, airlineId: stri
       for (let d = 0; d < 7; d++) {
         if (!hasDay(pair.days, d)) continue;
         const dep = d * 1440 + pair.dep;
-        (out.get(route.destinationId) ?? out.set(route.destinationId, []).get(route.destinationId)!).push({ key: `${pair.id}:0`, routeId: route.id, dest: route.destinationId, at: dep % WEEK, day: d, longHaul });
+        (out.get(route.destinationId) ?? out.set(route.destinationId, []).get(route.destinationId)!).push({ key: `${pair.id}:0`, routeId: route.id, dest: route.destinationId, at: dep % WEEK, day: d, longHaul, seats: aircraft.seats });
         const backDay = (((d + Math.floor(t.backDep / 1440)) % 7) + 7) % 7;
-        (inbound.get(route.destinationId) ?? inbound.set(route.destinationId, []).get(route.destinationId)!).push({ key: `${pair.id}:1`, routeId: route.id, dest: route.destinationId, at: (d * 1440 + t.backArr) % WEEK, day: backDay, longHaul });
+        (inbound.get(route.destinationId) ?? inbound.set(route.destinationId, []).get(route.destinationId)!).push({ key: `${pair.id}:1`, routeId: route.id, dest: route.destinationId, at: (d * 1440 + t.backArr) % WEEK, day: backDay, longHaul, seats: aircraft.seats });
       }
     }
   }
@@ -447,6 +496,9 @@ export interface PlayerConnections {
   connections: Connection[];
   /** Journeys E → D via the hub that have travellers but no workable connection: passengers per week possible. */
   missed: { from: string; to: string; pax: number }[];
+  /** Per route [outbound, inbound]: connecting passengers who would like to fly it, and the seats they can have. */
+  wanted?: Map<string, [number, number]>;
+  room?: Map<string, [number, number]>;
 }
 
 const playerCache = new WeakMap<GameState, { key: string; result: PlayerConnections }>();
@@ -504,6 +556,12 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   };
   const connections: Connection[] = [];
   const missed: PlayerConnections['missed'] = [];
+  // Journeys first (flights used, travellers, revenue per passenger on each), then cut to the seats there are.
+  const pending: { n: number; on: [HubFlight, 0 | 1, number][]; conn?: Omit<Connection, 'pax'> }[] = [];
+  const legWanted = new Map<string, [number, number]>();
+  const legRoomOf = new Map<string, [number, number]>();
+  for (const [dir, map] of [[0, flights.out], [1, flights.in]] as const)
+    for (const list of map.values()) for (const f of list) (legRoomOf.get(f.routeId) ?? legRoomOf.set(f.routeId, [0, 0]).get(f.routeId)!)[dir] += TRANSFER_SEAT_SHARE * f.seats;
   if (H) {
     const index = hubsServing(world);
     const selfTag = `${self}@${hubId}`;
@@ -558,11 +616,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         const dD = toHub.get(D.id)!;
         for (const [a, d, q, wait] of best) {
           const n = (flow * q) / total;
-          add(a.key, a.day, n);
-          add(d.key, d.day, n);
-          addLeg(a.routeId, 1, n, (n * pair.through * (dE / (dE + dD))) / legFare.get(E.id)!);
-          addLeg(d.routeId, 0, n, (n * pair.through * (dD / (dE + dD))) / legFare.get(D.id)!);
-          connections.push({ from: E.id, to: D.id, arrival: a.key, departure: d.key, wait, pax: n });
+          pending.push({ n, on: [[a, 1, pair.through * (dE / (dE + dD)) / legFare.get(E.id)!], [d, 0, pair.through * (dD / (dE + dD)) / legFare.get(D.id)!]], conn: { from: E.id, to: D.id, arrival: a.key, departure: d.key, wait } });
         }
       }
       // Partners' passengers onto (and off) the player's flights to E: spread over them.
@@ -574,15 +628,25 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         const weeklyE = (flights.out.get(E.id)?.length ?? 0);
         const mine = pair.detour * connectivity(Math.min(feed.get(F.id)!, weeklyE));
         const flow = (pair.flow * mine) / (mine + pair.others);
-        const rev = (flow * pair.through * (dE / (dE + dF))) / legFare.get(E.id)!;
+        const rev = (pair.through * (dE / (dE + dF))) / legFare.get(E.id)!;
         for (const [dir, list] of [[0, flights.out.get(E.id) ?? []], [1, arrivals]] as const) {
           if (!list.length) continue;
-          for (const f of list) {
-            add(f.key, f.day, flow / list.length);
-            addLeg(f.routeId, dir, flow / list.length, rev / list.length);
-          }
+          for (const f of list) pending.push({ n: flow / list.length, on: [[f, dir, rev]] });
         }
       }
+    }
+    // Every flight's connecting passengers fit into its seats (TRANSFER_SEAT_SHARE): journeys over full flights are cut.
+    const wanted = new Map<string, number>();
+    const slot = (f: HubFlight) => `${f.key}|${f.day}`;
+    for (const j of pending) for (const [f] of j.on) wanted.set(slot(f), (wanted.get(slot(f)) ?? 0) + j.n);
+    for (const j of pending) {
+      for (const [f, dir] of j.on) (legWanted.get(f.routeId) ?? legWanted.set(f.routeId, [0, 0]).get(f.routeId)!)[dir] += j.n;
+      const n = j.n * Math.min(...j.on.map(([f]) => fitShare(wanted.get(slot(f))!, TRANSFER_SEAT_SHARE * f.seats)));
+      for (const [f, dir, rev] of j.on) {
+        add(f.key, f.day, n);
+        addLeg(f.routeId, dir, n, n * rev);
+      }
+      if (j.conn) connections.push({ ...j.conn, pax: n });
     }
   }
   const legs = new Map<string, [LegTransfers, LegTransfers]>();
@@ -597,7 +661,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     });
     legs.set(route.id, [leg(0), leg(1)]);
   }
-  const result = { legs, connections, missed: missed.sort((x, y) => y.pax - x.pax) };
+  const result = { legs, connections, missed: missed.sort((x, y) => y.pax - x.pax), wanted: legWanted, room: legRoomOf };
   playerCache.set(state, { key, result });
   return result;
 }
