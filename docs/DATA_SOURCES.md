@@ -2016,3 +2016,28 @@ of −67 %.
 | Margin before overheads | −66.6 % | +10.5 % | 7.7 % (+ ≈ 3 overheads) |
 
 Still open: load factor 0.55 (real 0.84): the modelled frequencies on its thin routes are too high.
+
+## Thai Airways (2026-12-11)
+Thai Airways 2024 (https://www.thaiairways.com/en-th/content/news-and-announcements/operational-performance-year-end-2024/,
+MD&A https://ir.thaiairways.com/wp-content/uploads/2025/02/20250226-thai-mdna-y2024-EN.pdf): 16.14 m passengers, cabin
+factor 78.8 %, revenue THB 187,989 m excl. one-time items (≈ $5.3 bn, ≈ $330 a passenger incl. freight), EBIT THB 41,515 m
+(22.1 %) excl. one-time items.
+
+The model gave Thai +4.5 % before overheads at $220 a passenger (short flights $75, 1,500–3,500 km $152): its fares follow
+Thailand's wealth, but most of its passengers are foreign tourists and long-haul travellers. Thailand's low-cost airlines
+already fitted (Thai AirAsia +12 %, Thai Lion +12 %, Thai VietJet +6 %, Nok −4 %), so a country fare factor (as for
+Indonesia) would have overshot; the fix is Thai's own fare level.
+
+- `AIRLINE_FARE` (economics.ts, in `homeFare`): Thai × 1.3 of the network level. Dearer fares cost it travellers.
+- `AIRLINE_COSTS` (ai.ts): Thai × 0.93: its 2020–24 rehabilitation halved its staff and cut lease rates. Target its
+  22.1 % EBIT without the usual 3 overhead points, since its freight (≈ 8 % of revenue) isn't in the AI's sums.
+
+| Model (one year, 2025) | Before | Fare × 1.2 | Fare × 1.3 | + costs × 0.93 | Real 2024 |
+|---|---|---|---|---|---|
+| Passengers | 17.1 m | 15.2 m | 14.5 m | 14.5 m | 16.1 m |
+| Load factor | 0.75 | 0.69 | 0.66 | 0.66 | 0.79 |
+| Revenue a passenger | $220 | $266 | $289 | $289 | ≈ $330 incl. freight |
+| Margin before overheads | +4.5 % | +12.2 % | +15.7 % | +21.6 % | 22.1 % EBIT |
+
+Still open: Thai's load factor (the fleet's seats are spread over its routes as for any network airline).
+

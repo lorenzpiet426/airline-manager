@@ -331,6 +331,7 @@ const AIRLINE_COSTS: Readonly<Record<string, number>> = {
   SJX: 1.19, // Starlux 2024: net profit NT$1.32 bn on NT$35.5 bn (4 % net) → ≈ +8 %
   MAS: 1.13, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
   SWA: 1.13, // Southwest 2024: operating income $321 m on $27.5 bn (1.2 %) → ≈ +4 % (with US low-cost fares at 72 %)
+  THA: 0.93, // Thai Airways 2024: EBIT 22.1 % (excl. one-time items) after its 2020–24 rehabilitation (staff halved, leases cut) → ≈ +22 % (freight, not in these sums, stands in for overheads)
   AAY: 1.08, // Allegiant 2024: adjusted airline operating margin 7.7 % → ≈ +11 % (with its extras, AIRLINE_EXTRAS_USD)
   FFT: 1.21, // Frontier 2024: pre-tax ≈ $85 m on $3.78 bn (≈ 2 %) → ≈ +4 %
 };

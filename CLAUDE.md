@@ -653,6 +653,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Fleet tables: second rows of a type count** (another cabin version under a spanning aircraft cell) | Owner chose "VietJet's fleet": 42 airlines' fleets were cut, VietJet 43 of 104 aircraft |
 | 2026-12-11 | **US low-cost airlines at 72 % of the US average fare** (Frontier/Spirit stay at 60 %), cost factors Southwest 1.13, Frontier 1.21 | Owner chose "Allegiant & JetBlue": DB1B averages already include the low-cost airlines' tickets, so 60 % halved Southwest's and JetBlue's revenue; JetBlue lost 15 %, Frontier earned 20 % |
 | 2026-12-11 | **Allegiant's paid extras added to its revenue** ($75.83 a passenger, `AIRLINE_EXTRAS_USD` in ai.ts, from 2008) + cost factor 1.08 | Owner chose "Allegiant's fees": the US fare data on its own routes holds only its base fare, so it earned half its real revenue and lost 67 % |
+| 2026-12-11 | **Thai Airways sells at 1.3 × the network fare level** (`AIRLINE_FARE` in economics.ts) with cost factor 0.93 | Owner chose "Thai Airways": +4.5 % vs a reported 22.1 % EBIT; $220 a passenger vs ≈ $330 real; Thailand's low-cost airlines already fit, so no country factor |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2012,6 +2013,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 99 (Thai Airways) ✅
+- `economics.ts`: `AIRLINE_FARE` (Thai 1.3) in `homeFare`; `ai.ts` `AIRLINE_COSTS` Thai 0.93 (2020–24 rehabilitation).
+- Thai +4.5 % → +21.6 % (real EBIT 22.1 %), $289 a passenger, 14.5 m passengers (real 16.1 m), LF 0.66 (real 0.79).
+  Malaysia, Singapore, Bangkok Airways, Thai AirAsia unchanged. Details in DATA_SOURCES "Thai Airways".
+- Open: Bangkok Airways −9 % (LF 0.63), Allegiant's load factor, Tigerair Taiwan (+21 %).
 
 ### 2026-12-11 — Session 98 (Allegiant's fees) ✅
 - `ai.ts`: `AIRLINE_EXTRAS_USD` (Allegiant $75.8 a passenger, 2024 10-K) added to revenue in `evaluate` from 2008 (×

@@ -476,9 +476,18 @@ export const US_ULCC: ReadonlySet<string> = new Set(['FFT', 'NKS']);
 const US_LOWCOST_FARE = 0.72;
 export const usLowcost = (airline: { id?: string; model: BusinessModel; country: string | null }) =>
   airline.model === 'lowcost' && airline.country === 'US' && !US_ULCC.has(airline.id ?? '');
+/**
+ * Airlines selling well above (or below) their type's usual fare level (2026-12-11), × their model's level. Thai Airways:
+ * 2024 revenue THB 188 bn on 16.1 m passengers (≈ $330 a passenger with freight); at the network level the model gave
+ * $220, about a quarter under its passenger revenue (Thailand's wealth sets the market fare, but most of Thai's
+ * passengers are foreign tourists and long-haul travellers). × 1.3 gives $289 (DATA_SOURCES "Thai Airways").
+ */
+const AIRLINE_FARE: Readonly<Record<string, number>> = {
+  THA: 1.3,
+};
 export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
   if (usLowcost(airline)) return US_LOWCOST_FARE;
-  return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1);
+  return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1) * (AIRLINE_FARE[airline.id ?? ''] ?? 1);
 }
 
 export interface Competitor {
