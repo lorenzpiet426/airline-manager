@@ -1168,7 +1168,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
     const [lo, hi] = strategy.categories ? [150, 450] : profile.seats;
     const fitting = offers.filter((o) => categories.includes(o.type.category) && o.seats >= lo && o.seats <= hi);
     if (!fitting.length) continue;
-    const dests = modelDestinations(state, world, airline, hub, strategy.destinations, 30);
+    const dests = modelDestinations(state, world, airline, hub, strategy.destinations, 30, Math.max(...fitting.map((o) => o.type.rangeKm)) / 1.05);
     const groups = new Map<string, FleetOption[]>();
     for (const o of fitting) {
       const key = `${ratingFamily(o.type.id)}|${o.how}`;

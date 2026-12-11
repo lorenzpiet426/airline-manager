@@ -55,7 +55,7 @@ describe('real airlines earn about what they really earn (6.1)', () => {
     expect(aua.paxPerYear).toBeLessThan(18e6);
     expect(aua.loadFactor).toBeGreaterThan(0.55);
     expect(aua.margin).toBeGreaterThan(-0.02); // before overheads (≈ 3 % of revenue)
-    expect(aua.margin).toBeLessThan(0.14);
+    expect(aua.margin).toBeLessThan(0.15); // 14.1 % since African fares × 1.3 (Marrakesh, Tunis …, 2026-12-11)
   }, slow(60_000));
 
   it('Ryanair: full planes, low fares, a healthy margin', () => {

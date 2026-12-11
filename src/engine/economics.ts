@@ -206,6 +206,21 @@ export function demandRegion(c: string, continent: string | undefined): DemandRe
  * across two regions takes the geometric mean.
  */
 const REGION_DEMAND: Record<DemandRegion, number> = { EU: 1, US: 1, CA: 3.5, LA: 1.2, ME: 3.5, SAS: 1.6, EAS: 1.6, SEA: 2.3, OC: 3, AF: 3 };
+/**
+ * Fare level by world region on top of the wealth factor (2026-12-11). The wealth factor alone put every poorer country's
+ * fares at 60–64 % of Europe's for the same distance, which fits South-East Asia's low-cost markets but not Africa,
+ * where fares per km are among the world's highest (little competition, high fees and fuel prices: AFRAA, IATA):
+ * Airlink, SAA and CemAir lost ≈ 30 % a year, Kenya Airways 21 %, Ethiopian 3 %, and no network start-up paid at
+ * Johannesburg. India's fares stand a little above South-East Asia's (IndiGo ≈ $80 a passenger, model $53).
+ * Fitted to the airlines' reported margins (DATA_SOURCES "Fares by world region"); routes between two regions take the
+ * geometric mean, as for demand.
+ */
+const REGION_FARE: Partial<Record<DemandRegion, number>> = { AF: 1.3, SAS: 1.08 };
+function regionFare(world: EngineWorld, a: Airport, b: Airport): number {
+  const fa = REGION_FARE[demandRegion(a.country, world.countries[a.country]?.continent)] ?? 1;
+  const fb = REGION_FARE[demandRegion(b.country, world.countries[b.country]?.continent)] ?? 1;
+  return fa === fb ? fa : Math.sqrt(fa * fb);
+}
 function regionDemand(world: EngineWorld, a: Airport, b: Airport): number {
   const fa = REGION_DEMAND[demandRegion(a.country, world.countries[a.country]?.continent)];
   const fb = REGION_DEMAND[demandRegion(b.country, world.countries[b.country]?.continent)];
@@ -762,7 +777,7 @@ export function marketFareUsd(world: EngineWorld, a: Airport, b: Airport, date: 
   // 2024 fuel price (2026-12-08). Elsewhere the formula fitted to European routes.
   const paid = tripFareUsd(world, a, b);
   if (paid !== null) return ((paid * US_FARE_NET) / (1 + 0.35 * (FUEL_2024 / FARE_FUEL_REFERENCE - 1))) * fuelIndex;
-  return (55 + 0.13 * km ** 0.92) * longHaulFare(km) * Math.min(1.25, Math.max(0.6, meanWealth ** 0.25)) * fuelIndex;
+  return (55 + 0.13 * km ** 0.92) * longHaulFare(km) * Math.min(1.25, Math.max(0.6, meanWealth ** 0.25)) * regionFare(world, a, b) * fuelIndex;
 }
 
 /**

@@ -52,13 +52,15 @@ export function routePax(world: EngineWorld, station: Airport): (d: Airport) => 
   };
 }
 
-export function modelDestinations(state: GameState, world: EngineWorld, airline: Airline, station: Airport, kinds: readonly DestinationKind[], count: number): Airport[] {
+/** `maxKm`: only destinations the planned aircraft can reach (2026-12-11: a narrow-body plan from Johannesburg looked only
+ * at Hong Kong, Tokyo and New York — the world's richest cities — and found nothing it could fly). */
+export function modelDestinations(state: GameState, world: EngineWorld, airline: Airline, station: Airport, kinds: readonly DestinationKind[], count: number, maxKm = Infinity): Airport[] {
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === station.id).map((r) => r.destinationId));
   const ok = (d: Airport) => closureAt(state, d, state.time, station).share < 0.5 && closureAt(state, station, state.time, d).share < 0.5;
   const real = world.realAirlines;
   const pax = routePax(world, station);
   const routesAt = (d: Airport) => real?.routesAt(d.id).length ?? 0;
-  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && rightsAllow(state, world, airline, station, d, true));
+  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && distanceKm(station, d) <= maxKm && rightsAllow(state, world, airline, station, d, true));
   const near = (d: Airport, lo: number, hi = Infinity) => {
     const km = distanceKm(station, d);
     return km >= lo && km <= hi;

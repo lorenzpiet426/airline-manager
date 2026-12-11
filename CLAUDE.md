@@ -644,6 +644,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | **Hub airlines' modelled flights**: where the data gives no frequency, an airline also flies seats for its own connecting passengers (at 85 % load), cut so it uses at most 80 % of the hours its passenger fleet can fly; its connecting passengers fill those seats instead of an assumed 7 flights a week | Owner chose "Gulf & Asian hubs": Emirates carried 19 m passengers (real ≈ 53 m) at 61 % load, Cathay's modelled flights needed 1.16 × its fleet |
 | 2026-12-10 | **Long-haul fares × up to 1.2** (from 5,000 km, full at 11,000 km; also connecting passengers' through fares) | Owner chose "Rebalance both": network airlines earned on short flights and lost on long ones (BA −13 % over 8,000 km, Emirates −9 %); +20 % keeps the player's Austrian near its real margin, more made it too easy |
 | 2026-12-11 | **Real airlines spread their fleet over their routes** where seats aren't measured: per length class the busier routes get the bigger types, each type a share by the hours its aircraft can fly; wide-bodies under 3,000 km and narrow-bodies over 4,500 km only on the busiest | Owner chose "Aircraft choice": the most common type flew everything (Emirates' A380s 7 % of its hours, Lufthansa A321s 5,000 km) |
+| 2026-12-11 | **Fares by world region**: Africa × 1.3, South Asia × 1.08 on top of the wealth factor (pairs across regions: geometric mean); founders only look at destinations their aircraft can reach | Owner: "balance so both hit" instead of one floor for all poorer countries (Africa's airlines lost ≈ 30 %, Asia's already earned too much) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2003,6 +2004,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 91 (Johannesburg start-ups, fares by region) ✅
+- `modelPlans.ts` `modelDestinations(…, maxKm)`: founders' destinations within the plan's range (from Johannesburg the
+  "business" list was Hong Kong, Tokyo, New York). `economics.ts` `REGION_FARE`/`regionFare` in `marketFareUsd`.
+- African airlines from −30 % to around break-even, IndiGo +9 %, Ethiopian +8.7 % (table in DATA_SOURCES "Fares by world
+  region"); Johannesburg network and low-cost start-ups get plans (−18.5 % / +11.5 % in year one).
+- Calibration test: AI Austrian before overheads 14.1 % (limit raised 14 → 15 %).
+- Open: FlySafair (+28 %) and EgyptAir too profitable; Air India, Vietnam Airlines, Cebu too profitable; VietJet, Azul lose.
 
 ### 2026-12-11 — Session 90 (aircraft choice of real airlines) ✅
 - `ai.ts`: `aircraftFor(…, route)` with `demandRank` (routes per length class ranked by gravity travellers, weighted by

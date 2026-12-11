@@ -1770,3 +1770,36 @@ Margins (AI view, one simulated year), before → after: Emirates 2.9 → 1.4 %,
 11.8 %, Cathay 22.7 → 27.3 %, Delta 17.8 → 17.5 %, Qantas 11.5 → 8.9 %, Ethiopian −0.3 → −3.4 %, BA 4.1 → 5.4 %,
 Lufthansa 12.1 → 12.7 %, Austrian 12.6 → 13.4 %, Ryanair 13.1 %. Still open: Gulf airlines below their reports,
 Cathay and Delta above.
+
+## Fares by world region; Johannesburg start-ups (2026-12-11)
+A network start-up at Johannesburg got no plan. Two causes:
+
+1. **Destinations out of range:** the founders' "business" destinations are the world's richest big cities; from
+   Johannesburg that is Hong Kong, Tokyo, New York — none within a narrow-body's range, so that strategy never found a
+   route (from Europe many are in range, which hid it). `modelDestinations(…, maxKm)` now keeps only destinations the
+   plan's aircraft can reach.
+2. **Fares in poorer countries:** the fare formula's wealth factor (GDP per head ^0.25, at least 0.6) put South Africa's
+   fares at 64 % of Europe's for the same distance, Kenya's and India's at 60 %. Fuel and aircraft cost the same
+   everywhere. One simulated year (AI view): Airlink −30 %, SAA −30 %, CemAir −29 %, Kenya Airways −21 %, Ethiopian −3 %,
+   IndiGo +3 % at $53 a passenger (report ≈ $80, ≈ +9 %). A higher floor for all poorer countries helped Africa but made
+   South-East Asia's airlines, already too profitable, more so (floor 0.8: Cebu 27 %, Vietnam Airlines 25 %). Fares
+   really differ by region: Africa's are among the highest per km (little competition, high fees and fuel; AFRAA, IATA),
+   South-East Asia's low-cost markets among the lowest. **`REGION_FARE`**: Africa × 1.3, South Asia × 1.08, others × 1
+   (a pair across two regions: geometric mean).
+
+| Airline | Before | After | Report (≈) |
+|---|---|---|---|
+| IndiGo | +3.0 % | +9.0 % | +9 % |
+| Ethiopian | −3.4 % | +8.7 % | +6–8 % |
+| Kenya Airways | −21.2 % | −1.5 % | ≈ +3 % |
+| Airlink | −30.0 % | −1.5 % | small profit |
+| South African Airways | −29.5 % | −8.6 % | loss |
+| CemAir | −28.7 % | −1.2 % | — |
+| FlySafair | +6.2 % | +27.6 % | ≈ +10 % (too high now) |
+| EgyptAir | +12.8 % | +16.6 % | ≈ 0 |
+| Air France / Emirates / Austrian | 7.7 / 2.9 / 13.4 % | 10.2 / 4.1 / 13.7 % | |
+
+Start-ups following every proposal, first year: Johannesburg network −18.5 % (Luanda, Brazzaville, Maputo, Kinshasa;
+last three months +1 %), Johannesburg low-cost +11.5 %, Addis Ababa network +1 %, Nairobi network −12 %, Vienna network
+−4 %. Still open: FlySafair and EgyptAir too profitable; Air India (+20 %, really a loss), Vietnam Airlines and Cebu
+(+18 %) too profitable; VietJet and Azul lose (−5 %, really profitable).
