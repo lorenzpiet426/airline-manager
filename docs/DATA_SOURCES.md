@@ -1994,3 +1994,25 @@ Ryanair change by less than a point.
 **Allegiant still loses ≈ 67 %:** it flies alone from small secondary airports (Sanford, St. Pete, Punta Gorda,
 Mesa…), so the DB1B fare on its pairs is its own very cheap base fare, and its bag/seat/priority fees (≈ half its
 revenue: 2024 ≈ $144 a passenger in all) are not in DB1B; the model gives it $75. Needs its own fix.
+
+## Allegiant's fees (2026-12-11)
+Allegiant flies most of its routes alone from small airports (Sanford, Punta Gorda, St. Pete–Clearwater …). The US DOT
+ticket sample (DB1B, `routes-bts.json`) on those pairs therefore holds only Allegiant's own base fare; its bags, seats,
+priority boarding and trip insurance never appear in it. The model gave it $75 a passenger (real ≈ $145) and a margin
+of −67 %.
+
+- Source: Allegiant Travel Company 10-K 2024 (https://www.sec.gov/Archives/edgar/data/1362468/000136246825000008/algt-20241231.htm):
+  average ancillary fare $75.83 a passenger, 16.77 m scheduled passengers, load factor 83.6 %; Q4/full-year 2024 release
+  (https://ir.allegiantair.com/news/news-details/2025/ALLEGIANT-TRAVEL-COMPANY-FOURTH-QUARTER-AND-FULL-YEAR-2024-FINANCIAL-RESULTS/default.aspx):
+  airline revenue $2,440.8 m, adjusted airline-only operating margin 7.7 %.
+- Engine: `AIRLINE_EXTRAS_USD` (ai.ts) adds $75.8 × the year's fare level per passenger to the airline's revenue in the
+  AI's sums (`evaluate`) from 2008, when US airlines began charging for bags. Only revenue: travellers' choice is
+  unchanged (Allegiant rarely meets a rival on its routes). Cost factor 1.08 (`AIRLINE_COSTS`) for 7.7 % + 3 points.
+
+| Model (one year, 2025) | Before | After | Real 2024 |
+|---|---|---|---|
+| Passengers | 14.2 m | 14.2 m | 16.8 m |
+| Revenue a passenger | $75 | $151 | ≈ $145 |
+| Margin before overheads | −66.6 % | +10.5 % | 7.7 % (+ ≈ 3 overheads) |
+
+Still open: load factor 0.55 (real 0.84): the modelled frequencies on its thin routes are too high.

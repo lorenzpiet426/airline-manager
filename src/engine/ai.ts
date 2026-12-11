@@ -331,8 +331,20 @@ const AIRLINE_COSTS: Readonly<Record<string, number>> = {
   SJX: 1.19, // Starlux 2024: net profit NT$1.32 bn on NT$35.5 bn (4 % net) → ≈ +8 %
   MAS: 1.13, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
   SWA: 1.13, // Southwest 2024: operating income $321 m on $27.5 bn (1.2 %) → ≈ +4 % (with US low-cost fares at 72 %)
+  AAY: 1.08, // Allegiant 2024: adjusted airline operating margin 7.7 % → ≈ +11 % (with its extras, AIRLINE_EXTRAS_USD)
   FFT: 1.21, // Frontier 2024: pre-tax ≈ $85 m on $3.78 bn (≈ 2 %) → ≈ +4 %
 };
+
+/**
+ * Paid extras per passenger (US dollars of 2024) that the fare data leaves out (2026-12-11). Allegiant flies most of its
+ * routes alone from small airports, so the US ticket sample (DB1B) on its pairs holds only its own bare base fare; its
+ * bags, seats, priority boarding and travel insurance (2024: $75.83 a passenger, about half its revenue) never appear.
+ * Added to the airline's revenue in the AI's sums from 2008, when US airlines began charging for bags.
+ */
+const AIRLINE_EXTRAS_USD: Readonly<Record<string, number>> = {
+  AAY: 75.8, // Allegiant 2024 10-K: average ancillary fare $75.83 a passenger
+};
+const EXTRAS_SINCE = 2008;
 
 /** Weekly result of the airline on a route, including its aircraft costs (crew, lease). */
 export function evaluate(world: EngineWorld, state: GameState, airline: RealAirline, A: Airport, B: Airport, weekly: number, fare: number, extra: RouteContext['extra'], date: Date, withChanges: boolean): Evaluation | null {
@@ -364,8 +376,10 @@ export function evaluate(world: EngineWorld, state: GameState, airline: RealAirl
   const own = AIRLINE_COSTS[airline.id] ?? 1;
   const costs = Object.fromEntries(Object.entries(w.costs).map(([k, v]) => [k, v * (profile[k as keyof RouteCosts] ?? 1) * own])) as unknown as RouteCosts;
   const aircraftCosts = w.blockHours * ownPerBlockHour * own;
-  const profit = w.revenue - totalCosts(costs) - aircraftCosts;
-  return { margin: profit / Math.max(1, w.revenue), profit, revenue: w.revenue, loadFactor: w.loadFactor, pax: w.pax, seats: w.seats, km, flights: w.flights, costs, aircraftCosts };
+  const extras = date.getUTCFullYear() >= EXTRAS_SINCE ? (AIRLINE_EXTRAS_USD[airline.id] ?? 0) * conditions.levels.fares * w.pax : 0;
+  const revenue = w.revenue + extras;
+  const profit = revenue - totalCosts(costs) - aircraftCosts;
+  return { margin: profit / Math.max(1, revenue), profit, revenue, loadFactor: w.loadFactor, pax: w.pax, seats: w.seats, km, flights: w.flights, costs, aircraftCosts };
 }
 
 /** The airline type's usual cabin on this aircraft, with the seat total from its fleet list where known. */
