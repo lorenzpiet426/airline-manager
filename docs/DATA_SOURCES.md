@@ -1967,3 +1967,30 @@ Results (one AI year, before overheads, old → new): VietJet 13.9 → 30.6 m pa
 pre-tax ≈ +2.4 %); Cathay 33.3 → 40.6 m, 13.1 → 11.3 %; United 117.9 → 131.4 m, 19.5 → 18.5 %; Batik Air Malaysia
 9.6 → 15.2 %; JetBlue 24.1 → 35.2 m, −12 → −15 %; easyJet, American, Alaska, ITA, Air New Zealand within a point.
 Allegiant (−67 %) and JetBlue were already far off before; Alliance Airlines (charter) carries almost nothing.
+
+## US low-cost airlines (2026-12-11)
+US market fares come from the DB1B ticket sample: the average paid on a pair, **including the low-cost airlines' own
+tickets**. Real low-cost airlines took 60 % of it (`MODEL_FARE.lowcost`, fitted to Ryanair against European network
+fares), so Southwest earned $93 a passenger in the model (real 2024: $27.5 bn / ≈ 140 m ≈ $196 incl. loyalty and other
+revenue), JetBlue $106 (real ≈ $226), Sun Country $102. Their costs per seat-km were also about half of real (JetBlue
+5.0 vs 8.9 cents), so margins looked plausible only by chance, and JetBlue lost 15 %.
+
+Fare level of US low-cost airlines (`US_LOWCOST_FARE` / `usLowcost` in economics.ts; Frontier and Spirit stay at 0.6 as
+ultra-low-cost airlines):
+
+| Level | Southwest | JetBlue | Sun Country | Allegiant |
+|---|---|---|---|---|
+| 0.6 (before) | 134 m pax, +7.3 % | 35 m, −15 % | 7.6 m, +3.8 % | 17 m, −67 % |
+| **0.72 (chosen)** | 121 m, +14.9 % | 33 m, −3.1 % | 6.8 m, +10.8 % | 14 m, −67 % |
+| 0.82 | 106 m, +16.2 % | 30 m, +0.7 % | 5.9 m, +11 % | 12 m, −73 % |
+| 1.0 | 80 m, −42 % | 23 m, −65 % | 4.3 m, −56 % | 9 m, −207 % |
+
+Higher levels lose the travellers to the network airlines and Frontier (the model has no "bags fly free" or
+Southwest's network pull). Then `AIRLINE_COSTS`: Southwest 1.13 (2024 operating income $321 m on $27.5 bn, 1.2 % →
+model +3.8 %), Frontier 1.21 (pre-tax ≈ $86 m on $3.8 bn, 2.3 % → model +3.6 %, was +20 %). JetBlue (real adjusted
+operating margin ≈ −1 %) and Sun Country (≈ 9 %) left as they are. Delta, United, American, Alaska, Austrian and
+Ryanair change by less than a point.
+
+**Allegiant still loses ≈ 67 %:** it flies alone from small secondary airports (Sanford, St. Pete, Punta Gorda,
+Mesa…), so the DB1B fare on its pairs is its own very cheap base fare, and its bag/seat/priority fees (≈ half its
+revenue: 2024 ≈ $144 a passenger in all) are not in DB1B; the model gives it $75. Needs its own fix.

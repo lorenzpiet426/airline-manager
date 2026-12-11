@@ -330,6 +330,8 @@ const AIRLINE_COSTS: Readonly<Record<string, number>> = {
   CAL: 1.11, // China Airlines 2024: operating profit NT$18.3 bn on NT$203.9 bn (9 %) → ≈ +12 %
   SJX: 1.19, // Starlux 2024: net profit NT$1.32 bn on NT$35.5 bn (4 % net) → ≈ +8 %
   MAS: 1.13, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
+  SWA: 1.13, // Southwest 2024: operating income $321 m on $27.5 bn (1.2 %) → ≈ +4 % (with US low-cost fares at 72 %)
+  FFT: 1.21, // Frontier 2024: pre-tax ≈ $85 m on $3.78 bn (≈ 2 %) → ≈ +4 %
 };
 
 /** Weekly result of the airline on a route, including its aircraft costs (crew, lease). */

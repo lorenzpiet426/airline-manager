@@ -651,6 +651,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Per-airline cost factors** for 12 more airlines (Peach, Scoot, Jeju, Jin Air, T'way, Cebu, PAL, Vietnam Airlines, China Airlines, Starlux, Malaysia, Akasa), each fitted to its reported 2024 result + 3 points of overheads | Owner chose "Per-airline costs": lower Asian demand and a pilot pay floor moved margins only 1–2 points; the gap was each airline's own costs |
 | 2026-12-11 | **Indonesia fitted**: demand factor per Indonesian airport (real airport totals scaled to BPS 2024, 63.7 m domestic), fares × 1.15 (half that on international pairs); India's table moved into a shared `COUNTRY_DEMAND` | Owner chose "Loss-making Asian ones": Indonesia's domestic travel was 2.5× too low and every Indonesian airline lost 5–36 % |
 | 2026-12-11 | **Fleet tables: second rows of a type count** (another cabin version under a spanning aircraft cell) | Owner chose "VietJet's fleet": 42 airlines' fleets were cut, VietJet 43 of 104 aircraft |
+| 2026-12-11 | **US low-cost airlines at 72 % of the US average fare** (Frontier/Spirit stay at 60 %), cost factors Southwest 1.13, Frontier 1.21 | Owner chose "Allegiant & JetBlue": DB1B averages already include the low-cost airlines' tickets, so 60 % halved Southwest's and JetBlue's revenue; JetBlue lost 15 %, Frontier earned 20 % |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2010,6 +2011,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 97 (US low-cost airlines) ✅ partly
+- `economics.ts`: `usLowcost`, `US_LOWCOST_FARE` 0.72 in `homeFare` (US low-cost airlines except `US_ULCC` Frontier,
+  Spirit); `AIRLINE_COSTS` Southwest 1.13, Frontier 1.21. Details in DATA_SOURCES "US low-cost airlines".
+- Southwest +3.8 % (121 m passengers), JetBlue −15 → −3 %, Frontier +20 → +3.6 %, Sun Country +10.8 %.
+- Open: Allegiant −67 % (DB1B fares on its own pairs are its base fare; its fees, ≈ half its revenue, are missing).
 
 ### 2026-12-11 — Session 96 (fleet tables: cabin versions) ✅
 - `tools/build-airline-details.ts`: rows under a spanning aircraft cell count as another cabin version of that type;

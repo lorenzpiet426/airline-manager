@@ -466,7 +466,18 @@ export const MODEL_FARE: Record<BusinessModel, number> = { legacy: 1.05, lowcost
  */
 const CHINA_NETWORK_FARE = 0.75;
 /** An airline's usual fare level (× the market fare): by its business model, for China's network airlines lower. */
-export function homeFare(airline: { model: BusinessModel; country: string | null }): number {
+/**
+ * US low-cost airlines (2026-12-11, DATA_SOURCES "US low-cost airlines"): US market fares come from the DB1B ticket
+ * sample, an average that already includes the low-cost airlines' own tickets, so 60 % of it (fitted to Ryanair in
+ * Europe) was about half of what Southwest, JetBlue and Sun Country really earn. They sell at 72 % of it; the
+ * ultra-low-cost airlines (Frontier, Spirit) stay at the low-cost level.
+ */
+export const US_ULCC: ReadonlySet<string> = new Set(['FFT', 'NKS']);
+const US_LOWCOST_FARE = 0.72;
+export const usLowcost = (airline: { id?: string; model: BusinessModel; country: string | null }) =>
+  airline.model === 'lowcost' && airline.country === 'US' && !US_ULCC.has(airline.id ?? '');
+export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
+  if (usLowcost(airline)) return US_LOWCOST_FARE;
   return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1);
 }
 
