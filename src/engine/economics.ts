@@ -61,7 +61,7 @@ import {
   type DayOption,
 } from './timetable';
 import { longestHardRunwayM, type EngineWorld } from './world';
-import { INDIA_ABROAD, INDIA_AIRPORT_DEMAND, INDIA_OTHER_AIRPORTS } from '../data/indiaDemand';
+import { COUNTRY_DEMAND, type CountryDemand } from '../data/countryDemand';
 
 // ─── Flight times ──────────────────────────────────────────────────────────────
 
@@ -168,13 +168,16 @@ const wealth = (world: EngineWorld, a: Airport) =>
 const marketPeople = (a: Airport) => Math.max(a.marketPop, a.size === 'large' ? LARGE_AIRPORT_FLOOR : 0) / 1e6;
 
 /** Travellers per year between two airports (both directions) by the gravity model: people, wealth, tourism, distance. */
-/** India's travel factors (2026-12-11, src/data/indiaDemand.ts): per airport for domestic pairs, by region abroad. */
-function indiaFactor(world: EngineWorld, a: Airport, b: Airport): number {
-  const inA = a.country === 'IN', inB = b.country === 'IN';
-  if (inA && inB) return (INDIA_AIRPORT_DEMAND[a.id] ?? INDIA_OTHER_AIRPORTS) * (INDIA_AIRPORT_DEMAND[b.id] ?? INDIA_OTHER_AIRPORTS);
-  if (!inA && !inB) return 1;
-  const o = inA ? b : a;
-  return INDIA_ABROAD[o.country] ?? INDIA_ABROAD[demandRegion(o.country, world.countries[o.country]?.continent)] ?? 1;
+const countryDemand = (c: string): CountryDemand | undefined => COUNTRY_DEMAND[c];
+const homeAirportFactor = (d: CountryDemand, x: Airport) => d.airports[x.id] ?? d.other;
+/** Countries fitted to real airport totals (2026-12-11, src/data/countryDemand.ts): per airport at home, by region abroad. */
+function countryFactor(world: EngineWorld, a: Airport, b: Airport): number {
+  const da = countryDemand(a.country);
+  const db = countryDemand(b.country);
+  if (!da && !db) return 1;
+  if (a.country === b.country) return homeAirportFactor(da!, a) * homeAirportFactor(da!, b);
+  const abroad = (d: CountryDemand | undefined, o: Airport) => (d ? d.abroad[o.country] ?? d.abroad[demandRegion(o.country, world.countries[o.country]?.continent)] ?? 1 : 1);
+  return abroad(da, b) * abroad(db, a);
 }
 
 export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km = Math.max(distanceKm(a, b), 50)): number {
@@ -187,7 +190,7 @@ export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km 
     (1 + (GROUND_KM / km) ** GROUND_EXP) *
     longHaulWealth(Math.min(wealth(world, a), wealth(world, b)), km) *
     regionDemand(world, a, b) *
-    indiaFactor(world, a, b)
+    countryFactor(world, a, b)
   );
 }
 
@@ -230,8 +233,16 @@ const REGION_FARE: Partial<Record<DemandRegion, number>> = { AF: 1.3, SAS: 1.08 
 function regionFare(world: EngineWorld, a: Airport, b: Airport): number {
   const fa = REGION_FARE[demandRegion(a.country, world.countries[a.country]?.continent)] ?? 1;
   const fb = REGION_FARE[demandRegion(b.country, world.countries[b.country]?.continent)] ?? 1;
-  return fa === fb ? fa : Math.sqrt(fa * fb);
+  const ca = COUNTRY_FARE[a.country] ?? 1;
+  const cb = COUNTRY_FARE[b.country] ?? 1;
+  return (fa === fb ? fa : Math.sqrt(fa * fb)) * Math.sqrt(ca * cb);
 }
+/**
+ * Countries whose fares sit above their region's (2026-12-11, DATA_SOURCES "Indonesia"): Indonesia's fares are set
+ * between a government floor and ceiling and carry high taxes and fuel prices (AirAsia Indonesia earned ≈ $76 a
+ * passenger in 2024, the model ≈ $55). Pairs with one end in the country get the square root.
+ */
+const COUNTRY_FARE: Readonly<Record<string, number>> = { ID: 1.15 };
 function regionDemand(world: EngineWorld, a: Airport, b: Airport): number {
   const fa = REGION_DEMAND[demandRegion(a.country, world.countries[a.country]?.continent)];
   const fb = REGION_DEMAND[demandRegion(b.country, world.countries[b.country]?.continent)];

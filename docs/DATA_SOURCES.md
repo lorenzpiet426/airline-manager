@@ -1847,7 +1847,7 @@ airports in India": 29 airports from Delhi 78.7 m to Ranchi 2.7 m; all-India 420
 39.2 %, Asia-Pacific 29.9 %, Europe 15.5 %, North America 12.6 %; UAE 7.6 m, US 3.5 m, Saudi Arabia 3.4 m. Only these
 totals are used, as calibration targets.
 
-**Model** (`src/data/indiaDemand.ts`, `indiaFactor` in economics.ts): a factor per Indian airport on domestic pairs
+**Model** (`src/data/countryDemand.ts`, `countryFactor` in economics.ts): a factor per Indian airport on domestic pairs
 (both ends), fitted in six rounds so each airport's passengers in a simulated year (all real airlines, April) match its
 real total within ≈ 15 % (other airports 0.39 together ≈ 40 m); a factor by the other end for travel abroad (South-East
 Asia 0.41, East Asia 0.16, neighbours 0.6, Israel 0.1; Gulf, Europe, Americas, Africa and Oceania already fit).
@@ -1914,3 +1914,33 @@ the markets of its measured routes asked for other airlines' connecting passenge
 placeholder. Measured routes now use only their length there; three different orders give the same results.
 Reference airlines afterwards: Austrian 14.4 %, Lufthansa 14.0 %, Ryanair 13.7 % (LF 0.86), Emirates 4.5 %, Qatar 6.0 %,
 Singapore 12.9 %, JAL 13.5 %, IndiGo 9.9 %, Ethiopian 9.1 %.
+
+## Indonesia: demand per airport, fares (2026-12-11)
+Indonesia's airlines all lost money in the model (Lion Air −36 %, Garuda −13 %, Citilink −11 %, Super Air Jet −12 %
+before overheads). The gravity model carried 25 m domestic passengers a year; BPS counted **63.7 m in 2024**: on
+thousands of islands flying is often the only way to travel, so the European-fitted model is far too low.
+
+**Demand:** a factor per Indonesian airport on domestic pairs (`INDONESIA_AIRPORT_DEMAND` in `src/data/countryDemand.ts`,
+same mechanism as India, now shared as `COUNTRY_DEMAND`), fitted so each airport's passengers match its real total × 0.82
+(Wikipedia "List of the busiest airports in Indonesia", 2018 = last complete year, scaled to BPS 2024). Nine airports
+without routes in the game's data (Semarang, Padang, Solo, Jambi, Bengkulu, Tarakan, Ternate, Manokwari, Pangkalan Bun)
+are left out. Result: domestic 25 → 56 m a year (real 63.7 m; the gap is those nine airports), international unchanged
+at ≈ 40 m (BPS: 12.3 m departing in Jan–Aug 2024 ≈ 38 m a year both ways).
+
+**Fares × 1.15** (`COUNTRY_FARE` in economics.ts, square root for pairs with one end in Indonesia): domestic fares sit
+between a government floor and ceiling, with high fuel prices and taxes; AirAsia Indonesia earned Rp 7.94 tn from
+6.61 m passengers in 2024 (≈ $76 each), the model ≈ $55.
+
+| Fare factor | Lion Air | Garuda | Citilink | Batik | Super Air Jet | AirAsia Indonesia |
+|---|---|---|---|---|---|---|
+| 1.0 (demand fitted) | −14.2 % | −13.9 % | −7.7 % | −5.5 % | −5.3 % | +3.6 % |
+| **1.15 (chosen)** | −0.3 % | −6.2 % | +4.9 % | +5.0 % | +8.2 % | +10.8 % |
+| 1.3 | +10.6 % | +0.3 % | +14.8 % | +13.3 % | +18.6 % | +16.6 % |
+
+Real (2024): Garuda group net loss $70 m on $3.42 bn (−2 %, EBITDA positive), 23.7 m passengers (Garuda 11.4 m,
+Citilink 12.3 m); AirAsia Indonesia net loss Rp 1.53 tn (−19 %); Lion Air group private (no published results).
+1.15 keeps the low-cost airlines thin and Garuda in loss, as in reality; more made them too profitable. Other airlines
+unchanged (Singapore 13.3 %, AirAsia 12.5 %, Austrian 14.4 %, Ryanair 13.7 %).
+
+Still open: VietJet −4.3 % (real ≈ +2.4 % pre-tax; the model carries 13.9 m of its 25.9 m passengers: its fleet list is
+incomplete), Thai +4.6 % (real operating profit THB 41.5 bn on 188 bn = 22 %).

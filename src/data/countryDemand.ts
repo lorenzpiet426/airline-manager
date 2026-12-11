@@ -1,3 +1,17 @@
+// Countries whose air travel the gravity model gets wrong in shape, fitted to real airport totals (2026-12-11).
+// Each country: a domestic factor per airport (applied at both ends of a domestic pair), one for its other airports,
+// and factors for travel abroad by the other country or its demand region.
+
+export interface CountryDemand {
+  /** Domestic travel factor per airport id (× the gravity model at both ends of a domestic pair). */
+  airports: Readonly<Record<string, number>>;
+  /** The country's other airports. */
+  other: number;
+  /** Travel between this country and another (× the gravity model), by the other country or its demand region. */
+  abroad: Readonly<Record<string, number>>;
+}
+
+// ─── India ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 // India's air travel, fitted to real totals (2026-12-11). The gravity model sizes travel by people and national wealth,
 // which fits Europe but not India: travel there is concentrated in a few rich metros and tourist/gateway airports
 // (Delhi–Mumbai ≈ 5.9 m passengers a year, the model had 1.4 m) while big but poorer cities fly much less, and
@@ -59,4 +73,51 @@ export const INDIA_ABROAD: Readonly<Record<string, number>> = {
   BT: 0.6,
   PK: 0.6,
   IL: 0.1,
+};
+
+// ─── Indonesia ──────────────────────────────────────────────────────────────────────────────────────────────────────
+// Fitted 2026-12-11 so each airport's passengers (both directions, domestic + international) match its real total × 0.82
+// (Wikipedia "List of the busiest airports in Indonesia", 2018 = last complete year, scaled to BPS 2024: 63.7 m domestic
+// passengers). Airports without routes in the game's data (Semarang, Padang, Solo, Jambi, Bengkulu, Tarakan, Ternate,
+// Manokwari, Pangkalan Bun) are left out. The gravity model had Indonesia's domestic travel at 25 m a year (2.5× too low):
+// thousands of islands make flying the only way to travel, and cities are bigger than their airports' catchments say.
+export const INDONESIA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
+  WIII: 1.48, // CGK
+  WADD: 3.88, // DPS
+  WARR: 0.95, // SUB
+  WAAA: 2.37, // UPG
+  WIMM: 0.72, // KNO
+  WAHI: 1.65, // YIA
+  WIHH: 0.97, // HLP
+  WIDD: 0.77, // BTH
+  WIPP: 0.84, // PLM
+  WICC: 0.91, // BDO
+  WIOO: 1.16, // PNK
+  WADL: 2.08, // LOP
+  WIBB: 1.4, // PKU
+  WAMM: 1.73, // MDC
+  WILL: 2.76, // TKG
+  WAJJ: 5.91, // DJJ
+  WIPK: 3.06, // PGK
+  WATT: 2.05, // KOE
+  WASS: 3.85, // SOQ
+  WAWW: 3.75, // KDI
+  WAPP: 1.92, // AMQ
+  WAOO: 1.29, // BDJ
+  WAFF: 1.59, // PLW
+  WARA: 0.63, // MLG
+  WITT: 1.51, // BTJ
+  WIOD: 4.62, // TJQ
+  WAGG: 1.48, // PKY
+  WALL: 2.03, // BPN
+  WAMG: 3.46, // GTO
+  WALS: 1.2, // AAP
+  WAQT: 6.64, // BEJ
+};
+export const INDONESIA_OTHER_AIRPORTS = 3.99;
+
+/** All fitted countries (see each table's notes). */
+export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
+  IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
+  ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
 };

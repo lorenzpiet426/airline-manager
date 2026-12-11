@@ -649,6 +649,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **India's demand fitted to real totals**: a factor per Indian airport for domestic travel (29 airports' AAI totals) and by region abroad (IATA 2024: South-East Asia × 0.41, East Asia × 0.16, neighbours × 0.6, Israel × 0.1) | Owner chose "India's demand": Delhi–Mumbai was ¼ of reality, small cities and Air India's connections to Tel Aviv/Tokyo far too big |
 | 2026-12-11 | **Air India's costs × 1.38** (`AIRLINE_COSTS` in ai.ts, airline-specific factor on all route and aircraft costs in the AI's sums; 1.32 after the fleet-factor fix) | Owner chose "Air India's costs": +25 % before overheads vs a real −6.5 % (FY 2024-25); its costs per seat-km were ≈ 30 % under its report |
 | 2026-12-11 | **Per-airline cost factors** for 12 more airlines (Peach, Scoot, Jeju, Jin Air, T'way, Cebu, PAL, Vietnam Airlines, China Airlines, Starlux, Malaysia, Akasa), each fitted to its reported 2024 result + 3 points of overheads | Owner chose "Per-airline costs": lower Asian demand and a pilot pay floor moved margins only 1–2 points; the gap was each airline's own costs |
+| 2026-12-11 | **Indonesia fitted**: demand factor per Indonesian airport (real airport totals scaled to BPS 2024, 63.7 m domestic), fares × 1.15 (half that on international pairs); India's table moved into a shared `COUNTRY_DEMAND` | Owner chose "Loss-making Asian ones": Indonesia's domestic travel was 2.5× too low and every Indonesian airline lost 5–36 % |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2008,6 +2009,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 95 (Indonesia) ✅
+- `src/data/countryDemand.ts` (was indiaDemand.ts): `COUNTRY_DEMAND` per country (India, Indonesia), `countryFactor` in
+  `gravityAnnualPax`; `COUNTRY_FARE` { ID: 1.15 } in `regionFare` (economics.ts). Details in DATA_SOURCES "Indonesia".
+- Indonesia domestic 25 → 56 m passengers (real 63.7 m); Lion Air −36 → −0.3 %, Garuda −13 → −6 %, Citilink/Batik/Super
+  Air Jet +5 … +8 %.
+- Open: VietJet (fleet list incomplete, half its passengers), Thai (+4.6 % vs a real 22 %).
 
 ### 2026-12-11 — Session 94 (Asian airlines' costs, order bug) ✅
 - `AIRLINE_COSTS` (ai.ts) for 13 airlines (Air India 1.32 … Akasa 1.34), each fitted to its 2024 result (table in
