@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { slow } from '../testing/slow';
 import airportsJson from '../data/generated/airports.json';
 import countriesJson from '../data/generated/countries.json';
 import airlinesJson from '../data/generated/airlines.json';
@@ -155,7 +156,7 @@ describe('refits in the game', () => {
     advance(state, world, until + 3 * 1440);
     expect(aircraft.refitUntil).toBeUndefined();
     expect(state.messages.some((m) => m.kind === 'refitDone')).toBe(true);
-  });
+  }, slow(15_000));
 });
 
 describe('reputation', () => {

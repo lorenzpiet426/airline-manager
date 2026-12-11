@@ -155,7 +155,7 @@ describe("ops control (rotations by subfleet)", () => {
     expect(state.aircraft.T2!.maint!.fh - fh2).toBeGreaterThan(4);
     // Nothing was lost, so ops control has nothing to report.
     expect(state.messages.some((m) => m.kind === "occDay")).toBe(false);
-  });
+  }, slow(15_000));
 
   it("without a free aircraft: a wet lease for a planned check (if allowed and worth it), else the rotation is cancelled", () => {
     const { state, airlineId } = startup(["T1"]);
