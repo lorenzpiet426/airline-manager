@@ -116,8 +116,42 @@ export const INDONESIA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
 };
 export const INDONESIA_OTHER_AIRPORTS = 3.99;
 
+/**
+ * Thailand's domestic travel (2026-12-11): factor per Thai airport on domestic pairs, fitted so each airport's domestic
+ * passengers match its 2023 total (CAAT, via Wikipedia "List of the busiest airports in Thailand") × an estimated
+ * domestic share (Phuket 0.5, Chiang Mai 0.8, Krabi 0.75, Samui 0.7, Hat Yai 0.9, U-Tapao 0.5, Chiang Rai 0.95, others
+ * 1.0) × 1.03 for 2024. Bangkok's two airports stay at 1 (their totals already fit); Trang has no routes in the data.
+ * Before: 8.6 m domestic passengers a year (Phuket 3.2 m and Samui 1.8 m in all); after: 26.3 m.
+ */
+export const THAILAND_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
+  VTSP: 9.6, // HKT
+  VTCC: 5.93, // CNX
+  VTSS: 2.72, // HDY
+  VTSG: 2.1, // KBV
+  VTSM: 2.43, // USM
+  VTCT: 3.82, // CEI
+  VTUD: 1.89, // UTH
+  VTUK: 3.73, // KKC
+  VTSB: 6.62, // URT
+  VTUU: 5.44, // UBP
+  VTSF: 7.16, // NST
+  VTBU: 0.24, // UTP
+  VTPP: 5.41, // PHS
+  VTCN: 11.63, // NNT
+  VTUI: 3.76, // SNO
+  VTUW: 3.99, // KOP
+  VTUV: 3.64, // ROI
+  VTUO: 2.73, // BFV
+  VTSC: 0.62, // NAW
+  VTUL: 4.07, // LOE
+  VTSR: 3.4, // UNN
+  VTSE: 3.44, // CJM
+};
+export const THAILAND_OTHER_AIRPORTS = 0.67;
+
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
   IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
+  TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {} },
 };

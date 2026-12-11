@@ -654,6 +654,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **US low-cost airlines at 72 % of the US average fare** (Frontier/Spirit stay at 60 %), cost factors Southwest 1.13, Frontier 1.21 | Owner chose "Allegiant & JetBlue": DB1B averages already include the low-cost airlines' tickets, so 60 % halved Southwest's and JetBlue's revenue; JetBlue lost 15 %, Frontier earned 20 % |
 | 2026-12-11 | **Allegiant's paid extras added to its revenue** ($75.83 a passenger, `AIRLINE_EXTRAS_USD` in ai.ts, from 2008) + cost factor 1.08 | Owner chose "Allegiant's fees": the US fare data on its own routes holds only its base fare, so it earned half its real revenue and lost 67 % |
 | 2026-12-11 | **Thai Airways sells at 1.3 × the network fare level** (`AIRLINE_FARE` in economics.ts) with cost factor 0.93 | Owner chose "Thai Airways": +4.5 % vs a reported 22.1 % EBIT; $220 a passenger vs ≈ $330 real; Thailand's low-cost airlines already fit, so no country factor |
+| 2026-12-11 | **Thailand's domestic demand fitted per airport** (CAAT 2023 totals × domestic share, `COUNTRY_DEMAND.TH`); Bangkok Airways keeps the normal fare level | Owner chose "Bangkok Airways": its Samui routes had ≈ 1/6 of their real travellers (Thailand domestic 8.6 m a year, Phuket 3.2 m); a dearer Bangkok Airways fare (× 1.3) lost too many travellers |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2013,6 +2014,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 100 (Bangkok Airways: Thailand's domestic travel) ✅
+- `src/data/countryDemand.ts`: `THAILAND_AIRPORT_DEMAND` (22 airports, fitted to CAAT 2023 totals × domestic share), other
+  airports 0.67; Bangkok's airports 1.
+- Thailand domestic 8.6 → 22–26 m passengers a year; Chiang Mai 8.6 m (real 8.2), Samui 2.2 (2.3), Krabi 2.2 (2.3).
+  Bangkok Airways 2.1 → 3.9 m passengers (real 4.3 m), LF 0.63 → 0.77 (0.80), −9 % → +3.3 %; Thai Airways +23.5 %, Thai
+  AirAsia +13 %, Thai Lion +14 %, Thai VietJet +9 %, Nok +4 %. Details in DATA_SOURCES "Thailand's domestic travel".
+- Open: Bangkok Airways' fare ($89 vs ≈ $119 real); Phuket's international traffic (8.9 m in all vs 14 m); Tigerair Taiwan.
 
 ### 2026-12-11 — Session 99 (Thai Airways) ✅
 - `economics.ts`: `AIRLINE_FARE` (Thai 1.3) in `homeFare`; `ai.ts` `AIRLINE_COSTS` Thai 0.93 (2020–24 rehabilitation).

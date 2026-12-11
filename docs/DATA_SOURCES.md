@@ -2041,3 +2041,26 @@ Indonesia) would have overshot; the fix is Thai's own fare level.
 
 Still open: Thai's load factor (the fleet's seats are spread over its routes as for any network airline).
 
+## Thailand's domestic travel (2026-12-11)
+Bangkok Airways lost ≈ 9 % with half its real passengers (2.1 m vs 4.3 m in 2024, load factor 0.63 vs 0.80; 2024 results:
+https://www.kaohooninternational.com/markets/553390). Its main routes run to its own Samui airport, which the gravity
+model saw as a town of 100,000: Bangkok–Samui had ≈ 240,000 travellers a year. Thailand's domestic travel as a whole was
+8.6 m passengers a year in the model.
+
+- Source: CAAT 2023 airport totals via Wikipedia "List of the busiest airports in Thailand"
+  (https://en.wikipedia.org/wiki/List_of_the_busiest_airports_in_Thailand), CC BY-SA. Domestic shares estimated
+  (Phuket 0.5, Chiang Mai 0.8, Krabi 0.75, Samui 0.7, Hat Yai 0.9, U-Tapao 0.5, Chiang Rai 0.95, others 1.0), × 1.03 for 2024.
+- Engine: `THAILAND_AIRPORT_DEMAND` in `COUNTRY_DEMAND.TH` (countryDemand.ts), fitted in 7 rounds like Indonesia; Bangkok
+  (BKK, DMK) fixed at 1 since their totals already fit (53 m and 32 m vs 52 m and 27 m in 2023); Trang left out (no
+  routes in the data); other airports 0.67.
+- A Bangkok Airways fare level of 1.3 (its real fare is ≈ $119, the model's $89) was tried and dropped: 2.9 m passengers,
+  load factor 0.56, margin +3.9 %. Its real group profit (21 % EBIT) includes Samui airport, catering and ground handling.
+
+| Model (one year, 2025) | Before | After | Real |
+|---|---|---|---|
+| Thailand domestic passengers | 8.6 m | 22–26 m | — |
+| Chiang Mai / Samui / Krabi (all passengers) | 3.1 / 1.8 / 1.6 m | 8.6 / 2.2 / 2.2 m | 8.2 / 2.3 / 2.3 m (2023) |
+| Bangkok Airways passengers, LF | 2.1 m, 0.63 | 3.9 m, 0.77 | 4.3 m, 0.80 |
+| Bangkok Airways margin before overheads | −9.2 % | +3.3 % | group EBIT 21 % (incl. airports) |
+| Thai Airways / Thai AirAsia / Thai Lion / Nok | +21.6 / +12.2 / +12.2 / −3.7 % | +23.5 / +13.2 / +13.7 / +4.2 % | 22.1 % / — |
+
