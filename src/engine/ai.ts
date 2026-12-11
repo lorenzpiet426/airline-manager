@@ -310,11 +310,27 @@ const COST_PROFILE: Record<BusinessModel, Partial<Record<keyof RouteCosts, numbe
 
 /**
  * Airlines whose own costs sit far above what the model gives an airline of their type (2026-12-11), × all route and
- * aircraft costs. Air India (incl. Vistara) FY 2024-25: revenue ₹61,080 crore, net loss ₹3,976 crore (−6.5 %; Tata Sons
- * annual report) while rebuilding an old fleet, merging Vistara and refitting cabins; the model gave it +25 % before
- * overheads with the costs of a typical network airline; × 1.38 gives ≈ −3.5 % before overheads (DATA_SOURCES).
+ * aircraft costs in the AI's sums. Each factor turns the model's margin before overheads into the airline's reported
+ * operating margin + ≈ 3 points of overheads: factor = (1 − target) / (1 − model margin). The model's costs come from
+ * its type (network / low-cost) and the country's wages and fees; it misses expensive Japanese and Korean airports,
+ * low-cost airlines flying from main airports, pilots paid on a world market, fleet renewals and mergers.
+ * Results as published (DATA_SOURCES "Per-airline costs").
  */
-const AIRLINE_COSTS: Readonly<Record<string, number>> = { AIC: 1.38 };
+const AIRLINE_COSTS: Readonly<Record<string, number>> = {
+  AIC: 1.32, // Air India incl. Vistara FY 2024/25: net loss ₹3,976 crore on ₹61,080 crore (−6.5 %) → ≈ −3.5 %
+  AKJ: 1.34, // Akasa Air FY 2024/25: net loss ₹1,983 crore on ₹14,583 crore (−13.6 %) → ≈ −11 %
+  APJ: 1.21, // Peach FY 2023/24: operating profit ¥13.9 bn on ¥138.1 bn (10 %) → ≈ +13 %
+  TGW: 1.23, // Scoot FY 2024/25: S$25 m operating profit in nine months (≈ 1 %) → ≈ +4 %
+  JJA: 1.12, // Jeju Air 2024: operating profit ₩79.9 bn on ₩1.94 tn (4 %) → ≈ +7 %
+  JNA: 1.07, // Jin Air 2024: operating profit ₩163.1 bn on ₩1.46 tn (11 %) → ≈ +14 %
+  TWB: 1.27, // T'way Air 2024: operating loss ₩12.3 bn (≈ −1 %) → ≈ +2 %
+  CEB: 1.07, // Cebu Pacific 2024: operating income ₱9.2 bn on ₱104.9 bn (9 %) → ≈ +12 %
+  PAL: 1.1, // Philippine Airlines 2024: net income $51 m (5 % net) → ≈ +10 %
+  HVN: 1.1, // Vietnam Airlines 2024: pre-tax ₫7.7 tn on ₫113.7 tn (7 %) → ≈ +10 %
+  CAL: 1.11, // China Airlines 2024: operating profit NT$18.3 bn on NT$203.9 bn (9 %) → ≈ +12 %
+  SJX: 1.19, // Starlux 2024: net profit NT$1.32 bn on NT$35.5 bn (4 % net) → ≈ +8 %
+  MAS: 1.13, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
+};
 
 /** Weekly result of the airline on a route, including its aircraft costs (crew, lease). */
 export function evaluate(world: EngineWorld, state: GameState, airline: RealAirline, A: Airport, B: Airport, weekly: number, fare: number, extra: RouteContext['extra'], date: Date, withChanges: boolean): Evaluation | null {

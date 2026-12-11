@@ -647,7 +647,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Fares by world region**: Africa × 1.3, South Asia × 1.08 on top of the wealth factor (pairs across regions: geometric mean); founders only look at destinations their aircraft can reach | Owner: "balance so both hit" instead of one floor for all poorer countries (Africa's airlines lost ≈ 30 %, Asia's already earned too much) |
 | 2026-12-11 | **China's network airlines sell at 0.75 × the usual network fare** (`homeFare`; low-cost and foreign airlines unchanged) | Owner chose "cheaper fares for China's network airlines only": the big three earned +22 … +27 % (really ≈ 0); a factor for all of China sank Spring Airlines |
 | 2026-12-11 | **India's demand fitted to real totals**: a factor per Indian airport for domestic travel (29 airports' AAI totals) and by region abroad (IATA 2024: South-East Asia × 0.41, East Asia × 0.16, neighbours × 0.6, Israel × 0.1) | Owner chose "India's demand": Delhi–Mumbai was ¼ of reality, small cities and Air India's connections to Tel Aviv/Tokyo far too big |
-| 2026-12-11 | **Air India's costs × 1.38** (`AIRLINE_COSTS` in ai.ts, airline-specific factor on all route and aircraft costs in the AI's sums) | Owner chose "Air India's costs": +25 % before overheads vs a real −6.5 % (FY 2024-25); its costs per seat-km were ≈ 30 % under its report |
+| 2026-12-11 | **Air India's costs × 1.38** (`AIRLINE_COSTS` in ai.ts, airline-specific factor on all route and aircraft costs in the AI's sums; 1.32 after the fleet-factor fix) | Owner chose "Air India's costs": +25 % before overheads vs a real −6.5 % (FY 2024-25); its costs per seat-km were ≈ 30 % under its report |
+| 2026-12-11 | **Per-airline cost factors** for 12 more airlines (Peach, Scoot, Jeju, Jin Air, T'way, Cebu, PAL, Vietnam Airlines, China Airlines, Starlux, Malaysia, Akasa), each fitted to its reported 2024 result + 3 points of overheads | Owner chose "Per-airline costs": lower Asian demand and a pilot pay floor moved margins only 1–2 points; the gap was each airline's own costs |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2007,6 +2008,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 94 (Asian airlines' costs, order bug) ✅
+- `AIRLINE_COSTS` (ai.ts) for 13 airlines (Air India 1.32 … Akasa 1.34), each fitted to its 2024 result (table in
+  DATA_SOURCES "Per-airline costs"); all within ≈ 1 point of their targets.
+- Bug fixed: `fleetFactor` (economics.ts) no longer computes measured routes' markets, which stored connecting passengers
+  built on a placeholder fleet factor; results no longer depend on which airline is worked out first.
+- Open: Tigerair Taiwan (+21 %), VietJet, Lion Air, Garuda lose money.
 
 ### 2026-12-11 — Session 93 (India's demand) ✅
 - `src/data/indiaDemand.ts` (airport factors fitted to AAI FY 2025-26, regions abroad to IATA 2024), `indiaFactor` in

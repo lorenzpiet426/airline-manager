@@ -611,12 +611,15 @@ export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
     const A = world.airportById.get(r.a);
     const B = world.airportById.get(r.b);
     if (!A || !B) continue;
-    const m = market(world, A, B);
-    const ac = aircraftFor(airline, m.distanceKm, 2025, real.observedSeatsPerFlight(A.id, B.id), { world, a: A, b: B });
+    // Measured routes need only their length: their market would ask for other airlines' connecting passengers, built
+    // on fleet factors still being worked out (2026-12-11: results then depended on which airline was looked at first).
+    const isMeasured = r.weeklyAB !== null || r.weeklyBA !== null;
+    const km = Math.max(distanceKm(A, B), 50);
+    const ac = aircraftFor(airline, km, 2025, real.observedSeatsPerFlight(A.id, B.id), { world, a: A, b: B });
     if (!ac) continue;
-    const hours = roundTripHours(ac.type, m.distanceKm);
-    if (r.weeklyAB !== null || r.weeklyBA !== null) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
-    else modelled += hours * modelledWeekly(world, airline, A, B, m, real.on(A.id, B.id).length || 1, r.seasonal, r.charter);
+    const hours = roundTripHours(ac.type, km);
+    if (isMeasured) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
+    else modelled += hours * modelledWeekly(world, airline, A, B, market(world, A, B), real.on(A.id, B.id).length || 1, r.seasonal, r.charter);
   }
   const factor = available > 0 && modelled > measured ? Math.min(1, Math.max(0.25, (FLEET_USE * available - measured) / modelled)) : 1;
   cache.set(airline.id, factor);

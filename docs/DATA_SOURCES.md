@@ -1872,9 +1872,45 @@ report as reported in the press); Air India Express ₹16,033 crore revenue, los
 merger). Air India's costs run above a typical network airline's while it renews an old fleet, merges Vistara and
 refits cabins. `AIRLINE_COSTS` (ai.ts) multiplies all its route and aircraft costs in the AI's sums:
 
-| Factor | 1 | 1.3 | **1.38 (chosen)** | 1.4 |
+| Factor | 1 | 1.3 | 1.38 | 1.4 |
 |---|---|---|---|---|
 | Air India before overheads | +25.0 % | +2.5 % | ≈ −3.5 % | −5.0 % |
 
+(Later the same day the fleet-factor order fix moved Air India's base margin; refitted to **1.32**, see "Per-airline costs".)
+
 Revenue per passenger stays $218 (real ≈ $180–190). Air India Express (+11 %) is left alone: its loss is mostly the
 one-off merger.
+
+## Per-airline costs; fleet factors no longer depend on the order (2026-12-11)
+Thirteen Asian airlines earned far more than their reports (model margins before overheads +15 … +28 %). Tried and
+dropped: less East / South-East Asia demand (EAS 1.6 → 1.4, SEA 2.3 → 2.0: margins −1 point, passengers −5 … −12 %)
+and a pilot pay floor of 60 % / 80 % of Austrian pay (pilots are paid on a world market; −0 … −2 points). The gap is the
+airlines' own costs: Cebu Pacific's revenue comes out right ($1.8 bn) but its costs 15–30 % low. `AIRLINE_COSTS`
+(ai.ts) gives each a factor on all route and aircraft costs: factor = (1 − target) / (1 − model margin), target =
+reported operating margin + ≈ 3 points of overheads (net or pre-tax where no operating figure was found).
+
+| Airline | Reported (year) | Target | Model before | Factor | Model after |
+|---|---|---|---|---|---|
+| Air India | net −6.5 % (FY 2024/25, ₹3,976 cr loss on ₹61,080 cr) | −3.5 % | +21.5 % | 1.32 | ≈ −3.5 % |
+| Akasa Air | net −13.6 % (FY 2024/25, ₹1,983 cr on ₹14,583 cr) | −11 % | +17.6 % | 1.34 | −10.5 % |
+| Peach | op. 10.1 % (FY 2023/24, ¥13.9 bn on ¥138.1 bn) | +13 % | +28.4 % | 1.21 | +13.4 % |
+| Scoot | op. ≈ 1 % (FY 2024/25, S$25 m in nine months) | +4 % | +22.0 % | 1.23 | +4.1 % |
+| Jeju Air | op. 4.1 % (2024, ₩79.9 bn on ₩1.94 tn) | +7 % | +17.2 % | 1.12 | +7.3 % |
+| Jin Air | op. 11.2 % (2024, ₩163.1 bn on ₩1.46 tn) | +14 % | +19.6 % | 1.07 | +14.0 % |
+| T'way Air | op. ≈ −1 % (2024, ₩12.3 bn loss) | +2 % | +22.8 % | 1.27 | +2.0 % |
+| Cebu Pacific | op. 8.8 % (2024, ₱9.2 bn on ₱104.9 bn) | +12 % | +17.2 % | 1.07 | +11.5 % |
+| Philippine Airlines | net 5 % (2024, $51 m) | +10 % | +18.1 % | 1.10 | +9.9 % |
+| Vietnam Airlines | pre-tax 6.8 % (2024, ₫7.7 tn on ₫113.7 tn) | +10 % | +18.0 % | 1.10 | +9.0 % |
+| China Airlines | op. 9 % (2024, NT$18.3 bn on NT$203.9 bn) | +12 % | +20.6 % | 1.11 | +11.9 % |
+| Starlux | net 3.7 % (2024, NT$1.32 bn on NT$35.5 bn) | +8 % | +22.6 % | 1.19 | +7.9 % |
+| Malaysia Airlines | op. ≈ 1 % (2024, RM139 m, Malaysia Airlines Berhad) | +4 % | +15.4 % | 1.13 | +4.4 % |
+
+Not fitted: Tigerair Taiwan (+21 %, no published result found), Air India Express (+11 %; its −35 % includes the
+AirAsia India merger).
+
+**Order bug fixed:** an airline's result depended on which airlines had been worked out before it (Ethiopian +7.5 % or
++22 %, China Airlines +20.6 % or +26 %). `fleetFactor` put a placeholder of 1 in its cache while summing its routes, and
+the markets of its measured routes asked for other airlines' connecting passengers, built (and stored) on that
+placeholder. Measured routes now use only their length there; three different orders give the same results.
+Reference airlines afterwards: Austrian 14.4 %, Lufthansa 14.0 %, Ryanair 13.7 % (LF 0.86), Emirates 4.5 %, Qatar 6.0 %,
+Singapore 12.9 %, JAL 13.5 %, IndiGo 9.9 %, Ethiopian 9.1 %.
