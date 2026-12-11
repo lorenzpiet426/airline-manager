@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { policyRate } from '../../data/rates';
-import { balanceSheet, creditView, INSOLVENCY_DAYS, loanOffers, SPREAD, type LoanOffer } from '../../engine/debt';
+import { balanceSheet, cashRate, creditView, INSOLVENCY_DAYS, loanOffers, SPREAD, type LoanOffer } from '../../engine/debt';
 import type { CommandError } from '../../engine/commands';
 import { aircraftMarketValueUsd } from '../../engine/fleet';
 import { convert, money } from '../../engine/money';
@@ -127,6 +127,8 @@ export function BalanceAndLoans({ game, airline }: { game: GameState; airline: A
           <dd className="mono">{view.margin === null ? '—' : pct(view.margin * 100)}</dd>
           <dt>{t('debt.baseRate')}</dt>
           <dd className="mono">{pct(base)}</dd>
+          <dt title={t('debt.cashRateHint')}>{t('debt.cashRate')}</dt>
+          <dd className="mono" title={t('debt.cashRateHint')}>{pct(cashRate(airline.currency, toDate(game.time)))}</dd>
           <dt>{t('debt.spread')}</dt>
           <dd className="mono">+{pct(SPREAD[view.rating])}</dd>
         </dl>

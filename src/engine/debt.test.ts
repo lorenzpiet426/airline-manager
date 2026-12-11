@@ -13,7 +13,7 @@ import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
-import { balanceSheet, creditView, loanOffers } from './debt';
+import { balanceSheet, cashRate, creditView, loanOffers } from './debt';
 import { newOwnership } from './fleet';
 import { policyRate } from '../data/rates';
 import { buildRealAirlines } from './realAirlines';
@@ -64,6 +64,17 @@ describe('balance sheet, loans and bonds (10.1)', () => {
     expect(policyRate('EUR', new Date(Date.UTC(2021, 5, 15)))).toBeLessThanOrEqual(0.01);
     expect(policyRate('ATS', new Date(Date.UTC(1985, 5, 15)))).toBeGreaterThan(3);
     expect(policyRate('GBP', new Date(Date.UTC(2023, 9, 15)))).toBeGreaterThan(4);
+  });
+
+  it('cash earns at most the dollar or euro rate: a high local rate only makes up for the currency losing value', () => {
+    const d = new Date(Date.UTC(2027, 5, 15));
+    const hard = Math.max(policyRate('USD', d), policyRate('EUR', d));
+    expect(policyRate('TRY', d)).toBeGreaterThan(hard + 10);
+    expect(cashRate('TRY', d)).toBeLessThanOrEqual(hard);
+    expect(cashRate('EUR', d)).toBeCloseTo(Math.max(0, policyRate('EUR', d) - 0.5), 6);
+    // Austria in 1985 (schilling, ≈ 4 %) kept its own lower rate.
+    const d85 = new Date(Date.UTC(1985, 5, 15));
+    expect(cashRate('ATS', d85)).toBeCloseTo(Math.max(0, policyRate('ATS', d85) - 0.5), 6);
   });
 
   it('a young startup: balance sheet with its leases, rated B or lower, a bank loan at the central bank rate plus a spread', () => {

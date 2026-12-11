@@ -1882,6 +1882,8 @@
     "liquidity": "Cash ÷ revenue (a year)",
     "margin": "Result margin (12 months)",
     "baseRate": "Central bank rate now",
+    "cashRate": "Your cash earns",
+    "cashRateHint": "The central bank rate minus 0.5 points, but at most the dollar or euro rate: a higher local rate only makes up for the currency losing value.",
     "spread": "Spread for your rating",
     "ratingNote": "Like rating agencies: debt including leases against earnings before interest, depreciation and rent (EBITDAR), cash, profit and size. Airlines below €500 m revenue a year or with less than a year of accounts are rated BB at best. Interest = central bank rate (BIS) + spread for the rating + a little more for longer terms.",
     "loansTitle": "Your loans and bonds",

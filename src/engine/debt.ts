@@ -31,6 +31,17 @@ const TERM_PREMIUM = 0.12;
 const AIRCRAFT_LTV = 0.75;
 /** Cash earns the central bank rate minus this (never below zero). */
 const CASH_DISCOUNT = 0.5;
+/**
+ * Rate cash earns (2026-12-11): the local central bank's rate, but at most the higher of the US dollar's and the euro's.
+ * A high local rate only makes up for the currency losing value (Turkey ≈ 45 % in 2024 with ≈ 45 % inflation); the game's
+ * books don't show that loss, so the full rate gave a start-up in Istanbul a 53 % "margin" from interest alone. Airlines
+ * in high-inflation countries keep their cash in dollars or euros for this reason.
+ */
+export function cashRate(currency: string, date: Date): number {
+  const local = policyRate(currency, date);
+  const hard = Math.max(policyRate('USD', date), policyRate('EUR', date));
+  return Math.max(0, Math.min(local, hard) - CASH_DISCOUNT);
+}
 /** Repaying a loan early costs this share of what is repaid. */
 const EARLY_FEE = 0.01;
 /** Bonds only for airlines with this much revenue a year (EUR) and at least this rating. */
@@ -302,7 +313,7 @@ export function debtDailyStep(state: GameState): void {
     // Interest of yesterday: loans cost, cash earns (each loan at its fixed rate).
     let interest = 0;
     for (const l of airline.loans ?? []) interest += (l.outstanding * l.rate) / 100 / 365;
-    if (airline.cash.amount > 0) interest -= (airline.cash.amount * Math.max(0, base - CASH_DISCOUNT)) / 100 / 365;
+    if (airline.cash.amount > 0) interest -= (airline.cash.amount * cashRate(airline.currency, date)) / 100 / 365;
     // Below zero the bank's overdraft is expensive.
     else interest += (-airline.cash.amount * (Math.max(0, base) + SPREAD.CCC)) / 100 / 365;
     if (interest !== 0) bookPnl(state, airline.id, 'interest', interest);

@@ -2097,3 +2097,28 @@ Known gaps (kept, named in the test): Emirates and Qatar below their reports, Un
 few passengers, Garuda loses, Allegiant's load factor, Frontier too many passengers. A change that moves an airline on
 purpose updates its row here and in the test.
 
+## Start-up play-test; interest on cash (2026-12-11)
+18 start-ups (€75 m, five 3-star heads deciding alone, every proposal approved, seed 7, Dec 2026 – Nov 2027):
+
+| Hub (model) | Year margin | Last 3 months | Hub (model) | Year margin | Last 3 months |
+|---|---|---|---|---|---|
+| Vienna (network) | −4.1 % | −4.9 % | Tokyo Haneda (network) | +17.2 % | +28.1 % |
+| London Gatwick (low-cost) | −3.6 % | +23.4 % | Sydney (low-cost) | −5.0 % | +9.5 % |
+| Madrid (low-cost) | +9.7 % | +20.4 % | Jakarta (low-cost) | +3.9 % | +5.1 % |
+| Istanbul (network) | +53.0 % | +33.2 % | Nairobi (regional) | no plan | |
+| Dubai (network) | +2.0 % | +21.8 % | New York JFK (network) | +14.6 % | +21.6 % |
+| Delhi (low-cost) | +16.7 % | +18.9 % | Chicago O'Hare (low-cost) | +8.6 % | +19.7 % |
+| Bangkok Don Mueang (low-cost) | +13.9 % | +21.3 % | Mexico City (low-cost) | +19.8 % | +17.8 % |
+| Singapore (network) | +24.2 % | +25.9 % | São Paulo (network) | no plan | |
+| Johannesburg (low-cost) | +11.6 % | +16.3 % | Toronto (network) | +14.4 % | +12.3 % |
+
+**Interest on cash.** Istanbul's 53 % came from interest: cash earned the central bank rate − 0.5 (Turkey ≈ 45 % in 2024),
+while the game's books in lira don't show the inflation that rate makes up for. Now `cashRate` (debt.ts) pays at most the
+higher of the US and euro central bank rates − 0.5 (airlines in high-inflation countries keep cash in dollars or euros).
+Loans keep the local rate. Countries with rates below that cap (Austria in the 1980s, Switzerland, Japan) are unchanged.
+Istanbul's start-up: +53.0 % → +10.5 % in its first year (it also stayed at one aircraft instead of growing to four on
+interest income); Vienna's unchanged.
+
+Still open: most start-ups earn 18–28 % from their second half-year (routes 40–60 % above their flying costs: Singapore
+and Tokyo to Chinese cities, Delhi to Indian cities, Istanbul to Krasnodar and Tehran); one random world only.
+

@@ -1882,6 +1882,8 @@
     "liquidity": "Kassa ÷ Umsatz (ein Jahr)",
     "margin": "Ergebnismarge (12 Monate)",
     "baseRate": "Leitzins jetzt",
+    "cashRate": "Dein Guthaben bringt",
+    "cashRateHint": "Der Leitzins minus 0,5 Punkte, höchstens aber der Dollar- oder Euro-Zins: ein höherer Zins im Land gleicht nur aus, dass die Währung an Wert verliert.",
     "spread": "Aufschlag für dein Rating",
     "ratingNote": "Wie Ratingagenturen: Schulden inklusive Leasing gegenüber dem Ergebnis vor Zinsen, Abschreibungen und Mieten (EBITDAR), Kassa, Gewinn und Größe. Airlines unter 500 Mio. € Umsatz im Jahr oder mit weniger als einem Jahr Abschlüssen bekommen höchstens BB. Zins = Leitzins (BIZ) + Aufschlag für das Rating + etwas mehr für längere Laufzeiten.",
     "loansTitle": "Deine Kredite und Anleihen",

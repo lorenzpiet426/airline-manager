@@ -656,6 +656,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Thai Airways sells at 1.3 × the network fare level** (`AIRLINE_FARE` in economics.ts) with cost factor 0.93 | Owner chose "Thai Airways": +4.5 % vs a reported 22.1 % EBIT; $220 a passenger vs ≈ $330 real; Thailand's low-cost airlines already fit, so no country factor |
 | 2026-12-11 | **Thailand's domestic demand fitted per airport** (CAAT 2023 totals × domestic share, `COUNTRY_DEMAND.TH`); Bangkok Airways keeps the normal fare level | Owner chose "Bangkok Airways": its Samui routes had ≈ 1/6 of their real travellers (Thailand domestic 8.6 m a year, Phuket 3.2 m); a dearer Bangkok Airways fare (× 1.3) lost too many travellers |
 | 2026-12-11 | **No more single-airline fixes unless clearly broken in play; an automatic world check instead** (`worldCalibration.test.ts`: 38 big airlines, today's values ± wide room) | Owner asked whether fixing airlines one by one is worth it: diminishing returns; region/country fixes matter more, and the check keeps the fits from breaking |
+| 2026-12-11 | **Cash earns at most the dollar or euro rate** (`cashRate` in debt.ts; loans keep local rates) | Owner chose "Lira interest bug": a start-up in Istanbul earned a 53 % margin from interest on lira cash at Turkey's ≈ 45 % rate, which only makes up for inflation the books don't show |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2015,6 +2016,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 102 (start-up play-test; lira interest) ✅
+- Play-test: 18 start-ups (five 3-star heads deciding alone, every proposal approved) for a year at VIE, LGW, MAD, IST,
+  DXB, DEL, DMK, SIN, HND, SYD, CGK, NBO, JFK, ORD, MEX, GRU, JNB, YYZ. Found: (1) Istanbul +53 % from interest on lira
+  cash; (2) most start-ups at +18 … +28 % in their last three months (HND, SIN, LGW, JFK, DXB, DMK, MAD, ORD); Vienna,
+  Sydney, Jakarta believable; (3) no plan at São Paulo (network) and Nairobi (regional).
+- Fixed (1): `cashRate` (debt.ts): the central bank rate − 0.5, at most the higher of the US and euro rates; Finance
+  shows "Your cash earns". Istanbul start-up +53 % → +10.5 % in its first year; Vienna unchanged.
+- Open: (2) start-ups too profitable after their first half-year (replay with a second random world first); (3).
 
 ### 2026-12-11 — Session 101 (automatic world check) ✅
 - `src/engine/worldCalibration.test.ts` (in `LONG_TESTS`): 38 big airlines on all continents fly their real network for
