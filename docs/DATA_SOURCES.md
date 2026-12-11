@@ -397,7 +397,7 @@ fuel week and the ECB rates) the game uses the real data and real events (Phase 
   - Before 6.1 the local part was a flat 75 % of the measured passengers.
 - **One-stop connections via other hubs** appeal half as much as a non-stop flight at the same price. With full appeal, a route with one daily non-stop lost half its travellers.
 - **Long-haul travellers** have wider time windows (business ±3 h, leisure ±6 h): they plan around the few flights there are.
-- **Aircraft size:** an AI airline uses the type in its fleet closest to the average seats per flight Eurostat measured on the route. Before, it always used its most common type.
+- **Aircraft size:** an AI airline uses the type in its fleet closest to the average seats per flight Eurostat measured on the route. Before, it always used its most common type. Where nothing is measured, see "Aircraft per route" (2026-12-11).
 - **Winter schedule:** the frequencies in the data are the summer schedule (S24). In other months airlines fly (season ÷ 1.12)^0.8 of them, at most 15 % more in the peak. Frequencies from the demand model are now summer frequencies too.
 - **Thin routes:** a route listed on Wikipedia that touches an airport Eurostat measures, but has no Eurostat flights, didn't fly in summer 2024. It is a newer route, a winter-only route or an outdated entry, and gets at most 3 flights a week (`modelled`). Before, Ryanair and Wizz Air had 30–60 % more flights than in reality.
 - **Low-cost fares and costs:**
@@ -1742,3 +1742,31 @@ right, but load factors far below reality and no start-up plan at Vienna or Madr
 (× 0.8–0.85: Ryanair and Wizz Air near zero).
 
 Still open: Gulf airlines below their reports (Emirates ≈ +15–20 %, Qatar ≈ +12 %); Cathay, JAL and Delta above theirs.
+
+## Aircraft per route (2026-12-11)
+Where a route's seats per flight aren't measured (most routes outside Europe), a real airline flew the most common type
+in its fleet that could reach: Emirates flew 81 % of its hours with 777-300ERs and its 116 A380s only 7 %; Qatar 82 % on
+777s; Singapore 92 % on A350s; Lufthansa A321s on 5,000 km routes. Now (`pickAircraft`, `demandRank` in ai.ts) each
+airline spreads its fleet over its routes: within a length class (< 1,500 / 1,500–3,500 / 3,500–7,000 / over 7,000 km)
+routes are ranked by travellers (gravity model), weighted by the hours they need (≈ distance × travellers^0.6), and the
+types (smallest to biggest) take shares by the hours their aircraft can fly. Wide-bodies under 3,000 km and narrow-bodies
+over 4,500 km (unless the route is within 1/1.6 of their range: A321XLR, 757) count only 15 %, so they fly only the
+busiest of those routes. Measured routes keep the closest-sized type.
+
+Share of the flying hours by type (fleet share in brackets), before → after:
+
+| Airline | Type | Hours before | Hours after |
+|---|---|---|---|
+| Emirates | A380 (42 %) | 7 % | 37 % |
+| Emirates | 777-300ER (43 %) | 81 % | 40 % |
+| Qatar | 777-300ER (22 %) | 82 % | 18 % |
+| Singapore | A350-900 (43 %) | 92 % | 46 % |
+| Singapore | 737-8 (16 %) | 0 % | 23 % |
+| Cathay | A330-300 (28 %) | 79 % | 23 % |
+| Delta | 737-900 (16 %) | 58 % | 9 % |
+| Qantas | 787-9 (12 %) | 57 % | 16 % |
+
+Margins (AI view, one simulated year), before → after: Emirates 2.9 → 1.4 %, Qatar −2.4 → 1.3 %, Singapore 4.7 →
+11.8 %, Cathay 22.7 → 27.3 %, Delta 17.8 → 17.5 %, Qantas 11.5 → 8.9 %, Ethiopian −0.3 → −3.4 %, BA 4.1 → 5.4 %,
+Lufthansa 12.1 → 12.7 %, Austrian 12.6 → 13.4 %, Ryanair 13.1 %. Still open: Gulf airlines below their reports,
+Cathay and Delta above.

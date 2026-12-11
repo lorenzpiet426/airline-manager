@@ -524,7 +524,7 @@ function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport,
 function modelledSeatsPerFlight(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market): number {
   const typicalSeats = m.distanceKm < 1500 ? 150 : m.distanceKm < 4000 ? 190 : 280;
   const observed = world.realAirlines?.observedSeatsPerFlight(from.id, to.id) ?? null;
-  return (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observed)?.seats : null) ?? typicalSeats;
+  return (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup ? aircraftFor(airline, m.distanceKm, 2025, observed, { world, a: from, b: to })?.seats : null) ?? typicalSeats;
 }
 
 /** Weekly seats (one direction) of a real airline on a route without official frequencies, as competitorsOn flies it. */
@@ -574,7 +574,7 @@ export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
     const B = world.airportById.get(r.b);
     if (!A || !B) continue;
     const m = market(world, A, B);
-    const ac = aircraftFor(airline, m.distanceKm, 2025, real.observedSeatsPerFlight(A.id, B.id));
+    const ac = aircraftFor(airline, m.distanceKm, 2025, real.observedSeatsPerFlight(A.id, B.id), { world, a: A, b: B });
     if (!ac) continue;
     const hours = roundTripHours(ac.type, m.distanceKm);
     if (r.weeklyAB !== null || r.weeklyBA !== null) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
@@ -1249,7 +1249,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
         const extras = rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * cf);
         const rival = world.realAirlines?.byId.get(c.airlineId);
-        const seats = rival ? aircraftFor(rival, m.distanceKm, date.getUTCFullYear(), world.realAirlines!.observedSeatsPerFlight(A.id, B.id))?.seats : undefined;
+        const seats = rival ? aircraftFor(rival, m.distanceKm, date.getUTCFullYear(), world.realAirlines!.observedSeatsPerFlight(A.id, B.id), { world, a: A, b: B })?.seats : undefined;
         for (const d of competitorDepartures(world, c.airlineId, A, B, weekly, time)) others.push({ ...d, fare: () => cf, speed: 1, group: c.airlineId, cabin, brand, extras, model: c.model, seats });
       }
       // Flights between the same cities from their other airports (weighed per market below).

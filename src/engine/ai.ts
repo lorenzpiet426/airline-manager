@@ -15,6 +15,7 @@ import {
   aiRouteKey,
   competitorsOn,
   crewCostPerDayUsd,
+  gravityAnnualPax,
   seasonCapacity,
   market,
   MODEL_FARE,
@@ -28,6 +29,7 @@ import { fitCabin, haul, MODEL_REPUTATION, modelCabin, totalSeats } from './cabi
 import { typicalRentUsd } from './market';
 import { fleetSize, type BusinessModel, type RealAirline } from './realAirlines';
 import { random } from './rng';
+import { distanceKm } from './geo';
 import { stationsOf } from './bases';
 import { networkChanged, realLegTransfers } from './transfers';
 import { plannedFlights } from './schedule';
@@ -135,27 +137,134 @@ function typicalTypeOf(km: number, year: number): AircraftType | null {
   return eraTypes.get(key) ?? null;
 }
 
-/** The aircraft an airline would use: its most common type that can fly the distance. */
+/**
+ * The aircraft an airline would use on a route. Where the route's real seats per flight are measured (Eurostat), the type
+ * closest in size. Otherwise (2026-12-10) the airline spreads its fleet over its routes like real network planners: wide-
+ * bodies on long routes, narrow-bodies on short ones, and within one length class the bigger types on the busier routes,
+ * in proportion to how many of each type it has (Emirates' 116 A380s fly its densest long routes, its 777s the rest;
+ * before, every route got the most common type that could reach it, so the A380s and many 787s were never used).
+ */
 const aircraftCache = new WeakMap<RealAirline, Map<string, { type: AircraftType; seats: number } | null>>();
+/** The route an aircraft is picked for (without it: the most common type that can fly the distance). */
+export interface AircraftRoute {
+  world: EngineWorld;
+  a: Airport;
+  b: Airport;
+}
 /** The airline's aircraft for a route (cached: it is asked for every rival on every route the game prices). */
-export function aircraftFor(airline: RealAirline, km: number, year: number, seatsWanted: number | null = null): { type: AircraftType; seats: number } | null {
+export function aircraftFor(airline: RealAirline, km: number, year: number, seatsWanted: number | null = null, route?: AircraftRoute): { type: AircraftType; seats: number } | null {
   let cache = aircraftCache.get(airline);
   if (!cache) aircraftCache.set(airline, (cache = new Map()));
-  const key = `${Math.round(km)}|${year}|${seatsWanted ?? ''}`;
+  // The route's busyness only matters where nothing is measured.
+  const rank = route && !seatsWanted ? cachedRank(route, airline, km) : null;
+  const key = `${Math.round(km)}|${year}|${seatsWanted ?? ''}|${rank === null ? '' : Math.round(rank * 100)}`;
   if (cache.has(key)) return cache.get(key)!;
-  const result = pickAircraft(airline, km, year, seatsWanted);
+  const result = pickAircraft(airline, km, year, seatsWanted, rank);
   cache.set(key, result);
   return result;
 }
 
-function pickAircraft(airline: RealAirline, km: number, year: number, seatsWanted: number | null): { type: AircraftType; seats: number } | null {
+/** demandRank per route (asked for every rival on every route the game prices). */
+const rankCache = new WeakMap<EngineWorld, Map<string, number | null>>();
+function cachedRank(route: AircraftRoute, airline: RealAirline, km: number): number | null {
+  let cache = rankCache.get(route.world);
+  if (!cache) rankCache.set(route.world, (cache = new Map()));
+  const key = `${airline.id}|${route.a.id}|${route.b.id}`;
+  let r = cache.get(key);
+  if (r === undefined) cache.set(key, (r = demandRank(route.world, airline, route.a, route.b, km)));
+  return r;
+}
+
+/** Route length classes in which an airline's routes are ranked by busyness (km). */
+const LENGTH_CLASSES = [1500, 3500, 7000];
+const lengthClass = (km: number) => LENGTH_CLASSES.filter((x) => km >= x).length;
+/**
+ * How well a type fits a route length (a weight on its share of the fleet): wide-bodies on routes under 3,000 km and
+ * narrow-bodies beyond 4,500 km (unless within 1/1.6 of their range: A321XLR, 757) only for the busiest few, as Cathay's
+ * A350s to Taipei or Delta's A330s Atlanta–Los Angeles; turboprops beyond 1,000 km hardly ever.
+ */
+const OFF_LENGTH = 0.15;
+function suitability(t: AircraftType, km: number): number {
+  if (t.category === 'widebody' && km < 3000) return OFF_LENGTH;
+  if ((t.category === 'narrowbody' || t.category === 'regional') && km > 4500 && t.rangeKm < km * 1.6) return OFF_LENGTH;
+  if (t.category === 'turboprop' && km > 1000) return OFF_LENGTH / 3;
+  return 1;
+}
+
+/** The airline's routes per length class, sorted by travellers (gravity model), with their share of the class's flying. */
+const rankTables = new WeakMap<EngineWorld, Map<string, { g: number[]; cum: number[] }[]>>();
+/**
+ * How busy a route is among the airline's routes of the same length: the share of the class's flying hours on thinner
+ * routes (0 = its thinnest, 1 = its busiest). Hours ≈ distance × travellers^0.6 (busier routes get more and bigger flights).
+ */
+function demandRank(world: EngineWorld, airline: RealAirline, a: Airport, b: Airport, km: number): number | null {
+  const real = world.realAirlines;
+  if (!real || !airline.fleet.length) return null;
+  let tables = rankTables.get(world);
+  if (!tables) rankTables.set(world, (tables = new Map()));
+  let table = tables.get(airline.id);
+  if (!table) {
+    const rows: [number, number][][] = [[], [], [], []];
+    for (const r of real.routesOf(airline.id)) {
+      const A = world.airportById.get(r.a);
+      const B = world.airportById.get(r.b);
+      if (!A || !B) continue;
+      const d = Math.max(distanceKm(A, B), 50);
+      const g = gravityAnnualPax(world, A, B, d);
+      rows[lengthClass(d)]!.push([g, d * Math.max(1, g) ** 0.6]);
+    }
+    table = rows.map((list) => {
+      list.sort((x, y) => x[0] - y[0]);
+      const total = list.reduce((n, x) => n + x[1], 0) || 1;
+      let sum = 0;
+      return { g: list.map((x) => x[0]), cum: list.map((x) => (sum += x[1]) / total) };
+    });
+    tables.set(airline.id, table);
+  }
+  const t = table[lengthClass(km)]!;
+  if (t.g.length < 2) return null;
+  const g = gravityAnnualPax(world, a, b, Math.max(km, 50));
+  // Binary search: the routes thinner than this one.
+  let lo = 0;
+  let hi = t.g.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (t.g[mid]! < g) lo = mid + 1;
+    else hi = mid;
+  }
+  // Middle of this route's own share.
+  const below = lo > 0 ? t.cum[lo - 1]! : 0;
+  const own = lo < t.g.length ? t.cum[lo]! : 1;
+  return Math.min(1, Math.max(0, (below + own) / 2));
+}
+
+function pickAircraft(airline: RealAirline, km: number, year: number, seatsWanted: number | null, rank: number | null): { type: AircraftType; seats: number } | null {
   const seatsOf = (x: { f: (typeof airline.fleet)[number]; type: AircraftType }) => x.f.seats ?? x.type.seats.typical;
   const usable = airline.fleet
     .map((f) => ({ f, type: safeType(f.type) }))
-    .filter((x): x is { f: (typeof airline.fleet)[number]; type: AircraftType } => !!x.type && !isFreighter(x.type) && x.type.rangeKm >= km * 1.05)
-    // The type closest in size to the aircraft measured on the route, else the most common one.
-    .sort((x, y) => (seatsWanted ? Math.abs(Math.log(seatsOf(x) / seatsWanted)) - Math.abs(Math.log(seatsOf(y) / seatsWanted)) : 0) || y.f.inService - x.f.inService);
-  if (usable[0]) return { type: usable[0].type, seats: seatsOf(usable[0]) };
+    .filter((x): x is { f: (typeof airline.fleet)[number]; type: AircraftType } => !!x.type && !isFreighter(x.type) && x.type.rangeKm >= km * 1.05 && x.f.inService > 0);
+  if (seatsWanted) {
+    // The type closest in size to the aircraft measured on the route.
+    usable.sort((x, y) => Math.abs(Math.log(seatsOf(x) / seatsWanted)) - Math.abs(Math.log(seatsOf(y) / seatsWanted)) || y.f.inService - x.f.inService);
+    if (usable[0]) return { type: usable[0].type, seats: seatsOf(usable[0]) };
+  } else if (usable.length) {
+    // Each type's weight: the hours its aircraft can fly, as far as it fits the length.
+    const weight = (x: (typeof usable)[number]) => x.f.inService * WEEKLY_AVAILABLE_HOURS[x.type.category] * suitability(x.type, km);
+    if (rank === null) {
+      usable.sort((x, y) => weight(y) - weight(x));
+      return { type: usable[0]!.type, seats: seatsOf(usable[0]!) };
+    }
+    // Smallest to biggest; the route's busyness picks along the fleet's hours.
+    usable.sort((x, y) => seatsOf(x) - seatsOf(y) || x.type.id.localeCompare(y.type.id));
+    const total = usable.reduce((n, x) => n + weight(x), 0);
+    let sum = 0;
+    for (const x of usable) {
+      sum += weight(x);
+      if (sum / total >= rank) return { type: x.type, seats: seatsOf(x) };
+    }
+    const last = usable[usable.length - 1]!;
+    return { type: last.type, seats: seatsOf(last) };
+  }
   // Carriers of past years without a (long-range enough) fleet of that year: the typical type of the time.
   if (airline.modelled || airline.era || airline.startup) {
     const type = typicalTypeOf(km, year);
@@ -202,7 +311,7 @@ const COST_PROFILE: Record<BusinessModel, Partial<Record<keyof RouteCosts, numbe
 /** Weekly result of the airline on a route, including its aircraft costs (crew, lease). */
 export function evaluate(world: EngineWorld, state: GameState, airline: RealAirline, A: Airport, B: Airport, weekly: number, fare: number, extra: RouteContext['extra'], date: Date, withChanges: boolean): Evaluation | null {
   const km = market(world, A, B).distanceKm;
-  const ac = aircraftFor(airline, km, date.getUTCFullYear(), world.realAirlines?.observedSeatsPerFlight(A.id, B.id) ?? null);
+  const ac = aircraftFor(airline, km, date.getUTCFullYear(), world.realAirlines?.observedSeatsPerFlight(A.id, B.id) ?? null, { world, a: A, b: B });
   const conditions = conditionsOf(state, world);
   if (!ac || weekly <= 0) return null;
   // The frequencies are the summer schedule; quiet months see fewer flights.
