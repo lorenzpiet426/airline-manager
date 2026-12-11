@@ -2064,3 +2064,36 @@ model saw as a town of 100,000: Bangkok–Samui had ≈ 240,000 travellers a yea
 | Bangkok Airways margin before overheads | −9.2 % | +3.3 % | group EBIT 21 % (incl. airports) |
 | Thai Airways / Thai AirAsia / Thai Lion / Nok | +21.6 / +12.2 / +12.2 / −3.7 % | +23.5 / +13.2 / +13.7 / +4.2 % | 22.1 % / — |
 
+## World check (2026-12-11)
+After the realism sessions (2026-12-10/11) the owner decided against fitting airlines one by one: the fixes that changed
+the game were per region or country (demand, fares), while a single airline's cost or fare factor only corrects its
+own books. To keep the fits, `src/engine/worldCalibration.test.ts` (a long test) flies 38 big airlines' real networks
+for a model year (January, April, July, October 2025) and checks each against the values fitted on 2026-12-11:
+
+| Airline | Passengers | LF | Margin* | Airline | Passengers | LF | Margin* |
+|---|---|---|---|---|---|---|---|
+| Austrian | 15.6 m | 0.75 | 14.4 % | ANA | 39.2 m | 0.85 | 15.1 % |
+| Lufthansa | 48.4 m | 0.76 | 14.0 % | Japan Airlines | 33.4 m | 0.83 | 13.4 % |
+| Ryanair | 191.3 m | 0.86 | 13.7 % | Korean Air | 28.5 m | 0.80 | 15.4 % |
+| Wizz Air | 67.6 m | 0.80 | 8.2 % | Air China | 124.0 m | 0.91 | 2.8 % |
+| easyJet | 92.3 m | 0.87 | 14.1 % | China Southern | 162.1 m | 0.93 | 7.9 % |
+| British Airways | 42.3 m | 0.76 | 6.5 % | China Eastern | 181.9 m | 0.95 | 8.1 % |
+| Air France | 36.2 m | 0.76 | 10.6 % | Spring | 45.1 m | 0.99 | 16.4 % |
+| KLM | 30.5 m | 0.70 | 11.0 % | IndiGo | 102.8 m | 0.92 | 9.9 % |
+| Turkish | 58.5 m | 0.75 | 12.7 % | Air India | 38.2 m | 0.80 | −3.2 % |
+| Emirates | 56.1 m | 0.77 | 4.6 % | Thai Airways | 15.5 m | 0.68 | 23.5 % |
+| Qatar | 40.7 m | 0.73 | 6.0 % | Thai AirAsia | 20.9 m | 0.96 | 13.2 % |
+| Ethiopian | 23.6 m | 0.75 | 9.3 % | VietJet | 30.6 m | 0.87 | 3.3 % |
+| Singapore | 25.6 m | 0.81 | 13.4 % | Garuda | 9.6 m | 0.66 | −6.3 % |
+| Cathay Pacific | 40.6 m | 0.94 | 11.3 % | Lion Air | 11.3 m | 0.71 | −0.4 % |
+| Qantas | 16.1 m | 0.62 | 9.2 % | Jetstar | 14.7 m | 0.82 | 11.1 % |
+| Delta | 125.0 m | 0.72 | 16.5 % | United | 132.4 m | 0.74 | 18.8 % |
+| American | 121.6 m | 0.71 | 13.3 % | Southwest | 120.5 m | 0.81 | 3.8 % |
+| JetBlue | 32.6 m | 0.87 | −3.1 % | Frontier | 59.3 m | 0.91 | 3.6 % |
+| Allegiant | 14.2 m | 0.55 | 10.5 % | Air Canada | 33.5 m | 0.76 | 22.8 % |
+
+*Before overheads (≈ 3 % of revenue). Allowed: passengers × 0.8 … 1.25, load factor ± 0.08, margin ± 6 points.
+Known gaps (kept, named in the test): Emirates and Qatar below their reports, United and Air Canada above, Qantas too
+few passengers, Garuda loses, Allegiant's load factor, Frontier too many passengers. A change that moves an airline on
+purpose updates its row here and in the test.
+

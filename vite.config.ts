@@ -29,6 +29,7 @@ const LONG_TESTS = [
   'src/engine/shares.test.ts',
   'src/engine/alliances.test.ts',
   'src/engine/us.test.ts',
+  'src/engine/worldCalibration.test.ts',
 ];
 
 // BASE_PATH is set by the GitHub Pages workflow (e.g. "/airline-manager/").
