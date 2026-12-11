@@ -1,0 +1,62 @@
+// India's air travel, fitted to real totals (2026-12-11). The gravity model sizes travel by people and national wealth,
+// which fits Europe but not India: travel there is concentrated in a few rich metros and tourist/gateway airports
+// (Delhi–Mumbai ≈ 5.9 m passengers a year, the model had 1.4 m) while big but poorer cities fly much less, and
+// Indians travel abroad mainly to the Gulf, far less to East Asia than the populations suggest.
+// Sources: Airports Authority of India airport totals FY 2025-26 (Wikipedia "List of the busiest airports in India"),
+// DGCA domestic passengers 2024 (161.3 m), IATA "Aviation in India" (2024 international O-D by region:
+// Middle East 39.2 %, Asia-Pacific 29.9 %, Europe 15.5 %, North America 12.6 %). See docs/DATA_SOURCES.md.
+
+/**
+ * Domestic travel factor per Indian airport (× the gravity model, applied at both ends of a domestic pair). Fitted so
+ * that every listed airport's passengers in a simulated year match its real total (± 15 %); the comment gives the real
+ * total (million passengers, FY 2025-26).
+ */
+export const INDIA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
+  VIDP: 2.59, // DEL 78.7 m
+  VABB: 2.51, // BOM 55.3 m
+  VOBL: 2.62, // BLR 44.5 m
+  VOHS: 1.16, // HYD 30.5 m
+  VOMM: 1.59, // MAA 23.0 m
+  VECC: 0.97, // CCU 21.1 m
+  VAAH: 1.21, // AMD 13.8 m
+  VOCI: 1.36, // COK 11.3 m
+  VAPO: 0.91, // PNQ 11.0 m
+  VEGT: 3.51, // GAU 6.6 m (gateway to the North-East)
+  VOGO: 3.16, // GOI 6.1 m (Goa: tourism)
+  VILK: 0.65, // LKO 6.1 m
+  VIJP: 0.78, // JAI 5.6 m
+  VOGA: 2.74, // GOX 5.4 m (Goa: tourism)
+  VEBS: 1.1, // BBI 5.1 m
+  VOTV: 0.45, // TRV 4.7 m
+  VEPT: 0.82, // PAT 4.4 m
+  VAID: 0.61, // IDR 4.2 m
+  VICG: 0.6, // IXC 3.9 m
+  VOCL: 0.76, // CCJ 3.9 m
+  VEBD: 1.66, // IXB 3.7 m (Darjeeling, Sikkim)
+  VOCB: 0.37, // CJB 3.4 m
+  VISR: 1.31, // SXR 3.4 m (Kashmir: tourism)
+  VANP: 0.45, // NAG 3.0 m
+  VOVI: 0.58, // VTZ 3.0 m
+  VIAR: 0.31, // ATQ 2.9 m
+  VARP: 0.61, // RPR 2.8 m
+  VERC: 0.61, // IXR 2.7 m
+};
+/** Every other Indian airport (together ≈ 40 m real passengers). */
+export const INDIA_OTHER_AIRPORTS = 0.39;
+
+/**
+ * Travel between India and another country (× the gravity model), by the other country or its demand region; regions
+ * not listed (the Gulf, Europe, the Americas, Africa, Oceania) already fit. Fitted to IATA's 2024 regions: South-East
+ * Asia ≈ 13 m, East Asia ≈ 2 m, the neighbours ≈ 6 m trips a year (the model had 30, 9.5 and 9.5 m); Israel ≈ 0.3 m.
+ */
+export const INDIA_ABROAD: Readonly<Record<string, number>> = {
+  SEA: 0.41,
+  EAS: 0.16,
+  NP: 0.6,
+  LK: 0.6,
+  BD: 0.6,
+  MV: 0.6,
+  BT: 0.6,
+  PK: 0.6,
+  IL: 0.1,
+};

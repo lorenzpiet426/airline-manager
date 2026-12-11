@@ -61,6 +61,7 @@ import {
   type DayOption,
 } from './timetable';
 import { longestHardRunwayM, type EngineWorld } from './world';
+import { INDIA_ABROAD, INDIA_AIRPORT_DEMAND, INDIA_OTHER_AIRPORTS } from '../data/indiaDemand';
 
 // ─── Flight times ──────────────────────────────────────────────────────────────
 
@@ -167,6 +168,15 @@ const wealth = (world: EngineWorld, a: Airport) =>
 const marketPeople = (a: Airport) => Math.max(a.marketPop, a.size === 'large' ? LARGE_AIRPORT_FLOOR : 0) / 1e6;
 
 /** Travellers per year between two airports (both directions) by the gravity model: people, wealth, tourism, distance. */
+/** India's travel factors (2026-12-11, src/data/indiaDemand.ts): per airport for domestic pairs, by region abroad. */
+function indiaFactor(world: EngineWorld, a: Airport, b: Airport): number {
+  const inA = a.country === 'IN', inB = b.country === 'IN';
+  if (inA && inB) return (INDIA_AIRPORT_DEMAND[a.id] ?? INDIA_OTHER_AIRPORTS) * (INDIA_AIRPORT_DEMAND[b.id] ?? INDIA_OTHER_AIRPORTS);
+  if (!inA && !inB) return 1;
+  const o = inA ? b : a;
+  return INDIA_ABROAD[o.country] ?? INDIA_ABROAD[demandRegion(o.country, world.countries[o.country]?.continent)] ?? 1;
+}
+
 export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km = Math.max(distanceKm(a, b), 50)): number {
   const tourism = ((1 + world.tourismIntensity(a.country)) * (1 + world.tourismIntensity(b.country))) ** TOURISM_EXP;
   return (
@@ -176,7 +186,8 @@ export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km 
     (km / 1000) ** -DISTANCE_EXP /
     (1 + (GROUND_KM / km) ** GROUND_EXP) *
     longHaulWealth(Math.min(wealth(world, a), wealth(world, b)), km) *
-    regionDemand(world, a, b)
+    regionDemand(world, a, b) *
+    indiaFactor(world, a, b)
   );
 }
 

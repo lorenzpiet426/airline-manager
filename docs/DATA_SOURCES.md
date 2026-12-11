@@ -1832,3 +1832,35 @@ oversupplied home market and barely break even, while Spring earns ≈ 12 %.
 Japan, Korea, Singapore, Europe and the Gulf move less than half a point. Still open: Air India, Peach/Scoot/Jeju,
 Vietnam Airlines/Cebu/PAL too profitable; VietJet, Lion Air, Garuda lose; the Chinese airlines' load factors
 (0.90–0.95, real 0.80–0.85).
+
+## India's demand (2026-12-11)
+The gravity model sized India's travel by population and national wealth. Totals were close (domestic 148 m a year,
+real 161.3 m: DGCA 2024) but the shape was wrong: Delhi–Mumbai carried 26,500 a week (real ≈ 113,000: 5.9 m in 2024),
+big but poorer cities (Amritsar, Coimbatore, Vijayawada) 1.5–3.5× their real airport totals, tourist and gateway
+airports (Goa, Guwahati, Srinagar) a third of theirs; abroad, South-East Asia 30 m, East Asia 9.5 m and the
+neighbouring countries 9.5 m trips a year against IATA's ≈ 13 m, 2 m and 6 m, so Air India flew 45 flights a week to
+Tel Aviv and carried 82 % connecting passengers.
+
+**Sources:** Airports Authority of India airport totals FY 2025-26 (as listed in Wikipedia "List of the busiest
+airports in India": 29 airports from Delhi 78.7 m to Ranchi 2.7 m; all-India 420 m); DGCA domestic passengers 2024
+(161.3 m, news reports); IATA "Aviation in India" (2024): international O-D from India 38 m departing, Middle East
+39.2 %, Asia-Pacific 29.9 %, Europe 15.5 %, North America 12.6 %; UAE 7.6 m, US 3.5 m, Saudi Arabia 3.4 m. Only these
+totals are used, as calibration targets.
+
+**Model** (`src/data/indiaDemand.ts`, `indiaFactor` in economics.ts): a factor per Indian airport on domestic pairs
+(both ends), fitted in six rounds so each airport's passengers in a simulated year (all real airlines, April) match its
+real total within ≈ 15 % (other airports 0.39 together ≈ 40 m); a factor by the other end for travel abroad (South-East
+Asia 0.41, East Asia 0.16, neighbours 0.6, Israel 0.1; Gulf, Europe, Americas, Africa and Oceania already fit).
+
+| | Before | After | Real |
+|---|---|---|---|
+| Domestic passengers a year | 148 m | 166 m | 161 m |
+| International (India end) | 99 m | 68 m | ≈ 70–76 m |
+| Delhi–Mumbai a week | 26,500 | 126,000 | ≈ 113,000 |
+| Delhi–Bengaluru a week | 31,000 | 57,000 | ≈ 78,000 |
+| Delhi–Tel Aviv a week | 17,600 | < 3,000 | ≈ 3,000 |
+| Air India connecting share | 82 % | 52 % | |
+
+Margins before overheads: IndiGo 9.9 % (was 9 %), Akasa 17.6 %, Air India Express 11.3 %, SpiceJet 3.4 %, Air India
+25 % (unchanged: its seat-km costs are ≈ 5.3 ¢ against ≈ 7.2 ¢ reported, an airline-specific cost question), Thai
+4.4 % (was 8.8 %), Singapore and the Gulf airlines within half a point.
