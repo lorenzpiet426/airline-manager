@@ -308,6 +308,14 @@ const COST_PROFILE: Record<BusinessModel, Partial<Record<keyof RouteCosts, numbe
   lowcost: { airport: 0.5, handling: 0.6, maintenance: 0.6, distribution: 0.2, service: 0.3 },
 };
 
+/**
+ * Airlines whose own costs sit far above what the model gives an airline of their type (2026-12-11), × all route and
+ * aircraft costs. Air India (incl. Vistara) FY 2024-25: revenue ₹61,080 crore, net loss ₹3,976 crore (−6.5 %; Tata Sons
+ * annual report) while rebuilding an old fleet, merging Vistara and refitting cabins; the model gave it +25 % before
+ * overheads with the costs of a typical network airline; × 1.38 gives ≈ −3.5 % before overheads (DATA_SOURCES).
+ */
+const AIRLINE_COSTS: Readonly<Record<string, number>> = { AIC: 1.38 };
+
 /** Weekly result of the airline on a route, including its aircraft costs (crew, lease). */
 export function evaluate(world: EngineWorld, state: GameState, airline: RealAirline, A: Airport, B: Airport, weekly: number, fare: number, extra: RouteContext['extra'], date: Date, withChanges: boolean): Evaluation | null {
   const km = market(world, A, B).distanceKm;
@@ -335,9 +343,11 @@ export function evaluate(world: EngineWorld, state: GameState, airline: RealAirl
     ((crewCostPerDayUsd(world, ac.type, ac.seats, airline.country ?? 'US') * conditions.levels.costs) * 7 + (typicalRentUsd(ac.type, 10, date.getUTCFullYear()) * 12) / 52) /
     (WEEKLY_AVAILABLE_HOURS[ac.type.category] * 0.75);
   const profile = COST_PROFILE[airline.model];
-  const costs = Object.fromEntries(Object.entries(w.costs).map(([k, v]) => [k, v * (profile[k as keyof RouteCosts] ?? 1)])) as unknown as RouteCosts;
-  const profit = w.revenue - totalCosts(costs) - w.blockHours * ownPerBlockHour;
-  return { margin: profit / Math.max(1, w.revenue), profit, revenue: w.revenue, loadFactor: w.loadFactor, pax: w.pax, seats: w.seats, km, flights: w.flights, costs, aircraftCosts: w.blockHours * ownPerBlockHour };
+  const own = AIRLINE_COSTS[airline.id] ?? 1;
+  const costs = Object.fromEntries(Object.entries(w.costs).map(([k, v]) => [k, v * (profile[k as keyof RouteCosts] ?? 1) * own])) as unknown as RouteCosts;
+  const aircraftCosts = w.blockHours * ownPerBlockHour * own;
+  const profit = w.revenue - totalCosts(costs) - aircraftCosts;
+  return { margin: profit / Math.max(1, w.revenue), profit, revenue: w.revenue, loadFactor: w.loadFactor, pax: w.pax, seats: w.seats, km, flights: w.flights, costs, aircraftCosts };
 }
 
 /** The airline type's usual cabin on this aircraft, with the seat total from its fleet list where known. */

@@ -1864,3 +1864,17 @@ Asia 0.41, East Asia 0.16, neighbours 0.6, Israel 0.1; Gulf, Europe, Americas, A
 Margins before overheads: IndiGo 9.9 % (was 9 %), Akasa 17.6 %, Air India Express 11.3 %, SpiceJet 3.4 %, Air India
 25 % (unchanged: its seat-km costs are ≈ 5.3 ¢ against ≈ 7.2 ¢ reported, an airline-specific cost question), Thai
 4.4 % (was 8.8 %), Singapore and the Gulf airlines within half a point.
+
+## Air India's costs (2026-12-11)
+After India's demand fit, Air India still earned +25 % before overheads (yield 8.3 ¢, seat-km costs 5.4 ¢). Its real
+result: Air India incl. Vistara FY 2024-25, revenue ₹61,080 crore, net loss ₹3,976 crore (−6.5 %; Tata Sons annual
+report as reported in the press); Air India Express ₹16,033 crore revenue, loss ₹5,678 crore (incl. the AirAsia India
+merger). Air India's costs run above a typical network airline's while it renews an old fleet, merges Vistara and
+refits cabins. `AIRLINE_COSTS` (ai.ts) multiplies all its route and aircraft costs in the AI's sums:
+
+| Factor | 1 | 1.3 | **1.38 (chosen)** | 1.4 |
+|---|---|---|---|---|
+| Air India before overheads | +25.0 % | +2.5 % | ≈ −3.5 % | −5.0 % |
+
+Revenue per passenger stays $218 (real ≈ $180–190). Air India Express (+11 %) is left alone: its loss is mostly the
+one-off merger.
