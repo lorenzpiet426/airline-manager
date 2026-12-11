@@ -92,6 +92,7 @@ All in `src/engine/economics.ts`, amounts in USD, converted to the airline's boo
   southern hemisphere, halved in the tropics.
 - **Fares**: market fare = (55 + 0.13 × km^0.92) USD × wealth factor × fuel surcharge (35 % pass-through of the fuel
   price above/below $2.20/gal). Checked against typical published average fares (e.g. VIE–LHR ≈ €130–160 one way).
+  Long-haul: × up to 1.2 (from 5,000 km, full at 11,000 km; 2026-12-10, see "Long-haul fares").
 - **Costs**: fuel (burn/h × block time × price), maintenance (per block hour, +1 %/year of age), airport fees,
   ground handling + catering, navigation charges, 5 % sales/distribution, crew (5 crews per short-haul aircraft,
   9 per wide-body; pilots $135k/175k, cabin crew $45k per year at Austrian level, scaled by country wealth), lease.
@@ -1709,6 +1710,35 @@ One simulated year (AI view, before overheads):
 | Austrian | 15.7 m → 15.6 m | 0.74 → 0.73 | 11.4 % → 10.4 % |
 | British Airways | 45.5 m → 39.1 m | → 0.76 | +0.8 % → −4.3 % |
 
-Still open: the Gulf airlines earn ≈ $390–450 a passenger against ≈ $500 in their reports. Raising long-haul fares by
-20 % (from 4,000 to 9,000 km) brought Emirates to +5 %, but Lufthansa to +15 % and Austrian over its calibration, so the
-long-haul fare and cost levels have to be looked at together (not changed).
+Still open then: the Gulf airlines' margins (see "Long-haul fares" below).
+
+## Long-haul fares (2026-12-10)
+With the fare curve fitted to European routes, every network airline earned on short flights and lost on long ones,
+the reverse of their reports (long-haul is usually where network airlines earn). Margins by flight length, July (AI view):
+
+| Airline | < 1,500 km | 1,500–4,000 | 4,000–8,000 | > 8,000 km |
+|---|---|---|---|---|
+| Austrian | 18 % | 18 % | 12 % | −2 % |
+| Lufthansa | 10 % | 21 % | 5 % | 7 % |
+| British Airways | 9 % | 4 % | 1 % | −13 % |
+| Emirates | −37 % | −27 % | −3 % | 0 % |
+
+Long-haul passengers paid 20–25 % less than in the reports (Emirates ≈ $390 against ≈ $500 a flight; British Airways,
+KLM, Air France alike). **Market fares rise from 5,000 km to × 1.2 at 11,000 km and beyond** (`longHaulFare`), also the
+through fares of connecting passengers.
+
+Tried (one simulated year each; player = Austrian taken over in November, after overheads, two random seeds):
+
+| Long-haul uplift | Player's Austrian | AI Austrian | Lufthansa | BA | Emirates | Qatar | Singapore |
+|---|---|---|---|---|---|---|---|
+| none | −0.1 % / +2.2 % | 10.4 % | 6.2 % | −4.3 % | −8.7 % | −13.2 % | −4.1 % |
+| +15 % | +3.3 % / +1.2 % | 11.9 % | 10.6 % | 2.1 % | 0.2 % | −4.9 % | 2.6 % |
+| **+20 % (chosen)** | +13.1 % / +4.7 % | 12.6 % | 12.1 % | 4.1 % | 2.9 % | −2.4 % | 4.7 % |
+| +25 % | +11.6 % / +5.6 % | 13.3 % | 13.5 % | 6.0 % | 5.4 % | 0.1 % | 6.7 % |
+
+The real Austrian earned 3.1 % in 2024; a year's random world (fuel, events, rivals' reactions) moves the player's
+result by up to ±8 points. Also tried and dropped: fewer measured travellers in Europe (× 1.0 instead of 1.35: margins
+right, but load factors far below reality and no start-up plan at Vienna or Madrid) and cheaper short-haul fares
+(× 0.8–0.85: Ryanair and Wizz Air near zero).
+
+Still open: Gulf airlines below their reports (Emirates ≈ +15–20 %, Qatar ≈ +12 %); Cathay, JAL and Delta above theirs.

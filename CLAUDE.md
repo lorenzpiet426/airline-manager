@@ -642,6 +642,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | **Network vs low-cost**: rivals' paid extras counted by travellers, network rivals' frequent-flyer pull, full rivals' overflow (spill) goes to the other flights; measured demand × 1.35 | Owner chose this fix; network airlines next to low-cost rivals flew half empty (Qantas 45 % on Sydney–Melbourne) |
 | 2026-12-10 | **Start-ups worldwide**: a pair missing from one long destination list (≥ 15 routes) counts as unflown; rivals' seats on modelled routes follow Europe's measured spread of travellers per seat (some routes over-full, some half empty; long-haul unchanged); founders rank routes real airlines fly by the market estimate where nothing is measured | Owner chose "Tiny airports": plans outside Europe picked Tsushima, Ezhou, Toluca at +40 % margins, and once those were gone found nothing in Delhi, Sydney, Toronto … |
 | 2026-12-10 | **Hub airlines' modelled flights**: where the data gives no frequency, an airline also flies seats for its own connecting passengers (at 85 % load), cut so it uses at most 80 % of the hours its passenger fleet can fly; its connecting passengers fill those seats instead of an assumed 7 flights a week | Owner chose "Gulf & Asian hubs": Emirates carried 19 m passengers (real ≈ 53 m) at 61 % load, Cathay's modelled flights needed 1.16 × its fleet |
+| 2026-12-10 | **Long-haul fares × up to 1.2** (from 5,000 km, full at 11,000 km; also connecting passengers' through fares) | Owner chose "Rebalance both": network airlines earned on short flights and lost on long ones (BA −13 % over 8,000 km, Emirates −9 %); +20 % keeps the player's Austrian near its real margin, more made it too easy |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2001,6 +2002,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-10 — Session 89 (Gulf margins: long-haul fares) ✅
+- Found: margins by flight length were the reverse of reality for every network airline; Gulf airlines fly almost only
+  long/medium routes full of connecting passengers. Owner chose to rebalance. `longHaulFare` (economics.ts): × 1.2 from
+  5,000 to 11,000 km.
+- AI year: Emirates −8.7 → +2.9 %, Qatar −13 → −2.4 %, Singapore −4 → +4.7 %, BA −4 → +4 %, Austrian 12.6 %;
+  player's Austrian takeover +4.7 … +13 % a year depending on the random world (real 3.1 %). Table in DATA_SOURCES.
+- Seen: real airlines fly only one aircraft type per route length (`pickAircraft`: the most common type with the range),
+  so Emirates' A380s are never used and Lufthansa flies A321s 5,000 km; no effect on money (A380 costs per seat ≈ 777).
+- Open: Gulf margins still under their reports, Cathay/JAL/Delta above; aircraft choice; Johannesburg network start-up.
 
 ### 2026-12-10 — Session 88 (hub airlines outside Europe: flights for their connecting passengers, fleet limit) ✅
 - `economics.ts`: `modelledWeekly` (local share + own connecting passengers / `TRANSFER_LOAD` 0.85), `fleetFactor`

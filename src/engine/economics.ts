@@ -340,7 +340,7 @@ const MIN_LOCAL_SHARE = 0.45;
  * Measured passengers are what the airlines carried at their fares and times; the choice model loses some travellers
  * to price, connections via other hubs and full flights. This brings the totals back to the measured ones when the
  * real airlines fly their real schedules (Phase 6.1 calibration; 1.15 → 1.5 on 2026-12-10, when the booking classes and
- * the seat limit for connecting passengers left Austrian's measured routes ≈ 25 % short: docs/DATA_SOURCES.md).
+ * the seat limit for connecting passengers left Austrian's measured routes ≈ 25 % short: docs/DATA_SOURCES.md; then 1.35).
  */
 const MEASURED_DEMAND_FACTOR = 1.35;
 const LEISURE_SEASON = [0.75, 0.8, 0.9, 1.0, 1.05, 1.15, 1.3, 1.3, 1.1, 1.0, 0.8, 0.85];
@@ -762,8 +762,20 @@ export function marketFareUsd(world: EngineWorld, a: Airport, b: Airport, date: 
   // 2024 fuel price (2026-12-08). Elsewhere the formula fitted to European routes.
   const paid = tripFareUsd(world, a, b);
   if (paid !== null) return ((paid * US_FARE_NET) / (1 + 0.35 * (FUEL_2024 / FARE_FUEL_REFERENCE - 1))) * fuelIndex;
-  return (55 + 0.13 * km ** 0.92) * Math.min(1.25, Math.max(0.6, meanWealth ** 0.25)) * fuelIndex;
+  return (55 + 0.13 * km ** 0.92) * longHaulFare(km) * Math.min(1.25, Math.max(0.6, meanWealth ** 0.25)) * fuelIndex;
 }
+
+/**
+ * Long-haul fares above the curve fitted to European routes (2026-12-10). Without it every network airline earned on short
+ * flights and lost on long ones (British Airways −13 % on flights over 8,000 km, Emirates and Qatar −9 … −13 % in all),
+ * the reverse of their reports, and earned 20–25 % less per long-haul passenger than they report. Rises from 5,000 km to
+ * +20 % at 11,000 km and beyond (also on connecting passengers' through fares). More (+25…35 %) brought the Gulf airlines
+ * closer to their reports but made the player's Austrian takeover far more profitable than the real Austrian.
+ */
+const LONG_FARE_UPLIFT = 0.2;
+const LONG_FARE_FROM = 5000;
+const LONG_FARE_TO = 11000;
+const longHaulFare = (km: number): number => 1 + LONG_FARE_UPLIFT * Math.min(1, Math.max(0, (km - LONG_FARE_FROM) / (LONG_FARE_TO - LONG_FARE_FROM)));
 
 /** Share of a US ticket's price the airline keeps: about 15 % are taxes and fees (7.5 % excise tax, segment fee,
  * passenger facility charge, September 11 security fee). */

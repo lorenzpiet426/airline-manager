@@ -67,7 +67,7 @@ describe('air cargo (11.5a)', () => {
       expect(t * 52).toBeLessThan(75_000);
       expect(t / cap).toBeLessThan(0.5);
       const share = (w.lines.cargo ?? 0) / w.lines.revenue;
-      expect(share).toBeGreaterThan(0.03);
+      expect(share).toBeGreaterThan(0.025); // 2.9 % since the higher long-haul fares (2026-12-10) raised passenger revenue
       expect(share).toBeLessThan(0.08);
       // Long-haul holds are fuller than the network's average.
       const jfk = Object.entries(w.routes).find(([rid]) => state.routes[rid]?.destinationId === 'KJFK')![1];
