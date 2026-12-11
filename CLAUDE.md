@@ -645,6 +645,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-10 | **Long-haul fares × up to 1.2** (from 5,000 km, full at 11,000 km; also connecting passengers' through fares) | Owner chose "Rebalance both": network airlines earned on short flights and lost on long ones (BA −13 % over 8,000 km, Emirates −9 %); +20 % keeps the player's Austrian near its real margin, more made it too easy |
 | 2026-12-11 | **Real airlines spread their fleet over their routes** where seats aren't measured: per length class the busier routes get the bigger types, each type a share by the hours its aircraft can fly; wide-bodies under 3,000 km and narrow-bodies over 4,500 km only on the busiest | Owner chose "Aircraft choice": the most common type flew everything (Emirates' A380s 7 % of its hours, Lufthansa A321s 5,000 km) |
 | 2026-12-11 | **Fares by world region**: Africa × 1.3, South Asia × 1.08 on top of the wealth factor (pairs across regions: geometric mean); founders only look at destinations their aircraft can reach | Owner: "balance so both hit" instead of one floor for all poorer countries (Africa's airlines lost ≈ 30 %, Asia's already earned too much) |
+| 2026-12-11 | **China's network airlines sell at 0.75 × the usual network fare** (`homeFare`; low-cost and foreign airlines unchanged) | Owner chose "cheaper fares for China's network airlines only": the big three earned +22 … +27 % (really ≈ 0); a factor for all of China sank Spring Airlines |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2004,6 +2005,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 92 (Asian margins: China's network airlines) ✅
+- Measured 31 Asian airlines (DATA_SOURCES "Asian airlines"); Japan, Korea, Singapore, EVA, AirAsia, Spring, IndiGo fit.
+- `economics.ts` `homeFare(airline)` (MODEL_FARE × 0.75 for Chinese network airlines), used wherever a real airline's own
+  fare level was `MODEL_FARE[model]` (competitorsOn, ai.ts reviews/entries, managers' `rivalsSettle`).
+- Big three +22 … +27 % → +3 … +8 % before overheads, Cathay 28 → 12 %, Spring unchanged.
+- Open: Air India, Peach/Scoot/Jeju, Vietnam Airlines/Cebu/PAL too profitable; VietJet, Lion Air, Garuda lose.
 
 ### 2026-12-11 — Session 91 (Johannesburg start-ups, fares by region) ✅
 - `modelPlans.ts` `modelDestinations(…, maxKm)`: founders' destinations within the plan's range (from Johannesburg the

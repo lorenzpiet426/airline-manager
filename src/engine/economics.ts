@@ -435,6 +435,18 @@ const THIN_ROUTE_WEEKLY = 3;
 
 /** Typical fare level of each airline type relative to the market fare. */
 export const MODEL_FARE: Record<BusinessModel, number> = { legacy: 1.05, lowcost: 0.6, regional: 1.0, charter: 0.85 };
+/**
+ * Fare level of China's network airlines against the market fare (2026-12-11). Since 2023 Air China, China Eastern,
+ * China Southern and Hainan have sold far below the usual network-airline premium (price wars on an oversupplied home
+ * market; yields ≈ CNY 0.5 per passenger-km) and barely break even, while Spring Airlines (low-cost) earns ≈ 12 %. The
+ * model had the big three at +22 … +27 % before overheads; cheaper fares for all of China instead pushed Spring to −14 %.
+ * 0.75 brings them to +3 … +8 % before overheads at about their reported revenue per passenger (DATA_SOURCES).
+ */
+const CHINA_NETWORK_FARE = 0.75;
+/** An airline's usual fare level (× the market fare): by its business model, for China's network airlines lower. */
+export function homeFare(airline: { model: BusinessModel; country: string | null }): number {
+  return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1);
+}
 
 export interface Competitor {
   airlineId: string;
@@ -645,7 +657,7 @@ export function competitorsOn(
       weekly,
       // Official only if unchanged and the airline is alone on the route; a split of the route total is an estimate.
       source: !change && c.weekly !== null && list.length === 1 ? 'official' : 'modelled',
-      fareFactor: change?.fare ?? MODEL_FARE[c.airline.model],
+      fareFactor: change?.fare ?? homeFare(c.airline),
       seasonal: c.seasonal,
       changed: !!change,
     });

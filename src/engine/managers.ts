@@ -49,7 +49,7 @@ import { book, postMessage } from './core';
 import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, MODEL_FARE, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, homeFare, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -483,7 +483,7 @@ export function rivalsSettle(state: GameState, world: EngineWorld, airline: Airl
     const b = behaviourOf(real, hubs);
     if (b.priceMatch <= 0) return c.fareFactor;
     const settle = b.undercut > 0 ? own * (1 - b.undercut) : own + FARE_STEP_MIN / b.priceMatch;
-    return Math.max(FARE_FLOOR, Math.min(MODEL_FARE[real.model], settle));
+    return Math.max(FARE_FLOOR, Math.min(homeFare(real), settle));
   };
 }
 

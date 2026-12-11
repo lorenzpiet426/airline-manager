@@ -1803,3 +1803,32 @@ Start-ups following every proposal, first year: Johannesburg network −18.5 % (
 last three months +1 %), Johannesburg low-cost +11.5 %, Addis Ababa network +1 %, Nairobi network −12 %, Vienna network
 −4 %. Still open: FlySafair and EgyptAir too profitable; Air India (+20 %, really a loss), Vietnam Airlines and Cebu
 (+18 %) too profitable; VietJet and Azul lose (−5 %, really profitable).
+
+## Asian airlines; China's network airlines (2026-12-11)
+One simulated year (AI view, margins **before overheads**, ≈ 3 % of revenue; so "right" ≈ the report + 3 points),
+31 Asian airlines. About right already: Japan Airlines 13 %, ANA 15 %, Korean 15 %, Singapore 13 %, EVA 17 %,
+AirAsia 11 %, Spring 16 %, IndiGo 9 %. Far too profitable: Air China, China Eastern, China Southern +22 … +27 %
+(reports ≈ 0 … −2 %), Air India +20 … +23 % (a loss), Cathay +28 % (≈ +10 %), Peach, Scoot, Jeju +17 … +28 %,
+Vietnam Airlines, Cebu, Philippine Airlines +17 … +19 %.
+
+Tried and dropped: less demand in East / South-East Asia (× 1.2 / 1.8 or 1.0 / 1.5 instead of 1.6 / 2.3: Japan and
+Thai right, but Cebu lost a third of its passengers, Lion Air fell to −68 %, the Chinese airlines barely moved); a fare
+factor for all routes touching China (0.8 / 0.7: the big three right, Spring −2 % / −14 %); more seats per traveller
+on modelled routes (× 1/0.9, 1/0.8: airlines carried more passengers, margins unchanged).
+
+**China's network airlines** (`homeFare` in economics.ts: their fare level × 0.75, low-cost and foreign airlines
+unchanged). Since 2023 the state-owned network airlines have sold far below the usual network premium on an
+oversupplied home market and barely break even, while Spring earns ≈ 12 %.
+
+| Airline | Before | 0.8 | **0.75 (chosen)** | 0.7 | Revenue/passenger (0.75 vs report ≈) |
+|---|---|---|---|---|---|
+| Air China | 21.7 % | 7.7 % | 3.0 % | −2.4 % | $146 vs $162 |
+| China Eastern | 26.5 % | 12.7 % | 8.1 % | 2.7 % | $125 vs $140 |
+| China Southern | 26.0 % | 12.3 % | 7.7 % | 2.4 % | $140 vs $146 |
+| Hainan | 22.9 % | 9.7 % | 5.1 % | −0.1 % | |
+| Spring | 16.5 % | 16.4 % | 16.4 % | 16.3 % | |
+| Cathay Pacific | 28.0 % | 16.2 % | 12.2 % | 7.6 % | |
+
+Japan, Korea, Singapore, Europe and the Gulf move less than half a point. Still open: Air India, Peach/Scoot/Jeju,
+Vietnam Airlines/Cebu/PAL too profitable; VietJet, Lion Air, Garuda lose; the Chinese airlines' load factors
+(0.90–0.95, real 0.80–0.85).

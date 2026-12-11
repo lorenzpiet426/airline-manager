@@ -18,7 +18,7 @@ import {
   gravityAnnualPax,
   seasonCapacity,
   market,
-  MODEL_FARE,
+  homeFare,
   routeWeek,
   totalCosts,
   WEEKLY_AVAILABLE_HOURS,
@@ -115,7 +115,7 @@ export function currentRoutes(world: EngineWorld, state: GameState, airline: Rea
     const ab = competitorsOn(world, A, B, undefined, state.ai)?.find((c) => c.airlineId === airline.id);
     const ba = competitorsOn(world, B, A, undefined, state.ai)?.find((c) => c.airlineId === airline.id);
     if (!ab && !ba) continue;
-    out.push({ key, a: p.a, b: p.b, weeklyAB: ab?.weekly ?? 0, weeklyBA: ba?.weekly ?? 0, fare: ab?.fareFactor ?? MODEL_FARE[airline.model], seasonal: p.seasonal, added: p.added });
+    out.push({ key, a: p.a, b: p.b, weeklyAB: ab?.weekly ?? 0, weeklyBA: ba?.weekly ?? 0, fare: ab?.fareFactor ?? homeFare(airline), seasonal: p.seasonal, added: p.added });
   }
   return out;
 }
@@ -494,12 +494,12 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     if (!A || !B) continue;
     const weeklyAB = change ? change.weeklyAB : weeklyOf(world, state, airline, A, B);
     const weeklyBA = change ? change.weeklyBA : weeklyOf(world, state, airline, B, A);
-    const fare = change?.fare ?? MODEL_FARE[airline.model];
+    const fare = change?.fare ?? homeFare(airline);
     const weekly = (weeklyAB + weeklyBA) / 2;
     const now = evaluate(world, state, airline, A, B, weekly, fare, players, ctx.date, true);
     if (!now) continue;
     // The real-world starting point of this route (no player, no AI changes): what "normal" looks like here.
-    const base = r.added ? null : evaluate(world, state, airline, A, B, weekly, MODEL_FARE[airline.model], [], ctx.date, false);
+    const base = r.added ? null : evaluate(world, state, airline, A, B, weekly, homeFare(airline), [], ctx.date, false);
     // Health counts how much the airline's *real* routes suffered; a new route that doesn't work is simply dropped.
     if (base) delta += now.profit - base.profit;
     affectedRevenue += now.revenue;
@@ -534,9 +534,9 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
         e.defended = true;
         message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
       }
-    } else if (change && change.fare < MODEL_FARE[airline.model] - 0.01) {
+    } else if (change && change.fare < homeFare(airline) - 0.01) {
       // Price war over: fares slowly return to normal.
-      change.fare = Math.min(MODEL_FARE[airline.model], change.fare + 0.05);
+      change.fare = Math.min(homeFare(airline), change.fare + 0.05);
     }
 
     // c) Losing money and clearly worse than the real starting point (or a new route that doesn't work) → fewer
@@ -615,7 +615,7 @@ function openNewRoute(ctx: Ctx, airline: RealAirline): void {
   if (!best || best.pax < 300) return;
   const weekly = Math.max(2, Math.min(14, Math.round((best.pax / (best.others + 1) / 150) * 2) / 2));
   const key = aiRouteKey(airline.id, base, best.ap.id);
-  state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: MODEL_FARE[airline.model], added: true, badReviews: 0, since: state.time };
+  state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(airline), added: true, badReviews: 0, since: state.time };
   const pair = base < best.ap.id ? `${base}|${best.ap.id}` : `${best.ap.id}|${base}`;
   state.ai.added[pair] = [...new Set([...(state.ai.added[pair] ?? []), airline.id])];
   const touchesPlayer = !!ctx.playerId && ctx.playerHubs.has(base);
@@ -646,7 +646,7 @@ function watchPlayerRoutes(ctx: Ctx): void {
     if (!entrant || random(state) >= behaviourOf(entrant, ctx.playerHubs).entryChance) continue;
     const weekly = Math.max(3, Math.round(route.frequency * 0.7));
     const key = aiRouteKey(entrant.id, A.id, B.id);
-    state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: MODEL_FARE[entrant.model], added: true, badReviews: 0, since: state.time };
+    state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(entrant), added: true, badReviews: 0, since: state.time };
     const pair = A.id < B.id ? `${A.id}|${B.id}` : `${B.id}|${A.id}`;
     state.ai.added[pair] = [...new Set([...(state.ai.added[pair] ?? []), entrant.id])];
     message(ctx, 'aiEnter', true, { airline: entrant.name, from: code(ctx, A.id), to: code(ctx, B.id), value: weekly });
