@@ -1186,6 +1186,8 @@ export interface AiRouteState {
   badReviews: number;
   /** The airline already added flights to defend this route against the player. */
   defended?: boolean;
+  /** Weekly flights before the airline began adding flights to a full, profitable route it shares with the player. */
+  grownFrom?: number;
   since: SimTime;
 }
 

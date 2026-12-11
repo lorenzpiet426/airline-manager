@@ -657,6 +657,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Thailand's domestic demand fitted per airport** (CAAT 2023 totals × domestic share, `COUNTRY_DEMAND.TH`); Bangkok Airways keeps the normal fare level | Owner chose "Bangkok Airways": its Samui routes had ≈ 1/6 of their real travellers (Thailand domestic 8.6 m a year, Phuket 3.2 m); a dearer Bangkok Airways fare (× 1.3) lost too many travellers |
 | 2026-12-11 | **No more single-airline fixes unless clearly broken in play; an automatic world check instead** (`worldCalibration.test.ts`: 38 big airlines, today's values ± wide room) | Owner asked whether fixing airlines one by one is worth it: diminishing returns; region/country fixes matter more, and the check keeps the fits from breaking |
 | 2026-12-11 | **Cash earns at most the dollar or euro rate** (`cashRate` in debt.ts; loans keep local rates) | Owner chose "Lira interest bug": a start-up in Istanbul earned a 53 % margin from interest on lira cash at Turkey's ≈ 45 % rate, which only makes up for inflation the books don't show |
+| 2026-12-11 | **Rivals add flights to full, profitable routes they share with the player** (AI review step c: load ≥ 85 %, margin ≥ 5 %, +20 % a step, at most 1.6 × the flights before) and **China's demand fitted** (domestic × 0.73, abroad × 0.3, Hong Kong/Macau/Taiwan × 0.17; `COUNTRY_DEMAND.CN`) | Owner chose "Start-ups too easy": start-ups' best routes stayed 40–60 % above their flying costs for good, and Singapore/Tokyo start-ups lived on full flights to China's second-tier cities (the model carried 349 m international Chinese passengers vs ≈ 100 m in 2024) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2016,6 +2017,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 103 (start-ups too easy) ✅
+- Replayed start-ups in three random worlds (seeds 7, 11, 23): Gatwick low-cost, Singapore and Tokyo network, Delhi
+  low-cost mostly +16 … +38 % in year one with routes 40–60 % above their flying costs.
+- `ai.ts` review step c): a rival sharing a route with the player adds flights while the route stays ≥ 85 % full at ≥ 5 %
+  margin (`GROW_*`, chance = growChance × 2, at most 1.6 × its flights before; `AiRouteState.grownFrom`).
+- `countryDemand.ts` `COUNTRY_DEMAND.CN` (China fitted to 2024 totals). World check rows for Air China, China Southern,
+  China Eastern, Spring, Cathay updated (margins now nearer their 2024 results).
+- Year one after: Gatwick −3 … +15 %, Singapore +9 … +12 % (one world −32 %), Tokyo +7 … +11 %, Delhi +6 … +33 %
+  (depends on the world's fuel price), Vienna −27 … +3 %. Details in DATA_SOURCES "Start-ups too easy".
+- Open: India's domestic flights stay very full (IndiGo LF 0.92), so a Delhi start-up fills easily; no plan at São Paulo/Nairobi.
 
 ### 2026-12-11 — Session 102 (start-up play-test; lira interest) ✅
 - Play-test: 18 start-ups (five 3-star heads deciding alone, every proposal approved) for a year at VIE, LGW, MAD, IST,

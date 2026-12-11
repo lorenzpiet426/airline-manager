@@ -60,6 +60,13 @@ export const BEHAVIOUR: Record<BusinessModel, Behaviour> = {
 };
 
 /** The network airline based at the player's hub fights harder for "its" airport. */
+/** Rivals growing on a full, profitable route shared with the player: load factor and margin needed, extra flights per
+ * step, at most this × the flights before, monthly chance = the type's growChance × GROW_CHANCE. */
+const GROW_LOAD = 0.85;
+const GROW_MARGIN = 0.05;
+const GROW_STEP = 0.2;
+const GROW_CAP = 1.6;
+const GROW_CHANCE = 2;
 const HOME_RIVAL: Partial<Behaviour> = { priceMatch: 0.8, defend: 0.4, entryChance: 0.3 };
 
 const REVIEW_CYCLE_DAYS = 28;
@@ -577,12 +584,26 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
         e.defended = true;
         message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
       }
+      // c) A full route that earns well draws more flights (2026-12-11): rivals keep adding capacity while a route they
+      //    share with the player stays full and profitable, until the extra profit is gone (at most GROW_CAP × the
+      //    flights before). Without it a start-up's best routes stayed 40–60 % above their flying costs for good.
+      else if (now.loadFactor >= GROW_LOAD && now.margin >= GROW_MARGIN && random(state) < Math.min(1, b.growChance * GROW_CHANCE)) {
+        const e = edit();
+        const from0 = (e.grownFrom ??= weekly);
+        const cap = from0 * GROW_CAP;
+        const more = Math.min(Math.max(1, Math.round(weekly * GROW_STEP)), Math.floor(cap - weekly));
+        if (more >= 1) {
+          e.weeklyAB = weeklyAB + more;
+          e.weeklyBA = weeklyBA + more;
+          message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
+        }
+      }
     } else if (change && change.fare < homeFare(airline) - 0.01) {
       // Price war over: fares slowly return to normal.
       change.fare = Math.min(homeFare(airline), change.fare + 0.05);
     }
 
-    // c) Losing money and clearly worse than the real starting point (or a new route that doesn't work) → fewer
+    // d) Losing money and clearly worse than the real starting point (or a new route that doesn't work) → fewer
     //    flights, and after a while the airline gives the route up.
     const worse = now.margin < -0.05 && (base ? now.margin < base.margin - 0.12 : true);
     if (worse) {
@@ -606,7 +627,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   // The airline's health: how much its network lost or gained against the real starting point.
   status.health = 0.6 * status.health + 0.4 * (delta / (networkRevenue(world, airline) * 1.0));
 
-  // d) Growth: open a new route from a hub or base.
+  // e) Growth: open a new route from a hub or base.
   if (random(state) < b.growChance) openNewRoute(ctx, airline);
 
   // e) Bankruptcy: a network that became clearly worse than at the start (small airlines only), or — rarely — a

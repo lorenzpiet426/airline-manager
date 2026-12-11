@@ -149,9 +149,24 @@ export const THAILAND_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
 };
 export const THAILAND_OTHER_AIRPORTS = 0.67;
 
+/**
+ * China (2026-12-11): the gravity model (East Asia × 1.6) gave China's airports far more travel than they have since
+ * COVID. 2024 (Ministry of Transport via Global Times; CAAC via China Daily): Chinese airlines carried 665 m domestic
+ * passengers (9.6 m of them to Hong Kong, Macau and Taiwan) and 65.6 m international; with foreign airlines' share
+ * ≈ 100 m international and ≈ 20 m to Hong Kong/Macau/Taiwan. The model carried 891 m domestic, 349 m international
+ * and 117 m to Hong Kong/Macau/Taiwan, so start-ups at Singapore or Tokyo found full, very profitable flights to
+ * China's second-tier cities. Domestic × 0.855² ≈ 0.73, abroad × 0.3, Hong Kong/Macau/Taiwan × 0.17.
+ */
+export const CHINA_OTHER_AIRPORTS = 0.855;
+export const CHINA_ABROAD: Readonly<Record<string, number>> = {
+  HK: 0.17, MO: 0.17, TW: 0.17,
+  EAS: 0.3, SEA: 0.3, SAS: 0.3, ME: 0.3, EU: 0.3, US: 0.3, CA: 0.3, LA: 0.3, OC: 0.3, AF: 0.3,
+};
+
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
   IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
   TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {} },
+  CN: { airports: {}, other: CHINA_OTHER_AIRPORTS, abroad: CHINA_ABROAD },
 };

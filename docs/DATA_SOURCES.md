@@ -2122,3 +2122,30 @@ interest income); Vienna's unchanged.
 Still open: most start-ups earn 18–28 % from their second half-year (routes 40–60 % above their flying costs: Singapore
 and Tokyo to Chinese cities, Delhi to Indian cities, Istanbul to Krasnodar and Tehran); one random world only.
 
+## Start-ups too easy (2026-12-11)
+Replays (five 3-star heads deciding alone, every proposal approved, one year from 2027) in three random worlds showed
+start-ups' routes at 40–60 % above their flying costs for good: rivals only defended once (+15 … +40 % flights) and
+otherwise left a full, profitable shared route alone. Two changes:
+- **Rivals grow on lucrative shared routes** (ai.ts review step c): while a route the airline shares with the player is
+  ≥ 85 % full at ≥ 5 % margin, it adds 20 % more flights (monthly chance = its type's growth chance × 2), up to 1.6 × the
+  flights it had before. That is how real markets fill a gap (e.g. Ryanair and Wizz Air answering each other's bases).
+- **China's demand fitted to 2024** (Ministry of Transport 2024 bulletin via
+  [Global Times](https://www.globaltimes.cn/page/202506/1335956.shtml); CAAC via
+  [China Daily](https://govt.chinadaily.com.cn/s/202412/17/WS6766d107498eec7e1f72b438/chinas-air-passenger-transport-hits-record-high-in-2024.html)):
+  Chinese airlines carried 665 m domestic passengers (9.6 m to Hong Kong, Macau, Taiwan) and 65.6 m international. The
+  model had 891 m domestic, 349 m international and 117 m to Hong Kong/Macau/Taiwan, so Singapore and Tokyo start-ups found
+  full flights to Hefei, Wuxi, Tianjin. Factors: other Chinese airports 0.855 (domestic pairs × 0.73), abroad × 0.3, Hong
+  Kong/Macau/Taiwan × 0.17. After: international 220 m carried (market 180 m) incl. foreign airlines.
+
+| Chinese airline (AI year) | before | after | 2024 report |
+|---|---|---|---|
+| Air China | +2.8 %, LF 0.91 | −3.9 %, LF 0.86 | ≈ 0 % |
+| China Eastern | +8.1 %, LF 0.95 | +2.7 %, LF 0.90 | ≈ −3 % |
+| China Southern | +7.9 %, LF 0.93 | +2.3 %, LF 0.88 | ≈ −1 % |
+| Cathay Pacific | +11.3 %, 40.6 m | +9.3 %, 33.0 m | ≈ +10 %, 28 m |
+
+Start-ups, year-one margin (before → after, per random world): Gatwick low-cost −4/+17/+19 → −3/+11/+15 %; Singapore
+network +19/+17 → +9/+12 % (one world −32 %); Tokyo network +16 → +7/+11 %; Delhi low-cost +38 → +6/+33 % (the high
+one in a world where fuel fell to $2.1 a gallon); Vienna network −27 … +3 %. India's flights stay very full (IndiGo LF 0.92
+in the model), so a Delhi start-up still fills easily.
+
