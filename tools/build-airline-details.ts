@@ -37,6 +37,8 @@ function parseFleet(section: string): { fleet: FleetEntry[]; unmapped: string[] 
   const fleet = new Map<string, FleetEntry>();
   const unmapped: string[] = [];
   let lastType: string | null = null;
+  let spanLeft = 0;
+  let spanCounts = false;
   // Only the current-fleet table: the first one with an "In service" / "In fleet" column (fleet articles also have
   // tables of yearly deliveries and orders that must not be added up).
   const tables = [...current.matchAll(/\{\|[\s\S]*?\n\|\}/g)].map((m) => m[0]);
@@ -44,8 +46,19 @@ function parseFleet(section: string): { fleet: FleetEntry[]; unmapped: string[] 
   for (const table of fleetTable ? [[fleetTable]] : []) {
     for (const row of table[0].split(/\n\|-[^\n]*/).slice(1)) {
       if (/^\s*!/.test(row) || /Total/i.test(row.split('\n').find((l) => l.trim()) ?? '')) continue;
-      const cells = row.split(/\n\||\|\|/).map((c) => c.trim()).filter((c, i) => i > 0 || c).map(cellText);
+      const raw = row.split(/\n\||\|\|/).map((c) => c.trim()).filter((c, i) => i > 0 || c);
+      const cells = raw.map(cellText);
       if (cells.length < 2) continue;
+      // Another cabin version of the row above (its aircraft cell spans this row, its in-service cell doesn't): the
+      // first cell is this version's aircraft count (2026-12-11: VietJet's 30 A321ceo and 32 A321neo were lost).
+      if (spanLeft > 0) {
+        spanLeft--;
+        const count = num(cells[0]!);
+        if (spanCounts && lastType && count !== null && !/\[\[/.test(raw[0]!)) {
+          fleet.get(lastType)!.inService += count;
+          continue;
+        }
+      }
       const first = cells[0]!;
       const name = [...linkTargets(first), first.replace(/\[\[[^\]]*\|/g, '').replace(/[[\]]/g, '')].join(' ');
       const type = mapType(name);
@@ -57,6 +70,9 @@ function parseFleet(section: string): { fleet: FleetEntry[]; unmapped: string[] 
         if (/\d/.test(first) || /\[\[/.test(first)) unmapped.push(first.replace(/\[\[([^\]|]*\|)?|\]\]/g, '').slice(0, 60));
         continue;
       }
+      const span = (c: string | undefined) => Number(c?.match(/rowspan\s*=\s*"?(\d+)/i)?.[1] ?? 1);
+      spanLeft = span(raw[0]) - 1;
+      spanCounts = span(raw[1]) === 1;
       if (type === null) continue;
       lastType = type;
       const inService = numbers[0] ?? 0;

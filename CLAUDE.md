@@ -650,6 +650,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Air India's costs × 1.38** (`AIRLINE_COSTS` in ai.ts, airline-specific factor on all route and aircraft costs in the AI's sums; 1.32 after the fleet-factor fix) | Owner chose "Air India's costs": +25 % before overheads vs a real −6.5 % (FY 2024-25); its costs per seat-km were ≈ 30 % under its report |
 | 2026-12-11 | **Per-airline cost factors** for 12 more airlines (Peach, Scoot, Jeju, Jin Air, T'way, Cebu, PAL, Vietnam Airlines, China Airlines, Starlux, Malaysia, Akasa), each fitted to its reported 2024 result + 3 points of overheads | Owner chose "Per-airline costs": lower Asian demand and a pilot pay floor moved margins only 1–2 points; the gap was each airline's own costs |
 | 2026-12-11 | **Indonesia fitted**: demand factor per Indonesian airport (real airport totals scaled to BPS 2024, 63.7 m domestic), fares × 1.15 (half that on international pairs); India's table moved into a shared `COUNTRY_DEMAND` | Owner chose "Loss-making Asian ones": Indonesia's domestic travel was 2.5× too low and every Indonesian airline lost 5–36 % |
+| 2026-12-11 | **Fleet tables: second rows of a type count** (another cabin version under a spanning aircraft cell) | Owner chose "VietJet's fleet": 42 airlines' fleets were cut, VietJet 43 of 104 aircraft |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2009,6 +2010,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 96 (fleet tables: cabin versions) ✅
+- `tools/build-airline-details.ts`: rows under a spanning aircraft cell count as another cabin version of that type;
+  `airline-details.json` rebuilt (42 airlines more aircraft: VietJet 43 → 105, easyJet 200 → 358, Cathay 151 → 180).
+- VietJet 30.6 m passengers, +3.3 % (was 13.9 m, −4.3 %). Details in DATA_SOURCES "Fleet tables with several cabin versions".
+- The Indonesia commit (6f10428) held only the renamed file (a failing `git add` was hidden by `2>/dev/null`), so both
+  GitHub runs failed; fixed in 9e9ad4e. **Never hide `git add` errors; check `git status` shows every file staged (M in
+  the first column).**
+- Open: Allegiant (−67 %), JetBlue (−15 %), Thai (+4.6 % vs a real 22 %).
 
 ### 2026-12-11 — Session 95 (Indonesia) ✅
 - `src/data/countryDemand.ts` (was indiaDemand.ts): `COUNTRY_DEMAND` per country (India, Indonesia), `countryFactor` in

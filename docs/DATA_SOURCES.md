@@ -1944,3 +1944,26 @@ unchanged (Singapore 13.3 %, AirAsia 12.5 %, Austrian 14.4 %, Ryanair 13.7 %).
 
 Still open: VietJet −4.3 % (real ≈ +2.4 % pre-tax; the model carries 13.9 m of its 25.9 m passengers: its fleet list is
 incomplete), Thai +4.6 % (real operating profit THB 41.5 bn on 188 bn = 22 %).
+
+## Fleet tables with several cabin versions per type (2026-12-11)
+VietJet carried 13.9 m passengers in the model (real 25.9 m): its Wikipedia fleet table lists the A321ceo and A321neo in
+two rows each (one per cabin version: 6 + 30 A321ceo, 11 + 32 A321neo), and `tools/build-airline-details.ts` skipped
+the second row ("numbers could be seats"). Now a row under an aircraft cell that spans it counts as another version of
+that type when the in-service cell does not span it too (its first cell is then that version's aircraft count).
+42 airlines gained aircraft, most now matching their article's fleet total:
+
+| Airline | Before | After | Article total |
+|---|---|---|---|
+| VietJet | 43 | 105 | 104 |
+| easyJet | 200 | 358 | 356 |
+| ITA Airways | 92 | 110 | 110 |
+| Cathay Pacific | 151 | 180 | 180 |
+| Batik Air Malaysia | 33 | 47 | 47 |
+| JetBlue | 136 | 300 | — |
+| Allegiant | 48 | 159 | — |
+| United | 914 | 1,004 | — |
+
+Results (one AI year, before overheads, old → new): VietJet 13.9 → 30.6 m passengers, −4.3 → +3.3 % (real 2024:
+pre-tax ≈ +2.4 %); Cathay 33.3 → 40.6 m, 13.1 → 11.3 %; United 117.9 → 131.4 m, 19.5 → 18.5 %; Batik Air Malaysia
+9.6 → 15.2 %; JetBlue 24.1 → 35.2 m, −12 → −15 %; easyJet, American, Alaska, ITA, Air New Zealand within a point.
+Allegiant (−67 %) and JetBlue were already far off before; Alliance Airlines (charter) carries almost nothing.
