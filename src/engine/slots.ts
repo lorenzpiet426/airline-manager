@@ -71,6 +71,31 @@ export function freeSlots(state: GameState, world: EngineWorld, airportId: strin
   return Math.max(0, total - (state.slots?.[airportId]?.held[hourOfWeek] ?? 0));
 }
 
+/**
+ * Slots an airline could still get at an airport in a week (2026-12-11): the coordinator's free slots in the day's hours
+ * (06–23 local) plus the airline's own slots its timetable doesn't use. Infinity where slots aren't coordinated. Planners
+ * use it so they don't plan flights an airport can't take: a Heathrow start-up leased aircraft for routes that could
+ * never open (Heathrow is full and a daily slot pair costs ≈ $60 m).
+ */
+const roomCache = new WeakMap<GameState, { at: SimTime; map: Map<string, number> }>();
+export function slotRoom(state: GameState, world: EngineWorld, airlineId: string, airportId: string): number {
+  if (!slotAirport(airportId)) return Infinity;
+  let c = roomCache.get(state);
+  if (!c || c.at !== state.time) roomCache.set(state, (c = { at: state.time, map: new Map() }));
+  const key = `${airlineId}|${airportId}`;
+  const hit = c.map.get(key);
+  if (hit !== undefined) return hit;
+  const need = slotNeeds(state, world, airlineId).get(airportId);
+  const held = state.slots?.[airportId]?.held;
+  let room = 0;
+  for (let h = 0; h < HOURS_OF_WEEK; h++) {
+    const unused = Math.max(0, (held?.[h] ?? 0) - (need?.[h] ?? 0));
+    room += unused + (h % 24 >= 6 && h % 24 < 23 ? freeSlots(state, world, airportId, h) : 0);
+  }
+  c.map.set(key, room);
+  return room;
+}
+
 /** Movements (take-offs and landings) of an airline's timetable per coordinated airport and hour of the week, local. */
 export function slotNeeds(state: GameState, world: EngineWorld, airlineId: string): Map<string, number[]> {
   const needs = new Map<string, number[]>();

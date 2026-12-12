@@ -29,6 +29,7 @@ import { postMessage } from './core';
 import { creditView } from './debt';
 import { overheadPerDayUsd, roundTripHours, demandSeason, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS } from './economics';
 import { priceLevelAt } from './era';
+import { slotRoom } from './slots';
 import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircraft, earlyReturnFeeUsd, returnLeased } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
@@ -430,7 +431,9 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
   };
   // All year, or only in one season (2026-12-10) where that season's hours allow.
   const seasons: (SeasonKind | undefined)[] = allYearOnly ? [undefined] : [undefined, 'summer', 'winter'];
-  const maxFor = (season?: SeasonKind) => roundTrips(o, station, d, season ? free[season] : Math.min(free.summer, free.winter));
+  // Slots: a round trip takes a departure and an arrival slot at each end (coordinated airports only).
+  const slotCap = Math.floor(Math.min(slotRoom(state, world, airline.id, station.id), slotRoom(state, world, airline.id, d.id)) / 2);
+  const maxFor = (season?: SeasonKind) => Math.min(slotCap, roundTrips(o, station, d, season ? free[season] : Math.min(free.summer, free.winter)));
   const mid = fares[Math.floor(fares.length / 2)]!;
   let best: PlannedRoute | null = null;
   for (const freq of freqs) {
@@ -1252,6 +1255,7 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
     }
     return;
   }
+  let failure: { route: string; error: string; airport?: string } | null = null;
   const open = (game: GameState) => {
     const opened: string[] = [];
     for (const [i, id] of plan.destinations!.entries()) {
@@ -1273,7 +1277,9 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
       } else {
         command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: freq, fareFactor: fare, ...(season ? { season } : {}) } };
       }
-      if (applyCommand(game, world, command).ok) opened.push(`${hub.iata}–${d.iata}${kind ? ` ${kind === 'summer' ? '☀' : '❄'}` : ''}`);
+      const res = applyCommand(game, world, command);
+      if (res.ok) opened.push(`${hub.iata}–${d.iata}${kind ? ` ${kind === 'summer' ? '☀' : '❄'}` : ''}`);
+      else failure ??= { route: `${hub.iata}–${d.iata}`, error: res.error, ...(res.slots ? { airport: world.airportById.get(res.slots.airportId)?.iata ?? res.slots.airportId } : {}) };
     }
     return opened;
   };
@@ -1282,6 +1288,9 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
   const opened = open(sim);
   if (!opened.length) {
     delete aircraft.plan;
+    // Say why (2026-12-11: at a full airport the plan used to vanish silently and the aircraft stood idle).
+    const f = failure as { route: string; error: string; airport?: string } | null;
+    if (f) postMessage(state, { airlineId: airline.id, kind: 'planRoutesFailed', level: 'caution', params: { registration: aircraft.registration, route: f.route, reason: f.airport ? 'slots' : 'other', airport: f.airport ?? '' } });
     return;
   }
   if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewShortWithin(state, world, airline.id, 2 * DAY) && plan.retryAt === undefined) {

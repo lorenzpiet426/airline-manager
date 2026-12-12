@@ -2202,3 +2202,38 @@ aircraft and routes; the founders' plan stays just under break-even); São Paulo
 nothing that pays. That is kept: no new Brazilian airline has lasted in years (Itapemirim stopped after six months in
 2021), and Kenya's regional airlines fly small aircraft from Nairobi's Wilson airport rather than ATRs from the main airport.
 
+## Second start-up play-test (2026-12-11)
+The 18 start-ups of the first play-test again (€75 m, five 3-star heads deciding alone, every proposal approved,
+Dec 2026 – Nov 2027), after the fixes since (cash interest, rivals growing, China, India, Brazil), in two random worlds:
+
+| Hub (model) | first test: year / last 3 months | now, world 7 | now, world 11 |
+|---|---|---|---|
+| Vienna (network) | −4.1 / −4.9 % | −4.3 / +2.8 % | −21.3 / +2.2 % |
+| London Gatwick (low-cost) | −3.6 / +23.4 % | +3.5 / +6.1 % | +5.8 / −4.2 % |
+| Madrid (low-cost) | +9.7 / +20.4 % | −3.3 / +2.5 % | +12.4 / +19.7 % |
+| Istanbul (network) | +53.0 / +33.2 % | +12.4 / +25.6 % | +13.0 / +20.9 % |
+| Dubai (network) | +2.0 / +21.8 % | +1.2 / −15.4 % | −10.2 / −30.9 % |
+| Delhi (low-cost) | +16.7 / +18.9 % | +4.7 / +10.7 % | +16.9 / +15.0 % |
+| Bangkok Don Mueang (low-cost) | +13.9 / +21.3 % | +13.9 / +12.5 % | +18.7 / +18.4 % |
+| Singapore (network) | +24.2 / +25.9 % | +0.4 / −2.2 % | +2.0 / +6.7 % |
+| Johannesburg (low-cost) | +11.6 / +16.3 % | +6.9 / +20.7 % | +14.7 / +20.9 % |
+| Tokyo Haneda (network) | +17.2 / +28.1 % | 0.0 / +17.1 % | −0.7 / +11.2 % |
+| Sydney (low-cost) | −5.0 / +9.5 % | −5.0 / +6.6 % | −47.2 / +22.6 % |
+| Jakarta (low-cost) | +3.9 / +5.1 % | +7.7 / +11.1 % | +11.0 / +16.7 % |
+| Nairobi (regional) | no plan | no plan | no plan |
+| New York JFK (network) | +14.6 / +21.6 % | −35.5 / −37.8 % | −4.9 / +21.7 % |
+| Chicago O'Hare (low-cost) | +8.6 / +19.7 % | +3.7 / +4.8 % | +1.8 / +7.2 % |
+| Mexico City (low-cost) | +19.8 / +17.8 % | +14.4 / +10.9 % | −13.6 / +5.0 % |
+| São Paulo (network) | no plan | no plan | no plan |
+| Toronto (network) | +14.4 / +12.3 % | +6.8 / +1.4 % | +17.6 / +21.7 % |
+
+Most start-ups now lose a little or earn a few percent in their first year and +2 … +22 % once they have found their
+routes; the random world (fuel price, rivals' reactions) matters a lot, as it does for real start-ups.
+
+**Slots in plans.** The play-test also ran a low-cost start-up at Heathrow: it leased two aircraft, the planned routes
+were refused for lack of slots (Heathrow is full; a daily slot pair costs ≈ $60 m) and the plan disappeared without a
+message, so the aircraft stood idle all year. Planners now cap a new route's round trips by the slots free at both ends
+(`slotRoom`: free daytime slots plus the airline's own unused ones), and an arriving aircraft whose planned routes can't
+open posts a message saying why. Heathrow start-ups now get the founders' "no plan pays here" message; Gatwick, Madrid,
+Tokyo Haneda and Sydney plans are unchanged.
+

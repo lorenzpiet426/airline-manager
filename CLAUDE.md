@@ -660,6 +660,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Rivals add flights to full, profitable routes they share with the player** (AI review step c: load ≥ 85 %, margin ≥ 5 %, +20 % a step, at most 1.6 × the flights before) and **China's demand fitted** (domestic × 0.73, abroad × 0.3, Hong Kong/Macau/Taiwan × 0.17; `COUNTRY_DEMAND.CN`) | Owner chose "Start-ups too easy": start-ups' best routes stayed 40–60 % above their flying costs for good, and Singapore/Tokyo start-ups lived on full flights to China's second-tier cities (the model carried 349 m international Chinese passengers vs ≈ 100 m in 2024) |
 | 2026-12-11 | **India's full flights**: modelled routes split their seats by each airline's flying hours per route (was equal shares); seats a fleet-limited airline can't fly go to rivals with aircraft to spare (≤ +25 %); India's low-cost airlines sell at 0.7 × the network fare (was 0.6); domestic jet fuel in India × 1.3 for every airline (taxes); Air India's cost factor 1.26 (was 1.32) | Owner chose "India too full": IndiGo flew 91 % full (real 86 %) at $55 a passenger (real ≈ $80), SpiceJet 99 %, and Delhi start-ups made +20 … +38 % |
 | 2026-12-11 | **Brazil fitted**: fares × 1.25 (country), Azul/GOL at 0.65 × the network fare (was 0.6), domestic jet fuel × 1.35; no start-up plan for a São Paulo network airline or a Nairobi regional one is kept (nothing pays there, as in reality) | Owner chose "São Paulo & Nairobi": Azul and GOL earned $56 a passenger (real ≈ $115–120); the founders' best São Paulo plan lost on every aircraft; Nairobi's turboprop plans miss by $1–3 k a week |
+| 2026-12-11 | **Planners count free slots** (`slotRoom` in slots.ts: free daytime slots + own unused ones; a round trip needs one at each end, in `bestFrequency`); **planned routes that can't open say why** (message `planRoutesFailed`) | Second start-up play-test: a Heathrow low-cost start-up leased two aircraft for routes that could never open (Heathrow full, a daily slot pair ≈ $60 m) and paid rent all year without a word |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2019,6 +2020,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 106 (second start-up play-test; slots in plans) ✅
+- Replayed the 18 start-ups of the first play-test in two random worlds (seeds 7 and 11) plus Gatwick. Year-one margins
+  now mostly −5 … +17 %, last three months mostly +2 … +22 % (table in DATA_SOURCES "Second start-up play-test").
+- Bug: the Heathrow low-cost start-up leased two aircraft, its planned routes failed on slots and the plan was dropped
+  silently. `slotRoom` (slots.ts) caps planned frequencies by free slots at both ends (`bestFrequency`, fleetPlanning.ts);
+  `openPlannedRoutes` posts `planRoutesFailed` (with the airport when slots are missing; texts EN/DE). Heathrow now
+  gets no plan (founders' message), Gatwick, Madrid, Tokyo, Sydney unchanged.
+- Seen, kept: New York network start-up −35 % in one world (rivals defended JFK–LAX, routes closed in October) and
+  +22 % in its last three months in the other; Dubai −15 … −31 % in its last months; Sydney's first year −47 % in one world.
+- Open: Istanbul and Johannesburg still +21 … +26 % in their last three months.
 
 ### 2026-12-11 — Session 105 (São Paulo and Nairobi start-ups) ✅
 - Logged the founders' plans: at São Paulo every aircraft lost (best route São Paulo–Brasília a few thousand dollars a

@@ -331,6 +331,8 @@
     "planWaitsRights": "{{registration}} is ready for {{routes}}; the designations aren’t granted yet, so the routes open when the governments have answered (by {{date}}).",
     "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
     "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan).",
+    "planRoutesFailedSlots": "{{registration}} has arrived, but its planned routes can’t open: {{airport}} has no free slots for {{route}}. Buy slots or ask for them for next season (Network → Slots), or move the aircraft to other routes.",
+    "planRoutesFailed": "{{registration}} has arrived, but its planned routes can’t open (first: {{route}}). The head of network will look for other work for it.",
     "subsidiaryFounded": "{{name}} founded at {{hub}} with {{capital}} from the parent. Its air operator certificate arrives on {{date}}: until then it can lease aircraft and hire crews, but not fly.",
     "certificateReady": "{{name}} has its air operator certificate: it may fly now.",
     "groupTransfer": "{{amount}} received from {{from}}.",
