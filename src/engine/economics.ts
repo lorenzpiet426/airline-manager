@@ -235,8 +235,12 @@ function regionFare(world: EngineWorld, a: Airport, b: Airport): number {
   const fb = REGION_FARE[demandRegion(b.country, world.countries[b.country]?.continent)] ?? 1;
   const ca = COUNTRY_FARE[a.country] ?? 1;
   const cb = COUNTRY_FARE[b.country] ?? 1;
-  return (fa === fb ? fa : Math.sqrt(fa * fb)) * Math.sqrt(ca * cb);
+  const cross = a.country !== b.country && demandRegion(a.country, world.countries[a.country]?.continent) === 'AF' && demandRegion(b.country, world.countries[b.country]?.continent) === 'AF' ? AFRICA_CROSS_FARE : 1;
+  return (fa === fb ? fa : Math.sqrt(fa * fb)) * Math.sqrt(ca * cb) * cross;
 }
+/** Fares between two African countries on top of Africa's (2026-12-11): high taxes and fees and one or two airlines per
+ * route keep them far above domestic fares; fitted with AFRICA_CROSS_BORDER so Africa's airlines keep their results. */
+const AFRICA_CROSS_FARE = 1.4;
 /**
  * Countries whose fares sit above their region's (2026-12-11, DATA_SOURCES "Indonesia"): Indonesia's fares are set
  * between a government floor and ceiling and carry high taxes and fuel prices (AirAsia Indonesia earned ≈ $76 a
@@ -245,9 +249,20 @@ function regionFare(world: EngineWorld, a: Airport, b: Airport): number {
  * the square root.
  */
 const COUNTRY_FARE: Readonly<Record<string, number>> = { ID: 1.15, BR: 1.25 };
+/**
+ * Travel between two African countries (2026-12-11): Africa's factor (× 3) was fitted to its airlines' totals, which are
+ * mostly domestic and intercontinental. Travel between African countries is small (visas, few links: about a fifth of
+ * Africa's traffic, AFRAA) and the factor made it ≈ 3–4× too big (Johannesburg–Francistown 3,900 travellers a week each
+ * way, TAAG 5.7 m passengers against a real ≈ 1.25 m); it gets the European level. Fares between African countries are
+ * among the world's highest (AFRICA_CROSS_FARE). DATA_SOURCES "Africa between countries".
+ */
+const AFRICA_CROSS_BORDER = 1;
 function regionDemand(world: EngineWorld, a: Airport, b: Airport): number {
-  const fa = REGION_DEMAND[demandRegion(a.country, world.countries[a.country]?.continent)];
-  const fb = REGION_DEMAND[demandRegion(b.country, world.countries[b.country]?.continent)];
+  const ra = demandRegion(a.country, world.countries[a.country]?.continent);
+  const rb = demandRegion(b.country, world.countries[b.country]?.continent);
+  if (ra === 'AF' && rb === 'AF' && a.country !== b.country) return AFRICA_CROSS_BORDER;
+  const fa = REGION_DEMAND[ra];
+  const fb = REGION_DEMAND[rb];
   return fa === fb ? fa : Math.sqrt(fa * fb);
 }
 

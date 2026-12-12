@@ -2257,3 +2257,31 @@ way; real flights carry far fewer). A factor of 1 between African countries brin
 in the model (Airlink −3 → −18 %, SAA −6 → −26 %, TAAG −14 → −29 %, Uganda −12 → −62 %, Air Botswana +8 → −15 %), so it needs
 a refit of their frequencies and costs at the same time.
 
+## Africa between countries (2026-12-11)
+Africa's demand factor (× 3, "Demand outside Europe and the US") was fitted to its airlines' totals, which are mostly
+domestic and intercontinental. AFRAA counts only about a fifth of Africa's traffic between African countries, and the
+factor made it ≈ 3–4× too big: TAAG 5.7 m passengers in the model against ≈ 1.25 m real (TAAG 2025 report: 1.26 m,
++0.8 %); Johannesburg–Francistown 3,900 travellers a week each way. Travel between two African countries now has the
+European level (factor 1); within a country and to other continents it keeps × 3.
+
+With less travel the African airlines' modelled flights are no longer cut back by their fleets, so they flew ≈ 66 % full
+and lost money (Airlink −18 %, SAA −26 %, Uganda −62 %). Fares between African countries are among the world's highest
+(taxes, fees, one or two airlines per route; AFRAA, IATA), so they get × 1.4 on top of Africa's × 1.3, fitted to the
+airlines' results (1.3 and 1.6 also tried):
+
+| Airline | before: pax / margin | now | real 2024 |
+|---|---|---|---|
+| Ethiopian | 23.9 m / +9.3 % | 22.1 m / +9.4 % | ≈ 17 m, profitable |
+| Kenya Airways | 5.2 m / −2.8 % | 4.1 m / +0.8 % | 3.9 m, small operating profit |
+| Airlink | 7.0 m / −3.4 % | 4.7 m / +0.9 % | profitable (private) |
+| SAA | 2.5 m / −5.5 % | 1.5 m / −17.5 % | +4 % operating (FY 2024/25) |
+| TAAG | 5.7 m / −14.1 % | 3.2 m / −14.0 % | ≈ 1.25 m, ≈ −28 % |
+| Uganda Airlines | 0.9 m / −12 % | 0.6 m / −32 % | large losses |
+| Air Botswana | 0.3 m / +7.5 % | 0.3 m / +7.0 % | loss-making |
+| Air Algérie, Royal Air Maroc, EgyptAir | | within ≈ 1 point | |
+
+Johannesburg low-cost start-up after the change (three random worlds): year +13.5 / +13.1 / −9.4 %, last three months
++19.5 / +20.0 / +25.4 %. Its best routes (Francistown, Luanda) still earn 30–40 % at −30 % fares: the gravity estimate of
+single pairs stays rough in Africa (Johannesburg–Harare, one of the region's busiest routes, comes out at only a few
+hundred travellers a week, Francistown at ≈ 1,300). Not fixed.
+
