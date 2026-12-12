@@ -663,6 +663,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Planners count free slots** (`slotRoom` in slots.ts: free daytime slots + own unused ones; a round trip needs one at each end, in `bestFrequency`); **planned routes that can't open say why** (message `planRoutesFailed`) | Second start-up play-test: a Heathrow low-cost start-up leased two aircraft for routes that could never open (Heathrow full, a daily slot pair ≈ $60 m) and paid rent all year without a word |
 | 2026-12-11 | **Measured routes nobody is listed for** get the biggest airline with a hub at each end (`unlistedFlyers` in economics.ts, ≥ 300 travellers a week, no thin-route cap); **southern Russia's airports closed since Feb 2022** (Krasnodar, Voronezh, Gelendzhik; Elista until May 2024) | Istanbul start-ups flew Istanbul–Tehran alone (21,800 travellers a week, no airline in the lists) and Istanbul–Krasnodar/Voronezh at 35–46 % margins |
 | 2026-12-11 | **Travel between African countries at the European level** (Africa's × 3 only within a country and to other continents, `AFRICA_CROSS_BORDER` 1) with **fares between African countries × 1.4** (`AFRICA_CROSS_FARE`) | Owner chose "retune Africa": travel between African countries was ≈ 3–4× too big (TAAG 5.7 m passengers vs ≈ 1.25 m real, Johannesburg–Francistown 3,900 a week); lower travel alone sank Airlink, SAA, Uganda, Air Botswana |
+| 2026-12-11 | **Fleet limits per aircraft size** for airlines whose fleet as a whole has hours to spare (`fleetFactor(world, airline, from, to)`); **SAA's cost factor 0.88** (`AIRLINE_COSTS`) | Owner asked to fix SAA's results (−18 % vs a real +4 %): its spare A320 hours hid that its 4 wide-bodies were given ≈ 40 long-haul round trips a week; the rest is its lean cost base since the 2021 restructuring |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2022,6 +2023,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 109 (South African Airways) ✅
+- Found: SAA's 4 wide-bodies (2 A330, 2 A340) had ≈ 40 long-haul round trips a week (São Paulo 16, Perth 11.5) because
+  the fleet limit counted the whole fleet and its 15 A320s had hours to spare; flights half empty (LF 0.52), −17.5 %.
+- `fleetFactor` per aircraft category for airlines whose whole fleet has spare hours (route factors precomputed for speed);
+  airlines already cut back as a whole keep the old factor (applying it to all moved Ethiopian, Thai, Delta, United 3–20 %).
+  SAA −17.5 → −5.4 %; world check unchanged except Qantas 6.2 → 13.1 % and American 134 → 124 m passengers (both within
+  their rows). `AIRLINE_COSTS` SAA 0.88 → +7.3 % before overheads (real +3.8 % operating, FY 2024/25). SAA row added to the
+  world check (44 airlines); AI year test limit 55 s (the Mac was busier: 47 s without the change under load).
 
 ### 2026-12-11 — Session 108 (Africa between countries) ✅ partly
 - `AFRICA_CROSS_BORDER` 1 in `regionDemand`, `AFRICA_CROSS_FARE` 1.4 in `regionFare` (economics.ts). Found on the way:

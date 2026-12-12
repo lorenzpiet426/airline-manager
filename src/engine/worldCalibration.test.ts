@@ -71,7 +71,8 @@ const BASELINE: [string, number, number, number, string][] = [
   // Middle East and Africa
   ['UAE', 56.1, 0.77, 0.046, 'Emirates FY25: 53.7 m, ≈ +15 … 20 % (known gap: too low)'],
   ['QTR', 40.7, 0.73, 0.06, 'Qatar: ≈ 43 m, ≈ +12 % (known gap: too low)'],
-  ['ETH', 23.6, 0.75, 0.093, 'Ethiopian FY24: ≈ 17 m, profitable'],
+  ['ETH', 22.1, 0.73, 0.094, 'Ethiopian FY24: ≈ 17 m, profitable'],
+  ['SAA', 1.3, 0.58, 0.073, 'South African Airways FY 2024/25: +3.8 % operating (known gap: load factor too low)'],
   // Asia
   ['SIA', 25.6, 0.81, 0.134, 'Singapore Airlines: ≈ 24 m without Scoot'],
   ['CPA', 33.0, 0.9, 0.093, 'Cathay Pacific: ≈ +10 %'],

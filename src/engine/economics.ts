@@ -670,7 +670,7 @@ function modelledSeatsPerFlight(world: EngineWorld, airline: RealAirline, from: 
 export function modelledLegSeats(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport): number {
   const m = market(world, from, to);
   const share = routeShare(world, airline, (world.realAirlines?.on(from.id, to.id) ?? []).map((c) => c.airline));
-  const weekly = Math.max(1, modelledWeekly(world, airline, from, to, m, share, false, false) * fleetFactor(world, airline));
+  const weekly = Math.max(1, modelledWeekly(world, airline, from, to, m, share, false, false) * fleetFactor(world, airline, from, to));
   return weekly * modelledSeatsPerFlight(world, airline, from, to, m);
 }
 
@@ -717,16 +717,38 @@ const TRANSFER_LOAD = 0.85;
  * measured routes keep theirs (their fleet lists are often incomplete: Wizz Air's lists 118 of its ≈ 230 aircraft).
  */
 const FLEET_USE = 0.8;
-const fleetFactors = new WeakMap<EngineWorld, Map<string, number>>();
-export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
+const fleetFactors = new WeakMap<EngineWorld, Map<string, Map<string, number>>>();
+/**
+ * Per aircraft category (2026-12-11): hours of one size can't fly another size's routes. Counting the whole fleet let
+ * South African Airways' spare A320 hours stand in for its four wide-bodies, which were given ≈ 40 long-haul round trips a
+ * week (São Paulo 16, Perth 11.5) and flew half empty (−18 % against a real +4 %). With `from`/`to` the factor of the
+ * category the route's aircraft belongs to, else the whole fleet's.
+ */
+export function fleetFactor(world: EngineWorld, airline: RealAirline, from?: Airport, to?: Airport): number {
   if (!airline.fleet.length || airline.era || airline.modelled || airline.startup) return 1;
   let cache = fleetFactors.get(world);
   if (!cache) fleetFactors.set(world, (cache = new Map()));
-  const hit = cache.get(airline.id);
-  if (hit !== undefined) return hit;
-  cache.set(airline.id, 1); // while working it out
+  let factors = cache.get(airline.id);
+  if (!factors) {
+    cache.set(airline.id, (factors = new Map([['all', 1]]))); // while working it out
+    computeFleetFactors(world, airline, factors);
+  }
+  if (from && to && factors.size > 1) {
+    const key = `${from.id}>${to.id}`;
+    let f = factors.get(key);
+    if (f === undefined) {
+      const ac = aircraftFor(airline, Math.max(distanceKm(from, to), 50), 2025, world.realAirlines?.observedSeatsPerFlight(from.id, to.id) ?? null, { world, a: from, b: to });
+      f = (ac ? factors.get(ac.type.category) : undefined) ?? factors.get('all') ?? 1;
+      factors.set(key, f);
+    }
+    return f;
+  }
+  return factors.get('all') ?? 1;
+}
+function computeFleetFactors(world: EngineWorld, airline: RealAirline, out: Map<string, number>): void {
   const real = world.realAirlines!;
-  let available = 0;
+  const available = new Map<string, number>();
+  let all = 0;
   for (const f of airline.fleet) {
     let type: AircraftType | undefined;
     try {
@@ -735,10 +757,17 @@ export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
       type = undefined;
     }
     // Passenger aircraft only (Qatar's and Emirates' fleet lists include their freighters).
-    if (type && type.payloadT === undefined) available += f.inService * WEEKLY_AVAILABLE_HOURS[type.category];
+    if (type && type.payloadT === undefined) {
+      const h = f.inService * WEEKLY_AVAILABLE_HOURS[type.category];
+      available.set(type.category, (available.get(type.category) ?? 0) + h);
+      all += h;
+    }
   }
-  let measured = 0;
-  let modelled = 0;
+  const measured = new Map<string, number>();
+  const modelled = new Map<string, number>();
+  const routeCats: [string, string, string][] = [];
+  let measuredAll = 0;
+  let modelledAll = 0;
   for (const r of real.routesOf(airline.id)) {
     const A = world.airportById.get(r.a);
     const B = world.airportById.get(r.b);
@@ -750,12 +779,33 @@ export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
     const ac = aircraftFor(airline, km, 2025, real.observedSeatsPerFlight(A.id, B.id), { world, a: A, b: B });
     if (!ac) continue;
     const hours = roundTripHours(ac.type, km);
-    if (isMeasured) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
-    else modelled += hours * modelledWeekly(world, airline, A, B, market(world, A, B), routeShare(world, airline, real.on(A.id, B.id).map((c) => c.airline)), r.seasonal, r.charter);
+    const cat = ac.type.category;
+    routeCats.push([A.id, B.id, cat]);
+    if (isMeasured) {
+      const h = hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
+      measured.set(cat, (measured.get(cat) ?? 0) + h);
+      measuredAll += h;
+    } else {
+      const h = hours * modelledWeekly(world, airline, A, B, market(world, A, B), routeShare(world, airline, real.on(A.id, B.id).map((c) => c.airline)), r.seasonal, r.charter);
+      modelled.set(cat, (modelled.get(cat) ?? 0) + h);
+      modelledAll += h;
+    }
   }
-  const factor = available > 0 && modelled > measured ? Math.min(1, Math.max(0.25, (FLEET_USE * available - measured) / modelled)) : 1;
-  cache.set(airline.id, factor);
-  return factor;
+  const factor = (avail: number, meas: number, mod: number) => (avail > 0 && mod > meas ? Math.min(1, Math.max(0.25, (FLEET_USE * avail - meas) / mod)) : 1);
+  out.set('all', factor(all, measuredAll, modelledAll));
+  // A category only where the airline flies mostly modelled routes (as for the whole fleet above).
+  // Only for airlines whose fleet as a whole has hours to spare (where one size's spare hours hid another's shortage).
+  // Airlines already cut back as a whole keep that: applying sizes to them too moved Ethiopian, Thai, Delta and United by
+  // 3–20 % of their passengers, more than their fleet lists are exact.
+  if (modelledAll > measuredAll && out.get('all')! >= 1) {
+    for (const [cat, mod] of modelled) out.set(cat, factor(available.get(cat) ?? 0, measured.get(cat) ?? 0, mod));
+    // The airline's own routes looked up once (fleetFactor is asked for every rival on every route).
+    for (const [a, b, cat] of routeCats) {
+      const f = out.get(cat) ?? 1;
+      out.set(`${a}>${b}`, f);
+      out.set(`${b}>${a}`, f);
+    }
+  }
 }
 
 /**
@@ -800,14 +850,14 @@ export function competitorsOn(
     if (c.weekly !== null) continue;
     const w = modelledWeekly(world, c.airline, from, to, m, routeShare(world, c.airline, airlines), c.seasonal, c.charter);
     raw.set(c.airline.id, w);
-    const ff = fleetFactor(world, c.airline);
+    const ff = fleetFactor(world, c.airline, from, to);
     const seats = modelledSeatsPerFlight(world, c.airline, from, to, m);
     if (ff < 1) lost += w * (1 - ff) * seats;
     else spareSeats += w * seats;
   }
   const extra = spareSeats > 0 ? Math.min(SPARE_TAKE, lost / spareSeats) : 0;
   const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) => {
-    const ff = fleetFactor(world, airline);
+    const ff = fleetFactor(world, airline, from, to);
     const w = (raw.get(airline.id) ?? modelledWeekly(world, airline, from, to, m, routeShare(world, airline, airlines), seasonal, charter)) * ff * (ff >= 1 ? 1 + extra : 1);
     return Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(w * 2) / 2));
   };

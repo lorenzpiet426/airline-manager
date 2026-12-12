@@ -2285,3 +2285,25 @@ Johannesburg low-cost start-up after the change (three random worlds): year +13.
 single pairs stays rough in Africa (Johannesburg–Harare, one of the region's busiest routes, comes out at only a few
 hundred travellers a week, Francistown at ≈ 1,300). Not fixed.
 
+## South African Airways (2026-12-11)
+After "Africa between countries" SAA lost 17.5 % in the model (real FY 2024/25: operating profit R336 m on R8.8 bn,
++3.8 %; SAA Group results). Its fleet list has 15 A320s, 2 A330-300s and 2 A340-300s, but its modelled network gave the
+four wide-bodies ≈ 40 long-haul round trips a week (Johannesburg–São Paulo 16, Perth 11.5, Cape Town–São Paulo 7, Lagos
+5.5). The fleet limit (`fleetFactor`) counted the whole fleet's hours, so the A320s' spare hours hid the shortage and the
+long-haul flights flew half empty (load factor 0.52).
+
+The limit now also works per aircraft category (regional, narrow-body, wide-body) for airlines whose whole fleet has
+hours to spare. Airlines already cut back as a whole keep the old factor: applying the categories to them too moved
+Ethiopian, Thai, Delta and United by 3–20 % of their passengers, more than their Wikipedia fleet lists are exact.
+
+| | before | per-size limit | + cost factor 0.88 |
+|---|---|---|---|
+| SAA passengers | 1.5 m | 1.3 m | 1.3 m |
+| load factor | 0.52 | 0.58 | 0.58 |
+| margin before overheads | −17.5 % | −5.4 % | +7.3 % |
+
+The rest of the gap is SAA's own cost base: since its 2021 business rescue it has no old debts and a small leased fleet
+(cost factor 0.88, fitted to +3.8 % + 3 points of overheads, like the other per-airline factors). Its load factor stays
+low (real ≈ 0.75): its modelled thin West African routes are still oversized (known gap, in the world check row). Other
+airlines in the world check: Qantas 6.2 → 13.1 %, American 134 → 124 m passengers; all others within 1 point.
+
