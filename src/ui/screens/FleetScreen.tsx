@@ -43,7 +43,19 @@ import { FleetSummary } from "../fleet/FleetSummary";
 import { MarketCycleNote } from "../fleet/MarketCycle";
 import { CrewTab } from "../fleet/Crews";
 
-type Tab = "fleet" | "cabins" | "maint" | "crew" | "market" | "buy" | "order";
+/** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
+export type FleetPage = "fleet" | "acquire" | "maintenance" | "crews";
+type AcquireTab = "market" | "buy" | "order";
+type MaintTab = "maint" | "cabins";
+/** Where the old tab links (#/fleet?tab=…) lead now. */
+const OLD_TABS: Record<string, [FleetPage, string?]> = {
+  crew: ["crews"],
+  market: ["acquire", "market"],
+  buy: ["acquire", "buy"],
+  order: ["acquire", "order"],
+  maint: ["maintenance", "maint"],
+  cabins: ["maintenance", "cabins"],
+};
 
 /** In a check or grounded by a failure right now (the card shows a maintenance chip instead of the location). */
 const maintenanceChip = (game: GameState, a: Aircraft) =>
@@ -53,32 +65,33 @@ const maintenanceChip = (game: GameState, a: Aircraft) =>
     game.time >= a.maint.aog.from &&
     game.time < a.maint.aog.until);
 
-export function FleetScreen() {
+export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
-  const fleetSize =
-    game && airline
-      ? Object.values(game.aircraft).filter((a) => a.airlineId === airline.id)
-          .length
-      : 0;
-  // A link can open a tab directly (#/fleet?tab=crew, from the Ops screen's action list).
-  const wanted = useRouteParam("tab") as Tab | null;
-  const [tab, setTab] = useState<Tab>(
-    wanted ?? (fleetSize ? "fleet" : "market"),
-  );
+  // Links can still open an old tab (#/fleet?tab=crew): send them to the screen that has it now.
+  const wanted = useRouteParam("tab");
   useEffect(() => {
-    if (wanted) setTab(wanted);
-  }, [wanted]);
+    if (page !== "fleet" || !wanted || !OLD_TABS[wanted]) return;
+    const [to, sub] = OLD_TABS[wanted]!;
+    window.location.replace(hrefFor(to, sub ? { tab: sub } : undefined));
+  }, [page, wanted]);
+  const [acquireTab, setAcquireTab] = useState<AcquireTab>("market");
+  const [maintTab, setMaintTab] = useState<MaintTab>("maint");
+  useEffect(() => {
+    if (page === "acquire" && (wanted === "market" || wanted === "buy" || wanted === "order")) setAcquireTab(wanted);
+    if (page === "maintenance" && (wanted === "maint" || wanted === "cabins")) setMaintTab(wanted);
+  }, [page, wanted]);
   const world = useGameWorld();
   const hubRunway = airline
     ? world?.airportById.get(airline.hubId)?.longestRunwayM
     : undefined;
+  const title = t(`nav.${page === "fleet" ? "myFleet" : page}`);
 
   if (!game || !airline) {
     return (
       <div className="screen">
-        <h1 className="screen__title">{t("fleet.title")}</h1>
-        <Panel title={t("fleet.title")}>
+        <h1 className="screen__title">{title}</h1>
+        <Panel title={title}>
           <p className="muted">{t("fleet.noGame")}</p>
           <a href={hrefFor("new")} className="button button--primary">
             {t("ops.newGame")}
@@ -91,49 +104,66 @@ export function FleetScreen() {
   return (
     <div className="screen">
       <div className="screen__head">
-        <h1 className="screen__title">{t("fleet.title")}</h1>
-        <a href={hrefFor("livery")} className="button button--small">
-          {t("livery.design")}
-        </a>
+        <h1 className="screen__title">{title}</h1>
+        {page === "fleet" && (
+          <a href={hrefFor("livery")} className="button button--small">
+            {t("livery.design")}
+          </a>
+        )}
       </div>
-      <Segmented
-        label={t("fleet.title")}
-        value={tab}
-        options={[
-          { value: "fleet", label: t("fleet.tabFleet", { count: fleetSize }) },
-          { value: "cabins", label: t("layouts.tab") },
-          { value: "maint", label: t("fleet.tabMaint") },
-          { value: "crew", label: t("fleet.tabCrew") },
-          {
-            value: "market",
-            label: t("fleet.tabMarket", { count: game.market.offers.length }),
-          },
-          {
-            value: "buy",
-            label: t("fleet.tabBuy", { count: game.market.sales.length }),
-          },
-          { value: "order", label: t("fleet.tabOrder") },
-        ]}
-        onChange={setTab}
-      />
-      {tab === "fleet" ? (
+      {page === "fleet" ? (
         <MyFleet
           game={game}
           airline={airline}
-          onMarket={() => setTab("market")}
+          onMarket={() => {
+            window.location.hash = hrefFor("acquire");
+          }}
         />
-      ) : tab === "cabins" ? (
-        <LayoutsTab game={game} airline={airline} />
-      ) : tab === "maint" ? (
-        <MaintenanceTab game={game} airline={airline} />
-      ) : tab === "crew" ? (
-        <CrewTab game={game} airline={airline} />
-      ) : tab === "market" ? (
-        <Market game={game} airline={airline} />
-      ) : tab === "buy" ? (
-        <BuyUsed game={game} airline={airline} hubRunwayM={hubRunway} />
+      ) : page === "acquire" ? (
+        <>
+          <Segmented<AcquireTab>
+            label={title}
+            value={acquireTab}
+            options={[
+              {
+                value: "market",
+                label: t("fleet.tabMarket", { count: game.market.offers.length }),
+              },
+              {
+                value: "buy",
+                label: t("fleet.tabBuy", { count: game.market.sales.length }),
+              },
+              { value: "order", label: t("fleet.tabOrder") },
+            ]}
+            onChange={setAcquireTab}
+          />
+          {acquireTab === "market" ? (
+            <Market game={game} airline={airline} />
+          ) : acquireTab === "buy" ? (
+            <BuyUsed game={game} airline={airline} hubRunwayM={hubRunway} />
+          ) : (
+            <OrderNew game={game} airline={airline} />
+          )}
+        </>
+      ) : page === "maintenance" ? (
+        <>
+          <Segmented<MaintTab>
+            label={title}
+            value={maintTab}
+            options={[
+              { value: "maint", label: t("fleet.tabMaint") },
+              { value: "cabins", label: t("layouts.tab") },
+            ]}
+            onChange={setMaintTab}
+          />
+          {maintTab === "maint" ? (
+            <MaintenanceTab game={game} airline={airline} />
+          ) : (
+            <LayoutsTab game={game} airline={airline} />
+          )}
+        </>
       ) : (
-        <OrderNew game={game} airline={airline} />
+        <CrewTab game={game} airline={airline} />
       )}
     </div>
   );

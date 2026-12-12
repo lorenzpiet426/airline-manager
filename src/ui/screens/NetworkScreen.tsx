@@ -86,27 +86,50 @@ type Editing = { mode: 'new' } | { mode: 'edit'; routeId: string } | null;
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
 const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
 
-export function NetworkScreen() {
+/** The Network area's screens (2026-12-12: they were eight tabs of one screen). */
+export type NetworkPage = 'network' | 'timetable' | 'fares' | 'hub' | 'rules';
+/** Where the old tab links (#/network?tab=…) lead now: a screen, and a sub-tab on Hub & bases or Slots & rights. */
+const OLD_TABS: Record<string, [NetworkPage, string?]> = {
+  timetable: ['timetable'],
+  fares: ['fares'],
+  connections: ['hub', 'connections'],
+  hub: ['hub', 'gates'],
+  bases: ['hub', 'bases'],
+  slots: ['rules', 'slots'],
+  rights: ['rules', 'rights'],
+};
+type HubTab = 'connections' | 'gates' | 'bases';
+type RulesTab = 'slots' | 'rights';
+
+export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
   const world = useGameWorld();
   const engineWorld = useEngineWorld();
   const [editing, setEditing] = useState<Editing>(null);
-  type NetTab = 'routes' | 'timetable' | 'fares' | 'connections' | 'slots' | 'hub' | 'bases' | 'rights';
-  // A link can open a tab directly (#/network?tab=timetable, from the Ops screen's action list).
-  const wanted = useRouteParam('tab') as NetTab | null;
-  const [tab, setTab] = useState<NetTab>(wanted ?? 'routes');
+  // Links can still open an old tab (#/network?tab=slots): send them to the screen that has it now.
+  const wanted = useRouteParam('tab');
   useEffect(() => {
-    if (wanted) setTab(wanted);
-  }, [wanted]);
-  // Hub and Connections tabs: the hub or one of the bases (Phase 7.4).
+    if (page !== 'network' || !wanted || !OLD_TABS[wanted]) return;
+    const [to, sub] = OLD_TABS[wanted]!;
+    window.location.replace(hrefFor(to, sub ? { tab: sub } : undefined));
+  }, [page, wanted]);
+  const [hubTab, setHubTab] = useState<HubTab>('connections');
+  const [rulesTab, setRulesTab] = useState<RulesTab>('slots');
+  useEffect(() => {
+    if (page === 'hub' && (wanted === 'connections' || wanted === 'gates' || wanted === 'bases')) setHubTab(wanted);
+    if (page === 'rules' && (wanted === 'slots' || wanted === 'rights')) setRulesTab(wanted);
+  }, [page, wanted]);
+  useEffect(() => setEditing(null), [page]);
+  // Hub & bases: the hub or one of the bases (Phase 7.4).
   const [station, setStation] = useState(airline?.hubId ?? '');
+  const title = t(`nav.${page === 'network' ? 'routes' : page}`);
 
   if (!game || !airline) {
     return (
       <div className="screen">
-        <h1 className="screen__title">{t('network.title')}</h1>
-        <Panel title={t('network.title')}>
+        <h1 className="screen__title">{title}</h1>
+        <Panel title={title}>
           <p className="muted">{t('fleet.noGame')}</p>
           <a href={hrefFor('new')} className="button button--primary">
             {t('ops.newGame')}
@@ -127,10 +150,11 @@ export function NetworkScreen() {
     if (!window.confirm(t('timetable.switchConfirm'))) return;
     await sendCommand({ type: 'SetScheduling', airlineId: airline.id, payload: { scheduling: 'detailed' } });
   };
+  const stationId = stationsOf(airline).includes(station) ? station : airline.hubId;
 
   return (
     <div className="screen">
-      <h1 className="screen__title">{t('network.title')}</h1>
+      <h1 className="screen__title">{title}</h1>
       {editing ? (
         <RoutePlanner
           key={editing.mode === 'edit' ? editing.routeId : 'new'}
@@ -139,7 +163,7 @@ export function NetworkScreen() {
           route={editing.mode === 'edit' ? game.routes[editing.routeId] : undefined}
           onDone={() => setEditing(null)}
         />
-      ) : (
+      ) : page === 'network' ? (
         <>
           <div className="toolbar-row">
             <p className="muted">{t(detailed ? 'network.introDetailed' : 'network.intro')}</p>
@@ -148,27 +172,26 @@ export function NetworkScreen() {
                 {t('network.open')}
               </button>
             ) : (
-              <a href={hrefFor('fleet')} className="button button--primary">
+              <a href={hrefFor('acquire')} className="button button--primary">
                 {t('ops.leaseFirst')}
               </a>
             )}
           </div>
+          {routes.length === 0 ? (
+            <Panel title={t('network.routes')}>
+              <p className="muted">{t('network.empty')}</p>
+            </Panel>
+          ) : (
+            <ul className="cards">
+              {routes.map((route) => (
+                <RouteCard key={route.id} game={game} airline={airline} route={route} onEdit={() => setEditing({ mode: 'edit', routeId: route.id })} />
+              ))}
+            </ul>
+          )}
+        </>
+      ) : !engineWorld ? null : page === 'timetable' ? (
+        <>
           <div className="toolbar-row">
-            <Segmented
-              label={t('network.title')}
-              value={tab}
-              options={[
-                { value: 'routes', label: t('network.routes') },
-                { value: 'timetable', label: t('timetable.board') },
-                { value: 'connections', label: t('connections.tab') },
-                { value: 'slots', label: t('slots.tab') },
-                { value: 'hub', label: t('hub.tab') },
-                { value: 'bases', label: t('bases.tab') },
-                { value: 'rights', label: t('rights.tab') },
-                { value: 'fares', label: t('fares.tab') },
-              ]}
-              onChange={setTab}
-            />
             <span className="muted small">
               {t(`timetable.mode.${game.options.scheduling}`)}
               {!detailed && (
@@ -181,48 +204,55 @@ export function NetworkScreen() {
               )}
             </span>
           </div>
-          {tab === 'timetable' && engineWorld ? (
-            <>
-              <Panel title={t('occ.subfleetsTitle')} code="ROT">
-                <p className="small muted">{t('occ.rotationsIntro')}</p>
-                <SubfleetTable game={game} world={engineWorld} airline={airline} />
-              </Panel>
-              <Panel title={t('timetable.board')} code="FIDS">
-                <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
-              </Panel>
-            </>
-          ) : (tab === 'connections' || tab === 'hub') && engineWorld ? (
-            <>
-              {(airline.bases?.length ?? 0) > 0 && (
-                <div className="toolbar-row">
-                  <Segmented label={t('bases.station')} value={stationsOf(airline).includes(station) ? station : airline.hubId} options={stationsOf(airline).map((id) => ({ value: id, label: code(id) }))} onChange={setStation} />
-                </div>
-              )}
-              {tab === 'connections' ? (
-                <ConnectionsView game={game} world={engineWorld} airline={airline} code={code} airportId={stationsOf(airline).includes(station) ? station : airline.hubId} />
-              ) : (
-                <HubView game={game} world={engineWorld} airline={airline} airportId={stationsOf(airline).includes(station) ? station : airline.hubId} />
-              )}
-            </>
-          ) : tab === 'slots' && engineWorld ? (
-            <SlotsView game={game} world={engineWorld} airline={airline} code={code} />
-          ) : tab === 'fares' && engineWorld ? (
-            <FaresView game={game} world={engineWorld} airline={airline} code={code} />
-          ) : tab === 'rights' && engineWorld ? (
-            <RightsView game={game} world={engineWorld} airline={airline} />
-          ) : tab === 'bases' && engineWorld ? (
-            <BasesView game={game} world={engineWorld} airline={airline} code={code} />
-          ) : routes.length === 0 ? (
-            <Panel title={t('network.routes')}>
-              <p className="muted">{t('network.empty')}</p>
-            </Panel>
+          <Panel title={t('occ.subfleetsTitle')} code="ROT">
+            <p className="small muted">{t('occ.rotationsIntro')}</p>
+            <SubfleetTable game={game} world={engineWorld} airline={airline} />
+          </Panel>
+          <Panel title={t('timetable.board')} code="FIDS">
+            <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
+          </Panel>
+        </>
+      ) : page === 'fares' ? (
+        <FaresView game={game} world={engineWorld} airline={airline} code={code} />
+      ) : page === 'hub' ? (
+        <>
+          <div className="toolbar-row">
+            <Segmented<HubTab>
+              label={t('nav.hub')}
+              value={hubTab}
+              options={[
+                { value: 'connections', label: t('connections.tab') },
+                { value: 'gates', label: t('hub.tab') },
+                { value: 'bases', label: t('bases.tab') },
+              ]}
+              onChange={setHubTab}
+            />
+            {hubTab !== 'bases' && (airline.bases?.length ?? 0) > 0 && (
+              <Segmented label={t('bases.station')} value={stationId} options={stationsOf(airline).map((id) => ({ value: id, label: code(id) }))} onChange={setStation} />
+            )}
+          </div>
+          {hubTab === 'connections' ? (
+            <ConnectionsView game={game} world={engineWorld} airline={airline} code={code} airportId={stationId} />
+          ) : hubTab === 'gates' ? (
+            <HubView game={game} world={engineWorld} airline={airline} airportId={stationId} />
           ) : (
-            <ul className="cards">
-              {routes.map((route) => (
-                <RouteCard key={route.id} game={game} airline={airline} route={route} onEdit={() => setEditing({ mode: 'edit', routeId: route.id })} />
-              ))}
-            </ul>
+            <BasesView game={game} world={engineWorld} airline={airline} code={code} />
           )}
+        </>
+      ) : (
+        <>
+          <div className="toolbar-row">
+            <Segmented<RulesTab>
+              label={t('nav.rules')}
+              value={rulesTab}
+              options={[
+                { value: 'slots', label: t('slots.tab') },
+                { value: 'rights', label: t('rights.tab') },
+              ]}
+              onChange={setRulesTab}
+            />
+          </div>
+          {rulesTab === 'slots' ? <SlotsView game={game} world={engineWorld} airline={airline} code={code} /> : <RightsView game={game} world={engineWorld} airline={airline} />}
         </>
       )}
     </div>

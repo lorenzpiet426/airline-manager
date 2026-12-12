@@ -4,8 +4,6 @@ import { GuidePanel } from '../help/GuidePanel';
 import { groupIds } from '../../engine/group';
 import type { GameState } from '../../engine/state';
 import { useEffect, useState } from 'react';
-import { AircraftSide } from '../livery/AircraftSide';
-import { currentLivery } from '../../engine/livery';
 import { useTranslation } from 'react-i18next';
 import { FlapBoard } from '../components/FlapBoard';
 import { Panel } from '../components/Panel';
@@ -24,13 +22,15 @@ import { usePlayer } from '../game/usePlayer';
 import { useBooting } from '../../game/store';
 import { useGameWorld } from '../game/useEngineWorld';
 import { useSettings } from '../../settings/settings';
-import { formatMoney } from '../../i18n/format';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor } from '../navigation';
 
 type Level = 'normal' | 'caution' | 'info';
-type OpsTab = 'overview' | 'kpi' | 'departures' | 'occ' | 'messages' | 'news' | 'world' | 'airline';
+// Below the overview, one list at a time (2026-12-12: seven tabs became four; the phone has the tiles as a fifth).
+type OpsTab = 'overview' | 'kpi' | 'today' | 'messages' | 'world';
+/** Tabs remembered from before the change. */
+const OLD_TAB: Record<string, OpsTab> = { departures: 'today', occ: 'today', news: 'messages', airline: 'kpi' };
 
 /** Offline readiness = a service worker controls the page (it caches the game files). */
 function useOfflineState(): 'ready' | 'pending' | 'unsupported' {
@@ -46,34 +46,13 @@ function useOfflineState(): 'ready' | 'pending' | 'unsupported' {
   return ready ? 'ready' : 'pending';
 }
 
-export function OpsScreen() {
+/** The device checklist (language, theme, offline play, installed): on Ops before a game, in Settings during one. */
+export function DeviceStatus() {
   const { t } = useTranslation();
   const settings = useSettings();
   const theme = useResolvedTheme();
   const offline = useOfflineState();
   const installed = useMediaQuery('(display-mode: standalone)');
-  const isWide = useMediaQuery('(min-width: 768px)');
-  const booting = useBooting();
-  const { game, airline } = usePlayer();
-  const world = useGameWorld();
-  const engineWorld = useEngineWorld();
-  // The long lists below the overview, one at a time (the choice is remembered on this device).
-  const [tab, setTab] = useState<OpsTab>(() => {
-    try {
-      return (localStorage.getItem('am.opsTab') as OpsTab | null) ?? 'kpi';
-    } catch {
-      return 'kpi';
-    }
-  });
-  const chooseTab = (v: OpsTab) => {
-    setTab(v);
-    try {
-      localStorage.setItem('am.opsTab', v);
-    } catch {
-      /* private mode: not remembered */
-    }
-  };
-
   // Status lines use cockpit (ECAM) colours: green = normal, amber = caution, cyan = info.
   const checks: { label: string; value: string; level: Level }[] = [
     { label: t('ops.checkLanguage'), value: t(`lang.${settings.language}`), level: 'normal' },
@@ -84,13 +63,7 @@ export function OpsScreen() {
     },
     {
       label: t('ops.checkOffline'),
-      value: t(
-        offline === 'ready'
-          ? 'ops.offlineReady'
-          : offline === 'pending'
-            ? 'ops.offlinePending'
-            : 'ops.offlineUnsupported',
-      ),
+      value: t(offline === 'ready' ? 'ops.offlineReady' : offline === 'pending' ? 'ops.offlinePending' : 'ops.offlineUnsupported'),
       level: offline === 'ready' ? 'normal' : 'caution',
     },
     {
@@ -99,8 +72,7 @@ export function OpsScreen() {
       level: installed ? 'normal' : 'info',
     },
   ];
-
-  const statusPanel = (
+  return (
     <Panel title={t('ops.checksTitle')} code="STS">
       <ul className="checklist">
         {checks.map((check) => (
@@ -113,6 +85,35 @@ export function OpsScreen() {
       </ul>
     </Panel>
   );
+}
+
+export function OpsScreen() {
+  const { t } = useTranslation();
+  const isWide = useMediaQuery('(min-width: 768px)');
+  const booting = useBooting();
+  const { game, airline } = usePlayer();
+  const world = useGameWorld();
+  const engineWorld = useEngineWorld();
+  // The long lists below the overview, one at a time (the choice is remembered on this device).
+  const [tab, setTab] = useState<OpsTab>(() => {
+    try {
+      const saved = localStorage.getItem('am.opsTab') ?? 'kpi';
+      return OLD_TAB[saved] ?? (saved as OpsTab);
+    } catch {
+      return 'kpi';
+    }
+  });
+  const [messageKind, setMessageKind] = useState<'yours' | 'news'>('yours');
+  const chooseTab = (v: OpsTab) => {
+    setTab(v);
+    try {
+      localStorage.setItem('am.opsTab', v);
+    } catch {
+      /* private mode: not remembered */
+    }
+  };
+
+  const statusPanel = <DeviceStatus />;
 
   if (!game || !airline) {
     return (
@@ -135,12 +136,8 @@ export function OpsScreen() {
 
   const hub = world?.airportById.get(airline.hubId);
   const hubCode = hub?.iata ?? airline.hubId;
-  const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
-  const active = fleet.filter((a) => a.status === 'active').length;
-  const delivering = fleet.length - active;
-  const negative = airline.cash.amount < 0;
   // On the phone the tiles are a tab of their own (key numbers and the action list come first).
-  const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'departures', 'occ', 'messages', 'news', 'world', 'airline'];
+  const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'today', 'messages', 'world'];
   const shown = tabs.includes(tab) ? tab : 'kpi';
 
   return (
@@ -188,20 +185,30 @@ export function OpsScreen() {
             <Dashboard game={game} airline={airline} />
           </Panel>
         )}
-        {shown === 'departures' && engineWorld && (
-          <Panel title={t('board.title')} code="FIDS" className="panel--wide">
-            <DeparturesBoard game={game} world={engineWorld} airline={airline} />
-          </Panel>
+        {shown === 'today' && engineWorld && (
+          <>
+            <Panel title={t('board.title')} code="FIDS" className="panel--wide">
+              <DeparturesBoard game={game} world={engineWorld} airline={airline} />
+            </Panel>
+            <OccPanel game={game} world={engineWorld} airline={airline} />
+          </>
         )}
-        {shown === 'occ' && engineWorld && <OccPanel game={game} world={engineWorld} airline={airline} />}
         {shown === 'messages' && (
-          <Panel title={t('ops.messagesTitle')} code="ACARS" className="panel--wide">
-            <GroupMessages game={game} airlineId={airline.id} world={world} />
-          </Panel>
-        )}
-        {shown === 'news' && (
-          <Panel title={t('ops.newsTitle')} code="NEWS" className="panel--wide">
-            <MessageLog messages={game.messages.filter((m) => m.airlineId === null)} world={world} limit={12} />
+          <Panel title={t(messageKind === 'yours' ? 'ops.messagesTitle' : 'ops.newsTitle')} code={messageKind === 'yours' ? 'ACARS' : 'NEWS'} className="panel--wide">
+            <Segmented<'yours' | 'news'>
+              label={t('overview.tab.messages')}
+              value={messageKind}
+              options={[
+                { value: 'yours', label: t('overview.messagesYours') },
+                { value: 'news', label: t('overview.messagesNews') },
+              ]}
+              onChange={setMessageKind}
+            />
+            {messageKind === 'yours' ? (
+              <GroupMessages game={game} airlineId={airline.id} world={world} />
+            ) : (
+              <MessageLog messages={game.messages.filter((m) => m.airlineId === null)} world={world} limit={12} />
+            )}
           </Panel>
         )}
         {shown === 'world' && engineWorld && game.world && (
@@ -213,38 +220,6 @@ export function OpsScreen() {
           <Panel title={t('reputation.title')} code="REP" className="panel--wide">
             <ReputationPanel rep={game.reputation[airline.id]!} />
           </Panel>
-        )}
-        {shown === 'airline' && (
-          <>
-            <Panel title={t('ops.airlineTitle')} code={`${airline.iata} / ${airline.icao}`}>
-              <div className="airline-card">
-                <a href={hrefFor('livery')} className="airline-card__tail" aria-label={t('livery.design')}>
-                  <AircraftSide livery={currentLivery(airline)} typeId="A20N" crop="tail" className="fleet-tail" />
-                </a>
-                <div className="airline-card__text">
-                  <span className="airline-card__name">{airline.name}</span>
-                  <span className="muted">
-                    {t('ops.hub')}: <span className="mono">{hubCode}</span> {hub ? `· ${hub.city}` : ''}
-                  </span>
-                </div>
-              </div>
-              <dl className="facts">
-                <dt>{t('ops.cash')}</dt>
-                <dd className={`mono ${negative ? 'text--warning' : 'text--normal'}`}>{formatMoney(settings.language, airline.cash, false)}</dd>
-                <dt>{t('ops.fleet')}</dt>
-                <dd>{t('ops.fleetCount', { active, delivering })}</dd>
-              </dl>
-              <a href={hrefFor('fleet')} className="button button--primary">
-                {fleet.length ? t('ops.toFleet') : t('ops.leaseFirst')}
-              </a>
-            </Panel>
-            <Panel title={t('ops.clockTitle')} code={t(`ops.mode.${game.options.timeMode}`)}>
-              <GameClock />
-              <SimControls />
-              <p className="muted small">{t(`ops.modeHint.${game.options.timeMode}`)}</p>
-            </Panel>
-            {statusPanel}
-          </>
         )}
       </div>
     </div>

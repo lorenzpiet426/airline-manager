@@ -185,7 +185,7 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
           <a className="button button--small" href={hrefFor('fleet')}>
             {t('overview.toFleet')}
           </a>
-          <a className="button button--small" href={hrefFor('fleet', { tab: 'crew' })}>
+          <a className="button button--small" href={hrefFor('crews')}>
             {t('overview.toCrews')}
           </a>
         </div>

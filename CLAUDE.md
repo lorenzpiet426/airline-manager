@@ -668,6 +668,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Clearer layout, step 1: the game is grouped into areas** (Ops, Network, Fleet & people, Commercial, Company, World; plus Map, Saves, Data sources, Settings). The sidebar and phone tabs show areas; each area opens on an **overview** (what needs you there, key numbers, "where to look" cards saying what each place is for and when to check it); a strip at the top lists the area's screens. Phone tabs: Ops · Map · Network · Fleet · More (More = the other areas by section) | Owner: "I just press next week and follow the managers because I don't know where and what to check"; 22 screens side by side in build order. Owner chose overview-first and both devices equally, grouping left to Claude. Next steps: help for terms, a guided first game, then 5 (smaller download) and 7 (weather) |
 | 2026-12-12 | **Clearer layout, step 2: help** — a **glossary** of 68 airline terms (plain words + how real airlines use them, with real figures), **tappable terms** (dotted underline, popup, link to the glossary) and a **"?" guide on every screen** (what it is for, how to read it, what good looks like, usual next step) | Owner choice (all recommended) |
 | 2026-12-12 | **Clearer layout, step 3: guided game** — a **first-steps checklist** on Ops (founders' plans, first aircraft, crews, first route, let time run, first full week, read the result; each ticks itself off, explains why, and "Show me" opens the screen and highlights what to press), then a **weekly routine** (result, losing routes, full routes, idle aircraft, crews, proposals, cash: amber when it needs you, ✓ when looked at this week); **on for new start-ups**, off for takeovers and scenarios, switchable in Settings per game | Owner choice (all recommended) |
+| 2026-12-12 | **Clearer layout, step 4: busy screens split** — Network's 8 tabs → 5 screens in its area strip (Routes · Timetable · Fares · Hub & bases (connections, gates and lounges, bases) · Slots & rights); Fleet's 7 tabs → My fleet · Get aircraft (lease / buy used / order new) · Cabins & maintenance · Crews (next to Management and Livery); Ops below the overview 7 tabs → 4 (Key figures · Today (departures + ops control) · Messages (yours / world news) · World and reputation); the airline card left Ops, the device checklist moved to Settings | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2027,6 +2028,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 114 (clearer layout, step 4: busy screens split) ✅
+- New routes `timetable`, `fares`, `hub`, `rules` (NetworkScreen `page`, sub-tabs `?tab=connections|gates|bases`,
+  `?tab=slots|rights`) and `acquire`, `maintenance`, `crews` (FleetScreen `page`, `?tab=market|buy|order`,
+  `?tab=maint|cabins`); `network` = Routes, `fleet` = My fleet. Old links (`#/network?tab=…`, `#/fleet?tab=…`) are
+  redirected (`OLD_TABS`); deep links in opsSummary, OpsOverview, AreaScreen, guide, Cargo updated.
+- Ops tabs `kpi`, `today`, `messages` (yours / world news), `world` (old remembered tabs mapped); `DeviceStatus`
+  (OpsScreen.tsx) also in Settings. AreaStrip scrolls the current screen into view on phones.
+- Help guides for the 7 new screens (EN/DE). Verified in the browser (desktop + phone 375 px, old links redirect).
+- **Next:** feature 5 (smaller download) and 7 (detailed weather), as agreed.
 
 ### 2026-12-12 — Session 113 (clearer layout, step 3: guided game) ✅
 - `src/ui/help/guide.ts` (pure: `firstSteps`, `weeklyRoutine`, `guideByDefault`, `weekOf`), `guideStore.ts` (per game on

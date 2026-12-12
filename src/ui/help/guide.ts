@@ -41,9 +41,9 @@ export function firstSteps(game: GameState, airline: Airline, seen: Seen): First
   const flown = firstFlownWeek(game, airline);
   return [
     { id: 'plans', route: 'management', target: 'inbox', done: seen.management !== undefined || fleet.length > 0 },
-    { id: 'aircraft', route: 'fleet', query: { tab: 'market' }, target: 'lease', done: fleet.length > 0 },
-    { id: 'crews', route: 'fleet', query: { tab: 'crew' }, target: 'crews', done: f.pilots + f.training > 0 },
-    { id: 'route', route: 'network', query: { tab: 'routes' }, target: 'openRoute', done: routes.length > 0 || planned },
+    { id: 'aircraft', route: 'acquire', target: 'lease', done: fleet.length > 0 },
+    { id: 'crews', route: 'crews', target: 'crews', done: f.pilots + f.training > 0 },
+    { id: 'route', route: 'network', target: 'openRoute', done: routes.length > 0 || planned },
     { id: 'arrive', route: 'ops', target: 'time', done: f.active > 0 && routes.length > 0 },
     { id: 'week', route: 'ops', target: 'time', done: flown !== null },
     { id: 'result', route: 'finance', target: 'pnl', done: flown !== null && (seen.finance ?? -Infinity) >= flown + WEEK },
@@ -73,10 +73,10 @@ export function weeklyRoutine(game: GameState, world: EngineWorld | null, airlin
   const runway = result !== null && result < 0 ? Math.floor(m.cash.amount / -result) : null;
   return [
     { id: 'result', route: 'finance', target: 'pnl', needs: result !== null && result < 0, params: { value: Math.abs(Math.round(result ?? 0)) } },
-    { id: 'losing', route: 'network', query: { tab: 'routes' }, needs: losing > 0, params: { count: losing } },
-    { id: 'full', route: 'network', query: { tab: 'fares' }, needs: full > 0, params: { count: full } },
-    { id: 'idle', route: 'fleet', query: { tab: 'fleet' }, needs: f.idle > 0, params: { count: f.idle } },
-    { id: 'crews', route: 'fleet', query: { tab: 'crew' }, target: 'crews', needs: short > 0, params: { count: short } },
+    { id: 'losing', route: 'network', needs: losing > 0, params: { count: losing } },
+    { id: 'full', route: 'fares', needs: full > 0, params: { count: full } },
+    { id: 'idle', route: 'fleet', needs: f.idle > 0, params: { count: f.idle } },
+    { id: 'crews', route: 'crews', target: 'crews', needs: short > 0, params: { count: short } },
     { id: 'proposals', route: 'management', target: 'inbox', needs: proposals > 0, params: { count: proposals } },
     { id: 'cash', route: 'finance', needs: m.cash.amount < 0 || (runway !== null && runway < 12), params: { weeks: Math.max(0, runway ?? 0) } },
   ];

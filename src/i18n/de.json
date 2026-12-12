@@ -34,7 +34,16 @@
     "rankings": "Rankings",
     "achievements": "Erfolge",
     "overview": "Überblick",
-    "help": "Hilfe"
+    "help": "Hilfe",
+    "routes": "Strecken",
+    "myFleet": "Meine Flotte",
+    "timetable": "Flugplan",
+    "fares": "Preise",
+    "hub": "Drehkreuz & Basen",
+    "rules": "Slots & Rechte",
+    "acquire": "Flugzeuge holen",
+    "maintenance": "Kabinen & Wartung",
+    "crews": "Crews"
   },
   "status": {
     "sim": "SIM",
@@ -242,7 +251,7 @@
     "gatesRented": "{{remote}} weitere Außenpositionen in {{airport}} gemietet (jetzt {{total}} Gates) für den neuen Flugplan.",
     "loungeOrdered": "Deine neue Lounge in {{airport}} ({{seats}} Plätze) wird gebaut.",
     "loungeReady": "Deine Lounge in {{airport}} ist offen.",
-    "baseOpened": "Deine neue Basis in {{airport}} ist offen: Stationiere Flugzeuge dort unter Netz → Basen.",
+    "baseOpened": "Deine neue Basis in {{airport}} ist offen: Stationiere Flugzeuge dort unter Netz → Drehkreuz & Basen → Basen.",
     "crewReady_one": "{{count}} Crewmitglied in {{airport}} hat die Ausbildung abgeschlossen und fliegt ab jetzt.",
     "crewReady_other": "{{count}} Crewmitglieder in {{airport}} haben die Ausbildung abgeschlossen und fliegen ab jetzt.",
     "crewLeft_one": "{{count}} Crewmitglied hat diesen Monat gekündigt. Gehalt und Arbeitsmarkt bestimmen, wie viele gehen.",
@@ -333,7 +342,7 @@
     "planWaitsRights": "{{registration}} ist bereit für {{routes}}; die Designierungen sind noch nicht erteilt, daher öffnen die Strecken nach der Antwort der Regierungen (bis {{date}}).",
     "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
     "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan).",
-    "planRoutesFailedSlots": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen: {{airport}} hat keine freien Slots für {{route}}. Kaufe Slots oder beantrage sie für die nächste Saison (Netz → Slots), oder setze das Flugzeug auf andere Strecken.",
+    "planRoutesFailedSlots": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen: {{airport}} hat keine freien Slots für {{route}}. Kaufe Slots oder beantrage sie für die nächste Saison (Netz → Slots & Rechte), oder setze das Flugzeug auf andere Strecken.",
     "planRoutesFailed": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen (zuerst: {{route}}). Die Netzplanung sucht andere Arbeit dafür.",
     "subsidiaryFounded": "{{name}} in {{hub}} gegründet, {{capital}} von der Muttergesellschaft. Das Luftverkehrsbetreiberzeugnis kommt am {{date}}: bis dahin kann sie Flugzeuge leasen und Crews einstellen, aber nicht fliegen.",
     "certificateReady": "{{name}} hat ihr Luftverkehrsbetreiberzeugnis: Sie darf jetzt fliegen.",
@@ -2323,7 +2332,7 @@
     "cancelled": "Gestrichen",
     "onTimeYesterday": "Pünktlich gestern",
     "grounded": "Flugzeuge am Boden (Checks, Reparaturen)",
-    "opsNote": "Jeder Flug mit Status: Reiter „Abflüge“ unten.",
+    "opsNote": "Jeder Flug mit Status: Reiter „Heute“ unten.",
     "routes": "Strecken",
     "best": "Beste (letzte Woche)",
     "worst": "Schwächste",
@@ -2347,13 +2356,12 @@
     "tab": {
       "overview": "Übersicht",
       "kpi": "Kennzahlen",
-      "departures": "Abflüge",
+      "today": "Heute",
       "messages": "Meldungen",
-      "news": "Weltnachrichten",
-      "world": "Welt und Ruf",
-      "airline": "Airline",
-      "occ": "Einsatzsteuerung"
-    }
+      "world": "Welt und Ruf"
+    },
+    "messagesYours": "Deine",
+    "messagesNews": "Weltnachrichten"
   },
   "business": {
     "title": "Geschäftsmodell",
@@ -2689,7 +2697,7 @@
     "priceNow": "Derselbe Preis in Dollar von {{year}}",
     "priceNote": "Listenpreise sind im Geld ihrer Zeit angegeben und mit dem US-Verbraucherpreisindex umgerechnet (BLS, gemeinfrei). Airlines zahlten nach Rabatten meist viel weniger.",
     "inGame": "In deinem Spiel",
-    "orderable": "Kann neu beim Hersteller bestellt werden (Flotte → Neu bestellen).",
+    "orderable": "Kann neu beim Hersteller bestellt werden (Flotte & Personal → Flugzeuge holen → Neu bestellen).",
     "marketOnly": "Wird nicht mehr gebaut, fliegt aber noch: gebrauchte Flugzeuge können auf dem Leasing- und Gebrauchtmarkt auftauchen.",
     "freighterLater": "Ein Frachter: Frachtflüge kommen in einer späteren Phase.",
     "historical": "Im Jahr deines Spiels nicht gebaut oder geflogen. Starte ein Spiel in den Jahren, in denen er flog (Neues Spiel → Startjahr), um ihn zu leasen oder zu kaufen.",
@@ -5113,16 +5121,16 @@
         "next": "Öffne die Karten, deren Prüfung fällig ist, z. B. jede Woche Strecken und Crews."
       },
       "network": {
-        "what": "Wohin du fliegst: Strecken, Flugplan, Preise, Umsteigen am Drehkreuz, Slots, Gates, Basen und Verkehrsrechte (Tabs oben).",
-        "read": "Strecken: Passagiere, [[loadFactor|Auslastung]] und Ergebnis jeder Strecke der letzten Woche (rot = Verlust). Flugplan: jeder Abflug nach Flugzeug. Preise: Preise und [[fareBuckets|Buchungsklassen]]. Umsteigen: [[transfer|Umsteiger]] und [[wave|Wellen]].",
+        "what": "Deine Strecken: wohin du fliegst, wie voll die Flüge waren und was jede Strecke letzte Woche verdient hat. Hier eröffnest du neue Strecken.",
+        "read": "Jede Karte zeigt Passagiere, [[loadFactor|Auslastung]] und Ergebnis der letzten Woche (rot = Verlust), Flugzeuge und Abflüge. „Bearbeiten“ öffnet die Planung mit der Prognose.",
         "good": "Die meisten Strecken über etwa 75 % voll und im Plus; neue Strecken dürfen in der Anlaufzeit (etwa 8 Wochen) verlieren.",
-        "next": "Strecken, die monatelang verlieren, kürzen oder schließen; wo Flüge immer voll sind, Flüge dazu oder Preise rauf."
+        "next": "Strecken, die monatelang verlieren, kürzen oder schließen; wo Flüge immer voll sind, Flüge dazu oder Preise rauf (Preise)."
       },
       "fleet": {
-        "what": "Deine Flugzeuge und alles dazu: Flotte, Kabinen, Wartung, Crews und die Märkte zum Leasen, Kaufen oder Bestellen (Tabs oben).",
-        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. Der Tab Crews zeigt Piloten und Kabinenpersonal je Basis gegen den Bedarf des Flugplans.",
-        "good": "Keine Flugzeuge ohne Flüge, keine fehlenden Crews, schwere Checks in der ruhigen Saison.",
-        "next": "Flugzeugen ohne Flüge Strecken geben (Netz) oder sie zurückgeben/verkaufen; Crews einstellen oder schulen, bevor neue Flugzeuge kommen."
+        "what": "Deine Flugzeuge: wo jedes fliegt, wie ausgelastet es ist, was es kostet und wann der nächste Check fällig ist.",
+        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. „Woche zeigen“ zeichnet seinen Umlauf.",
+        "good": "Keine Flugzeuge ohne Flüge, hohe Wochenstunden, Leasings enden nur, wenn du es planst.",
+        "next": "Flugzeugen ohne Flüge Strecken geben (Strecken) oder sie zurückgeben/verkaufen; weitere Flugzeuge unter Flugzeuge holen."
       },
       "finance": {
         "what": "Die Bücher: [[pnl|Gewinn und Verlust]] nach Woche, Monat, Quartal oder Jahr, die [[balanceSheet|Bilanz]], Kredite, [[hedging|Absicherung]], Klimakosten und Steuern.",
@@ -5229,6 +5237,48 @@
         "what": "Ein neues Spiel starten: eine Airline gründen, eine echte übernehmen oder ein Ziel-Szenario spielen.",
         "read": "Wähle Drehkreuz, Startjahr, Geschäftsmodell, Geld und Zeitmodus. Der realistische Modus passt für die meisten; Hardcore bringt mehr Detail.",
         "next": "Neu im Spiel? Eine Gründung in Wien mit Standard-Kapital und rundenbasierter Zeit ist ein gutes erstes Spiel."
+      },
+      "timetable": {
+        "what": "Jeder Abflug der Woche nach Flugzeug und die Umläufe („Linien“), die jeder Flugzeugtyp fliegt.",
+        "read": "Die Umlauf-Tabelle zeigt, wie viele Flugzeuge jede Unterflotte braucht und wie viele sie hat. Die Tafel listet jeden Flug mit Tagen und Zeiten (Ortszeit).",
+        "good": "Jedes Flugzeug den Großteil des Tages im Einsatz, keiner Unterflotte fehlen Flugzeuge, erste Abflüge früh, letzte Ankünfte vor der Nacht.",
+        "next": "Zeiten oder Tage in der Planung einer Strecke ändern (Strecken → Bearbeiten)."
+      },
+      "fares": {
+        "what": "Deine Preise: die [[fareBuckets|Buchungsklassen]] je Kabine, Sitzgrenzen je Strecke, ein Preis je Flug und wie sich die nächsten zwei Wochen verkaufen.",
+        "read": "Kommende Flüge zeigen verkaufte Sitze je Buchungsklasse. Klassen, die früh ausverkauft sind, sind zu billig; Flüge, die leer bleiben, zu teuer oder schlecht gelegt.",
+        "good": "Flüge füllen sich auf etwa 80 %, die billigen Klassen schließen einige Wochen vor Abflug.",
+        "next": "Auf vollen Strecken Preise rauf oder billige Sitze kürzen; wo Flüge halb leer fliegen, Preise runter."
+      },
+      "hub": {
+        "what": "Deine Stationen: [[transfer|Umsteiger]] am Drehkreuz, Gates und Lounges, und Crew-[[base|Basen]] außerhalb des Drehkreuzes.",
+        "read": "Umsteigen: Ankünfte oben, Abflüge unten, je Stunde; gute [[wave|Wellen]] zeigen Ankünfte kurz vor den Abflügen. Gates und Lounges: Flugzeuge am Boden gegen deine Gates. Basen: jede Station mit ihren Flugzeugen und Strecken.",
+        "good": "Ankünfte und Abflüge in Wellen, die meisten Flugzeuge an Gebäude-Gates, eine Lounge, wo viele Geschäftsreisende fliegen.",
+        "next": "Flüge in die Wellen legen; mit wachsendem Drehkreuz Gates mieten oder eine Lounge bauen; eine Basis für Strecken eröffnen, die nicht am Drehkreuz beginnen."
+      },
+      "rules": {
+        "what": "Die Regeln, wo und wann du fliegen darfst: [[slot|Slots]] an vollen Flughäfen, Nachtregeln und Verkehrsrechte zwischen Ländern.",
+        "read": "Slots: was du je Tag hältst und brauchst und wie viel du diese Saison genutzt hast (80 % oder sie sind weg). Verkehrsrechte: deine Benennungen und die Wochengrenzen jedes Abkommens.",
+        "good": "Jeder Flug hat seine Slots und Rechte; du nutzt mindestens 80 % deiner Slots.",
+        "next": "Slots vor einer neuen Saison beantragen oder kaufen, wo erlaubt; vor Strecken in Länder ohne Open Skies eine Benennung beantragen."
+      },
+      "acquire": {
+        "what": "Die Märkte für Flugzeuge: von Leasinggebern leasen, gebraucht kaufen oder neu beim Hersteller bestellen.",
+        "read": "Jedes Angebot zeigt das Flugzeug, Sitze und Kabine, wann es kommen kann und was es im Monat oder im Kauf kostet. Gelbe Hinweise warnen, wenn die Piste deines Drehkreuzes zu kurz ist.",
+        "good": "Ein Flugzeug, dessen Größe zu den geplanten Strecken passt und das kommt, wenn deine Crews bereit sind.",
+        "next": "Nach dem Leasen oder Kaufen Crews prüfen: Einstellen und Musterberechtigungen dauern Wochen."
+      },
+      "maintenance": {
+        "what": "Flugzeuge in der Luft halten: der Check-Plan (A-, C- und D-Checks), deine eigene Halle und die Kabinen-Layouts je Flugzeugtyp.",
+        "read": "Wartung: die nächsten Checks jedes Flugzeugs und wann es ausfällt; schwere Checks in die ruhige Saison legen. Kabinen: deine Standard-Layouts und welche Flugzeuge noch die Kabine einer anderen Airline haben.",
+        "good": "Schwere Checks im Winter, nie zwei Flugzeuge desselben Typs gleichzeitig weg, jedes Flugzeug im Standard-Layout.",
+        "next": "Checks aus dem Sommer verschieben; fremde Kabinen mit dem nächsten schweren Check umbauen (kostet keine zusätzlichen Tage)."
+      },
+      "crews": {
+        "what": "Deine Piloten und Flugbegleiter je Basis gegen den Bedarf des Flugplans, dazu die Tarifverträge mit den Gewerkschaften.",
+        "read": "Jede Basis zeigt Crews, die du hast und brauchst, je Flugzeugfamilie; rot = zu wenig (Flüge fallen aus). Leute in Ausbildung stehen mit dem Tag, an dem sie fertig sind.",
+        "good": "Keine fehlenden Crews, eine kleine Reserve, Verträge, die nicht in deiner Hochsaison enden.",
+        "next": "Vor neuen Flugzeugen einstellen oder schulen (etwa 7 Wochen); Leih-Crews füllen kurze Lücken zu Mehrkosten."
       }
     }
   },

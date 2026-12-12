@@ -6,6 +6,7 @@ import { usePlayer } from '../game/usePlayer';
 import { useGuideOn } from '../help/GuidePanel';
 import { guideKey, setGuideOn } from '../help/guideStore';
 import { hrefFor } from '../navigation';
+import { DeviceStatus } from './OpsScreen';
 import { sendCommand } from '../../game/store';
 import { formatGameDate } from '../../i18n/format';
 import { fromDate, toDate } from '../../engine/time';
@@ -95,6 +96,8 @@ export function SettingsScreen() {
           <p className="muted">{t('settings.noGame')}</p>
         )}
       </Panel>
+
+      <DeviceStatus />
 
       <Panel title={t('settings.about')} code="INFO">
         <dl className="facts">

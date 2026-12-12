@@ -44,12 +44,12 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // People.
   if (world) {
     const short = [...crewShortages(game, world, airline.id).values()].filter((x) => x > 0).length;
-    if (short) add('warning', 'crewShort', { count: short }, 'fleet', { tab: 'crew' });
+    if (short) add('warning', 'crewShort', { count: short }, 'crews');
   }
   for (const a of Object.values(airline.labour ?? {})) {
     const strike = a.strikes.find((s) => s.until > game.time);
-    if (strike) add('warning', 'strike', { group: a.group, country: a.country }, 'fleet', { tab: 'crew' });
-    else if (a.talks) add('caution', 'talks', { group: a.group, country: a.country }, 'fleet', { tab: 'crew' });
+    if (strike) add('warning', 'strike', { group: a.group, country: a.country }, 'crews');
+    else if (a.talks) add('caution', 'talks', { group: a.group, country: a.country }, 'crews');
   }
   // Managers.
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;

@@ -44,9 +44,16 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
         </Suspense>
       );
     case 'network':
-      return <NetworkScreen />;
+    case 'timetable':
+    case 'fares':
+    case 'hub':
+    case 'rules':
+      return <NetworkScreen page={route} />;
     case 'fleet':
-      return <FleetScreen />;
+    case 'acquire':
+    case 'maintenance':
+    case 'crews':
+      return <FleetScreen page={route} />;
     case 'new':
       return <NewGameScreen />;
     case 'finance':

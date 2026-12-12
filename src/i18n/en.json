@@ -34,7 +34,16 @@
     "rankings": "Rankings",
     "achievements": "Achievements",
     "overview": "Overview",
-    "help": "Help"
+    "help": "Help",
+    "routes": "Routes",
+    "myFleet": "My fleet",
+    "timetable": "Timetable",
+    "fares": "Fares",
+    "hub": "Hub & bases",
+    "rules": "Slots & rights",
+    "acquire": "Get aircraft",
+    "maintenance": "Cabins & maintenance",
+    "crews": "Crews"
   },
   "status": {
     "sim": "SIM",
@@ -242,7 +251,7 @@
     "gatesRented": "Rented {{remote}} more remote stands at {{airport}} (now {{total}} gates) for the new timetable.",
     "loungeOrdered": "Your new lounge at {{airport}} ({{seats}} seats) is being built.",
     "loungeReady": "Your lounge at {{airport}} is open.",
-    "baseOpened": "Your new base at {{airport}} is open: station aircraft there under Network → Bases.",
+    "baseOpened": "Your new base at {{airport}} is open: station aircraft there under Network → Hub & bases → Bases.",
     "crewReady_one": "{{count}} crew member at {{airport}} finished training and starts flying.",
     "crewReady_other": "{{count}} crew members at {{airport}} finished training and start flying.",
     "crewLeft_one": "{{count}} crew member resigned this month. Pay and the job market decide how many leave.",
@@ -333,7 +342,7 @@
     "planWaitsRights": "{{registration}} is ready for {{routes}}; the designations aren’t granted yet, so the routes open when the governments have answered (by {{date}}).",
     "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
     "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan).",
-    "planRoutesFailedSlots": "{{registration}} has arrived, but its planned routes can’t open: {{airport}} has no free slots for {{route}}. Buy slots or ask for them for next season (Network → Slots), or move the aircraft to other routes.",
+    "planRoutesFailedSlots": "{{registration}} has arrived, but its planned routes can’t open: {{airport}} has no free slots for {{route}}. Buy slots or ask for them for next season (Network → Slots & rights), or move the aircraft to other routes.",
     "planRoutesFailed": "{{registration}} has arrived, but its planned routes can’t open (first: {{route}}). The head of network will look for other work for it.",
     "subsidiaryFounded": "{{name}} founded at {{hub}} with {{capital}} from the parent. Its air operator certificate arrives on {{date}}: until then it can lease aircraft and hire crews, but not fly.",
     "certificateReady": "{{name}} has its air operator certificate: it may fly now.",
@@ -2323,7 +2332,7 @@
     "cancelled": "Cancelled",
     "onTimeYesterday": "On time yesterday",
     "grounded": "Aircraft on the ground (checks, repairs)",
-    "opsNote": "Every flight with its status: tab \"Departures\" below.",
+    "opsNote": "Every flight with its status: tab \"Today\" below.",
     "routes": "Routes",
     "best": "Best (last week)",
     "worst": "Weakest",
@@ -2347,13 +2356,12 @@
     "tab": {
       "overview": "Overview",
       "kpi": "Key figures",
-      "departures": "Departures",
+      "today": "Today",
       "messages": "Messages",
-      "news": "World news",
-      "world": "World and reputation",
-      "airline": "Airline",
-      "occ": "Ops control"
-    }
+      "world": "World and reputation"
+    },
+    "messagesYours": "Yours",
+    "messagesNews": "World news"
   },
   "business": {
     "title": "Business model",
@@ -2689,7 +2697,7 @@
     "priceNow": "Same price in {{year}} dollars",
     "priceNote": "List prices are in the money of their time, converted with the US consumer price index (BLS, public domain). Airlines usually paid much less after discounts.",
     "inGame": "In your game",
-    "orderable": "Can be ordered new from the factory (Fleet → Order new).",
+    "orderable": "Can be ordered new from the factory (Fleet & people → Get aircraft → Order new).",
     "marketOnly": "No longer built, but still flying: used aircraft can show up on the lease and used markets.",
     "freighterLater": "A freighter: cargo flights come in a later phase.",
     "historical": "Not built or flown in your game's year. Start a game in the years it flew (New game → start year) to lease or buy it.",
@@ -5113,16 +5121,16 @@
         "next": "Open the cards with a check due, e.g. every week for routes and crews."
       },
       "network": {
-        "what": "Where you fly: routes, timetable, fares, connections at your hub, slots, gates, bases and traffic rights (tabs at the top).",
-        "read": "Routes: each route's passengers, [[loadFactor|load factor]] and result last week (red = loss). Timetable: every departure by aircraft. Fares: prices and [[fareBuckets|booking classes]]. Connections: [[transfer|connecting passengers]] and [[wave|waves]].",
+        "what": "Your routes: where you fly, how full the flights were and what each route earned last week. Open new routes here.",
+        "read": "Each card shows a route's passengers, [[loadFactor|load factor]] and result last week (red = loss), its aircraft and departures. \"Edit\" opens the planner with the forecast.",
         "good": "Most routes above about 75 % full and in the black; a few new routes may lose money while they ramp up (about 8 weeks).",
-        "next": "Close or reduce routes that lose money for months; add flights or raise fares where flights are always full."
+        "next": "Close or reduce routes that lose money for months; add flights or raise fares (Fares) where flights are always full."
       },
       "fleet": {
-        "what": "Your aircraft and everything about them: the fleet, cabins, maintenance, crews, and the markets to lease, buy or order (tabs at the top).",
-        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. The Crews tab shows pilots and cabin crew per base against what the timetable needs.",
-        "good": "No idle aircraft, no crew shortages, heavy checks in the quiet season.",
-        "next": "Give idle aircraft routes (Network) or return/sell them; hire or train crews before new aircraft arrive."
+        "what": "Your aircraft: where each one flies, how busy it is, what it costs and when its next check is due.",
+        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. \"Show week\" draws its rotation.",
+        "good": "No idle aircraft, high weekly hours, leases ending only when you plan to.",
+        "next": "Give idle aircraft routes (Routes) or return/sell them; get more aircraft under Get aircraft."
       },
       "finance": {
         "what": "The accounts: [[pnl|profit and loss]] by week, month, quarter or year, the [[balanceSheet|balance sheet]], loans, [[hedging]], climate costs and tax.",
@@ -5229,6 +5237,48 @@
         "what": "Start a new game: found an airline, take over a real one, or play a goal scenario.",
         "read": "Pick a hub, start year, business model, money and time mode. The realistic mode is right for most players; Hardcore adds detail.",
         "next": "New to the game? A start-up at Vienna with standard money and turn-based time is a good first game."
+      },
+      "timetable": {
+        "what": "Every departure of the week, by aircraft, and the rotations (\"lines\") each type of aircraft flies.",
+        "read": "The rotations table shows how many aircraft each subfleet needs against how many it has. The board lists every flight with its days and times (local time).",
+        "good": "Every aircraft busy most of the day, no subfleet short of aircraft, first departures early and last arrivals before the night.",
+        "next": "Change times or days in a route's planner (Routes → Edit)."
+      },
+      "fares": {
+        "what": "Your prices: the [[fareBuckets|booking classes]] per cabin, seat limits per route, a fare per flight, and how the next two weeks are selling.",
+        "read": "Upcoming flights show seats sold per booking class. Classes that sell out early are too cheap; flights that stay empty are too dear or badly timed.",
+        "good": "Flights fill to about 80 % with the cheap classes closing a few weeks before departure.",
+        "next": "Raise fares or cut cheap seats on full routes; lower them where flights leave half empty."
+      },
+      "hub": {
+        "what": "Your stations: [[transfer|connecting passengers]] at the hub, gates and lounges, and crew [[base|bases]] away from the hub.",
+        "read": "Connections: arrivals above, departures below, per hour; good [[wave|waves]] show arrivals just before departures. Gates and lounges: aircraft on the ground against your gates. Bases: each station with its aircraft and routes.",
+        "good": "Arrivals and departures in waves, most aircraft at contact gates, a lounge where many business travellers fly.",
+        "next": "Retime flights to fit the waves; rent gates or build a lounge as the hub grows; open a base for routes that don't start at the hub."
+      },
+      "rules": {
+        "what": "The rules on where and when you may fly: [[slot|slots]] at busy airports, night rules, and traffic rights between countries.",
+        "read": "Slots: what you hold and need per day and how much you used this season (80 % or lose them). Traffic rights: your designations and the weekly limits of each agreement.",
+        "good": "Every flight has its slots and rights; you use at least 80 % of your slots.",
+        "next": "Ask for slots before a new season or buy them where allowed; apply for a designation before planning routes to countries without open skies."
+      },
+      "acquire": {
+        "what": "The markets for aircraft: lease from lessors, buy used, or order new from the factory.",
+        "read": "Each offer shows the aircraft, its seats and cabin, when it can arrive and what it costs per month or to buy. Amber notes warn when your hub's runway is too short.",
+        "good": "An aircraft whose size fits the routes you plan and that arrives when your crews are ready.",
+        "next": "After leasing or buying, check Crews: hiring and type ratings take weeks."
+      },
+      "maintenance": {
+        "what": "Keeping aircraft flying: the check plan (A, C and D checks), your own hangar, and the cabin layouts you use per aircraft type.",
+        "read": "Maintenance: each aircraft's next checks and when it is out of service; move heavy checks to the quiet season. Cabins: your standard layouts and which aircraft still have another airline's cabin.",
+        "good": "Heavy checks in winter, never two aircraft of the same type out at once, every aircraft in a standard layout.",
+        "next": "Move checks that fall into summer; refit non-standard cabins with the next heavy check (it costs no extra days)."
+      },
+      "crews": {
+        "what": "Your pilots and cabin crew per base, against what the timetable needs, plus wage agreements with the unions.",
+        "read": "Each base shows crews you have and need per aircraft family; red = short (flights will be cancelled). People in training are listed with the day they are ready.",
+        "good": "No shortages, a small reserve, agreements that don't end in your busiest season.",
+        "next": "Hire or train before new aircraft arrive (about 7 weeks); agency crews fill short gaps at extra cost."
       }
     }
   },

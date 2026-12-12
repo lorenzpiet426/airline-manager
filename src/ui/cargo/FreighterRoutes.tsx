@@ -52,7 +52,7 @@ export function FreighterPanel({ game, world, airline }: { game: GameState; worl
       {!freighters.length && (
         <p className="notice">
           {t('cargo.freighters.none')}{' '}
-          <a href={hrefFor('fleet', { tab: 'market' })}>{t('cargo.freighters.toFleet')}</a>
+          <a href={hrefFor('acquire')}>{t('cargo.freighters.toFleet')}</a>
         </p>
       )}
       {rows.length > 0 && (
