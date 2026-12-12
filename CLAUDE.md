@@ -2050,6 +2050,7 @@ education", forbid making the data available to others (§3 iii) and require a w
   and ~330 project files; builds then hung for minutes waiting for iCloud. Fixed by deleting the raw station files,
   `npm ci --offline` (from `~/.npm`) and restoring tracked files from git (`git cat-file blob HEAD:<file>`); check with
   `find . -flags +dataless`. **Delete big raw downloads after building** (re-run `npm run data:weather` to get them back).
+- Owner confirmed: weather tried, works.
 
 ### 2026-12-12 — Session 115 (smaller download) ✅
 - `src/data/dataFile.ts` (`dataFile(url)` = fetch + JSON); data imported as `./generated/x.json?url` in realAirlinesData,
