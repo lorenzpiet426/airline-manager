@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Term } from '../help/Term';
+import { isTerm } from '../help/glossary';
 import { useTranslation } from 'react-i18next';
 import { useGameWorld } from './useEngineWorld';
 import { periodKpis, type Kpis } from '../../engine/kpis';
@@ -106,7 +108,7 @@ export function Dashboard({ game, airline }: { game: GameState; airline: Airline
         {TILES.map(({ key, good }) => (
           <Tile
             key={key}
-            label={t(`dashboard.kpi.${key}`)}
+            label={isTerm(key) ? <Term id={key}>{t(`dashboard.kpi.${key}`)}</Term> : t(`dashboard.kpi.${key}`)}
             unit={['rask', 'cask', 'caskExFuel', 'yield'].includes(key) ? t('dashboard.centsPer', { currency: airline.currency, unit: key === 'yield' ? 'RPK' : 'ASK' }) : undefined}
             value={format(language, airline.currency, key, value(now, key))}
             hint={t(`dashboard.hint.${key}`)}
@@ -168,7 +170,7 @@ function Tile({
   hero,
   warning,
 }: {
-  label: string;
+  label: ReactNode;
   unit?: string;
   value: string;
   hint: string;

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help';
 
 export interface NavItem {
   route: Route;
@@ -35,6 +35,7 @@ const NAV: Record<Route, NavItem> = {
   saves: { route: 'saves', icon: 'saves', labelKey: 'nav.saves' },
   sources: { route: 'sources', icon: 'sources', labelKey: 'nav.sources' },
   settings: { route: 'settings', icon: 'settings', labelKey: 'nav.settings' },
+  help: { route: 'help', icon: 'help', labelKey: 'nav.help' },
   more: { route: 'more', icon: 'more', labelKey: 'nav.more' },
   // An area's overview page (#/area?id=network): what to check there and links to its screens.
   area: { route: 'area', icon: 'ops', labelKey: 'nav.overview' },
@@ -85,9 +86,9 @@ export const areaHref = (area: Area): string => (area.id === 'ops' ? hrefFor('op
 export const navItem = (route: Route): NavItem => NAV[route];
 
 /** The bottom of the sidebar on computers and tablets (the areas and the map are above). */
-export const DESKTOP_NAV_BOTTOM: NavItem[] = [NAV.saves, NAV.sources, NAV.settings];
+export const DESKTOP_NAV_BOTTOM: NavItem[] = [NAV.help, NAV.saves, NAV.sources, NAV.settings];
 /** Phone: the "More" screen lists the other areas, then these. */
-export const MOBILE_MORE_BOTTOM: NavItem[] = [NAV.saves, NAV.sources, NAV.settings];
+export const MOBILE_MORE_BOTTOM: NavItem[] = [NAV.help, NAV.saves, NAV.sources, NAV.settings];
 
 const ROUTES = Object.keys(NAV) as Route[];
 

@@ -1120,6 +1120,186 @@ button {
   color: var(--accent);
 }
 
+/* ---------- Help (2026-12-12): terms, the "?" guide, the glossary ---------- */
+.statusbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: help;
+}
+
+.term:hover,
+.term[aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.term-pop {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(320px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+.term-pop--above {
+  transform: translateY(-100%);
+}
+
+.term-pop__name {
+  font-weight: 600;
+}
+
+.term-pop__real {
+  color: var(--text-dim);
+}
+
+.term-pop__more {
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+
+.helpbutton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.helpbutton:hover,
+.helpbutton[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.helpsheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.helpsheet__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(420px, 100%);
+  height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--bg-raised);
+  border-left: 1px solid var(--line);
+}
+
+.helpsheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.helpsheet__head h2 {
+  font-size: 1.1rem;
+}
+
+.helpsheet__section h3 {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--magenta, var(--accent));
+}
+
+.helpsheet__section p {
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.helpsheet__glossary {
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .helpsheet {
+    align-items: flex-end;
+  }
+  .helpsheet__panel {
+    height: auto;
+    max-height: 85vh;
+    padding-bottom: calc(20px + var(--safe-bottom));
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+.glossary__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.glossary__item {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  scroll-margin-top: 16px;
+}
+
+.glossary__item--wanted {
+  border-color: var(--accent);
+}
+
+.glossary__item dt {
+  font-weight: 600;
+}
+
+.glossary__item dd {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+
+.glossary__real {
+  margin-top: 4px;
+  color: var(--text-dim);
+}
+
 /* ---------- Buttons as links, danger ---------- */
 a.button {
   display: inline-flex;

@@ -1,7 +1,9 @@
 // Small line icons drawn for this game (24×24 grid, colour follows the text colour).
-export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy' | 'medal';
+export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy' | 'medal' | 'help';
 
 const PATHS: Record<IconName, string[]> = {
+  // Question mark in a circle (help and glossary)
+  help: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6', 'M12 17h.01'],
   // Radar scope
   ops: ['M12 3a9 9 0 1 0 9 9', 'M12 7a5 5 0 1 0 5 5', 'M12 12l6.5-6.5', 'M12 12h.01'],
   // Globe with meridian and parallels

@@ -666,6 +666,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Fleet limits per aircraft size** for airlines whose fleet as a whole has hours to spare (`fleetFactor(world, airline, from, to)`); **SAA's cost factor 0.88** (`AIRLINE_COSTS`) | Owner asked to fix SAA's results (−18 % vs a real +4 %): its spare A320 hours hid that its 4 wide-bodies were given ≈ 40 long-haul round trips a week; the rest is its lean cost base since the 2021 restructuring |
 | 2026-12-12 | **South Africa's domestic travel fitted** (`COUNTRY_DEMAND.ZA`: JNB 1.6, CPT 1.55, DUR 0.9, HLA 0.65) and **busy modelled routes keep a quarter of the load spread** (`BUSY_FROM` 5,000 travellers a week, `BUSY_SPREAD` 0.25); SAA cost factor 0.91 | Owner asked to fix SAA's load factor: Johannesburg–Cape Town had 1.34 m travellers (real 3.3 m, IATA 2024) and Durban–Johannesburg drew a 44 %-full spread; Europe's busy routes are 77–92 % full |
 | 2026-12-12 | **Clearer layout, step 1: the game is grouped into areas** (Ops, Network, Fleet & people, Commercial, Company, World; plus Map, Saves, Data sources, Settings). The sidebar and phone tabs show areas; each area opens on an **overview** (what needs you there, key numbers, "where to look" cards saying what each place is for and when to check it); a strip at the top lists the area's screens. Phone tabs: Ops · Map · Network · Fleet · More (More = the other areas by section) | Owner: "I just press next week and follow the managers because I don't know where and what to check"; 22 screens side by side in build order. Owner chose overview-first and both devices equally, grouping left to Claude. Next steps: help for terms, a guided first game, then 5 (smaller download) and 7 (weather) |
+| 2026-12-12 | **Clearer layout, step 2: help** — a **glossary** of 68 airline terms (plain words + how real airlines use them, with real figures), **tappable terms** (dotted underline, popup, link to the glossary) and a **"?" guide on every screen** (what it is for, how to read it, what good looks like, usual next step) | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2025,6 +2026,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 112 (clearer layout, step 2: help and glossary) ✅
+- `src/ui/help/`: `glossary.ts` (68 terms in 7 groups: money, network, fleet, people, sales, company, rules), `Term`
+  (dotted term, popup on tap or hover, Escape/outside closes) and `RichText` (`[[id]]` or `[[id|label]]` in any text
+  becomes a term), `ScreenHelp` (the "?" in the desktop status bar and the phone header: a side panel / bottom sheet with
+  the screen's guide), `glossary.test.ts` (both languages complete, no broken term links, every guide has what + read).
+- `HelpScreen` (`#/help?term=…`, searchable, grouped; Help in the sidebar bottom and phone More → Game). Terms marked on
+  the dashboard's key figures and in the area cards and guides. Texts `help.*` (EN/DE), `nav.help`, icon `help`.
+- **Writing help:** new screens get a guide under `help.screen.<route>` (what, read, optional good, next); new terms go in
+  `glossary.ts` + `help.terms` in both languages; mark terms in texts with `[[id]]`.
+- Verified in the browser (desktop and phone 375 px): guide panels, popups on screen, glossary jump and search.
+- Next layout step: a guided first game; then trimming the busiest screens.
 
 ### 2026-12-12 — Session 111 (clearer layout, step 1: areas and overviews) ✅
 - Owner interview: plays on computer and phone alike; finds screens hard to find, too much at once, unclear terms, and

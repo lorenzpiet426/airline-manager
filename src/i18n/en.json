@@ -33,7 +33,8 @@
     "cargo": "Cargo",
     "rankings": "Rankings",
     "achievements": "Achievements",
-    "overview": "Overview"
+    "overview": "Overview",
+    "help": "Help"
   },
   "status": {
     "sim": "SIM",
@@ -4725,6 +4726,510 @@
       "achievements": "Achievements",
       "awards": "Awards won",
       "medals": "Scenario medals"
+    }
+  },
+  "help": {
+    "title": "Help and glossary",
+    "intro": "Airline words in plain language, and how real airlines use them. Dotted words anywhere in the game open these explanations.",
+    "search": "Search a term…",
+    "noMatch": "No term matches.",
+    "inGlossary": "More in the glossary →",
+    "allTerms": "All terms in the glossary →",
+    "button": "Help for this screen",
+    "guideTitle": "Guide: {{screen}}",
+    "close": "Close",
+    "section": {
+      "what": "What it is for",
+      "read": "How to read it",
+      "good": "What good looks like",
+      "next": "Usual next step"
+    },
+    "group": {
+      "money": "Money and key figures",
+      "network": "Network and operations",
+      "fleet": "Aircraft and maintenance",
+      "people": "People",
+      "sales": "Selling",
+      "company": "The company",
+      "rules": "Rules and regulation"
+    },
+    "terms": {
+      "result": {
+        "name": "Result",
+        "short": "What is left after all costs: revenue minus fuel, crews, airports, maintenance, leases, overheads and so on.",
+        "real": "Airlines often show the operating result (before interest and tax). Ryanair earned €1.6 bn in its 2024/25 year."
+      },
+      "margin": {
+        "name": "Margin",
+        "short": "The result as a share of revenue: a 5 % margin means 5 cents of every euro earned stay as profit.",
+        "real": "Airlines are thin businesses: the world's airlines made about 3–4 % net in 2024 (IATA). Strong European airlines reach 8–15 % over a year, weak ones lose money."
+      },
+      "ask": {
+        "name": "ASK (seat-kilometres)",
+        "short": "Available seat-kilometres: every seat you fly, times the kilometres it flies. It measures how much you offer, full or empty.",
+        "real": "A 180-seat A320 flying 1,000 km offers 180,000 ASK on that flight. Airlines compare all costs and revenue per ASK."
+      },
+      "rpk": {
+        "name": "RPK (passenger-kilometres)",
+        "short": "Revenue passenger-kilometres: every paying passenger times the kilometres flown. It measures what you actually sold.",
+        "real": "RPK ÷ [[ask|ASK]] is the [[loadFactor|load factor]]."
+      },
+      "loadFactor": {
+        "name": "Load factor",
+        "short": "How full your flights are: the share of seats (weighted by distance) sold to passengers.",
+        "real": "The world's airlines filled about 83 % of seats in 2024 (IATA); Ryanair flies about 93 % full. Below about 70 % most routes lose money."
+      },
+      "rask": {
+        "name": "RASK",
+        "short": "Revenue per available seat-kilometre: what each seat you fly earns per kilometre, full or empty.",
+        "real": "Compare it with [[cask|CASK]]: when RASK is higher, you earn money. Short routes have a higher RASK than long ones."
+      },
+      "cask": {
+        "name": "CASK",
+        "short": "Cost per available seat-kilometre: all your costs divided by the seat-kilometres you fly.",
+        "real": "Low-cost airlines keep it very low (Wizz Air about 4.6 euro cents in 2024); network airlines in Europe are roughly twice as high. It is lower on long flights and on bigger aircraft."
+      },
+      "caskExFuel": {
+        "name": "CASK excluding fuel",
+        "short": "Cost per seat-kilometre without fuel: the costs you control yourself (crews, maintenance, airports, offices).",
+        "real": "Airlines watch it because fuel prices move with the world market, while these costs show how well the airline itself is run."
+      },
+      "yield": {
+        "name": "Yield",
+        "short": "Revenue per passenger-kilometre: the average price a passenger pays per kilometre flown.",
+        "real": "Yields fall as distance grows and are highest on short business routes. Price wars show up first as falling yields."
+      },
+      "breakEven": {
+        "name": "Break-even load factor",
+        "short": "How full flights must be so that revenue just covers costs. Fly fuller than that and you earn money.",
+        "real": "For many airlines it lies around 70–80 %; low-cost airlines need high loads because their fares are low."
+      },
+      "utilisation": {
+        "name": "Utilisation",
+        "short": "How many hours a day your aircraft fly on average (block hours per aircraft per day).",
+        "real": "Short-haul low-cost aircraft fly about 10–12 hours a day in summer, long-haul aircraft 14–16. An aircraft standing still still costs its lease."
+      },
+      "blockHours": {
+        "name": "Block hours",
+        "short": "The time from leaving the gate (blocks off) to arriving at the gate (blocks on): flight time plus taxiing.",
+        "real": "Crews are paid and limited by block hours; leases and maintenance are often counted per block or flight hour."
+      },
+      "ancillary": {
+        "name": "Extras (ancillary revenue)",
+        "short": "Money from passengers besides the ticket: bags, seat choice, food, priority boarding.",
+        "real": "Ryanair and Wizz Air earn roughly a third or more of their revenue from extras; network airlines much less."
+      },
+      "hub": {
+        "name": "Hub",
+        "short": "An airport where an airline concentrates its flights so passengers can change planes between them.",
+        "real": "Austrian at Vienna, Lufthansa at Frankfurt and Munich, Emirates at Dubai. A hub lets you sell many destination pairs with few routes."
+      },
+      "transfer": {
+        "name": "Connecting (transfer) passengers",
+        "short": "Passengers who change planes at your hub on the way to somewhere else (e.g. Warsaw–Vienna–New York).",
+        "real": "At big hubs a large share of passengers only change planes there. They fill flights that local demand alone could not fill, but pay a shared, lower fare per flight."
+      },
+      "mct": {
+        "name": "Minimum connecting time (MCT)",
+        "short": "The shortest time allowed between an arriving and a departing flight for a passenger to change planes.",
+        "real": "Usually 25–45 minutes at European hubs, longer when passengers must change terminals or pass passport control."
+      },
+      "wave": {
+        "name": "Connection waves",
+        "short": "A timetable where many flights arrive at the hub at about the same time and leave about an hour later, so passengers can connect between all of them.",
+        "real": "Lufthansa, Austrian and KLM build their hubs in several waves a day; without waves, passengers wait hours and choose other hubs."
+      },
+      "frequency": {
+        "name": "Frequency",
+        "short": "How often a route is flown, usually counted in flights a week.",
+        "real": "Business travellers prefer routes with several flights a day; one daily flight is the usual minimum for them."
+      },
+      "turnaround": {
+        "name": "Turnaround",
+        "short": "The time an aircraft spends on the ground between arriving and leaving again: unloading, cleaning, fuelling, boarding.",
+        "real": "Low-cost airlines turn a 737 in about 25 minutes; network airlines often take 40–60 minutes, wide-bodies 1.5–3 hours."
+      },
+      "nightStop": {
+        "name": "Night stop",
+        "short": "An aircraft spends the night at an outstation (not at its base), so its first flight leaves from there in the morning.",
+        "real": "It costs crew hotels but allows morning flights into the hub, which business travellers want."
+      },
+      "rotation": {
+        "name": "Rotation (line)",
+        "short": "The chain of flights one aircraft flies in a day or week. Each line is flown by whichever registration ops control assigns that day.",
+        "real": "Airlines plan lines per subfleet and swap the actual aircraft daily around checks and delays."
+      },
+      "iataSeason": {
+        "name": "IATA season",
+        "short": "Timetables run in two seasons: summer from the last Sunday of March, winter from the last Sunday of October.",
+        "real": "Slots, timetables and many contracts are planned per season."
+      },
+      "onTime": {
+        "name": "On-time performance",
+        "short": "The share of flights arriving no more than 15 minutes late.",
+        "real": "About 72 % of flights in Europe were on time in 2024 (EUROCONTROL). Late aircraft make their next flights late too."
+      },
+      "remoteStand": {
+        "name": "Remote stand",
+        "short": "A parking position away from the terminal: passengers go by bus instead of through a jet bridge.",
+        "real": "Cheaper, but passengers rate it lower and connections take longer."
+      },
+      "base": {
+        "name": "Base",
+        "short": "An airport where an airline keeps aircraft and crews overnight and starts routes from, other than the main hub.",
+        "real": "Ryanair has about 90 bases across Europe; each needs local crews and costs money to run."
+      },
+      "lease": {
+        "name": "Lease (operating lease)",
+        "short": "Renting an aircraft from a leasing company for some years, paying monthly rent, instead of buying it.",
+        "real": "About half of the world's airliners are leased. Leasing needs less cash up front, owning is cheaper over a long life."
+      },
+      "acmi": {
+        "name": "ACMI / wet lease",
+        "short": "Renting an aircraft with Aircraft, Crew, Maintenance and Insurance included, for weeks or months, usually priced per block hour.",
+        "real": "Airlines wet-lease aircraft to cover summer peaks or shortages; firms like Avion Express or Smartlynx specialise in it."
+      },
+      "saleLeaseback": {
+        "name": "Sale and leaseback",
+        "short": "Selling an aircraft you own to a leasing company and renting it back at once: you get cash now and pay rent from then on.",
+        "real": "A common way for airlines to raise money quickly; the aircraft keeps flying for you."
+      },
+      "backlog": {
+        "name": "Order backlog",
+        "short": "Aircraft already ordered by other airlines before yours: a new order joins the end of the queue.",
+        "real": "Airbus and Boeing had about 14,000 aircraft on order in 2025; a new A320neo order waits several years."
+      },
+      "aCheck": {
+        "name": "A-check",
+        "short": "A light maintenance check every few hundred flight hours, usually done overnight.",
+        "real": "An A320 needs one about every 750 flight hours; it rarely costs flying time if planned at night at the base."
+      },
+      "heavyCheck": {
+        "name": "Heavy check (C/D)",
+        "short": "Big maintenance checks: a C-check every couple of years (days to weeks in the hangar), a D-check every 6–10 years (a month or more).",
+        "real": "Airlines plan them in the quiet season and spread them so not too many aircraft are out at once."
+      },
+      "aog": {
+        "name": "AOG",
+        "short": "Aircraft on ground: a technical fault keeps the aircraft from flying until it is repaired.",
+        "real": "AOG means cancelled flights, compensation and stranded passengers; spare aircraft or wet leases cover it."
+      },
+      "mro": {
+        "name": "MRO",
+        "short": "Maintenance, repair and overhaul company: a firm that does maintenance checks for airlines that don't have their own hangar.",
+        "real": "Lufthansa Technik and SR Technics are big MROs; small airlines pay them per check."
+      },
+      "reserves": {
+        "name": "Maintenance reserves",
+        "short": "Money a lessee pays the lessor per flight hour, from which the lessor later pays the big checks of a leased aircraft.",
+        "real": "Usual in aircraft leases; the lessor pays the heavy check from the reserves."
+      },
+      "spare": {
+        "name": "Spare aircraft",
+        "short": "An aircraft kept free of a timetable to take over when another one breaks down, is delayed or is in a check.",
+        "real": "Costs money every day, but saves cancellations; big airlines keep a few at their hubs."
+      },
+      "etops": {
+        "name": "ETOPS",
+        "short": "Rules for twin-engine aircraft over oceans and remote areas: they must stay within a set flying time (e.g. 120 or 180 minutes) of a diversion airport.",
+        "real": "ETOPS is why some long routes over the Pacific need certain types or a longer path."
+      },
+      "p2f": {
+        "name": "Passenger-to-freighter conversion",
+        "short": "Rebuilding an older passenger aircraft into a freighter: seats out, a big cargo door and a strong floor in.",
+        "real": "A cheap way into freight; popular for 737-800s, A321s, 767s and 777s."
+      },
+      "typeRating": {
+        "name": "Type rating",
+        "short": "A pilot's licence for one aircraft family. Flying another family needs new training.",
+        "real": "It takes about 6–8 weeks and costs tens of thousands of euros per pilot; that is why airlines prefer one family."
+      },
+      "captain": {
+        "name": "Captain and first officer",
+        "short": "The two pilots of an airliner: the captain commands, the first officer (co-pilot) assists. First officers are upgraded to captain with experience.",
+        "real": "An airline needs roughly 10–12 pilots per narrow-body aircraft to cover all days, holidays and training."
+      },
+      "agencyCrew": {
+        "name": "Contract (agency) crews",
+        "short": "Pilots and cabin crew hired through an agency for a while, already type-rated, at higher pay.",
+        "real": "Airlines use them for start-ups and peaks until their own crews are trained."
+      },
+      "union": {
+        "name": "Union and wage agreement",
+        "short": "Crews negotiate pay through unions; the agreement runs for a period, then new talks start. Failed talks can lead to strikes.",
+        "real": "Lufthansa's pilots (Vereinigung Cockpit) and Austrian's (vida) have struck in recent years."
+      },
+      "delegation": {
+        "name": "Delegation",
+        "short": "How much a manager may decide: only advise, act after your OK, or decide alone.",
+        "real": "Good managers make fewer mistakes; letting them decide saves you time."
+      },
+      "fareBuckets": {
+        "name": "Booking classes (fare buckets)",
+        "short": "Seats in one cabin sold at several price levels; cheap ones sell out first, then the price steps up.",
+        "real": "Airlines open and close these classes daily depending on how a flight is selling."
+      },
+      "bookingCurve": {
+        "name": "Booking curve",
+        "short": "How bookings build up over the weeks before departure.",
+        "real": "Leisure travellers book early and cheap, business travellers late and dear; an empty flight a week before departure is a warning."
+      },
+      "dripPricing": {
+        "name": "Drip pricing",
+        "short": "A low headline fare with extras added on later (bags, seats). Passengers compare the base fare, then pay more.",
+        "real": "Typical of low-cost airlines; business travellers dislike it."
+      },
+      "ffp": {
+        "name": "Frequent-flyer programme",
+        "short": "A loyalty programme: passengers collect points and reach tiers with benefits, so they choose you again.",
+        "real": "Lufthansa Group's Miles & More has tens of millions of members; the points are a debt in the accounts until used."
+      },
+      "codeshare": {
+        "name": "Codeshare",
+        "short": "Two airlines sell seats on each other's flights under their own flight numbers.",
+        "real": "Brings connecting passengers from the partner's network without flying there yourself."
+      },
+      "alliance": {
+        "name": "Alliance",
+        "short": "A group of airlines that connect their networks, share lounges and loyalty benefits.",
+        "real": "Star Alliance (Lufthansa, Austrian, United …), oneworld (British Airways, American …), SkyTeam (Air France-KLM, Delta …)."
+      },
+      "charter": {
+        "name": "Charter",
+        "short": "Flights sold to one customer, e.g. a tour operator or a sports team, instead of tickets to the public.",
+        "real": "Tour operators buy whole flights or seat blocks for the holiday season."
+      },
+      "belly": {
+        "name": "Belly cargo",
+        "short": "Freight carried in the hold of passenger aircraft, under the passengers.",
+        "real": "Wide-bodies carry 10–20 tonnes in the belly; about half of the world's air freight travels this way."
+      },
+      "gsa": {
+        "name": "GSA",
+        "short": "General sales agent: a company that sells an airline's cargo space (or tickets) for a commission.",
+        "real": "Small airlines use GSAs instead of their own cargo sales team."
+      },
+      "hardBlock": {
+        "name": "Hard block",
+        "short": "A freight forwarder buys a fixed amount of cargo space on every flight for a season, and pays whether it uses it or not.",
+        "real": "Gives the airline safe revenue at a slightly lower rate."
+      },
+      "pnl": {
+        "name": "Profit and loss (P&L)",
+        "short": "The list of all revenues and costs in a period, ending with the result.",
+        "real": "Airlines publish it quarterly; the big lines are fuel, staff, airports, maintenance and aircraft."
+      },
+      "balanceSheet": {
+        "name": "Balance sheet",
+        "short": "What the airline owns (aircraft, cash) and owes (loans, leases) at a moment; the difference is the owners' equity.",
+        "real": "Airlines owe a lot because aircraft are expensive; too much debt makes lenders nervous."
+      },
+      "equity": {
+        "name": "Equity",
+        "short": "What belongs to the owners: everything the airline owns minus everything it owes.",
+        "real": "Losses eat equity; below zero an airline usually needs fresh money or goes bankrupt."
+      },
+      "depreciation": {
+        "name": "Depreciation",
+        "short": "An owned aircraft loses value with age; that loss is booked as a cost each year over its life.",
+        "real": "Airlines usually write aircraft off over 20–25 years down to a rest value."
+      },
+      "rating": {
+        "name": "Credit rating",
+        "short": "A grade (AAA … C) for how likely you are to pay back loans. Better ratings borrow cheaper.",
+        "real": "Most airlines sit around BBB to BB; weak ones are B or lower."
+      },
+      "hedging": {
+        "name": "Hedging",
+        "short": "Fixing today the price of fuel or dollars you will buy later, so a price jump hurts less (but a fall helps less).",
+        "real": "European airlines usually hedge about 60–80 % of next year's fuel."
+      },
+      "collateral": {
+        "name": "Collateral (margin call)",
+        "short": "Cash you must deposit when your hedges lose value, as a guarantee to the bank.",
+        "real": "In 2008 and 2020 falling oil prices made airlines post large collateral."
+      },
+      "ipo": {
+        "name": "IPO",
+        "short": "Initial public offering: selling shares of the airline on the stock exchange for the first time to raise money.",
+        "real": "Austrian Airlines went public in 1988; from then the share price shows how investors judge the airline."
+      },
+      "boardConfidence": {
+        "name": "Board confidence",
+        "short": "How much the owners and supervisory board trust you as CEO (0–100). It moves with the quarterly reviews of their targets.",
+        "real": "Below 40 you are warned, below 20 you can be replaced."
+      },
+      "slot": {
+        "name": "Slot",
+        "short": "Permission to land or take off at a busy airport at a certain time.",
+        "real": "At full airports like London Heathrow, slots are scarce and valuable: a pair of daily slots has sold for tens of millions of dollars."
+      },
+      "slotRule": {
+        "name": "80/20 rule",
+        "short": "You keep a slot series next season only if you used it at least 80 % of the time; otherwise it goes back to the pool.",
+        "real": "EU rule; airlines sometimes fly near-empty flights just to keep their slots."
+      },
+      "curfew": {
+        "name": "Night curfew",
+        "short": "Times when an airport bans or limits flights at night because of noise.",
+        "real": "Frankfurt bans regular flights from 23:00 to 05:00; Sydney closes at night too."
+      },
+      "eu261": {
+        "name": "EU 261",
+        "short": "The EU rule that passengers get compensation for long delays and cancellations caused by the airline.",
+        "real": "€250, €400 or €600 per passenger by distance, plus meals and hotels; weather and air traffic control strikes don't count."
+      },
+      "trafficRights": {
+        "name": "Traffic rights",
+        "short": "Permission from governments to fly between countries. Inside the EU any EU airline may fly anywhere; elsewhere agreements between countries decide.",
+        "real": "The 'freedoms of the air' describe them; flying within a foreign country (cabotage) is mostly banned."
+      },
+      "ets": {
+        "name": "EU ETS",
+        "short": "The EU's emissions trading: airlines must hand in a permit for each tonne of CO2 from flights within Europe.",
+        "real": "Permits cost around €60–90 per tonne in recent years; free permits for airlines end in 2026."
+      },
+      "saf": {
+        "name": "SAF",
+        "short": "Sustainable aviation fuel, made from waste oils or other non-fossil sources; it cuts CO2 but costs several times more than jet fuel.",
+        "real": "EU law requires 2 % SAF in 2025, rising to 6 % in 2030."
+      }
+    },
+    "screen": {
+      "ops": {
+        "what": "Your daily cockpit: what needs you now, how the airline is doing, today's flights, messages and news.",
+        "read": "The Action list comes first: red = urgent, amber = soon, blue = information; Open jumps to the screen where you deal with it. The tiles show money, today's flights, the network and the fleet. Tabs below hold key figures, departures, ops control, messages and news.",
+        "good": "An empty or short action list, a positive weekly result, flights mostly on time ([[onTime|on time]] above 70 %).",
+        "next": "Work through the action list from the top, then press the next week (or let time run)."
+      },
+      "map": {
+        "what": "Your network, other airlines' networks and your aircraft in flight on the world map.",
+        "read": "Cyan lines are your routes, dots are airports (bigger = larger airport). Tap an airport for its runways, people, wealth, slots and night rules.",
+        "next": "Looking for a new destination? Tap airports to compare them, then open a route in Network."
+      },
+      "area": {
+        "what": "The overview of one part of the airline: what needs you there, a few key numbers and where to look.",
+        "read": "'Action needed' lists only this area's open points. 'At a glance' shows the numbers that matter most here. Each card under 'Where to look' says what you find there and when to check it.",
+        "next": "Open the cards with a check due, e.g. every week for routes and crews."
+      },
+      "network": {
+        "what": "Where you fly: routes, timetable, fares, connections at your hub, slots, gates, bases and traffic rights (tabs at the top).",
+        "read": "Routes: each route's passengers, [[loadFactor|load factor]] and result last week (red = loss). Timetable: every departure by aircraft. Fares: prices and [[fareBuckets|booking classes]]. Connections: [[transfer|connecting passengers]] and [[wave|waves]].",
+        "good": "Most routes above about 75 % full and in the black; a few new routes may lose money while they ramp up (about 8 weeks).",
+        "next": "Close or reduce routes that lose money for months; add flights or raise fares where flights are always full."
+      },
+      "fleet": {
+        "what": "Your aircraft and everything about them: the fleet, cabins, maintenance, crews, and the markets to lease, buy or order (tabs at the top).",
+        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. The Crews tab shows pilots and cabin crew per base against what the timetable needs.",
+        "good": "No idle aircraft, no crew shortages, heavy checks in the quiet season.",
+        "next": "Give idle aircraft routes (Network) or return/sell them; hire or train crews before new aircraft arrive."
+      },
+      "finance": {
+        "what": "The accounts: [[pnl|profit and loss]] by week, month, quarter or year, the [[balanceSheet|balance sheet]], loans, [[hedging]], climate costs and tax.",
+        "read": "The bar chart shows the result per period (above zero = profit). The P&L lists revenue and every cost line; the route table shows which routes earn.",
+        "good": "A positive [[margin]] over a year (5–15 % is good for an airline), cash that never falls below zero, debt you can carry.",
+        "next": "Look for the biggest cost lines and the losing routes; borrow before cash runs out, not after."
+      },
+      "management": {
+        "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened.",
+        "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
+        "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
+      },
+      "business": {
+        "what": "How your airline competes: network, regional, leisure or low-cost, and the single levers behind the model.",
+        "read": "Each lever (fees for bags or seats, seat density, service, sales channels…) changes costs, [[ancillary|extras]] and how passengers see you. The summary shows what your levers add up to.",
+        "next": "If you lose money next to low-cost rivals, compare what another model would earn before switching."
+      },
+      "loyalty": {
+        "what": "Your [[ffp|frequent-flyer programme]]: members, tiers, points and what it costs.",
+        "read": "Members choose you more often; points they collect are a debt until they fly on award seats.",
+        "next": "Start a programme once you have a steady network; check the net cost now and then."
+      },
+      "alliances": {
+        "what": "Joining an [[alliance]] and signing [[codeshare|codeshares]] with other airlines.",
+        "read": "The checklist shows what an alliance requires (size, destinations, reputation, a hub not already taken). Codeshare partners bring connecting passengers from their networks.",
+        "next": "Apply when the checklist is green; meanwhile sign codeshares with airlines flying to your hub."
+      },
+      "charter": {
+        "what": "Work for tour operators, groups and other airlines: [[charter]] series, seat blocks, one-off trips and [[acmi|ACMI]].",
+        "read": "Each request shows the client, the flights, the deadline and a reference price. You bid with an aircraft and a price; rivals bid too, and clients prefer airlines they trust.",
+        "good": "Contracts that cover their costs and keep spare aircraft busy, especially in winter.",
+        "next": "Bid for requests that fit aircraft you have free; requests close after a few weeks."
+      },
+      "cargo": {
+        "what": "Freight: [[belly|belly cargo]] on your passenger flights, your own freighters and cargo contracts.",
+        "read": "Each route shows tonnes carried, how full the hold was and the freight revenue. Without a head of cargo a [[gsa|GSA]] sells the space for a commission.",
+        "next": "Wide-body routes earn the most freight; raise rates where holds are always full."
+      },
+      "shares": {
+        "what": "Your airline's shares: price, shareholders, going public, new shares, dividends and buybacks.",
+        "read": "The price follows the airline's earnings and debt, times the market's mood. Your own shares and cash are your personal wealth as CEO.",
+        "next": "Consider an [[ipo|IPO]] or new shares when you need money for growth and the airline is profitable."
+      },
+      "board": {
+        "what": "Your owners' targets for you as CEO and their confidence in you.",
+        "read": "Each target shows the goal and where you stand. Every quarter the board reviews them; [[boardConfidence|confidence]] moves up or down.",
+        "good": "Confidence above 50 and most targets met. Below 40 you are warned, below 20 you can be fired.",
+        "next": "Check the targets after each quarterly review and steer towards the weakest one."
+      },
+      "group": {
+        "what": "Your group of airlines: the parent and its subsidiaries (own brands), with money and aircraft moved between them.",
+        "read": "Each airline shows its weekly result; the group total is what the board judges.",
+        "next": "Found a subsidiary for another business model (e.g. a low-cost brand) at your hub or a base."
+      },
+      "investments": {
+        "what": "Other airline companies on the stock market: buy shares, make takeover offers, merge airlines you control.",
+        "read": "Each company shows its value, revenue, margin, big shareholders and how much you may own. Takeovers go through a competition review.",
+        "next": "Buy into weak, cheap airlines in your markets once you have cash to spare."
+      },
+      "rankings": {
+        "what": "How your airline compares with the world's airlines, and the yearly industry awards.",
+        "read": "Rankings by aircraft, routes, margin, punctuality and passenger satisfaction, worldwide and by region."
+      },
+      "airlines": {
+        "what": "Every airline in the game: fleet, network, hubs and colours.",
+        "read": "Data source tags show what is official, from Wikipedia or modelled.",
+        "next": "Before opening a route, check who flies there and how often."
+      },
+      "aircraft": {
+        "what": "The aircraft encyclopedia: every type with seats, range, costs, noise and years in service.",
+        "read": "The timeline shows when a type was built and flown; your game's year is marked.",
+        "next": "Compare seats, range and fuel burn before leasing or ordering."
+      },
+      "achievements": {
+        "what": "Milestones of your career. They carry over to your next job and give no rewards.",
+        "read": "Each achievement shows its progress; reached ones show the date and the airline."
+      },
+      "history": {
+        "what": "Fuel prices, currencies, air traffic and real events since 1970.",
+        "read": "Charts with hover readouts; the timeline lists events with where, how strong and a source."
+      },
+      "livery": {
+        "what": "Design your aircraft's paint: colours, fuselage and tail styles, logo and free drawing.",
+        "read": "New aircraft come in the new livery; the rest keep the old one until repainted (with the next heavy check costs no extra days)."
+      },
+      "flight": {
+        "what": "One flight in full detail: times, delay and cause, weather, passengers per class, revenue and costs.",
+        "read": "Delays show their cause (airline, air traffic control, airport, weather). The result is before crews, leases and overheads."
+      },
+      "saves": {
+        "what": "Your saved games: each game saves itself; you can make copies, export a file as a backup and sync with the cloud.",
+        "read": "'Continue' opens a game; a copy lets you go back to an earlier point."
+      },
+      "settings": {
+        "what": "Language, light or dark theme, map style and game settings.",
+        "read": "Changes apply at once."
+      },
+      "sources": {
+        "what": "Where the game's data comes from, with licences.",
+        "read": "Source tags (official, Wikipedia, modelled) are explained here."
+      },
+      "new": {
+        "what": "Start a new game: found an airline, take over a real one, or play a goal scenario.",
+        "read": "Pick a hub, start year, business model, money and time mode. The realistic mode is right for most players; Hardcore adds detail.",
+        "next": "New to the game? A start-up at Vienna with standard money and turn-based time is a good first game."
+      }
     }
   }
 }

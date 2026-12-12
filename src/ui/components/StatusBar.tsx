@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ScreenHelpButton } from '../help/ScreenHelp';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../game/store';
 import { toDate } from '../../engine/time';
@@ -66,7 +67,10 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
         <SimControls />
         <AirlineSwitcher compact={compact} />
       </div>
-      <Clocks compact={compact} />
+      <div className="statusbar__right">
+        <Clocks compact={compact} />
+        <ScreenHelpButton />
+      </div>
     </div>
   );
 }

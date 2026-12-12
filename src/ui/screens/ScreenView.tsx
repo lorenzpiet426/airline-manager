@@ -27,6 +27,7 @@ import { LiveryScreen } from './LiveryScreen';
 import { AircraftScreen } from './AircraftScreen';
 import { HistoryScreen } from './HistoryScreen';
 import { AreaScreen } from './AreaScreen';
+import { HelpScreen } from './HelpScreen';
 
 // The map code is big (MapLibre), so it is only downloaded when the map is first opened.
 const MapScreen = lazy(() => import('./MapScreen'));
@@ -92,6 +93,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <SourcesScreen />;
     case 'settings':
       return <SettingsScreen />;
+    case 'help':
+      return <HelpScreen />;
     case 'area':
       return <AreaScreen />;
     case 'more':

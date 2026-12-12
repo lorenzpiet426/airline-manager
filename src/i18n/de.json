@@ -33,7 +33,8 @@
     "cargo": "Fracht",
     "rankings": "Rankings",
     "achievements": "Erfolge",
-    "overview": "Überblick"
+    "overview": "Überblick",
+    "help": "Hilfe"
   },
   "status": {
     "sim": "SIM",
@@ -4725,6 +4726,510 @@
       "achievements": "Erfolge",
       "awards": "Gewonnene Preise",
       "medals": "Szenario-Medaillen"
+    }
+  },
+  "help": {
+    "title": "Hilfe und Glossar",
+    "intro": "Luftfahrtbegriffe in einfachen Worten, und wie echte Airlines sie verwenden. Gepunktet unterstrichene Wörter im ganzen Spiel öffnen diese Erklärungen.",
+    "search": "Begriff suchen…",
+    "noMatch": "Kein Begriff passt.",
+    "inGlossary": "Mehr im Glossar →",
+    "allTerms": "Alle Begriffe im Glossar →",
+    "button": "Hilfe zu diesem Bildschirm",
+    "guideTitle": "Anleitung: {{screen}}",
+    "close": "Schließen",
+    "section": {
+      "what": "Wofür",
+      "read": "So liest du es",
+      "good": "Was gut ist",
+      "next": "Üblicher nächster Schritt"
+    },
+    "group": {
+      "money": "Geld und Kennzahlen",
+      "network": "Netz und Betrieb",
+      "fleet": "Flugzeuge und Wartung",
+      "people": "Personal",
+      "sales": "Verkauf",
+      "company": "Das Unternehmen",
+      "rules": "Regeln und Vorschriften"
+    },
+    "terms": {
+      "result": {
+        "name": "Ergebnis",
+        "short": "Was nach allen Kosten übrig bleibt: Umsatz minus Treibstoff, Crews, Flughäfen, Wartung, Leasing, Verwaltung usw.",
+        "real": "Airlines zeigen oft das operative Ergebnis (vor Zinsen und Steuern). Ryanair verdiente im Geschäftsjahr 2024/25 1,6 Mrd. €."
+      },
+      "margin": {
+        "name": "Marge",
+        "short": "Das Ergebnis als Anteil am Umsatz: 5 % Marge heißt, von jedem verdienten Euro bleiben 5 Cent als Gewinn.",
+        "real": "Airlines sind ein knappes Geschäft: die Airlines der Welt verdienten 2024 netto etwa 3–4 % (IATA). Starke europäische Airlines schaffen 8–15 % im Jahr, schwache verlieren Geld."
+      },
+      "ask": {
+        "name": "ASK (Sitzkilometer)",
+        "short": "Angebotene Sitzkilometer: jeder geflogene Sitz mal die Kilometer, die er fliegt. Es misst dein Angebot, ob voll oder leer.",
+        "real": "Ein A320 mit 180 Sitzen bietet auf 1.000 km 180.000 ASK. Airlines vergleichen alle Kosten und Erlöse pro ASK."
+      },
+      "rpk": {
+        "name": "RPK (Passagierkilometer)",
+        "short": "Verkaufte Passagierkilometer: jeder zahlende Passagier mal die geflogenen Kilometer. Es misst, was du wirklich verkauft hast.",
+        "real": "RPK ÷ [[ask|ASK]] ergibt den [[loadFactor|Sitzladefaktor]]."
+      },
+      "loadFactor": {
+        "name": "Sitzladefaktor (Auslastung)",
+        "short": "Wie voll deine Flüge sind: der Anteil der Sitze (nach Strecke gewichtet), der an Passagiere verkauft wurde.",
+        "real": "Die Airlines der Welt füllten 2024 etwa 83 % der Sitze (IATA); Ryanair fliegt etwa 93 % voll. Unter etwa 70 % verlieren die meisten Strecken Geld."
+      },
+      "rask": {
+        "name": "RASK",
+        "short": "Erlös pro angebotenem Sitzkilometer: was jeder geflogene Sitz pro Kilometer verdient, ob voll oder leer.",
+        "real": "Vergleiche ihn mit den [[cask|CASK]]: ist RASK höher, verdienst du Geld. Kurze Strecken haben höhere RASK als lange."
+      },
+      "cask": {
+        "name": "CASK",
+        "short": "Kosten pro angebotenem Sitzkilometer: alle Kosten geteilt durch die geflogenen Sitzkilometer.",
+        "real": "Billigairlines halten sie sehr niedrig (Wizz Air 2024 etwa 4,6 Euro-Cent); europäische Netzwerk-Airlines liegen ungefähr doppelt so hoch. Auf langen Flügen und mit größeren Flugzeugen sind sie niedriger."
+      },
+      "caskExFuel": {
+        "name": "CASK ohne Treibstoff",
+        "short": "Kosten pro Sitzkilometer ohne Treibstoff: die Kosten, die du selbst steuerst (Crews, Wartung, Flughäfen, Verwaltung).",
+        "real": "Airlines beobachten sie, weil Treibstoffpreise vom Weltmarkt abhängen, diese Kosten aber zeigen, wie gut die Airline selbst geführt ist."
+      },
+      "yield": {
+        "name": "Yield (Erlös je Passagierkilometer)",
+        "short": "Erlös pro Passagierkilometer: der durchschnittliche Preis, den ein Passagier pro geflogenem Kilometer zahlt.",
+        "real": "Yields sinken mit der Entfernung und sind auf kurzen Geschäftsstrecken am höchsten. Preiskriege zeigen sich zuerst an fallenden Yields."
+      },
+      "breakEven": {
+        "name": "Break-even-Auslastung",
+        "short": "Wie voll Flüge sein müssen, damit der Umsatz gerade die Kosten deckt. Darüber verdienst du Geld.",
+        "real": "Bei vielen Airlines liegt sie bei etwa 70–80 %; Billigairlines brauchen hohe Auslastung, weil ihre Preise niedrig sind."
+      },
+      "utilisation": {
+        "name": "Auslastung der Flugzeuge (Nutzung)",
+        "short": "Wie viele Stunden am Tag deine Flugzeuge im Schnitt fliegen (Blockstunden pro Flugzeug und Tag).",
+        "real": "Kurzstrecken-Flugzeuge von Billigairlines fliegen im Sommer etwa 10–12 Stunden am Tag, Langstrecken-Flugzeuge 14–16. Ein stehendes Flugzeug kostet trotzdem Leasing."
+      },
+      "blockHours": {
+        "name": "Blockstunden",
+        "short": "Die Zeit vom Verlassen der Parkposition (off-block) bis zum Ankommen (on-block): Flugzeit plus Rollen.",
+        "real": "Crews werden nach Blockstunden bezahlt und begrenzt; Leasing und Wartung zählen oft pro Block- oder Flugstunde."
+      },
+      "ancillary": {
+        "name": "Zusatzerlöse (Ancillaries)",
+        "short": "Geld von Passagieren neben dem Ticket: Gepäck, Sitzplatzwahl, Essen, Priority Boarding.",
+        "real": "Ryanair und Wizz Air verdienen etwa ein Drittel oder mehr ihres Umsatzes mit Zusatzerlösen; Netzwerk-Airlines viel weniger."
+      },
+      "hub": {
+        "name": "Drehkreuz (Hub)",
+        "short": "Ein Flughafen, an dem eine Airline ihre Flüge bündelt, damit Passagiere zwischen ihnen umsteigen können.",
+        "real": "Austrian in Wien, Lufthansa in Frankfurt und München, Emirates in Dubai. Ein Drehkreuz verkauft viele Ziel-Kombinationen mit wenigen Strecken."
+      },
+      "transfer": {
+        "name": "Umsteiger (Transferpassagiere)",
+        "short": "Passagiere, die an deinem Drehkreuz auf dem Weg woandershin umsteigen (z. B. Warschau–Wien–New York).",
+        "real": "An großen Drehkreuzen steigt ein großer Teil der Passagiere nur um. Sie füllen Flüge, die die lokale Nachfrage allein nicht füllt, zahlen aber einen geteilten, niedrigeren Preis pro Flug."
+      },
+      "mct": {
+        "name": "Mindestumsteigezeit (MCT)",
+        "short": "Die kürzeste erlaubte Zeit zwischen ankommendem und abfliegendem Flug, damit ein Passagier umsteigen kann.",
+        "real": "Meist 25–45 Minuten an europäischen Drehkreuzen, länger mit Terminalwechsel oder Passkontrolle."
+      },
+      "wave": {
+        "name": "Umsteigewellen",
+        "short": "Ein Flugplan, in dem viele Flüge etwa gleichzeitig am Drehkreuz ankommen und etwa eine Stunde später abfliegen, damit Passagiere zwischen allen umsteigen können.",
+        "real": "Lufthansa, Austrian und KLM fliegen ihre Drehkreuze in mehreren Wellen am Tag; ohne Wellen warten Passagiere Stunden und wählen andere Drehkreuze."
+      },
+      "frequency": {
+        "name": "Frequenz",
+        "short": "Wie oft eine Strecke geflogen wird, meist in Flügen pro Woche.",
+        "real": "Geschäftsreisende wollen mehrere Flüge am Tag; ein täglicher Flug ist für sie das übliche Minimum."
+      },
+      "turnaround": {
+        "name": "Bodenzeit (Turnaround)",
+        "short": "Die Zeit, die ein Flugzeug zwischen Ankunft und Abflug am Boden steht: Entladen, Reinigen, Tanken, Boarding.",
+        "real": "Billigairlines wenden eine 737 in etwa 25 Minuten; Netzwerk-Airlines brauchen oft 40–60 Minuten, Großraumflugzeuge 1,5–3 Stunden."
+      },
+      "nightStop": {
+        "name": "Nachtstopp",
+        "short": "Ein Flugzeug übernachtet an einer Außenstation (nicht an der Basis), sodass sein erster Flug morgens von dort startet.",
+        "real": "Kostet Crew-Hotels, ermöglicht aber Morgenflüge ins Drehkreuz, die Geschäftsreisende wollen."
+      },
+      "rotation": {
+        "name": "Umlauf (Linie)",
+        "short": "Die Kette von Flügen, die ein Flugzeug an einem Tag oder in einer Woche fliegt. Jede Linie fliegt das Kennzeichen, das die Einsatzsteuerung an dem Tag zuteilt.",
+        "real": "Airlines planen Linien je Unterflotte und tauschen die Flugzeuge täglich wegen Checks und Verspätungen."
+      },
+      "iataSeason": {
+        "name": "IATA-Saison",
+        "short": "Flugpläne laufen in zwei Saisonen: Sommer ab dem letzten Sonntag im März, Winter ab dem letzten Sonntag im Oktober.",
+        "real": "Slots, Flugpläne und viele Verträge werden pro Saison geplant."
+      },
+      "onTime": {
+        "name": "Pünktlichkeit",
+        "short": "Der Anteil der Flüge, die höchstens 15 Minuten zu spät ankommen.",
+        "real": "2024 waren in Europa etwa 72 % der Flüge pünktlich (EUROCONTROL). Verspätete Flugzeuge machen auch ihre nächsten Flüge spät."
+      },
+      "remoteStand": {
+        "name": "Außenposition",
+        "short": "Eine Parkposition abseits des Terminals: Passagiere fahren mit dem Bus statt über eine Fluggastbrücke.",
+        "real": "Billiger, aber Passagiere bewerten es schlechter und Umsteigen dauert länger."
+      },
+      "base": {
+        "name": "Basis",
+        "short": "Ein Flughafen neben dem Drehkreuz, an dem eine Airline Flugzeuge und Crews über Nacht stationiert und Strecken beginnt.",
+        "real": "Ryanair hat etwa 90 Basen in Europa; jede braucht lokale Crews und kostet Betrieb."
+      },
+      "lease": {
+        "name": "Leasing (Operating Lease)",
+        "short": "Ein Flugzeug für einige Jahre bei einer Leasingfirma mieten und monatlich zahlen, statt es zu kaufen.",
+        "real": "Etwa die Hälfte der Verkehrsflugzeuge der Welt ist geleast. Leasing braucht weniger Geld am Anfang, Kaufen ist über ein langes Flugzeugleben billiger."
+      },
+      "acmi": {
+        "name": "ACMI / Wet Lease",
+        "short": "Ein Flugzeug mit Aircraft, Crew, Maintenance und Insurance (Flugzeug, Crew, Wartung, Versicherung) für Wochen oder Monate mieten, meist pro Blockstunde.",
+        "real": "Airlines mieten so für Sommerspitzen oder Engpässe; Firmen wie Avion Express oder Smartlynx sind darauf spezialisiert."
+      },
+      "saleLeaseback": {
+        "name": "Sale and Leaseback",
+        "short": "Ein eigenes Flugzeug an eine Leasingfirma verkaufen und sofort zurückmieten: du bekommst jetzt Geld und zahlst ab dann Miete.",
+        "real": "Ein üblicher Weg für Airlines, schnell Geld zu beschaffen; das Flugzeug fliegt weiter für dich."
+      },
+      "backlog": {
+        "name": "Auftragsbestand",
+        "short": "Flugzeuge, die andere Airlines schon vor dir bestellt haben: eine neue Bestellung stellt sich hinten an.",
+        "real": "Airbus und Boeing hatten 2025 etwa 14.000 Flugzeuge in den Büchern; eine neue A320neo wartet mehrere Jahre."
+      },
+      "aCheck": {
+        "name": "A-Check",
+        "short": "Eine leichte Wartung alle paar hundert Flugstunden, meist über Nacht.",
+        "real": "Ein A320 braucht etwa alle 750 Flugstunden einen; nachts an der Basis geplant kostet er kaum Flugzeit."
+      },
+      "heavyCheck": {
+        "name": "Schwerer Check (C/D)",
+        "short": "Große Wartungen: ein C-Check alle paar Jahre (Tage bis Wochen im Hangar), ein D-Check alle 6–10 Jahre (ein Monat oder mehr).",
+        "real": "Airlines planen sie in der ruhigen Saison und verteilen sie, damit nicht zu viele Flugzeuge gleichzeitig fehlen."
+      },
+      "aog": {
+        "name": "AOG",
+        "short": "Aircraft on Ground: ein technischer Fehler hält das Flugzeug am Boden, bis es repariert ist.",
+        "real": "AOG heißt gestrichene Flüge, Entschädigungen und gestrandete Passagiere; Reserveflugzeuge oder Wet Leases helfen."
+      },
+      "mro": {
+        "name": "MRO",
+        "short": "Wartungsbetrieb (Maintenance, Repair and Overhaul): eine Firma, die Checks für Airlines ohne eigenen Hangar macht.",
+        "real": "Lufthansa Technik und SR Technics sind große MROs; kleine Airlines zahlen pro Check."
+      },
+      "reserves": {
+        "name": "Wartungsrücklagen",
+        "short": "Geld, das der Leasingnehmer pro Flugstunde an den Leasinggeber zahlt; daraus zahlt dieser später die großen Checks des geleasten Flugzeugs.",
+        "real": "Üblich bei Flugzeugleasing; der Leasinggeber zahlt den schweren Check aus den Rücklagen."
+      },
+      "spare": {
+        "name": "Reserveflugzeug",
+        "short": "Ein Flugzeug ohne Flugplan, das einspringt, wenn ein anderes ausfällt, verspätet ist oder im Check steht.",
+        "real": "Kostet jeden Tag Geld, spart aber Streichungen; große Airlines halten einige an ihren Drehkreuzen."
+      },
+      "etops": {
+        "name": "ETOPS",
+        "short": "Regeln für zweistrahlige Flugzeuge über Ozeanen und entlegenen Gebieten: sie müssen innerhalb einer festen Flugzeit (z. B. 120 oder 180 Minuten) eines Ausweichflughafens bleiben.",
+        "real": "Deshalb brauchen manche lange Strecken über den Pazifik bestimmte Typen oder einen längeren Weg."
+      },
+      "p2f": {
+        "name": "Umbau zum Frachter (P2F)",
+        "short": "Ein älteres Passagierflugzeug wird zum Frachter umgebaut: Sitze raus, ein großes Frachttor und ein starker Boden rein.",
+        "real": "Ein günstiger Einstieg in die Fracht; beliebt bei 737-800, A321, 767 und 777."
+      },
+      "typeRating": {
+        "name": "Musterberechtigung (Type Rating)",
+        "short": "Die Lizenz eines Piloten für eine Flugzeugfamilie. Eine andere Familie braucht neue Schulung.",
+        "real": "Sie dauert etwa 6–8 Wochen und kostet Zehntausende Euro pro Pilot; deshalb bevorzugen Airlines eine Familie."
+      },
+      "captain": {
+        "name": "Kapitän und Erster Offizier",
+        "short": "Die zwei Piloten eines Verkehrsflugzeugs: der Kapitän führt, der Erste Offizier (Co-Pilot) unterstützt. Erste Offiziere werden mit Erfahrung zum Kapitän befördert.",
+        "real": "Eine Airline braucht etwa 10–12 Piloten pro Mittelstreckenflugzeug, um alle Tage, Urlaube und Schulungen abzudecken."
+      },
+      "agencyCrew": {
+        "name": "Leih-Crews (Agentur)",
+        "short": "Piloten und Kabinenpersonal, über eine Agentur befristet angestellt, schon mit Musterberechtigung, zu höherem Lohn.",
+        "real": "Airlines nutzen sie beim Start und in Spitzen, bis eigene Crews ausgebildet sind."
+      },
+      "union": {
+        "name": "Gewerkschaft und Kollektivvertrag",
+        "short": "Crews verhandeln den Lohn über Gewerkschaften; der Vertrag läuft eine Zeit lang, dann beginnen neue Gespräche. Scheitern sie, kann gestreikt werden.",
+        "real": "Die Piloten der Lufthansa (Vereinigung Cockpit) und der Austrian (vida) haben in den letzten Jahren gestreikt."
+      },
+      "delegation": {
+        "name": "Delegation",
+        "short": "Wie viel ein Manager entscheiden darf: nur beraten, nach deinem OK handeln oder allein entscheiden.",
+        "real": "Gute Manager machen weniger Fehler; sie allein entscheiden zu lassen spart dir Zeit."
+      },
+      "fareBuckets": {
+        "name": "Buchungsklassen",
+        "short": "Sitze einer Kabine werden zu mehreren Preisstufen verkauft; die billigen sind zuerst weg, dann steigt der Preis.",
+        "real": "Airlines öffnen und schließen diese Klassen täglich, je nachdem wie ein Flug sich verkauft."
+      },
+      "bookingCurve": {
+        "name": "Buchungskurve",
+        "short": "Wie sich Buchungen in den Wochen vor dem Abflug aufbauen.",
+        "real": "Urlauber buchen früh und billig, Geschäftsreisende spät und teuer; ein leerer Flug eine Woche vor Abflug ist ein Warnzeichen."
+      },
+      "dripPricing": {
+        "name": "Drip Pricing",
+        "short": "Ein niedriger Grundpreis, zu dem später Extras kommen (Gepäck, Sitze). Passagiere vergleichen den Grundpreis und zahlen dann mehr.",
+        "real": "Typisch für Billigairlines; Geschäftsreisende mögen es nicht."
+      },
+      "ffp": {
+        "name": "Vielfliegerprogramm",
+        "short": "Ein Treueprogramm: Passagiere sammeln Punkte und erreichen Stufen mit Vorteilen, damit sie wieder bei dir buchen.",
+        "real": "Miles & More der Lufthansa Group hat Dutzende Millionen Mitglieder; die Punkte sind bis zur Einlösung eine Schuld in der Bilanz."
+      },
+      "codeshare": {
+        "name": "Codeshare",
+        "short": "Zwei Airlines verkaufen Sitze auf den Flügen der anderen unter eigener Flugnummer.",
+        "real": "Bringt Umsteiger aus dem Netz des Partners, ohne selbst dorthin zu fliegen."
+      },
+      "alliance": {
+        "name": "Allianz",
+        "short": "Eine Gruppe von Airlines, die ihre Netze verbinden und Lounges und Vielfliegervorteile teilen.",
+        "real": "Star Alliance (Lufthansa, Austrian, United …), oneworld (British Airways, American …), SkyTeam (Air France-KLM, Delta …)."
+      },
+      "charter": {
+        "name": "Charter",
+        "short": "Flüge, die an einen einzelnen Kunden verkauft werden, z. B. einen Reiseveranstalter oder ein Sportteam, statt Tickets an alle.",
+        "real": "Reiseveranstalter kaufen ganze Flüge oder Sitzkontingente für die Urlaubssaison."
+      },
+      "belly": {
+        "name": "Beiladefracht (Belly Cargo)",
+        "short": "Fracht im Laderaum von Passagierflugzeugen, unter den Passagieren.",
+        "real": "Großraumflugzeuge tragen 10–20 Tonnen im Bauch; etwa die Hälfte der Luftfracht der Welt reist so."
+      },
+      "gsa": {
+        "name": "GSA",
+        "short": "General Sales Agent: eine Firma, die den Frachtraum (oder Tickets) einer Airline gegen Provision verkauft.",
+        "real": "Kleine Airlines nutzen GSAs statt eines eigenen Frachtvertriebs."
+      },
+      "hardBlock": {
+        "name": "Fester Frachtblock (Hard Block)",
+        "short": "Ein Spediteur kauft eine feste Menge Frachtraum auf jedem Flug für eine Saison und zahlt, ob er ihn nutzt oder nicht.",
+        "real": "Gibt der Airline sichere Erlöse zu einem etwas niedrigeren Preis."
+      },
+      "pnl": {
+        "name": "Gewinn- und Verlustrechnung (GuV)",
+        "short": "Die Liste aller Erlöse und Kosten eines Zeitraums, am Ende das Ergebnis.",
+        "real": "Airlines veröffentlichen sie jedes Quartal; die großen Posten sind Treibstoff, Personal, Flughäfen, Wartung und Flugzeuge."
+      },
+      "balanceSheet": {
+        "name": "Bilanz",
+        "short": "Was die Airline zu einem Zeitpunkt besitzt (Flugzeuge, Geld) und schuldet (Kredite, Leasing); der Unterschied ist das Eigenkapital.",
+        "real": "Airlines schulden viel, weil Flugzeuge teuer sind; zu viele Schulden machen Geldgeber nervös."
+      },
+      "equity": {
+        "name": "Eigenkapital",
+        "short": "Was den Eigentümern gehört: alles, was die Airline besitzt, minus alles, was sie schuldet.",
+        "real": "Verluste fressen Eigenkapital; unter null braucht eine Airline meist frisches Geld oder geht pleite."
+      },
+      "depreciation": {
+        "name": "Abschreibung",
+        "short": "Ein eigenes Flugzeug verliert mit dem Alter an Wert; dieser Verlust wird jedes Jahr als Kosten gebucht.",
+        "real": "Airlines schreiben Flugzeuge meist über 20–25 Jahre auf einen Restwert ab."
+      },
+      "rating": {
+        "name": "Kreditrating",
+        "short": "Eine Note (AAA … C), wie sicher du Kredite zurückzahlst. Bessere Noten borgen billiger.",
+        "real": "Die meisten Airlines liegen um BBB bis BB; schwache bei B oder darunter."
+      },
+      "hedging": {
+        "name": "Absicherung (Hedging)",
+        "short": "Den Preis für Treibstoff oder Dollar, die du später kaufst, schon heute festlegen: ein Preissprung schadet weniger (ein Fall hilft aber auch weniger).",
+        "real": "Europäische Airlines sichern meist etwa 60–80 % des Treibstoffs fürs nächste Jahr ab."
+      },
+      "collateral": {
+        "name": "Sicherheiten (Margin Call)",
+        "short": "Geld, das du hinterlegen musst, wenn deine Absicherungen an Wert verlieren, als Garantie für die Bank.",
+        "real": "2008 und 2020 mussten Airlines wegen fallender Ölpreise große Sicherheiten hinterlegen."
+      },
+      "ipo": {
+        "name": "Börsengang (IPO)",
+        "short": "Zum ersten Mal Aktien der Airline an der Börse verkaufen, um Geld zu beschaffen.",
+        "real": "Austrian Airlines ging 1988 an die Börse; ab dann zeigt der Aktienkurs, wie Anleger die Airline sehen."
+      },
+      "boardConfidence": {
+        "name": "Vertrauen des Aufsichtsrats",
+        "short": "Wie sehr Eigentümer und Aufsichtsrat dir als CEO vertrauen (0–100). Es ändert sich mit den Quartalsprüfungen ihrer Ziele.",
+        "real": "Unter 40 wirst du verwarnt, unter 20 kannst du ersetzt werden."
+      },
+      "slot": {
+        "name": "Slot",
+        "short": "Die Erlaubnis, an einem vollen Flughafen zu einer bestimmten Zeit zu landen oder zu starten.",
+        "real": "An vollen Flughäfen wie London Heathrow sind Slots knapp und wertvoll: ein Paar täglicher Slots wurde schon für Dutzende Millionen Dollar verkauft."
+      },
+      "slotRule": {
+        "name": "80/20-Regel",
+        "short": "Eine Slot-Serie behältst du nächste Saison nur, wenn du sie zu mindestens 80 % genutzt hast; sonst geht sie zurück in den Pool.",
+        "real": "EU-Regel; Airlines fliegen manchmal fast leere Flüge, nur um ihre Slots zu behalten."
+      },
+      "curfew": {
+        "name": "Nachtflugverbot",
+        "short": "Zeiten, in denen ein Flughafen Flüge in der Nacht wegen Lärm verbietet oder begrenzt.",
+        "real": "Frankfurt verbietet planmäßige Flüge von 23 bis 5 Uhr; auch Sydney schließt nachts."
+      },
+      "eu261": {
+        "name": "EU 261",
+        "short": "Die EU-Regel, nach der Passagiere bei langen Verspätungen und Streichungen durch die Airline entschädigt werden.",
+        "real": "250, 400 oder 600 € pro Passagier je nach Entfernung, dazu Essen und Hotels; Wetter und Fluglotsenstreiks zählen nicht."
+      },
+      "trafficRights": {
+        "name": "Verkehrsrechte",
+        "short": "Die Erlaubnis von Regierungen, zwischen Ländern zu fliegen. In der EU darf jede EU-Airline überall fliegen; anderswo entscheiden Abkommen zwischen Ländern.",
+        "real": "Die 'Freiheiten der Luft' beschreiben sie; Flüge innerhalb eines fremden Landes (Kabotage) sind meist verboten."
+      },
+      "ets": {
+        "name": "EU-Emissionshandel (ETS)",
+        "short": "Airlines müssen für jede Tonne CO2 aus Flügen innerhalb Europas ein Zertifikat abgeben.",
+        "real": "Zertifikate kosteten zuletzt etwa 60–90 € pro Tonne; Gratis-Zertifikate für Airlines enden 2026."
+      },
+      "saf": {
+        "name": "SAF",
+        "short": "Nachhaltiger Flugtreibstoff aus Altölen oder anderen nicht-fossilen Quellen; er senkt CO2, kostet aber ein Mehrfaches von Kerosin.",
+        "real": "EU-Recht verlangt 2025 2 % SAF, 2030 6 %."
+      }
+    },
+    "screen": {
+      "ops": {
+        "what": "Dein tägliches Cockpit: was dich jetzt braucht, wie es der Airline geht, die heutigen Flüge, Meldungen und Nachrichten.",
+        "read": "Zuerst die Liste 'Handlungsbedarf': rot = dringend, gelb = bald, blau = Info; 'Öffnen' springt zum Bildschirm, wo du es erledigst. Die Kacheln zeigen Geld, heutige Flüge, Netz und Flotte. Darunter Tabs mit Kennzahlen, Abflügen, Einsatzsteuerung, Meldungen und Nachrichten.",
+        "good": "Eine leere oder kurze Liste, ein positives Wochenergebnis, meist pünktliche Flüge ([[onTime|Pünktlichkeit]] über 70 %).",
+        "next": "Arbeite die Liste von oben ab, dann zur nächsten Woche (oder Zeit laufen lassen)."
+      },
+      "map": {
+        "what": "Dein Netz, die Netze anderer Airlines und deine Flugzeuge in der Luft auf der Weltkarte.",
+        "read": "Cyan-Linien sind deine Strecken, Punkte sind Flughäfen (größer = größerer Flughafen). Tippe auf einen Flughafen für Pisten, Einwohner, Wohlstand, Slots und Nachtregeln.",
+        "next": "Suchst du ein neues Ziel? Vergleiche Flughäfen hier, dann eröffne die Strecke unter Netz."
+      },
+      "area": {
+        "what": "Der Überblick über einen Teil der Airline: was dich dort braucht, ein paar Kennzahlen und wo du nachsehen kannst.",
+        "read": "'Handlungsbedarf' zeigt nur die offenen Punkte dieses Bereichs. 'Auf einen Blick' zeigt die wichtigsten Zahlen. Jede Karte unter 'Wo du nachsehen kannst' sagt, was dort ist und wann du es prüfen solltest.",
+        "next": "Öffne die Karten, deren Prüfung fällig ist, z. B. jede Woche Strecken und Crews."
+      },
+      "network": {
+        "what": "Wohin du fliegst: Strecken, Flugplan, Preise, Umsteigen am Drehkreuz, Slots, Gates, Basen und Verkehrsrechte (Tabs oben).",
+        "read": "Strecken: Passagiere, [[loadFactor|Auslastung]] und Ergebnis jeder Strecke der letzten Woche (rot = Verlust). Flugplan: jeder Abflug nach Flugzeug. Preise: Preise und [[fareBuckets|Buchungsklassen]]. Umsteigen: [[transfer|Umsteiger]] und [[wave|Wellen]].",
+        "good": "Die meisten Strecken über etwa 75 % voll und im Plus; neue Strecken dürfen in der Anlaufzeit (etwa 8 Wochen) verlieren.",
+        "next": "Strecken, die monatelang verlieren, kürzen oder schließen; wo Flüge immer voll sind, Flüge dazu oder Preise rauf."
+      },
+      "fleet": {
+        "what": "Deine Flugzeuge und alles dazu: Flotte, Kabinen, Wartung, Crews und die Märkte zum Leasen, Kaufen oder Bestellen (Tabs oben).",
+        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. Der Tab Crews zeigt Piloten und Kabinenpersonal je Basis gegen den Bedarf des Flugplans.",
+        "good": "Keine Flugzeuge ohne Flüge, keine fehlenden Crews, schwere Checks in der ruhigen Saison.",
+        "next": "Flugzeugen ohne Flüge Strecken geben (Netz) oder sie zurückgeben/verkaufen; Crews einstellen oder schulen, bevor neue Flugzeuge kommen."
+      },
+      "finance": {
+        "what": "Die Bücher: [[pnl|Gewinn und Verlust]] nach Woche, Monat, Quartal oder Jahr, die [[balanceSheet|Bilanz]], Kredite, [[hedging|Absicherung]], Klimakosten und Steuern.",
+        "read": "Das Balkendiagramm zeigt das Ergebnis je Zeitraum (über null = Gewinn). Die GuV listet Umsatz und jede Kostenzeile; die Streckentabelle zeigt, welche Strecken verdienen.",
+        "good": "Eine positive [[margin|Marge]] übers Jahr (5–15 % ist für eine Airline gut), eine Kasse, die nie unter null fällt, tragbare Schulden.",
+        "next": "Suche die größten Kostenzeilen und die Verlust-Strecken; borge, bevor das Geld ausgeht, nicht danach."
+      },
+      "management": {
+        "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah.",
+        "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
+        "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
+      },
+      "business": {
+        "what": "Wie deine Airline antritt: Netzwerk, Regional, Ferien oder Billig, und die einzelnen Hebel hinter dem Modell.",
+        "read": "Jeder Hebel (Gebühren für Gepäck oder Sitze, Sitzabstand, Service, Vertriebswege …) ändert Kosten, [[ancillary|Zusatzerlöse]] und wie Passagiere dich sehen. Die Zusammenfassung zeigt, was deine Hebel ergeben.",
+        "next": "Verlierst du neben Billigairlines Geld, vergleiche vor einem Wechsel, was ein anderes Modell verdienen würde."
+      },
+      "loyalty": {
+        "what": "Dein [[ffp|Vielfliegerprogramm]]: Mitglieder, Stufen, Punkte und Kosten.",
+        "read": "Mitglieder wählen dich öfter; ihre gesammelten Punkte sind eine Schuld, bis sie auf Prämiensitzen fliegen.",
+        "next": "Starte ein Programm, sobald dein Netz steht; prüfe ab und zu die Nettokosten."
+      },
+      "alliances": {
+        "what": "Einer [[alliance|Allianz]] beitreten und [[codeshare|Codeshares]] mit anderen Airlines schließen.",
+        "read": "Die Checkliste zeigt, was eine Allianz verlangt (Größe, Ziele, Ruf, ein freies Drehkreuz). Codeshare-Partner bringen Umsteiger aus ihren Netzen.",
+        "next": "Bewirb dich, wenn die Checkliste grün ist; schließe bis dahin Codeshares mit Airlines, die zu deinem Drehkreuz fliegen."
+      },
+      "charter": {
+        "what": "Aufträge von Reiseveranstaltern, Gruppen und anderen Airlines: [[charter|Charter]]-Serien, Sitzkontingente, Einzelflüge und [[acmi|ACMI]].",
+        "read": "Jede Anfrage zeigt Kunde, Flüge, Frist und einen Richtpreis. Du bietest mit Flugzeug und Preis; Konkurrenten bieten auch, und Kunden bevorzugen Airlines, denen sie vertrauen.",
+        "good": "Verträge, die ihre Kosten decken und freie Flugzeuge beschäftigen, besonders im Winter.",
+        "next": "Biete für Anfragen, die zu freien Flugzeugen passen; Anfragen schließen nach ein paar Wochen."
+      },
+      "cargo": {
+        "what": "Fracht: [[belly|Beiladefracht]] in deinen Passagierflügen, eigene Frachter und Frachtverträge.",
+        "read": "Jede Strecke zeigt beförderte Tonnen, wie voll der Laderaum war und den Frachterlös. Ohne Frachtleiter verkauft ein [[gsa|GSA]] den Raum gegen Provision.",
+        "next": "Großraum-Strecken bringen die meiste Fracht; wo der Laderaum immer voll ist, Raten erhöhen."
+      },
+      "shares": {
+        "what": "Die Aktien deiner Airline: Kurs, Aktionäre, Börsengang, neue Aktien, Dividenden und Rückkäufe.",
+        "read": "Der Kurs folgt Gewinn und Schulden der Airline, mal der Stimmung am Markt. Deine eigenen Aktien und dein Geld sind dein Vermögen als CEO.",
+        "next": "Ein [[ipo|Börsengang]] oder neue Aktien lohnen, wenn du Geld für Wachstum brauchst und die Airline Gewinn macht."
+      },
+      "board": {
+        "what": "Die Ziele deiner Eigentümer für dich als CEO und ihr Vertrauen in dich.",
+        "read": "Jedes Ziel zeigt Vorgabe und Stand. Jedes Quartal prüft der Aufsichtsrat; das [[boardConfidence|Vertrauen]] steigt oder fällt.",
+        "good": "Vertrauen über 50 und die meisten Ziele erreicht. Unter 40 wirst du verwarnt, unter 20 kannst du entlassen werden.",
+        "next": "Nach jeder Quartalsprüfung die Ziele ansehen und auf das schwächste hinarbeiten."
+      },
+      "group": {
+        "what": "Dein Konzern: die Mutter und ihre Töchter (eigene Marken), mit Geld und Flugzeugen zwischen ihnen.",
+        "read": "Jede Airline zeigt ihr Wochenergebnis; die Konzernsumme beurteilt der Aufsichtsrat.",
+        "next": "Gründe eine Tochter für ein anderes Geschäftsmodell (z. B. eine Billigmarke) am Drehkreuz oder an einer Basis."
+      },
+      "investments": {
+        "what": "Andere Airlines an der Börse: Aktien kaufen, Übernahmeangebote machen, kontrollierte Airlines fusionieren.",
+        "read": "Jedes Unternehmen zeigt Wert, Umsatz, Marge, große Aktionäre und wie viel du besitzen darfst. Übernahmen gehen durch eine Wettbewerbsprüfung.",
+        "next": "Kaufe dich bei schwachen, billigen Airlines in deinen Märkten ein, wenn du Geld übrig hast."
+      },
+      "rankings": {
+        "what": "Wie deine Airline im Vergleich mit den Airlines der Welt dasteht, und die jährlichen Branchenpreise.",
+        "read": "Ranglisten nach Flugzeugen, Strecken, Marge, Pünktlichkeit und Zufriedenheit, weltweit und nach Region."
+      },
+      "airlines": {
+        "what": "Jede Airline im Spiel: Flotte, Netz, Drehkreuze und Farben.",
+        "read": "Quellen-Etiketten zeigen, was amtlich, aus Wikipedia oder modelliert ist.",
+        "next": "Vor einer neuen Strecke prüfen, wer dort wie oft fliegt."
+      },
+      "aircraft": {
+        "what": "Das Flugzeug-Lexikon: jeder Typ mit Sitzen, Reichweite, Kosten, Lärm und Dienstjahren.",
+        "read": "Die Zeitleiste zeigt, wann ein Typ gebaut und geflogen wurde; das Jahr deines Spiels ist markiert.",
+        "next": "Vor Leasing oder Bestellung Sitze, Reichweite und Verbrauch vergleichen."
+      },
+      "achievements": {
+        "what": "Meilensteine deiner Karriere. Sie gehen in deinen nächsten Job mit und bringen keine Belohnungen.",
+        "read": "Jeder Erfolg zeigt seinen Fortschritt; erreichte zeigen Datum und Airline."
+      },
+      "history": {
+        "what": "Treibstoffpreise, Währungen, Luftverkehr und echte Ereignisse seit 1970.",
+        "read": "Diagramme mit Werten beim Darüberfahren; die Zeitleiste listet Ereignisse mit Ort, Stärke und Quelle."
+      },
+      "livery": {
+        "what": "Gestalte die Bemalung deiner Flugzeuge: Farben, Rumpf- und Leitwerk-Stile, Logo und freies Zeichnen.",
+        "read": "Neue Flugzeuge kommen in der neuen Bemalung; die anderen behalten die alte bis zum Umlackieren (mit dem nächsten schweren Check ohne zusätzliche Tage)."
+      },
+      "flight": {
+        "what": "Ein Flug im Detail: Zeiten, Verspätung und Ursache, Wetter, Passagiere je Klasse, Erlöse und Kosten.",
+        "read": "Verspätungen zeigen ihre Ursache (Airline, Flugsicherung, Flughafen, Wetter). Das Ergebnis ist vor Crews, Leasing und Verwaltung."
+      },
+      "saves": {
+        "what": "Deine Spielstände: jedes Spiel speichert sich selbst; du kannst Kopien machen, eine Datei als Sicherung exportieren und mit der Cloud abgleichen.",
+        "read": "'Weiterspielen' öffnet ein Spiel; mit einer Kopie kannst du zu einem früheren Stand zurück."
+      },
+      "settings": {
+        "what": "Sprache, helles oder dunkles Design, Kartenstil und Spieleinstellungen.",
+        "read": "Änderungen gelten sofort."
+      },
+      "sources": {
+        "what": "Woher die Daten des Spiels kommen, mit Lizenzen.",
+        "read": "Hier werden die Quellen-Etiketten (amtlich, Wikipedia, modelliert) erklärt."
+      },
+      "new": {
+        "what": "Ein neues Spiel starten: eine Airline gründen, eine echte übernehmen oder ein Ziel-Szenario spielen.",
+        "read": "Wähle Drehkreuz, Startjahr, Geschäftsmodell, Geld und Zeitmodus. Der realistische Modus passt für die meisten; Hardcore bringt mehr Detail.",
+        "next": "Neu im Spiel? Eine Gründung in Wien mit Standard-Kapital und rundenbasierter Zeit ist ein gutes erstes Spiel."
+      }
     }
   }
 }

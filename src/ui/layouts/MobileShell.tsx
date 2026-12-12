@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { Clocks, GameClock } from '../components/StatusBar';
 import { AirlineSwitcher } from '../components/AirlineSwitcher';
 import { AreaStrip } from '../components/AreaStrip';
+import { ScreenHelpButton } from '../help/ScreenHelp';
 import { useGame } from '../../game/store';
 import { areaById, areaHref, areaOf, hrefFor, navItem, useRouteParam, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
@@ -35,6 +36,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
         </span>
         <span className="mobile__title">{title}</span>
         {game ? <GameClock compact /> : <Clocks compact />}
+        <ScreenHelpButton />
       </header>
       <AirlineSwitcher compact />
       <AreaStrip route={route} />

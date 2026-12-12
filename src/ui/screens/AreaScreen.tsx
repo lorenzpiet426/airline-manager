@@ -7,6 +7,7 @@ import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Icon, type IconName } from '../components/Icon';
 import { Panel } from '../components/Panel';
+import { RichText } from '../help/Term';
 import { ActionPanel } from '../game/OpsOverview';
 import { fleetSummary, lastWeek, moneySummary, networkSummary } from '../game/opsSummary';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -122,9 +123,11 @@ export function AreaScreen() {
                     <Icon name="chevron" size={16} />
                   </span>
                 </span>
-                <span className="area__card-what">{t(`areas.${id}.cards.${c.key}.what`)}</span>
+                <span className="area__card-what">
+                  <RichText text={t(`areas.${id}.cards.${c.key}.what`)} />
+                </span>
                 <span className="area__card-check">
-                  <span className="area__card-when">{t('areas.check')}</span> {t(`areas.${id}.cards.${c.key}.check`)}
+                  <span className="area__card-when">{t('areas.check')}</span> <RichText text={t(`areas.${id}.cards.${c.key}.check`)} />
                 </span>
               </a>
             </li>
