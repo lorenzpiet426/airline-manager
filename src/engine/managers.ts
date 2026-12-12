@@ -66,6 +66,7 @@ import { plannedTransfers, routeTransfers } from './transfers';
 import { fleetPlanReview, unflown } from './fleetPlanning';
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
+import { winterPlanReview } from './winter';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -1301,6 +1302,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
   }
   // The fleet's future: aircraft to add, resize or renew (fleetPlanning.ts).
   fleetPlanReview(state, world, airline, m);
+  // Winter work for aircraft idle in the coming winter (2026-12-12).
+  winterPlanReview(state, world, airline, m);
 }
 
 // ─── Maintenance: an own hangar ─────────────────────────────────────────────────

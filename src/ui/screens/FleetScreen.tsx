@@ -15,7 +15,10 @@ import { aircraftHours } from "../../engine/commands";
 import { WEEKLY_AVAILABLE_HOURS } from "../../engine/economics";
 import { useGameWorld } from "../game/useEngineWorld";
 import type { CommandError } from "../../engine/commands";
-import { convert } from "../../engine/money";
+import { convert, money } from "../../engine/money";
+import { parkUsdMonth, subleaseTerms, winterProblem } from "../../engine/winter";
+import { summerLeaseEnd } from "../../engine/commands";
+import { SUMMER_LEASE_RENT } from "../../data/winter";
 import type {
   Aircraft,
   Airline,
@@ -426,6 +429,7 @@ function MyFleet({
                       {aircraft.spare ? t("occ.unsetSpare") : t("occ.setSpare")}
                     </button>
                   )}
+                <WinterActions game={game} airline={airline} aircraft={aircraft} />
               </div>
               {editing === aircraft.id && (
                 <CabinEditor
@@ -469,11 +473,11 @@ function Market({ game, airline }: { game: GameState; airline: Airline }) {
     [game.market.offers, filter],
   );
 
-  const lease = async (offer: LeaseOffer) => {
+  const lease = async (offer: LeaseOffer, summer = false) => {
     const result = await sendCommand({
       type: "LeaseAircraft",
       airlineId: airline.id,
-      payload: { offerId: offer.id },
+      payload: { offerId: offer.id, ...(summer ? { summer: true } : {}) },
     });
     setConfirming(null);
     setNotice(
@@ -527,7 +531,7 @@ function Market({ game, airline }: { game: GameState; airline: Airline }) {
               setConfirming(offer.id);
             }}
             onCancel={() => setConfirming(null)}
-            onConfirm={() => void lease(offer)}
+            onConfirm={(summer) => void lease(offer, summer)}
           />
         ))}
       </ul>
@@ -554,10 +558,11 @@ function OfferCard({
   confirming: boolean;
   onAsk: () => void;
   onCancel: () => void;
-  onConfirm: () => void;
+  onConfirm: (summer?: boolean) => void;
 }) {
   const { t } = useTranslation();
   const { language } = useSettings();
+  const summerEnd = summerLeaseEnd(startOfDay(game.time) + offer.deliveryDays * 1440 + 9 * 60);
   const type = getAircraftType(offer.typeId);
   const age = yearOf(game.time) - offer.builtYear;
   const rentLocal = convert(offer.monthlyRent, airline.currency, game.fx);
@@ -635,6 +640,7 @@ function OfferCard({
       )}
       {confirming ? (
         <div className="confirm">
+          {summerEnd !== null && <p className="small muted">{t("winter.summerLeaseHint", { pct: Math.round((SUMMER_LEASE_RENT - 1) * 100) })}</p>}
           <p className="small">
             {t("fleet.confirmText", {
               deposit: formatMoney(language, depositLocal, false),
@@ -650,10 +656,20 @@ function OfferCard({
             <button
               type="button"
               className="button button--primary"
-              onClick={onConfirm}
+              onClick={() => onConfirm()}
             >
               {t("fleet.sign")}
             </button>
+            {summerEnd !== null && (
+              <button
+                type="button"
+                className="button"
+                title={t("winter.summerLeaseHint", { pct: Math.round((SUMMER_LEASE_RENT - 1) * 100) })}
+                onClick={() => onConfirm(true)}
+              >
+                {t("winter.summerLease", { date: formatGameDate(language, toDate(summerEnd), false) })}
+              </button>
+            )}
           </div>
         </div>
       ) : (
@@ -669,5 +685,48 @@ function OfferCard({
         </button>
       )}
     </li>
+  );
+}
+
+/** Winter work on a fleet card (2026-12-12): park or sub-lease an aircraft with nothing to fly in the coming winter. */
+function WinterActions({ game, airline, aircraft }: { game: GameState; airline: Airline; aircraft: Aircraft }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [error, setError] = useState<string | null>(null);
+  const send = async (action: "park" | "sublease" | "end") => {
+    const r = await sendCommand({ type: "WinterAircraft", airlineId: airline.id, payload: { aircraftId: aircraft.id, action } });
+    setError(r.ok ? null : r.error);
+  };
+  const w = aircraft.winter;
+  if (w && w.until > game.time) {
+    return (
+      <>
+        <span className="chip">
+          {w.kind === "park"
+            ? t("winter.parked", { from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })
+            : t("winter.subleased", { lessee: w.lessee ?? "", from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })}
+        </span>
+        {w.kind === "park" && (
+          <button type="button" className="button button--small" onClick={() => void send("end")}>
+            {t("winter.endPark")}
+          </button>
+        )}
+      </>
+    );
+  }
+  if (winterProblem(game, aircraft, airline.id)) return null;
+  const terms = subleaseTerms(game, aircraft);
+  const rent = formatMoney(language, convert(money(terms.rentUsd, "USD"), airline.currency, game.fx), false);
+  const storage = formatMoney(language, convert(money(parkUsdMonth(aircraft), "USD"), airline.currency, game.fx), false);
+  return (
+    <>
+      <button type="button" className="button button--small" title={t("winter.parkHint", { storage })} onClick={() => void send("park")}>
+        {t("winter.park")}
+      </button>
+      <button type="button" className="button button--small" title={t("winter.subleaseHint", { rent })} onClick={() => void send("sublease")}>
+        {t("winter.sublease", { rent })}
+      </button>
+      {error && <span className="small notice--error">{t(`errors.${error}`)}</span>}
+    </>
   );
 }

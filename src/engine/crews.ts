@@ -7,7 +7,8 @@
 // people; below it they leave. The HR department can plan all this automatically.
 import { cmiCrewHours } from './cargoContracts';
 import { isAcmi } from './charter';
-import { fliesWithin } from './seasons';
+import { fliesWithin, iataSeasonAt } from './seasons';
+import { seasonalShare } from './winter';
 import { inSingleMarket } from '../data/aviationMarkets';
 import { crewHoursFactor } from './businessModel';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
@@ -324,6 +325,7 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
 /** Salaries of all crews per day (USD; × the cost level of the year by the caller), incl. those still in training. */
 export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: Airline): number {
   let total = 0;
+  const seasonal = seasonalSaving(state, world, airline);
   for (const [station, s] of Object.entries(airline.crew?.stations ?? {})) {
     const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
     const pilotPay = groupPay(world, airline, station, 'pilots');
@@ -342,7 +344,8 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
         yearly += (p.captains * yearlyPayUsd('captain', long) + p.firstOfficers * yearlyPayUsd('firstOfficer', long)) * pilotPay * AGENCY_PREMIUM;
       }
     }
-    total += (yearly * wageFactor(world, country)) / 365;
+    // Crews on seasonal contracts aren't paid while the timetable doesn't need them (winter, 2026-12-12).
+    total += (yearly * wageFactor(world, country) * (1 - (seasonal.get(station) ?? 0))) / 365;
   }
   // Hotel nights of crews away from base: night stops and slip crews (crew duty limits, 2026-12-12).
   if (airline.crew) {
@@ -353,6 +356,33 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
     total += (hotelNightsPerWeek(state, world, airline, cabin) * HOTEL_NIGHT_USD) / 7;
   }
   return total;
+}
+
+/**
+ * Seasonal contracts (2026-12-12): per station, the share of its own crews not paid today: the seasonal share of the
+ * crews, at most the share the timetable doesn't need now (only out of the IATA summer; cached per day).
+ */
+const seasonalCache = new WeakMap<GameState, Map<string, { day: number; map: Map<string, number> }>>();
+export function seasonalSaving(state: GameState, world: EngineWorld, airline: Airline): Map<string, number> {
+  const share = seasonalShare(airline);
+  const empty = new Map<string, number>();
+  if (!(share > 0) || !airline.crew || iataSeasonAt(state.time).kind !== 'winter') return empty;
+  const day = Math.floor(state.time / MINUTES_PER_DAY);
+  const cache = seasonalCache.get(state) ?? seasonalCache.set(state, new Map()).get(state)!;
+  const hit = cache.get(airline.id);
+  if (hit && hit.day === day) return hit.map;
+  const needs = crewNeeds(state, airline.id, world);
+  const map = new Map<string, number>();
+  for (const [station, s] of Object.entries(airline.crew.stations)) {
+    let have = s.cabin;
+    for (const p of Object.values(s.pilots)) have += p.captains + p.firstOfficers;
+    const n = needs.get(station);
+    let need = n?.cabin ?? 0;
+    for (const p of n?.pilots.values() ?? []) need += p.captains + p.firstOfficers;
+    if (have > 0) map.set(station, Math.min(share, Math.max(0, 1 - need / have)));
+  }
+  cache.set(airline.id, { day, map });
+  return map;
 }
 
 // ─── The job market ──────────────────────────────────────────────────────────────

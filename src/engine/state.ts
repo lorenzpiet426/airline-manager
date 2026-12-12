@@ -643,6 +643,8 @@ export interface AirlineCrew {
   hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number; agencyPilots?: number; agencyCabin?: number }>;
   /** Standby crews per day by "station|family" set by the player (crew duty limits, 2026-12-12); missing = default. */
   standby?: Record<string, number>;
+  /** Share of crews on seasonal contracts, paid only while needed (2026-12-12); missing = the model's default. */
+  seasonal?: number;
 }
 
 /** A base (Phase 7.4): an airport where aircraft and crews are stationed, with its own gates. */
@@ -707,6 +709,8 @@ export interface Lease {
   warned?: boolean;
   /** Maintenance reserves paid to the lessor per flight hour (USD), for the airframe checks (Phase 4.2). */
   reserveUsdPerFh?: number;
+  /** A summer-only lease (2026-12-12): ends with the IATA summer, can't be extended. */
+  summer?: boolean;
 }
 
 export type AircraftStatus = 'delivering' | 'active';
@@ -875,6 +879,8 @@ export interface Aircraft {
   /** A spare aircraft (2026-12-08): no rotation of its own; ops control uses it when another aircraft of its subfleet
    * at its base is late, broken or in a check. */
   spare?: boolean;
+  /** Winter work (2026-12-12): parked or sub-leased to another airline for the IATA winter (rent USD a month). */
+  winter?: { kind: 'park' | 'sublease'; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
   /** Its standard cabin layout (Airline.layouts), and whether it gets it at the next heavy check (2026-12-08). */
   layoutId?: string;
   refitAtCheck?: boolean;
@@ -1335,7 +1341,7 @@ export interface GameMessage {
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
-    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders'
+    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders' | 'winterParked' | 'winterSubleased' | 'winterBack'
     // Traffic rights (Phase 12.1).
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).

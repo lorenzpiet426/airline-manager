@@ -14,6 +14,9 @@ import { sendCommand } from '../../game/store';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Segmented } from '../components/Segmented';
+import { seasonalShare } from '../../engine/winter';
+import { seasonalSaving } from '../../engine/crews';
 import { RichText } from '../help/Term';
 
 export function DutyPanel({ game, world, airline, familyName }: { game: GameState; world: EngineWorld; airline: Airline; familyName: (f: string) => string }) {
@@ -122,3 +125,40 @@ export function DutyPanel({ game, world, airline, familyName }: { game: GameStat
   );
 }
 
+
+/** Seasonal crew contracts (2026-12-12): the share of crews paid only while the timetable needs them. */
+export function SeasonalCrewPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
+  const { t } = useTranslation();
+  const [error, setError] = useState<CommandError | null>(null);
+  const share = seasonalShare(airline);
+  const own = airline.crew?.seasonal !== undefined;
+  const saving = [...seasonalSaving(game, world, airline).values()];
+  const now = saving.length ? Math.round((100 * saving.reduce((a, b) => a + b, 0)) / saving.length) : 0;
+  const set = async (value: number | null) => {
+    const r = await sendCommand({ type: 'SetSeasonalCrew', airlineId: airline.id, payload: { share: value } });
+    setError(r.ok ? null : r.error);
+  };
+  const steps = [0, 0.1, 0.2, 0.3, 0.4, 0.5];
+  return (
+    <Panel title={t('winter.crewTitle')} code="SEAS">
+      <p className="muted small">{t('winter.crewIntro')}</p>
+      <Segmented
+        label={t('winter.crewShare')}
+        value={String(Math.round(share * 100))}
+        options={steps.map((x) => ({ value: String(Math.round(x * 100)), label: `${Math.round(x * 100)} %` }))}
+        onChange={(v) => void set(Number(v) / 100)}
+      />
+      <p className="small">
+        {own ? (
+          <button type="button" className="button button--small" onClick={() => void set(null)}>
+            {t('duty.default')}
+          </button>
+        ) : (
+          <span className="muted">{t('winter.crewDefault')}</span>
+        )}{' '}
+        {now > 0 && t('winter.crewNow', { pct: now })}
+      </p>
+      {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
+    </Panel>
+  );
+}

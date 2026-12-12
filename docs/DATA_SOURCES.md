@@ -2377,3 +2377,10 @@ Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and L
 - **Calibration** (Austrian takeover 2027, 4 weeks): 4.4 % no-shows in January, 4.7 % in July; normal overbooking 0.5–0.9
   denied boardings per 10,000 passengers (cautious 0.1–0.3, aggressive ≈ 5), ≈ 100 volunteers a week; overbooking off →
   normal adds ≈ 1.3 points of margin (load factor +1 point).
+
+## Winter work for aircraft (2026-12-12)
+- **Sources (practice, no dataset):** leisure airlines' annual reports and ACMI/lessor press (TUI, Jet2, Condor, Smartwings,
+  SunExpress, Small Planet: winter parking, winter wet-leases to South America, Australia, Canada and Saudi Arabia, seasonal
+  crew contracts). Values in `src/data/winter.ts`, all modelled: storage US$ 4–25 k a month by size; winter sub-lease
+  55 % of the type's normal rent, handover US$ 60–300 k; summer-only lease rent × 1.35, one month's deposit; seasonal crew
+  share by model (leisure 30 %, low-cost 10 %, max 50 %); winter ACMI requests from 15 countries, Aug–Oct, ≈ 1.5 a month.

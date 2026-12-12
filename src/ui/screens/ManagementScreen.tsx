@@ -72,6 +72,10 @@ function useProposalText() {
     }
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
+    if (p.kind === 'winterPlan') {
+      const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
+      return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
+    }
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
     const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
     // A seasonal new route (2026-12-10) says when it flies.

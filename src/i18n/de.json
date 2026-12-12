@@ -384,7 +384,10 @@
     "awardWon": "Deine Airline hat einen Preis gewonnen: {{award}} {{year}}.",
     "achievement": "Erfolg erreicht: {{name}}.",
     "achievements_one": "{{count}} Erfolg erreicht – siehe Erfolge.",
-    "achievements_other": "{{count}} Erfolge erreicht – siehe Erfolge."
+    "achievements_other": "{{count}} Erfolge erreicht – siehe Erfolge.",
+    "winterParked": "{{registration}} wird über den Winter von {{from}} bis {{until}} abgestellt.",
+    "winterSubleased": "{{registration}} ist für den Winter an {{lessee}} untervermietet ({{rent}} {{currency}} im Monat).",
+    "winterBack": "{{registration}} ist aus dem Winter zurück und bereit für den Sommerflugplan."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -638,7 +641,13 @@
     "noHushkit": "Für dieses Flugzeug gibt es kein Hushkit.",
     "alreadyHardcore": "Dieses Spiel nutzt schon Hardcore-Realismus.",
     "dutyTooLong": "Keine erlaubte Crew für diesen Flug: Er ist länger, als selbst 4 Piloten fliegen dürfen (EU-Flugdienstzeiten).",
-    "standbyInvalid": "Bereitschafts-Crews müssen eine ganze Zahl von 0 bis 50 sein."
+    "standbyInvalid": "Bereitschafts-Crews müssen eine ganze Zahl von 0 bis 50 sein.",
+    "aircraftWinterFlights": "Dieses Flugzeug hat Flüge im kommenden Winter: Nur Flugzeuge, deren Strecken alle im Winter pausieren, können abgestellt oder untervermietet werden.",
+    "alreadyAway": "Dieses Flugzeug ist schon für den Winter abgestellt oder untervermietet.",
+    "tooLate": "Zu spät für diesen Winter (weniger als ein Monat übrig), oder das Flugzeug verlässt die Flotte vor dem Sommer.",
+    "notSummer": "Ein Sommer-Leasing braucht ein Flugzeug, das für den Sommer kommt (höchstens 45 Tage davor oder mit mindestens 60 Tagen Sommer übrig).",
+    "aircraftAway": "Dieses Flugzeug ist in dieser Zeit abgestellt oder untervermietet.",
+    "seasonalInvalid": "Der Anteil muss zwischen 0 und 50 % liegen."
   },
   "fleet": {
     "title": "Flotte",
@@ -1528,7 +1537,11 @@
         "winter": "Winter"
       },
       "cargoRate": "Frachtraten auf {{route}} von {{from}} % auf {{to}} % der Marktrate ändern.",
-      "overbook": "Überbuchung der Economy auf {{route}}: {{to}} % der erwarteten No-Shows zusätzlich verkaufen (jetzt {{from}} %). Letzte 4 Wochen: {{noShows}} % No-Shows, {{denied}} Nichtbeförderungen pro 10.000 Passagiere."
+      "overbook": "Überbuchung der Economy auf {{route}}: {{to}} % der erwarteten No-Shows zusätzlich verkaufen (jetzt {{from}} %). Letzte 4 Wochen: {{noShows}} % No-Shows, {{denied}} Nichtbeförderungen pro 10.000 Passagiere.",
+      "winterPlan": "Winterplan für {{count}} Flugzeuge, die von {{from}} bis {{until}} nichts zu fliegen haben (der Netzwerkchef hat schon nach Wintersonnen- und Skistrecken für sie gesucht). Nimm alles oder die, die du willst.",
+      "winter_park": "{{registration}} ({{type}}) über den Winter abstellen und dann den großen Check machen.",
+      "winter_sublease": "{{registration}} ({{type}}) für den Winter an eine Airline auf der anderen Erdhalbkugel untervermieten.",
+      "winter_acmi": "{{registration}} ({{type}}) mit Crews für den Winter an {{client}} vermieten (Wet-Lease)."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1625,7 +1638,12 @@
       "charters": "Charterketten (Angebote)",
       "season": "Saison",
       "rate": "Frachtrate (vom Markt)",
-      "tonnes": "Fracht pro Woche (Tonnen)"
+      "tonnes": "Fracht pro Woche (Tonnen)",
+      "storageUsd": "Lagerung über den Winter",
+      "check": "Großer Check dorthin verlegt",
+      "handoverUsd": "Übergabe (einmalig)",
+      "client": "Airline",
+      "hours": "Blockstunden pro Monat"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3721,7 +3739,7 @@
       "pilgrims": "Wallfahrt nach Lourdes"
     },
     "err": {
-      "aircraftHasFlights": "Für ACMI muss das Flugzeug frei sein: Nimm es zuerst aus deinem Flugplan.",
+      "aircraftHasFlights": "Für ACMI muss das Flugzeug während des Vertrags frei sein: Nimm es von Strecken, die dann fliegen (reine Sommerstrecken sind für einen Wintervertrag kein Problem).",
       "noTypeRating": "Deine Airline fliegt diese Flugzeugfamilie nicht: Für CMI muss der Typ in deinem Luftverkehrsbetreiberzeugnis stehen (ein Flugzeug dieser Familie in deiner Flotte), und du brauchst Piloten mit dieser Musterberechtigung.",
       "notFreighter": "Integratoren mieten Frachter, andere Airlines Passagierflugzeuge: Wähle die passende Art von Flugzeug."
     }
@@ -5182,7 +5200,7 @@
       },
       "fleet": {
         "what": "Deine Flugzeuge: wo jedes fliegt, wie ausgelastet es ist, was es kostet und wann der nächste Check fällig ist.",
-        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. „Woche zeigen“ zeichnet seinen Umlauf.",
+        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. „Woche zeigen“ zeichnet seinen Umlauf. Winter: Flugzeuge, deren Strecken alle im Winter pausieren, können auf ihrer Karte abgestellt oder untervermietet werden; im August schlägt der Flottenchef einen Winterplan vor.",
         "good": "Keine Flugzeuge ohne Flüge, hohe Wochenstunden, Leasings enden nur, wenn du es planst.",
         "next": "Flugzeugen ohne Flüge Strecken geben (Strecken) oder sie zurückgeben/verkaufen; weitere Flugzeuge unter Flugzeuge holen."
       },
@@ -5532,5 +5550,21 @@
     "volunteers": "Freiwillige / Wo",
     "denied": "Abgewiesen / 10k",
     "flight": "Am Gate: {{noShows}} [[noShow|No-Shows]], {{upgrades}} in eine höhere Klasse gesetzt, {{volunteers}} freiwillig auf einen späteren Flug, {{denied}} [[deniedBoarding|Beförderung verweigert]]."
+  },
+  "winter": {
+    "park": "Über den Winter abstellen",
+    "sublease": "Für den Winter untervermieten ({{rent}}/Monat)",
+    "parkHint": "Vom Beginn des IATA-Winters bis zum Sommer abstellen: Lagerung etwa {{storage}} im Monat, der nächste große Check wird in die abgestellten Wochen gelegt, Crews mit Saisonvertrag werden nicht bezahlt.",
+    "subleaseHint": "Für den Winter an eine Airline auf der anderen Erdhalbkugel vermieten: etwa {{rent}} im Monat, abzüglich einer einmaligen Übergabe (Umregistrierung, Checks, Überstellung).",
+    "parked": "Abgestellt {{from}} – {{until}}",
+    "subleased": "Untervermietet an {{lessee}} {{from}} – {{until}}",
+    "endPark": "Jetzt zurückholen",
+    "summerLease": "Nur Sommer (bis {{date}})",
+    "summerLeaseHint": "Ein Sommer-Leasing endet mit dem IATA-Sommer: keine Miete im Winter, aber die Monatsmiete ist {{pct}} % höher (der Leasinggeber muss Winterarbeit dafür finden). Kaution: eine Monatsmiete.",
+    "crewTitle": "Saisonverträge für Crews",
+    "crewIntro": "Ferienairlines beschäftigen einen Teil ihrer Piloten und Flugbegleiter mit Saisonverträgen (oder im Winter in Teilzeit): Sie werden nur bezahlt, solange der Flugplan sie braucht. Der Anteil, den du hier wählst, wird im IATA-Winter nicht bezahlt, soweit dann weniger Crews gebraucht werden (Flugzeuge abgestellt, untervermietet oder Sommerstrecken in Pause).",
+    "crewShare": "Anteil der Crews mit Saisonvertrag",
+    "crewDefault": "Standard für dein Geschäftsmodell.",
+    "crewNow": "Heute werden {{pct}} % der Crews nicht bezahlt (in diesem Winter nicht gebraucht)."
   }
 }

@@ -384,7 +384,10 @@
     "awardWon": "Your airline won an award: {{award}} {{year}}.",
     "achievement": "Achievement reached: {{name}}.",
     "achievements_one": "{{count}} achievement reached – see Achievements.",
-    "achievements_other": "{{count}} achievements reached – see Achievements."
+    "achievements_other": "{{count}} achievements reached – see Achievements.",
+    "winterParked": "{{registration}} will be parked for the winter from {{from}} to {{until}}.",
+    "winterSubleased": "{{registration}} is sub-leased to {{lessee}} for the winter ({{rent}} {{currency}} a month).",
+    "winterBack": "{{registration}} is back from its winter and ready for the summer timetable."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -638,7 +641,13 @@
     "noHushkit": "There is no hush kit for this aircraft.",
     "alreadyHardcore": "This game already uses Hardcore realism.",
     "dutyTooLong": "No legal crew for this flight: it is longer than even 4 pilots may fly (EU flight time limitations).",
-    "standbyInvalid": "Standby crews must be a whole number from 0 to 50."
+    "standbyInvalid": "Standby crews must be a whole number from 0 to 50.",
+    "aircraftWinterFlights": "This aircraft has flights in the coming winter: only aircraft whose routes all rest in winter can be parked or sub-leased.",
+    "alreadyAway": "This aircraft is already parked or sub-leased for the winter.",
+    "tooLate": "Too late for this winter (less than a month left), or the aircraft leaves the fleet before the summer.",
+    "notSummer": "A summer-only lease needs the aircraft to arrive for the summer (at most 45 days before it, or with at least 60 days of it left).",
+    "aircraftAway": "This aircraft is parked or sub-leased out during that time.",
+    "seasonalInvalid": "The share must be between 0 and 50 %."
   },
   "fleet": {
     "title": "Fleet",
@@ -1528,7 +1537,11 @@
         "winter": "winter"
       },
       "cargoRate": "Change freight rates on {{route}} from {{from}} % to {{to}} % of the market rate.",
-      "overbook": "Overbooking in economy on {{route}}: sell {{to}} % of the expected no-shows on top of the seats (now {{from}} %). Last 4 weeks: {{noShows}} % no-shows, {{denied}} denied boardings per 10,000 passengers."
+      "overbook": "Overbooking in economy on {{route}}: sell {{to}} % of the expected no-shows on top of the seats (now {{from}} %). Last 4 weeks: {{noShows}} % no-shows, {{denied}} denied boardings per 10,000 passengers.",
+      "winterPlan": "Winter plan for {{count}} aircraft with nothing to fly from {{from}} to {{until}} (the head of network has already looked for winter-sun and ski routes for them). Take all, or the ones you want.",
+      "winter_park": "Park {{registration}} ({{type}}) for the winter and do its heavy check then.",
+      "winter_sublease": "Sub-lease {{registration}} ({{type}}) to an airline in the other hemisphere for the winter.",
+      "winter_acmi": "Wet-lease {{registration}} ({{type}}) with crews to {{client}} for the winter."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1625,7 +1638,12 @@
       "charters": "Charter series bid for",
       "season": "Season",
       "rate": "Freight rate (of market)",
-      "tonnes": "Freight a week (tonnes)"
+      "tonnes": "Freight a week (tonnes)",
+      "storageUsd": "Storage for the winter",
+      "check": "Heavy check moved into it",
+      "handoverUsd": "Handover (once)",
+      "client": "Airline",
+      "hours": "Block hours a month"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3721,7 +3739,7 @@
       "pilgrims": "Pilgrimage to Lourdes"
     },
     "err": {
-      "aircraftHasFlights": "For ACMI the aircraft must be free: take it off your timetable first.",
+      "aircraftHasFlights": "For ACMI the aircraft must be free during the contract: take it off routes that fly then (summer-only routes are fine for a winter contract).",
       "noTypeRating": "Your airline doesn't fly this aircraft family: CMI needs the type on your operating certificate (an aircraft of that family in your fleet) and pilots rated on it.",
       "notFreighter": "Integrators lease freighters, other airlines passenger aircraft: choose the right kind of aircraft."
     }
@@ -5182,7 +5200,7 @@
       },
       "fleet": {
         "what": "Your aircraft: where each one flies, how busy it is, what it costs and when its next check is due.",
-        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. \"Show week\" draws its rotation.",
+        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. \"Show week\" draws its rotation. Winter: aircraft whose routes all rest in winter can be parked or sub-leased from their card; in August the head of fleet proposes a winter plan.",
         "good": "No idle aircraft, high weekly hours, leases ending only when you plan to.",
         "next": "Give idle aircraft routes (Routes) or return/sell them; get more aircraft under Get aircraft."
       },
@@ -5532,5 +5550,21 @@
     "volunteers": "Volunteers / wk",
     "denied": "Denied / 10k",
     "flight": "At the gate: {{noShows}} [[noShow|no-shows]], {{upgrades}} moved up a cabin, {{volunteers}} volunteered for a later flight, {{denied}} [[deniedBoarding|denied boarding]]."
+  },
+  "winter": {
+    "park": "Park for winter",
+    "sublease": "Sub-lease for winter ({{rent}}/month)",
+    "parkHint": "Park it from the start of the IATA winter to the summer: storage about {{storage}} a month, its next heavy check moved into the parked weeks, crews on seasonal contracts not paid.",
+    "subleaseHint": "Lease it to an airline in the other hemisphere for the winter: about {{rent}} a month, less a one-off handover (re-registration, checks, positioning).",
+    "parked": "Parked {{from}} – {{until}}",
+    "subleased": "Sub-leased to {{lessee}} {{from}} – {{until}}",
+    "endPark": "Bring back now",
+    "summerLease": "Summer only (until {{date}})",
+    "summerLeaseHint": "A summer-only lease ends with the IATA summer: no rent in winter, but the monthly rent is {{pct}} % higher (the lessor has to find winter work for it). Deposit: one month.",
+    "crewTitle": "Seasonal crew contracts",
+    "crewIntro": "Leisure airlines employ part of their pilots and cabin crew on seasonal contracts (or part-time in winter): they are only paid while the timetable needs them. The share you choose here is not paid in the IATA winter, as far as fewer crews are needed then (aircraft parked, sub-leased or resting summer routes).",
+    "crewShare": "Share of crews on seasonal contracts",
+    "crewDefault": "Default for your business model.",
+    "crewNow": "Today {{pct}} % of the crews aren't paid (not needed this winter)."
   }
 }

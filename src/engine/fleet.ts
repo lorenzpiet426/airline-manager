@@ -401,6 +401,8 @@ export function extendLease(state: GameState, airlineId: string, aircraftId: str
   // A good head of fleet negotiates a better rent (Phase 8.3).
   a.lease.monthlyRent = money(Math.round((extensionRentUsd(a, state.time) * leaseRentFactor(state.airlines[airlineId])) / 1000) * 1000, 'USD');
   a.lease.endAt = addMonths(a.lease.endAt, years * 12);
+  // A summer-only lease extended becomes a normal lease at the market rent (2026-12-12).
+  delete a.lease.summer;
   a.lease.warned = false;
   postMessage(state, {
     airlineId,

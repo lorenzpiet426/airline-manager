@@ -6,7 +6,9 @@ import { chapter2Ban, ensureNightQuota, fitHushkit, quotaExceeded, quotaUsage } 
 import { buyPermits, setSaf } from './climate';
 import { applyDesignation, applyForRoutes, capExceeded, ensureRights, routeRightsProblem, usageNow, type DesignationError, type RightsError } from './trafficRights';
 import { clearCargoRate, setCargoRate, validRate } from './cargo';
-import { seasonProblem } from './seasons';
+import { iataSeasonAt, seasonProblem } from './seasons';
+import { endWinter, parkForWinter, setSeasonalShare, subleaseForWinter, type WinterError } from './winter';
+import { SUMMER_LEASE_RENT } from '../data/winter';
 import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
@@ -92,7 +94,22 @@ export interface TakeOverAirline {
 export interface LeaseAircraft {
   type: 'LeaseAircraft';
   airlineId: string;
-  payload: { offerId: string };
+  /** `summer`: only until the end of the coming IATA summer, at a higher rent (2026-12-12). */
+  payload: { offerId: string; summer?: boolean };
+}
+
+/** Winter work for an aircraft (2026-12-12): park or sub-lease it for the coming IATA winter, or end a parking early. */
+export interface WinterAircraft {
+  type: 'WinterAircraft';
+  airlineId: string;
+  payload: { aircraftId: string; action: 'park' | 'sublease' | 'end' };
+}
+
+/** Share of crews on seasonal contracts (0–0.5; null = the business model's default; 2026-12-12). */
+export interface SetSeasonalCrew {
+  type: 'SetSeasonalCrew';
+  airlineId: string;
+  payload: { share: number | null };
 }
 
 export interface RouteSettings {
@@ -629,7 +646,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -641,6 +658,8 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | 'dismissed'
+  | WinterError
+  | 'notSummer'
   | 'standbyInvalid'
   | RightsError
   | DesignationError
@@ -861,7 +880,17 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return r;
     }
     case 'LeaseAircraft':
-      return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId));
+      return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId, command.payload.summer));
+    case 'WinterAircraft': {
+      const { aircraftId, action } = command.payload;
+      const error =
+        action === 'park' ? parkForWinter(state, world, command.airlineId, aircraftId) : action === 'sublease' ? subleaseForWinter(state, world, command.airlineId, aircraftId) : endWinter(state, command.airlineId, aircraftId);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetSeasonalCrew': {
+      const error = setSeasonalShare(state, command.airlineId, command.payload.share);
+      return error ? fail(error) : { ok: true };
+    }
     case 'FoundSubsidiary': {
       const r = foundSubsidiary(state, world, command.airlineId, command.payload);
       if ('error' in r) return fail(r.error);
@@ -1426,18 +1455,23 @@ function foundAirline(state: GameState, world: EngineWorld, p: FoundAirline['pay
   return { ok: true, id };
 }
 
-function leaseAircraft(state: GameState, world: EngineWorld, airlineId: string, offerId: string): CommandResult {
+function leaseAircraft(state: GameState, world: EngineWorld, airlineId: string, offerId: string, summer = false): CommandResult {
   const airline = state.airlines[airlineId];
   if (!airline) return fail('airlineUnknown');
   const index = state.market.offers.findIndex((o) => o.id === offerId && o.expiresAt > state.time);
   if (index < 0) return fail('offerGone');
   const offer = state.market.offers[index]!;
+  const deliveryAt = startOfDay(state.time) + offer.deliveryDays * MINUTES_PER_DAY + 9 * 60;
+  // A summer-only lease (2026-12-12): delivered for the coming IATA summer, back at its end, a dearer monthly rent and
+  // one month's deposit.
+  const summerEnd = summer ? summerLeaseEnd(deliveryAt) : null;
+  if (summer && summerEnd === null) return fail('notSummer');
+  const deposit = summer ? money(Math.round(offer.monthlyRent.amount * SUMMER_LEASE_RENT), offer.monthlyRent.currency) : offer.deposit;
   // The lessor wants the security deposit in cash on signing.
-  if (airline.cash.amount < convert(offer.deposit, airline.currency, state.fx).amount) return fail('insufficientCash');
+  if (airline.cash.amount < convert(deposit, airline.currency, state.fx).amount) return fail('insufficientCash');
 
   state.market.offers.splice(index, 1);
   const hub = world.airportById.get(airline.hubId);
-  const deliveryAt = startOfDay(state.time) + offer.deliveryDays * MINUTES_PER_DAY + 9 * 60;
   const d = toDate(deliveryAt);
   const id = nextId(state, 'AC');
   const registration = newRegistration(state, hub?.country ?? 'XX');
@@ -1454,13 +1488,14 @@ function leaseAircraft(state: GameState, world: EngineWorld, airlineId: string, 
     locationId: airline.hubId,
     lease: {
       lessor: offer.lessor,
-      monthlyRent: offer.monthlyRent,
-      deposit: offer.deposit,
+      monthlyRent: summer ? money(Math.round(offer.monthlyRent.amount * SUMMER_LEASE_RENT), offer.monthlyRent.currency) : offer.monthlyRent,
+      deposit,
       startAt: deliveryAt,
-      endAt: simTime(d.getUTCFullYear(), d.getUTCMonth() + 1 + offer.termMonths, d.getUTCDate()),
+      endAt: summerEnd ?? simTime(d.getUTCFullYear(), d.getUTCMonth() + 1 + offer.termMonths, d.getUTCDate()),
+      ...(summer ? { summer: true } : {}),
     },
   };
-  book(state, airlineId, 'leaseDeposit', money(-offer.deposit.amount, offer.deposit.currency), id);
+  book(state, airlineId, 'leaseDeposit', money(-deposit.amount, deposit.currency), id);
   schedule(state, { at: deliveryAt, kind: 'delivery', aircraftId: id });
   postMessage(state, {
     airlineId,
@@ -1469,6 +1504,14 @@ function leaseAircraft(state: GameState, world: EngineWorld, airlineId: string, 
     params: { registration, type: getAircraftType(offer.typeId).name, lessor: offer.lessor, deliveryAt },
   });
   return { ok: true, id };
+}
+
+/** End of a summer-only lease delivered at `deliveryAt`: the end of that IATA summer (or of the next one when the
+ * aircraft arrives at most 45 days before it); null when it would arrive too late in a summer (under 60 days left). */
+export function summerLeaseEnd(deliveryAt: SimTime): SimTime | null {
+  const s = iataSeasonAt(deliveryAt);
+  if (s.kind === 'summer') return s.end - deliveryAt >= 60 * MINUTES_PER_DAY ? s.end : null;
+  return s.end - deliveryAt <= 45 * MINUTES_PER_DAY ? iataSeasonAt(s.end).end : null;
 }
 
 /** Checks route settings against all rules; shared by opening and changing a route (and by the planner screen). */

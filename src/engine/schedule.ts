@@ -8,7 +8,7 @@ import { closureCancelsPair } from './closures';
 import { crewCancelsPair } from './crews';
 import { strikeCancelsPair } from './unions';
 import { acmiContractOf, charterOff, contractBusy, contractHours } from './charter';
-import { periodsOverlap } from './seasons';
+import { fliesWithin, periodsOverlap } from './seasons';
 import { tailOn } from './occ';
 import { dutyProblem } from './duty';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
@@ -37,7 +37,7 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare' | 'dutyTooLong';
+export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare' | 'dutyTooLong' | 'aircraftAway';
 
 /** Time on the ground at a freighter route's stop (unloading part of the freight, loading more, fuel; Phase 11.5b). */
 export const STOP_MIN = 75;
@@ -125,7 +125,9 @@ export const grounded = (aircraft: Aircraft, time: SimTime): boolean =>
   inRefit(aircraft, time) ||
   (aircraft.maint?.inCheck?.until ?? 0) > time ||
   (aircraft.paintUntil ?? 0) > time ||
-  (!!aircraft.conversion && aircraft.conversion.startAt <= time && aircraft.conversion.until > time);
+  (!!aircraft.conversion && aircraft.conversion.startAt <= time && aircraft.conversion.until > time) ||
+  // Parked or sub-leased out for the winter (2026-12-12).
+  (!!aircraft.winter && aircraft.winter.from <= time && aircraft.winter.until > time);
 
 /** UTC departure of a pair's outbound flight on the UTC day starting at `day`, or null if it doesn't fly that day. */
 export function pairDepartureUtc(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'dep' | 'days'>, day: SimTime): SimTime | null {
@@ -248,7 +250,11 @@ export function validateSpecs(
     // Aircraft fly from where they are stationed (Phase 7.4).
     if ((aircraft.baseId ?? state.airlines[route.airlineId]?.hubId) !== route.originId) return { error: 'aircraftElsewhere', index: i };
     // An aircraft flying for another airline (ACMI), now or later (Phase 11.4).
-    if (acmiContractOf(state, aircraft.id)) return { error: 'aircraftOnAcmi', index: i };
+    // Only when the route flies during the contract: summer routes and a winter wet-lease share one aircraft (2026-12-12).
+    const acmi = acmiContractOf(state, aircraft.id);
+    if (acmi && fliesWithin(route.season, Math.max(acmi.from, state.time), acmi.until)) return { error: 'aircraftOnAcmi', index: i };
+    // Parked or sub-leased out for the winter (2026-12-12).
+    if (aircraft.winter && aircraft.winter.until > state.time && fliesWithin(route.season, Math.max(aircraft.winter.from, state.time), aircraft.winter.until)) return { error: 'aircraftAway', index: i };
     // In the conversion shop (Phase 11.5b).
     if (aircraft.conversion?.started) return { error: 'aircraftConverting', index: i };
     // A spare has no rotation of its own (ops control uses it).

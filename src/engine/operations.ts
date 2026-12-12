@@ -29,6 +29,7 @@ import { boardDailyStep } from './board';
 import { charterDailyStep } from './charter';
 import { addCargo, freighterWeek } from './cargo';
 import { conversionDailyStep } from './conversion';
+import { winterDailyStep } from './winter';
 import { CHARTER } from '../data/charter';
 import { routeTransfers } from './transfers';
 import { bookClosures } from './closures';
@@ -120,6 +121,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   dailyFleetStep(state, world);
   // Aircraft going into and coming out of the conversion shop (Phase 11.5b).
   conversionDailyStep(state);
+  // Aircraft parked or sub-leased out for the winter: storage, rent, coming back (2026-12-12).
+  winterDailyStep(state, world, conditionsOf(state, world).levels.costs);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
   maintenanceDailyStep(state, world);
   // Flights cancelled yesterday by closures and strikes (care for passengers), then today's fuel price and new events.

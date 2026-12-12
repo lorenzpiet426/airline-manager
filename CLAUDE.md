@@ -674,6 +674,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | Next realism steps: **crew duty limits → overbooking and no-shows → winter work for leisure aircraft** | Owner chose "the ones to increase realism" (order recommended) |
 | 2026-12-12 | **Crew duty limits (EASA FTL) per flight pair**: each pair crewed the cheapest legal way (same crew out and back, night stop, or slip crew resting at the destination; relief pilots where needed); a pair even 4 pilots may not fly is **refused**; on the day a delay past the limit → **standby crew at the base, else the captain's discretion (+2/3 h, sometimes refused), else cancelled**; player sets standby crews per base and family (default 1 per 10 pairs a day); hotel nights in crew pay; an aircraft 6 h behind at its base has its round trip cancelled (recovery) | Owner choice (all recommended) |
 | 2026-12-12 | **No-shows and overbooking**: no-shows by ticket and trip (fixed 3 %, flexible 12 %, connecting more, long-haul less); overbooking **off / cautious / normal / aggressive per cabin for the airline, overridable per route**, the head of revenue moves routes a step from their no-shows and denied boardings; at the gate **upgrades, then volunteers (voucher), then denied boarding** (EU 261 + care, reputation) | Owner choice (all recommended) |
+| 2026-12-12 | **Winter work for aircraft**: park (storage, heavy check moved in), winter sub-lease to the other hemisphere, winter wet-lease requests (ACMI from southern-hemisphere / winter-peak airlines; summer-only routes may share the aircraft), summer-only leases, seasonal crew contracts; the head of fleet proposes a winter plan each August (take all or some); winter-sun/ski routes stay with the head of network | Owner choice (all recommended + winter routes) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2033,6 +2034,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 119 (winter work for aircraft) ✅
+- `src/data/winter.ts`, `src/engine/winter.ts` (`nextWinter`, `winterProblem`, `parkForWinter`, `subleaseForWinter`,
+  `endWinter`, `seasonalShare`/`setSeasonalShare`, `winterDailyStep`, `winterPlanReview`); `Aircraft.winter`,
+  `Lease.summer`, `AirlineCrew.seasonal`; commands `WinterAircraft`, `SetSeasonalCrew`, `LeaseAircraft.summer`
+  (`summerLeaseEnd`). `grounded` covers winter; `validateSpecs` error `aircraftAway`, ACMI check by route season (also in
+  `checkBid`); `winterAcmiTenders` (charter.ts); `seasonalSaving` in `crewPayPerDayUsd`.
+- UI: fleet card park / sub-lease buttons and chips, "Summer only" lease button, Crews → seasonal contracts panel, winter
+  plan texts in Management; EN/DE. Tests `winter.test.ts` (in LONG_TESTS).
 
 ### 2026-12-12 — Session 118 (no-shows and overbooking) ✅
 - `src/data/fares.ts` (no-show rates, `OVERBOOK_SHARE`, volunteer vouchers, review thresholds); `bookings.ts`:

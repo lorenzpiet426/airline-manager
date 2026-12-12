@@ -11,6 +11,7 @@
 // passengers. Before and after, the contract's times keep the aircraft busy in the timetable checks.
 import { noiseProblem } from './noise';
 import { ACMI_PROVIDERS, ACMI_PROVIDERS_SINCE, CHARTER, HOLIDAY_AIRPORTS, LAPLAND_AIRPORTS, referenceType, SKI_AIRPORTS, TOUR_OPERATORS, type AdhocClient, type CharterSeason } from '../data/charter';
+import { WINTER_ACMI_COUNTRIES, WINTER_ACMI_PER_MONTH } from '../data/winter';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import type { Airport } from '../data/types';
 import { stationOf, stationsOf } from './bases';
@@ -26,7 +27,7 @@ import { typicalRentUsd } from './market';
 import { closureCancelsPair } from './closures';
 import { dutyProblem } from './duty';
 import { aircraftHours, busyIntervals, curfewProblem, grounded, pairBlocks, pairsOfAircraft, pairsOfRoute, plannedFlights } from './schedule';
-import { outOfSeason } from './seasons';
+import { fliesWithin, iataSeasonAt, outOfSeason } from './seasons';
 import { nextSeasonStart } from './slots';
 import type { Airline, CharterContract, CharterKind, CharterState, CharterTender, GameState, PnlLines, Route } from './state';
 import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, startOfMonth, toDate, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
@@ -369,6 +370,47 @@ function acmiTenders(state: GameState, world: EngineWorld, airline: Airline): nu
   return made;
 }
 
+/**
+ * Winter wet-leases (2026-12-12): from August to October airlines in the other hemisphere or with a winter peak (South
+ * America, Australia, southern Africa, Saudi Arabia's Umrah season, Canada's and Mexico's winter-sun flights) ask for
+ * aircraft with crews for the whole northern winter, as European leisure airlines provide them.
+ */
+function winterAcmiTenders(state: GameState, world: EngineWorld, airline: Airline): number {
+  const month = toDate(state.time).getUTCMonth();
+  if (month < 7 || month > 9 || !world.realAirlines) return 0;
+  const ch = ensureCharter(state);
+  const key = `wacmi|${airline.id}|${startOfMonth(state.time)}`;
+  if (ch.made[key]) return 0;
+  ch.made[key] = state.time;
+  const candidates = [...world.realAirlines.byId.values()].filter((r) => {
+    const base = r.hubs[0] && world.airportById.get(r.hubs[0]);
+    return base && WINTER_ACMI_COUNTRIES.has(base.country) && !r.modelled && r.model !== 'charter' && r.fleet.reduce((n, f) => n + f.inService, 0) >= 10 && !(airline.partners ?? []).includes(r.id);
+  });
+  if (!candidates.length) return 0;
+  const winter = iataSeasonAt(iataSeasonAt(state.time).end);
+  if (winter.kind !== 'winter') return 0;
+  const count = Math.floor(WINTER_ACMI_PER_MONTH + h01(state, `${key}|n`));
+  let made = 0;
+  for (let i = 0; i < count; i++) {
+    const k = `${key}|${i}`;
+    const lessee = pick(state, `${k}|who`, candidates);
+    const base = world.airportById.get(lessee.hubs[0]!)!;
+    const wide = h01(state, `${k}|wide`) < 0.15 && lessee.fleet.some((f) => { try { return getAircraftType(f.type).category === 'widebody'; } catch { return false; } });
+    // The whole winter, or its busy middle (December to February / March).
+    const short = h01(state, `${k}|short`) < 0.35;
+    const from = short ? startOfMonth(addMonths(winter.start, 1)) : winter.start;
+    const until = short ? startOfMonth(addMonths(winter.end, -1)) : winter.end;
+    const hours = Math.round(between(state, `${k}|h`, wide ? CHARTER.acmiHours.wide : CHARTER.acmiHours.narrow) / 10) * 10;
+    newTender(state, world, {
+      kind: 'acmi', client: lessee.id, airlineId: airline.id, originId: base.id, days: 0b1111111, from, until, seats: wide ? 250 : 150, hoursPerMonth: hours, wide,
+      refUsd: Math.round(acmiRefUsd(state, world, airline, wide, base, from)),
+      closesAt: startOfDay(state.time) + Math.round(between(state, `${k}|open`, CHARTER.acmiOpenDays)) * DAY,
+    });
+    made++;
+  }
+  return made;
+}
+
 // ─── Bids ───────────────────────────────────────────────────────────────────────
 
 /** The times an aircraft is busy each week with contracts that aren't flying yet (live ones are in the timetable). */
@@ -434,7 +476,9 @@ export function checkBid(state: GameState, world: EngineWorld, tender: CharterTe
     // Integrators lease freighters (Phase 11.5c); airlines lease passenger aircraft.
     if ((tender.kind === 'cargoAcmi') !== isFreighter(type)) return 'notFreighter';
     if (tender.wide !== (type.category === 'widebody') || type.category === 'turboprop' || type.category === 'regional') return 'aircraftWrongSize';
-    if (pairsOfAircraft(state, aircraft.id).length) return 'aircraftHasFlights';
+    // Flights only on routes resting during the contract are fine (a summer aircraft wet-leased out for the winter).
+    if (pairsOfAircraft(state, aircraft.id).some((p) => { const r = state.routes[p.routeId]; return !!r && fliesWithin(r.season, window[0], window[1]); })) return 'aircraftHasFlights';
+    if (aircraft.winter && aircraft.winter.from < window[1] && aircraft.winter.until > window[0]) return 'aircraftBusy';
     if (contractBusy(state, world, aircraft.id, window).length) return 'aircraftBusy';
     return null;
   }
@@ -766,6 +810,7 @@ export function charterDailyStep(state: GameState, world: EngineWorld): void {
       if (certified(airline, state.time)) made += adhocTenders(state, world, airline, ap);
     }
     if (certified(airline, state.time)) made += acmiTenders(state, world, airline);
+    if (certified(airline, state.time)) made += winterAcmiTenders(state, world, airline);
     // Cargo contracts (Phase 11.5c): block space at the stations, freighters and crews for integrators.
     if (certified(airline, state.time)) cargoMade += cargoTenders(state, world, airline);
   }
