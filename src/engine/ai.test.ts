@@ -60,10 +60,10 @@ describe('AI airlines react by type (2.1b)', () => {
   });
 
   it("the home rival at the player's hub defends with more flights and follows most of a price cut", () => {
-    const { state } = startup('EGLL', 14, 0.8);
-    const before = competitorsOn(world, ap('LOWW'), ap('EGLL'))!.find((c) => c.airlineId === 'AUA')!.weekly;
+    const { state } = startup('LFPG', 14, 0.8);
+    const before = competitorsOn(world, ap('LOWW'), ap('LFPG'))!.find((c) => c.airlineId === 'AUA')!.weekly;
     advance(state, world, simTime(2026, 2, 5));
-    const austrian = state.ai.routes[aiRouteKey('AUA', 'LOWW', 'EGLL')]!;
+    const austrian = state.ai.routes[aiRouteKey('AUA', 'LOWW', 'LFPG')]!;
     expect(austrian.defended).toBe(true);
     expect(austrian.weeklyAB).toBeGreaterThan(before);
     expect(austrian.fare).toBeLessThan(1.05);
@@ -71,8 +71,19 @@ describe('AI airlines react by type (2.1b)', () => {
     expect(aiMessages(state, 'aiFrequency').some((m) => m.params.airline === 'Austrian Airlines')).toBe(true);
   });
 
+  it('at a full slot airport (Heathrow) the home rival follows the price cut but has no slots for more flights (2026-12-13)', () => {
+    const { state } = startup('EGLL', 14, 0.8);
+    const before = competitorsOn(world, ap('LOWW'), ap('EGLL'))!.find((c) => c.airlineId === 'AUA')!.weekly;
+    advance(state, world, simTime(2026, 2, 5));
+    const austrian = state.ai.routes[aiRouteKey('AUA', 'LOWW', 'EGLL')]!;
+    expect(austrian.fare).toBeLessThan(1.05);
+    expect(austrian.defended).toBeUndefined();
+    expect(austrian.weeklyAB).toBeCloseTo(before, 5);
+  });
+
   it('airlines with a base at the airport enter a route where the player makes good money', () => {
-    const { state, airlineId, routeId } = startup('EGLL', 7, 1.2);
+    // Paris: Heathrow has no slots left for an entrant (2026-12-13).
+    const { state, airlineId, routeId } = startup('LFPG', 7, 1.2);
     // Pretend the route is full and profitable every month, then watch for an entrant.
     for (let month = 2; month <= 13; month++) {
       advance(state, world, simTime(2026, month, 1) - 1); // just before the 1st, when airlines look at your routes
@@ -83,7 +94,7 @@ describe('AI airlines react by type (2.1b)', () => {
     const entries = aiMessages(state, 'aiEnter');
     expect(entries.length).toBeGreaterThan(0);
     const entrant = [...real.byId.values()].find((a) => a.name === entries[0]!.params.airline)!;
-    expect([...entrant.hubs, ...entrant.bases].some((b) => b === 'LOWW' || b === 'EGLL')).toBe(true);
+    expect([...entrant.hubs, ...entrant.bases].some((b) => b === 'LOWW' || b === 'LFPG')).toBe(true);
   }, slow(60_000));
 
   it('keeps the real world stable when the player does nothing, and stays fast and small', () => {

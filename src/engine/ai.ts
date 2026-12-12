@@ -34,6 +34,7 @@ import { stationsOf } from './bases';
 import { networkChanged, realLegTransfers } from './transfers';
 import { plannedFlights } from './schedule';
 import type { AiRouteState, CabinLayout, GameState } from './state';
+import { allowExtra, markBase, noiseBanned } from './rivalLimits';
 import { MINUTES_PER_DAY, toDate, yearOf } from './time';
 import type { EngineWorld } from './world';
 
@@ -555,7 +556,13 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     if (base) delta += now.profit - base.profit;
     affectedRevenue += now.revenue;
     affectedProfit += now.profit;
-    const edit = (): AiRouteState => (state.ai.routes[key] ??= { weeklyAB, weeklyBA, fare, badReviews: 0, since: state.time });
+    const edit = (): AiRouteState => {
+      const e = (state.ai.routes[key] ??= { weeklyAB, weeklyBA, fare, badReviews: 0, since: state.time });
+      markBase(e);
+      return e;
+    };
+    // More flights need slots at both ends and pilots (2026-12-13, rivalLimits.ts).
+    const extra = (want: number) => allowExtra(state, world, airline, A, B, now.km, aircraftFor(airline, now.km, yearOf(state.time))?.type.id ?? null, want);
     // Name the route from the player's hub, otherwise from the airline's own base (VIE–ATH, not ATH–VIE).
     const flip = ctx.playerHubs.has(r.b) || (!ctx.playerHubs.has(r.a) && bases.has(r.b) && !bases.has(r.a));
     const from = code(ctx, flip ? r.b : r.a);
@@ -578,12 +585,15 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
       }
       // b) Defend a hub/base route with more flights (once).
       if (b.defend > 0 && !change?.defended && (bases.has(r.a) || bases.has(r.b))) {
-        const e = edit();
-        const more = Math.max(1, Math.round(weekly * b.defend));
-        e.weeklyAB = weeklyAB + more;
-        e.weeklyBA = weeklyBA + more;
-        e.defended = true;
-        message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
+        // Without slots or pilots this month the airline tries again at its next review.
+        const more = extra(Math.max(1, Math.round(weekly * b.defend)));
+        if (more > 0) {
+          const e = edit();
+          e.defended = true;
+          e.weeklyAB = weeklyAB + more;
+          e.weeklyBA = weeklyBA + more;
+          message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
+        }
       }
       // c) A full route that earns well draws more flights (2026-12-11): rivals keep adding capacity while a route they
       //    share with the player stays full and profitable, until the extra profit is gone (at most GROW_CAP × the
@@ -592,7 +602,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
         const e = edit();
         const from0 = (e.grownFrom ??= weekly);
         const cap = from0 * GROW_CAP;
-        const more = Math.min(Math.max(1, Math.round(weekly * GROW_STEP)), Math.floor(cap - weekly));
+        const more = extra(Math.min(Math.max(1, Math.round(weekly * GROW_STEP)), Math.floor(cap - weekly)));
         if (more >= 1) {
           e.weeklyAB = weeklyAB + more;
           e.weeklyBA = weeklyBA + more;
@@ -672,15 +682,20 @@ function openNewRoute(ctx: Ctx, airline: RealAirline): void {
     const B = world.airportById.get(id);
     if (!B) continue;
     const m = market(world, A, B);
-    if (!aircraftFor(airline, m.distanceKm, yearOf(state.time))) continue;
+    const t = aircraftFor(airline, m.distanceKm, yearOf(state.time));
+    if (!t || noiseBanned(t.type, A, B, state)) continue;
     const others = competitorsOn(world, A, B, m, state.ai)?.length ?? 0;
     const score = m.weeklyPax / (others + 1);
     if (!best || score > best.pax / (best.others + 1)) best = { ap: B, pax: m.weeklyPax, others };
   }
   if (!best || best.pax < 300) return;
-  const weekly = Math.max(2, Math.min(14, Math.round((best.pax / (best.others + 1) / 150) * 2) / 2));
+  const wanted = Math.max(2, Math.min(14, Math.round((best.pax / (best.others + 1) / 150) * 2) / 2));
+  const km = distanceKm(A, best.ap);
+  // Slots at both ends and pilots this month (2026-12-13).
+  const weekly = allowExtra(state, world, airline, A, best.ap, km, aircraftFor(airline, km, yearOf(state.time))?.type.id ?? null, Math.ceil(wanted));
+  if (weekly < 2) return;
   const key = aiRouteKey(airline.id, base, best.ap.id);
-  state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(airline), added: true, badReviews: 0, since: state.time };
+  state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(airline), added: true, base: 0, badReviews: 0, since: state.time };
   const pair = base < best.ap.id ? `${base}|${best.ap.id}` : `${best.ap.id}|${base}`;
   state.ai.added[pair] = [...new Set([...(state.ai.added[pair] ?? []), airline.id])];
   const touchesPlayer = !!ctx.playerId && ctx.playerHubs.has(base);
@@ -705,13 +720,18 @@ function watchPlayerRoutes(ctx: Ctx): void {
     const candidates = [...real.byId.values()]
       .filter((a) => !present.has(a.id) && (state.ai.airlines[a.id]?.status ?? 'active') === 'active' && !ctx.partners.has(a.id))
       .filter((a) => [...a.hubs, ...a.bases].some((h) => h === A.id || h === B.id))
-      .filter((a) => aircraftFor(a, market(world, A, B).distanceKm, yearOf(state.time)))
+      .filter((a) => {
+        const t = aircraftFor(a, market(world, A, B).distanceKm, yearOf(state.time));
+        return !!t && !noiseBanned(t.type, A, B, state);
+      })
       .sort((x, y) => behaviourOf(y, ctx.playerHubs).entryChance - behaviourOf(x, ctx.playerHubs).entryChance || x.id.localeCompare(y.id));
     const entrant = candidates[0];
     if (!entrant || random(state) >= behaviourOf(entrant, ctx.playerHubs).entryChance) continue;
-    const weekly = Math.max(3, Math.round(route.frequency * 0.7));
+    const km = distanceKm(A, B);
+    const weekly = allowExtra(state, world, entrant, A, B, km, aircraftFor(entrant, km, yearOf(state.time))?.type.id ?? null, Math.max(3, Math.round(route.frequency * 0.7)));
+    if (weekly < 3) continue;
     const key = aiRouteKey(entrant.id, A.id, B.id);
-    state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(entrant), added: true, badReviews: 0, since: state.time };
+    state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(entrant), added: true, base: 0, badReviews: 0, since: state.time };
     const pair = A.id < B.id ? `${A.id}|${B.id}` : `${B.id}|${A.id}`;
     state.ai.added[pair] = [...new Set([...(state.ai.added[pair] ?? []), entrant.id])];
     message(ctx, 'aiEnter', true, { airline: entrant.name, from: code(ctx, A.id), to: code(ctx, B.id), value: weekly });

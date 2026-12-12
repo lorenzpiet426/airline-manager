@@ -2384,3 +2384,28 @@ Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and L
   crew contracts). Values in `src/data/winter.ts`, all modelled: storage US$ 4–25 k a month by size; winter sub-lease
   55 % of the type's normal rent, handover US$ 60–300 k; summer-only lease rent × 1.35, one month's deposit; seasonal crew
   share by model (leisure 30 %, low-cost 10 %, max 50 %); winter ACMI requests from 15 countries, Aug–Oct, ≈ 1.5 a month.
+
+## Fleet commonality (2026-12-13)
+- **What:** each aircraft family (pilot type-rating family, `ratingFamily`) beyond an airline's main one costs a yearly
+  amount in the overheads (`src/engine/fleetMix.ts`): turboprop US$ 0.5 m, regional US$ 0.8 m, narrow-body US$ 1.5 m,
+  wide-body US$ 2.5 m (2025 dollars × price level).
+- **Basis (modelled):** rule of thumb from airline-economics teaching (e.g. Belobaba, Odoni & Barnhart, *The Global
+  Airline Industry*, ch. on fleet planning: separate spares pools, engineering, training and crew pools per fleet type)
+  and low-cost airlines' annual reports naming a single fleet type as a cost advantage (Ryanair, Wizz Air, easyJet).
+  No public dataset gives the figure per type; the amounts are about 1–2 % of the yearly cost of a small sub-fleet.
+- **Effect:** Austrian today (5 families) pays ≈ US$ 7 m a year, ≈ 0.3 % of revenue. The head of fleet counts the same
+  amount when it weighs a new family, and proposes replacing families of ≤ 3 aircraft by the main family of that size.
+
+## Rivals with real limits (2026-12-13)
+- **Slots:** flights the AI airlines add or drop during the game at a coordinated airport take or free slots from the
+  same pool as the player's (`aiExtraMovements`, spread over 06–23 local); they can't add flights where no slots are
+  left (Heathrow). Their real schedules stay inside the airport's measured peak use (`SLOT_AIRPORTS.use`).
+- **Pilots (modelled):** new flying a month ≤ the pilots they can hire: 0.1 per aircraft a month (Lufthansa Group hires
+  ≈ 1,000 pilots a year for ≈ 700 aircraft, Lufthansa annual reports 2023/24), at least 3, × the year's pilot market
+  (`pilotMarket`), each pilot ≈ 7 block hours a week of new flying (750 h a year, two pilots a flight, 6 % reserve).
+- **Noise:** types under a Chapter 2 ban at either end (`chapter2Ban`) aren't used for new routes or entries.
+- **Punctuality:** each real airline's on-time share moves from its usual level (`REGION_ON_TIME` …) with last week's
+  conditions at its hubs: weather beyond the month's average (NOAA climate, 0.35 × badness), closures and strikes
+  (0.6 × share of flights hit), congestion above 90 % peak use (0.3 ×), followed over ≈ 26 weeks. Used in the rankings
+  and in passengers' choice (± 0.6 reputation points per point of punctuality). Over 2026 the average across 800+
+  airlines stays within −4 … +3 points of the usual level (test).

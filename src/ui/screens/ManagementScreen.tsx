@@ -3,6 +3,7 @@ import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AskPanel, AskReasons } from '../management/AskPanel';
 import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
 import type { CommandError } from '../../engine/commands';
 import { candidateOutlook, headhuntFeeUsd, leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
@@ -47,7 +48,7 @@ function useProposalText() {
     if (p.kind === 'acquire') {
       const text = [
         t(`mgmt.acquire.${q.how}`, { ...q, arrival: formatGameDate(language, new Date(String(q.arrival)), false) }),
-        t(`mgmt.acquirePurpose.${q.reason}`, q),
+        q.asked ? '' : t(`mgmt.acquirePurpose.${q.reason}`, q),
         q.fee ? t('mgmt.acquireFee', q) : '',
         q.newFamily ? t('mgmt.acquireNewFamily') : '',
       ];
@@ -105,6 +106,7 @@ export function ManagementScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <Inbox game={game} airline={airline} />
+      <AskPanel game={game} airline={airline} />
       <MeetingPanel airline={airline} />
       {DEPARTMENTS.map((dept) => (
         <DepartmentPanel key={dept} game={game} world={world} airline={airline} dept={dept} />
@@ -133,7 +135,8 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
         {proposals.map((p) => (
           <li key={p.id} className="notice">
             <p className="small muted">
-              {t(`mgmt.dept.${p.dept}`)} · {headsOf(game, airline)[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : '')} · {formatGameDate(language, toDate(p.at), false)}
+              {p.asked && <strong>{t('ask.question')} · </strong>}
+              {t(`mgmt.dept.${p.dept}`)} · {headsOf(game, airline)[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : p.asked ? t('ask.staff') : '')} · {formatGameDate(language, toDate(p.at), false)}
             </p>
             {p.options?.length ? (
               <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
@@ -205,15 +208,16 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
   };
   return (
     <>
-      <p className="small">{t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${headsOf(game, airline)[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
+      <p className="small">{p.asked ? t(p.options!.length > 1 ? 'ask.answerMore' : 'ask.answer', { count: p.options!.length - 1 }) : t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${headsOf(game, airline)[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
       <div className="options">
         {p.options!.map((o, i) => (
           <div key={o.id} className={`option${i === 0 ? ' option--pick' : ''}${o.unavailable ? ' option--off' : ''}`}>
             <div className="option__head">
               <strong className="mono">{o.id.toUpperCase()}</strong>
-              {i === 0 && <span className="chip">{t('mgmt.pick')}</span>}
+              {o.params.yours ? <span className="chip">{t('ask.yours')}</span> : p.asked ? <span className="chip">{t('ask.theirs')}</span> : i === 0 && <span className="chip">{t('mgmt.pick')}</span>}
             </div>
             <p className="small">{text(o)}</p>
+            <AskReasons reasons={o.reasons} verdict={o.verdict} fmt={fmt} />
             <dl className="facts">
               <dt>{t('mgmt.memo.week')}</dt>
               <dd className={`mono ${(o.forecastUsd ?? 0) >= 0 ? 'text--normal' : 'text--warning'}`}>{o.forecastUsd !== null ? signed(o.forecastUsd) : '—'}</dd>
@@ -257,11 +261,11 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
             {!p.advice && (
               <button
                 type="button"
-                className={`button button--small${i === 0 ? ' button--primary' : ''}`}
+                className={`button button--small${i === 0 && !p.asked ? ' button--primary' : ''}`}
                 disabled={!!o.unavailable}
                 onClick={() => void run({ type: 'ApproveProposal', airlineId: airline.id, payload: { id: p.id, optionId: o.id } })}
               >
-                {t(p.exclusive ? 'mgmt.chooseThis' : 'mgmt.takeThis')}
+                {p.asked ? t('ask.doIt') : t(p.exclusive ? 'mgmt.chooseThis' : 'mgmt.takeThis')}
               </button>
             )}
           </div>

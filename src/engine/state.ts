@@ -450,6 +450,8 @@ export interface Proposal {
   opinions?: Opinion[];
   /** A joint plan: each department's part of it (2026-12-09). */
   parts?: PackagePart[];
+  /** The player asked the managers about their own idea (2026-12-13); option a is the idea. */
+  asked?: boolean;
 }
 
 /** One department's part of a joint plan (e.g. network: the routes; HR: the crews), approved together. */
@@ -492,6 +494,13 @@ export interface MeetingReport {
 }
 
 /** One option of a choice, with the numbers of a decision memo. */
+/** One reason in the managers' answer to the player's own idea (2026-12-13). */
+export interface AskReason {
+  key: string;
+  tone: 'good' | 'bad' | 'info';
+  params?: Record<string, string | number>;
+}
+
 export interface ProposalOption {
   id: string;
   kind: string;
@@ -508,6 +517,9 @@ export interface ProposalOption {
   opinions?: Opinion[];
   /** A joint plan: each department's part (2026-12-09). */
   parts?: PackagePart[];
+  /** The player's own idea and the heads' alternatives (2026-12-13): their verdict and reasons. */
+  verdict?: 'go' | 'doubt' | 'against';
+  reasons?: AskReason[];
 }
 
 /** A decision memo: the manager's estimate with its range, the cash it needs now, when it starts, and facts to compare. */
@@ -813,7 +825,7 @@ export interface CabinStandard {
 export type ClassFares = Record<'W' | 'J' | 'F', number>;
 
 /** Why an aircraft was planned in (fleet planning). */
-export type PlanReason = 'more' | 'newRoute' | 'bigger' | 'smaller' | 'renewal' | 'startup' | 'growth';
+export type PlanReason = 'more' | 'newRoute' | 'bigger' | 'smaller' | 'renewal' | 'startup' | 'growth' | 'commonality';
 export interface AircraftPlan {
   reason: PlanReason;
   /** Its station (hub or base). */
@@ -937,6 +949,10 @@ export interface Route {
   /** Outbound flight number (odd, e.g. 101); the return flight is the next number. */
   flightNumber: number;
   openedAt: SimTime;
+  /** When the player, the founders or a manager last decided this route's timetable / fares (2026-12-13): managers
+   * leave a fresh decision alone for a while (see `protectedRoute` in managers.ts). */
+  decidedAt?: SimTime;
+  faresAt?: SimTime;
   /** Seats each fare bucket may sell, as a share of the cabin (Phase 9.3; per class and bucket id; null = no limit). */
   bucketLimits?: Partial<Record<CabinClass, Record<string, number | null>>>;
   /** This route's own overbooking per cabin (2026-12-12; absent = the airline's). */
@@ -1223,6 +1239,9 @@ export interface AiRouteState {
   defended?: boolean;
   /** Weekly flights before the airline began adding flights to a full, profitable route it shares with the player. */
   grownFrom?: number;
+  /** Flights a week (both ways) the route had when the AI first changed it (0 for routes opened in the game): what it
+   * adds beyond takes slots and crews (2026-12-13). */
+  base?: number;
   since: SimTime;
 }
 
@@ -1231,6 +1250,11 @@ export interface AiAirlineState {
   status: 'active' | 'bankrupt' | 'player';
   /** Rolling profit margin of the airline's network (−1 … +1). */
   health: number;
+  /** Punctuality against its usual level, from the weather, strikes and congestion at its hubs, about the last half year
+   * (−0.3 … +0.1; 2026-12-13). */
+  punctual?: number;
+  /** Block hours a week of extra flying started this month (limited by the pilots it can hire). */
+  grown?: { month: number; hours: number };
   since?: SimTime;
 }
 

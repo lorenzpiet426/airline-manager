@@ -675,6 +675,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Crew duty limits (EASA FTL) per flight pair**: each pair crewed the cheapest legal way (same crew out and back, night stop, or slip crew resting at the destination; relief pilots where needed); a pair even 4 pilots may not fly is **refused**; on the day a delay past the limit → **standby crew at the base, else the captain's discretion (+2/3 h, sometimes refused), else cancelled**; player sets standby crews per base and family (default 1 per 10 pairs a day); hotel nights in crew pay; an aircraft 6 h behind at its base has its round trip cancelled (recovery) | Owner choice (all recommended) |
 | 2026-12-12 | **No-shows and overbooking**: no-shows by ticket and trip (fixed 3 %, flexible 12 %, connecting more, long-haul less); overbooking **off / cautious / normal / aggressive per cabin for the airline, overridable per route**, the head of revenue moves routes a step from their no-shows and denied boardings; at the gate **upgrades, then volunteers (voucher), then denied boarding** (EU 261 + care, reputation) | Owner choice (all recommended) |
 | 2026-12-12 | **Winter work for aircraft**: park (storage, heavy check moved in), winter sub-lease to the other hemisphere, winter wet-lease requests (ACMI from southern-hemisphere / winter-peak airlines; summer-only routes may share the aircraft), summer-only leases, seasonal crew contracts; the head of fleet proposes a winter plan each August (take all or some); winter-sun/ski routes stay with the head of network | Owner choice (all recommended + winter routes) |
+| 2026-12-13 | **Managers work together**: every proposal is tried on a copy of the game before the player sees it (options that can't happen are left out), the inbox is re-checked after each decision and every Monday; a route's timetable decided by the player, the founders or a manager is left alone for 8 weeks and until the next IATA season, its fares for 8 weeks, unless the route loses > 15 % of its revenue over 4 weeks | Owner: managers suggested things that couldn't happen; founders' routes were re-timed right after opening |
+| 2026-12-13 | **Fleet commonality**: every aircraft family beyond the main one costs US$ 0.5–2.5 m a year (overheads); the head of fleet counts it and proposes replacing families of ≤ 3 aircraft | Owner choice (recommended): "wouldn't it make more sense to not have as many different types of planes" |
+| 2026-12-13 | **Ask your managers**: the player asks about an aircraft (lease offer, used, factory, optionally replacing one) or a new route; the heads answer in the inbox with a memo (verdict, reasons, numbers, joint plan, other heads' views, up to two better alternatives) and the player carries out one of them | Owner choice (recommended: memo from all heads, then the player decides) |
+| 2026-12-13 | **Rivals with real limits**: AI airlines' added flights take slots from the player's pool (and their exits free them), new flying is limited by the pilots they can hire a month, noise-banned types aren't used, and their punctuality follows the weather, strikes, closures and congestion at their hubs (rankings + passengers' choice) | Owner chose "Rivals with real limits" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2034,6 +2038,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 120 (managers together, fleet commonality, ask your managers, rivals with real limits) ✅
+- `managers.ts`: `protectedRoute` (`Route.decidedAt/faresAt`, stamped in commands.ts `stamp` for OpenRoute/UpdateRoute/
+  UpdateTimetable and SetFares), `troubled`, `tryCommand` (copy without bookings/ops, ≈ 10 ms), `recheckInbox`
+  (after approvals, Mondays); `propose` leaves out options that fail; timetable, fare, seasonal reviews and wave rebuilds
+  skip protected routes. `destinationContext`/`planDestination` split out of `openRouteIdea`.
+- `fleetMix.ts` (`familiesOf`, `fleetComplexityPerDayUsd` in the overheads, `familyShareUsdWeek`, `newFamilyUsdYear`);
+  fleet planning: need `commonality`, family saving in `weigh`; Fleet screen families line; glossary `commonality`.
+- `askManagers.ts` (`askManagers`, `askRoute`), `fleetPlanning.ts` `askAircraft`/`optionOf`/`acquireIdea`; command
+  `AskManagers`; `Proposal.asked`, `ProposalOption.verdict/reasons`; UI `src/ui/management/AskPanel.tsx`; EN/DE.
+- Tests: `askManagers.test.ts` (LONG_TESTS), `fleetMix.test.ts`, managers tests for protection and impossible proposals.
+- `rivalLimits.ts` (`allowExtra`: slots at both ends + `crewRoom`; `noiseBanned`; `rivalPunctualityStep` Mondays →
+  `AiAirlineState.punctual`, used by rankings and rivals' brand in `routeWeek`), slots.ts `aiExtraMovements` in
+  `freeSlots` (`AiRouteState.base`); ai.ts defend/grow/new routes/entries go through `allowExtra`; Airlines page shows
+  punctuality lately. Test `rivalLimits.test.ts`.
 
 ### 2026-12-12 — Session 119 (winter work for aircraft) ✅
 - `src/data/winter.ts`, `src/engine/winter.ts` (`nextWinter`, `winterProblem`, `parkForWinter`, `subleaseForWinter`,

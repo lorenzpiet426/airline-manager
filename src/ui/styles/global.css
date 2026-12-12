@@ -1550,6 +1550,12 @@ a.button {
 }
 
 /* ---------- Forms ---------- */
+.ask-form {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;

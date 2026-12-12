@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { PUNCTUAL_REPUTATION, rivalPunctual } from './rivalLimits';
 import { airportCharges, enRouteUsd, fuelFactor, localFactorAt, payloadShare, type HardcoreContext } from './hardcore';
 import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
 import { benchmarkFreeShare, carbonUsd, climateFareUsd, flightClimate, fx2024, jetUsdPerKg, realCarbonPrices, safPull, taxDemandFactor, type ClimateContext } from './climate';
@@ -1514,7 +1515,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     if (competitors) {
       for (const c of competitors) {
         const cabin = competitorCabin(c.model, longHaul);
-        const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
+        const brand = { reputation: MODEL_REPUTATION[c.model] + PUNCTUAL_REPUTATION * rivalPunctual(ctx, c.airlineId), awareness: 1 };
         // Competitors' capacity grows with the market over the years and follows the seasons.
         const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason * (ctx.anticipateWeekly ? ctx.anticipateWeekly(c, A, B) : 1);
         const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
@@ -1528,7 +1529,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         for (const c of n.competitors) {
           if (c.airlineId === ctx.exclude) continue;
           const cabin = competitorCabin(c.model, longHaul);
-          const brand = { reputation: MODEL_REPUTATION[c.model], awareness: 1 };
+          const brand = { reputation: MODEL_REPUTATION[c.model] + PUNCTUAL_REPUTATION * rivalPunctual(ctx, c.airlineId), awareness: 1 };
           const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * seasonCapacity(world, n.from, n.to, date);
           for (const d of competitorDepartures(world, c.airlineId, n.from, n.to, weekly, time)) {
             others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: `${c.airlineId}@${n.from.id}${n.to.id}`, cabin, brand, pf: n.from, pt: n.to, extras: rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * c.fareFactor), model: c.model });

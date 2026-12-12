@@ -28,6 +28,8 @@ export const FLEET_PLAN = {
   newFamilySetupUsd: 2_000_000,
   newFamilyYearlyUsd: 1_000_000,
   newFamilyPilots: 12,
+  /** A family with at most this many aircraft, next to a bigger family of the same size, is worth replacing (2026-12-13). */
+  oddFamilyMax: 3,
   newFamilyYears: 5,
   /** Cash kept back: this many weeks of costs (about two months, like most airlines); half for an airline whose group
    * stands behind it. With these ratings banks don't lend: purchases only from plenty of own cash. */

@@ -42,7 +42,7 @@ import {
 import { AircraftPaint, AircraftTail } from "../livery/AircraftPaint";
 import { Ownership } from "../fleet/Ownership";
 import { BuyUsed, OrderNew, passesFilter, type Filter } from "../fleet/BuyAndOrder";
-import { FleetSummary } from "../fleet/FleetSummary";
+import { FleetFamilies, FleetSummary } from "../fleet/FleetSummary";
 import { MarketCycleNote } from "../fleet/MarketCycle";
 import { CrewTab } from "../fleet/Crews";
 
@@ -210,6 +210,7 @@ function MyFleet({
   return (
     <>
       <FleetSummary game={game} airline={airline} />
+      <FleetFamilies game={game} airline={airline} />
       <ul className="cards">
         {fleet.map((aircraft) => {
           const type = getAircraftType(aircraft.typeId);

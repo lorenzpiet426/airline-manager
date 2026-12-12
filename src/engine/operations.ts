@@ -38,7 +38,9 @@ import { currencyChangeStep } from './books';
 import { moveFromClosedAirports } from './airportMoves';
 import { getAircraftType } from '../data/aircraft';
 import { aiDailyStep } from './ai';
+import { rivalPunctualityStep } from './rivalLimits';
 import { postMessage } from './core';
+import { fleetComplexityPerDayUsd } from './fleetMix';
 import { crewCostPerDayUsd, overheadPerDayUsd, routeWeek, totalCosts, type ClassResult, type RoutePlan } from './economics';
 import { pairsOfRoute, plannedFlights } from './schedule';
 import { dayBit } from './timetable';
@@ -130,6 +132,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   worldDailyStep(state, world);
   // The real airlines review their networks (a share of them each day) and react to the player.
   aiDailyStep(state, world);
+  rivalPunctualityStep(state, world);
   // Crews start or leave, the HR department plans, yesterday's flights without crew are paid for (Phase 8.1).
   crewDailyStep(state, world);
   labourDailyStep(state, world);
@@ -271,7 +274,8 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const active = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
     // Running the bases (Phase 7.4) is part of the overheads.
     // A lean or minimal head office (business model, Phase 11.2) costs less.
-    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs * overheadFactor(airline) + baseRunPerDayUsd(airline, state.time - 1)) * usdTo(state.fx, airline.currency);
+    // Each aircraft family beyond the main one (spares, engineering, training; 2026-12-13).
+    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs * overheadFactor(airline) + baseRunPerDayUsd(airline, state.time - 1) + fleetComplexityPerDayUsd(state, airline)) * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.overhead += overhead;
     // Pilots and cabin crew employed (Phase 8.1), incl. those still in training.
     if (airline.crew) {

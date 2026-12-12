@@ -171,6 +171,14 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
           <dl className="facts">
             <dt>{t('airlines.hubs')}</dt>
             <dd className="mono">{a.hubs.map(code).join(', ') || '—'}</dd>
+            {status?.status === 'active' && status.punctual !== undefined && Math.abs(status.punctual) >= 0.005 && (
+              <>
+                <dt>{t('airlines.punctual')}</dt>
+                <dd className={status.punctual < 0 ? 'text--caution' : 'text--normal'}>
+                  {t(status.punctual < 0 ? 'airlines.punctualWorse' : 'airlines.punctualBetter', { points: Math.abs(Math.round(status.punctual * 1000) / 10) })}
+                </dd>
+              </>
+            )}
             <dt>{t('airlines.bases')}</dt>
             <dd className="mono">{a.bases.length ? `${a.bases.slice(0, 12).map(code).join(', ')}${a.bases.length > 12 ? ` +${a.bases.length - 12}` : ''}` : '—'}</dd>
             {a.alliance && (

@@ -6,7 +6,9 @@
 //    can't be planned. Slots can then be requested for the next season (new entrants — fewer than 5 slots a day at the
 //    airport — get priority for half of the slots that come free), or bought where trading is allowed (UK, US).
 //  - Use it or lose it: a slot series used less than 80 % of the weeks of a season goes back to the pool.
-// The other airlines don't hold explicit slots: the airport's `use` (how full its peak hours are) stands for them.
+// The other airlines don't hold explicit slots: the airport's `use` (how full its peak hours are) stands for their real
+// flights, and flights they add or drop during the game take or free slots from the same pool (2026-12-13,
+// `aiExtraMovements`): a rival defending Heathrow uses up slots the player could have had, and a rival leaving frees them.
 import { capFactor } from './noise';
 import { groupIds } from './group';
 import { demandIndex } from '../data/economyHistory';
@@ -61,13 +63,49 @@ function hourFill(use: number, hour: number): number {
   return hour >= 6 && hour < 23 ? Math.max(HOUR_PROFILE[hour]!, flat) : HOUR_PROFILE[hour]!;
 }
 
+/** Daytime hours of a week (06–23 local), over which the other airlines' added flights are spread. */
+const DAY_HOURS_OF_WEEK = 17 * 7;
+
+/**
+ * Take-offs and landings a week the other airlines added (+) or dropped (−) during the game at a coordinated airport,
+ * against their real schedules (2026-12-13): AI routes store the flights they started from (`base`); routes opened in
+ * the game started from none. Cached per game day.
+ */
+const extraCache = new WeakMap<GameState, { at: number; map: Map<string, number> }>();
+export function aiExtraMovements(state: GameState, airportId: string): number {
+  if (!slotAirport(airportId)) return 0;
+  const day = Math.floor(state.time / MINUTES_PER_DAY);
+  let c = extraCache.get(state);
+  if (!c || c.at !== day) {
+    const map = new Map<string, number>();
+    for (const [key, r] of Object.entries(state.ai?.routes ?? {})) {
+      const base = r.base ?? (r.added ? 0 : null);
+      if (base === null) continue;
+      const now = r.closed ? 0 : r.weeklyAB + r.weeklyBA;
+      const extra = now - base;
+      if (!extra) continue;
+      const parts = key.split('|');
+      for (const id of [parts[1]!, parts[2]!]) if (slotAirport(id)) map.set(id, (map.get(id) ?? 0) + extra);
+    }
+    extraCache.set(state, (c = { at: day, map }));
+  }
+  return c.map.get(airportId) ?? 0;
+}
+
+/** Forget the cached movements (after an AI change on the same day). */
+export function aiMovementsChanged(state: GameState): void {
+  extraCache.delete(state);
+}
+
 /** Slots the coordinator can still give out in an hour of the week (beyond what the player holds). */
 export function freeSlots(state: GameState, world: EngineWorld, airportId: string, hourOfWeek: number): number {
   const a = slotAirport(airportId);
   if (!a) return Infinity;
   // A yearly movement cap other than today's scales the capacity (Phase 12.3).
   const cap = capFactor(airportId, state.time);
-  const total = Math.floor(a.capacity * cap - a.capacity * slotUse(world, airportId, state.time) * hourFill(a.use, hourOfWeek % 24));
+  const h = hourOfWeek % 24;
+  const rivals = h >= 6 && h < 23 ? aiExtraMovements(state, airportId) / DAY_HOURS_OF_WEEK : 0;
+  const total = Math.floor(a.capacity * cap - a.capacity * slotUse(world, airportId, state.time) * hourFill(a.use, h) - rivals);
   return Math.max(0, total - (state.slots?.[airportId]?.held[hourOfWeek] ?? 0));
 }
 

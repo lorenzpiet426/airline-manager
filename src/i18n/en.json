@@ -987,7 +987,10 @@
     "eraNetworkNote": "Routes modelled for {{year}}: an airline flying today keeps the part of today's network that the economy of the time could fill and that it had grown to; airlines that have closed since fly from their real hubs to the destinations the demand model ranks best. Weekly flights follow the demand of the time.",
     "introEra": "Your game is in {{year}}: these {{count}} airlines were flying then — today's airlines that already existed and airlines that have closed since (Pan Am, Swissair, Interflug …), with their real hubs, the aircraft types they flew and their real colours where known. Their routes are modelled. Airlines start and stop flying on their real dates. Countries without a real airline in the data have a modelled national carrier.",
     "fictional": "fictional",
-    "fictionalNote": "A fictional airline founded in your game on {{date}}: made-up name, code and colours. It flies the typical aircraft of its time and grows, shrinks or fails like a real startup."
+    "fictionalNote": "A fictional airline founded in your game on {{date}}: made-up name, code and colours. It flies the typical aircraft of its time and grows, shrinks or fails like a real startup.",
+    "punctual": "Punctuality lately",
+    "punctualWorse": "{{points}} points less on time than usual (weather, strikes or congestion at its hubs)",
+    "punctualBetter": "{{points}} points more on time than usual (calm weeks at its hubs)"
   },
   "sources": {
     "title": "Data sources",
@@ -1560,7 +1563,8 @@
       "newRoute": "For a new route, {{route}}: all your aircraft are busy. On arrival your head of network plans it.",
       "bigger": "To replace {{registration}} ({{oldSeats}} seats): its flights are full. On arrival it takes over all of its flights and {{registration}} leaves the fleet.",
       "smaller": "To replace {{registration}} ({{oldSeats}} seats): too big for its routes. On arrival it takes over all of its flights and {{registration}} leaves the fleet.",
-      "renewal": "To renew {{registration}} (old, or its lease ends). On arrival it takes over all of its flights and {{registration}} leaves the fleet."
+      "renewal": "To renew {{registration}} (old, or its lease ends). On arrival it takes over all of its flights and {{registration}} leaves the fleet.",
+      "commonality": "To replace {{registration}} ({{oldSeats}} seats), one of the few aircraft of its family: with it gone, that family's spares, engineering and pilot pool go too. On arrival it takes over all of its flights and {{registration}} leaves the fleet."
     },
     "acquireFee": "Giving {{registration}} back early costs {{fee}}.",
     "acquireNewFamily": "A new aircraft family for your pilots: type ratings, spare parts and engineering are counted in.",
@@ -5173,6 +5177,11 @@
         "name": "Denied boarding",
         "short": "More passengers than seats turn up, so some can't fly. Airlines first ask for volunteers (a voucher and a later flight); those turned away against their will get EU 261 compensation of €250–600 plus care.",
         "real": "In the US about 0.3 in 10,000 passengers were denied boarding involuntarily in 2024, many more volunteered."
+      },
+      "commonality": {
+        "name": "Fleet commonality",
+        "short": "Flying few aircraft families: each extra family needs its own spare parts, engineers, maintenance programme and a separate pool of pilots with their own type rating and training.",
+        "real": "Low-cost airlines fly one family (Ryanair: Boeing 737; Wizz Air, easyJet: A320 family); network airlines keep a few. In the game each family beyond the main one costs about $0.5 m (turboprops) to $2.5 m (wide-bodies) a year."
       }
     },
     "screen": {
@@ -5212,7 +5221,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -5566,5 +5575,97 @@
     "crewShare": "Share of crews on seasonal contracts",
     "crewDefault": "Default for your business model.",
     "crewNow": "Today {{pct}} % of the crews aren't paid (not needed this winter)."
+  },
+  "fleetMix": {
+    "line": "{{count}} aircraft [[commonality|families]]: every family beyond the main one costs about {{cost}} a year in all (spares, engineering, separate pilot pools and training)."
+  },
+  "ask": {
+    "title": "Ask your managers",
+    "intro": "Have an idea of your own? Describe it and the heads who would plan it answer in the inbox: what it would do and earn, their verdict and why, what each department would have to do, the other heads' views, and anything they think works better. You decide whether to carry it out.",
+    "kind": "Your idea",
+    "kindName": {
+      "aircraft": "An aircraft",
+      "route": "A new route"
+    },
+    "how": "How",
+    "howName": {
+      "lease": "Lease",
+      "buy": "Buy used",
+      "order": "Order new"
+    },
+    "which": {
+      "lease": "Lease offer",
+      "buy": "Aircraft for sale",
+      "order": "Type from the factory"
+    },
+    "choose": "— choose —",
+    "none": "Nothing on the market right now",
+    "forWhat": "For",
+    "newRoutes": "New routes (more flying)",
+    "toReplace": "To replace {{registration}} ({{type}}, {{seats}} seats)",
+    "station": "Stationed at",
+    "from": "From",
+    "to": "To",
+    "aircraft": "Aircraft",
+    "anyAircraft": "The best one free (managers choose)",
+    "ask": "Ask",
+    "thinking": "Working it out…",
+    "done": "The answer is at the top of the inbox.",
+    "offerLease": "{{type}} · built {{built}} · {{seats}} seats · {{rent}} a month",
+    "offerBuy": "{{type}} · built {{built}} · {{seats}} seats · {{price}}",
+    "answer": "Your idea, as your managers see it.",
+    "answerMore": "Your idea, as your managers see it, and {{count}} they think better. You can carry out any one of them.",
+    "yours": "Your idea",
+    "theirs": "Their suggestion",
+    "doIt": "Do this",
+    "question": "Your question",
+    "staff": "the department's staff (no head: rough figures)",
+    "verdict": {
+      "go": "Verdict: do it",
+      "doubt": "Verdict: doubtful",
+      "against": "Verdict: don't"
+    },
+    "reason": {
+      "pays": "Earns about {{usd}} a week over a year, after crews and the aircraft's cost.",
+      "paysLittle": "Earns only about {{usd}} a week: hardly worth the risk.",
+      "loses": "Loses about {{usd}} a week over a year, after crews and the aircraft's cost.",
+      "range": "Its range ({{range}} km) is too short for {{registration}}'s longest flight ({{km}} km).",
+      "routeRange": "Too far for {{registration}}: {{km}} km, its range is {{range}} km.",
+      "runwayRoutes": "It needs longer runways than some of {{registration}}'s airports have.",
+      "runway": "{{airport}}'s runway is too short: it needs {{need}} m, there are {{have}} m.",
+      "notModel": "Not what your business model usually flies ({{category}}).",
+      "singleFamily": "Your business model flies one aircraft family ({{family}}); this would be a second.",
+      "newFamily": "A new aircraft family for you ({{family}}): its own spares, engineers and pilot pool cost about {{usd}} a year, plus type ratings for its pilots.",
+      "sameFamily": "Same family as aircraft you already fly ({{family}}): pilots, spares and engineers are there.",
+      "commonality": "With it gone, the {{family}} family is one aircraft smaller: about {{usd}} a year of that family's extra costs less.",
+      "cash": "Needs {{need}} now; after the reserve your head keeps for bad weeks only {{spare}} is spare.",
+      "weakRating": "Your credit rating ({{rating}}) is weak: banks won't finance a purchase; leasing is the safe way.",
+      "cannotTakeOver": "It can't fly {{registration}}'s flights (range, runways or timetable).",
+      "nothingToFly": "Your head finds no new route from {{station}} that it could fly at a profit.",
+      "flies": "Would fly: {{routes}} (a week; opened when it arrives).",
+      "takesOver": "Takes over all of {{registration}}'s flights; {{registration}} then leaves the fleet.",
+      "returnFee": "Returning {{registration}} early costs about {{usd}}.",
+      "better": "About {{usd}} a week better than your idea.",
+      "alternatives": "Your managers see {{count}} better way(s) to do this (below).",
+      "cannot": "It can't be done as it is: {{error}}",
+      "rights": "You have no traffic rights to {{airport}} yet (Network → Slots & rights).",
+      "closed": "{{airport}} is closed or flights there are banned right now.",
+      "routePlan": "Plan: {{registration}}, {{frequency}} flights a week at {{fare}} % of the market fare, about {{load}} % full.",
+      "rivals": "{{count}} airline(s) already fly it and will answer your fares and flights.",
+      "noRivals": "Nobody flies it non-stop today.",
+      "crewsShort": "There aren't enough crews for it yet: HR would have to hire or book agency crews first.",
+      "routePays": "Earns about {{usd}} a week over a year, after crews (the aircraft is yours already).",
+      "routeLoses": "Loses about {{usd}} a week over a year, after crews (the aircraft is yours already)."
+    },
+    "err": {
+      "routeExists": "You already fly this route.",
+      "noAircraftReaches": "None of your aircraft can fly that far or land there: ask about an aircraft for it first.",
+      "noFreeAircraft": "Your aircraft that could fly it have no free hours: ask about another aircraft, or choose one to take off other routes.",
+      "noHours": "That aircraft has no free hours for three round trips a week.",
+      "noTimetable": "No timetable fits that aircraft's week.",
+      "offerGone": "That offer is no longer on the market.",
+      "orderBlocked": "That type can't be ordered now.",
+      "nothingToAsk": "Your managers found nothing to say about it."
+    }
   }
 }

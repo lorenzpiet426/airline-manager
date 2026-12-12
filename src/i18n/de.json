@@ -987,7 +987,10 @@
     "eraNetworkNote": "Strecken für {{year}} modelliert: Eine Airline, die es heute noch gibt, behält den Teil ihres heutigen Netzes, den die Wirtschaft der Zeit füllen konnte und auf den sie bis dahin gewachsen war; Airlines, die es nicht mehr gibt, fliegen von ihren echten Drehkreuzen zu den Zielen, die das Nachfragemodell am besten bewertet. Die Flüge pro Woche folgen der Nachfrage der Zeit.",
     "introEra": "Dein Spiel ist im Jahr {{year}}: Diese {{count}} Airlines flogen damals – heutige Airlines, die es schon gab, und Airlines, die es nicht mehr gibt (Pan Am, Swissair, Interflug …), mit ihren echten Drehkreuzen, den Flugzeugtypen, die sie flogen, und ihren echten Farben, wo bekannt. Ihre Strecken sind modelliert. Airlines starten und stellen den Betrieb an ihren echten Tagen ein. Länder ohne echte Airline in den Daten haben eine modellierte nationale Airline.",
     "fictional": "erfunden",
-    "fictionalNote": "Eine erfundene Airline, gegründet in deinem Spiel am {{date}}: Name, Code und Farben sind ausgedacht. Sie fliegt die typischen Flugzeuge ihrer Zeit und wächst, schrumpft oder scheitert wie ein echtes Start-up."
+    "fictionalNote": "Eine erfundene Airline, gegründet in deinem Spiel am {{date}}: Name, Code und Farben sind ausgedacht. Sie fliegt die typischen Flugzeuge ihrer Zeit und wächst, schrumpft oder scheitert wie ein echtes Start-up.",
+    "punctual": "Pünktlichkeit zuletzt",
+    "punctualWorse": "{{points}} Prozentpunkte weniger pünktlich als sonst (Wetter, Streiks oder Überlastung an seinen Drehkreuzen)",
+    "punctualBetter": "{{points}} Prozentpunkte pünktlicher als sonst (ruhige Wochen an seinen Drehkreuzen)"
   },
   "sources": {
     "title": "Datenquellen",
@@ -1560,7 +1563,8 @@
       "newRoute": "Für eine neue Strecke, {{route}}: alle deine Flugzeuge sind ausgelastet. Bei Ankunft plant deine Netzplanung sie.",
       "bigger": "Als Ersatz für {{registration}} ({{oldSeats}} Sitze): ihre Flüge sind voll. Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte.",
       "smaller": "Als Ersatz für {{registration}} ({{oldSeats}} Sitze): zu groß für ihre Strecken. Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte.",
-      "renewal": "Zur Erneuerung von {{registration}} (alt, oder ihr Leasing endet). Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte."
+      "renewal": "Zur Erneuerung von {{registration}} (alt, oder ihr Leasing endet). Bei Ankunft übernimmt sie alle ihre Flüge und {{registration}} verlässt die Flotte.",
+      "commonality": "Um {{registration}} ({{oldSeats}} Sitze) zu ersetzen, eines der wenigen Flugzeuge seiner Familie: Ist es weg, fallen auch Ersatzteile, Technik und Pilotenpool dieser Familie weg. Bei Ankunft übernimmt es alle Flüge, und {{registration}} verlässt die Flotte."
     },
     "acquireFee": "Die vorzeitige Rückgabe von {{registration}} kostet {{fee}}.",
     "acquireNewFamily": "Eine neue Flugzeugfamilie für deine Piloten: Musterberechtigungen, Ersatzteile und Technik sind eingerechnet.",
@@ -5173,6 +5177,11 @@
         "name": "Nichtbeförderung",
         "short": "Es kommen mehr Passagiere als Sitze, also können manche nicht mitfliegen. Zuerst werden Freiwillige gesucht (Gutschein und späterer Flug); wer gegen seinen Willen abgewiesen wird, bekommt nach EU 261 250–600 € plus Betreuung.",
         "real": "In den USA wurden 2024 etwa 0,3 von 10.000 Passagieren gegen ihren Willen abgewiesen, viel mehr meldeten sich freiwillig."
+      },
+      "commonality": {
+        "name": "Flotten-Einheitlichkeit",
+        "short": "Wenige Flugzeugfamilien fliegen: Jede weitere Familie braucht eigene Ersatzteile, Techniker, ein eigenes Wartungsprogramm und einen eigenen Pilotenpool mit eigener Musterberechtigung und Schulung.",
+        "real": "Low-Cost-Airlines fliegen eine Familie (Ryanair: Boeing 737; Wizz Air, easyJet: A320-Familie), Netzwerk-Airlines einige wenige. Im Spiel kostet jede Familie über die Hauptfamilie hinaus etwa 0,5 Mio. $ (Turboprops) bis 2,5 Mio. $ (Großraumflugzeuge) im Jahr."
       }
     },
     "screen": {
@@ -5212,7 +5221,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -5566,5 +5575,97 @@
     "crewShare": "Anteil der Crews mit Saisonvertrag",
     "crewDefault": "Standard für dein Geschäftsmodell.",
     "crewNow": "Heute werden {{pct}} % der Crews nicht bezahlt (in diesem Winter nicht gebraucht)."
+  },
+  "fleetMix": {
+    "line": "{{count}} [[commonality|Flugzeugfamilien]]: Jede Familie über die Hauptfamilie hinaus kostet zusammen etwa {{cost}} im Jahr (Ersatzteile, Technik, eigene Pilotenpools und Schulung)."
+  },
+  "ask": {
+    "title": "Frag deine Manager",
+    "intro": "Hast du eine eigene Idee? Beschreib sie, und die Abteilungsleiter, die sie planen würden, antworten im Posteingang: was sie bringen und kosten würde, ihr Urteil und warum, was jede Abteilung tun müsste, die Sicht der anderen Leiter und was sie für besser halten. Du entscheidest, ob du sie umsetzt.",
+    "kind": "Deine Idee",
+    "kindName": {
+      "aircraft": "Ein Flugzeug",
+      "route": "Eine neue Strecke"
+    },
+    "how": "Wie",
+    "howName": {
+      "lease": "Leasen",
+      "buy": "Gebraucht kaufen",
+      "order": "Neu bestellen"
+    },
+    "which": {
+      "lease": "Leasingangebot",
+      "buy": "Flugzeug zum Verkauf",
+      "order": "Typ ab Werk"
+    },
+    "choose": "— auswählen —",
+    "none": "Gerade nichts auf dem Markt",
+    "forWhat": "Wofür",
+    "newRoutes": "Neue Strecken (mehr fliegen)",
+    "toReplace": "Als Ersatz für {{registration}} ({{type}}, {{seats}} Sitze)",
+    "station": "Stationiert in",
+    "from": "Von",
+    "to": "Nach",
+    "aircraft": "Flugzeug",
+    "anyAircraft": "Das beste freie (die Manager wählen)",
+    "ask": "Fragen",
+    "thinking": "Wird durchgerechnet…",
+    "done": "Die Antwort steht oben im Posteingang.",
+    "offerLease": "{{type}} · Baujahr {{built}} · {{seats}} Sitze · {{rent}} im Monat",
+    "offerBuy": "{{type}} · Baujahr {{built}} · {{seats}} Sitze · {{price}}",
+    "answer": "Deine Idee, wie deine Manager sie sehen.",
+    "answerMore": "Deine Idee, wie deine Manager sie sehen, und {{count}}, die sie für besser halten. Du kannst eine davon umsetzen.",
+    "yours": "Deine Idee",
+    "theirs": "Ihr Vorschlag",
+    "doIt": "Umsetzen",
+    "question": "Deine Frage",
+    "staff": "die Mitarbeiter der Abteilung (kein Leiter: grobe Zahlen)",
+    "verdict": {
+      "go": "Urteil: machen",
+      "doubt": "Urteil: fraglich",
+      "against": "Urteil: lieber nicht"
+    },
+    "reason": {
+      "pays": "Bringt übers Jahr etwa {{usd}} pro Woche, nach Crews und Flugzeugkosten.",
+      "paysLittle": "Bringt nur etwa {{usd}} pro Woche: kaum das Risiko wert.",
+      "loses": "Verliert übers Jahr etwa {{usd}} pro Woche, nach Crews und Flugzeugkosten.",
+      "range": "Seine Reichweite ({{range}} km) reicht nicht für den längsten Flug von {{registration}} ({{km}} km).",
+      "routeRange": "Zu weit für {{registration}}: {{km}} km, die Reichweite ist {{range}} km.",
+      "runwayRoutes": "Es braucht längere Pisten, als manche Flughäfen von {{registration}} haben.",
+      "runway": "Die Piste in {{airport}} ist zu kurz: nötig sind {{need}} m, vorhanden {{have}} m.",
+      "notModel": "Nicht das, was dein Geschäftsmodell normalerweise fliegt ({{category}}).",
+      "singleFamily": "Dein Geschäftsmodell fliegt eine Flugzeugfamilie ({{family}}); das wäre eine zweite.",
+      "newFamily": "Eine neue Flugzeugfamilie für dich ({{family}}): eigene Ersatzteile, Techniker und Pilotenpool kosten etwa {{usd}} im Jahr, dazu Musterberechtigungen für die Piloten.",
+      "sameFamily": "Gleiche Familie wie Flugzeuge, die du schon fliegst ({{family}}): Piloten, Ersatzteile und Techniker sind da.",
+      "commonality": "Ist es weg, ist die Familie {{family}} ein Flugzeug kleiner: etwa {{usd}} im Jahr weniger an Zusatzkosten dieser Familie.",
+      "cash": "Braucht jetzt {{need}}; nach der Reserve, die dein Leiter für schlechte Wochen hält, sind nur {{spare}} frei.",
+      "weakRating": "Dein Kreditrating ({{rating}}) ist schwach: Banken finanzieren keinen Kauf; Leasing ist der sichere Weg.",
+      "cannotTakeOver": "Es kann die Flüge von {{registration}} nicht fliegen (Reichweite, Pisten oder Flugplan).",
+      "nothingToFly": "Dein Leiter findet keine neue Strecke ab {{station}}, die es mit Gewinn fliegen könnte.",
+      "flies": "Würde fliegen: {{routes}} (pro Woche; eröffnet bei Ankunft).",
+      "takesOver": "Übernimmt alle Flüge von {{registration}}; {{registration}} verlässt dann die Flotte.",
+      "returnFee": "{{registration}} früher zurückzugeben kostet etwa {{usd}}.",
+      "better": "Etwa {{usd}} pro Woche besser als deine Idee.",
+      "alternatives": "Deine Manager sehen {{count}} bessere(n) Weg(e) dafür (unten).",
+      "cannot": "So geht es nicht: {{error}}",
+      "rights": "Du hast noch keine Verkehrsrechte nach {{airport}} (Netz → Slots & Rechte).",
+      "closed": "{{airport}} ist geschlossen oder Flüge dorthin sind gerade verboten.",
+      "routePlan": "Plan: {{registration}}, {{frequency}} Flüge pro Woche zu {{fare}} % des Marktpreises, etwa {{load}} % voll.",
+      "rivals": "{{count}} Airline(s) fliegen sie schon und werden auf deine Preise und Flüge reagieren.",
+      "noRivals": "Niemand fliegt sie heute nonstop.",
+      "crewsShort": "Dafür gibt es noch nicht genug Crews: HR müsste erst einstellen oder Leihcrews buchen.",
+      "routePays": "Bringt übers Jahr etwa {{usd}} pro Woche, nach Crews (das Flugzeug hast du schon).",
+      "routeLoses": "Verliert übers Jahr etwa {{usd}} pro Woche, nach Crews (das Flugzeug hast du schon)."
+    },
+    "err": {
+      "routeExists": "Diese Strecke fliegst du schon.",
+      "noAircraftReaches": "Keines deiner Flugzeuge kann so weit fliegen oder dort landen: frag zuerst nach einem Flugzeug dafür.",
+      "noFreeAircraft": "Deine Flugzeuge, die sie fliegen könnten, haben keine freien Stunden: frag nach einem weiteren Flugzeug oder wähle eines, das von anderen Strecken genommen wird.",
+      "noHours": "Dieses Flugzeug hat keine freien Stunden für drei Umläufe pro Woche.",
+      "noTimetable": "Kein Flugplan passt in die Woche dieses Flugzeugs.",
+      "offerGone": "Dieses Angebot ist nicht mehr auf dem Markt.",
+      "orderBlocked": "Dieser Typ kann gerade nicht bestellt werden.",
+      "nothingToAsk": "Deine Manager haben dazu nichts gefunden."
+    }
   }
 }

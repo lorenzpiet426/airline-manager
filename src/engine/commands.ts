@@ -14,6 +14,7 @@ import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
 import type { AircraftPlan, CrewRole, LoungeQuality } from './state';
+import { askManagers, type AskIdea } from './askManagers';
 import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from './bookings';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
 import { repayLoan, saleLeaseback, takeLoan, type DebtError } from './debt';
@@ -646,7 +647,13 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export interface AskManagers {
+  type: 'AskManagers';
+  airlineId: string;
+  payload: { idea: AskIdea };
+}
+
+export type Command = AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -881,6 +888,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'LeaseAircraft':
       return planCrewsAhead(state, world, command.airlineId, leaseAircraft(state, world, command.airlineId, command.payload.offerId, command.payload.summer));
+    case 'AskManagers': {
+      const r = askManagers(state, world, command.airlineId, command.payload.idea);
+      return 'error' in r ? fail(r.error as CommandError) : { ok: true, id: r.id };
+    }
     case 'WinterAircraft': {
       const { aircraftId, action } = command.payload;
       const error =
@@ -914,7 +925,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'OpenRoute':
       // A new subsidiary flies once its air operator certificate is there (Phase 11.3).
       if (!certified(state.airlines[command.airlineId], state.time)) return fail('noCertificate');
-      return withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload));
+      return stamp(state, withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload)), null, true);
     case 'SetLever':
     case 'SwitchModel': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
@@ -948,7 +959,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         return { ok: true };
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
-      return withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes));
+      return stamp(state, withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes)), routes.map((r) => r.routeId), false);
     }
     case 'ApplyPlan': {
       // All or nothing: the game as it was comes back if one step fails.
@@ -1071,7 +1082,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'UpdateRoute':
       if (state.routes[command.payload.routeId]?.charter) return fail('charterRoute');
-      return withSlots(state, world, command.airlineId, () => updateRoute(state, world, command.airlineId, command.payload));
+      return stamp(state, withSlots(state, world, command.airlineId, () => updateRoute(state, world, command.airlineId, command.payload)), [command.payload.routeId], true);
     case 'BuySlots': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       const error = buySlots(state, world, command.airlineId, command.payload.airportId, command.payload.hours);
@@ -1270,6 +1281,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         if (pf[0] === 1 && pf[1] === 1) delete pair.fares;
         else pair.fares = [pf[0], pf[1]];
       }
+      route.faresAt = state.time;
       return { ok: true, id: route.id };
     }
     case 'RunCrewPlan': {
@@ -1735,4 +1747,16 @@ export function newRegistration(state: GameState, country: string): string {
     if (!taken.has(reg)) return reg;
   }
   throw new Error(`No free registration for ${country}`);
+}
+
+/** A decision about routes' timetables (and fares) is remembered on the routes (2026-12-13). */
+function stamp(state: GameState, r: CommandResult, routeIds: string[] | null, fares: boolean): CommandResult {
+  if (!r.ok) return r;
+  for (const id of routeIds ?? (r.id ? [r.id] : [])) {
+    const route = state.routes[id];
+    if (!route) continue;
+    route.decidedAt = state.time;
+    if (fares) route.faresAt = state.time;
+  }
+  return r;
 }

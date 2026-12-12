@@ -366,12 +366,12 @@ export function routeOptions(state: GameState, world: EngineWorld, airline: Airl
  * Before a season: the flights around a hub wave planned together. Greedily, each of the station's flights with the
  * fewest connecting passengers is moved (±30/60 min, on its own aircraft) while that makes the whole station better.
  */
-export function waveRebuild(state: GameState, world: EngineWorld, airline: Airline, station: string, flights = 8): PlanOption | null {
+export function waveRebuild(state: GameState, world: EngineWorld, airline: Airline, station: string, flights = 8, frozen?: Set<string>): PlanOption | null {
   const conn = playerConnections(world, state, airline.id, station);
   const transferOf = (p: FlightPair) => (conn.legs.get(p.routeId)?.[0].perFlight?.get(`${p.id}:0`) ?? []).reduce((a, b) => a + b, 0) / Math.max(1, dayCount(p.days));
   const candidates = Object.values(state.flights)
     
-    .filter((p) => p.airlineId === airline.id && !state.routes[p.routeId]?.charter && !state.routes[p.routeId]?.freight && state.routes[p.routeId]?.originId === station && p.dep >= 6 * 60 && p.dep <= 22 * 60)
+    .filter((p) => p.airlineId === airline.id && !state.routes[p.routeId]?.charter && !state.routes[p.routeId]?.freight && state.routes[p.routeId]?.originId === station && !frozen?.has(p.routeId) && p.dep >= 6 * 60 && p.dep <= 22 * 60)
     .sort((x, y) => transferOf(x) - transferOf(y))
     .slice(0, flights);
   if (candidates.length < 2) return null;

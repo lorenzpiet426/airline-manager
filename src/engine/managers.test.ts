@@ -15,7 +15,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
-import { addCandidate, managerWageOffer, reliabilityFactor, rivalsSettle } from './managers';
+import { addCandidate, managerWageOffer, propose, protectedRoute, reliabilityFactor, rivalsSettle, setDelegation, tryCommand } from './managers';
 import { competitorsOn } from './economics';
 import { aircraftHours } from './schedule';
 import { schedule } from './core';
@@ -87,7 +87,12 @@ describe('managers (8.3)', () => {
     a().mgmt!.delegation.revenue = 'approve';
     // Fares far off (far above Ryanair and Austrian on the route): the head sees it. (A low fare is no longer "far off"
     // since heads expect rivals to follow a raise or cut: next to Ryanair, 60 % is about right.)
-    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
+    for (const r of Object.values(state.routes)) {
+      // A fare the player set long ago (fresh decisions are left alone for 8 weeks).
+      r.fareFactor = 1.5;
+      delete r.faresAt;
+      delete r.decidedAt;
+    }
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares');
     expect(p).toBeDefined();
@@ -105,7 +110,12 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 5 * 7 * DAY);
     hire(state, airlineId, 'revenue', 5);
     a().mgmt!.delegation.revenue = 'approve';
-    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
+    for (const r of Object.values(state.routes)) {
+      // A fare the player set long ago (fresh decisions are left alone for 8 weeks).
+      r.fareFactor = 1.5;
+      delete r.faresAt;
+      delete r.decidedAt;
+    }
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares')!;
     // A 5-star head shows up to five options; the fare levels of a route exclude each other.
@@ -130,14 +140,24 @@ describe('managers (8.3)', () => {
     advance(state, world, state.time + 5 * 7 * DAY);
     hire(state, airlineId, 'revenue', 5);
     expect(applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'revenue', level: 'advise' } }).ok).toBe(true);
-    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
+    for (const r of Object.values(state.routes)) {
+      // A fare the player set long ago (fresh decisions are left alone for 8 weeks).
+      r.fareFactor = 1.5;
+      delete r.faresAt;
+      delete r.decidedAt;
+    }
     advance(state, world, state.time + 8 * DAY);
     const p = a().mgmt!.proposals.find((x) => x.kind === 'fares')!;
     expect(p.advice).toBe(true);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id } })).toMatchObject({ ok: false, error: 'adviceOnly' });
     applyCommand(state, world, { type: 'DeclineProposal', airlineId, payload: { id: p.id } });
     applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'revenue', level: 'auto' } });
-    for (const r of Object.values(state.routes)) r.fareFactor = 1.5;
+    for (const r of Object.values(state.routes)) {
+      // A fare the player set long ago (fresh decisions are left alone for 8 weeks).
+      r.fareFactor = 1.5;
+      delete r.faresAt;
+      delete r.decidedAt;
+    }
     a().mgmt!.reviewed = {};
     advance(state, world, state.time + 7 * DAY);
     expect(Object.values(state.routes)[0]!.fareFactor).toBeLessThan(1.5);
@@ -338,4 +358,38 @@ describe('managers (8.3)', () => {
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, optionId: o.id } }).ok).toBe(true);
     expect(a().business!.model).toBe(o.params.model);
   }, slow(180_000));
+});
+
+describe('managers work together (2026-12-13)', () => {
+  it('a fresh decision is left alone: no re-timing or fare change for 8 weeks (timetable: until the next season), unless the route goes badly wrong', () => {
+    const { state, airlineId, a } = airline();
+    const route = Object.values(state.routes)[0]!;
+    expect(route.decidedAt).toBe(route.faresAt);
+    expect(protectedRoute(state, a(), route, 'timetable')).toBe(true);
+    expect(protectedRoute(state, a(), route, 'fares')).toBe(true);
+    // Nine weeks later the fares are open again; a timetable decided in the summer stays until the IATA winter (25 Oct 2026).
+    expect(protectedRoute(state, a(), route, 'fares', state.time + 9 * 7 * DAY)).toBe(false);
+    route.decidedAt = simTime(2026, 4, 6);
+    expect(protectedRoute(state, a(), route, 'timetable', simTime(2026, 7, 20))).toBe(true);
+    expect(protectedRoute(state, a(), route, 'timetable', simTime(2026, 11, 2))).toBe(false);
+    route.decidedAt = state.time;
+    // A route that loses badly may be changed at once.
+    const fin = state.finance[airlineId]!;
+    for (let i = 0; i < 4; i++) fin.history.push({ ...structuredClone(fin.week), routes: { [route.id]: { revenue: 100_000, directCosts: 140_000, pax: 1000, seats: 2000 } as never } });
+    expect(protectedRoute(state, a(), route, 'timetable')).toBe(false);
+  });
+
+  it('proposals that cannot happen are never shown, and leave the inbox once they no longer work', () => {
+    const { state, airlineId, a } = airline();
+    const m = hire(state, airlineId, 'fleet', 3);
+    setDelegation(state, airlineId, 'fleet', 'approve');
+    const sell = (id: string) => ({ type: 'ReturnLease', airlineId, payload: { aircraftId: id } }) as never;
+    // An aircraft that doesn't exist: not proposed.
+    propose(state, world, a(), 'fleet', { kind: 'returnLease', target: 'x|nope', params: {}, command: sell('NOPE'), forecastUsd: 1, actualUsd: 1 });
+    expect(a().mgmt!.proposals.some((p) => p.target === 'x|nope')).toBe(false);
+    expect(tryCommand(state, world, sell('T2')).ok).toBe(true);
+    // Trying doesn't change the game.
+    expect(state.aircraft.T2).toBeDefined();
+    void m;
+  });
 });

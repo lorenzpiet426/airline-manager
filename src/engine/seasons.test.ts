@@ -94,6 +94,8 @@ describe('seasons', () => {
     const { state, airlineId } = startup();
     // Three times a week (Monday, Thursday, Saturday).
     expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: 'LGIR', aircraftId: '', frequency: 0, fareFactor: 0.9, flights: [{ aircraftId: 'T1', dep: 9 * 60, days: 0b0101001, groundMin: 45 }] } }).ok).toBe(true);
+    // Opened long ago (a fresh decision is left alone until the next IATA season).
+    for (const r of Object.values(state.routes)) delete r.decidedAt;
     const route = Object.values(state.routes).find((x) => x.destinationId === 'LGIR')!;
     route.openedAt -= 12 * 7 * 1440;
     ensureMgmt(state, world);
