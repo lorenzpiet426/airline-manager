@@ -2237,3 +2237,23 @@ message, so the aircraft stood idle all year. Planners now cap a new route's rou
 open posts a message saying why. Heathrow start-ups now get the founders' "no plan pays here" message; Gatwick, Madrid,
 Tokyo Haneda and Sydney plans are unchanged.
 
+## Istanbul start-ups (2026-12-11)
+After the second play-test Istanbul's network start-up still earned +21 … +26 % in its last three months. Its best routes:
+- **Istanbul–Tehran**: Eurostat measures ≈ 21,800 travellers a week each way, but neither airport's Wikipedia list names
+  an airline, so the game had no rival and the start-up flew it 100 % full at 1.3–1.4 × the market fare. Measured routes
+  with ≥ 300 travellers a week and no listed airline now get the biggest airline with a hub at each end (Turkish Airlines,
+  Iran Air), tagged `modelled`, with modelled frequencies (no thin-route cap, since the measurement shows the flights).
+- **Istanbul–Krasnodar / Voronezh**: these airports have been closed to civil flights since 24 February 2022 (Rosaviatsia
+  restrictions; Elista reopened in May 2024), but Wikipedia lists still named Aeroflot and others. Added as history events
+  (open-ended, like the other closures still going on).
+
+Result (seeds 7 / 11): year +9.7 / −8.7 %, last three months +5.5 / −14.1 % (was +12.4 / +13.0 % and +25.6 / +20.9 %).
+The world check (43 airlines) is unchanged.
+
+**Johannesburg, not changed.** Its start-up's best routes are to neighbouring countries (Francistown, Lusaka, Entebbe,
+Luanda) at 30–45 % margins: Africa's demand factor (× 3, fitted to its airlines' totals, mostly domestic and
+intercontinental) makes travel between African countries about 4× too big (Johannesburg–Francistown 3,900 a week each
+way; real flights carry far fewer). A factor of 1 between African countries brings this down but sinks Africa's airlines
+in the model (Airlink −3 → −18 %, SAA −6 → −26 %, TAAG −14 → −29 %, Uganda −12 → −62 %, Air Botswana +8 → −15 %), so it needs
+a refit of their frequencies and costs at the same time.
+

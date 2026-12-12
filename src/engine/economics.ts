@@ -15,7 +15,7 @@ import type { Conditions } from './worldEvents';
 import type { Airport } from '../data/types';
 import { distanceKm, greatCirclePoints } from './geo';
 import { realLegTransfersWanted, realTransfersOn, type LegTransfers } from './transfers';
-import type { BusinessModel, RealAirline, SourceTag } from './realAirlines';
+import { fleetSize, type BusinessModel, type RealAirline, type SourceTag } from './realAirlines';
 import { aircraftFor } from './ai';
 import { FEE_DISLIKE_BUSINESS, LONG_HAUL_ANCILLARY, UNNOTICED_LEISURE } from '../data/businessModels';
 import { PULL as LOYALTY_PULL } from '../data/loyalty';
@@ -659,6 +659,35 @@ export function modelledLegSeats(world: EngineWorld, airline: RealAirline, from:
   return weekly * modelledSeatsPerFlight(world, airline, from, to, m);
 }
 
+/**
+ * Routes with measured travellers but no airline in the destination lists (2026-12-11): Istanbul–Tehran carries ≈ 21,800
+ * passengers a week each way (Eurostat) but neither airport's list names Turkish Airlines, so the player had it to
+ * itself (100 % full at 1.4 × the fare). Such routes get the biggest airline with a hub at each end (modelled).
+ */
+const UNLISTED_MIN_WEEKLY = 300;
+const hubAirlineCache = new WeakMap<EngineWorld, Map<string, RealAirline | null>>();
+function biggestHubAirline(world: EngineWorld, airportId: string): RealAirline | null {
+  let cache = hubAirlineCache.get(world);
+  if (!cache) hubAirlineCache.set(world, (cache = new Map()));
+  if (cache.has(airportId)) return cache.get(airportId)!;
+  let best: RealAirline | null = null;
+  for (const a of world.realAirlines?.byId.values() ?? []) {
+    if (!a.hubs.includes(airportId) || a.era || a.startup || a.model === 'charter') continue;
+    if (!best || fleetSize(a) > fleetSize(best)) best = a;
+  }
+  cache.set(airportId, best);
+  return best;
+}
+function unlistedFlyers(world: EngineWorld, from: Airport, to: Airport): { airline: RealAirline; weekly: number | null; seasonal: boolean; charter: boolean }[] {
+  const real = world.realAirlines;
+  if (!real || (real.observedWeeklyPax(from.id, to.id) ?? 0) < UNLISTED_MIN_WEEKLY) return [];
+  const out = new Map<string, RealAirline>();
+  for (const id of [from.id, to.id]) {
+    const a = biggestHubAirline(world, id);
+    if (a) out.set(a.id, a);
+  }
+  return [...out.values()].map((airline) => ({ airline, weekly: null, seasonal: false, charter: false }));
+}
 /** At most this much more than its own share an airline with aircraft to spare flies for fleet-limited rivals (see competitorsOn). */
 const SPARE_TAKE = 0.25;
 /** Load of the seats added for an airline's own connecting passengers (as Europe's hub airlines' long-haul flights). */
@@ -738,12 +767,14 @@ export function competitorsOn(
       const airline = real.byId.get(id);
       return airline ? [{ airline, weekly: null as number | null, seasonal: false, charter: false }] : [];
     });
-  const list = [...base, ...added];
+  const unlisted = base.length || added.length ? [] : unlistedFlyers(world, from, to);
+  const list = [...base, ...added, ...unlisted];
   if (!list.length) return [];
   const airlines = list.map((c) => c.airline);
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
-  const unmeasured = real.measuredAt(from.id) || real.measuredAt(to.id);
+  // (Not for unlisted airlines on a measured route: the measurement shows the flights are there.)
+  const unmeasured = !unlisted.length && (real.measuredAt(from.id) || real.measuredAt(to.id));
   // Seats the market should get but an airline's fleet can't fly go to the airlines on the route that have aircraft to
   // spare (2026-12-11, at most SPARE_TAKE more than their own share): before, they simply went missing, and India's
   // domestic flights flew 91–99 % full next to fleet-limited Air India, SpiceJet and Akasa.

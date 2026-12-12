@@ -198,6 +198,8 @@ export const HISTORIC_EVENTS: readonly HistoricEvent[] = [
   { id: 'ita2021', kind: 'milestone', start: '2021-10-15', end: '2021-10-15', depth: 0, source: 'ITA Airways' },
   { id: 'ukraine2022', kind: 'airspace', start: '2022-02-24', end: null, countries: ['UA', 'MD'], depth: 1, source: 'Closure of Ukrainian airspace during the Russian invasion of Ukraine' },
   { id: 'russiaBan2022', kind: 'flightBan', start: '2022-02-27', end: null, countries: ['RU'], pairWith: WEST, depth: 1, source: 'Airspace closures during the Russian invasion of Ukraine' },
+  { id: 'southRussia2022', kind: 'disruption', start: '2022-02-24', end: null, airports: ['URKK', 'UUOO', 'URKG'], depth: 1, source: 'Krasnodar International Airport' },
+  { id: 'elista2022', kind: 'disruption', start: '2022-02-24', end: '2024-05-27', airports: ['URWI'], depth: 1, source: 'Elista Airport' },
   { id: 'fuel2022', kind: 'fuelShock', start: '2022-03-01', end: '2022-12-31', depth: 0.8, source: '2022 Russia–European Union gas dispute' },
   { id: 'sudan2023', kind: 'airspace', start: '2023-04-15', end: null, countries: ['SD'], depth: 1, source: 'Sudanese civil war (2023–present)' },
   { id: 'natsFailure2023', kind: 'disruption', start: '2023-08-28', end: '2023-08-29', countries: ['GB'], depth: 0.3, source: '2023 NATS air traffic control failure' },

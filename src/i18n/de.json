@@ -3365,6 +3365,14 @@
       "name": "Keine Flüge zwischen Russland und dem Westen",
       "text": "EU, Großbritannien, USA, Kanada und andere sperren ihren Luftraum für russische Airlines; Russland ebenso."
     },
+    "southRussia2022": {
+      "name": "Südrussische Flughäfen gesperrt",
+      "text": "Krasnodar, Woronesch, Gelendschik und weitere Flughäfen nahe der Ukraine sind für Zivilflüge gesperrt."
+    },
+    "elista2022": {
+      "name": "Flughafen Elista gesperrt",
+      "text": "Der Flughafen Elista ist für Zivilflüge gesperrt."
+    },
     "fuel2022": {
       "name": "Energiekrise 2022",
       "text": "Der Krieg treibt Kerosin auf Rekordpreise."

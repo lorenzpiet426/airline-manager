@@ -661,6 +661,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **India's full flights**: modelled routes split their seats by each airline's flying hours per route (was equal shares); seats a fleet-limited airline can't fly go to rivals with aircraft to spare (≤ +25 %); India's low-cost airlines sell at 0.7 × the network fare (was 0.6); domestic jet fuel in India × 1.3 for every airline (taxes); Air India's cost factor 1.26 (was 1.32) | Owner chose "India too full": IndiGo flew 91 % full (real 86 %) at $55 a passenger (real ≈ $80), SpiceJet 99 %, and Delhi start-ups made +20 … +38 % |
 | 2026-12-11 | **Brazil fitted**: fares × 1.25 (country), Azul/GOL at 0.65 × the network fare (was 0.6), domestic jet fuel × 1.35; no start-up plan for a São Paulo network airline or a Nairobi regional one is kept (nothing pays there, as in reality) | Owner chose "São Paulo & Nairobi": Azul and GOL earned $56 a passenger (real ≈ $115–120); the founders' best São Paulo plan lost on every aircraft; Nairobi's turboprop plans miss by $1–3 k a week |
 | 2026-12-11 | **Planners count free slots** (`slotRoom` in slots.ts: free daytime slots + own unused ones; a round trip needs one at each end, in `bestFrequency`); **planned routes that can't open say why** (message `planRoutesFailed`) | Second start-up play-test: a Heathrow low-cost start-up leased two aircraft for routes that could never open (Heathrow full, a daily slot pair ≈ $60 m) and paid rent all year without a word |
+| 2026-12-11 | **Measured routes nobody is listed for** get the biggest airline with a hub at each end (`unlistedFlyers` in economics.ts, ≥ 300 travellers a week, no thin-route cap); **southern Russia's airports closed since Feb 2022** (Krasnodar, Voronezh, Gelendzhik; Elista until May 2024) | Istanbul start-ups flew Istanbul–Tehran alone (21,800 travellers a week, no airline in the lists) and Istanbul–Krasnodar/Voronezh at 35–46 % margins |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2020,6 +2021,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 107 (Istanbul start-ups) ✅ partly
+- Istanbul's best routes were Tehran (measured 21,800 travellers a week each way, but no airline in either destination
+  list, so the player flew it alone at 1.3–1.4 × the fare) and Krasnodar/Voronezh (airports closed to civil flights since
+  Feb 2022). `unlistedFlyers` (economics.ts) and history events `southRussia2022`, `elista2022` (EN/DE texts).
+- Istanbul network start-up: year +9.7 / −8.7 %, last three months +5.5 / −14.1 % (was +12 … +13 / +21 … +26 %).
+- Johannesburg left open: Africa's demand factor (× 3, fitted to its airlines' totals) makes travel between African
+  countries ≈ 4× too big (Johannesburg–Francistown 3,900 a week); lowering it to 1 for cross-border pairs sinks Airlink
+  (−3 → −18 %), SAA, TAAG, Uganda and Air Botswana, so it needs a refit of Africa's airlines (owner to decide).
 
 ### 2026-12-11 — Session 106 (second start-up play-test; slots in plans) ✅
 - Replayed the 18 start-ups of the first play-test in two random worlds (seeds 7 and 11) plus Gatwick. Year-one margins

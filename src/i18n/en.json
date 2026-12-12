@@ -3365,6 +3365,14 @@
       "name": "No flights between Russia and the West",
       "text": "The EU, UK, US, Canada and others close their airspace to Russian airlines; Russia does the same."
     },
+    "southRussia2022": {
+      "name": "Southern Russia's airports closed",
+      "text": "Krasnodar, Voronezh, Gelendzhik and other airports near Ukraine are closed to civil flights."
+    },
+    "elista2022": {
+      "name": "Elista airport closed",
+      "text": "Elista airport is closed to civil flights."
+    },
     "fuel2022": {
       "name": "Energy crisis 2022",
       "text": "The war drives jet fuel to record prices."
