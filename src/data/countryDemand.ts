@@ -163,10 +163,24 @@ export const CHINA_ABROAD: Readonly<Record<string, number>> = {
   EAS: 0.3, SEA: 0.3, SAS: 0.3, ME: 0.3, EU: 0.3, US: 0.3, CA: 0.3, LA: 0.3, OC: 0.3, AF: 0.3,
 };
 
+/**
+ * South Africa (2026-12-12): the gravity model gave the trunk routes far too few travellers and Lanseria (which shares
+ * Johannesburg's people with O. R. Tambo) far too many. Johannesburg–Cape Town carried 3.3 m passengers in 2024 (IATA, via
+ * Time Out), the model 1.34 m; Cape Town had ≈ 7.4 m domestic passengers (10.4 m in all, 3.0 m international: ACSA via
+ * Wesgro), the model 5.0 m; Cape Town–Lanseria ≈ 1.2 m (model 1.22 m). Fitted to those; other airports unchanged.
+ */
+export const SOUTH_AFRICA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
+  FAOR: 1.6, // JNB
+  FACT: 1.55, // CPT
+  FALE: 0.9, // DUR
+  FALA: 0.65, // HLA
+};
+
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
   IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
   TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {} },
   CN: { airports: {}, other: CHINA_OTHER_AIRPORTS, abroad: CHINA_ABROAD },
+  ZA: { airports: SOUTH_AFRICA_AIRPORT_DEMAND, other: 1, abroad: {} },
 };

@@ -572,9 +572,22 @@ const SUPPLY_RATIO: Record<'short' | 'medium' | 'long', number[]> = {
   long: [0.56, 0.76, 0.97, 1.07, 1.11],
 };
 const LONG_HAUL_SUPPLY = 0.8 / SUMMER_AVERAGE_SEASON;
-function supplyRatio(a: string, b: string, km: number): number {
+/**
+ * Busy routes vary much less (2026-12-12): on Eurostat's routes with 5,000+ passengers a week the real load factor is
+ * 0.77–0.92 for 80 % of them (0.79–0.91 from 10,000), on routes under 2,000 0.59–0.87. The table's wide spread mostly
+ * holds small routes (and the gravity estimate's own error there); drawn on a country's trunk route it made Durban–
+ * Johannesburg (20,000 travellers a week) a 44 %-full route and South African Airways' biggest loss. From BUSY_FROM
+ * travellers a week the draw keeps BUSY_SPREAD of its distance from the middle.
+ */
+const BUSY_FROM = 5000;
+const BUSY_SPREAD = 0.25;
+function supplyRatio(a: string, b: string, km: number, weeklyPax = 0): number {
   if (km >= 3000) return LONG_HAUL_SUPPLY;
   const table = SUPPLY_RATIO[km < 800 ? 'short' : km < 1500 ? 'medium' : 'long'];
+  const drawn = drawSupply(table, a, b);
+  return weeklyPax >= BUSY_FROM ? table[2]! + (drawn - table[2]!) * BUSY_SPREAD : drawn;
+}
+function drawSupply(table: number[], a: string, b: string): number {
   const key = a < b ? a + b : b + a;
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
@@ -613,7 +626,7 @@ function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport,
   // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
   // their passengers fill).
   const seats = modelledSeatsPerFlight(world, airline, from, to, m);
-  const local = (onboard / supplyRatio(from.id, to.id, m.distanceKm)) * share;
+  const local = (onboard / supplyRatio(from.id, to.id, m.distanceKm, onboard)) * share;
   const transfer = m.trips ? 0 : (realLegTransfersWanted(world, airline, from.id, to.id)?.pax ?? 0) / TRANSFER_LOAD;
   return ((local + transfer) / seats) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1);
 }

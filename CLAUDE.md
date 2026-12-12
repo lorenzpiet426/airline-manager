@@ -664,6 +664,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Measured routes nobody is listed for** get the biggest airline with a hub at each end (`unlistedFlyers` in economics.ts, ≥ 300 travellers a week, no thin-route cap); **southern Russia's airports closed since Feb 2022** (Krasnodar, Voronezh, Gelendzhik; Elista until May 2024) | Istanbul start-ups flew Istanbul–Tehran alone (21,800 travellers a week, no airline in the lists) and Istanbul–Krasnodar/Voronezh at 35–46 % margins |
 | 2026-12-11 | **Travel between African countries at the European level** (Africa's × 3 only within a country and to other continents, `AFRICA_CROSS_BORDER` 1) with **fares between African countries × 1.4** (`AFRICA_CROSS_FARE`) | Owner chose "retune Africa": travel between African countries was ≈ 3–4× too big (TAAG 5.7 m passengers vs ≈ 1.25 m real, Johannesburg–Francistown 3,900 a week); lower travel alone sank Airlink, SAA, Uganda, Air Botswana |
 | 2026-12-11 | **Fleet limits per aircraft size** for airlines whose fleet as a whole has hours to spare (`fleetFactor(world, airline, from, to)`); **SAA's cost factor 0.88** (`AIRLINE_COSTS`) | Owner asked to fix SAA's results (−18 % vs a real +4 %): its spare A320 hours hid that its 4 wide-bodies were given ≈ 40 long-haul round trips a week; the rest is its lean cost base since the 2021 restructuring |
+| 2026-12-12 | **South Africa's domestic travel fitted** (`COUNTRY_DEMAND.ZA`: JNB 1.6, CPT 1.55, DUR 0.9, HLA 0.65) and **busy modelled routes keep a quarter of the load spread** (`BUSY_FROM` 5,000 travellers a week, `BUSY_SPREAD` 0.25); SAA cost factor 0.91 | Owner asked to fix SAA's load factor: Johannesburg–Cape Town had 1.34 m travellers (real 3.3 m, IATA 2024) and Durban–Johannesburg drew a 44 %-full spread; Europe's busy routes are 77–92 % full |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2023,6 +2024,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 110 (SAA's load factor) ✅
+- SAA's half-empty routes were at home: Johannesburg–Cape Town had 1.34 m travellers a year (real 3.3 m) while Lanseria got
+  too many, and Durban–Johannesburg drew the low end of the load spread (46,000 seats a week for 20,000 travellers).
+- `COUNTRY_DEMAND.ZA` (countryDemand.ts, fitted to IATA's Johannesburg–Cape Town 2024, Cape Town's domestic 2024, Cape
+  Town–Lanseria); `supplyRatio(…, weeklyPax)` keeps `BUSY_SPREAD` 0.25 of the drawn spread from 5,000 travellers a week
+  (Eurostat: busy routes 0.77–0.92 full for 80 % of them). South Africa's domestic travel 14.9 → 20.2 m both ways.
+- SAA LF 0.58 → 0.60 (real ≈ 65 %, FY 2024/25), 1.3 → 1.8 m passengers, cost factor 0.88 → 0.91 (+7.7 %). World check within
+  ≈ 1 point (IndiGo −5 m passengers, Frontier −3 m); SAA row updated.
+- Still open: SAA's thin regional routes (Gaborone, Victoria Falls, Windhoek, Mauritius) fly 18–33 % full.
 
 ### 2026-12-11 — Session 109 (South African Airways) ✅
 - Found: SAA's 4 wide-bodies (2 A330, 2 A340) had ≈ 40 long-haul round trips a week (São Paulo 16, Perth 11.5) because

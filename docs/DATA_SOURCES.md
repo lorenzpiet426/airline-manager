@@ -2307,3 +2307,21 @@ The rest of the gap is SAA's own cost base: since its 2021 business rescue it ha
 low (real ≈ 0.75): its modelled thin West African routes are still oversized (known gap, in the world check row). Other
 airlines in the world check: Qantas 6.2 → 13.1 %, American 134 → 124 m passengers; all others within 1 point.
 
+## South Africa's domestic travel and busy routes (2026-12-12)
+SAA flew 58 % full in the model. Its long-haul routes were fine (Perth 76 %, São Paulo 69 %); the gap was at home:
+- **Trunk routes too small.** Johannesburg–Cape Town carried 3.3 m passengers in 2024 (IATA, via Time Out: Africa's
+  busiest route); the model had 1.34 m. Cape Town had ≈ 7.4 m domestic passengers in 2024 (10.4 m in all, 3.0 m
+  international: ACSA via Wesgro), the model 5.0 m. Lanseria, which shares Johannesburg's people with O. R. Tambo, got
+  as many travellers as O. R. Tambo. Airport factors (`COUNTRY_DEMAND.ZA`): JNB 1.6, CPT 1.55, DUR 0.9, HLA 0.65 (Cape
+  Town–Lanseria stays at ≈ 1.2 m, as reported). Domestic travel 14.9 → 20.2 m passengers both ways (IATA 2025: 12.8 m
+  domestic departures).
+- **Busy routes drew a wide load spread.** Modelled routes draw how many seats they get per traveller from Europe's
+  spread (session 87), and Durban–Johannesburg (20,000 travellers a week) drew 46,000 seats (44 % full). On Eurostat's
+  routes the real spread narrows with size: 10–90 % of routes are 0.59–0.87 full under 2,000 passengers a week,
+  0.77–0.92 from 5,000 and 0.79–0.91 from 10,000. From 5,000 travellers a week a route now keeps a quarter of its drawn
+  distance from the middle. Other airlines in the world check moved by about a point.
+
+SAA: load factor 0.58 → 0.60 (real ≈ 65 % in FY 2024/25, The Citizen; another estimate ≈ 72 %), passengers 1.3 → 1.8 m,
+cost factor 0.88 → 0.91 to keep ≈ +7 % before overheads. Still low: its thin regional routes (Gaborone, Victoria Falls,
+Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and Lift fill first (95–98 %).
+
