@@ -4,6 +4,8 @@ import { curfewsAt } from '../../data/curfews';
 import { movementCap, noiseChargesAt, quotaAt } from '../../engine/noise';
 import { fromDate } from '../../engine/time';
 import { slotAirport } from '../../data/slots';
+import { WX_KINDS } from '../../data/weather';
+import { climateLoaded, monthlyShare, snowPrepared } from '../../engine/weather';
 import type { Airport, Country } from '../../data/types';
 import { useSettings } from '../../settings/settings';
 import {
@@ -142,6 +144,7 @@ export function AirportPanel({ airport, country, onClose }: { airport: Airport; 
           </dl>
         </section>
       )}
+      <ClimateSection airport={airport} />
       <section className="airport-panel__section">
         <h3>{t('airport.section.market')}</h3>
         <dl className="facts">
@@ -159,5 +162,51 @@ export function AirportPanel({ airport, country, onClose }: { airport: Airport; 
         <p className="muted small">{t('airport.marketNote')}</p>
       </section>
     </aside>
+  );
+}
+
+/** Days a month with fog, snow, thunderstorms, strong wind and heavy rain (NOAA station records 2015–2024). */
+function ClimateSection({ airport }: { airport: Airport }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  if (!climateLoaded()) return null;
+  const months = Array.from({ length: 12 }, (_, m) => new Date(Date.UTC(2027, m, 1)).toLocaleDateString(language, { month: 'narrow', timeZone: 'UTC' }));
+  const prep = snowPrepared(airport);
+  return (
+    <section className="airport-panel__section">
+      <h3>{t('weather.climateTitle')}</h3>
+      <div className="table-scroll">
+        <table className="table table--compact climate-table">
+          <thead>
+            <tr>
+              <th />
+              {months.map((m, i) => (
+                <th key={i} className="num">
+                  {m}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {WX_KINDS.map((k) => (
+              <tr key={k}>
+                <th scope="row">{t(`weather.kind.${k}`)}</th>
+                {months.map((_, m) => {
+                  const days = Math.round((monthlyShare(airport, k, m) / 1000) * 30.4);
+                  return (
+                    <td key={m} className={`num mono${days >= 6 ? ' text--caution' : days === 0 ? ' muted' : ''}`}>
+                      {days || '·'}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted small">
+        {t('weather.climateNote')} {prep >= 0.3 && t('weather.snowPrepared')}
+      </p>
+    </section>
   );
 }

@@ -53,12 +53,26 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
       routes: { type: 'geojson', data: EMPTY },
       'other-routes': { type: 'geojson', data: EMPTY },
       planes: { type: 'geojson', data: EMPTY },
+      weather: { type: 'geojson', data: EMPTY },
     },
     layers: [
       { id: 'ocean', type: 'background', paint: { 'background-color': token('--map-ocean') } },
       { id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': token('--map-grid'), 'line-width': 0.6 } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': token('--map-land') } },
       { id: 'borders', type: 'line', source: 'borders', paint: { 'line-color': token('--map-border'), 'line-width': 0.6 } },
+      {
+        // Today's weather (detailed weather, 2026-12-12): a soft patch per airport with notable weather; neighbouring
+        // airports share a system, so the patches join into fronts and fog areas. Fixed colours per kind.
+        id: 'weather',
+        type: 'circle',
+        source: 'weather',
+        paint: {
+          'circle-color': ['match', ['get', 'kind'], 'fog', '#9aa3b5', 'snow', '#7cc4ff', 'storm', '#d46cf0', 'wind', '#3cc8b4', '#4f7fe0'],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 6, ['+', 0.6, ['get', 'sev']]], 5, ['*', 26, ['+', 0.6, ['get', 'sev']]]],
+          'circle-blur': 0.8,
+          'circle-opacity': ['*', 0.75, ['+', 0.35, ['get', 'sev']]],
+        },
+      },
       {
         // Another airline's network (Airlines screen → "Show on map"), in its own colour.
         id: 'other-routes',

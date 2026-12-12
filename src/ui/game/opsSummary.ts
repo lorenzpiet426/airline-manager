@@ -9,6 +9,8 @@ import { pnlCosts, type Airline, type GameState, type RouteStats } from '../../e
 import { MINUTES_PER_DAY } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
+import { stationsOf } from '../../engine/bases';
+import { forecast } from '../../engine/weather';
 
 export interface ActionItem {
   level: 'warning' | 'caution' | 'info';
@@ -32,6 +34,19 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const add = (level: ActionItem['level'], key: string, params: ActionItem['params'], route: NavRoute, query?: Record<string, string>) =>
     items.push({ level, key, params, route, ...(query ? { query } : {}) });
 
+  // Weather at the hub and bases today or tomorrow (detailed weather, 2026-12-12).
+  if (world)
+    for (const id of stationsOf(airline)) {
+      const a = world.airportById.get(id);
+      if (!a) continue;
+      for (const ahead of [0, 1]) {
+        const bad = forecast(a, game.time, ahead).find((f) => f.chance === 'likely' && f.severity >= 0.4);
+        if (bad) {
+          add(bad.severity >= 0.75 ? 'caution' : 'info', ahead ? 'weatherTomorrow' : 'weatherToday', { airport: a.iata ?? a.id, kind: bad.kind }, 'ops', { tab: 'today' });
+          break;
+        }
+      }
+    }
   // Money.
   const week = lastWeek(game, airline);
   const result = week ? week.lines.revenue - pnlCosts(week.lines) : 0;

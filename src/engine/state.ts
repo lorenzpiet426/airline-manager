@@ -1,5 +1,6 @@
 // The complete game state: everything a save game contains. Plain data only (no classes, no Maps),
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
+import type { WxKind } from '../data/weather';
 import type { StartupAirline } from './startups';
 import type { FlightSpec } from './schedule';
 import type { Lever, Levers, ModelId } from '../data/businessModels';
@@ -1039,6 +1040,10 @@ export interface OpsFlight {
   transfer: number;
   /** How bad the weather was at departure and arrival (0 fine … 1 very bad). */
   weather?: [number, number];
+  /** Which weather it was at each end (detailed weather, 2026-12-12; null = none). */
+  wx?: [WxKind | null, WxKind | null];
+  /** De-iced before departure (snow). */
+  deiced?: boolean;
   /** What the flight really carried and earned (book currency; Phase 9.2), known after the day. */
   econ?: FlightEcon;
   /** Its delay costs, care, compensation, diversion and missed connections (book currency), known after the day. */

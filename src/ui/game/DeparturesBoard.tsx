@@ -10,6 +10,7 @@ import { Segmented } from '../components/Segmented';
 import { hhmmText } from './timetableText';
 import { flightId } from '../../engine/delays';
 import { hrefFor } from '../navigation';
+import { WxSymbol } from './Weather';
 
 /** Delays become known this long before departure (until then a flight shows as scheduled). */
 const KNOWN_BEFORE_MIN = 120;
@@ -92,7 +93,9 @@ export function DeparturesBoard({ game, world, airline }: { game: GameState; wor
                       </a>
                     </td>
                     <td className="mono">
-                      {code(f.fromId)}–{code(f.toId)}
+                      {code(f.fromId)}
+                      {f.wx?.[0] && <WxSymbol kind={f.wx[0]} severity={f.weather?.[0] ?? 0} />}–{code(f.toId)}
+                      {f.wx?.[1] && <WxSymbol kind={f.wx[1]} severity={f.weather?.[1] ?? 0} />}
                     </td>
                     <td className="num mono">{local(f.fromId, f.dep)}</td>
                     <td>

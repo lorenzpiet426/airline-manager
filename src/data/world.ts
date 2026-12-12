@@ -5,6 +5,8 @@ import { dataFile } from './dataFile';
 import airportsUrl from './generated/airports.json?url';
 import countriesUrl from './generated/countries.json?url';
 import basemapUrl from './generated/basemap.json?url';
+import weatherUrl from './generated/weather.json?url';
+import { setClimate, type Climate } from '../engine/weather';
 import type { Airport, Country } from './types';
 
 /** Coastlines and land borders for the map (Natural Earth, built by tools/build-basemap.ts). */
@@ -28,6 +30,7 @@ export function loadWorld(): Promise<World> {
     dataFile<Airport[]>(airportsUrl),
     dataFile<Record<string, Country>>(countriesUrl),
     dataFile<Basemap>(basemapUrl),
+    dataFile<Climate>(weatherUrl).then(setClimate),
   ]).then(([list, countries, basemap]) => {
     return {
       airports: list,

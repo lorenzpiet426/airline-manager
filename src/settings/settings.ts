@@ -10,6 +10,8 @@ export interface Settings {
   language: Language;
   theme: ThemePreference;
   mapProjection: MapProjection;
+  /** Today's weather drawn on the map (detailed weather, 2026-12-12). */
+  mapWeather: boolean;
 }
 
 const STORAGE_KEY = 'am.settings.v1';
@@ -20,6 +22,7 @@ function defaultSettings(): Settings {
     language: browserLang.toLowerCase().startsWith('de') ? 'de' : 'en',
     theme: 'system',
     mapProjection: 'mercator',
+    mapWeather: false,
   };
 }
 

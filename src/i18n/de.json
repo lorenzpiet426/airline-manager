@@ -1025,7 +1025,8 @@
       "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
       "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
       "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
-      "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung."
+      "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung.",
+      "gsod": "Wetter: wie oft jeder Flughafen in jedem Monat Nebel, Schnee, Gewitter, Starkwind und Starkregen hat, aus den Tagesberichten seiner Wetterstation."
     }
   },
   "timetable": {
@@ -1691,7 +1692,8 @@
       "crew": "keine Crew",
       "curfew": "Nachtflugverbot",
       "other": "anderes",
-      "noAircraft": "kein Flugzeug"
+      "noAircraft": "kein Flugzeug",
+      "weather": "Wetter"
     },
     "cause": {
       "airline": "Airline",
@@ -2314,7 +2316,9 @@
       "routesLosing_one": "{{count}} Strecke hat letzte Woche Verlust gemacht.",
       "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht.",
       "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
-      "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden."
+      "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
+      "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“).",
+      "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“)."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5101,6 +5105,16 @@
         "name": "SAF",
         "short": "Nachhaltiger Flugtreibstoff aus Altölen oder anderen nicht-fossilen Quellen; er senkt CO2, kostet aber ein Mehrfaches von Kerosin.",
         "real": "EU-Recht verlangt 2025 2 % SAF, 2030 6 %."
+      },
+      "lowVisibility": {
+        "name": "Schlechte Sicht (LVP)",
+        "short": "Bei Nebel schalten Flughäfen auf Allwetterflugbetrieb: Flugzeuge landen mit Autopilot am genauen ILS (CAT II/III) und mit mehr Abstand, also landen weniger pro Stunde.",
+        "real": "In Wien oder Frankfurt sinkt die Landerate bei dichtem Nebel von 40–60 auf etwa 20–30 pro Stunde; Flüge warten am Abflughafen, einige werden annulliert. Nebel ist von Oktober bis Januar am häufigsten, morgens."
+      },
+      "deicing": {
+        "name": "Enteisung",
+        "short": "Schnee und Eis auf den Flügeln stören den Auftrieb, darum wird jedes Flugzeug bei Schnee oder Frost vor dem Start mit heißer Flüssigkeit besprüht.",
+        "real": "Die Enteisung eines Schmalrumpfflugzeugs kostet etwa 1.000–3.000 US$ und 10–30 Minuten in der Schlange; Flughäfen mit viel Schnee (Helsinki, Moskau) haben Enteisungsflächen und sind schnell, während ein paar Zentimeter London oder Paris lahmlegen können."
       }
     },
     "screen": {
@@ -5376,5 +5390,39 @@
         "hint": "Borgen, bevor das Geld ausgeht, Verlust-Strecken kürzen oder ein Flugzeug verkaufen."
       }
     }
+  },
+  "weather": {
+    "label": "{{kind}} ({{level}})",
+    "kind": {
+      "fog": "Nebel",
+      "snow": "Schnee",
+      "storm": "Gewitter",
+      "wind": "Starkwind",
+      "rain": "Starkregen"
+    },
+    "level": {
+      "light": "leicht",
+      "moderate": "mäßig",
+      "severe": "stark"
+    },
+    "fine": "gut",
+    "effect": {
+      "fog": "Nebel: Allwetterflugbetrieb halbiert die Landerate, meist am Morgen; Verspätungen, an vollen Flughäfen auch Annullierungen.",
+      "snow": "Schnee: jeder Abflug wird enteist (Kosten und 10–30 Minuten); starker Schnee sperrt Pisten zum Räumen.",
+      "storm": "Gewitter: Bodenabfertigung stoppt bei Blitzen, Anflüge sind blockiert, meist nachmittags; lange Verspätungen, einige Ausweichlandungen.",
+      "wind": "Starkwind: Seitenwind und Böen führen zu Durchstarts und langsameren Landungen, manchmal zu Ausweichlandungen.",
+      "rain": "Starkregen: langsamere Landungen und Abflüge."
+    },
+    "deiced": "Das Flugzeug wurde vor dem Abflug enteist.",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "note": "{{airport}} {{day}}: {{kind}} ({{level}})",
+    "forecastTitle": "Wettervorhersage",
+    "airport": "Flughafen",
+    "forecastNote": "Dein Drehkreuz, deine Basen und die meistgeflogenen Ziele. Ein „?“ heißt möglich, nicht sicher. Wetterverspätungen und -annullierungen sind außergewöhnliche Umstände: keine Entschädigung nach EU 261, aber die Passagiere müssen betreut werden. Siehe [[lowVisibility|schlechte Sicht]] und [[deicing|Enteisung]].",
+    "climateTitle": "Klima (Tage im Monat)",
+    "climateNote": "Aus den Tagesberichten der Flughafen-Wetterstation 2015–2024 (NOAA). Zeilen: Nebel, Schnee, Gewitter, Böen ab 40 kt, ab 25 mm Regen.",
+    "snowPrepared": "Schnee ist hier häufig, der Flughafen ist gut ausgerüstet: Er bremst den Betrieb weniger als anderswo.",
+    "mapLayer": "Wetter"
   }
 }

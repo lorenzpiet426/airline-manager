@@ -56,11 +56,13 @@ function austrian(start: number) {
 }
 
 describe('delays and punctuality (9.1)', () => {
-  it('bad-weather days are rare, more of them in winter', () => {
+  it('bad-weather days (moderate or worse) are a minority, more of them in winter', () => {
     const vie = world.airportById.get('LOWW')!;
-    const count = (month: number) => Array.from({ length: 365 }, (_, i) => simTime(2027, month, 1) + i * DAY).filter((d) => weatherAt(vie, d) > 0).length / 365;
-    expect(count(1)).toBeGreaterThan(0.02);
-    expect(count(1)).toBeLessThan(0.12);
+    const count = (month: number) => Array.from({ length: 30 }, (_, i) => simTime(2027, month, 1) + i * DAY).filter((d) => weatherAt(vie, d) >= 0.4).length / 30;
+    const winter = (count(1) + count(12)) / 2;
+    expect(winter).toBeGreaterThan(0.05);
+    expect(winter).toBeLessThan(0.4);
+    expect(count(1) + count(12)).toBeGreaterThan(count(9) + count(10));
   });
 
   it('Austrian flies about as punctually as Europe (EUROCONTROL 2024: 72 % on time, 17.5 min average)', () => {

@@ -1025,7 +1025,8 @@
       "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
       "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
       "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
-      "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb."
+      "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb.",
+      "gsod": "Weather: how often each airport has fog, snow, thunderstorms, strong wind and heavy rain in each month, from its weather station's daily reports."
     }
   },
   "timetable": {
@@ -1691,7 +1692,8 @@
       "crew": "no crew",
       "curfew": "night curfew",
       "other": "other",
-      "noAircraft": "no aircraft"
+      "noAircraft": "no aircraft",
+      "weather": "weather"
     },
     "cause": {
       "airline": "airline",
@@ -2314,7 +2316,9 @@
       "routesLosing_one": "{{count}} route lost money last week.",
       "routesLosing_other": "{{count}} routes lost money last week.",
       "charterRequests": "{{count}} charter requests are decided within a week.",
-      "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week."
+      "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week.",
+      "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\").",
+      "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\")."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5101,6 +5105,16 @@
         "name": "SAF",
         "short": "Sustainable aviation fuel, made from waste oils or other non-fossil sources; it cuts CO2 but costs several times more than jet fuel.",
         "real": "EU law requires 2 % SAF in 2025, rising to 6 % in 2030."
+      },
+      "lowVisibility": {
+        "name": "Low visibility (LVP)",
+        "short": "In fog, airports switch to low-visibility procedures: aircraft land with autopilot on precise ILS (CAT II/III), with more space between them, so fewer can land each hour.",
+        "real": "At Vienna or Frankfurt the landing rate falls from 40–60 to roughly 20–30 an hour in thick fog; flights are held at their departure airport and some are cancelled. Fog is most common from October to January, in the morning."
+      },
+      "deicing": {
+        "name": "De-icing",
+        "short": "Snow and ice on wings spoil lift, so in snow or freezing conditions each aircraft is sprayed with heated fluid before take-off.",
+        "real": "De-icing a narrow-body costs roughly US$ 1,000–3,000 and adds 10–30 minutes in the queue; airports with a lot of snow (Helsinki, Moscow) have de-icing pads and handle it quickly, while a few centimetres can stop London or Paris."
       }
     },
     "screen": {
@@ -5376,5 +5390,39 @@
         "hint": "Borrow before the cash runs out, cut losing routes, or sell an aircraft."
       }
     }
+  },
+  "weather": {
+    "label": "{{kind}} ({{level}})",
+    "kind": {
+      "fog": "fog",
+      "snow": "snow",
+      "storm": "thunderstorms",
+      "wind": "strong wind",
+      "rain": "heavy rain"
+    },
+    "level": {
+      "light": "light",
+      "moderate": "moderate",
+      "severe": "severe"
+    },
+    "fine": "fine",
+    "effect": {
+      "fog": "Fog: low-visibility procedures halve the landing rate, mostly in the morning; delays, and at busy airports some cancellations.",
+      "snow": "Snow: every departure is de-iced (cost and 10–30 minutes); heavy snow closes runways for clearing.",
+      "storm": "Thunderstorms: ground handling stops for lightning and approaches are blocked, mostly in the afternoon; long delays, some diversions.",
+      "wind": "Strong wind: crosswinds and gusts cause go-arounds and slower arrivals, sometimes diversions.",
+      "rain": "Heavy rain: slower arrivals and departures."
+    },
+    "deiced": "The aircraft was de-iced before departure.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "note": "{{airport}} {{day}}: {{kind}} ({{level}})",
+    "forecastTitle": "Weather forecast",
+    "airport": "Airport",
+    "forecastNote": "Your hub, bases and busiest destinations. A \"?\" means possible, not certain. Weather delays and cancellations are extraordinary circumstances: no EU 261 compensation, but passengers must be looked after. See [[lowVisibility|low visibility]] and [[deicing|de-icing]].",
+    "climateTitle": "Climate (days a month)",
+    "climateNote": "From the airport weather station's daily reports 2015–2024 (NOAA). Rows: fog, snow, thunderstorms, gusts of 40 kt or more, 25 mm of rain or more.",
+    "snowPrepared": "Snow is common here, so the airport is well equipped: it slows flights less than elsewhere.",
+    "mapLayer": "Weather"
   }
 }

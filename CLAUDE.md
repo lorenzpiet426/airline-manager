@@ -670,6 +670,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Clearer layout, step 3: guided game** — a **first-steps checklist** on Ops (founders' plans, first aircraft, crews, first route, let time run, first full week, read the result; each ticks itself off, explains why, and "Show me" opens the screen and highlights what to press), then a **weekly routine** (result, losing routes, full routes, idle aircraft, crews, proposals, cash: amber when it needs you, ✓ when looked at this week); **on for new start-ups**, off for takeovers and scenarios, switchable in Settings per game | Owner choice (all recommended) |
 | 2026-12-12 | **Clearer layout, step 4: busy screens split** — Network's 8 tabs → 5 screens in its area strip (Routes · Timetable · Fares · Hub & bases (connections, gates and lounges, bases) · Slots & rights); Fleet's 7 tabs → My fleet · Get aircraft (lease / buy used / order new) · Cabins & maintenance · Crews (next to Management and Livery); Ops below the overview 7 tabs → 4 (Key figures · Today (departures + ops control) · Messages (yours / world news) · World and reputation); the airline card left Ops, the device checklist moved to Settings | Owner choice (all recommended) |
 | 2026-12-12 | **Smaller download: data files shipped once** as plain `.json` (`dataFile` fetch, shared by the screens and the engine worker; all precached for offline play, limit 8 MB per file); download 5.2 → 3.9 MB, on the phone 25.6 → 18.0 MB | Owner choice (recommended; keep full offline play). Each data file was built into both the screens and the worker |
+| 2026-12-12 | **Detailed weather from real stations**: NOAA GSOD 2015–2024 → days a month with fog, snow, thunderstorms, strong wind, heavy rain per airport; **weather systems** (smooth random fields, neighbouring airports together, 1–4 days); effects on **delays, capacity and costs** (fog = morning landing rates and cancellations at slot airports, snow = de-icing and closures, storms = afternoon delays/diversions, wind = go-arounds); weather is an extraordinary circumstance (care, no EU 261); shown as a 3-day forecast on Ops, symbols on the board and flight pages, a climate table per airport and a map layer | Owner choice (all recommended + map layer) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2029,6 +2030,26 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 116 (detailed weather) ✅
+- `npm run data:weather` (`tools/download-weather.ts`, `weather-stations.ts`, `weather-years.ts`, `build-weather.ts`) →
+  `src/data/generated/weather.json` (per airport 5 kinds × 12 months, per mille of days; 3,205 measured, 866 from a
+  neighbour). `src/data/weather.ts` (spell lengths, effect hours, delay chances, cancellation and diversion rules,
+  de-icing cost), `src/engine/weather.ts` (`setClimate`, `weatherOn`, `flightWeather`, `forecast`, `snowPrepared`,
+  `monthlyShare`). The climate is loaded with the world (worker + screens, `dataFile`) and for every test
+  (`src/testing/setup.ts`, vitest `setupFiles`).
+- `delays.ts`: each flight gets its weather at both ends (`OpsFlight.wx`, `deiced`): delay minutes, weather
+  cancellations (reason `weather`, care only), diversions, de-icing cost. Austrian punctuality: 75 % January, 72 % July,
+  74 % November; weather 10–13 % of delay minutes.
+- UI: Ops → Today **Weather forecast** (`ForecastPanel.tsx`: hub, bases, 6 busiest destinations, today + 2 days),
+  action item for bad weather at the hub/bases (links to `#/ops?tab=today`), symbols on the departures board and
+  flight page (`Weather.tsx`), **Climate** table in the map's airport panel, **Weather** button on the map (layer
+  `weather`, setting `mapWeather`). Glossary terms `lowVisibility`, `deicing`; NOAA credit; DATA_SOURCES entry; EN/DE.
+- **Lesson (iCloud):** the project is on the Desktop, which iCloud Drive syncs, and the disk was 97 % full (14 GB free).
+  The 3.2 GB / 41,000 raw station files made macOS remove local copies ("dataless") of 26,000 files in `node_modules`
+  and ~330 project files; builds then hung for minutes waiting for iCloud. Fixed by deleting the raw station files,
+  `npm ci --offline` (from `~/.npm`) and restoring tracked files from git (`git cat-file blob HEAD:<file>`); check with
+  `find . -flags +dataless`. **Delete big raw downloads after building** (re-run `npm run data:weather` to get them back).
 
 ### 2026-12-12 — Session 115 (smaller download) ✅
 - `src/data/dataFile.ts` (`dataFile(url)` = fetch + JSON); data imported as `./generated/x.json?url` in realAirlinesData,

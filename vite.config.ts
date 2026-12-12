@@ -85,6 +85,7 @@ export default defineConfig({
   // ES-module workers can load parts of themselves on demand (the engine loads airport data that way).
   worker: { format: 'es' },
   test: {
+    setupFiles: ['src/testing/setup.ts'],
     // TESTS=quick: everything but the long simulations (run before every deploy); TESTS=long: only those (a separate check
     // after the deploy); unset: all of them.
     include: process.env.TESTS === 'long' ? LONG_TESTS : ['src/**/*.test.ts'],

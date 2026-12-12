@@ -27,6 +27,7 @@ import { usePlayer } from "../game/usePlayer";
 import { hhmmText } from "../game/timetableText";
 import { hrefFor, useRouteParam } from "../navigation";
 import { lfClass } from "./NetworkScreen";
+import { useWxText } from "../game/Weather";
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
@@ -166,10 +167,14 @@ function FlightView({
   const s = x.status(f, now);
   const e = f.econ;
   const result = flightResult(f);
-  const wx = (v: number | undefined) =>
-    t(
-      `flight.weather.${v === undefined ? "unknown" : v > 0.85 ? "severe" : v > 0 ? "poor" : "fine"}`,
-    );
+  // Old saves only have a number per end; new flights also say which weather it was (2026-12-12).
+  const wxText = useWxText();
+  const wx = (i: 0 | 1) => {
+    const v = f.weather?.[i];
+    if (v === undefined) return t("flight.weather.unknown");
+    if (f.wx) return wxText(f.wx[i], v);
+    return t(`flight.weather.${v > 0.85 ? "severe" : v > 0 ? "poor" : "fine"}`);
+  };
   // The aircraft's other flights that day: how a delay came in and went on.
   const rotation = knownFlights(game).filter(
     (g) =>
@@ -259,10 +264,15 @@ function FlightView({
             )}
             <dt>{t("flight.weatherTitle")}</dt>
             <dd>
-              {x.code(f.fromId)}: {wx(f.weather?.[0])} · {x.code(f.toId)}:{" "}
-              {wx(f.weather?.[1])}
+              {x.code(f.fromId)}: {wx(0)} · {x.code(f.toId)}: {wx(1)}
             </dd>
           </dl>
+          {f.wx && (f.wx[0] || f.wx[1]) && (
+            <p className="small muted">
+              {[...new Set(f.wx.filter((k) => k !== null))].map((k) => t(`weather.effect.${k}`)).join(" ")}
+              {f.deiced && ` ${t("weather.deiced")}`}
+            </p>
+          )}
           {known && (
             <p className="small muted">
               {t(

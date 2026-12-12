@@ -17,6 +17,8 @@ import { formatNumber } from '../../i18n/format';
 import { useGame } from '../../game/store';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
+import { mainKind, weatherOn } from '../../engine/weather';
+import { fromDate, startOfDay } from '../../engine/time';
 
 const EMPTY_LINES: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };
 const EMPTY_POINTS: FeatureCollection<import('geojson').Point> = { type: 'FeatureCollection', features: [] };
@@ -54,6 +56,20 @@ export default function MapScreen() {
     [ownOverlay, otherRoutes],
   );
 
+  // Today's weather (game day, or the real day without a game) at large and medium airports.
+  const wxDay = startOfDay(game?.time ?? fromDate(new Date()));
+  const weather = useMemo((): FeatureCollection | null => {
+    if (!settings.mapWeather || !world) return null;
+    const features: Feature[] = [];
+    for (const a of world.airports) {
+      if (a.size === 'small') continue;
+      const w = weatherOn(a, wxDay);
+      const kind = mainKind(w);
+      if (kind && w[kind] > 0.15) features.push({ type: 'Feature', properties: { kind, sev: w[kind] }, geometry: { type: 'Point', coordinates: [a.lon, a.lat] } });
+    }
+    return { type: 'FeatureCollection', features };
+  }, [settings.mapWeather, world, wxDay]);
+
   const selected = selectedId && world ? world.airportById.get(selectedId) : undefined;
 
   return (
@@ -62,6 +78,7 @@ export default function MapScreen() {
         {world ? (
           <WorldMap
             overlay={overlay}
+            weather={weather}
             airports={world.airports}
             basemap={world.basemap}
             selectedId={selectedId}
@@ -93,6 +110,15 @@ export default function MapScreen() {
             >
               {t('map.globe')}
             </button>
+            <button
+              type="button"
+              className="map-button"
+              onClick={() => updateSettings({ mapWeather: !settings.mapWeather })}
+              aria-pressed={settings.mapWeather}
+              title={t('weather.mapLayer')}
+            >
+              {t('weather.mapLayer')}
+            </button>
           </div>
         )}
 
@@ -103,6 +129,16 @@ export default function MapScreen() {
             <a href={hrefFor('map')} className="muted small">
               {t('common.close')}
             </a>
+          </div>
+        )}
+
+        {weather && !selected && (
+          <div className="mapview__wxlegend small">
+            {(['fog', 'snow', 'storm', 'wind', 'rain'] as const).map((k) => (
+              <span key={k}>
+                <span className={`wx-dot wx-dot--${k}`} /> {t(`weather.kind.${k}`)}
+              </span>
+            ))}
           </div>
         )}
 

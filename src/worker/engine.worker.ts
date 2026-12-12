@@ -25,6 +25,8 @@ import { awaySummary, markAway } from '../engine/away';
 import { dataFile } from '../data/dataFile';
 import airportsUrl from '../data/generated/airports.json?url';
 import countriesUrl from '../data/generated/countries.json?url';
+import weatherUrl from '../data/generated/weather.json?url';
+import { setClimate, type Climate } from '../engine/weather';
 import type { AwayReport, EngineSnapshot, Speed } from './protocol';
 
 const TICK_MS = 100;
@@ -61,7 +63,9 @@ function loadWorld(): Promise<WorldProvider> {
     loadRealAirlines(),
     loadFxHistory(),
     loadAirportHistory(),
-  ]).then(([airports, countries, realAirlines, fxHistory, airportHistory]) => {
+    dataFile<Climate>(weatherUrl),
+  ]).then(([airports, countries, realAirlines, fxHistory, airportHistory, climate]) => {
+    setClimate(climate);
     const at = worldCache({
       airports,
       countries,

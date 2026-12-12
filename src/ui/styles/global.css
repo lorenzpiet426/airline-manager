@@ -3629,3 +3629,45 @@ a.button {
 .achievement__progress { display: flex; align-items: center; gap: 0.5rem; }
 .achievement__progress .bar { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--cyan) 15%, transparent); overflow: hidden; min-width: 60px; }
 .achievement__progress .bar__fill { display: block; height: 100%; background: var(--cyan); border-radius: 2px; }
+
+/* Detailed weather (2026-12-12): symbols, forecast and the map's weather layer. */
+.wx {
+  display: inline-block;
+  margin: 0 2px;
+  font-size: 0.95em;
+  line-height: 1;
+}
+.wx--info { color: var(--cyan); }
+.wx--caution { color: var(--amber); }
+.wx--warning { color: var(--red); }
+.wx-possible { opacity: 0.6; }
+.wx-possible + .wx-possible,
+.wx-possible + span,
+span + .wx-possible { margin-left: 4px; }
+.climate-table td,
+.climate-table th { padding: 2px 4px; }
+.mapview__wxlegend {
+  position: absolute;
+  left: 12px;
+  bottom: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  color: var(--text-dim);
+}
+.wx-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.wx-dot--fog { background: #9aa3b5; }
+.wx-dot--snow { background: #7cc4ff; }
+.wx-dot--storm { background: #d46cf0; }
+.wx-dot--wind { background: #3cc8b4; }
+.wx-dot--rain { background: #4f7fe0; }

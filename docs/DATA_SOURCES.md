@@ -2325,3 +2325,24 @@ SAA: load factor 0.58 → 0.60 (real ≈ 65 % in FY 2024/25, The Citizen; anothe
 cost factor 0.88 → 0.91 to keep ≈ +7 % before overheads. Still low: its thin regional routes (Gaborone, Victoria Falls,
 Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and Lift fill first (95–98 %).
 
+
+## Airport weather (2026-12-12)
+- **Source:** NOAA NCEI **Global Surface Summary of the Day (GSOD)**, years 2015–2024
+  (https://www.ncei.noaa.gov/data/global-summary-of-the-day/archive/ and `isd-history.csv`). U.S. government work,
+  public domain; the data exchanged under WMO Resolution 40 is free for non-commercial use with the source cited.
+  Downloaded 2026-12-12 (≈ 3.2 GB of yearly archives, only the stations we need kept in `tools/raw/weather/`).
+- **Processing** (`npm run data:weather` = `tools/download-weather.ts` + `tools/build-weather.ts`): for each of our airports
+  the station with its ICAO code within 30 km, else the nearest active station within 30 km (up to two stations).
+  A day counts as **fog** (fog flag and visibility under 4 miles), **snow** (snow/ice flag), **thunderstorm** (thunder
+  flag), **strong wind** (gust ≥ 40 kt or sustained ≥ 28 kt) or **heavy rain** (≥ 1 inch ≈ 25 mm). Share of days per
+  month and kind (per mille), at least 3 years of station days. 3,205 airports measured, 866 take the nearest measured
+  airport within 300 km, 64 use a latitude rule. Spells measured too: fog 1.55, snow 2.84, storms 1.61, wind 1.44, rain
+  1.2 days in a row. Output `src/data/generated/weather.json` (≈ 0.65 MB).
+- **In the game** (`src/engine/weather.ts`, `src/data/weather.ts`): weather systems are smooth random fields over space
+  (5° grid) and time (1.2–1.6 days per kind), so neighbouring airports share their weather and it lasts for days; each
+  airport has weather on as many days as its station recorded (checked over 4 years for 10 airports: within 0.85–1.2 ×).
+  Fog hurts in the morning, thunderstorms in the afternoon; snow means de-icing (US$ 400 + 7 per seat) and is softened
+  at airports that get a lot of it. Weather delays, cancellations (fog at slot-coordinated airports, heavy snow,
+  severe storms) and diversions are extraordinary circumstances: passengers get care, no EU 261 compensation.
+- **Calibration** (Austrian takeover, 3 weeks each): on time 75 % in January, 72 % in July, 74 % in November; weather
+  causes 10–13 % of delay minutes (EUROCONTROL CODA 2024: weather ≈ 10–15 % of primary delay in Europe).

@@ -35,6 +35,8 @@ export interface MapOverlay {
 
 interface Props {
   overlay: MapOverlay | null;
+  /** Today's weather patches (or null when the layer is off). */
+  weather?: FeatureCollection | null;
   airports: Airport[];
   basemap: Basemap;
   selectedId: string | null;
@@ -66,7 +68,7 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loadedRef = useRef(false);
@@ -164,6 +166,8 @@ export function WorldMap({ overlay, airports, basemap, selectedId, onSelect, foc
       }),
     [overlay],
   );
+
+  useEffect(() => whenReady((map) => (map.getSource('weather') as GeoJSONSource | undefined)?.setData(weather ?? EMPTY)), [weather]);
 
   useEffect(() => whenReady((map) => map.setProjection({ type: projection })), [projection]);
 

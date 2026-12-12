@@ -31,6 +31,8 @@ export const TERMS: Record<string, TermGroup> = {
   rotation: 'network',
   iataSeason: 'network',
   onTime: 'network',
+  lowVisibility: 'network',
+  deicing: 'network',
   remoteStand: 'network',
   base: 'network',
   // Fleet and maintenance.

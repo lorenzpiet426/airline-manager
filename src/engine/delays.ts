@@ -15,7 +15,6 @@ import {
   AIRPORT_DELAY,
   ATC_DELAY,
   ATC_REGION,
-  BAD_WEATHER_DAY,
   CARE_FROM_MIN,
   CURFEW_GRACE_MIN,
   COMPENSATION_FROM_MIN,
@@ -32,8 +31,6 @@ import {
   QUICK_TURN_SHARE,
   TIGHT_BUFFER_MIN,
   TIGHT_EXTRA_CHANCE,
-  WEATHER_DELAY,
-  WEATHER_DIVERSION,
   type DelayCause,
 } from "../data/delays";
 import {
@@ -78,6 +75,8 @@ import {
 } from "./time";
 import { strikeCancelsPair } from "./unions";
 import type { EngineWorld } from "./world";
+import { badness, deiceUsd, flightWeather, weatherOn } from "./weather";
+import { WX_CANCEL_CARE_EUR } from "../data/weather";
 
 const EU261_FROM_DAY = "2005-02-17";
 
@@ -95,20 +94,9 @@ const draw = (key: string, chance: number, mean: number) =>
     ? Math.round(-mean * Math.log(Math.max(1e-6, h01(`${key}|m`))))
     : 0;
 
-/** How bad the weather is at an airport on a day (0 fine … 1 very bad); bad days more often in winter up north. */
+/** How bad the weather is at an airport on a day (0 fine … 1 very bad): the worst kind (detailed weather, 2026-12-12). */
 export function weatherAt(airport: Airport, day: SimTime): number {
-  const month = toDate(day).getUTCMonth();
-  const northWinter =
-    airport.lat > 35 && (month <= 1 || month === 11)
-      ? 1.6
-      : airport.lat < -35 && month >= 5 && month <= 7
-        ? 1.6
-        : 1;
-  const summerStorms =
-    Math.abs(airport.lat) < 50 && month >= 5 && month <= 8 ? 1.3 : 1;
-  const r = h01(`wx|${airport.id}|${day}`);
-  const p = BAD_WEATHER_DAY * northWinter * summerStorms;
-  return r < p ? 0.5 + (0.5 * (p - r)) / p : 0;
+  return badness(weatherOn(airport, day));
 }
 
 /** Single flights are kept this many days (older ones live on in the route and finance statistics). */
@@ -288,9 +276,27 @@ function simulateAirline(
       const key = `${f.pairId}|${f.dir}|${day}`;
       const tight =
         prevArr !== null && f.dep - prevArr - turn < TIGHT_BUFFER_MIN;
-      const wxFrom = weatherAt(from, day);
-      const wxTo = weatherAt(to, day);
-      f.weather = [wxFrom, wxTo];
+      // The weather at both ends at the flight's own hours (detailed weather, 2026-12-12).
+      const fw = flightWeather(
+        from,
+        to,
+        f.dep,
+        f.arr,
+        Math.floor(localMinute(from, f.dep) / 60) % 24,
+        Math.floor(localMinute(to, f.arr) / 60) % 24,
+        [slotAirport(from.id) !== undefined, slotAirport(to.id) !== undefined],
+        (k, chance, mean) => draw(`${key}|wx|${k}`, chance, mean),
+        (k) => h01(`${key}|wx|${k}`),
+      );
+      f.weather = fw.severity;
+      if (fw.kinds[0] || fw.kinds[1]) f.wx = fw.kinds;
+      if (fw.deice) f.deiced = true;
+      if (fw.cancel) {
+        f.status = "cancelled";
+        f.reason = "weather";
+        f.cause = "weather";
+        continue;
+      }
       const causes: [DelayCause, number][] = [
         [
           "airline",
@@ -316,20 +322,7 @@ function simulateAirline(
             AIRPORT_DELAY.mean,
           ),
         ],
-        [
-          "weather",
-          Math.max(wxFrom, wxTo) > 0
-            ? draw(
-                `${key}|wx`,
-                WEATHER_DELAY.badChance * Math.max(wxFrom, wxTo),
-                WEATHER_DELAY.badMean * (1 + Math.max(wxFrom, wxTo)),
-              )
-            : draw(
-                `${key}|wx`,
-                WEATHER_DELAY.goodChance,
-                WEATHER_DELAY.goodMean,
-              ),
-        ],
+        ["weather", fw.minutes],
       ];
       const [primaryCause, primary] = causes.reduce((x, y) =>
         y[1] > x[1] ? y : x,
@@ -367,10 +360,7 @@ function simulateAirline(
         f.arrDelay > 0 &&
         pastGrace(to, f.arr + f.arrDelay) &&
         !inBan(to, f.arr);
-      const storm =
-        wxTo > 0.85 &&
-        h01(`${key}|div`) < WEATHER_DIVERSION * 4 * (wxTo - 0.75);
-      if (lateIntoBan || storm) {
+      if (lateIntoBan || fw.divert) {
         const alt = diversionFor(world, to);
         if (alt) {
           f.status = "diverted";
@@ -450,7 +440,7 @@ function settleDay(
     let unhappy = 0;
     let pax = 0;
     for (const f of list) {
-      if (f.status === "cancelled" && f.reason !== "curfew") continue;
+      if (f.status === "cancelled" && f.reason !== "curfew" && f.reason !== "weather") continue;
       const eurBefore = eur;
       const route = state.routes[f.routeId];
       const a = state.aircraft[f.aircraftId];
@@ -468,7 +458,13 @@ function settleDay(
           EU261_COUNTRIES.has(world.airportById.get(f.fromId)?.country ?? ""));
       const comp =
         covered && own ? CLAIM_SHARE * eu261Eur(route.distanceKm) : 0;
-      if (f.status === "cancelled") {
+      // De-icing in snow, before departure (detailed weather, 2026-12-12).
+      if (f.deiced && f.status !== "cancelled") eur += deiceUsd(seats) / (state.fx.USD ?? 1) * (state.fx.EUR ?? 1);
+      if (f.status === "cancelled" && f.reason === "weather") {
+        // Cancelled for the weather: passengers rebooked and looked after, no compensation (extraordinary).
+        eur += people * WX_CANCEL_CARE_EUR;
+        unhappy += people * 25;
+      } else if (f.status === "cancelled") {
         // Cancelled for the curfew: everybody is put up for the night and rebooked.
         eur += people * (careEur(12) + comp);
         unhappy += people * 40;

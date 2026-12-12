@@ -1,4 +1,5 @@
 import { OccPanel } from '../game/OccPanel';
+import { ForecastPanel } from '../game/ForecastPanel';
 import { GoalPanel } from '../game/GoalPanel';
 import { GuidePanel } from '../help/GuidePanel';
 import { groupIds } from '../../engine/group';
@@ -24,7 +25,7 @@ import { useGameWorld } from '../game/useEngineWorld';
 import { useSettings } from '../../settings/settings';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
-import { hrefFor } from '../navigation';
+import { hrefFor, useRouteParam } from '../navigation';
 
 type Level = 'normal' | 'caution' | 'info';
 // Below the overview, one list at a time (2026-12-12: seven tabs became four; the phone has the tiles as a fifth).
@@ -103,6 +104,11 @@ export function OpsScreen() {
       return 'kpi';
     }
   });
+  // A link can open a tab (#/ops?tab=today, e.g. from a weather warning in the action list).
+  const linkedTab = useRouteParam('tab') as OpsTab | null;
+  useEffect(() => {
+    if (linkedTab) setTab(linkedTab);
+  }, [linkedTab]);
   const [messageKind, setMessageKind] = useState<'yours' | 'news'>('yours');
   const chooseTab = (v: OpsTab) => {
     setTab(v);
@@ -190,6 +196,7 @@ export function OpsScreen() {
             <Panel title={t('board.title')} code="FIDS" className="panel--wide">
               <DeparturesBoard game={game} world={engineWorld} airline={airline} />
             </Panel>
+            <ForecastPanel game={game} world={engineWorld} airline={airline} />
             <OccPanel game={game} world={engineWorld} airline={airline} />
           </>
         )}
