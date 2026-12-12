@@ -59,7 +59,7 @@ describe('crews (8.1)', () => {
     expect(a320.captains + a320.firstOfficers).toBeGreaterThanOrEqual(12);
     expect(a320.captains + a320.firstOfficers).toBeLessThan(18);
     expect(a320.captains).toBe(a320.firstOfficers);
-    expect(need.cabin).toBeGreaterThan(25);
+    expect(need.cabin).toBeGreaterThanOrEqual(24); // 6 % spare since standby is counted on its own (2026-12-12)
   });
 
   it('a new airline has to hire: until the crews are trained flights are cancelled and compensated', () => {

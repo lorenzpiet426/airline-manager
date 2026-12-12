@@ -639,6 +639,8 @@ export interface AirlineCrew {
   auto: boolean;
   /** Hires this month per station (the job market limits them). */
   hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number; agencyPilots?: number; agencyCabin?: number }>;
+  /** Standby crews per day by "station|family" set by the player (crew duty limits, 2026-12-12); missing = default. */
+  standby?: Record<string, number>;
 }
 
 /** A base (Phase 7.4): an airport where aircraft and crews are stationed, with its own gates. */
@@ -1044,6 +1046,8 @@ export interface OpsFlight {
   wx?: [WxKind | null, WxKind | null];
   /** De-iced before departure (snow). */
   deiced?: boolean;
+  /** Crew duty limits on the day (2026-12-12): the captain extended the duty, or a standby crew took over. */
+  duty?: 'discretion' | 'standby';
   /** What the flight really carried and earned (book currency; Phase 9.2), known after the day. */
   econ?: FlightEcon;
   /** Its delay costs, care, compensation, diversion and missed connections (book currency), known after the day. */

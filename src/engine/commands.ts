@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { setStandby } from './duty';
 import { switchToHardcore } from './hardcore';
 import { chapter2Ban, ensureNightQuota, fitHushkit, quotaExceeded, quotaUsage } from './noise';
 import { buyPermits, setSaf } from './climate';
@@ -323,6 +324,12 @@ export interface SetCrewAuto {
   airlineId: string;
   payload: { auto: boolean };
 }
+/** Standby crews per day at a base for a licence family (crew duty limits, 2026-12-12); null = the default. */
+export interface SetStandby {
+  type: 'SetStandby';
+  airlineId: string;
+  payload: { station: string; family: string; count: number | null };
+}
 
 /** Wage talks (Phase 8.2): an offer (yearly raise), accepting the union's demand, mediation and its proposal. */
 export interface OfferWage {
@@ -615,7 +622,7 @@ export interface TransferAircraft {
   payload: { aircraftId: string; toId: string };
 }
 
-export type Command = SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -627,6 +634,7 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | 'dismissed'
+  | 'standbyInvalid'
   | RightsError
   | DesignationError
   | 'rightsCap'
@@ -1057,6 +1065,13 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
                   command.payload.auto && planCrew(state, world, command.airlineId),
                   null);
       return error ? fail(error) : { ok: true };
+    }
+    case 'SetStandby': {
+      if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
+      ensureCrew(state, world);
+      const error = setStandby(state, command.airlineId, command.payload.station, command.payload.family, command.payload.count);
+      if (!error && state.airlines[command.airlineId]!.crew?.auto) planCrew(state, world, command.airlineId);
+      return error ? fail(error as CommandError) : { ok: true };
     }
     case 'HireManager':
     case 'Headhunt':

@@ -22,6 +22,7 @@ import { convert, money } from './money';
 import type { RealAirline } from './realAirlines';
 import { newReputation } from './reputation';
 import { MODEL_REPUTATION } from './cabins';
+import { dutyProblem } from './duty';
 import { busyIntervals, curfewProblem, freeFlightNumber, pairBlocks, pairsOfRoute, setRoutePairs, type FlightSpec } from './schedule';
 import { grantHistoricSlots } from './slots';
 import { grantHistoricGates, hubGates, LOUNGE_SEATS } from './hub';
@@ -647,6 +648,7 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
       const spec: FlightSpec = { aircraftId: line.aircraft.id, dep, days: u.days, groundMin };
       // Night curfews at either end (Phase 7.2).
       if (curfewProblem(world, type.id, u.route, spec, time)) continue;
+      if (dutyProblem(world, type.id, u.route, spec, time)) continue;
       const busy = busyIntervals(world, type.id, u.route, spec);
       if (busy.some((a) => line.busy.some((b) => overlaps(a, b)))) continue;
       if (!isWave) earliestTaken = true;

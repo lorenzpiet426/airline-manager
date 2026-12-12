@@ -2346,3 +2346,19 @@ Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and L
   severe storms) and diversions are extraordinary circumstances: passengers get care, no EU 261 compensation.
 - **Calibration** (Austrian takeover, 3 weeks each): on time 75 % in January, 72 % in July, 74 % in November; weather
   causes 10–13 % of delay minutes (EUROCONTROL CODA 2024: weather ≈ 10–15 % of primary delay in Europe).
+
+## Crew duty limits (2026-12-12)
+- **Source:** Commission Regulation (EU) No 965/2012, Annex III Subpart FTL (ORO.FTL.205 flight duty period, .210 flight
+  times, .220 split duty, .235 rest) and EASA's certification specifications CS FTL.1 (CS FTL.1.205 in-flight rest,
+  CS FTL.1.220 split duty), read on easa.europa.eu 2026-12-12. Rules, no dataset; values in `src/data/ftl.ts`.
+- **Modelled:** maximum FDP by local report time and sectors (13:00 h by day, 11:00 h at night, −30 min per sector after
+  the second, floor 9:00 h); relief crews 16/17 h with bunks (wide-bodies), 14/15 h with a seat; split duty +½ of a break
+  ≥ 3 h; rest away ≥ max(10 h, duty); unknown acclimatisation after ≥ 4 time zones (11:00 h); commander's discretion
+  +2 h (+3 h with a relief crew), accepted in 85 % of cases. Report 60 min before departure (75 long-haul, 45
+  turboprops), 30 min after landing (common operator values). Hotel and allowances US$ 160 per crew member and night
+  (assumption). Standby: one crew per 10 pairs a day by default (airlines keep roughly 5–10 % of the day's crews on
+  standby); the spare-crew share for sickness/leave/training lowered from 10 % to 6 % accordingly.
+- **Calibration** (Austrian takeover 2027): no illegal pair in its timetable; 166 turnarounds, 19 slip crews (6 with
+  relief pilots: Los Angeles, Tokyo …); about 1,400 crew hotel nights a week; pilots 645 → 663 in January (+3 %),
+  cabin crew +6 %; punctuality unchanged (75 % January, 72 % July); a few discretion cases and 0–2 crew cancellations
+  a week out of ~2,000 flights.

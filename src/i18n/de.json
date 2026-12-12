@@ -636,7 +636,9 @@
     "noiseBanned": "Dieses Flugzeug ist zu laut: Kapitel-2-Jets sind an diesem Flughafen verboten (Hushkit einbauen oder ein anderes Flugzeug nehmen).",
     "noiseNight": "Dieses Flugzeug ist nur knapp leise genug: Es darf hier nachts nicht starten oder landen.",
     "noHushkit": "Für dieses Flugzeug gibt es kein Hushkit.",
-    "alreadyHardcore": "Dieses Spiel nutzt schon Hardcore-Realismus."
+    "alreadyHardcore": "Dieses Spiel nutzt schon Hardcore-Realismus.",
+    "dutyTooLong": "Keine erlaubte Crew für diesen Flug: Er ist länger, als selbst 4 Piloten fliegen dürfen (EU-Flugdienstzeiten).",
+    "standbyInvalid": "Bereitschafts-Crews müssen eine ganze Zahl von 0 bis 50 sein."
   },
   "fleet": {
     "title": "Flotte",
@@ -1693,7 +1695,9 @@
       "curfew": "Nachtflugverbot",
       "other": "anderes",
       "noAircraft": "kein Flugzeug",
-      "weather": "Wetter"
+      "weather": "Wetter",
+      "crewDuty": "Crew ohne Dienstzeit",
+      "lateAircraft": "Flugzeug nicht zurück"
     },
     "cause": {
       "airline": "Airline",
@@ -5115,6 +5119,26 @@
         "name": "Enteisung",
         "short": "Schnee und Eis auf den Flügeln stören den Auftrieb, darum wird jedes Flugzeug bei Schnee oder Frost vor dem Start mit heißer Flüssigkeit besprüht.",
         "real": "Die Enteisung eines Schmalrumpfflugzeugs kostet etwa 1.000–3.000 US$ und 10–30 Minuten in der Schlange; Flughäfen mit viel Schnee (Helsinki, Moskau) haben Enteisungsflächen und sind schnell, während ein paar Zentimeter London oder Paris lahmlegen können."
+      },
+      "fdp": {
+        "name": "Flugdienstzeit (FDP)",
+        "short": "Die Zeit, die eine Crew arbeitet, vom Dienstbeginn bis zur letzten Landung des Tages. Die EU begrenzt sie: 13 h bei Dienstbeginn am Tag mit 1–2 Flügen, 11 h bei Beginn in der Nacht, 30 Minuten weniger für jeden weiteren Flug.",
+        "real": "Ein Pilot, der um 06:00 in Wien antritt, darf vier kurze Strecken bis etwa 18:00 fliegen; bei Dienstbeginn um 19:00 liegt die Grenze bei 11 h. Langstrecken-Crews nehmen einen dritten oder vierten Piloten mit, um den Dienst auf 16–17 h zu verlängern."
+      },
+      "discretion": {
+        "name": "Ermessen des Kommandanten",
+        "short": "Nach unvorhergesehenen Verspätungen darf der Kapitän den Dienst um bis zu 2 Stunden verlängern (3 mit Ablösecrew), wenn die Crew sich fit fühlt. Das muss gemeldet werden und darf nicht eingeplant sein.",
+        "real": "Bei einer großen Airline nutzen Kapitäne es einige Male im Monat, meist an Gewittertagen im Sommer; ist die Crew zu müde, lehnen sie ab, und der Flug fällt aus."
+      },
+      "standby": {
+        "name": "Bereitschafts-Crew",
+        "short": "Piloten und Kabinenpersonal im Dienst zu Hause oder am Flughafen, ohne Flug, bereit, eine kranke oder ausgediente Crew zu ersetzen.",
+        "real": "Airlines halten etwa 5–10 % der Crews des Tages in Bereitschaft; ohne genug davon wird aus einer Verspätung oder Krankmeldung eine Annullierung."
+      },
+      "slipCrew": {
+        "name": "Slip-Crew",
+        "short": "Auf Langstrecken ruht die Crew, die hingeflogen ist, einen Tag oder länger am Ziel, und eine früher angekommene (schon ausgeruhte) Crew fliegt das Flugzeug zurück. Das Flugzeug wartet nur ein paar Stunden.",
+        "real": "Austrian-Crews verbringen etwa einen Tag in New York oder Bangkok, bevor sie zurückfliegen; eine Strecke mit drei Flügen pro Woche bedeutet längere Hotelaufenthalte als eine tägliche."
       }
     },
     "screen": {
@@ -5290,7 +5314,7 @@
       },
       "crews": {
         "what": "Deine Piloten und Flugbegleiter je Basis gegen den Bedarf des Flugplans, dazu die Tarifverträge mit den Gewerkschaften.",
-        "read": "Jede Basis zeigt Crews, die du hast und brauchst, je Flugzeugfamilie; rot = zu wenig (Flüge fallen aus). Leute in Ausbildung stehen mit dem Tag, an dem sie fertig sind.",
+        "read": "Jede Basis zeigt Crews, die du hast und brauchst, je Flugzeugfamilie; rot = zu wenig (Flüge fallen aus). Leute in Ausbildung stehen mit dem Tag, an dem sie fertig sind. Dienstzeiten und Bereitschaft: wie deine Flüge nach den EU-Regeln besetzt sind, Hotelnächte und Bereitschafts-Crews je Basis.",
         "good": "Keine fehlenden Crews, eine kleine Reserve, Verträge, die nicht in deiner Hochsaison enden.",
         "next": "Vor neuen Flugzeugen einstellen oder schulen (etwa 7 Wochen); Leih-Crews füllen kurze Lücken zu Mehrkosten."
       }
@@ -5424,5 +5448,39 @@
     "climateNote": "Aus den Tagesberichten der Flughafen-Wetterstation 2015–2024 (NOAA). Zeilen: Nebel, Schnee, Gewitter, Böen ab 40 kt, ab 25 mm Regen.",
     "snowPrepared": "Schnee ist hier häufig, der Flughafen ist gut ausgerüstet: Er bremst den Betrieb weniger als anderswo.",
     "mapLayer": "Wetter"
+  },
+  "duty": {
+    "title": "Dienstzeiten und Bereitschaft",
+    "intro": "Crews dürfen nur begrenzt arbeiten (EU-Flugdienstzeiten): eine [[fdp|Flugdienstzeit]] von höchstens 13 h am Tag, 11 h in der Nacht, weniger bei mehr Flügen. Jedes Flugpaar wird auf die günstigste erlaubte Art besetzt: dieselbe Crew hin und zurück, eine Übernachtung oder eine [[slipCrew|Slip-Crew]], die am Ziel ruht; lange Flüge bekommen Ablösepiloten. Am Tag selbst können Verspätungen eine Crew über ihr Limit bringen: Der Kapitän darf verlängern ([[discretion|Ermessen des Kommandanten]]), eine [[standby|Bereitschafts-Crew]] an der Basis übernimmt, oder der Flug fällt aus.",
+    "pairs": "Deine Flugpaare",
+    "patterns": "{{turn}} Umläufe · {{nightStop}} Übernachtungen · {{slip}} Slip-Crews · {{relief}} mit Ablösepiloten",
+    "hotels": "Hotelnächte",
+    "hotelsValue": "{{nights}} Crew-Nächte pro Woche (≈ {{cost}} im Jahr)",
+    "lastWeek": "Letzte 7 Tage",
+    "events": "Kapitän verlängert {{discretion}} · Bereitschaft übernahm {{standby}} · annulliert (Crew ohne Dienstzeit) {{cancelled}} · annulliert (Flugzeug nicht zurück) {{late}}",
+    "standbyTitle": "Bereitschafts-Crews",
+    "standbyIntro": "Crews, die jeden Tag an einer Basis in Bereitschaft sind, je Flugzeugfamilie. Jede kostet etwa einen Arbeitstag, rettet aber Flüge, wenn eine Crew keine Dienstzeit mehr hat oder krank wird. Standard: eine pro 10 Flugpaare am Tag (bei einer sehr kleinen Airline keine).",
+    "noStandby": "Noch keine Basen mit Flügen.",
+    "base": "Basis",
+    "family": "Familie",
+    "crewsPerDay": "Crews pro Tag",
+    "less": "Eine weniger",
+    "more": "Eine mehr",
+    "default": "Zurück zum Standard",
+    "isDefault": "Standard",
+    "pattern": {
+      "turn": "Crew: dieselbe Crew hin und zurück",
+      "nightStop": "Crew: Übernachtung in {{dest}} mit dem Flugzeug",
+      "slip": "Crew: Slip-Crew (ruht in {{dest}}, eine ausgeruhte Crew fliegt zurück)"
+    },
+    "duty": "Dienst {{fdp}} h von {{limit}} h ({{pilots}} Piloten)",
+    "tight": "wenig Spielraum für Verspätungen",
+    "illegal": "Keine erlaubte Besetzung: Ein so langer Flug geht über das hinaus, was selbst 4 Piloten fliegen dürfen.",
+    "flight": {
+      "discretion": "Die Verspätung brachte die Crew über ihre Dienstzeitgrenze: Der Kapitän hat den Dienst verlängert ([[discretion|Ermessen des Kommandanten]]).",
+      "standby": "Die Verspätung hätte die Crew über ihre Dienstzeitgrenze gebracht: Eine [[standby|Bereitschafts-Crew]] hat an der Basis übernommen.",
+      "crewDuty": "Annulliert: Mit der Verspätung hätte die Crew über ihre erlaubte [[fdp|Dienstzeit]] hinaus gearbeitet, und es war keine Bereitschafts-Crew mehr frei (oder der Kapitän lehnte eine Verlängerung ab). Die Passagiere wurden betreut und umgebucht.",
+      "lateAircraft": "Annulliert: Das Flugzeug war noch Stunden im Verzug (am Ziel festgehalten, weil eine Crew keine Dienstzeit mehr hatte, oder nach einer Ausweichlandung). Die Einsatzsteuerung hat den Umlauf gestrichen, um den Tag wieder pünktlich zu bekommen."
+    }
   }
 }

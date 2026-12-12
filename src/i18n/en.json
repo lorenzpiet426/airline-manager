@@ -636,7 +636,9 @@
     "noiseBanned": "This aircraft is too loud: Chapter 2 jets are banned at this airport (fit a hush kit or use another aircraft).",
     "noiseNight": "This aircraft is only marginally quiet enough: it may not take off or land here at night.",
     "noHushkit": "There is no hush kit for this aircraft.",
-    "alreadyHardcore": "This game already uses Hardcore realism."
+    "alreadyHardcore": "This game already uses Hardcore realism.",
+    "dutyTooLong": "No legal crew for this flight: it is longer than even 4 pilots may fly (EU flight time limitations).",
+    "standbyInvalid": "Standby crews must be a whole number from 0 to 50."
   },
   "fleet": {
     "title": "Fleet",
@@ -1693,7 +1695,9 @@
       "curfew": "night curfew",
       "other": "other",
       "noAircraft": "no aircraft",
-      "weather": "weather"
+      "weather": "weather",
+      "crewDuty": "crew out of hours",
+      "lateAircraft": "aircraft not back"
     },
     "cause": {
       "airline": "airline",
@@ -5115,6 +5119,26 @@
         "name": "De-icing",
         "short": "Snow and ice on wings spoil lift, so in snow or freezing conditions each aircraft is sprayed with heated fluid before take-off.",
         "real": "De-icing a narrow-body costs roughly US$ 1,000–3,000 and adds 10–30 minutes in the queue; airports with a lot of snow (Helsinki, Moscow) have de-icing pads and handle it quickly, while a few centimetres can stop London or Paris."
+      },
+      "fdp": {
+        "name": "Flight duty period (FDP)",
+        "short": "The time a crew works from reporting for duty until the last landing of the day. EU rules limit it: 13 h for a day start with 1–2 flights, 11 h for a night start, 30 minutes less for each further flight.",
+        "real": "A pilot reporting at 06:00 in Vienna may fly four short sectors until about 18:00; reporting at 19:00 the limit is 11 h. Long-haul crews carry a third or fourth pilot to stretch the duty to 16–17 h."
+      },
+      "discretion": {
+        "name": "Commander's discretion",
+        "short": "After unforeseen delays the captain may extend the duty by up to 2 hours (3 with a relief crew), if the crew feels fit. It must be reported and may not be planned.",
+        "real": "Captains use it a few times a month at a big airline, mostly on summer thunderstorm days; they refuse when the crew is too tired, which then cancels the flight."
+      },
+      "standby": {
+        "name": "Standby crew",
+        "short": "Pilots and cabin crew on duty at home or at the airport without a flight, ready to replace a crew that is sick or out of hours.",
+        "real": "Airlines keep roughly 5–10 % of the day's crews on standby; without enough of them a delay or a sick call turns into a cancellation."
+      },
+      "slipCrew": {
+        "name": "Slip crew",
+        "short": "On long-haul routes the crew that flew out rests at the destination for a day or more, and a crew that arrived earlier (already rested) takes the aircraft back. The aircraft only waits a few hours.",
+        "real": "Austrian's crews spend about a day in New York or Bangkok before flying back; a route flown three times a week means longer hotel stays than a daily one."
       }
     },
     "screen": {
@@ -5290,7 +5314,7 @@
       },
       "crews": {
         "what": "Your pilots and cabin crew per base, against what the timetable needs, plus wage agreements with the unions.",
-        "read": "Each base shows crews you have and need per aircraft family; red = short (flights will be cancelled). People in training are listed with the day they are ready.",
+        "read": "Each base shows crews you have and need per aircraft family; red = short (flights will be cancelled). People in training are listed with the day they are ready. Duty limits and standby: how your flights are crewed under the EU rules, hotel nights, and standby crews per base.",
         "good": "No shortages, a small reserve, agreements that don't end in your busiest season.",
         "next": "Hire or train before new aircraft arrive (about 7 weeks); agency crews fill short gaps at extra cost."
       }
@@ -5424,5 +5448,39 @@
     "climateNote": "From the airport weather station's daily reports 2015–2024 (NOAA). Rows: fog, snow, thunderstorms, gusts of 40 kt or more, 25 mm of rain or more.",
     "snowPrepared": "Snow is common here, so the airport is well equipped: it slows flights less than elsewhere.",
     "mapLayer": "Weather"
+  },
+  "duty": {
+    "title": "Duty limits and standby",
+    "intro": "Crews may only work so long (EU flight time limitations): a [[fdp|flight duty period]] of at most 13 h by day, 11 h at night, less with more flights. Each flight pair is crewed the cheapest legal way: the same crew flies out and back, a night stop, or a [[slipCrew|slip crew]] that rests at the destination; long flights get relief pilots. On the day, delays can push a crew past its limit: the captain may extend ([[discretion|commander's discretion]]), a [[standby|standby crew]] at the base takes over, or the flight is cancelled.",
+    "pairs": "Your flight pairs",
+    "patterns": "{{turn}} turnarounds · {{nightStop}} night stops · {{slip}} slip crews · {{relief}} with relief pilots",
+    "hotels": "Hotel nights",
+    "hotelsValue": "{{nights}} crew nights a week (≈ {{cost}} a year)",
+    "lastWeek": "Last 7 days",
+    "events": "captain extended {{discretion}} · standby took over {{standby}} · cancelled (crew out of hours) {{cancelled}} · cancelled (aircraft not back) {{late}}",
+    "standbyTitle": "Standby crews",
+    "standbyIntro": "Crews on standby each day at a base, per aircraft family. They cost about a working day each but save flights when a crew runs out of hours or falls sick. Default: one per 10 flight pairs a day (a very small airline: none).",
+    "noStandby": "No bases with flights yet.",
+    "base": "Base",
+    "family": "Family",
+    "crewsPerDay": "Crews per day",
+    "less": "One fewer",
+    "more": "One more",
+    "default": "Back to default",
+    "isDefault": "default",
+    "pattern": {
+      "turn": "Crew: same crew out and back",
+      "nightStop": "Crew: night stop in {{dest}} with the aircraft",
+      "slip": "Crew: slip crew (rests in {{dest}}, a rested crew flies back)"
+    },
+    "duty": "duty {{fdp}} h of {{limit}} h ({{pilots}} pilots)",
+    "tight": "little room for delays",
+    "illegal": "No legal crew: a flight this long is beyond what even 4 pilots may fly.",
+    "flight": {
+      "discretion": "The delay took the crew past its duty limit: the captain extended the duty ([[discretion|commander's discretion]]).",
+      "standby": "The delay would have taken the crew past its duty limit: a [[standby|standby crew]] took over at the base.",
+      "crewDuty": "Cancelled: with the delay the crew would have worked past its legal [[fdp|duty limit]] and no standby crew was left (or the captain refused to extend). Passengers were looked after and rebooked.",
+      "lateAircraft": "Cancelled: the aircraft was still hours behind (stuck at a destination after a crew ran out of hours, or a diversion). Ops control cancelled the round trip to get the day back on time."
+    }
   }
 }

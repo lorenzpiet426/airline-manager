@@ -55,6 +55,8 @@ import { priceLevelAt } from './era';
 import { money } from './money';
 import { random } from './rng';
 import { pairBlocks, pairDepartureUtc } from './schedule';
+import { crewPlan, hotelNightsPerWeek, standbyCrews } from './duty';
+import { HOTEL_NIGHT_USD, STANDBY_DAY_HOURS } from '../data/ftl';
 import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, GameState, Route, StationCrew } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { dayCount, hasDay } from './timetable';
@@ -119,8 +121,10 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(pair.days, d)).length;
     const key = `${stationOf(airline, aircraft)}|${ratingFamily(aircraft.typeId)}`;
     const h = hours.get(key) ?? hours.set(key, { capt: 0, fo: 0, cabin: 0, long: false }).get(key)!;
-    for (const block of [out, back]) {
-      const p = pilotsPerFlight(block);
+    // Pilots per flight from the crew duty plan (2026-12-12): a relief crew where the duty needs it.
+    const plan = crewPlan(world, aircraft.typeId, route, pair, state.time);
+    for (const [i, block] of [out, back].entries()) {
+      const p = plan.pilots[i as 0 | 1];
       // One captain and a first officer; a relief crew of three adds a first officer, four a second captain.
       const captains = Math.floor(p / 2);
       h.capt += (block / 60) * captains * days;
@@ -178,6 +182,15 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
       h.cabin += weekly * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin);
       if (long) h.long = true;
     }
+  }
+  // Standby crews (crew duty limits, 2026-12-12): each standby day costs about a working day of the crew.
+  for (const [key, count] of standbyCrews(state, airline)) {
+    const h = hours.get(key);
+    if (!h || count <= 0 || h.capt <= 0) continue;
+    const add = count * 7 * STANDBY_DAY_HOURS;
+    h.cabin += add * (h.cabin / h.capt);
+    h.capt += add;
+    h.fo += add;
   }
   for (const [key, h] of hours) {
     const [station, family] = key.split('|') as [string, string];
@@ -330,6 +343,14 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
       }
     }
     total += (yearly * wageFactor(world, country)) / 365;
+  }
+  // Hotel nights of crews away from base: night stops and slip crews (crew duty limits, 2026-12-12).
+  if (airline.crew) {
+    const cabin = (id: string) => {
+      const a = state.aircraft[id];
+      return a ? cabinCrewPerFlight(getAircraftType(a.typeId), a.seats, a.cabin) : 0;
+    };
+    total += (hotelNightsPerWeek(state, world, airline, cabin) * HOTEL_NIGHT_USD) / 7;
   }
   return total;
 }

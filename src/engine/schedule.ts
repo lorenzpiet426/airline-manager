@@ -10,6 +10,7 @@ import { strikeCancelsPair } from './unions';
 import { acmiContractOf, charterOff, contractBusy, contractHours } from './charter';
 import { periodsOverlap } from './seasons';
 import { tailOn } from './occ';
+import { dutyProblem } from './duty';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
 import { getAircraftType, isFreighter, TURNAROUND_MIN, type AircraftType } from '../data/aircraft';
 import { distanceKm } from './geo';
@@ -36,7 +37,7 @@ export interface FlightSpec {
   fares?: [number, number];
 }
 
-export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare';
+export type ScheduleError = 'aircraftConverting' | 'freighterNeeded' | 'passengerAircraftNeeded' | 'noFlights' | 'timeInvalid' | 'daysInvalid' | 'groundTooShort' | 'groundTooLong' | 'overlap' | 'aircraftBusy' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'aircraftElsewhere' | 'aircraftOnAcmi' | 'aircraftSpare' | 'dutyTooLong';
 
 /** Time on the ground at a freighter route's stop (unloading part of the freight, loading more, fuel; Phase 11.5b). */
 export const STOP_MIN = 75;
@@ -263,6 +264,9 @@ export function validateSpecs(
     if (problem) return { error: problem, index: i };
     const curfew = curfewProblem(world, type.id, route, spec, state.time);
     if (curfew) return { error: curfew, index: i };
+    // Crew duty limits (2026-12-12): some legal crewing must exist (2–4 pilots, turnaround, night stop or slip crew).
+    const duty = dutyProblem(world, type.id, route, spec, state.time);
+    if (duty) return { error: duty, index: i };
     // Noise rules (Phase 12.3): Chapter 2 bans and night limits for marginally compliant aircraft.
     const noise = noiseProblem(world, aircraft, route, spec, state.time);
     if (noise) return { error: noise, index: i };
@@ -367,7 +371,8 @@ export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftI
     }
     const { out, back } = pairBlocks(world, aircraft.typeId, route);
     // Night curfews (Phase 7.2): wait until the trip fits, in half-hour steps (at most a day).
-    for (let tries = 0; tries < 48 && curfewProblem(world, aircraft.typeId, route, { dep: cursor % 1440, groundMin: turn }, state.time); tries++) cursor += 30;
+    // Crew duty limits (2026-12-12) too.
+    for (let tries = 0; tries < 48 && (curfewProblem(world, aircraft.typeId, route, { dep: cursor % 1440, groundMin: turn }, state.time) || dutyProblem(world, aircraft.typeId, route, { dep: cursor % 1440, groundMin: turn }, state.time)); tries++) cursor += 30;
     const dep = cursor % 1440;
     const day = Math.floor(cursor / 1440) % 7;
     const key = `${route.id}|${dep}`;

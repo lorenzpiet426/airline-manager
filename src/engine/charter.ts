@@ -24,6 +24,7 @@ import { distanceKm } from './geo';
 import { certified } from './group';
 import { typicalRentUsd } from './market';
 import { closureCancelsPair } from './closures';
+import { dutyProblem } from './duty';
 import { aircraftHours, busyIntervals, curfewProblem, grounded, pairBlocks, pairsOfAircraft, pairsOfRoute, plannedFlights } from './schedule';
 import { outOfSeason } from './seasons';
 import { nextSeasonStart } from './slots';
@@ -54,7 +55,7 @@ export type CharterError =
   | 'noTypeRating' | 'notFreighter'
   | 'tenderUnknown' | 'tenderClosed' | 'priceInvalid' | 'aircraftUnknown' | 'aircraftElsewhere' | 'aircraftTooSmall' | 'aircraftWrongSize'
   | 'aircraftNotReady' | 'timeInvalid' | 'outsideWindow' | 'aircraftBusy' | 'aircraftHasFlights' | 'routeNotFlown' | 'contractUnknown'
-  | 'noCertificate' | 'range' | 'runwayOrigin' | 'runwayDestination' | 'etops' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'blockTooBig';
+  | 'noCertificate' | 'range' | 'runwayOrigin' | 'runwayDestination' | 'etops' | 'curfewHub' | 'curfewDestination' | 'noiseBanned' | 'noiseNight' | 'blockTooBig' | 'dutyTooLong';
 
 // ─── Small helpers ───────────────────────────────────────────────────────────────
 
@@ -451,6 +452,7 @@ export function checkBid(state: GameState, world: EngineWorld, tender: CharterTe
   const spec = { dep, days: tender.days, groundMin: Math.max(turn, tender.groundMin ?? 0) };
   const curfew = curfewProblem(world, type.id, route, spec, tender.from);
   if (curfew) return curfew;
+  if (dutyProblem(world, type.id, route, spec, tender.from)) return 'dutyTooLong';
   const noise = noiseProblem(world, aircraft, route, spec, tender.from);
   if (noise) return noise;
   const mine = busyIntervals(world, type.id, route, spec, turn);

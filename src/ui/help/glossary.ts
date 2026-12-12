@@ -33,6 +33,10 @@ export const TERMS: Record<string, TermGroup> = {
   onTime: 'network',
   lowVisibility: 'network',
   deicing: 'network',
+  fdp: 'people',
+  discretion: 'people',
+  standby: 'people',
+  slipCrew: 'people',
   remoteStand: 'network',
   base: 'network',
   // Fleet and maintenance.

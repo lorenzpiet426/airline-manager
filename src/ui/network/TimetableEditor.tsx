@@ -8,6 +8,7 @@ import { DAYS_ALL } from '../../engine/timetable';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
 import { AircraftTimeline } from '../components/AircraftTimeline';
+import { crewPlan } from '../../engine/duty';
 import { hhmmText, weekdayNames } from '../game/timetableText';
 
 /** A sensible next flight: after the last one of that aircraft on this route has come back, else 07:00. */
@@ -144,6 +145,7 @@ export function TimetableEditor({
                   {spec.groundMin >= 8 * 60 && <span className="chip chip--planned"> {t('timetable.nightStop')}</span>}
                 </p>
               )}
+              {aircraft && <CrewLine plan={crewPlan(world, aircraft.typeId, route, spec, game.time)} dest={dest} />}
             </li>
           );
         })}
@@ -166,5 +168,23 @@ export function TimetableEditor({
         </div>
       ))}
     </div>
+  );
+}
+
+const hm = (min: number) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')}`;
+
+/** How the pair is crewed under the duty limits (2026-12-12): pattern, each duty against its limit, relief pilots. */
+function CrewLine({ plan, dest }: { plan: ReturnType<typeof crewPlan>; dest: string }) {
+  const { t } = useTranslation();
+  if (plan.illegal) return <p className="small text--warning">{t('duty.illegal')}</p>;
+  const tight = plan.duties.some((d) => d.limit - d.fdp < 30);
+  return (
+    <p className={`small ${tight ? 'text--caution' : 'muted'}`}>
+      {t(`duty.pattern.${plan.pattern}`, { dest })} ·{' '}
+      {plan.duties
+        .map((d) => t('duty.duty', { fdp: hm(d.fdp), limit: hm(d.limit), pilots: d.pilots }))
+        .join(' · ')}
+      {tight && ` · ${t('duty.tight')}`}
+    </p>
   );
 }

@@ -671,6 +671,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Clearer layout, step 4: busy screens split** — Network's 8 tabs → 5 screens in its area strip (Routes · Timetable · Fares · Hub & bases (connections, gates and lounges, bases) · Slots & rights); Fleet's 7 tabs → My fleet · Get aircraft (lease / buy used / order new) · Cabins & maintenance · Crews (next to Management and Livery); Ops below the overview 7 tabs → 4 (Key figures · Today (departures + ops control) · Messages (yours / world news) · World and reputation); the airline card left Ops, the device checklist moved to Settings | Owner choice (all recommended) |
 | 2026-12-12 | **Smaller download: data files shipped once** as plain `.json` (`dataFile` fetch, shared by the screens and the engine worker; all precached for offline play, limit 8 MB per file); download 5.2 → 3.9 MB, on the phone 25.6 → 18.0 MB | Owner choice (recommended; keep full offline play). Each data file was built into both the screens and the worker |
 | 2026-12-12 | **Detailed weather from real stations**: NOAA GSOD 2015–2024 → days a month with fog, snow, thunderstorms, strong wind, heavy rain per airport; **weather systems** (smooth random fields, neighbouring airports together, 1–4 days); effects on **delays, capacity and costs** (fog = morning landing rates and cancellations at slot airports, snow = de-icing and closures, storms = afternoon delays/diversions, wind = go-arounds); weather is an extraordinary circumstance (care, no EU 261); shown as a 3-day forecast on Ops, symbols on the board and flight pages, a climate table per airport and a map layer | Owner choice (all recommended + map layer) |
+| 2026-12-12 | Next realism steps: **crew duty limits → overbooking and no-shows → winter work for leisure aircraft** | Owner chose "the ones to increase realism" (order recommended) |
+| 2026-12-12 | **Crew duty limits (EASA FTL) per flight pair**: each pair crewed the cheapest legal way (same crew out and back, night stop, or slip crew resting at the destination; relief pilots where needed); a pair even 4 pilots may not fly is **refused**; on the day a delay past the limit → **standby crew at the base, else the captain's discretion (+2/3 h, sometimes refused), else cancelled**; player sets standby crews per base and family (default 1 per 10 pairs a day); hotel nights in crew pay; an aircraft 6 h behind at its base has its round trip cancelled (recovery) | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2030,6 +2032,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 117 (crew duty limits) ✅
+- `src/data/ftl.ts` (EASA tables and constants), `src/engine/duty.ts` (`crewPlan`: turn / nightStop / slip with duties,
+  limits, pilots; `dutyProblem`; `hotelNightsPerWeek`; `standbyCrews`, `standbyDefault`, `setStandby`). Wired like
+  curfews into `validateSpecs` (error `dutyTooLong`), Simple auto-planning, the takeover generator and charter bids.
+- `crews.ts`: pilots per flight from the duty plan; standby crew-days in the headcount (`STANDBY_DAY_HOURS`);
+  `CREW_RESERVE` 0.1 → 0.06; hotel nights in `crewPayPerDayUsd`. `AirlineCrew.standby`, command `SetStandby`.
+- `delays.ts`: each leg knows its duty; delayed reporting when the aircraft is known to be late; past the limit →
+  standby (first leg at a base) → discretion (`DISCRETION_ACCEPT` 0.85) → cancel (`crewDuty`; a turnaround both legs;
+  at a destination the aircraft is back the next day); recovery cancellation `lateAircraft` at ≥ 6 h knock-on (stopped a
+  runaway of multi-day delays). `OpsFlight.duty`. Both reasons settled with care + EU 261 by the underlying cause.
+- UI: timetable editor crew line (pattern, each duty vs its limit, pilots, "little room for delays"); Crews →
+  **Duty limits and standby** (`src/ui/fleet/Duty.tsx`); flight page notes; board reasons; glossary `fdp`,
+  `discretion`, `standby`, `slipCrew`; EN/DE.
+- Tests: `duty.test.ts` (tables, crew patterns, a tight Gran Canaria turnaround with and without standby).
+  Austrian: punctuality unchanged; headcount +3 % pilots, +6 % cabin crew; ≈ 1,400 crew hotel nights a week.
 
 ### 2026-12-12 — Session 116 (detailed weather) ✅
 - `npm run data:weather` (`tools/download-weather.ts`, `weather-stations.ts`, `weather-years.ts`, `build-weather.ts`) →

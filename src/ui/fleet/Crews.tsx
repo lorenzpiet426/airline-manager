@@ -29,6 +29,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { UnionsPanel } from './Unions';
+import { DutyPanel } from './Duty';
 
 /** Readable names of the licence families (aircraft names, not translated). */
 const FAMILY_NAMES: Record<string, string> = {
@@ -93,6 +94,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
         <p className="muted small">{auto ? t('crew.autoOn') : t('crew.autoOff')}</p>
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
+      <DutyPanel game={game} world={world} airline={airline} familyName={familyName} />
       <UnionsPanel game={game} airline={airline} />
       {stationsOf(airline).map((station) => (
         <StationPanel

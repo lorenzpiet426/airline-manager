@@ -42,6 +42,9 @@ import {
 import { slotAirport } from "../data/slots";
 import type { Airport } from "../data/types";
 import { stationsOf } from "./bases";
+import { crewPlan, standbyCrews, type Duty } from "./duty";
+import { DISCRETION_ACCEPT, POST_FLIGHT_MIN, RECOVERY_CANCEL_MIN, REST_AWAY_MIN } from "../data/ftl";
+import { ratingFamily } from "../data/crews";
 import { closureCancelsPair } from "./closures";
 import { book, postMessage } from "./core";
 import { crewCancelsPair } from "./crews";
@@ -181,6 +184,12 @@ function simulateAirline(
   // Every rotation (the timetable's aircraft), flown by the aircraft ops control chose (2026-12-08).
   const swapAfter = swapThresholdMin(airline);
   const swapsUsed = new Set<string>();
+  // Crew duty limits (2026-12-12): each flight's duty, the standby crews left today per base and family.
+  const dutyOf = new Map<OpsFlight, { duty: Duty; pairDep: SimTime; first: boolean }>();
+  const standbyLeft = standbyCrews(state, airline);
+  // A duty whose crew started later (delayed reporting or a standby crew): minutes later, by pair.
+  const dutyLater = new Map<string, number>();
+  const stations = new Set(stationsOf(airline));
   for (const a of Object.values(state.aircraft)) {
     if (a.airlineId !== airline.id || a.status !== "active") continue;
     const turn = minTurn(state, airline.id, getAircraftType(a.typeId).category);
@@ -221,6 +230,7 @@ function simulateAirline(
         status,
         ...(reason ? { reason } : {}),
       });
+      const outLeg = legs.at(-1)!;
       legs.push({
         ...base,
         dir: 1,
@@ -232,6 +242,10 @@ function simulateAirline(
         status,
         ...(reason ? { reason } : {}),
       });
+      const plan = crewPlan(world, a.typeId, route, pair, dep);
+      for (const duty of plan.duties)
+        for (const [i, leg] of [outLeg, legs.at(-1)!].entries())
+          if (duty.legs.includes(i as 0 | 1)) dutyOf.set(leg, { duty, pairDep: dep, first: duty.legs[0] === i });
     }
     legs.sort((x, y) => x.dep - y.dep);
     // Readiness per aircraft; a wet-leased aircraft has its own (since 2026-12-10 the line's planned aircraft may fly
@@ -329,6 +343,20 @@ function simulateAirline(
       );
       const others = causes.reduce((n, c) => n + c[1], 0) - primary;
       const knockOn = Math.max(0, readyAt - f.dep);
+      // Recovery (2026-12-12): an aircraft 6 h or more behind at its base (stuck at a destination after a crew ran out of
+      // hours, a diversion …) doesn't fly the pair hours late: ops control cancels it to get the day back on time.
+      if (f.dir === 0 && knockOn >= RECOVERY_CANCEL_MIN && stations.has(f.fromId)) {
+        f.status = "cancelled";
+        f.reason = "lateAircraft";
+        f.cause = "reactionary";
+        const back = legs.find((g) => g.pairId === f.pairId && g.dir === 1 && g.dep > f.dep);
+        if (back && back.status !== "cancelled") {
+          back.status = "cancelled";
+          back.reason = "lateAircraft";
+          back.cause = "reactionary";
+        }
+        continue;
+      }
       const depDelay = Math.round(
         Math.max(primary, knockOn) +
           0.3 * Math.min(primary + others, knockOn) +
@@ -344,6 +372,43 @@ function simulateAirline(
           : knockOn >= primary
             ? "reactionary"
             : primaryCause;
+      // Crew duty limits (2026-12-12): would the crew's duty end past its limit? The captain may extend it (sometimes
+      // refuses); at a base a standby crew takes over; otherwise the flight (a turnaround: both) is cancelled, and a
+      // crew out of hours at the destination rests first, so the aircraft comes back the next day.
+      const d = dutyOf.get(f);
+      if (d && depDelay > 0) {
+        const back = d.first && d.duty.legs.length === 2 ? legs.find((g) => g.pairId === f.pairId && g.dir === 1) : undefined;
+        const end = back
+          ? Math.max(back.dep, f.arr + depDelay + turn) + (back.arr - back.dep) + POST_FLIGHT_MIN
+          : f.arr + depDelay + POST_FLIGHT_MIN;
+        // Delayed reporting: a crew starting its duty with this flight is told to come later when the aircraft is known to
+        // be late (its knock-on delay); only the rest of the delay eats into its duty time.
+        const later = d.first ? Math.min(knockOn, depDelay) : (dutyLater.get(f.pairId) ?? 0);
+        if (d.first) dutyLater.set(f.pairId, later);
+        const over = end - (d.pairDep + d.duty.start + later + d.duty.limit);
+        if (over > 0) {
+          const family = `${f.fromId}|${ratingFamily(state.aircraft[f.aircraftId]?.typeId ?? a.typeId)}`;
+          // Known before leaving a base: a standby crew is called (discretion is for the unforeseen); else the captain.
+          if (d.first && stations.has(f.fromId) && (standbyLeft.get(family) ?? 0) > 0) {
+            standbyLeft.set(family, standbyLeft.get(family)! - 1);
+            f.duty = "standby";
+            dutyLater.set(f.pairId, depDelay);
+          } else if (over <= d.duty.discretion && h01(`${key}|disc`) < DISCRETION_ACCEPT) {
+            f.duty = "discretion";
+          } else {
+            f.status = "cancelled";
+            f.reason = "crewDuty";
+            f.cause = f.cause ?? "reactionary";
+            if (back) {
+              back.status = "cancelled";
+              back.reason = "crewDuty";
+              back.cause = f.cause;
+            }
+            if (!stations.has(f.fromId)) readyAt = f.dep + depDelay + REST_AWAY_MIN + 60;
+            continue;
+          }
+        }
+      }
       // A late departure into the night ban at the origin: cancelled. A late arrival into it at the destination: diverted.
       if (
         depDelay > 0 &&
@@ -440,7 +505,7 @@ function settleDay(
     let unhappy = 0;
     let pax = 0;
     for (const f of list) {
-      if (f.status === "cancelled" && f.reason !== "curfew" && f.reason !== "weather") continue;
+      if (f.status === "cancelled" && f.reason !== "curfew" && f.reason !== "weather" && f.reason !== "crewDuty" && f.reason !== "lateAircraft") continue;
       const eurBefore = eur;
       const route = state.routes[f.routeId];
       const a = state.aircraft[f.aircraftId];

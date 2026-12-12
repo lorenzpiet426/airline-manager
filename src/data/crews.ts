@@ -38,8 +38,8 @@ export function ratingFamily(typeId: string): string {
 /** Block hours a year a crew member flies on average (planned below the 900-hour EU limit). */
 export const PILOT_HOURS_YEAR = { short: 750, long: 800 } as const;
 export const CABIN_HOURS_YEAR = 800;
-/** Extra crews for sickness, leave and standby. */
-export const CREW_RESERVE = 0.1;
+/** Extra crews for sickness, leave and training (standby crews are counted on their own since 2026-12-12; was 0.1). */
+export const CREW_RESERVE = 0.06;
 /** Pilots per flight by block time: two; long flights need a relief crew (augmented crew). */
 export const pilotsPerFlight = (blockMin: number): number => (blockMin > 12 * 60 ? 4 : blockMin > 9 * 60 ? 3 : 2);
 
