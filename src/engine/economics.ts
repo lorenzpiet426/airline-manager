@@ -240,9 +240,11 @@ function regionFare(world: EngineWorld, a: Airport, b: Airport): number {
 /**
  * Countries whose fares sit above their region's (2026-12-11, DATA_SOURCES "Indonesia"): Indonesia's fares are set
  * between a government floor and ceiling and carry high taxes and fuel prices (AirAsia Indonesia earned ≈ $76 a
- * passenger in 2024, the model ≈ $55). Pairs with one end in the country get the square root.
+ * passenger in 2024, the model ≈ $55). Brazil: three airlines, high taxes and costs keep fares far above what its
+ * wealth suggests (Azul and GOL ≈ $115–120 a passenger in 2024, the model $56). Pairs with one end in the country get
+ * the square root.
  */
-const COUNTRY_FARE: Readonly<Record<string, number>> = { ID: 1.15 };
+const COUNTRY_FARE: Readonly<Record<string, number>> = { ID: 1.15, BR: 1.25 };
 function regionDemand(world: EngineWorld, a: Airport, b: Airport): number {
   const fa = REGION_DEMAND[demandRegion(a.country, world.countries[a.country]?.continent)];
   const fb = REGION_DEMAND[demandRegion(b.country, world.countries[b.country]?.continent)];
@@ -483,6 +485,8 @@ export const usLowcost = (airline: { id?: string; model: BusinessModel; country:
  * filled at once. 0.7 of it, with India's fuel taxes (domesticFuelTax) (DATA_SOURCES "India's full flights").
  */
 const IN_LOWCOST_FARE = 0.7;
+/** Brazil's low-cost airlines (Azul, GOL) sell close to LATAM's fares (DATA_SOURCES "Brazil and São Paulo start-ups"). */
+const BR_LOWCOST_FARE = 0.65;
 /**
  * Airlines selling well above (or below) their type's usual fare level (2026-12-11), × their model's level. Thai Airways:
  * 2024 revenue THB 188 bn on 16.1 m passengers (≈ $330 a passenger with freight); at the network level the model gave
@@ -495,6 +499,7 @@ const AIRLINE_FARE: Readonly<Record<string, number>> = {
 export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
   if (usLowcost(airline)) return US_LOWCOST_FARE;
   if (airline.model === 'lowcost' && airline.country === 'IN') return IN_LOWCOST_FARE;
+  if (airline.model === 'lowcost' && airline.country === 'BR') return BR_LOWCOST_FARE;
   return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1) * (AIRLINE_FARE[airline.id ?? ''] ?? 1);
 }
 
@@ -898,9 +903,10 @@ export function nearbyCompetitors(world: EngineWorld, from: Airport, to: Airport
  * Taxes on jet fuel for domestic flights (2026-12-11), paid by every airline. India: central excise (11 %) plus state
  * VAT of up to 25–30 % on aviation turbine fuel for domestic flights (international flights are exempt), so Indian
  * airlines pay about 1.3–1.5 × the world price; fuel is ≈ 40 % of IndiGo's costs. Without it IndiGo needed 0.6 × the
- * network fare and its flights flew 91 % full (DATA_SOURCES "India's full flights").
+ * network fare and its flights flew 91 % full (DATA_SOURCES "India's full flights"). Brazil: state ICMS and federal
+ * taxes on jet fuel for domestic flights put it at ≈ 1.35 × the US price (DATA_SOURCES "Brazil and São Paulo start-ups").
  */
-const DOMESTIC_FUEL_TAX: Readonly<Record<string, number>> = { IN: 1.3 };
+const DOMESTIC_FUEL_TAX: Readonly<Record<string, number>> = { IN: 1.3, BR: 1.35 };
 export const domesticFuelTax = (a: Airport, b: Airport): number => (a.country === b.country ? DOMESTIC_FUEL_TAX[a.country] ?? 1 : 1);
 /** Fuel price at which fares were calibrated; fares follow fuel partly (fuel surcharges). */
 const FARE_FUEL_REFERENCE = 2.2;

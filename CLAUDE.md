@@ -659,6 +659,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Cash earns at most the dollar or euro rate** (`cashRate` in debt.ts; loans keep local rates) | Owner chose "Lira interest bug": a start-up in Istanbul earned a 53 % margin from interest on lira cash at Turkey's ≈ 45 % rate, which only makes up for inflation the books don't show |
 | 2026-12-11 | **Rivals add flights to full, profitable routes they share with the player** (AI review step c: load ≥ 85 %, margin ≥ 5 %, +20 % a step, at most 1.6 × the flights before) and **China's demand fitted** (domestic × 0.73, abroad × 0.3, Hong Kong/Macau/Taiwan × 0.17; `COUNTRY_DEMAND.CN`) | Owner chose "Start-ups too easy": start-ups' best routes stayed 40–60 % above their flying costs for good, and Singapore/Tokyo start-ups lived on full flights to China's second-tier cities (the model carried 349 m international Chinese passengers vs ≈ 100 m in 2024) |
 | 2026-12-11 | **India's full flights**: modelled routes split their seats by each airline's flying hours per route (was equal shares); seats a fleet-limited airline can't fly go to rivals with aircraft to spare (≤ +25 %); India's low-cost airlines sell at 0.7 × the network fare (was 0.6); domestic jet fuel in India × 1.3 for every airline (taxes); Air India's cost factor 1.26 (was 1.32) | Owner chose "India too full": IndiGo flew 91 % full (real 86 %) at $55 a passenger (real ≈ $80), SpiceJet 99 %, and Delhi start-ups made +20 … +38 % |
+| 2026-12-11 | **Brazil fitted**: fares × 1.25 (country), Azul/GOL at 0.65 × the network fare (was 0.6), domestic jet fuel × 1.35; no start-up plan for a São Paulo network airline or a Nairobi regional one is kept (nothing pays there, as in reality) | Owner chose "São Paulo & Nairobi": Azul and GOL earned $56 a passenger (real ≈ $115–120); the founders' best São Paulo plan lost on every aircraft; Nairobi's turboprop plans miss by $1–3 k a week |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2018,6 +2019,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 105 (São Paulo and Nairobi start-ups) ✅
+- Logged the founders' plans: at São Paulo every aircraft lost (best route São Paulo–Brasília a few thousand dollars a
+  week before rent); at Nairobi the turboprop plans missed by $1–3 k a week, a 737-700 network plan pays.
+- Found Brazil's airlines underpriced: Azul/GOL $56 a passenger (real ≈ $115–120). `economics.ts`: `COUNTRY_FARE.BR`
+  1.25, `BR_LOWCOST_FARE` 0.65 in `homeFare`, `DOMESTIC_FUEL_TAX.BR` 1.35. Azul +10 %, GOL +20 %, LATAM Brasil +18 %,
+  $75 a passenger. World check: Azul, GOL, LATAM Brasil, Copa, Aeroméxico added (43 airlines).
+- São Paulo low-cost start-ups now fly through the managers (−1 / +10 % in year one); a São Paulo network airline and a
+  Nairobi regional one still find nothing that pays — kept (Brazil's market is held by three airlines; Kenya's
+  regional airlines fly small aircraft from Wilson airport). The founders' message explains it.
 
 ### 2026-12-11 — Session 104 (India's full flights) ✅
 - Found: IndiGo flew 11,800 flights a week (real ≈ 15,400) 91 % full at $55 a passenger; Air India, SpiceJet and Akasa

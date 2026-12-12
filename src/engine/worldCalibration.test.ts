@@ -92,6 +92,12 @@ const BASELINE: [string, number, number, number, string][] = [
   // Oceania
   ['QFA', 16.1, 0.62, 0.092, 'Qantas brand: ≈ 28 m (known gap: too few passengers)'],
   ['JST', 14.7, 0.82, 0.111, 'Jetstar (Australia): ≈ 15 m'],
+  // Latin America
+  ['AZU', 28.3, 0.86, 0.104, 'Azul: ≈ 30 m, ≈ $115 a passenger (Brazil fare and fuel fit)'],
+  ['GLO', 28.3, 0.86, 0.195, 'GOL: ≈ 29 m'],
+  ['TAM', 34.7, 0.74, 0.181, 'LATAM Brasil'],
+  ['CMP', 14.0, 0.77, 0.17, 'Copa: ≈ 14 m'],
+  ['AMX', 22.5, 0.76, 0.165, 'Aeroméxico: ≈ 25 m'],
   // North America
   ['DAL', 125.0, 0.72, 0.165, 'Delta (above its ≈ 11 %)'],
   ['UAL', 132.4, 0.74, 0.188, 'United (known gap: above its ≈ 9 %)'],

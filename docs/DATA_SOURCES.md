@@ -2177,3 +2177,28 @@ Causes and changes:
 Start-ups after (year-one margin per random world): Delhi low-cost +17 / +5 / +11 % (were +22 / +24 / +20 %), Mumbai
 network +9 / −9 / −7 % (were +16 / +19 / +13 %).
 
+## Brazil and São Paulo start-ups (2026-12-11)
+The founders found no plan at São Paulo (network) or Nairobi (regional). Logging their plans showed every aircraft losing
+at São Paulo (São Paulo–Brasília and –Belo Horizonte earned a few thousand dollars a week before the aircraft's rent) and
+Nairobi's turboprop plans missing by $1–3 k a week (a 737-700 network plan to Riyadh pays).
+
+Brazil's airlines were far too cheap: Azul and GOL took $56–57 a passenger in the model, against ≈ $115–120 in 2024
+(each ≈ 30 m passengers and R$ 19 bn revenue). Brazil's fares sit well above what its wealth suggests (three airlines,
+high taxes and costs), and jet fuel for domestic flights costs ≈ 1.35 × the US price with state ICMS and federal taxes.
+Changes: fares × 1.25 for Brazil (square root on international pairs), Brazil's low-cost airlines at 0.65 × the network
+fare (was 0.6), domestic jet fuel × 1.35 for every airline. Brazil's domestic travel was already about right (79.5 m
+passengers a year carried incl. connections; ANAC 2024: 93 m).
+
+| Airline (AI year) | before | after |
+|---|---|---|
+| Azul | 29.0 m, LF 0.88, $56, −4.3 % | 28.3 m, LF 0.86, $75, +10.4 % |
+| GOL | 29.2 m, LF 0.90, $57, +7.1 % | 28.3 m, LF 0.86, $75, +19.5 % |
+| LATAM Brasil | 34.5 m, LF 0.74, $171, +10.8 % | 34.7 m, LF 0.74, $196, +18.1 % |
+
+Copa (14.0 m, $221, +17 %), Avianca ($198, +7.6 %) and Aeroméxico (22.5 m, $255, +16.5 %) were already about right.
+Higher fares with costs at the model's level overshot (fares × 1.5: margins 30–37 %), so revenue per passenger stays
+below the reports. Start-ups after (two random worlds): São Paulo low-cost −1 / +10 % in year one (the managers add
+aircraft and routes; the founders' plan stays just under break-even); São Paulo network and Nairobi regional still find
+nothing that pays. That is kept: no new Brazilian airline has lasted in years (Itapemirim stopped after six months in
+2021), and Kenya's regional airlines fly small aircraft from Nairobi's Wilson airport rather than ATRs from the main airport.
+
