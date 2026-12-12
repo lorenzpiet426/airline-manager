@@ -120,6 +120,8 @@ export interface Airline {
   mgmt?: Management;
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
   fares?: Partial<Record<CabinClass, FareBucket[]>>;
+  /** How much each cabin overbooks (2026-12-12; absent = normal). */
+  overbook?: Partial<Record<CabinClass, import('../data/fares').OverbookLevel>>;
   /** Frequent-flyer programme (Phase 9.4): own, a group's (partner), or none. */
   loyalty?: Loyalty;
   /** Loans and bonds (Phase 10.1). */
@@ -931,6 +933,8 @@ export interface Route {
   openedAt: SimTime;
   /** Seats each fare bucket may sell, as a share of the cabin (Phase 9.3; per class and bucket id; null = no limit). */
   bucketLimits?: Partial<Record<CabinClass, Record<string, number | null>>>;
+  /** This route's own overbooking per cabin (2026-12-12; absent = the airline's). */
+  overbook?: Partial<Record<CabinClass, import('../data/fares').OverbookLevel>>;
   /** A charter route (Phase 11.4): the contract it flies for. It exists only while the contract's flights operate,
    * sells no tickets and carries no connecting passengers; the tour operator pays per flight. */
   charter?: string;
@@ -1067,6 +1071,16 @@ export interface FlightEcon {
   curve?: Record<string, number>;
   /** Freight carried (Phase 11.5): tonnes, space (tonnes) and revenue (book currency; part of `revenue`). */
   cargo?: { tonnes: number; capacity: number; revenue: number };
+  /** Boarding (2026-12-12): no-shows, upgrades, volunteers, denied boarding and their cost (book currency). */
+  boarding?: Boarding;
+}
+
+export interface Boarding {
+  noShows: number;
+  upgrades: number;
+  volunteers: number;
+  denied: number;
+  cost: number;
 }
 
 export interface OpsState {
@@ -1122,6 +1136,12 @@ export interface RouteStats {
   cargoT?: number;
   cargoCap?: number;
   cargoRevenue?: number;
+  /** Boarding (2026-12-12): booked passengers who didn't turn up, moved up a cabin, volunteered for a later flight,
+   * denied boarding. */
+  noShows?: number;
+  upgrades?: number;
+  volunteers?: number;
+  denied?: number;
 }
 
 export interface ClassStats {

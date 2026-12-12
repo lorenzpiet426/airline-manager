@@ -274,6 +274,18 @@ function FlightView({
               {f.deiced && ` ${t("weather.deiced")}`}
             </p>
           )}
+          {f.econ?.boarding && (f.econ.boarding.noShows >= 0.5 || f.econ.boarding.upgrades >= 0.5 || f.econ.boarding.volunteers + f.econ.boarding.denied >= 0.5) && (
+            <p className="small muted">
+              <RichText
+                text={t("overbook.flight", {
+                  noShows: Math.round(f.econ.boarding.noShows),
+                  upgrades: Math.round(f.econ.boarding.upgrades),
+                  volunteers: Math.round(f.econ.boarding.volunteers),
+                  denied: Math.round(f.econ.boarding.denied),
+                })}
+              />
+            </p>
+          )}
           {(f.duty || f.reason === "crewDuty" || f.reason === "lateAircraft") && (
             <p className="small muted">
               <RichText text={t(`duty.flight.${f.duty ?? f.reason}`)} />

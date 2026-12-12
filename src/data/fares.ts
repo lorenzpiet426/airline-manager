@@ -65,3 +65,37 @@ export const salesOpenDays = (km: number): number => (km < 1500 ? SALES_OPEN_DAY
 export const CURVE_MARKS = [120, 90, 75, 60, 45, 30, 21, 14, 7, 3, 1, 0] as const;
 /** European business: unsold business rows behind the curtain sell as economy (seats of economy per business seat). */
 export const CURTAIN_ECONOMY_PER_SEAT = 1.5;
+
+// ─── No-shows and overbooking (2026-12-12) ─────────────────────────────────────
+// Booked passengers who don't turn up: flexible (refundable, changeable) tickets far more often than cheap fixed ones,
+// connecting passengers more (late inbound flights, missed connections), long-haul travellers less. Airlines sell a
+// share of the expected no-shows on top of the seats; when more turn up than there are seats, passengers are first
+// moved up into free seats of a higher cabin, then volunteers are asked to take a later flight for a voucher, and only
+// then are passengers denied boarding (EU 261: compensation €250/400/600 by distance plus care). Rates modelled after
+// published revenue-management figures (IATA/airline RM presentations: no-shows ≈ 5–15 % on flexible fares, 2–4 % on
+// non-refundable; US DOT 2024: ≈ 0.3 involuntary denied boardings per 10,000 passengers, volunteers ≈ 20× more).
+
+export type OverbookLevel = 'off' | 'cautious' | 'normal' | 'aggressive';
+export const OVERBOOK_LEVELS: readonly OverbookLevel[] = ['off', 'cautious', 'normal', 'aggressive'];
+/** Share of the expected no-shows sold on top of a cabin's seats. */
+export const OVERBOOK_SHARE: Record<OverbookLevel, number> = { off: 0, cautious: 0.4, normal: 0.7, aggressive: 1.1 };
+/** No-show rates of a booked passenger by ticket (short-haul; long-haul × `NO_SHOW_LONG`). */
+export const NO_SHOW = { fixed: 0.03, flexible: 0.12 } as const;
+export const NO_SHOW_LONG = 0.75;
+/** Extra no-show rate of connecting passengers (late inbound flights). */
+export const NO_SHOW_TRANSFER = 0.03;
+/** No-shows before sales start to show the mix (a cabin's expected rate until it has bookings). */
+export const NO_SHOW_DEFAULT = 0.05;
+/** Of the passengers who can't board, this share volunteer (a voucher and a later flight). */
+export const VOLUNTEER_SHARE = 0.85;
+/** Voucher for a volunteer (EUR; long-haul more). */
+export const VOLUNTEER_EUR = { short: 150, long: 400 } as const;
+/** Before EU 261 (Feb 2005) denied boarding paid about half (Regulation 295/91: ECU 150/300). */
+export const DENIED_OLD_FACTOR = 0.5;
+/** Reputation: how much a denied (or volunteering) passenger's experience counts against the brand. */
+export const DENIED_UNHAPPY = 70;
+export const VOLUNTEER_UNHAPPY = 3;
+/** The revenue manager's review: lower overbooking when denied boardings pass this share of passengers, raise it when
+ * full flights left seats empty from no-shows (share of seats) without denied boardings. */
+export const DENIED_TOO_MANY = 0.0015;
+export const EMPTY_FROM_NO_SHOWS = 0.025;

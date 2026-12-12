@@ -673,6 +673,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Detailed weather from real stations**: NOAA GSOD 2015–2024 → days a month with fog, snow, thunderstorms, strong wind, heavy rain per airport; **weather systems** (smooth random fields, neighbouring airports together, 1–4 days); effects on **delays, capacity and costs** (fog = morning landing rates and cancellations at slot airports, snow = de-icing and closures, storms = afternoon delays/diversions, wind = go-arounds); weather is an extraordinary circumstance (care, no EU 261); shown as a 3-day forecast on Ops, symbols on the board and flight pages, a climate table per airport and a map layer | Owner choice (all recommended + map layer) |
 | 2026-12-12 | Next realism steps: **crew duty limits → overbooking and no-shows → winter work for leisure aircraft** | Owner chose "the ones to increase realism" (order recommended) |
 | 2026-12-12 | **Crew duty limits (EASA FTL) per flight pair**: each pair crewed the cheapest legal way (same crew out and back, night stop, or slip crew resting at the destination; relief pilots where needed); a pair even 4 pilots may not fly is **refused**; on the day a delay past the limit → **standby crew at the base, else the captain's discretion (+2/3 h, sometimes refused), else cancelled**; player sets standby crews per base and family (default 1 per 10 pairs a day); hotel nights in crew pay; an aircraft 6 h behind at its base has its round trip cancelled (recovery) | Owner choice (all recommended) |
+| 2026-12-12 | **No-shows and overbooking**: no-shows by ticket and trip (fixed 3 %, flexible 12 %, connecting more, long-haul less); overbooking **off / cautious / normal / aggressive per cabin for the airline, overridable per route**, the head of revenue moves routes a step from their no-shows and denied boardings; at the gate **upgrades, then volunteers (voucher), then denied boarding** (EU 261 + care, reputation) | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2032,6 +2033,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 118 (no-shows and overbooking) ✅
+- `src/data/fares.ts` (no-show rates, `OVERBOOK_SHARE`, volunteer vouchers, review thresholds); `bookings.ts`:
+  `overbookLevel`, `noShowRate`, `expectedNoShows`, `sellable` (sales cap = seats + share of expected no-shows),
+  `boardFlight` (no-shows by bucket with a stable random day, refunds of flexible no-shows, upgrades Y → W → J → F,
+  volunteers, denied, cost), wired into `applyBookings`; `setOverbooking` + command `SetOverbooking`.
+  `Airline.overbook`, `Route.overbook`, `RouteStats.noShows/upgrades/volunteers/denied`, `FlightEcon.boarding`;
+  costs into the compensation line (`operations.ts`), unhappy passengers into reputation.
+- `managers.ts` `overbookReview` (with the revenue review: a few routes a month, one step down above 0.15 % denied, up on
+  ≥ 85 % full routes with ≥ 2.5 % empty no-show seats); proposal text `mgmt.proposal.overbook`.
+- UI: Network → Fares **Overbooking and no-shows** (`src/ui/network/Overbooking.tsx`), flight page "At the gate" line;
+  glossary `noShow`, `overbooking`, `deniedBoarding`; EN/DE. Tests `overbooking.test.ts`.
+- **iCloud evicted files again** mid-session (12 GB free): 334 project files incl. uncommitted changes and all of
+  node_modules. Changed files came back with `brctl download <file>` (never restore those from git!), unchanged ones
+  from git, node_modules with `npm ci --offline`. Owner should free disk space or move the project out of the Desktop.
 
 ### 2026-12-12 — Session 117 (crew duty limits) ✅
 - `src/data/ftl.ts` (EASA tables and constants), `src/engine/duty.ts` (`crewPlan`: turn / nightStop / slip with duties,

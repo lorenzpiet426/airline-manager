@@ -1184,6 +1184,8 @@ export interface FlightResult {
   ancillaryPerPax?: number;
   /** Freight carried (Phase 11.5; added after the passengers, see cargo.ts): tonnes, space, revenue (USD, in `revenue`). */
   cargo?: { tonnes: number; capacity: number; revenue: number };
+  /** Boarding of the player's flights (2026-12-12; cost in USD). */
+  boarding?: import('./state').Boarding;
 }
 
 /** One class of one flight (all its days together): seats, passengers carried, revenue, and the demand behind it. */
@@ -1211,6 +1213,8 @@ export interface ClassResult {
 }
 
 export interface RouteWeek {
+  /** Boarding of the player's flights (2026-12-12; cost in USD, booked as passenger compensation). */
+  boarding?: import('./state').Boarding;
   /** Climate costs by scheme (USD) and the EU ETS tonnes paid for (Phase 12.2). */
   climateDetail?: { ets: number; corsia: number; saf: number; euTonnes: number; co2: number };
   /** Extras sold (USD; included in revenue; Phase 11.2). */

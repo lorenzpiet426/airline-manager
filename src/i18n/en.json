@@ -1527,7 +1527,8 @@
         "summer": "summer",
         "winter": "winter"
       },
-      "cargoRate": "Change freight rates on {{route}} from {{from}} % to {{to}} % of the market rate."
+      "cargoRate": "Change freight rates on {{route}} from {{from}} % to {{to}} % of the market rate.",
+      "overbook": "Overbooking in economy on {{route}}: sell {{to}} % of the expected no-shows on top of the seats (now {{from}} %). Last 4 weeks: {{noShows}} % no-shows, {{denied}} denied boardings per 10,000 passengers."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -5139,6 +5140,21 @@
         "name": "Slip crew",
         "short": "On long-haul routes the crew that flew out rests at the destination for a day or more, and a crew that arrived earlier (already rested) takes the aircraft back. The aircraft only waits a few hours.",
         "real": "Austrian's crews spend about a day in New York or Bangkok before flying back; a route flown three times a week means longer hotel stays than a daily one."
+      },
+      "noShow": {
+        "name": "No-show",
+        "short": "A passenger who booked but doesn't turn up for the flight. Flexible tickets are refunded, cheap fixed tickets are lost.",
+        "real": "Around 5 % of booked passengers don't show up on an average European flight; on flexible business fares 10–15 %."
+      },
+      "overbooking": {
+        "name": "Overbooking",
+        "short": "Selling more tickets than seats, because some passengers won't show up. The airline sells part of the expected no-shows so full flights leave full.",
+        "real": "Almost every airline does it. It earns a few percent of revenue; the risk is turning passengers away on days when everyone comes."
+      },
+      "deniedBoarding": {
+        "name": "Denied boarding",
+        "short": "More passengers than seats turn up, so some can't fly. Airlines first ask for volunteers (a voucher and a later flight); those turned away against their will get EU 261 compensation of €250–600 plus care.",
+        "real": "In the US about 0.3 in 10,000 passengers were denied boarding involuntarily in 2024, many more volunteered."
       }
     },
     "screen": {
@@ -5284,7 +5300,7 @@
       },
       "fares": {
         "what": "Your prices: the [[fareBuckets|booking classes]] per cabin, seat limits per route, a fare per flight, and how the next two weeks are selling.",
-        "read": "Upcoming flights show seats sold per booking class. Classes that sell out early are too cheap; flights that stay empty are too dear or badly timed.",
+        "read": "Upcoming flights show seats sold per booking class. Classes that sell out early are too cheap; flights that stay empty are too dear or badly timed. Overbooking and no-shows: how many tickets each cabin sells over its seats, and how many passengers didn't show up or were turned away.",
         "good": "Flights fill to about 80 % with the cheap classes closing a few weeks before departure.",
         "next": "Raise fares or cut cheap seats on full routes; lower them where flights leave half empty."
       },
@@ -5482,5 +5498,39 @@
       "crewDuty": "Cancelled: with the delay the crew would have worked past its legal [[fdp|duty limit]] and no standby crew was left (or the captain refused to extend). Passengers were looked after and rebooked.",
       "lateAircraft": "Cancelled: the aircraft was still hours behind (stuck at a destination after a crew ran out of hours, or a diversion). Ops control cancelled the round trip to get the day back on time."
     }
+  },
+  "overbook": {
+    "title": "Overbooking and no-shows",
+    "intro": "Some booked passengers never turn up ([[noShow|no-shows]]): about 3 % of cheap fixed tickets, 12 % of flexible ones, more of connecting passengers, fewer on long-haul. Flexible tickets of no-shows are refunded, fixed ones are kept. Airlines therefore sell a share of the expected no-shows on top of the seats ([[overbooking|overbooking]]). When more passengers turn up than there are seats, they are first moved up into free seats of a higher cabin, then volunteers take a later flight for a voucher, and only then are passengers [[deniedBoarding|denied boarding]] (EU 261: €250–600 each plus care, and a dent in your reputation).",
+    "airlineLevel": "Overbooking for this cabin (whole airline)",
+    "short": {
+      "off": "Off",
+      "cautious": "Cautious",
+      "normal": "Normal",
+      "aggressive": "Aggressive"
+    },
+    "level": {
+      "off": "Off",
+      "cautious": "Cautious ({{share}} %)",
+      "normal": "Normal ({{share}} %)",
+      "aggressive": "Aggressive ({{share}} %)"
+    },
+    "explain": {
+      "off": "Never sells more tickets than seats: no one is ever turned away, but full flights leave with the no-shows' seats empty.",
+      "cautious": "Sells {{share}} % of the expected no-shows on top of the seats: rarely anyone turned away, some seats stay empty.",
+      "normal": "Sells {{share}} % of the expected no-shows on top of the seats, as most airlines do: about one passenger in 10,000 denied boarding.",
+      "aggressive": "Sells {{share}} % of the expected no-shows on top of the seats: fuller flights, but more volunteers and denied passengers (costs and reputation)."
+    },
+    "lastWeeks": "Last 4 weeks",
+    "summary": "{{noShows}} % no-shows · {{upgrades}} upgrades, {{volunteers}} volunteers a week · {{denied}} denied per 10,000 passengers",
+    "airlines": "Airline's: {{level}}",
+    "routeLevel": "Overbooking on this route",
+    "route": "Route",
+    "setting": "Setting",
+    "noShows": "No-shows",
+    "upgrades": "Upgrades / wk",
+    "volunteers": "Volunteers / wk",
+    "denied": "Denied / 10k",
+    "flight": "At the gate: {{noShows}} [[noShow|no-shows]], {{upgrades}} moved up a cabin, {{volunteers}} volunteered for a later flight, {{denied}} [[deniedBoarding|denied boarding]]."
   }
 }

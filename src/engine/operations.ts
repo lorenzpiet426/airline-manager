@@ -99,6 +99,7 @@ function recordFlightEcon(ops: Map<string, OpsFlight[]>, week: ReturnType<typeof
       costs: Object.fromEntries(Object.entries(r.costs).map(([c, x]) => [c, x * k])),
       ...(r.bookings ? { buckets: r.bookings.sold, curve: r.bookings.curve } : {}),
       ...(r.cargo ? { cargo: { tonnes: r.cargo.tonnes, capacity: r.cargo.capacity, revenue: r.cargo.revenue * k } } : {}),
+      ...(r.boarding ? { boarding: { ...r.boarding, cost: r.boarding.cost * k } } : {}),
     };
   });
 }
@@ -345,6 +346,18 @@ function bookRouteDay(
     stats.cargoT = (stats.cargoT ?? 0) + week.cargo.tonnes;
     stats.cargoCap = (stats.cargoCap ?? 0) + week.cargo.capacity;
     stats.cargoRevenue = (stats.cargoRevenue ?? 0) + week.cargo.revenue * k;
+  }
+  // Denied boarding and volunteers (2026-12-12): vouchers, compensation and care in the compensation line.
+  if (week.boarding) {
+    const b = week.boarding;
+    if (b.cost > 0) {
+      lines.disruption += b.cost * k;
+      cashChange[airlineId] = (cashChange[airlineId] ?? 0) - b.cost * k;
+    }
+    stats.noShows = (stats.noShows ?? 0) + b.noShows;
+    stats.upgrades = (stats.upgrades ?? 0) + b.upgrades;
+    stats.volunteers = (stats.volunteers ?? 0) + b.volunteers;
+    stats.denied = (stats.denied ?? 0) + b.denied;
   }
   const charter = route.charter ? week.revenue : (week.charter ?? 0);
   if (charter) lines.charter = (lines.charter ?? 0) + charter * k;

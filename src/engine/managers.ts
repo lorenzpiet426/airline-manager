@@ -64,7 +64,8 @@ import { availability } from './marketCycle';
 import { dayCount } from './timetable';
 import { plannedTransfers, routeTransfers } from './transfers';
 import { fleetPlanReview, unflown } from './fleetPlanning';
-import { ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW } from '../data/fares';
+import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
+import { overbookLevel } from './bookings';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -575,6 +576,68 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
         memo: { low: Math.round(g - spread), high: Math.round(g + spread), cashNowUsd: 0, startAt: state.time, facts: { fare: `${Math.round(x.fareFactor * 100)} %`, revenueUsd: Math.round(x.revenue - now.revenue) } },
       }));
     proposeChoice(state, world, airline, 'revenue', m, ideas, true);
+  }
+  overbookReview(state, world, airline, m);
+}
+
+/**
+ * Overbooking (2026-12-12): the head of revenue looks at economy's no-shows and denied boardings of the last four weeks
+ * on a few routes a month and moves a route's level one step: lower when too many passengers were turned away, higher
+ * when full flights left seats empty from no-shows without anyone denied.
+ */
+export function overbookReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const mg = airline.mgmt!;
+  const hist = state.finance[airline.id]?.history.slice(-4) ?? [];
+  if (hist.length < 4) return;
+  const usd = usdPerBook(state, airline.currency);
+  const routes = Object.values(state.routes)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time))
+    .sort((a, b) => (mg.reviewed[`ob|${a.id}`] ?? 0) - (mg.reviewed[`ob|${b.id}`] ?? 0))
+    .slice(0, 2 + 2 * m.skill);
+  for (const route of routes) {
+    mg.reviewed[`ob|${route.id}`] = state.time;
+    let pax = 0, seats = 0, noShows = 0, denied = 0, revenue = 0;
+    for (const w of hist) {
+      const r = w.routes[route.id];
+      if (!r) continue;
+      pax += r.pax;
+      seats += r.seats;
+      noShows += r.noShows ?? 0;
+      denied += r.denied ?? 0;
+      revenue += r.revenue;
+    }
+    if (pax < 400 || seats <= 0) continue;
+    const level = overbookLevel(airline, route, 'Y');
+    const i = OVERBOOK_LEVELS.indexOf(level);
+    // The head reads the numbers with some error (worse heads misjudge more often).
+    const k = 1 + gauss(`ob|${route.id}|${state.time}`) * noiseOf(m, false) * 0.3;
+    const deniedShare = (denied / pax) * k;
+    const emptyShare = (noShows / seats) * k;
+    const lf = pax / seats;
+    let to = i;
+    if (deniedShare > DENIED_TOO_MANY && i > 0) to = i - 1;
+    else if (lf >= 0.85 && emptyShare >= EMPTY_FROM_NO_SHOWS && deniedShare < DENIED_TOO_MANY / 3 && i < OVERBOOK_LEVELS.length - 1) to = i + 1;
+    if (to === i) continue;
+    const next = OVERBOOK_LEVELS[to]!;
+    const perPaxUsd = (revenue / pax) * usd;
+    const step = OVERBOOK_SHARE[next] - OVERBOOK_SHARE[level];
+    // A step sells (or stops selling) about that share of the weekly no-shows on the fullest flights (about half),
+    // less (or plus) what the extra denied boardings cost.
+    const gain = Math.round(step * (noShows / 4) * 0.5 * perPaxUsd - step * (denied / 4 + 1) * 400);
+    propose(state, world, airline, 'revenue', {
+      kind: 'overbook',
+      target: `overbook|${route.id}`,
+      params: {
+        route: routeName(world, route),
+        from: Math.round(OVERBOOK_SHARE[level] * 100),
+        to: Math.round(OVERBOOK_SHARE[next] * 100),
+        noShows: Math.round((1000 * noShows) / (pax + noShows)) / 10,
+        denied: Math.round((1e5 * denied) / pax) / 10,
+      },
+      command: { type: 'SetOverbooking', airlineId: airline.id, payload: { routeId: route.id, cls: 'Y', level: next } },
+      forecastUsd: gain,
+      actualUsd: gain,
+    });
   }
 }
 

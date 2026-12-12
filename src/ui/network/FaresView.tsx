@@ -16,6 +16,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { daysText, hhmmText } from '../game/timetableText';
 import { hrefFor } from '../navigation';
+import { OverbookingPanel } from './Overbooking';
 
 /** The cabin classes the airline's aircraft have (economy at least). */
 function classesOf(game: GameState, airline: Airline): CabinClass[] {
@@ -44,6 +45,7 @@ export function FaresView({ game, world, airline, code }: { game: GameState; wor
         )}
         <BucketEditor key={`${cls}|${JSON.stringify(airline.fares?.[cls] ?? null)}`} airline={airline} cls={cls} />
       </Panel>
+      <OverbookingPanel game={game} airline={airline} cls={cls} code={code} />
       {route && (
         <Panel title={t('fares.routeTitle')} code="SEATS">
           <label className="field">

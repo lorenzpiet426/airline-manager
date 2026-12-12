@@ -2362,3 +2362,18 @@ Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and L
   relief pilots: Los Angeles, Tokyo …); about 1,400 crew hotel nights a week; pilots 645 → 663 in January (+3 %),
   cabin crew +6 %; punctuality unchanged (75 % January, 72 % July); a few discretion cases and 0–2 crew cancellations
   a week out of ~2,000 flights.
+
+## No-shows and overbooking (2026-12-12)
+- **Sources (rules and orders of magnitude, no dataset):** Regulation (EC) No 261/2004 Art. 4 (denied boarding: volunteers
+  first, then compensation €250/400/600 by distance plus care; before 17 Feb 2005 Regulation (EEC) 295/91 with
+  ECU 150/300); US DOT Air Travel Consumer Report 2024 (≈ 0.3 involuntary denied boardings per 10,000 passengers,
+  volunteers many times more); revenue-management literature (Talluri & van Ryzin 2004; airline RM presentations:
+  no-shows ≈ 2–4 % on non-refundable fares, 10–15 % on flexible fares). Values in `src/data/fares.ts`.
+- **Modelled:** no-show rate per booked passenger 3 % (fixed ticket) / 12 % (flexible), × 0.75 on long-haul, + 3 points
+  for connecting passengers; each flight's day drawn around the expected number. Overbooking sells 0 / 40 / 70 / 110 %
+  of a cabin's expected no-shows on top of its seats (off / cautious / normal / aggressive; normal by default). At the
+  gate: upgrades into free seats of a higher cabin, then 85 % of those left over volunteer (voucher €150 short-haul,
+  €400 long-haul), the rest are denied boarding (EU 261 amount + care). Flexible no-shows refunded, fixed ones kept.
+- **Calibration** (Austrian takeover 2027, 4 weeks): 4.4 % no-shows in January, 4.7 % in July; normal overbooking 0.5–0.9
+  denied boardings per 10,000 passengers (cautious 0.1–0.3, aggressive ≈ 5), ≈ 100 volunteers a week; overbooking off →
+  normal adds ≈ 1.3 points of margin (load factor +1 point).

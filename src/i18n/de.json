@@ -1527,7 +1527,8 @@
         "summer": "Sommer",
         "winter": "Winter"
       },
-      "cargoRate": "Frachtraten auf {{route}} von {{from}} % auf {{to}} % der Marktrate ändern."
+      "cargoRate": "Frachtraten auf {{route}} von {{from}} % auf {{to}} % der Marktrate ändern.",
+      "overbook": "Überbuchung der Economy auf {{route}}: {{to}} % der erwarteten No-Shows zusätzlich verkaufen (jetzt {{from}} %). Letzte 4 Wochen: {{noShows}} % No-Shows, {{denied}} Nichtbeförderungen pro 10.000 Passagiere."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -5139,6 +5140,21 @@
         "name": "Slip-Crew",
         "short": "Auf Langstrecken ruht die Crew, die hingeflogen ist, einen Tag oder länger am Ziel, und eine früher angekommene (schon ausgeruhte) Crew fliegt das Flugzeug zurück. Das Flugzeug wartet nur ein paar Stunden.",
         "real": "Austrian-Crews verbringen etwa einen Tag in New York oder Bangkok, bevor sie zurückfliegen; eine Strecke mit drei Flügen pro Woche bedeutet längere Hotelaufenthalte als eine tägliche."
+      },
+      "noShow": {
+        "name": "No-Show",
+        "short": "Ein Passagier, der gebucht hat, aber nicht zum Flug kommt. Flexible Tickets werden erstattet, günstige feste verfallen.",
+        "real": "Auf einem durchschnittlichen Europaflug kommen etwa 5 % der Gebuchten nicht; bei flexiblen Business-Tarifen 10–15 %."
+      },
+      "overbooking": {
+        "name": "Überbuchung",
+        "short": "Mehr Tickets verkaufen als Sitze da sind, weil manche Passagiere nicht kommen. Die Airline verkauft einen Teil der erwarteten No-Shows, damit volle Flüge voll starten.",
+        "real": "Fast jede Airline macht das. Es bringt einige Prozent Umsatz; das Risiko: an Tagen, an denen alle kommen, müssen Passagiere abgewiesen werden."
+      },
+      "deniedBoarding": {
+        "name": "Nichtbeförderung",
+        "short": "Es kommen mehr Passagiere als Sitze, also können manche nicht mitfliegen. Zuerst werden Freiwillige gesucht (Gutschein und späterer Flug); wer gegen seinen Willen abgewiesen wird, bekommt nach EU 261 250–600 € plus Betreuung.",
+        "real": "In den USA wurden 2024 etwa 0,3 von 10.000 Passagieren gegen ihren Willen abgewiesen, viel mehr meldeten sich freiwillig."
       }
     },
     "screen": {
@@ -5284,7 +5300,7 @@
       },
       "fares": {
         "what": "Deine Preise: die [[fareBuckets|Buchungsklassen]] je Kabine, Sitzgrenzen je Strecke, ein Preis je Flug und wie sich die nächsten zwei Wochen verkaufen.",
-        "read": "Kommende Flüge zeigen verkaufte Sitze je Buchungsklasse. Klassen, die früh ausverkauft sind, sind zu billig; Flüge, die leer bleiben, zu teuer oder schlecht gelegt.",
+        "read": "Kommende Flüge zeigen verkaufte Sitze je Buchungsklasse. Klassen, die früh ausverkauft sind, sind zu billig; Flüge, die leer bleiben, zu teuer oder schlecht gelegt. Überbuchung und No-Shows: wie viele Tickets jede Klasse über ihre Sitze hinaus verkauft und wie viele Passagiere nicht kamen oder abgewiesen wurden.",
         "good": "Flüge füllen sich auf etwa 80 %, die billigen Klassen schließen einige Wochen vor Abflug.",
         "next": "Auf vollen Strecken Preise rauf oder billige Sitze kürzen; wo Flüge halb leer fliegen, Preise runter."
       },
@@ -5482,5 +5498,39 @@
       "crewDuty": "Annulliert: Mit der Verspätung hätte die Crew über ihre erlaubte [[fdp|Dienstzeit]] hinaus gearbeitet, und es war keine Bereitschafts-Crew mehr frei (oder der Kapitän lehnte eine Verlängerung ab). Die Passagiere wurden betreut und umgebucht.",
       "lateAircraft": "Annulliert: Das Flugzeug war noch Stunden im Verzug (am Ziel festgehalten, weil eine Crew keine Dienstzeit mehr hatte, oder nach einer Ausweichlandung). Die Einsatzsteuerung hat den Umlauf gestrichen, um den Tag wieder pünktlich zu bekommen."
     }
+  },
+  "overbook": {
+    "title": "Überbuchung und No-Shows",
+    "intro": "Manche gebuchten Passagiere kommen nie ([[noShow|No-Shows]]): etwa 3 % der günstigen festen Tickets, 12 % der flexiblen, mehr bei Umsteigern, weniger auf der Langstrecke. Flexible Tickets von No-Shows werden erstattet, feste behält die Airline. Deshalb verkaufen Airlines einen Teil der erwarteten No-Shows zusätzlich zu den Sitzen ([[overbooking|Überbuchung]]). Kommen mehr Passagiere als Sitze da sind, werden sie zuerst in freie Sitze einer höheren Klasse gesetzt, dann nehmen Freiwillige gegen einen Gutschein einen späteren Flug, und erst dann wird Passagieren die [[deniedBoarding|Beförderung verweigert]] (EU 261: je 250–600 € plus Betreuung und ein Kratzer im Ruf).",
+    "airlineLevel": "Überbuchung dieser Klasse (ganze Airline)",
+    "short": {
+      "off": "Aus",
+      "cautious": "Vorsichtig",
+      "normal": "Normal",
+      "aggressive": "Aggressiv"
+    },
+    "level": {
+      "off": "Aus",
+      "cautious": "Vorsichtig ({{share}} %)",
+      "normal": "Normal ({{share}} %)",
+      "aggressive": "Aggressiv ({{share}} %)"
+    },
+    "explain": {
+      "off": "Verkauft nie mehr Tickets als Sitze: Niemand wird abgewiesen, aber volle Flüge starten mit den leeren Sitzen der No-Shows.",
+      "cautious": "Verkauft {{share}} % der erwarteten No-Shows zusätzlich zu den Sitzen: selten wird jemand abgewiesen, einige Sitze bleiben leer.",
+      "normal": "Verkauft {{share}} % der erwarteten No-Shows zusätzlich zu den Sitzen, wie die meisten Airlines: etwa ein Passagier von 10.000 wird abgewiesen.",
+      "aggressive": "Verkauft {{share}} % der erwarteten No-Shows zusätzlich zu den Sitzen: vollere Flüge, aber mehr Freiwillige und abgewiesene Passagiere (Kosten und Ruf)."
+    },
+    "lastWeeks": "Letzte 4 Wochen",
+    "summary": "{{noShows}} % No-Shows · {{upgrades}} Upgrades, {{volunteers}} Freiwillige pro Woche · {{denied}} abgewiesen pro 10.000 Passagiere",
+    "airlines": "Wie die Airline: {{level}}",
+    "routeLevel": "Überbuchung auf dieser Strecke",
+    "route": "Strecke",
+    "setting": "Einstellung",
+    "noShows": "No-Shows",
+    "upgrades": "Upgrades / Wo",
+    "volunteers": "Freiwillige / Wo",
+    "denied": "Abgewiesen / 10k",
+    "flight": "Am Gate: {{noShows}} [[noShow|No-Shows]], {{upgrades}} in eine höhere Klasse gesetzt, {{volunteers}} freiwillig auf einen späteren Flug, {{denied}} [[deniedBoarding|Beförderung verweigert]]."
   }
 }

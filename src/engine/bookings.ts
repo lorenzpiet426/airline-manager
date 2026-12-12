@@ -22,9 +22,22 @@ import {
   FIXED_TICKET_PENALTY,
   salesOpenDays,
   WILLINGNESS,
+  DENIED_OLD_FACTOR,
+  DENIED_UNHAPPY,
+  NO_SHOW,
+  NO_SHOW_DEFAULT,
+  NO_SHOW_LONG,
+  NO_SHOW_TRANSFER,
+  OVERBOOK_SHARE,
+  VOLUNTEER_EUR,
+  VOLUNTEER_SHARE,
+  VOLUNTEER_UNHAPPY,
   type FareBucket,
+  type OverbookLevel,
 } from '../data/fares';
 import { CLASSES } from './cabins';
+import { seedOf } from './timetable';
+import { careEur, eu261Eur } from '../data/maintenance';
 import { demandSeason, routeWeek, type FlightClass, type RouteWeek } from './economics';
 import { groundContext } from './hub';
 import { planFor, rampUp } from './operations';
@@ -158,6 +171,8 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
   if (arrivals <= 0) return;
   const cap = rec.cap[CLASS_INDEX[cls]] ?? 0;
   if (cap <= 0) return;
+  // The cabin sells its seats plus a share of the passengers expected not to turn up (overbooking, 2026-12-12).
+  const sellCap = sellable(rec, route, airline, cls);
   const sold = (rec.sold[cls] ??= {});
   const buckets = bucketsOf(airline, cls).filter((b) => daysLeft >= b.closeDays);
   const groups: [number, (b: FareBucket) => number][] =
@@ -169,14 +184,14 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
       : [[arrivals, (b) => b.factor]];
   let total = Object.values(sold).reduce((n, x) => n + x, 0);
   for (const [mass, price] of groups) {
-    if (total >= cap) return;
+    if (total >= sellCap) return;
     const order = [...buckets].sort((x, y) => price(x) - price(y));
     if (!order.length) continue;
     let want = mass * willingToPay(segment, price(order[0]!));
     for (let j = 0; j < order.length && want > 1e-9; j++) {
       const b = order[j]!;
       const limit = limitOf(route, cls, b);
-      const room = Math.max(0, Math.min(cap - total, limit === null ? Infinity : limit * cap - (sold[b.id] ?? 0)));
+      const room = Math.max(0, Math.min(sellCap - total, limit === null ? Infinity : limit * cap - (sold[b.id] ?? 0)));
       const take = Math.min(want, room);
       if (take > 0) {
         sold[b.id] = (sold[b.id] ?? 0) + take;
@@ -190,6 +205,114 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
       want = next && here > 0 ? ((want - take) * willingToPay(segment, price(next))) / here : 0;
     }
   }
+}
+
+// ─── No-shows and overbooking (2026-12-12) ─────────────────────────────────────
+
+/** How much a cabin of a route overbooks: the route's own setting, else the airline's, else normal. */
+export const overbookLevel = (airline: Airline | undefined, route: Route | undefined, cls: CabinClass): OverbookLevel =>
+  route?.overbook?.[cls] ?? airline?.overbook?.[cls] ?? 'normal';
+
+/** A booked passenger's chance of not turning up. */
+export const noShowRate = (flexible: boolean, long: boolean, transferShare = 0): number =>
+  (flexible ? NO_SHOW.flexible : NO_SHOW.fixed) * (long ? NO_SHOW_LONG : 1) + NO_SHOW_TRANSFER * transferShare;
+
+/** The expected no-show share of a cabin's bookings so far (or the usual share before any are made). */
+export function expectedNoShows(rec: BookingRecord, airline: Airline | undefined, cls: CabinClass, long: boolean): number {
+  const sold = rec.sold[cls] ?? {};
+  const total = Object.values(sold).reduce((a, b) => a + b, 0);
+  if (total <= 0) return NO_SHOW_DEFAULT * (long ? NO_SHOW_LONG : 1);
+  const tShare = Math.min(1, (rec.transfer[cls] ?? 0) / total);
+  const buckets = bucketsOf(airline, cls);
+  let n = 0;
+  for (const [id, x] of Object.entries(sold)) n += x * noShowRate(!!buckets.find((b) => b.id === id)?.flexible, long, tShare);
+  return n / total;
+}
+
+/** Seats a cabin may sell: its seats plus the overbooking share of its expected no-shows. */
+export function sellable(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass): number {
+  const cap = rec.cap[CLASS_INDEX[cls]] ?? 0;
+  return cap * (1 + OVERBOOK_SHARE[overbookLevel(airline, route, cls)] * expectedNoShows(rec, airline, cls, route.distanceKm > 4000));
+}
+
+const h01 = (text: string) => (seedOf(text) % 100_003) / 100_003;
+const gaussOf = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
+
+export interface BoardingResult {
+  /** Passengers carried per class (upgrades counted in the cabin they sat in), no-shows' refunds in value units. */
+  carried: Partial<Record<CabinClass, number>>;
+  refund: Partial<Record<CabinClass, number>>;
+  noShows: number;
+  upgrades: number;
+  volunteers: number;
+  denied: number;
+  /** Vouchers, compensation and care (EUR). */
+  costEur: number;
+}
+
+/**
+ * At the gate: who of the booked passengers turned up (by ticket; a flight's own random day), then — when more turned up
+ * than a cabin has seats — upgrades into free seats of a higher cabin, volunteers, and passengers denied boarding.
+ * Flexible tickets of no-shows are refunded; fixed ones are kept by the airline. Award and tour-operator block seats
+ * have their own seats and always board.
+ */
+export function boardFlight(state: GameState, rec: BookingRecord, route: Route, seed: string): BoardingResult {
+  const airline = state.airlines[rec.airlineId];
+  const long = route.distanceKm > 4000;
+  const shows: Partial<Record<CabinClass, number>> = {};
+  const refund: Partial<Record<CabinClass, number>> = {};
+  let noShows = 0;
+  for (const cls of CLASSES) {
+    const sold = rec.sold[cls] ?? {};
+    const total = Object.values(sold).reduce((a, b) => a + b, 0);
+    if (total <= 0) continue;
+    const tShare = Math.min(1, (rec.transfer[cls] ?? 0) / total);
+    const buckets = bucketsOf(airline, cls);
+    let exp = 0;
+    let variance = 0;
+    let flex = 0;
+    for (const [id, n] of Object.entries(sold)) {
+      const b = buckets.find((x) => x.id === id);
+      const p = noShowRate(!!b?.flexible, long, tShare);
+      exp += n * p;
+      variance += n * p * (1 - p);
+      if (b?.flexible) flex += n * p * b.factor;
+    }
+    const ns = Math.min(total, Math.max(0, exp + Math.sqrt(variance) * gaussOf(`${seed}|${cls}`)));
+    refund[cls] = exp > 0 ? (flex * ns) / exp : 0;
+    shows[cls] = total - ns;
+    noShows += ns;
+  }
+  // Higher cabins first get the passengers a lower one can't seat (economy → premium economy → business → first).
+  const order: CabinClass[] = ['Y', 'W', 'J', 'F'];
+  const carried: Partial<Record<CabinClass, number>> = { ...shows };
+  let upgrades = 0;
+  let offloaded = 0;
+  for (let i = 0; i < order.length; i++) {
+    const cls = order[i]!;
+    let over = (carried[cls] ?? 0) - (rec.cap[CLASS_INDEX[cls]] ?? 0);
+    if (over <= 1e-9) continue;
+    for (let j = i + 1; j < order.length && over > 1e-9; j++) {
+      const up = order[j]!;
+      const free = (rec.cap[CLASS_INDEX[up]] ?? 0) - (carried[up] ?? 0);
+      const move = Math.min(over, Math.max(0, free));
+      if (move <= 0) continue;
+      carried[up] = (carried[up] ?? 0) + move;
+      carried[cls] = carried[cls]! - move;
+      over -= move;
+      upgrades += move;
+    }
+    if (over > 1e-9) {
+      carried[cls] = carried[cls]! - over;
+      offloaded += over;
+    }
+  }
+  const volunteers = offloaded * VOLUNTEER_SHARE;
+  const denied = offloaded - volunteers;
+  const day = toDate(rec.dep).toISOString().slice(0, 10);
+  const comp = eu261Eur(route.distanceKm) * (day >= '2005-02-17' ? 1 : DENIED_OLD_FACTOR);
+  const costEur = volunteers * (long ? VOLUNTEER_EUR.long : VOLUNTEER_EUR.short) + denied * (comp + careEur(4));
+  return { carried, refund, noShows, upgrades, volunteers, denied, costEur };
 }
 
 const totalSold = (rec: BookingRecord) => Object.values(rec.sold).reduce((n, c) => n + Object.values(c ?? {}).reduce((m, x) => m + x, 0), 0);
@@ -301,18 +424,21 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     // A tour operator's seat block (Phase 11.4): paid in full, filled by its holidaymakers.
     const block = rec.block && rec.blockContract ? blockFlown(state, rec.blockContract) : null;
     const blockPax = block ? (rec.block ?? 0) * block.fill : 0;
-    const booked = CLASSES.reduce((sum, cls) => sum + (r.classes[cls] ? Object.values(rec.sold[cls] ?? {}).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0) : 0), 0);
+    // At the gate (2026-12-12): no-shows, then upgrades, volunteers and denied boarding when more turned up than seats.
+    const board = boardFlight(state, rec, route, `${state.seed}|${rec.key}|${rec.dep}`);
+    const booked = CLASSES.reduce((sum, cls) => sum + (r.classes[cls] ? (board.carried[cls] ?? 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0) : 0), 0);
     const fit = booked > r.seats && booked > 0 ? r.seats / booked : 1;
     for (const cls of CLASSES) {
       const c = r.classes[cls];
       if (!c) continue;
-      const sold = rec.sold[cls] ?? {};
       // Economy also carries the award passengers (no ticket revenue; Phase 9.4).
-      const n = (Object.values(sold).reduce((a, b) => a + b, 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0)) * fit;
+      const n = ((board.carried[cls] ?? 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0)) * fit;
       const tr = Math.min(n, rec.transfer[cls] ?? 0);
       const trShare = n > 0 ? tr / n : 0;
       const blockMoney = cls === 'Y' && block ? (rec.block ?? 0) * block.priceUsdPerSeatLeg : 0;
-      const money = (rec.value?.[cls] ?? 0) * fit * c.fareUsd * (1 - trShare + trShare * c.transferYield) + blockMoney;
+      // Revenue of the tickets sold, less the refunded flexible tickets of no-shows (passengers moved to another cabin
+      // or flight keep what they paid).
+      const money = Math.max(0, (rec.value?.[cls] ?? 0) - (board.refund[cls] ?? 0)) * fit * c.fareUsd * (1 - trShare + trShare * c.transferYield) + blockMoney;
       if (blockMoney) {
         blockRevenue += blockMoney;
         const k = (state.fx[state.airlines[route.airlineId]?.currency ?? 'USD'] ?? 1) / (state.fx.USD ?? 1);
@@ -350,6 +476,20 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     r.revenue = revenue;
     r.transferPax = transfer;
     r.bookings = { sold: rec.sold, curve: rec.curve };
+    const costUsd = (board.costEur / (state.fx.EUR ?? 1)) * (state.fx.USD ?? 1);
+    r.boarding = { noShows: board.noShows, upgrades: board.upgrades, volunteers: board.volunteers, denied: board.denied, cost: costUsd };
+    const wb = (week.boarding ??= { noShows: 0, upgrades: 0, volunteers: 0, denied: 0, cost: 0 });
+    wb.noShows += board.noShows;
+    wb.upgrades += board.upgrades;
+    wb.volunteers += board.volunteers;
+    wb.denied += board.denied;
+    wb.cost += costUsd;
+    // Passengers turned away remember it (the brand's reputation).
+    const unhappy = board.denied * DENIED_UNHAPPY + board.volunteers * VOLUNTEER_UNHAPPY;
+    if (unhappy > 0) {
+      const ex = (week.experience.Y ??= { pax: 0, product: 0, age: 0, value: 0, crowd: 0 });
+      ex.disruption = (ex.disruption ?? 0) - unhappy;
+    }
   });
   week.loadFactor = week.seats > 0 ? week.pax / week.seats : 0;
 }
@@ -394,5 +534,24 @@ export function setBucketLimits(state: GameState, airlineId: string, routeId: st
   if (!Object.keys(limits).length) {
     if (route.bucketLimits) delete route.bucketLimits[cls];
   } else (route.bucketLimits ??= {})[cls] = { ...limits };
+  return null;
+}
+
+/** Overbooking for a cabin: airline-wide (no route) or a route's own (null = back to the airline's setting). */
+export function setOverbooking(state: GameState, airlineId: string, routeId: string | undefined, cls: CabinClass, level: OverbookLevel | null): FareError | null {
+  const airline = state.airlines[airlineId];
+  if (!airline) return 'routeUnknown';
+  if (level !== null && !(level in OVERBOOK_SHARE)) return 'limitsInvalid';
+  if (!CLASSES.includes(cls)) return 'limitsInvalid';
+  if (routeId) {
+    const route = state.routes[routeId];
+    if (!route || route.airlineId !== airlineId) return 'routeUnknown';
+    if (level === null) {
+      if (route.overbook) delete route.overbook[cls];
+      if (route.overbook && !Object.keys(route.overbook).length) delete route.overbook;
+    } else (route.overbook ??= {})[cls] = level;
+  } else if (level === null) {
+    if (airline.overbook) delete airline.overbook[cls];
+  } else (airline.overbook ??= {})[cls] = level;
   return null;
 }

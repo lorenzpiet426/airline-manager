@@ -27,6 +27,7 @@ export function mergePnl(target: PnlPeriod, src: PnlPeriod): void {
     if (s.delayMin !== undefined) t.delayMin = (t.delayMin ?? 0) + s.delayMin;
     if (s.diverted !== undefined) t.diverted = (t.diverted ?? 0) + s.diverted;
     if (s.cargoT !== undefined) t.cargoT = (t.cargoT ?? 0) + s.cargoT;
+    for (const f of ['noShows', 'upgrades', 'volunteers', 'denied'] as const) if (s[f] !== undefined) t[f] = (t[f] ?? 0) + s[f]!;
     if (s.cargoCap !== undefined) t.cargoCap = (t.cargoCap ?? 0) + s.cargoCap;
     if (s.cargoRevenue !== undefined) t.cargoRevenue = (t.cargoRevenue ?? 0) + s.cargoRevenue;
     for (const [cause, min] of Object.entries(s.causes ?? {}) as [DelayCause, number][]) (t.causes ??= {})[cause] = (t.causes[cause] ?? 0) + min;
