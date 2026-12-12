@@ -2149,3 +2149,31 @@ network +19/+17 → +9/+12 % (one world −32 %); Tokyo network +16 → +7/+11 %
 one in a world where fuel fell to $2.1 a gallon); Vienna network −27 … +3 %. India's flights stay very full (IndiGo LF 0.92
 in the model), so a Delhi start-up still fills easily.
 
+## India's full flights (2026-12-11)
+After the China fix, Delhi start-ups still made +20 … +38 % in year one with 90–100 % full flights. The Indian airlines in
+the model (one year, four sample months):
+
+| Airline | before | after | real (FY 2024-25) |
+|---|---|---|---|
+| IndiGo | 102.6 m, LF 0.91, $56, +9.9 % | 115.8 m, LF 0.85, $64, +10.2 % | ≈ 118 m, LF ≈ 0.86, ≈ $80, net 9 % |
+| Air India (incl. Vistara) | 38.2 m, LF 0.80, −3.2 % | 41.4 m, LF 0.79, −3.9 % | −6.5 % after overheads |
+| Air India Express | 34.1 m, LF 0.94, +11.2 % | 30.9 m, LF 0.87, +12.5 % | |
+| SpiceJet | 14.0 m, LF 0.99, +2.5 % | 13.5 m, LF 0.95, +4.2 % | |
+| Akasa | 8.5 m, LF 0.95, −10.5 % | 8.0 m, LF 0.88, −12.1 % | ≈ 7 m, −13.6 % |
+
+Causes and changes:
+- **Equal shares on modelled routes.** Every airline listed for a route got the same share of its seats; the small ones
+  were then cut to what their fleets can fly (Air India 0.61, SpiceJet 0.59, Akasa 0.37 of their modelled flights) and
+  nobody flew the seats they dropped. Now each airline's share follows its fleet's flying hours per route it flies, and
+  seats a fleet-limited airline can't fly go to the route's other airlines with aircraft to spare (at most 25 % more than
+  their own share). IndiGo 11,800 → 14,000 flights a week (real ≈ 15,400). Worldwide this moved only Frontier among the
+  world check's 38 airlines (59 → 47 m passengers; real ≈ 38 m).
+- **India's low-cost fares.** At 0.6 of the market fare IndiGo took $55 a passenger and nearly every traveller. India's
+  low-cost airlines carry ≈ 80 % of its domestic travellers and set its fares; they now sell at 0.7.
+- **India's fuel taxes** (central excise 11 % + state VAT up to 25–30 % on jet fuel for domestic flights; international
+  flights exempt): domestic fuel × 1.3 for every airline, the player included. Fuel is ≈ 40 % of IndiGo's costs; this
+  brings its cost per passenger to about its real level. Air India's own factor 1.32 → 1.26 keeps it at ≈ −3.5 %.
+
+Start-ups after (year-one margin per random world): Delhi low-cost +17 / +5 / +11 % (were +22 / +24 / +20 %), Mumbai
+network +9 / −9 / −7 % (were +16 / +19 / +13 %).
+

@@ -658,6 +658,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **No more single-airline fixes unless clearly broken in play; an automatic world check instead** (`worldCalibration.test.ts`: 38 big airlines, today's values ± wide room) | Owner asked whether fixing airlines one by one is worth it: diminishing returns; region/country fixes matter more, and the check keeps the fits from breaking |
 | 2026-12-11 | **Cash earns at most the dollar or euro rate** (`cashRate` in debt.ts; loans keep local rates) | Owner chose "Lira interest bug": a start-up in Istanbul earned a 53 % margin from interest on lira cash at Turkey's ≈ 45 % rate, which only makes up for inflation the books don't show |
 | 2026-12-11 | **Rivals add flights to full, profitable routes they share with the player** (AI review step c: load ≥ 85 %, margin ≥ 5 %, +20 % a step, at most 1.6 × the flights before) and **China's demand fitted** (domestic × 0.73, abroad × 0.3, Hong Kong/Macau/Taiwan × 0.17; `COUNTRY_DEMAND.CN`) | Owner chose "Start-ups too easy": start-ups' best routes stayed 40–60 % above their flying costs for good, and Singapore/Tokyo start-ups lived on full flights to China's second-tier cities (the model carried 349 m international Chinese passengers vs ≈ 100 m in 2024) |
+| 2026-12-11 | **India's full flights**: modelled routes split their seats by each airline's flying hours per route (was equal shares); seats a fleet-limited airline can't fly go to rivals with aircraft to spare (≤ +25 %); India's low-cost airlines sell at 0.7 × the network fare (was 0.6); domestic jet fuel in India × 1.3 for every airline (taxes); Air India's cost factor 1.26 (was 1.32) | Owner chose "India too full": IndiGo flew 91 % full (real 86 %) at $55 a passenger (real ≈ $80), SpiceJet 99 %, and Delhi start-ups made +20 … +38 % |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2017,6 +2018,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-11 — Session 104 (India's full flights) ✅
+- Found: IndiGo flew 11,800 flights a week (real ≈ 15,400) 91 % full at $55 a passenger; Air India, SpiceJet and Akasa
+  were cut back by their fleets (`fleetFactor` 0.37–0.76) and the seats they dropped went missing.
+- `economics.ts`: `routeShare` (an airline's share of a modelled route by fleet hours per route it flies), seats lost
+  to fleet limits flown by airlines with aircraft to spare (`SPARE_TAKE` 0.25, in `competitorsOn`), `IN_LOWCOST_FARE`
+  0.7 in `homeFare`, `domesticFuelTax` (India 1.3) on every airline's fuel; `ai.ts` Air India 1.26.
+- IndiGo 115.8 m passengers, LF 0.85, $64, +10.2 %; Air India −3.9 %; Frontier 59 → 47 m (real ≈ 38 m). World check
+  rows updated. Delhi low-cost start-ups +5 … +17 % in year one (were +20 … +24 %), Mumbai network −9 … +9 %.
+- Open: no start-up plan at São Paulo/Nairobi (and some Mumbai worlds).
 
 ### 2026-12-11 — Session 103 (start-ups too easy) ✅
 - Replayed start-ups in three random worlds (seeds 7, 11, 23): Gatwick low-cost, Singapore and Tokyo network, Delhi

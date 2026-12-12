@@ -477,6 +477,13 @@ const US_LOWCOST_FARE = 0.72;
 export const usLowcost = (airline: { id?: string; model: BusinessModel; country: string | null }) =>
   airline.model === 'lowcost' && airline.country === 'US' && !US_ULCC.has(airline.id ?? '');
 /**
+ * India's low-cost airlines (2026-12-11): IndiGo, Air India Express, SpiceJet and Akasa carry about 80 % of India's domestic
+ * travellers and set its fares; full-service fares are barely higher. At 60 % of the market fare IndiGo took $55 a
+ * passenger (real ≈ $80, FY 2024-25) and nearly every traveller, so its flights flew 91 % full and a Delhi start-up
+ * filled at once. 0.7 of it, with India's fuel taxes (domesticFuelTax) (DATA_SOURCES "India's full flights").
+ */
+const IN_LOWCOST_FARE = 0.7;
+/**
  * Airlines selling well above (or below) their type's usual fare level (2026-12-11), × their model's level. Thai Airways:
  * 2024 revenue THB 188 bn on 16.1 m passengers (≈ $330 a passenger with freight); at the network level the model gave
  * $220, about a quarter under its passenger revenue (Thailand's wealth sets the market fare, but most of Thai's
@@ -487,6 +494,7 @@ const AIRLINE_FARE: Readonly<Record<string, number>> = {
 };
 export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
   if (usLowcost(airline)) return US_LOWCOST_FARE;
+  if (airline.model === 'lowcost' && airline.country === 'IN') return IN_LOWCOST_FARE;
   return MODEL_FARE[airline.model] * (airline.model === 'legacy' && airline.country === 'CN' ? CHINA_NETWORK_FARE : 1) * (AIRLINE_FARE[airline.id ?? ''] ?? 1);
 }
 
@@ -577,7 +585,7 @@ export const aiRouteKey = (airline: string, x: string, y: string) => (x < y ? `$
  * hub onto this route (2026-12-10: sized for local travellers only, Emirates flew a third of what its 270 aircraft
  * fly; on measured routes the real frequencies carry both).
  */
-function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market, airlines: number, seasonal: boolean, charter: boolean): number {
+function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market, share: number, seasonal: boolean, charter: boolean): number {
   // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
   // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
   const onboard = m.trips ? m.weeklyPax + (world.realAirlines?.on(from.id, to.id) ?? []).reduce((n, c) => n + (realLegTransfersWanted(world, c.airline, from.id, to.id)?.pax ?? 0), 0) : m.weeklyPax;
@@ -585,9 +593,51 @@ function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport,
   // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
   // their passengers fill).
   const seats = modelledSeatsPerFlight(world, airline, from, to, m);
-  const local = onboard / supplyRatio(from.id, to.id, m.distanceKm) / airlines;
+  const local = (onboard / supplyRatio(from.id, to.id, m.distanceKm)) * share;
   const transfer = m.trips ? 0 : (realLegTransfersWanted(world, airline, from.id, to.id)?.pax ?? 0) / TRANSFER_LOAD;
   return ((local + transfer) / seats) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1);
+}
+/**
+ * An airline's share of a modelled route's seats (2026-12-11): by the flying hours its fleet has per route it flies
+ * (ROUTE_WEIGHT_POWER softens it), instead of an equal split. With equal shares the small airlines on a route were cut
+ * back by their fleets (fleetFactor) and their seats simply went missing: India's domestic flights flew 91–99 % full,
+ * IndiGo (425 aircraft) got as many travellers on a Delhi route as SpiceJet (54), and start-ups at Delhi filled at once.
+ * Airlines without a known fleet count as the route's average.
+ */
+const ROUTE_WEIGHT_POWER = 1;
+const routeWeights = new WeakMap<EngineWorld, Map<string, number | null>>();
+function routeWeight(world: EngineWorld, airline: RealAirline): number | null {
+  let cache = routeWeights.get(world);
+  if (!cache) routeWeights.set(world, (cache = new Map()));
+  const hit = cache.get(airline.id);
+  if (hit !== undefined) return hit;
+  let w: number | null = null;
+  if (airline.fleet.length && !airline.era && !airline.modelled && !airline.startup) {
+    let hours = 0;
+    for (const f of airline.fleet) {
+      let type: AircraftType | undefined;
+      try {
+        type = getAircraftType(f.type);
+      } catch {
+        type = undefined;
+      }
+      if (type && type.payloadT === undefined) hours += f.inService * WEEKLY_AVAILABLE_HOURS[type.category];
+    }
+    const routes = world.realAirlines?.routesOf(airline.id).length ?? 0;
+    if (hours > 0 && routes > 0) w = Math.pow(hours / routes, ROUTE_WEIGHT_POWER);
+  }
+  cache.set(airline.id, w);
+  return w;
+}
+export function routeShare(world: EngineWorld, airline: RealAirline, list: readonly RealAirline[]): number {
+  if (list.length <= 1) return 1;
+  const ws = list.map((a) => routeWeight(world, a));
+  const known = ws.filter((w): w is number => w !== null);
+  if (!known.length) return 1 / list.length;
+  const avg = known.reduce((a, b) => a + b, 0) / known.length;
+  const total = ws.reduce<number>((a, w) => a + (w ?? avg), 0);
+  const mine = routeWeight(world, airline) ?? avg;
+  return list.some((a) => a.id === airline.id) ? mine / total : mine / (total + mine);
 }
 /** Seats per flight of an airline on a route (its own aircraft; an ordinary one for airlines without a known fleet). */
 function modelledSeatsPerFlight(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market): number {
@@ -599,11 +649,13 @@ function modelledSeatsPerFlight(world: EngineWorld, airline: RealAirline, from: 
 /** Weekly seats (one direction) of a real airline on a route without official frequencies, as competitorsOn flies it. */
 export function modelledLegSeats(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport): number {
   const m = market(world, from, to);
-  const n = world.realAirlines?.on(from.id, to.id).length || 1;
-  const weekly = Math.max(1, modelledWeekly(world, airline, from, to, m, n, false, false) * fleetFactor(world, airline));
+  const share = routeShare(world, airline, (world.realAirlines?.on(from.id, to.id) ?? []).map((c) => c.airline));
+  const weekly = Math.max(1, modelledWeekly(world, airline, from, to, m, share, false, false) * fleetFactor(world, airline));
   return weekly * modelledSeatsPerFlight(world, airline, from, to, m);
 }
 
+/** At most this much more than its own share an airline with aircraft to spare flies for fleet-limited rivals (see competitorsOn). */
+const SPARE_TAKE = 0.25;
 /** Load of the seats added for an airline's own connecting passengers (as Europe's hub airlines' long-haul flights). */
 const TRANSFER_LOAD = 0.85;
 
@@ -650,7 +702,7 @@ export function fleetFactor(world: EngineWorld, airline: RealAirline): number {
     if (!ac) continue;
     const hours = roundTripHours(ac.type, km);
     if (isMeasured) measured += hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
-    else modelled += hours * modelledWeekly(world, airline, A, B, market(world, A, B), real.on(A.id, B.id).length || 1, r.seasonal, r.charter);
+    else modelled += hours * modelledWeekly(world, airline, A, B, market(world, A, B), routeShare(world, airline, real.on(A.id, B.id).map((c) => c.airline)), r.seasonal, r.charter);
   }
   const factor = available > 0 && modelled > measured ? Math.min(1, Math.max(0.25, (FLEET_USE * available - measured) / modelled)) : 1;
   cache.set(airline.id, factor);
@@ -683,11 +735,31 @@ export function competitorsOn(
     });
   const list = [...base, ...added];
   if (!list.length) return [];
+  const airlines = list.map((c) => c.airline);
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   const unmeasured = real.measuredAt(from.id) || real.measuredAt(to.id);
-  const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) =>
-    Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(modelledWeekly(world, airline, from, to, m, list.length, seasonal, charter) * fleetFactor(world, airline) * 2) / 2));
+  // Seats the market should get but an airline's fleet can't fly go to the airlines on the route that have aircraft to
+  // spare (2026-12-11, at most SPARE_TAKE more than their own share): before, they simply went missing, and India's
+  // domestic flights flew 91–99 % full next to fleet-limited Air India, SpiceJet and Akasa.
+  const raw = new Map<string, number>();
+  let lost = 0;
+  let spareSeats = 0;
+  for (const c of list) {
+    if (c.weekly !== null) continue;
+    const w = modelledWeekly(world, c.airline, from, to, m, routeShare(world, c.airline, airlines), c.seasonal, c.charter);
+    raw.set(c.airline.id, w);
+    const ff = fleetFactor(world, c.airline);
+    const seats = modelledSeatsPerFlight(world, c.airline, from, to, m);
+    if (ff < 1) lost += w * (1 - ff) * seats;
+    else spareSeats += w * seats;
+  }
+  const extra = spareSeats > 0 ? Math.min(SPARE_TAKE, lost / spareSeats) : 0;
+  const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) => {
+    const ff = fleetFactor(world, airline);
+    const w = (raw.get(airline.id) ?? modelledWeekly(world, airline, from, to, m, routeShare(world, airline, airlines), seasonal, charter)) * ff * (ff >= 1 ? 1 + extra : 1);
+    return Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(w * 2) / 2));
+  };
   const result: Competitor[] = [];
   for (const c of list) {
     // Bankrupt, or taken over by the player (whose own flights are the supply then).
@@ -822,6 +894,14 @@ export function nearbyCompetitors(world: EngineWorld, from: Airport, to: Airport
   return result;
 }
 
+/**
+ * Taxes on jet fuel for domestic flights (2026-12-11), paid by every airline. India: central excise (11 %) plus state
+ * VAT of up to 25–30 % on aviation turbine fuel for domestic flights (international flights are exempt), so Indian
+ * airlines pay about 1.3–1.5 × the world price; fuel is ≈ 40 % of IndiGo's costs. Without it IndiGo needed 0.6 × the
+ * network fare and its flights flew 91 % full (DATA_SOURCES "India's full flights").
+ */
+const DOMESTIC_FUEL_TAX: Readonly<Record<string, number>> = { IN: 1.3 };
+export const domesticFuelTax = (a: Airport, b: Airport): number => (a.country === b.country ? DOMESTIC_FUEL_TAX[a.country] ?? 1 : 1);
 /** Fuel price at which fares were calibrated; fares follow fuel partly (fuel surcharges). */
 const FARE_FUEL_REFERENCE = 2.2;
 
@@ -1604,7 +1684,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const h = info[i]!.blockMin / 60;
     const mtowT = f.type.mtowKg / 1000;
     const fuelKg = f.type.fuelKgPerHour * (h + 0.15) * n;
-    costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1);
+    costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1) * domesticFuelTax(A, B);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;
     climateDetail.ets += cl.ets;

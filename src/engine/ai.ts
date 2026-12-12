@@ -324,7 +324,7 @@ const COST_PROFILE: Record<BusinessModel, Partial<Record<keyof RouteCosts, numbe
  * Results as published (DATA_SOURCES "Per-airline costs").
  */
 const AIRLINE_COSTS: Readonly<Record<string, number>> = {
-  AIC: 1.32, // Air India incl. Vistara FY 2024/25: net loss ₹3,976 crore on ₹61,080 crore (−6.5 %) → ≈ −3.5 %
+  AIC: 1.26, // Air India incl. Vistara FY 2024/25: net loss ₹3,976 crore on ₹61,080 crore (−6.5 %) → ≈ −3.5 % (1.32 before India's domestic fuel tax)
   AKJ: 1.34, // Akasa Air FY 2024/25: net loss ₹1,983 crore on ₹14,583 crore (−13.6 %) → ≈ −11 %
   APJ: 1.21, // Peach FY 2023/24: operating profit ¥13.9 bn on ¥138.1 bn (10 %) → ≈ +13 %
   TGW: 1.23, // Scoot FY 2024/25: S$25 m operating profit in nine months (≈ 1 %) → ≈ +4 %
