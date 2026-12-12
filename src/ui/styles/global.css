@@ -1300,6 +1300,105 @@ button {
   color: var(--text-dim);
 }
 
+/* ---------- Guided game (2026-12-12) ---------- */
+.guide {
+  border-color: color-mix(in srgb, var(--magenta, var(--accent)) 45%, var(--line));
+}
+
+.guide__steps,
+.guide__routine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide__step,
+.guide__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.guide__item {
+  align-items: center;
+}
+
+.guide__mark {
+  flex: none;
+  width: 18px;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+}
+
+.guide__step--done .guide__mark {
+  color: var(--green, var(--accent));
+}
+
+.guide__step--done .guide__title {
+  color: var(--text-faint);
+}
+
+.guide__step--current .guide__mark,
+.guide__step--current .guide__title {
+  color: var(--magenta, var(--accent));
+  font-weight: 600;
+}
+
+.guide__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.guide__text,
+.guide__why {
+  line-height: 1.5;
+}
+
+.guide__why {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.guide__hint {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.guide__checked {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--green, var(--accent));
+}
+
+.guide__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.guide-pulse {
+  outline: 3px solid var(--magenta, var(--accent));
+  outline-offset: 3px;
+  animation: guide-pulse 1s ease-in-out 4;
+}
+
+@keyframes guide-pulse {
+  50% {
+    outline-color: transparent;
+  }
+}
+
 /* ---------- Buttons as links, danger ---------- */
 a.button {
   display: inline-flex;

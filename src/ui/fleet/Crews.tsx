@@ -74,7 +74,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
 
   return (
     <>
-      <Panel title={t('crew.title')} code="CREW">
+      <Panel title={t('crew.title')} code="CREW" guide="crews">
         <p className="muted small">{t('crew.intro')}</p>
         <dl className="facts facts--compact">
           <dt>{t('crew.pilots')}</dt>

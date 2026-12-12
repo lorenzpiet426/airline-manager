@@ -632,6 +632,7 @@ function OfferCard({
           className="button"
           disabled={cannotPay}
           onClick={onAsk}
+          data-guide="lease"
           title={cannotPay ? t("errors.insufficientCash") : undefined}
         >
           {cannotPay ? t("errors.insufficientCash") : t("fleet.lease")}

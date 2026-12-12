@@ -144,7 +144,7 @@ export function NetworkScreen() {
           <div className="toolbar-row">
             <p className="muted">{t(detailed ? 'network.introDetailed' : 'network.intro')}</p>
             {hasAircraft ? (
-              <button type="button" className="button button--primary" onClick={() => setEditing({ mode: 'new' })}>
+              <button type="button" className="button button--primary" onClick={() => setEditing({ mode: 'new' })} data-guide="openRoute">
                 {t('network.open')}
               </button>
             ) : (

@@ -6,14 +6,17 @@ export function Panel({
   code,
   children,
   className = '',
+  guide,
 }: {
   title: string;
   code?: string;
   children: ReactNode;
   className?: string;
+  /** Name the guided game's "Show me" uses to point at this panel. */
+  guide?: string;
 }) {
   return (
-    <section className={`panel ${className}`}>
+    <section className={`panel ${className}`} data-guide={guide}>
       <header className="panel__header">
         <h2 className="panel__title">{title}</h2>
         {code && <span className="panel__code">{code}</span>}

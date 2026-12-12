@@ -667,6 +667,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **South Africa's domestic travel fitted** (`COUNTRY_DEMAND.ZA`: JNB 1.6, CPT 1.55, DUR 0.9, HLA 0.65) and **busy modelled routes keep a quarter of the load spread** (`BUSY_FROM` 5,000 travellers a week, `BUSY_SPREAD` 0.25); SAA cost factor 0.91 | Owner asked to fix SAA's load factor: Johannesburg–Cape Town had 1.34 m travellers (real 3.3 m, IATA 2024) and Durban–Johannesburg drew a 44 %-full spread; Europe's busy routes are 77–92 % full |
 | 2026-12-12 | **Clearer layout, step 1: the game is grouped into areas** (Ops, Network, Fleet & people, Commercial, Company, World; plus Map, Saves, Data sources, Settings). The sidebar and phone tabs show areas; each area opens on an **overview** (what needs you there, key numbers, "where to look" cards saying what each place is for and when to check it); a strip at the top lists the area's screens. Phone tabs: Ops · Map · Network · Fleet · More (More = the other areas by section) | Owner: "I just press next week and follow the managers because I don't know where and what to check"; 22 screens side by side in build order. Owner chose overview-first and both devices equally, grouping left to Claude. Next steps: help for terms, a guided first game, then 5 (smaller download) and 7 (weather) |
 | 2026-12-12 | **Clearer layout, step 2: help** — a **glossary** of 68 airline terms (plain words + how real airlines use them, with real figures), **tappable terms** (dotted underline, popup, link to the glossary) and a **"?" guide on every screen** (what it is for, how to read it, what good looks like, usual next step) | Owner choice (all recommended) |
+| 2026-12-12 | **Clearer layout, step 3: guided game** — a **first-steps checklist** on Ops (founders' plans, first aircraft, crews, first route, let time run, first full week, read the result; each ticks itself off, explains why, and "Show me" opens the screen and highlights what to press), then a **weekly routine** (result, losing routes, full routes, idle aircraft, crews, proposals, cash: amber when it needs you, ✓ when looked at this week); **on for new start-ups**, off for takeovers and scenarios, switchable in Settings per game | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2026,6 +2027,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 113 (clearer layout, step 3: guided game) ✅
+- `src/ui/help/guide.ts` (pure: `firstSteps`, `weeklyRoutine`, `guideByDefault`, `weekOf`), `guideStore.ts` (per game on
+  this device, key `seed:airlineId` in localStorage `am.guide.v1`: on/off, when each screen was last opened, screens
+  opened this game week; "Show me" target), `GuidePanel.tsx` (panel on Ops above the action list; `GuideTracker` in App
+  records opened screens and pulses `[data-guide=…]` after "Show me"). Markers: `lease` (lease buttons), `crews`, `inbox`,
+  `pnl` (Panel `guide` prop), `openRoute`, `time` (time controls). Settings: show/hide per game. Texts `guide.*` EN/DE.
+- Old saves: start-ups see the guide (steps already done tick at once, then "read your result", then the routine).
+- Tests: `guide.test.ts` (steps tick off, routine flags idle aircraft). Verified in the browser (desktop + phone).
+- Next layout step: trim the busiest screens (Network's 8 tabs, Ops); then 5 (smaller download) and 7 (weather).
 
 ### 2026-12-12 — Session 112 (clearer layout, step 2: help and glossary) ✅
 - `src/ui/help/`: `glossary.ts` (68 terms in 7 groups: money, network, fleet, people, sales, company, rules), `Term`

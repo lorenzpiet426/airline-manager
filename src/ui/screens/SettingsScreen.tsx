@@ -3,6 +3,8 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { updateSettings, useSettings, type Language, type ThemePreference } from '../../settings/settings';
 import { usePlayer } from '../game/usePlayer';
+import { useGuideOn } from '../help/GuidePanel';
+import { guideKey, setGuideOn } from '../help/guideStore';
 import { hrefFor } from '../navigation';
 import { sendCommand } from '../../game/store';
 import { formatGameDate } from '../../i18n/format';
@@ -12,6 +14,7 @@ export function SettingsScreen() {
   const { t } = useTranslation();
   const settings = useSettings();
   const { game, airline } = usePlayer();
+  const guideOn = useGuideOn(game, airline);
 
   const switchToRealClock = async (airlineId: string) => {
     if (!window.confirm(t('settings.realClockConfirm'))) return;
@@ -62,6 +65,11 @@ export function SettingsScreen() {
             <a href={hrefFor('saves')} className="button">
               {t('settings.toSaves')}
             </a>
+            <span className="field__label">{t('guide.settingLabel')}</span>
+            <p className="muted small">{t('guide.settingHint')}</p>
+            <button type="button" className="button" onClick={() => setGuideOn(guideKey(game!.seed, airline.id), !guideOn)}>
+              {t(guideOn ? 'guide.turnOff' : 'guide.turnOn')}
+            </button>
             <span className="field__label">{t('settings.timeMode')}</span>
             <p className="mono">{t(`ops.mode.${game!.options.timeMode}`)}</p>
             {game!.options.timeMode !== 'realclock' && (

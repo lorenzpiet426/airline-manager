@@ -5231,5 +5231,100 @@
         "next": "New to the game? A start-up at Vienna with standard money and turn-based time is a good first game."
       }
     }
+  },
+  "guide": {
+    "hide": "Hide guide",
+    "showMe": "Show me",
+    "look": "Look",
+    "checked": "✓ looked",
+    "firstTitle": "First steps ({{done}}/{{total}})",
+    "firstFoot": "Each step ticks itself off when it's done. You can switch the guide back on in Settings.",
+    "routineTitle_one": "Weekly routine: {{count}} thing needs you",
+    "routineTitle_other": "Weekly routine: {{count}} things need you",
+    "routineIntro": "What to look at each week before pressing on. Amber = needs you this week; ✓ = you looked this week.",
+    "routineFoot": "Ticks reset every game week. Switch the guide off and on in Settings.",
+    "settingLabel": "Guide",
+    "settingHint": "First steps for a new airline, then a weekly routine of what to check, on the Ops screen.",
+    "turnOn": "Show the guide in this game",
+    "turnOff": "Hide the guide in this game",
+    "step": {
+      "plans": {
+        "title": "Read the founding team's plans",
+        "text": "Your founding team has put start-up plans in the Management inbox: which aircraft, which routes, what they should earn. You can take one, or do it yourself.",
+        "why": "A plan is a good start: it was worked out with the same market model the game uses."
+      },
+      "aircraft": {
+        "title": "Get your first aircraft",
+        "text": "Lease an aircraft from the lease market (or take a founders' plan, which does it for you). Leased aircraft arrive after a few weeks.",
+        "why": "[[lease|Leasing]] needs little cash up front: a deposit, then monthly rent once it arrives."
+      },
+      "crews": {
+        "title": "Make sure crews are coming",
+        "text": "Pilots and cabin crew are hired and trained for each aircraft family; your HR team plans them automatically, but it takes weeks ([[typeRating|type ratings]]).",
+        "why": "Without crews, flights are cancelled and passengers must be compensated ([[eu261|EU 261]])."
+      },
+      "route": {
+        "title": "Open your first route",
+        "text": "In Network, open a route from your hub: pick a destination, the aircraft, how often it flies and the fare. The forecast shows what it should earn.",
+        "why": "Start with busy routes the aircraft can reach; check the [[loadFactor|load factor]] and result in the forecast."
+      },
+      "arrive": {
+        "title": "Let time run until the aircraft arrives",
+        "text": "Press 'End week' (turn-based) or start the clock. The route starts flying when the aircraft and its crews are there.",
+        "why": "A new route needs about 8 weeks to reach its full number of passengers."
+      },
+      "week": {
+        "title": "Fly your first full week",
+        "text": "Keep going until a full week with passengers is over. Every Monday the week's accounts close.",
+        "why": "The first weeks often lose money while routes ramp up; that is normal."
+      },
+      "result": {
+        "title": "Read your first weekly result",
+        "text": "Open Finance: the [[pnl|profit and loss]] shows revenue and every cost; the route table shows which routes earn.",
+        "why": "Next, the guide turns into a weekly routine of what to check."
+      }
+    },
+    "routine": {
+      "result": {
+        "needs": "Last week lost {{value}}",
+        "ok": "Last week earned {{value}}",
+        "hint": "Look for the biggest cost lines and losing routes in Finance."
+      },
+      "losing": {
+        "needs_one": "{{count}} route lost money",
+        "needs_other": "{{count}} routes lost money",
+        "ok": "No route lost money",
+        "hint": "New routes may lose for ~8 weeks; cut flights, lower fares or close routes that keep losing."
+      },
+      "full": {
+        "needs_one": "{{count}} route was over 85 % full",
+        "needs_other": "{{count}} routes were over 85 % full",
+        "ok": "No route is overfull",
+        "hint": "Full flights turn travellers away: raise fares or add flights."
+      },
+      "idle": {
+        "needs_one": "{{count}} aircraft stands idle",
+        "needs_other": "{{count}} aircraft stand idle",
+        "ok": "Every aircraft has work",
+        "hint": "Idle aircraft cost rent without earning: give them routes or return them."
+      },
+      "crews": {
+        "needs_one": "Crews are short at {{count}} base",
+        "needs_other": "Crews are short at {{count}} bases",
+        "ok": "Enough crews",
+        "hint": "Hire or book agency crews, or fly less until they're trained."
+      },
+      "proposals": {
+        "needs_one": "{{count}} proposal waits for your OK",
+        "needs_other": "{{count}} proposals wait for your OK",
+        "ok": "No proposals waiting",
+        "hint": "Each shows what it should earn; managers with a good record can decide alone."
+      },
+      "cash": {
+        "needs": "Cash runs out in about {{weeks}} weeks",
+        "ok": "Cash is fine",
+        "hint": "Borrow before the cash runs out, cut losing routes, or sell an aircraft."
+      }
+    }
   }
 }

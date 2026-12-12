@@ -122,7 +122,7 @@ function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('mgmt.inbox', { count: proposals.length })} code="INBOX">
+    <Panel title={t('mgmt.inbox', { count: proposals.length })} code="INBOX" guide="inbox">
       <p className="muted small">{t('mgmt.inboxIntro')}</p>
       {proposals.length === 0 && <p className="muted">{t('mgmt.inboxEmpty')}</p>}
       <ul className="plain-list">

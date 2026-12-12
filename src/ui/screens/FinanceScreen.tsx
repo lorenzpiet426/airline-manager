@@ -208,7 +208,7 @@ export function FinanceScreen() {
         </Panel>
 
         <div className="grid">
-          <Panel title={t('finance.pnl')} code={period.partial ? t('finance.soFar') : ''}>
+          <Panel guide="pnl" title={t('finance.pnl')} code={period.partial ? t('finance.soFar') : ''}>
             <dl className="facts pnl">
               <dt>{t('finance.line.revenue')}</dt>
               <dd className="mono">{m(lines.revenue)}</dd>

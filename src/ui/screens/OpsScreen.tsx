@@ -1,5 +1,6 @@
 import { OccPanel } from '../game/OccPanel';
 import { GoalPanel } from '../game/GoalPanel';
+import { GuidePanel } from '../help/GuidePanel';
 import { groupIds } from '../../engine/group';
 import type { GameState } from '../../engine/state';
 import { useEffect, useState } from 'react';
@@ -163,6 +164,7 @@ export function OpsScreen() {
         )}
 
         {/* What needs you, then the key numbers (phone) or the four tiles (computer); long lists in tabs below. */}
+        <GuidePanel game={game} world={engineWorld} airline={airline} />
         <ActionPanel game={game} world={engineWorld} airline={airline} />
         <GoalPanel game={game} />
         {isWide ? (

@@ -5231,5 +5231,100 @@
         "next": "Neu im Spiel? Eine Gründung in Wien mit Standard-Kapital und rundenbasierter Zeit ist ein gutes erstes Spiel."
       }
     }
+  },
+  "guide": {
+    "hide": "Anleitung ausblenden",
+    "showMe": "Zeig es mir",
+    "look": "Ansehen",
+    "checked": "✓ angesehen",
+    "firstTitle": "Erste Schritte ({{done}}/{{total}})",
+    "firstFoot": "Jeder Schritt hakt sich selbst ab, wenn er erledigt ist. In den Einstellungen kannst du die Anleitung wieder einschalten.",
+    "routineTitle_one": "Wochenroutine: {{count}} Punkt braucht dich",
+    "routineTitle_other": "Wochenroutine: {{count}} Punkte brauchen dich",
+    "routineIntro": "Was du jede Woche ansehen solltest, bevor es weitergeht. Gelb = braucht dich diese Woche; ✓ = diese Woche angesehen.",
+    "routineFoot": "Die Haken beginnen jede Spielwoche neu. Ein- und ausschalten in den Einstellungen.",
+    "settingLabel": "Anleitung",
+    "settingHint": "Erste Schritte für eine neue Airline, danach eine Wochenroutine, was zu prüfen ist, auf dem Ops-Bildschirm.",
+    "turnOn": "Anleitung in diesem Spiel zeigen",
+    "turnOff": "Anleitung in diesem Spiel ausblenden",
+    "step": {
+      "plans": {
+        "title": "Lies die Pläne des Gründerteams",
+        "text": "Dein Gründerteam hat Startpläne in den Management-Eingang gelegt: welche Flugzeuge, welche Strecken, was sie verdienen sollen. Du kannst einen übernehmen oder selbst loslegen.",
+        "why": "Ein Plan ist ein guter Start: er wurde mit demselben Marktmodell berechnet, das das Spiel verwendet."
+      },
+      "aircraft": {
+        "title": "Hol dein erstes Flugzeug",
+        "text": "Lease ein Flugzeug am Leasingmarkt (oder übernimm einen Gründerplan, der das für dich macht). Geleaste Flugzeuge kommen nach ein paar Wochen.",
+        "why": "[[lease|Leasing]] braucht am Anfang wenig Geld: eine Kaution, dann Monatsmiete ab Ankunft."
+      },
+      "crews": {
+        "title": "Sorge dafür, dass Crews kommen",
+        "text": "Piloten und Kabinenpersonal werden je Flugzeugfamilie eingestellt und geschult; dein HR-Team plant das automatisch, aber es dauert Wochen ([[typeRating|Musterberechtigungen]]).",
+        "why": "Ohne Crews fallen Flüge aus und Passagiere müssen entschädigt werden ([[eu261|EU 261]])."
+      },
+      "route": {
+        "title": "Eröffne deine erste Strecke",
+        "text": "Unter Netz eine Strecke ab deinem Drehkreuz eröffnen: Ziel, Flugzeug, Häufigkeit und Preis wählen. Die Prognose zeigt, was sie verdienen sollte.",
+        "why": "Beginne mit gefragten Strecken in Reichweite; achte in der Prognose auf [[loadFactor|Auslastung]] und Ergebnis."
+      },
+      "arrive": {
+        "title": "Lass die Zeit laufen, bis das Flugzeug kommt",
+        "text": "Drück 'Woche beenden' (rundenbasiert) oder starte die Uhr. Die Strecke beginnt, sobald Flugzeug und Crews da sind.",
+        "why": "Eine neue Strecke braucht etwa 8 Wochen, bis sie ihre volle Passagierzahl erreicht."
+      },
+      "week": {
+        "title": "Flieg deine erste volle Woche",
+        "text": "Weiter, bis eine volle Woche mit Passagieren vorbei ist. Jeden Montag wird die Woche abgerechnet.",
+        "why": "Die ersten Wochen verlieren oft Geld, während die Strecken anlaufen; das ist normal."
+      },
+      "result": {
+        "title": "Lies dein erstes Wochenergebnis",
+        "text": "Öffne Finanzen: die [[pnl|Gewinn- und Verlustrechnung]] zeigt Umsatz und jede Kostenzeile; die Streckentabelle zeigt, welche Strecken verdienen.",
+        "why": "Danach wird die Anleitung zur Wochenroutine, was zu prüfen ist."
+      }
+    },
+    "routine": {
+      "result": {
+        "needs": "Letzte Woche {{value}} Verlust",
+        "ok": "Letzte Woche {{value}} verdient",
+        "hint": "Such unter Finanzen die größten Kostenzeilen und die Verlust-Strecken."
+      },
+      "losing": {
+        "needs_one": "{{count}} Strecke hat Geld verloren",
+        "needs_other": "{{count}} Strecken haben Geld verloren",
+        "ok": "Keine Strecke hat Geld verloren",
+        "hint": "Neue Strecken dürfen ~8 Wochen verlieren; bei Dauerverlust Flüge kürzen, Preise senken oder schließen."
+      },
+      "full": {
+        "needs_one": "{{count}} Strecke war über 85 % voll",
+        "needs_other": "{{count}} Strecken waren über 85 % voll",
+        "ok": "Keine Strecke ist überfüllt",
+        "hint": "Volle Flüge weisen Reisende ab: Preise erhöhen oder Flüge dazunehmen."
+      },
+      "idle": {
+        "needs_one": "{{count}} Flugzeug steht ohne Flüge",
+        "needs_other": "{{count}} Flugzeuge stehen ohne Flüge",
+        "ok": "Jedes Flugzeug hat Arbeit",
+        "hint": "Stehende Flugzeuge kosten Miete ohne Ertrag: Strecken geben oder zurückgeben."
+      },
+      "crews": {
+        "needs_one": "An {{count}} Basis fehlen Crews",
+        "needs_other": "An {{count}} Basen fehlen Crews",
+        "ok": "Genug Crews",
+        "hint": "Einstellen oder Leih-Crews buchen, oder weniger fliegen, bis sie geschult sind."
+      },
+      "proposals": {
+        "needs_one": "{{count}} Vorschlag wartet auf dein OK",
+        "needs_other": "{{count}} Vorschläge warten auf dein OK",
+        "ok": "Keine wartenden Vorschläge",
+        "hint": "Jeder zeigt, was er verdienen soll; Manager mit guter Bilanz können allein entscheiden."
+      },
+      "cash": {
+        "needs": "Das Geld reicht noch etwa {{weeks}} Wochen",
+        "ok": "Die Kasse ist in Ordnung",
+        "hint": "Borgen, bevor das Geld ausgeht, Verlust-Strecken kürzen oder ein Flugzeug verkaufen."
+      }
+    }
   }
 }

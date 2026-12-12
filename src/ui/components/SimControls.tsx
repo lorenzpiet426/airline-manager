@@ -22,7 +22,7 @@ export function SimControls() {
 
   if (game.options.timeMode === 'realclock') {
     return (
-      <span className="sim-live" title={t('sim.liveHint')}>
+      <span className="sim-live" title={t('sim.liveHint')} data-guide="time">
         <span className="dot dot--normal" aria-hidden="true" /> {t('sim.live')}
       </span>
     );
@@ -33,6 +33,7 @@ export function SimControls() {
       <button
         type="button"
         className="button button--primary sim-endweek"
+        data-guide="time"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -46,7 +47,7 @@ export function SimControls() {
   }
 
   return (
-    <div className="simcontrols" role="radiogroup" aria-label={t('sim.speed')}>
+    <div className="simcontrols" role="radiogroup" aria-label={t('sim.speed')} data-guide="time">
       {SPEEDS.map((s) => (
         <button
           key={s}
