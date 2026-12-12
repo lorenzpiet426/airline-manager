@@ -5,18 +5,31 @@ import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
-import { actionItems, fleetSummary, moneySummary, networkSummary, operationSummary } from './opsSummary';
+import { actionItems, fleetSummary, moneySummary, networkSummary, operationSummary, type ActionItem } from './opsSummary';
 
 const pct = (language: string, v: number | null) => (v === null ? '—' : `${formatNumber(language as never, v * 100, 0)} %`);
 
 /** Everything that waits for the player, with a button to the screen where it's done. */
-export function ActionPanel({ game, world, airline }: { game: GameState; world: EngineWorld | null; airline: Airline }) {
+export function ActionPanel({
+  game,
+  world,
+  airline,
+  only,
+  emptyText,
+}: {
+  game: GameState;
+  world: EngineWorld | null;
+  airline: Airline;
+  /** Show only some of them (an area's overview shows the ones that belong to it). */
+  only?: (item: ActionItem) => boolean;
+  emptyText?: string;
+}) {
   const { t } = useTranslation();
-  const items = actionItems(game, world, airline);
+  const items = actionItems(game, world, airline).filter((it) => !only || only(it));
   return (
     <Panel title={t('overview.actionsTitle', { count: items.length })} code="TODO" className="panel--wide">
       {items.length === 0 ? (
-        <p className="text--normal">{t('overview.allClear')}</p>
+        <p className="text--normal">{emptyText ?? t('overview.allClear')}</p>
       ) : (
         <ul className="action-list">
           {items.map((it, i) => (

@@ -960,6 +960,166 @@ button {
   color: var(--text-faint);
 }
 
+/* ---------- Areas (2026-12-12): strip of an area's screens, overview pages, phone "More" sections ---------- */
+.areastrip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.areastrip::-webkit-scrollbar {
+  display: none;
+}
+
+.areastrip__area {
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.areastrip__link {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.areastrip__link:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.areastrip__link[aria-current='page'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+@media (max-width: 767px) {
+  .areastrip {
+    padding: 6px 12px;
+  }
+  .areastrip__area {
+    display: none;
+  }
+}
+
+.area__intro {
+  margin-top: 4px;
+  max-width: 70ch;
+  color: var(--text-dim);
+}
+
+.area__heading {
+  margin-bottom: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.area__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.area__fact dt {
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
+.area__fact dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+}
+
+.area__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.area__card:hover {
+  border-color: var(--accent);
+}
+
+.area__card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+
+.area__card-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.area__card-go {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+
+.area__card-what {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+.area__card-check {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.area__card-when {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--magenta, var(--accent));
+}
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-section__title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.menu__item--area {
+  color: var(--accent);
+}
+
 /* ---------- Buttons as links, danger ---------- */
 a.button {
   display: inline-flex;

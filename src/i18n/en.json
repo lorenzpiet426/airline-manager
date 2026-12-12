@@ -32,7 +32,8 @@
     "charter": "Charter",
     "cargo": "Cargo",
     "rankings": "Rankings",
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "overview": "Overview"
   },
   "status": {
     "sim": "SIM",
@@ -4492,6 +4493,238 @@
         "name": "Piston power",
         "text": "Fly a piston-engined propliner."
       }
+    }
+  },
+  "areas": {
+    "game": "Game",
+    "nothingUrgent": "Nothing urgent here right now.",
+    "numbers": "At a glance",
+    "whereToLook": "Where to look",
+    "check": "Check:",
+    "network": {
+      "intro": "Where you fly, how often, at what times and prices. This is where your money is made or lost.",
+      "cards": {
+        "routes": {
+          "title": "Routes",
+          "what": "Every route with last week's passengers, how full the flights were and the result.",
+          "check": "every week. Routes in red lose money; routes over 85 % full could take more flights or higher fares."
+        },
+        "fares": {
+          "title": "Fares",
+          "what": "Prices per class and per flight, booking classes and how flights are selling.",
+          "check": "when a route is often under 60 % full (cheaper) or always full (dearer)."
+        },
+        "timetable": {
+          "title": "Timetable",
+          "what": "Every flight's departure time, by aircraft.",
+          "check": "when you add flights or an aircraft, or flights arrive late in the evening."
+        },
+        "connections": {
+          "title": "Connections",
+          "what": "Passengers changing planes at your hub and how well arrivals meet departures.",
+          "check": "if you run a hub: arrivals and departures should come in waves."
+        },
+        "slots": {
+          "title": "Slots and night rules",
+          "what": "Take-off and landing rights at busy airports, and night bans.",
+          "check": "before flying to busy airports like Heathrow. Slots you don't use 80 % of the time are lost."
+        },
+        "hub": {
+          "title": "Gates and lounges",
+          "what": "Your gates at the hub, remote stands and lounges.",
+          "check": "when the hub grows: passengers bussed to remote stands rate you lower."
+        },
+        "bases": {
+          "title": "Bases",
+          "what": "Crew bases away from the hub, with their own aircraft.",
+          "check": "when you want routes that don't start at your hub."
+        },
+        "rights": {
+          "title": "Traffic rights",
+          "what": "Which countries let you fly where, and how often.",
+          "check": "before flying outside the EU single market."
+        }
+      }
+    },
+    "fleet": {
+      "name": "Fleet & people",
+      "intro": "Your aircraft and the people who fly, fix and run them. Aircraft that stand idle and crews that are missing cost the most money here.",
+      "cards": {
+        "aircraft": {
+          "title": "Your aircraft",
+          "what": "Every aircraft: where it flies, how busy it is, its lease or value, its next check.",
+          "check": "every week: an idle aircraft costs rent without earning."
+        },
+        "crews": {
+          "title": "Crews and unions",
+          "what": "Pilots and cabin crew per base, hiring and training, wage talks and strikes.",
+          "check": "every week: missing crews cancel flights; wage talks can end in strikes."
+        },
+        "managers": {
+          "title": "Managers",
+          "what": "Your heads of department, their proposals with what each should earn, and their track record.",
+          "check": "when proposals wait. You can let good managers decide alone."
+        },
+        "getAircraft": {
+          "title": "Get aircraft",
+          "what": "Lease, buy used or order new aircraft.",
+          "check": "when your aircraft are full and routes would pay, or a lease is ending."
+        },
+        "maintenance": {
+          "title": "Maintenance",
+          "what": "Checks planned for each aircraft and your own hangar.",
+          "check": "now and then: heavy checks take an aircraft away for weeks, best in the quiet season."
+        },
+        "cabins": {
+          "title": "Cabin layouts",
+          "what": "Your standard seat layouts per aircraft type.",
+          "check": "when a new aircraft type joins or passengers rate a class badly."
+        },
+        "livery": {
+          "title": "Livery",
+          "what": "Design the colours your aircraft wear.",
+          "check": "whenever you like: it doesn't change the numbers."
+        }
+      }
+    },
+    "commercial": {
+      "name": "Commercial",
+      "intro": "How you sell: your business model, frequent flyers, partners and the work beyond scheduled passengers (charter and freight).",
+      "cards": {
+        "business": {
+          "title": "Business model",
+          "what": "Network, regional, leisure or low-cost, and the levers behind it (fees, seats, service).",
+          "check": "if you keep losing money next to cheaper rivals."
+        },
+        "loyalty": {
+          "title": "Loyalty programme",
+          "what": "Members, tiers, points and what the programme costs.",
+          "check": "every few months: members choose you more often."
+        },
+        "alliances": {
+          "title": "Alliances and codeshares",
+          "what": "Joining an alliance or signing codeshares with other airlines.",
+          "check": "once you have a hub and a good reputation: partners bring connecting passengers."
+        },
+        "charter": {
+          "title": "Charter",
+          "what": "Requests from tour operators, groups and other airlines, and your contracts.",
+          "check": "every week or two: requests close after a few weeks."
+        },
+        "cargo": {
+          "title": "Cargo",
+          "what": "Freight in your passenger aircraft, freighters and cargo contracts.",
+          "check": "now and then: freight adds a few percent of revenue."
+        }
+      }
+    },
+    "company": {
+      "name": "Company",
+      "intro": "The money and the owners: accounts, cash, loans, shares and the board that judges you as CEO.",
+      "cards": {
+        "finance": {
+          "title": "Finance",
+          "what": "Profit and loss, balance sheet, loans, fuel hedging, climate costs and tax.",
+          "check": "every week: the result; cash must never fall below zero for long."
+        },
+        "board": {
+          "title": "Board",
+          "what": "Your owners' targets and their confidence in you.",
+          "check": "after each quarterly review: below 40 you are warned, below 20 you may be fired."
+        },
+        "shares": {
+          "title": "Shares",
+          "what": "Share price, shareholders, going public, dividends.",
+          "check": "when you need money for growth or the airline is doing well."
+        },
+        "group": {
+          "title": "Group",
+          "what": "Your subsidiaries (own brands): move money and aircraft between them.",
+          "check": "if you run more than one airline."
+        },
+        "investments": {
+          "title": "Other airlines",
+          "what": "Buy shares of listed airlines, take them over or merge them.",
+          "check": "when you have cash to spare and want to grow by buying."
+        }
+      }
+    },
+    "world": {
+      "name": "World",
+      "intro": "Everything around you: other airlines, aircraft types, history, rankings and your achievements.",
+      "cards": {
+        "rankings": {
+          "title": "Rankings",
+          "what": "Where you stand among the world's airlines, and the yearly awards.",
+          "check": "once in a while: it shows how you compare."
+        },
+        "airlines": {
+          "title": "Airlines",
+          "what": "Every airline in the game with its fleet and network.",
+          "check": "before opening a route: who flies there already?"
+        },
+        "aircraft": {
+          "title": "Aircraft types",
+          "what": "Every aircraft type with range, seats, costs and years in service.",
+          "check": "before choosing a new aircraft."
+        },
+        "achievements": {
+          "title": "Achievements",
+          "what": "Milestones of your career, with progress.",
+          "check": "whenever you like."
+        },
+        "history": {
+          "title": "History",
+          "what": "Fuel prices, currencies, air traffic and real events since 1970.",
+          "check": "when an event hits you and you want to know why."
+        }
+      }
+    },
+    "f": {
+      "routes": "Routes",
+      "load": "Seats filled last week",
+      "best": "Best route",
+      "worst": "Weakest route",
+      "fullest": "Fullest route",
+      "emptiest": "Emptiest route",
+      "flying": "Aircraft in service",
+      "idle": "Idle aircraft",
+      "arriving": "Arriving within 30 days",
+      "ordered": "Ordered / later",
+      "pilots": "Pilots",
+      "cabin": "Cabin crew",
+      "training": "In hiring or training",
+      "proposals": "Proposals waiting",
+      "model": "Business model",
+      "extras": "Extras last week",
+      "members": "Loyalty members",
+      "alliance": "Alliance",
+      "charter": "Charter and ACMI last week",
+      "cargo": "Freight last week",
+      "none": "none",
+      "allianceStatus": {
+        "applied": "{{alliance}}: applied",
+        "invited": "{{alliance}}: invited",
+        "joining": "{{alliance}}: joining",
+        "member": "{{alliance}}: member",
+        "rejected": "{{alliance}}: rejected"
+      },
+      "allianceName": {
+        "star": "Star Alliance",
+        "oneworld": "oneworld",
+        "skyteam": "SkyTeam",
+        "own": "Own alliance"
+      },
+      "cash": "Cash",
+      "result": "Result last week",
+      "margin": "Margin last week",
+      "confidence": "Board confidence",
+      "sharePrice": "Share price",
+      "notListed": "not listed",
+      "year": "Year",
+      "achievements": "Achievements",
+      "awards": "Awards won",
+      "medals": "Scenario medals"
     }
   }
 }

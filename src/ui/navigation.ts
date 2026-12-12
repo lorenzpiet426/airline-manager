@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area';
 
 export interface NavItem {
   route: Route;
@@ -36,6 +36,8 @@ const NAV: Record<Route, NavItem> = {
   sources: { route: 'sources', icon: 'sources', labelKey: 'nav.sources' },
   settings: { route: 'settings', icon: 'settings', labelKey: 'nav.settings' },
   more: { route: 'more', icon: 'more', labelKey: 'nav.more' },
+  // An area's overview page (#/area?id=network): what to check there and links to its screens.
+  area: { route: 'area', icon: 'ops', labelKey: 'nav.overview' },
   // The new-game wizard: reached from the Ops screen, not listed in the navigation.
   new: { route: 'new', icon: 'ops', labelKey: 'nav.new' },
   // The livery designer: reached from the Fleet and Ops screens.
@@ -45,17 +47,47 @@ const NAV: Record<Route, NavItem> = {
   flights: { route: 'flights', icon: 'ops', labelKey: 'nav.flights' },
 };
 
-/** Sidebar on computers and tablets. */
-export const DESKTOP_NAV: NavItem[] = [NAV.ops, NAV.map, NAV.network, NAV.fleet, NAV.finance, NAV.business, NAV.charter, NAV.cargo, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.rankings, NAV.achievements, NAV.airlines, NAV.aircraft, NAV.history];
+/**
+ * The game is grouped into areas that follow how an airline is run (2026-12-12): the sidebar and the phone's
+ * tabs show areas, not single screens. Each area (except Ops) opens on an overview of what to check there; its
+ * screens are listed in a strip at the top of every screen of the area.
+ */
+export type AreaId = 'ops' | 'network' | 'fleet' | 'commercial' | 'company' | 'world';
+
+export interface Area {
+  id: AreaId;
+  icon: IconName;
+  labelKey: string;
+  /** Screens of the area (the overview page comes first, except for Ops whose screen is its overview). */
+  screens: Route[];
+}
+
+export const AREAS: Area[] = [
+  { id: 'ops', icon: 'ops', labelKey: 'nav.ops', screens: ['ops', 'flight', 'flights'] },
+  { id: 'network', icon: 'network', labelKey: 'nav.network', screens: ['network'] },
+  { id: 'fleet', icon: 'fleet', labelKey: 'areas.fleet.name', screens: ['fleet', 'management', 'livery'] },
+  { id: 'commercial', icon: 'charter', labelKey: 'areas.commercial.name', screens: ['business', 'loyalty', 'alliances', 'charter', 'cargo'] },
+  { id: 'company', icon: 'finance', labelKey: 'areas.company.name', screens: ['finance', 'shares', 'board', 'group', 'investments'] },
+  { id: 'world', icon: 'airlines', labelKey: 'areas.world.name', screens: ['airlines', 'aircraft', 'rankings', 'achievements', 'history'] },
+];
+
+export const areaById = (id: string | null): Area | undefined => AREAS.find((a) => a.id === id);
+
+/** The area a screen belongs to (none for the map, saves, settings, data sources and the new-game wizard). */
+export function areaOf(route: Route, areaParam?: string | null): Area | undefined {
+  if (route === 'area') return areaById(areaParam ?? null);
+  return AREAS.find((a) => a.screens.includes(route));
+}
+
+/** Where an area's entry in the menu leads: its overview, or the Ops screen. */
+export const areaHref = (area: Area): string => (area.id === 'ops' ? hrefFor('ops') : hrefFor('area', { id: area.id }));
+
+export const navItem = (route: Route): NavItem => NAV[route];
+
+/** The bottom of the sidebar on computers and tablets (the areas and the map are above). */
 export const DESKTOP_NAV_BOTTOM: NavItem[] = [NAV.saves, NAV.sources, NAV.settings];
-
-/** Bottom tab bar on phones (max. 5 tabs, thumb-friendly). */
-export const MOBILE_TABS: NavItem[] = [NAV.ops, NAV.map, NAV.network, NAV.fleet, NAV.more];
-/** Entries listed on the phone's "More" screen. */
-export const MOBILE_MORE: NavItem[] = [NAV.finance, NAV.business, NAV.charter, NAV.cargo, NAV.group, NAV.shares, NAV.investments, NAV.alliances, NAV.board, NAV.management, NAV.loyalty, NAV.rankings, NAV.achievements, NAV.airlines, NAV.aircraft, NAV.history, NAV.saves, NAV.sources, NAV.settings];
-
-/** Routes reachable from the phone's "More" tab: the tab stays highlighted there. */
-export const MORE_ROUTES: Route[] = ['more', ...MOBILE_MORE.map((item) => item.route)];
+/** Phone: the "More" screen lists the other areas, then these. */
+export const MOBILE_MORE_BOTTOM: NavItem[] = [NAV.saves, NAV.sources, NAV.settings];
 
 const ROUTES = Object.keys(NAV) as Route[];
 

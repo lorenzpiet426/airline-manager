@@ -3,16 +3,29 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Clocks, GameClock } from '../components/StatusBar';
 import { AirlineSwitcher } from '../components/AirlineSwitcher';
+import { AreaStrip } from '../components/AreaStrip';
 import { useGame } from '../../game/store';
-import { MOBILE_TABS, MORE_ROUTES, hrefFor, type Route } from '../navigation';
+import { areaById, areaHref, areaOf, hrefFor, navItem, useRouteParam, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
+
+type Tab = 'ops' | 'map' | 'network' | 'fleet' | 'more';
 
 // Phone layout: compact header on top, content in the middle, tab bar at the bottom
 // where your thumb reaches it. Respects the iPhone notch and home indicator (safe areas).
+// Tabs: Ops, Map, the Network and Fleet areas, and More (the other areas, saves, settings).
 export function MobileShell({ route, children }: { route: Route; children: ReactNode }) {
   const { t } = useTranslation();
-  const activeTab: Route = MORE_ROUTES.includes(route) ? 'more' : route === 'livery' ? 'fleet' : route;
+  const area = areaOf(route, useRouteParam('id'));
   const game = useGame();
+  const active: Tab = route === 'map' ? 'map' : area?.id === 'ops' || area?.id === 'network' || area?.id === 'fleet' ? area.id : route === 'new' ? 'ops' : 'more';
+  const title = route === 'area' && area ? t(area.labelKey) : t(navItem(route).labelKey);
+  const tabs: { id: Tab; href: string; icon: Parameters<typeof Icon>[0]['name']; label: string }[] = [
+    { id: 'ops', href: hrefFor('ops'), icon: 'ops', label: t('nav.ops') },
+    { id: 'map', href: hrefFor('map'), icon: 'map', label: t('nav.map') },
+    { id: 'network', href: areaHref(areaById('network')!), icon: 'network', label: t('nav.network') },
+    { id: 'fleet', href: areaHref(areaById('fleet')!), icon: 'fleet', label: t('nav.fleet') },
+    { id: 'more', href: hrefFor('more'), icon: 'more', label: t('nav.more') },
+  ];
 
   return (
     <div className="mobile">
@@ -20,24 +33,20 @@ export function MobileShell({ route, children }: { route: Route; children: React
         <span className="brand__mark brand__mark--small">
           <Icon name="fleet" size={16} />
         </span>
-        <span className="mobile__title">{t(`nav.${route}`)}</span>
+        <span className="mobile__title">{title}</span>
         {game ? <GameClock compact /> : <Clocks compact />}
       </header>
       <AirlineSwitcher compact />
+      <AreaStrip route={route} />
       <main className="mobile__content">
         <CatchUpBanner />
         {children}
       </main>
       <nav className="tabbar" aria-label={t('nav.main')}>
-        {MOBILE_TABS.map((item) => (
-          <a
-            key={item.route}
-            href={hrefFor(item.route)}
-            className="tabbar__tab"
-            aria-current={item.route === activeTab ? 'page' : undefined}
-          >
-            <Icon name={item.icon} />
-            <span>{t(item.labelKey)}</span>
+        {tabs.map((tab) => (
+          <a key={tab.id} href={tab.href} className="tabbar__tab" aria-current={tab.id === active ? 'page' : undefined}>
+            <Icon name={tab.icon} />
+            <span>{tab.label}</span>
           </a>
         ))}
       </nav>

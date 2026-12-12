@@ -665,6 +665,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-11 | **Travel between African countries at the European level** (Africa's × 3 only within a country and to other continents, `AFRICA_CROSS_BORDER` 1) with **fares between African countries × 1.4** (`AFRICA_CROSS_FARE`) | Owner chose "retune Africa": travel between African countries was ≈ 3–4× too big (TAAG 5.7 m passengers vs ≈ 1.25 m real, Johannesburg–Francistown 3,900 a week); lower travel alone sank Airlink, SAA, Uganda, Air Botswana |
 | 2026-12-11 | **Fleet limits per aircraft size** for airlines whose fleet as a whole has hours to spare (`fleetFactor(world, airline, from, to)`); **SAA's cost factor 0.88** (`AIRLINE_COSTS`) | Owner asked to fix SAA's results (−18 % vs a real +4 %): its spare A320 hours hid that its 4 wide-bodies were given ≈ 40 long-haul round trips a week; the rest is its lean cost base since the 2021 restructuring |
 | 2026-12-12 | **South Africa's domestic travel fitted** (`COUNTRY_DEMAND.ZA`: JNB 1.6, CPT 1.55, DUR 0.9, HLA 0.65) and **busy modelled routes keep a quarter of the load spread** (`BUSY_FROM` 5,000 travellers a week, `BUSY_SPREAD` 0.25); SAA cost factor 0.91 | Owner asked to fix SAA's load factor: Johannesburg–Cape Town had 1.34 m travellers (real 3.3 m, IATA 2024) and Durban–Johannesburg drew a 44 %-full spread; Europe's busy routes are 77–92 % full |
+| 2026-12-12 | **Clearer layout, step 1: the game is grouped into areas** (Ops, Network, Fleet & people, Commercial, Company, World; plus Map, Saves, Data sources, Settings). The sidebar and phone tabs show areas; each area opens on an **overview** (what needs you there, key numbers, "where to look" cards saying what each place is for and when to check it); a strip at the top lists the area's screens. Phone tabs: Ops · Map · Network · Fleet · More (More = the other areas by section) | Owner: "I just press next week and follow the managers because I don't know where and what to check"; 22 screens side by side in build order. Owner chose overview-first and both devices equally, grouping left to Claude. Next steps: help for terms, a guided first game, then 5 (smaller download) and 7 (weather) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2024,6 +2025,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 111 (clearer layout, step 1: areas and overviews) ✅
+- Owner interview: plays on computer and phone alike; finds screens hard to find, too much at once, unclear terms, and
+  doesn't know what to check (presses "next week" and follows managers). Owner chose overview-first; grouping by Claude.
+- `navigation.ts`: `AREAS` (ops, network, fleet, commercial, company, world with their screens), `areaOf`, `areaHref`,
+  route `area` (`#/area?id=…`), `DESKTOP_NAV_BOTTOM`/`MOBILE_MORE_BOTTOM` (old flat lists removed). `AreaStrip`
+  (components): Overview + the area's screens above every screen of an area (not Ops/map/saves/settings).
+  `AreaScreen`: intro, "Action needed" filtered to the area (`ActionPanel` `only`/`emptyText`), key numbers per area,
+  "Where to look" cards (screens and tabs such as Crews, Slots, Fares) with what each is for and when to check it.
+  Shells: rail = areas + map; phone tabs Ops/Map/Network/Fleet/More; More lists Commercial, Company, World, then Game.
+  Texts `areas.*` and `nav.overview` (EN/DE).
+- Verified in the browser (Austrian save, desktop and phone 375 px without sideways scrolling).
+- Next layout steps: plain-language help ("?") for terms and screens, a guided first game, then trimming the busiest
+  screens (Network's 8 tabs, Ops).
 
 ### 2026-12-12 — Session 110 (SAA's load factor) ✅
 - SAA's half-empty routes were at home: Johannesburg–Cape Town had 1.34 m travellers a year (real 3.3 m) while Lanseria got

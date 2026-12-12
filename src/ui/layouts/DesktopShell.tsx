@@ -2,25 +2,26 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { StatusBar } from '../components/StatusBar';
-import { DESKTOP_NAV, DESKTOP_NAV_BOTTOM, hrefFor, type NavItem, type Route } from '../navigation';
+import { AreaStrip } from '../components/AreaStrip';
+import { AREAS, DESKTOP_NAV_BOTTOM, areaHref, areaOf, hrefFor, navItem, useRouteParam, type NavItem, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
 
 // Computer / tablet layout: an ops console with a navigation rail on the left
 // (icon-only on narrow screens, see CSS), a status bar on top and the screen in the middle.
+// The rail lists the areas of the game (plus the map); the screens of an area are in a strip above the screen.
 export function DesktopShell({ route, children }: { route: Route; children: ReactNode }) {
   const { t } = useTranslation();
-  const link = (item: NavItem) => (
-    <a
-      key={item.route}
-      href={hrefFor(item.route)}
-      className="rail__link"
-      aria-current={item.route === route ? 'page' : undefined}
-      title={t(item.labelKey)}
-    >
-      <Icon name={item.icon} />
-      <span className="rail__label">{t(item.labelKey)}</span>
+  const current = areaOf(route, useRouteParam('id'));
+  const link = (key: string, href: string, icon: NavItem['icon'], label: string, active: boolean) => (
+    <a key={key} href={href} className="rail__link" aria-current={active ? 'page' : undefined} title={label}>
+      <Icon name={icon} />
+      <span className="rail__label">{label}</span>
     </a>
   );
+  const map = navItem('map');
+  const areaLinks = AREAS.map((a) => link(a.id, areaHref(a), a.icon, t(a.labelKey), current?.id === a.id));
+  // The map sits right under Ops: it is the screen people open most besides it.
+  areaLinks.splice(1, 0, link('map', hrefFor('map'), map.icon, t(map.labelKey), route === 'map'));
 
   return (
     <div className="desktop">
@@ -34,11 +35,14 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
             <span className="brand__tagline">{t('app.tagline')}</span>
           </span>
         </div>
-        <div className="rail__group">{DESKTOP_NAV.map(link)}</div>
-        <div className="rail__group rail__group--bottom">{DESKTOP_NAV_BOTTOM.map(link)}</div>
+        <div className="rail__group">{areaLinks}</div>
+        <div className="rail__group rail__group--bottom">
+          {DESKTOP_NAV_BOTTOM.map((item) => link(item.route, hrefFor(item.route), item.icon, t(item.labelKey), item.route === route))}
+        </div>
       </nav>
       <div className="desktop__main">
         <StatusBar />
+        <AreaStrip route={route} />
         <main className="desktop__content">
           <CatchUpBanner />
           {children}

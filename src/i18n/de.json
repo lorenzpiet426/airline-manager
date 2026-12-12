@@ -32,7 +32,8 @@
     "charter": "Charter",
     "cargo": "Fracht",
     "rankings": "Rankings",
-    "achievements": "Erfolge"
+    "achievements": "Erfolge",
+    "overview": "Überblick"
   },
   "status": {
     "sim": "SIM",
@@ -4492,6 +4493,238 @@
         "name": "Kolbenmotoren",
         "text": "Ein Propellerflugzeug mit Kolbenmotoren fliegen."
       }
+    }
+  },
+  "areas": {
+    "game": "Spiel",
+    "nothingUrgent": "Hier ist gerade nichts dringend.",
+    "numbers": "Auf einen Blick",
+    "whereToLook": "Wo du nachsehen kannst",
+    "check": "Prüfen:",
+    "network": {
+      "intro": "Wohin du fliegst, wie oft, zu welchen Zeiten und Preisen. Hier wird dein Geld verdient oder verloren.",
+      "cards": {
+        "routes": {
+          "title": "Strecken",
+          "what": "Jede Strecke mit den Passagieren der letzten Woche, der Auslastung und dem Ergebnis.",
+          "check": "jede Woche. Rote Strecken verlieren Geld; Strecken über 85 % voll vertragen mehr Flüge oder höhere Preise."
+        },
+        "fares": {
+          "title": "Preise",
+          "what": "Preise je Klasse und Flug, Buchungsklassen und wie sich Flüge verkaufen.",
+          "check": "wenn eine Strecke oft unter 60 % voll ist (billiger) oder immer voll (teurer)."
+        },
+        "timetable": {
+          "title": "Flugplan",
+          "what": "Abflugzeiten aller Flüge, nach Flugzeug.",
+          "check": "wenn du Flüge oder ein Flugzeug dazunimmst oder Flüge spät abends ankommen."
+        },
+        "connections": {
+          "title": "Umsteigen",
+          "what": "Umsteiger an deinem Drehkreuz und wie gut Ankünfte und Abflüge zusammenpassen.",
+          "check": "wenn du ein Drehkreuz betreibst: Ankünfte und Abflüge sollten in Wellen kommen."
+        },
+        "slots": {
+          "title": "Slots und Nachtregeln",
+          "what": "Start- und Landerechte an vollen Flughäfen und Nachtflugverbote.",
+          "check": "bevor du volle Flughäfen wie Heathrow anfliegst. Slots, die du nicht zu 80 % nutzt, verfallen."
+        },
+        "hub": {
+          "title": "Gates und Lounges",
+          "what": "Deine Gates am Drehkreuz, Außenpositionen und Lounges.",
+          "check": "wenn das Drehkreuz wächst: Passagiere im Bus zur Außenposition bewerten dich schlechter."
+        },
+        "bases": {
+          "title": "Basen",
+          "what": "Crew-Basen außerhalb des Drehkreuzes mit eigenen Flugzeugen.",
+          "check": "wenn du Strecken willst, die nicht am Drehkreuz beginnen."
+        },
+        "rights": {
+          "title": "Verkehrsrechte",
+          "what": "Welche Länder dich wohin und wie oft fliegen lassen.",
+          "check": "bevor du außerhalb des EU-Binnenmarkts fliegst."
+        }
+      }
+    },
+    "fleet": {
+      "name": "Flotte & Personal",
+      "intro": "Deine Flugzeuge und die Menschen, die sie fliegen, warten und führen. Stillstehende Flugzeuge und fehlende Crews kosten hier am meisten Geld.",
+      "cards": {
+        "aircraft": {
+          "title": "Deine Flugzeuge",
+          "what": "Jedes Flugzeug: wo es fliegt, wie ausgelastet, Leasing oder Wert, nächster Check.",
+          "check": "jede Woche: ein Flugzeug ohne Flüge kostet Miete, ohne zu verdienen."
+        },
+        "crews": {
+          "title": "Crews und Gewerkschaften",
+          "what": "Piloten und Kabinenpersonal je Basis, Einstellungen und Schulungen, Lohnverhandlungen und Streiks.",
+          "check": "jede Woche: fehlende Crews streichen Flüge; Lohnverhandlungen können in Streiks enden."
+        },
+        "managers": {
+          "title": "Manager",
+          "what": "Deine Abteilungsleiter, ihre Vorschläge mit dem erwarteten Ertrag und ihre Bilanz.",
+          "check": "wenn Vorschläge warten. Gute Manager kannst du allein entscheiden lassen."
+        },
+        "getAircraft": {
+          "title": "Flugzeuge beschaffen",
+          "what": "Leasen, gebraucht kaufen oder neu bestellen.",
+          "check": "wenn deine Flugzeuge voll sind und Strecken sich lohnen würden, oder ein Leasing endet."
+        },
+        "maintenance": {
+          "title": "Wartung",
+          "what": "Geplante Checks je Flugzeug und dein eigener Hangar.",
+          "check": "ab und zu: schwere Checks nehmen ein Flugzeug für Wochen weg, am besten in der ruhigen Saison."
+        },
+        "cabins": {
+          "title": "Kabinen",
+          "what": "Deine Standard-Sitzpläne je Flugzeugtyp.",
+          "check": "wenn ein neuer Typ dazukommt oder Passagiere eine Klasse schlecht bewerten."
+        },
+        "livery": {
+          "title": "Bemalung",
+          "what": "Gestalte die Farben deiner Flugzeuge.",
+          "check": "wann du willst: an den Zahlen ändert es nichts."
+        }
+      }
+    },
+    "commercial": {
+      "name": "Vertrieb",
+      "intro": "Wie du verkaufst: dein Geschäftsmodell, Vielflieger, Partner und Geschäft neben Linienpassagieren (Charter und Fracht).",
+      "cards": {
+        "business": {
+          "title": "Geschäftsmodell",
+          "what": "Netzwerk, Regional, Ferien oder Billig, und die Hebel dahinter (Gebühren, Sitze, Service).",
+          "check": "wenn du neben billigeren Konkurrenten dauernd Geld verlierst."
+        },
+        "loyalty": {
+          "title": "Vielfliegerprogramm",
+          "what": "Mitglieder, Stufen, Punkte und was das Programm kostet.",
+          "check": "alle paar Monate: Mitglieder wählen dich öfter."
+        },
+        "alliances": {
+          "title": "Allianzen und Codeshares",
+          "what": "Einer Allianz beitreten oder Codeshares mit anderen Airlines.",
+          "check": "sobald du ein Drehkreuz und einen guten Ruf hast: Partner bringen Umsteiger."
+        },
+        "charter": {
+          "title": "Charter",
+          "what": "Anfragen von Reiseveranstaltern, Gruppen und anderen Airlines, und deine Verträge.",
+          "check": "jede Woche oder zwei: Anfragen schließen nach ein paar Wochen."
+        },
+        "cargo": {
+          "title": "Fracht",
+          "what": "Fracht in deinen Passagierflugzeugen, Frachter und Frachtverträge.",
+          "check": "ab und zu: Fracht bringt ein paar Prozent Umsatz."
+        }
+      }
+    },
+    "company": {
+      "name": "Unternehmen",
+      "intro": "Das Geld und die Eigentümer: Abschluss, Kasse, Kredite, Aktien und der Aufsichtsrat, der dich als CEO beurteilt.",
+      "cards": {
+        "finance": {
+          "title": "Finanzen",
+          "what": "Gewinn und Verlust, Bilanz, Kredite, Treibstoffsicherung, Klimakosten und Steuern.",
+          "check": "jede Woche: das Ergebnis; die Kasse darf nie lange unter null fallen."
+        },
+        "board": {
+          "title": "Aufsichtsrat",
+          "what": "Die Ziele deiner Eigentümer und ihr Vertrauen in dich.",
+          "check": "nach jeder Quartalsprüfung: unter 40 wirst du verwarnt, unter 20 kannst du entlassen werden."
+        },
+        "shares": {
+          "title": "Aktien",
+          "what": "Aktienkurs, Aktionäre, Börsengang, Dividenden.",
+          "check": "wenn du Geld für Wachstum brauchst oder es der Airline gut geht."
+        },
+        "group": {
+          "title": "Konzern",
+          "what": "Deine Töchter (eigene Marken): Geld und Flugzeuge zwischen ihnen verschieben.",
+          "check": "wenn du mehr als eine Airline führst."
+        },
+        "investments": {
+          "title": "Andere Airlines",
+          "what": "Aktien börsennotierter Airlines kaufen, sie übernehmen oder fusionieren.",
+          "check": "wenn du Geld übrig hast und durch Zukäufe wachsen willst."
+        }
+      }
+    },
+    "world": {
+      "name": "Welt",
+      "intro": "Alles um dich herum: andere Airlines, Flugzeugtypen, Geschichte, Ranglisten und deine Erfolge.",
+      "cards": {
+        "rankings": {
+          "title": "Ranglisten",
+          "what": "Wo du unter den Airlines der Welt stehst, und die jährlichen Preise.",
+          "check": "ab und zu: es zeigt, wie du im Vergleich dastehst."
+        },
+        "airlines": {
+          "title": "Airlines",
+          "what": "Jede Airline im Spiel mit Flotte und Netz.",
+          "check": "bevor du eine Strecke eröffnest: wer fliegt dort schon?"
+        },
+        "aircraft": {
+          "title": "Flugzeugtypen",
+          "what": "Jeder Flugzeugtyp mit Reichweite, Sitzen, Kosten und Dienstjahren.",
+          "check": "bevor du ein neues Flugzeug wählst."
+        },
+        "achievements": {
+          "title": "Erfolge",
+          "what": "Meilensteine deiner Karriere, mit Fortschritt.",
+          "check": "wann du willst."
+        },
+        "history": {
+          "title": "Geschichte",
+          "what": "Treibstoffpreise, Währungen, Luftverkehr und echte Ereignisse seit 1970.",
+          "check": "wenn dich ein Ereignis trifft und du wissen willst, warum."
+        }
+      }
+    },
+    "f": {
+      "routes": "Strecken",
+      "load": "Auslastung letzte Woche",
+      "best": "Beste Strecke",
+      "worst": "Schwächste Strecke",
+      "fullest": "Vollste Strecke",
+      "emptiest": "Leerste Strecke",
+      "flying": "Flugzeuge im Dienst",
+      "idle": "Flugzeuge ohne Flüge",
+      "arriving": "Kommen in 30 Tagen",
+      "ordered": "Bestellt / später",
+      "pilots": "Piloten",
+      "cabin": "Kabinenpersonal",
+      "training": "In Einstellung oder Schulung",
+      "proposals": "Wartende Vorschläge",
+      "model": "Geschäftsmodell",
+      "extras": "Zusatzerlöse letzte Woche",
+      "members": "Vielflieger-Mitglieder",
+      "alliance": "Allianz",
+      "charter": "Charter und ACMI letzte Woche",
+      "cargo": "Fracht letzte Woche",
+      "none": "keine",
+      "allianceStatus": {
+        "applied": "{{alliance}}: beworben",
+        "invited": "{{alliance}}: eingeladen",
+        "joining": "{{alliance}}: im Beitritt",
+        "member": "{{alliance}}: Mitglied",
+        "rejected": "{{alliance}}: abgelehnt"
+      },
+      "allianceName": {
+        "star": "Star Alliance",
+        "oneworld": "oneworld",
+        "skyteam": "SkyTeam",
+        "own": "Eigene Allianz"
+      },
+      "cash": "Kasse",
+      "result": "Ergebnis letzte Woche",
+      "margin": "Marge letzte Woche",
+      "confidence": "Vertrauen des Aufsichtsrats",
+      "sharePrice": "Aktienkurs",
+      "notListed": "nicht an der Börse",
+      "year": "Jahr",
+      "achievements": "Erfolge",
+      "awards": "Gewonnene Preise",
+      "medals": "Szenario-Medaillen"
     }
   }
 }
