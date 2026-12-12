@@ -64,9 +64,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
-        // The world data chunk is ~1.4 MB; allow precaching it so the map works offline.
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,json}'],
+        // The biggest data file (networks.json) is ~5.3 MB; allow precaching it so the game works offline.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         runtimeCaching: [
           {
             // Map label fonts from OpenFreeMap: keep them once downloaded.

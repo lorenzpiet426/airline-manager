@@ -22,6 +22,9 @@ import { decodeSave, encodeSave, summarize, type SaveSummary } from '../persiste
 import type { GameState } from '../engine/state';
 import { fromDate, MINUTES_PER_DAY, simTime, toDate, type SimTime } from '../engine/time';
 import { awaySummary, markAway } from '../engine/away';
+import { dataFile } from '../data/dataFile';
+import airportsUrl from '../data/generated/airports.json?url';
+import countriesUrl from '../data/generated/countries.json?url';
 import type { AwayReport, EngineSnapshot, Speed } from './protocol';
 
 const TICK_MS = 100;
@@ -53,15 +56,15 @@ let away: AwayReport | null = null;
 
 function loadWorld(): Promise<WorldProvider> {
   worldPromise ??= Promise.all([
-    import('../data/generated/airports.json'),
-    import('../data/generated/countries.json'),
+    dataFile<Airport[]>(airportsUrl),
+    dataFile<Record<string, Country>>(countriesUrl),
     loadRealAirlines(),
     loadFxHistory(),
     loadAirportHistory(),
   ]).then(([airports, countries, realAirlines, fxHistory, airportHistory]) => {
     const at = worldCache({
-      airports: airports.default as Airport[],
-      countries: countries.default as unknown as Record<string, Country>,
+      airports,
+      countries,
       realAirlines,
       fxHistory,
       airportHistory,

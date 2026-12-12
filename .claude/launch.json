@@ -4,8 +4,26 @@
     {
       "name": "dev",
       "runtimeExecutable": "/Users/lpiet1/.local/node/bin/node",
-      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--host", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--host",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
+    },
+    {
+      "name": "preview",
+      "runtimeExecutable": "/Users/lpiet1/.local/node/bin/node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
     }
   ]
 }

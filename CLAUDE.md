@@ -669,6 +669,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-12 | **Clearer layout, step 2: help** — a **glossary** of 68 airline terms (plain words + how real airlines use them, with real figures), **tappable terms** (dotted underline, popup, link to the glossary) and a **"?" guide on every screen** (what it is for, how to read it, what good looks like, usual next step) | Owner choice (all recommended) |
 | 2026-12-12 | **Clearer layout, step 3: guided game** — a **first-steps checklist** on Ops (founders' plans, first aircraft, crews, first route, let time run, first full week, read the result; each ticks itself off, explains why, and "Show me" opens the screen and highlights what to press), then a **weekly routine** (result, losing routes, full routes, idle aircraft, crews, proposals, cash: amber when it needs you, ✓ when looked at this week); **on for new start-ups**, off for takeovers and scenarios, switchable in Settings per game | Owner choice (all recommended) |
 | 2026-12-12 | **Clearer layout, step 4: busy screens split** — Network's 8 tabs → 5 screens in its area strip (Routes · Timetable · Fares · Hub & bases (connections, gates and lounges, bases) · Slots & rights); Fleet's 7 tabs → My fleet · Get aircraft (lease / buy used / order new) · Cabins & maintenance · Crews (next to Management and Livery); Ops below the overview 7 tabs → 4 (Key figures · Today (departures + ops control) · Messages (yours / world news) · World and reputation); the airline card left Ops, the device checklist moved to Settings | Owner choice (all recommended) |
+| 2026-12-12 | **Smaller download: data files shipped once** as plain `.json` (`dataFile` fetch, shared by the screens and the engine worker; all precached for offline play, limit 8 MB per file); download 5.2 → 3.9 MB, on the phone 25.6 → 18.0 MB | Owner choice (recommended; keep full offline play). Each data file was built into both the screens and the worker |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2028,6 +2029,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-12 — Session 115 (smaller download) ✅
+- `src/data/dataFile.ts` (`dataFile(url)` = fetch + JSON); data imported as `./generated/x.json?url` in realAirlinesData,
+  world.ts, engine.worker.ts, fxHistory, airportHistory (same hashed file for both builds, so one download). Tests import
+  the JSON files directly and never call these loaders. Small statically imported tables (CPI, fuel, rates, economy) stay
+  in the code. Workbox precaches `json` too (`maximumFileSizeToCacheInBytes` 8 MB: networks.json is 5.3 MB).
+- Download (gzip) 5.15 → 3.94 MB, unpacked 25.6 → 18.0 MB. Plain JSON repeats field names, so less than the 3.2 MB first
+  estimated; the next win would be a slimmer networks.json (e.g. drop `false`/`null` fields in the pipeline).
+- `.claude/launch.json` has a `preview` server (built game on port 4173). Checked there: takeover started, weeks played,
+  all 13 data files in the offline cache, and the game loads and plays with the server stopped.
+- **Next:** feature 7 (detailed weather).
 
 ### 2026-12-12 — Session 114 (clearer layout, step 4: busy screens split) ✅
 - New routes `timetable`, `fares`, `hub`, `rules` (NetworkScreen `page`, sub-tabs `?tab=connections|gates|bases`,

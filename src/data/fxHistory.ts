@@ -3,13 +3,15 @@
 // Loaded lazily (≈ 200 kB): the History screen now, historical start years in Phase 5.3.
 import { DOLLAR_BOOKS_UNTIL, LEGACY_CURRENCIES, OLD_UNITS } from './currencyHistory';
 import { bookCurrencyFor } from './currencies';
+import { dataFile } from './dataFile';
+import fxUrl from './generated/fx-history.json?url';
 
 export interface FxHistory {
   start: string;
   perUsd: Record<string, (number | null)[]>;
 }
 
-export const loadFxHistory = async (): Promise<FxHistory> => (await import('./generated/fx-history.json')).default as FxHistory;
+export const loadFxHistory = (): Promise<FxHistory> => dataFile<FxHistory>(fxUrl);
 
 /** Index of a month in the history (0 = its first month), clamped. */
 export function monthOf(fx: FxHistory, date: Date): number {

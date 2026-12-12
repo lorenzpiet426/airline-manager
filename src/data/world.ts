@@ -1,6 +1,10 @@
 // Loads the static world database on demand (~4 MB, ~0.6 MB compressed), so it is not part of the first page load.
 import { useEffect, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
+import { dataFile } from './dataFile';
+import airportsUrl from './generated/airports.json?url';
+import countriesUrl from './generated/countries.json?url';
+import basemapUrl from './generated/basemap.json?url';
 import type { Airport, Country } from './types';
 
 /** Coastlines and land borders for the map (Natural Earth, built by tools/build-basemap.ts). */
@@ -21,16 +25,15 @@ let worldPromise: Promise<World> | null = null;
 export function loadWorld(): Promise<World> {
   // The three files download in parallel.
   worldPromise ??= Promise.all([
-    import('./generated/airports.json'),
-    import('./generated/countries.json'),
-    import('./generated/basemap.json'),
-  ]).then(([airports, countries, basemap]) => {
-    const list = airports.default as Airport[];
+    dataFile<Airport[]>(airportsUrl),
+    dataFile<Record<string, Country>>(countriesUrl),
+    dataFile<Basemap>(basemapUrl),
+  ]).then(([list, countries, basemap]) => {
     return {
       airports: list,
       airportById: new Map(list.map((a) => [a.id, a])),
-      countries: countries.default as Record<string, Country>,
-      basemap: basemap.default as unknown as Basemap,
+      countries,
+      basemap,
     };
   });
   return worldPromise;

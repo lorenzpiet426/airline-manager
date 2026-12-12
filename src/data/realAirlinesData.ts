@@ -1,30 +1,31 @@
 // Loads the real airline data files on demand (≈ 7 MB, ≈ 1.3 MB compressed) and builds the engine's view of them.
 // Used by the engine worker (competition) and by the screens (route planner, airline pages).
 import { buildRealAirlines, type RealAirlines } from '../engine/realAirlines';
+import { dataFile } from './dataFile';
+import airlinesUrl from './generated/airlines.json?url';
+import networksUrl from './generated/networks.json?url';
+import airlineDetailsUrl from './generated/airline-details.json?url';
+import registersUrl from './generated/registers.json?url';
+import routesEurostatUrl from './generated/routes-eurostat.json?url';
+import airlineHistoryUrl from './generated/airline-history.json?url';
+import routesBtsUrl from './generated/routes-bts.json?url';
+import routesEurostatWinterUrl from './generated/routes-eurostat-winter.json?url';
+
 
 let promise: Promise<RealAirlines> | null = null;
 
 export function loadRealAirlines(): Promise<RealAirlines> {
   promise ??= Promise.all([
-    import('./generated/airlines.json'),
-    import('./generated/networks.json'),
-    import('./generated/airline-details.json'),
-    import('./generated/registers.json'),
-    import('./generated/routes-eurostat.json'),
-    import('./generated/airline-history.json'),
-    import('./generated/routes-bts.json'),
-    import('./generated/routes-eurostat-winter.json'),
+    dataFile<never>(airlinesUrl),
+    dataFile<never>(networksUrl),
+    dataFile<never>(airlineDetailsUrl),
+    dataFile<never>(registersUrl),
+    dataFile<never>(routesEurostatUrl),
+    dataFile<never>(airlineHistoryUrl),
+    dataFile<never>(routesBtsUrl),
+    dataFile<never>(routesEurostatWinterUrl),
   ]).then(([airlines, networks, details, registers, eurostat, history, bts, winter]) =>
-    buildRealAirlines(
-      airlines.default as never,
-      networks.default as never,
-      details.default as never,
-      registers.default as never,
-      eurostat.default,
-      history.default as never,
-      bts.default as never,
-      winter.default,
-    ),
+    buildRealAirlines(airlines, networks, details, registers, eurostat, history, bts, winter),
   );
   return promise;
 }
