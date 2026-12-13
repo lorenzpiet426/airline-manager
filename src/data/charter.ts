@@ -193,3 +193,18 @@ export function referenceType(seats: number): string {
 
 /** Kinds of groups that book a whole aircraft for one trip (ad-hoc charters). */
 export type AdhocClient = 'sports' | 'incentive' | 'event' | 'cruise' | 'pilgrims';
+
+// ─── Head of charter and wet-lease sales (2026-12-13) ──────────────────────────
+// Real airlines sell charter and ACMI flying through a sales team: big ones at leisure airlines (Condor, TUIfly, Smartwings
+// and the like run whole charter departments), small ones at network airlines. Without such a head the head of revenue
+// answers the occasional request, judging less well and looking at fewer.
+/** Prices the head tries, as shares of the client's reference price. */
+export const BID_STEPS = [0.88, 0.92, 0.96, 1.0, 1.04, 1.08] as const;
+/** Requests a head looks at a week: base + per star; the head of revenue standing in looks at one or two. */
+export const CHARTER_LOOKS = { base: 2, perStar: 1, standIn: 1 } as const;
+/** A head of revenue standing in judges like a head with this many stars less. */
+export const STAND_IN_PENALTY = 1;
+/** Departure times tried within a client's window (minutes). */
+export const BID_TIME_STEP = 30;
+/** Prices with less chance to win than this aren't worth proposing. */
+export const MIN_WIN_CHANCE = 0.05;

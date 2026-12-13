@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { charterReview } from './charterSales';
 import { bucketPriceReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
@@ -236,7 +237,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', charter: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
       candidates: [],
       proposals: [],
       decisions: [],
@@ -263,7 +264,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
  * The heads of department working for an airline: its own, and for a subsidiary the parent's where it has none of its
  * own (2026-12-08: a group's network, fleet and revenue departments plan for all its airlines, as at Lufthansa Group).
  */
-const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet', 'cargo']);
+const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet', 'cargo', 'charter']);
 export function headsOf(state: GameState, airline: Airline): Partial<Record<Department, Manager>> {
   const parent = airline.parentId ? state.airlines[airline.parentId] : undefined;
   const own = Object.fromEntries(Object.entries(airline.mgmt?.heads ?? {}).filter(([, m]) => m)) as Partial<Record<Department, Manager>>;
@@ -1552,6 +1553,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     // Departments added later (games from before them): they wait for the player's OK.
     mg.delegation.product ??= 'approve';
     mg.delegation.cargo ??= 'approve';
+    mg.delegation.charter ??= 'approve';
     actedToday = proposedToday = 0;
     // Salaries (an overhead of the day).
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
@@ -1577,6 +1579,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
         revenueReview(state, world, airline, h.revenue);
         limitReview(state, world, airline, h.revenue);
       }
+      // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
+      charterReview(state, world, airline);
       if (h.hr) hrReview(state, world, airline);
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).

@@ -549,7 +549,7 @@ function rivalName(state: GameState, world: EngineWorld, tender: CharterTender):
 }
 
 /** The best rival offer, as the client sees it (its price after trust). */
-function bestRival(state: GameState, tender: CharterTender): { price: number; seen: number } {
+export function bestRival(state: GameState, tender: CharterTender): { price: number; seen: number } {
   const n = 2 + Math.floor(h01(state, `${tender.id}|rivals`) * 3);
   let best = { price: Infinity, seen: Infinity };
   for (let i = 0; i < n; i++) {

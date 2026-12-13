@@ -4,6 +4,7 @@
 // whether they support it or have concerns, and why. They may be wrong: a head misjudges more often the lower their
 // skill. Once a month the heads meet: each brings the most pressing matter of their department, and the report lists
 // what is planned for the coming months and what waits for the CEO.
+import { isCargoKind } from './charter';
 import { cargoChannel } from './cargo';
 import { getAircraftType } from '../data/aircraft';
 import { JUDGEMENT_NOISE, type Department } from '../data/managers';
@@ -230,6 +231,13 @@ function items(state: GameState, world: EngineWorld, airline: Airline): MeetingI
   if (!heads.cargo) add('cargo', channel.kind === 'group' ? 'noHeadGroup' : 'noHead', 'info', { name: channel.name });
   else if (cargoCap) add('cargo', 'load', cargoT / cargoCap < 0.15 ? 'caution' : 'normal', { share: Math.round((cargoT / cargoCap) * 100), tonnes: Math.round(cargoT) });
   else add('cargo', 'quiet', 'normal');
+  // Charter and wet-lease sales (2026-12-13): open requests nobody has bid for, contracts flying or signed.
+  const open = Object.values(state.charter?.tenders ?? {}).filter((t) => t.airlineId === airline.id && !t.bid && !isCargoKind(t.kind)).length;
+  const contracts = Object.values(state.charter?.contracts ?? {}).filter((c) => c.airlineId === airline.id && !isCargoKind(c.kind) && (c.status === 'upcoming' || c.status === 'live')).length;
+  if (!heads.charter) add('charter', 'noHead', 'info');
+  else if (open) add('charter', 'open', 'info', { count: open });
+  else if (contracts) add('charter', 'contracts', 'normal', { count: contracts });
+  else add('charter', 'quiet', 'normal');
   // Operations: last month's punctuality.
   const last = last0;
   const flights = Object.values(last?.routes ?? {}).reduce((n, s) => n + (s.opsFlights ?? 0), 0);

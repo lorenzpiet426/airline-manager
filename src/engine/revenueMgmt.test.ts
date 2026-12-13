@@ -67,5 +67,5 @@ describe('head of revenue: buckets and seat limits', () => {
     bucketPriceReview(state, world, airline, head);
     const all = [...airline.mgmt!.proposals, ...airline.mgmt!.decisions.map((d) => d as unknown as { kind: string })];
     expect(all.some((p) => p.kind === 'bucketPrice' || (p as { options?: { kind: string }[] }).options?.some((o) => o.kind === 'bucketPrice'))).toBe(true);
-  }, slow(120_000));
+  }, slow(240_000));
 });

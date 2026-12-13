@@ -19,6 +19,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { unionName } from '../fleet/Unions';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { clientLabel } from '../game/charterText';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 
@@ -79,6 +80,15 @@ export function useProposalText() {
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
     }
     if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
+    if (p.kind === 'charterBid') {
+      const kind = String(q.kind);
+      const where = kind === 'acmi' ? t('charter.acmiAt', { base: q.origin }) : `${q.origin}–${q.destination}`;
+      return t(q.registration ? 'mgmt.proposal.charterBid' : 'mgmt.proposal.charterBidBlock', {
+        ...q,
+        what: `${t(`charter.kind.${kind}`)} ${where}`,
+        client: clientLabel(t, language, String(q.client ?? ''), q.who),
+      });
+    }
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
     if (p.kind === 'serviceChange')
       return t('mgmt.proposal.serviceChange', { cls: t(`cabin.class.${q.cls}`), band: t(`onboard.band.${q.band}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
@@ -403,6 +413,8 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
               ? t('mgmt.noHeadHr')
               : dept === 'operations'
                 ? t('mgmt.noHeadOps')
+                : dept === 'charter'
+                  ? t('mgmt.noHeadCharter')
                 : dept === 'cargo'
                   ? t(cargoChannel(game, airline).kind === 'group' ? 'mgmt.noHeadCargoGroup' : 'mgmt.noHeadCargo', { name: cargoChannel(game, airline).name })
                   : t('mgmt.noHead')}
