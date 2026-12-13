@@ -1442,12 +1442,12 @@
       "maintenance": "Technik",
       "hr": "Personal",
       "operations": "Einsatzsteuerung (OCC)",
-      "product": "Produkt (Kabinen)",
+      "product": "Produkt (Kabinen) Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten.",
       "cargo": "Fracht"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
-      "revenue": "Prüft jede Woche ein paar Strecken (mehr mit einer besseren Leitung) und schlägt Preise vor, die mehr einbringen sollten.",
+      "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
@@ -1572,6 +1572,8 @@
       "winter_sublease": "{{registration}} ({{type}}) für den Winter an eine Airline auf der anderen Erdhalbkugel untervermieten.",
       "winter_acmi": "{{registration}} ({{type}}) mit Crews für den Winter an {{client}} vermieten (Wet-Lease).",
       "onboardFit": "WLAN und Unterhaltung für die {{type}}-Flotte ({{aircraft}} Flugzeuge): {{wifi}}, {{ife}}, eingebaut beim nächsten großen Check jedes Flugzeugs.",
+      "bucketLimits": "{{cls}} auf {{route}}: die Buchungsklasse {{bucket}} darf {{to}} % der Sitze verkaufen (jetzt {{from}} %). Auslastung {{lfFrom}} % → {{lfTo}} %.",
+      "bucketPrice": "{{cls}}, alle Strecken: Buchungsklasse {{bucket}} zu {{to}} % des Klassentarifs (jetzt {{from}} %), getestet auf deinen {{routes}} stärksten Strecken.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
@@ -1649,6 +1651,7 @@
       "marketPax": "Reisende pro Woche",
       "fare": "Tarif (vom Markt)",
       "revenueUsd": "Umsatzänderung pro Woche",
+      "paxWeek": "Passagiere pro Woche",
       "flightsChanged": "Geänderte Flüge",
       "count": "Anzahl Flugzeuge",
       "routes": "Erste Strecken",

@@ -99,3 +99,13 @@ export const VOLUNTEER_UNHAPPY = 3;
  * full flights left seats empty from no-shows (share of seats) without denied boardings. */
 export const DENIED_TOO_MANY = 0.0015;
 export const EMPTY_FROM_NO_SHOWS = 0.025;
+
+// ─── Head of revenue: buckets and seat limits (2026-12-13) ─────────────────────
+/** What one more passenger costs on top of the flight (passenger charges, handling, catering, sales): a rough average of
+ * the game's own route costs, used only to weigh more passengers at lower prices against fewer at higher ones. */
+export const PAX_COST_USD = { short: 25, long: 70 } as const;
+/** Changes the head of revenue tries for a cheap bucket's seat limit (× today's) and for a bucket's price. */
+export const LIMIT_STEPS = [0, 0.5, 0.75, 1.5, 2] as const;
+export const PRICE_STEPS = [-0.1, -0.05, 0.05, 0.1] as const;
+/** Minimum gain worth a proposal (share of the class's weekly revenue). */
+export const RM_MIN_GAIN = 0.005;

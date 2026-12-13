@@ -1442,12 +1442,12 @@
       "maintenance": "Maintenance",
       "hr": "Human resources",
       "operations": "Operations control (OCC)",
-      "product": "Product (cabins)",
+      "product": "Product (cabins) Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months.",
       "cargo": "Cargo"
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
-      "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more.",
+      "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
@@ -1572,6 +1572,8 @@
       "winter_sublease": "Sub-lease {{registration}} ({{type}}) to an airline in the other hemisphere for the winter.",
       "winter_acmi": "Wet-lease {{registration}} ({{type}}) with crews to {{client}} for the winter.",
       "onboardFit": "Wi-Fi and entertainment for the {{type}} fleet ({{aircraft}} aircraft): {{wifi}}, {{ife}}, fitted with each aircraft's next heavy check.",
+      "bucketLimits": "{{cls}} on {{route}}: let the {{bucket}} bucket sell {{to}} % of the seats (now {{from}} %). Seats filled {{lfFrom}} % → {{lfTo}} %.",
+      "bucketPrice": "{{cls}}, all routes: price the {{bucket}} bucket at {{to}} % of the class fare (now {{from}} %), tried on your {{routes}} busiest routes.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
@@ -1649,6 +1651,7 @@
       "marketPax": "Travellers a week",
       "fare": "Fare (of market)",
       "revenueUsd": "Revenue change a week",
+      "paxWeek": "Passengers a week",
       "flightsChanged": "Flights changed",
       "count": "Number of aircraft",
       "routes": "First routes",

@@ -2546,3 +2546,15 @@ Found and fixed:
 
 Checked and kept: start-up boards at full confidence through losses in years 1–2 (investors expect them); Vienna network
 start-ups lose a little (Austrian's home market); the leisure start-up earns most (summer charters + scheduled sun routes).
+
+## Head of revenue: fare buckets and seat limits (2026-12-13)
+
+No new data. The head of revenue now does what revenue-management departments mostly do besides setting fare levels:
+seat limits per booking class and route ("inventory control"), and the price ladder of the classes (textbook model:
+Talluri & van Ryzin, "The Theory and Practice of Revenue Management", 2004). Each setting is tried in the game's own
+booking model (`trialSales`: a week of flights sold from scratch along the booking curves) and weighed as revenue less
+≈ US$ 25 (short-haul) / 70 (long-haul) per extra passenger for charges, handling, catering and sales (`PAX_COST_USD`, a
+rough average of the game's route costs). Austrian today: full business cabins to New York, Tokyo and Montréal sell
+fewer Saver seats (≈ +US$ 50–65 k a week each), half-empty economy to Los Angeles, Chicago and Shanghai more.
+Bucket prices are tried on the busiest routes and scaled to the network (at most 3×); like the rest of the booking model
+they don't change which airline travellers pick, only whether they buy.

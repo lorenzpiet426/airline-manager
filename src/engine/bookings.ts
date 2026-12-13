@@ -555,3 +555,85 @@ export function setOverbooking(state: GameState, airlineId: string, routeId: str
   } else (airline.overbook ??= {})[cls] = level;
   return null;
 }
+
+// ─── What-if sales for the head of revenue (2026-12-13) ───────────────────────────
+
+export interface SalesTrial {
+  /** Revenue of the class's flights this week (USD, at the class's fare and the buckets' prices). */
+  revenueUsd: number;
+  /** Passengers sold. */
+  pax: number;
+  /** Seats on sale. */
+  seats: number;
+}
+
+/**
+ * One week of a route's flights in a class sold from scratch with the given buckets and seat limits (what the booking
+ * system would do over the weeks before departure with this week's travellers; no season or ramp-up). Used by the head
+ * of revenue to compare settings; the game itself is left as it was.
+ */
+export function trialSales(
+  state: GameState,
+  world: EngineWorld,
+  route: Route,
+  cls: CabinClass,
+  setting: { limits?: Record<string, number | null> | null; buckets?: FareBucket[] } = {},
+): SalesTrial {
+  const airline = state.airlines[route.airlineId];
+  const demand = routeForecast(state, world, route);
+  const long = route.distanceKm > 4000;
+  const open = salesOpenDays(route.distanceKm);
+  const days = [open, 90, 75, 60, 45, 35, 28, 21, 17, 14, 10, 7, 5, 3, 2, 1, 0].filter((d) => d <= open);
+  // Put the trial's setting in place, sell, put the old one back.
+  const hadLimits = route.bucketLimits?.[cls];
+  const hadObject = !!route.bucketLimits;
+  const hadFares = !!airline?.fares;
+  const hadBuckets = airline?.fares?.[cls];
+  if (setting.limits !== undefined) {
+    if (setting.limits === null) {
+      if (route.bucketLimits) delete route.bucketLimits[cls];
+    } else (route.bucketLimits ??= {})[cls] = setting.limits;
+  }
+  if (setting.buckets && airline) (airline.fares ??= {})[cls] = setting.buckets;
+  const out: SalesTrial = { revenueUsd: 0, pax: 0, seats: 0 };
+  try {
+    for (const pair of pairsOfRoute(state, route.id)) {
+      const flights = Math.max(1, [...Array(7).keys()].filter((d) => pair.days & (1 << d)).length);
+      for (const dir of [0, 1] as const) {
+        const fd = demand.get(`${pair.id}:${dir}`);
+        const d = fd?.classes[cls];
+        if (!fd || !d) continue;
+        const cap = capacity(state, pair.aircraftId, fd, airline?.loyalty?.awardRate ?? 0);
+        const rec: BookingRecord = { airlineId: route.airlineId, routeId: route.id, key: `${pair.id}:${dir}`, dep: 0, cap, sold: {}, transfer: {}, value: {}, curve: {}, last: 0 };
+        let before = Infinity;
+        for (const left of days) {
+          for (const segment of ['transfer', 'leisure', 'business'] as const) {
+            const share = (before === Infinity ? 1 : bookedWithin(segment, long, before)) - bookedWithin(segment, long, left);
+            const atFare = segment === 'business' ? d.business : segment === 'transfer' ? d.transfer : d.leisure;
+            sell(rec, route, airline, cls, segment, (atFare / Math.max(0.05, willingToPay(segment, 1))) * share, left);
+          }
+          before = left;
+        }
+        const pax = Object.values(rec.sold[cls] ?? {}).reduce((n, x) => n + x, 0);
+        const transfer = rec.transfer[cls] ?? 0;
+        const avg = pax > 0 ? (rec.value[cls] ?? 0) / pax : 0;
+        // Transfer passengers pay their prorated share of the through fare at the same bucket level.
+        out.revenueUsd += flights * ((pax - transfer) * avg * d.fareUsd + transfer * avg * d.fareUsd * d.transferYield);
+        out.pax += flights * pax;
+        out.seats += flights * (cap[CLASS_INDEX[cls]] ?? 0);
+      }
+    }
+  } finally {
+    if (setting.limits !== undefined) {
+      if (hadLimits) (route.bucketLimits ??= {})[cls] = hadLimits;
+      else if (route.bucketLimits) delete route.bucketLimits[cls];
+      if (!hadObject) delete route.bucketLimits;
+    }
+    if (setting.buckets && airline) {
+      if (hadBuckets) airline.fares![cls] = hadBuckets;
+      else delete airline.fares?.[cls];
+      if (!hadFares) delete airline.fares;
+    }
+  }
+  return out;
+}

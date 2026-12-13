@@ -265,10 +265,12 @@ function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m
 /** The onboard part of the head of product's monthly review. */
 export function onboardReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const month = toDate(state.time).getUTCMonth();
-  if (month === 0 || month === 6) {
+  // Hardware every four months, the service menu in the other months (was twice a year each until 2026-12-13: the
+  // owner hardly ever saw the head of product's onboard advice).
+  if (month % 4 === 0) {
     const byType = new Map<string, Aircraft[]>();
     for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId))) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
     hardwareReview(state, world, airline, m, byType);
   }
-  if (month === 3 || month === 9) serviceReview(state, world, airline, m);
+  else serviceReview(state, world, airline, m);
 }

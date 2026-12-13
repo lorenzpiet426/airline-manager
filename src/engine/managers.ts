@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { bucketPriceReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
@@ -1572,7 +1573,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     const h = headsOf(state, airline);
     if (date.getUTCDay() === 1) {
-      if (h.revenue) revenueReview(state, world, airline, h.revenue);
+      if (h.revenue) {
+        revenueReview(state, world, airline, h.revenue);
+        limitReview(state, world, airline, h.revenue);
+      }
       if (h.hr) hrReview(state, world, airline);
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
@@ -1587,6 +1591,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       delete mg.recheckOpen;
       idleAircraftIdeas(state, world, airline, h.network);
     }
+    if (day === 12 && h.revenue) bucketPriceReview(state, world, airline, h.revenue);
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
     // The monthly management meeting (2026-12-08), once last month is filed.
