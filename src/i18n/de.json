@@ -43,7 +43,8 @@
     "rules": "Slots & Rechte",
     "acquire": "Flugzeuge holen",
     "maintenance": "Kabinen & Wartung",
-    "crews": "Crews"
+    "crews": "Crews",
+    "week": "Wochenrückblick"
   },
   "status": {
     "sim": "SIM",
@@ -5361,6 +5362,11 @@
         "read": "Jede Basis zeigt Crews, die du hast und brauchst, je Flugzeugfamilie; rot = zu wenig (Flüge fallen aus). Leute in Ausbildung stehen mit dem Tag, an dem sie fertig sind. Dienstzeiten und Bereitschaft: wie deine Flüge nach den EU-Regeln besetzt sind, Hotelnächte und Bereitschafts-Crews je Basis.",
         "good": "Keine fehlenden Crews, eine kleine Reserve, Verträge, die nicht in deiner Hochsaison enden.",
         "next": "Vor neuen Flugzeugen einstellen oder schulen (etwa 7 Wochen); Leih-Crews füllen kurze Lücken zu Mehrkosten."
+      },
+      "week": {
+        "what": "Ein kurzer Bericht über die letzte Spielwoche: das Ergebnis und warum es sich verändert hat, was einen Blick wert ist, Entscheidungen und ihre Wirkung, Schritte der Konkurrenz und Weltereignisse.",
+        "read": "Die Ursachen sind nach Größe sortiert; zusammen ergeben sie die Veränderung des Ergebnisses. Grün hat geholfen, rot geschadet. Mit den Pfeilen liest du frühere Wochen.",
+        "next": "Öffne, was einen Blick wert ist, und spiele dann die nächste Woche."
       }
     }
   },
@@ -5668,5 +5674,79 @@
       "orderBlocked": "Dieser Typ kann gerade nicht bestellt werden.",
       "nothingToAsk": "Deine Manager haben dazu nichts gefunden."
     }
+  },
+  "week": {
+    "title": "Wochenrückblick",
+    "noGame": "Kein Spiel läuft.",
+    "none": "Die erste Woche ist noch nicht vorbei: Der Rückblick erscheint nach dem ersten Montag.",
+    "dateline": "{{airline}} · Woche vom {{from}} bis {{to}}",
+    "headFirst": "Erste volle Woche: Ergebnis {{result}}",
+    "headBetter": "Bessere Woche: Ergebnis {{result}} ({{change}} gegenüber der Vorwoche)",
+    "headWorse": "Schwächere Woche: Ergebnis {{result}} ({{change}} gegenüber der Vorwoche)",
+    "headSame": "Eine Woche wie die letzte: Ergebnis {{result}} ({{change}})",
+    "facts": "Umsatz {{revenue}} · {{pax}} Passagiere · Auslastung {{lf}} · pünktlich {{onTime}}",
+    "earlier": "Frühere Woche",
+    "later": "Spätere Woche",
+    "back": "Zurück zu Ops",
+    "open": "Öffnen",
+    "dismiss": "Später",
+    "banner": "Dein Wochenrückblick für die Woche vom {{date}} ist fertig.",
+    "whyTitle": "Warum sich das Ergebnis verändert hat",
+    "whyNone": "Noch nichts zum Vergleichen: Der Rückblick nächste Woche zeigt, was sich verändert hat.",
+    "cause": {
+      "passengers": {
+        "up": "Mehr Reisende: {{pax}} ({{change}})",
+        "down": "Weniger Reisende: {{pax}} ({{change}})"
+      },
+      "fares": {
+        "up": "Höherer Durchschnittspreis: {{fare}} pro Passagier (vorher {{before}})",
+        "down": "Niedrigerer Durchschnittspreis: {{fare}} pro Passagier (vorher {{before}})"
+      },
+      "freight": {
+        "up": "Mehr Frachterlöse",
+        "down": "Weniger Frachterlöse"
+      },
+      "fuelPrice": {
+        "up": "Treibstoff billiger: {{price}} $ pro Gallone ({{change}} %)",
+        "down": "Treibstoff teurer: {{price}} $ pro Gallone ({{change}} %)"
+      },
+      "flying": {
+        "up": "Niedrigere Flugkosten: {{flights}} Flüge ({{change}})",
+        "down": "Höhere Flugkosten: {{flights}} Flüge ({{change}})"
+      },
+      "disruption": {
+        "up": "Weniger Entschädigung und Betreuung für Passagiere",
+        "down": "Mehr Entschädigung und Betreuung für Passagiere"
+      },
+      "company": {
+        "up": "Niedrigere Kosten für Crews, Leasing und Verwaltung",
+        "down": "Höhere Kosten für Crews, Leasing und Verwaltung"
+      },
+      "oneOff": {
+        "up": "Einmalige Gewinne (Verkäufe, andere Airlines)",
+        "down": "Einmalige Kosten (Verkäufe, Abschreibungen, andere Airlines)"
+      }
+    },
+    "lookTitle": "Einen Blick wert",
+    "lookNone": "Nichts fällt auf: eine ruhige Woche.",
+    "route": {
+      "losing": "{{route}} hat vor Crews und Leasing Geld verloren ({{result}}, {{lf}} % ausgelastet): Preise, Flugplan oder Flugzeug?",
+      "full": "{{route}} war zu {{lf}} % ausgelastet: Spielraum für höhere Preise oder mehr Flüge.",
+      "empty": "{{route}} war nur zu {{lf}} % ausgelastet: zu viele Sitze oder zu hohe Preise?",
+      "late": "{{route}}: nur {{onTime}} % der Flüge pünktlich."
+    },
+    "decisionsTitle": "Entscheidungen",
+    "decisionsNone": "Diese Woche wurde nichts entschieden und keine Wirkung zeigte sich.",
+    "byYou": "Du",
+    "byManager": "Manager",
+    "turnedOut": "Ergebnis: erwartet {{forecast}} pro Woche, tatsächlich {{actual}}.",
+    "decided": "Diese Woche entschieden: erwartet {{forecast}} pro Woche; die echte Wirkung zeigt sich bis {{at}}.",
+    "decidedNoForecast": "Diese Woche entschieden.",
+    "rivalsTitle": "Konkurrenz und Welt",
+    "rivalsNone": "Diese Woche keine Schritte der Konkurrenz auf deinen Strecken und keine Ereignisse, die dich betreffen.",
+    "settingLabel": "Wochenrückblick",
+    "settingHint": "Öffnet sich in rundenbasierten Spielen nach jeder Woche; in anderen Spielen bietet ihn ein Hinweis oben an.",
+    "turnOn": "Wochenrückblick zeigen",
+    "turnOff": "Wochenrückblick nicht zeigen"
   }
 }

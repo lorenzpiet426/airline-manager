@@ -8,6 +8,7 @@ import { ScreenHelpButton } from '../help/ScreenHelp';
 import { useGame } from '../../game/store';
 import { areaById, areaHref, areaOf, hrefFor, navItem, useRouteParam, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
+import { WeekReviewBanner } from '../week/WeekReview';
 
 type Tab = 'ops' | 'map' | 'network' | 'fleet' | 'more';
 
@@ -42,6 +43,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
       <AreaStrip route={route} />
       <main className="mobile__content">
         <CatchUpBanner />
+          <WeekReviewBanner route={route} />
         {children}
       </main>
       <nav className="tabbar" aria-label={t('nav.main')}>

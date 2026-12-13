@@ -680,6 +680,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Ask your managers**: the player asks about an aircraft (lease offer, used, factory, optionally replacing one) or a new route; the heads answer in the inbox with a memo (verdict, reasons, numbers, joint plan, other heads' views, up to two better alternatives) and the player carries out one of them | Owner choice (recommended: memo from all heads, then the player decides) |
 | 2026-12-13 | **Rivals with real limits**: AI airlines' added flights take slots from the player's pool (and their exits free them), new flying is limited by the pilots they can hire a month, noise-banned types aren't used, and their punctuality follows the weather, strikes, closures and congestion at their hubs (rankings + passengers' choice) | Owner chose "Rivals with real limits" |
 | 2026-12-13 | **Business-model advice fixed**: selling only directly keeps 20 % of connecting passengers (no booking systems/partners), the switch forecast uses the reputation the airline would settle at, aggressive fees are seen in full by holidaymakers, today's model is judged at its best fares, and managers offer "paid bags and seats, keep the model" — a switch must beat it | Owner: "in most of my saves I get the suggestion to switch to ultra-low-cost" (even a profitable hub airline would have been told to) |
+| 2026-12-13 | **Week in review**: a newspaper-style report of each finished week (result vs the week before split into causes that add up: travellers, fares, freight, fuel price, flying costs, disruption, company costs, one-offs; three things worth a look; decisions taken and turning out; rivals' moves and world events); opens after "End week", a banner in real-time/real-clock games; switchable in Settings; earlier weeks can be read | Owner choice (all recommended); answers "I just press next week" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2039,6 +2040,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 122 (week in review) ✅
+- Owner chose (all recommended): opens after each week, all four parts, headlines with figures.
+- `src/engine/weekReview.ts` (pure, from the save's weekly accounts, decisions, messages and fuel history; no save
+  change): `weekCauses` (sum = change of the result), `weekRoutes` (losing / full / empty / late), `weekReview`.
+- UI `src/ui/week/` (`WeekReviewScreen` at `#/week?i=N`, `WeekReviewBanner` in both shells, `weekSeen.ts` per game on
+  this device); End week opens it; Ops button; Settings switch (`Settings.weekReview`); texts `week.*`, help guide EN/DE.
+  `useProposalText`/`useMoney` exported from ManagementScreen.
+- Test `weekReview.test.ts`. Checked in the browser on the Austrian save (desktop + phone 375 px).
 
 ### 2026-12-13 — Session 121 (business-model advice) ✅
 - Owner: the managers suggested ultra-low-cost in most saves. Replayed `modelReview` on three owner saves: the switch

@@ -43,7 +43,8 @@
     "rules": "Slots & rights",
     "acquire": "Get aircraft",
     "maintenance": "Cabins & maintenance",
-    "crews": "Crews"
+    "crews": "Crews",
+    "week": "Week in review"
   },
   "status": {
     "sim": "SIM",
@@ -5361,6 +5362,11 @@
         "read": "Each base shows crews you have and need per aircraft family; red = short (flights will be cancelled). People in training are listed with the day they are ready. Duty limits and standby: how your flights are crewed under the EU rules, hotel nights, and standby crews per base.",
         "good": "No shortages, a small reserve, agreements that don't end in your busiest season.",
         "next": "Hire or train before new aircraft arrive (about 7 weeks); agency crews fill short gaps at extra cost."
+      },
+      "week": {
+        "what": "A short report on the last game week: the result and why it changed, what to look at, decisions and how they turned out, rivals' moves and world events.",
+        "read": "Causes are sorted by size; together they add up to the change of the result. Green helped, red hurt. Use the arrows to read earlier weeks.",
+        "next": "Open the things worth a look, then play the next week."
       }
     }
   },
@@ -5668,5 +5674,79 @@
       "orderBlocked": "That type can't be ordered now.",
       "nothingToAsk": "Your managers found nothing to say about it."
     }
+  },
+  "week": {
+    "title": "Week in review",
+    "noGame": "No game running.",
+    "none": "The first week isn't over yet: the review appears after the first Monday.",
+    "dateline": "{{airline}} · week of {{from}} – {{to}}",
+    "headFirst": "First full week: result {{result}}",
+    "headBetter": "Better week: result {{result}} ({{change}} on the week before)",
+    "headWorse": "Weaker week: result {{result}} ({{change}} on the week before)",
+    "headSame": "A week like the last: result {{result}} ({{change}})",
+    "facts": "Revenue {{revenue}} · {{pax}} passengers · load factor {{lf}} · on time {{onTime}}",
+    "earlier": "Earlier week",
+    "later": "Later week",
+    "back": "Back to Ops",
+    "open": "Open",
+    "dismiss": "Later",
+    "banner": "Your week in review for the week of {{date}} is ready.",
+    "whyTitle": "Why the result changed",
+    "whyNone": "Nothing to compare yet: next week's review shows what changed.",
+    "cause": {
+      "passengers": {
+        "up": "More travellers: {{pax}} ({{change}})",
+        "down": "Fewer travellers: {{pax}} ({{change}})"
+      },
+      "fares": {
+        "up": "Higher average fare: {{fare}} a passenger (was {{before}})",
+        "down": "Lower average fare: {{fare}} a passenger (was {{before}})"
+      },
+      "freight": {
+        "up": "More freight revenue",
+        "down": "Less freight revenue"
+      },
+      "fuelPrice": {
+        "up": "Fuel cheaper: ${{price}} a gallon ({{change}} %)",
+        "down": "Fuel dearer: ${{price}} a gallon ({{change}} %)"
+      },
+      "flying": {
+        "up": "Lower flying costs: {{flights}} flights ({{change}})",
+        "down": "Higher flying costs: {{flights}} flights ({{change}})"
+      },
+      "disruption": {
+        "up": "Less compensation and care for passengers",
+        "down": "More compensation and care for passengers"
+      },
+      "company": {
+        "up": "Lower crew, lease and head-office costs",
+        "down": "Higher crew, lease and head-office costs"
+      },
+      "oneOff": {
+        "up": "One-off gains (sales, other airlines)",
+        "down": "One-off costs (sales, write-offs, other airlines)"
+      }
+    },
+    "lookTitle": "Worth a look",
+    "lookNone": "Nothing stands out: a quiet week.",
+    "route": {
+      "losing": "{{route}} lost money before crews and leases ({{result}}, {{lf}} % full): fares, timetable or aircraft?",
+      "full": "{{route}} was {{lf}} % full: room to raise fares or add flights.",
+      "empty": "{{route}} was only {{lf}} % full: too many seats or fares too high?",
+      "late": "{{route}}: only {{onTime}} % of flights on time."
+    },
+    "decisionsTitle": "Decisions",
+    "decisionsNone": "No decisions taken or turning out this week.",
+    "byYou": "You",
+    "byManager": "Manager",
+    "turnedOut": "Turned out: expected {{forecast}} a week, really {{actual}}.",
+    "decided": "Decided this week: expected {{forecast}} a week; the real effect shows by {{at}}.",
+    "decidedNoForecast": "Decided this week.",
+    "rivalsTitle": "Rivals and the world",
+    "rivalsNone": "No rival moves on your routes and no events touching you this week.",
+    "settingLabel": "Week in review",
+    "settingHint": "Opens after each week in turn-based games; in other games a note at the top offers it.",
+    "turnOn": "Show the week in review",
+    "turnOff": "Don't show the week in review"
   }
 }

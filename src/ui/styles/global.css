@@ -3677,3 +3677,16 @@ span + .wx-possible { margin-left: 4px; }
 .wx-dot--storm { background: #d46cf0; }
 .wx-dot--wind { background: #3cc8b4; }
 .wx-dot--rain { background: #4f7fe0; }
+
+/* ─── Week in review (2026-12-13) ───────────────────────────────────────── */
+.week__dateline { margin: 0 0 4px; }
+.week__headline { margin: 0 0 6px; font-size: 1.35rem; line-height: 1.25; }
+.week__facts { margin: 0 0 10px; }
+.week__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.week__cause { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
+.week__bar { grid-column: 1 / -1; height: 4px; background: color-mix(in srgb, var(--fg, currentColor) 8%, transparent); border-radius: 2px; overflow: hidden; }
+.week__bar > span { display: block; height: 100%; border-radius: 2px; }
+.week__bar--up { background: var(--green); }
+.week__bar--down { background: var(--red); }
+.week__decision .chip { margin-right: 4px; }
+.week-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

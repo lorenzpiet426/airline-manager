@@ -12,6 +12,8 @@ export interface Settings {
   mapProjection: MapProjection;
   /** Today's weather drawn on the map (detailed weather, 2026-12-12). */
   mapWeather: boolean;
+  /** The week in review opens after each game week (2026-12-13). */
+  weekReview: boolean;
 }
 
 const STORAGE_KEY = 'am.settings.v1';
@@ -23,6 +25,7 @@ function defaultSettings(): Settings {
     theme: 'system',
     mapProjection: 'mercator',
     mapWeather: false,
+    weekReview: true,
   };
 }
 

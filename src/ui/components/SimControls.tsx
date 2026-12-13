@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { endWeek, setSpeed, useGame, useSpeed } from '../../game/store';
 import { SPEEDS, type Speed } from '../../worker/protocol';
+import { getSettings } from '../../settings/settings';
+import { hrefFor } from '../navigation';
 
 const SPEED_KEYS: Record<Speed, string> = {
   0: 'sim.pause',
@@ -39,6 +41,8 @@ export function SimControls() {
           setBusy(true);
           await endWeek();
           setBusy(false);
+          // The week in review opens after each week (switchable in Settings).
+          if (getSettings().weekReview) window.location.hash = hrefFor('week');
         }}
       >
         {t('sim.endWeek')}

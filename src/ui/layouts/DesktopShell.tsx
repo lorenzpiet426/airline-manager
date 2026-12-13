@@ -5,6 +5,7 @@ import { StatusBar } from '../components/StatusBar';
 import { AreaStrip } from '../components/AreaStrip';
 import { AREAS, DESKTOP_NAV_BOTTOM, areaHref, areaOf, hrefFor, navItem, useRouteParam, type NavItem, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
+import { WeekReviewBanner } from '../week/WeekReview';
 
 // Computer / tablet layout: an ops console with a navigation rail on the left
 // (icon-only on narrow screens, see CSS), a status bar on top and the screen in the middle.
@@ -45,6 +46,7 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
         <AreaStrip route={route} />
         <main className="desktop__content">
           <CatchUpBanner />
+          <WeekReviewBanner route={route} />
           {children}
         </main>
       </div>

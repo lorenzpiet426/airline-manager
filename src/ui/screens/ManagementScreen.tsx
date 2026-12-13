@@ -25,14 +25,14 @@ import { hrefFor } from '../navigation';
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
 /** Money helpers in the airline's book currency. */
-function useMoney(game: GameState, airline: Airline) {
+export function useMoney(game: GameState, airline: Airline) {
   const { language } = useSettings();
   const fmt = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
   return { fmt, signed: (usd: number) => (usd >= 0 ? '+' : '') + fmt(usd) };
 }
 
 /** A proposal or decision in words. */
-function useProposalText() {
+export function useProposalText() {
   const { t } = useTranslation();
   const { language } = useSettings();
   return (p: Proposal, fmt: (usd: number) => string) => {

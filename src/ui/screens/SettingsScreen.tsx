@@ -71,6 +71,11 @@ export function SettingsScreen() {
             <button type="button" className="button" onClick={() => setGuideOn(guideKey(game!.seed, airline.id), !guideOn)}>
               {t(guideOn ? 'guide.turnOff' : 'guide.turnOn')}
             </button>
+            <span className="field__label">{t('week.settingLabel')}</span>
+            <p className="muted small">{t('week.settingHint')}</p>
+            <button type="button" className="button" onClick={() => updateSettings({ weekReview: !settings.weekReview })}>
+              {t(settings.weekReview ? 'week.turnOff' : 'week.turnOn')}
+            </button>
             <span className="field__label">{t('settings.timeMode')}</span>
             <p className="mono">{t(`ops.mode.${game!.options.timeMode}`)}</p>
             {game!.options.timeMode !== 'realclock' && (

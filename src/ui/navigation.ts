@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week';
 
 export interface NavItem {
   route: Route;
@@ -55,6 +55,8 @@ const NAV: Record<Route, NavItem> = {
   // One flight and lists of flights (Phase 9.2): reached from the board, map, timetable, routes and aircraft.
   flight: { route: 'flight', icon: 'ops', labelKey: 'nav.flight' },
   flights: { route: 'flights', icon: 'ops', labelKey: 'nav.flights' },
+  // The week in review (2026-12-13): opens after each game week, reached from Ops.
+  week: { route: 'week', icon: 'history', labelKey: 'nav.week' },
 };
 
 /**

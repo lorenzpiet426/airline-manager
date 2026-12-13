@@ -153,6 +153,13 @@ export function OpsScreen() {
         lines={[airline.name.toUpperCase().slice(0, isWide ? 20 : 17), `${airline.icao}  ${hubCode}  OPS`]}
         width={isWide ? 20 : 17}
       />
+      {(game.finance[airline.id]?.history.length ?? 0) > 0 && (
+        <p className="row-actions">
+          <a className="button button--small" href={hrefFor('week')}>
+            {t('week.title')}
+          </a>
+        </p>
+      )}
 
       <div className="grid">
         <AwayReportPanel />
