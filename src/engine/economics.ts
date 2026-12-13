@@ -1667,7 +1667,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // the player's saved timetable), otherwise spread over the day's flights in this direction.
     const tr = ctx.transfer?.[dir];
     if (tr && tr.pax > 0) {
-      const world5 = cond ? cond.growth(A, B) * cond.demand(A, B, 'leisure') : 1;
+      // Selling only on the own website keeps few of them (2026-12-12, SALES.connections).
+      const world5 = (cond ? cond.growth(A, B) * cond.demand(A, B, 'leisure') : 1) * (ctx.model?.connections ?? 1);
       for (let day = 0; day < 7; day++) {
         if (!hasDay(days, day)) continue;
         const today = mineIdx.filter((i) => hasDay(timetable[i]!.days, day));

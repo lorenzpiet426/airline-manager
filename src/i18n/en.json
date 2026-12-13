@@ -1519,6 +1519,7 @@
       "startupPlan_one": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
       "startupPlan_other": "Start-up plan: {{count}} {{type}} ({{how}}) for {{routes}}. Each aircraft opens its routes when it arrives.",
       "growthOrder": "Growth fleet plan: order {{firm}} {{type}} ({{price}} each, {{total}} together), delivered {{first}} – {{last}}, for new routes and more flights, plus {{options}} purchase options.",
+      "unbundle": "Charge for checked bags and seat choice, but keep the {{model}} model: we have lost about {{loss}} a week for three months. Network airlines do it with their “light” fares; we expect few travellers to book elsewhere because of it.",
       "switchModel": "Switch to the {{model}} model: we have lost about {{loss}} a week for three months. With the same routes — tickets priced as that model does, with its extras, sales channels, service, crew pay and head office — we would earn clearly more.",
       "createLayout": "Standard layout for the {{type}} ({{aircraft}} aircraft): “{{name}}”, {{cabin}}.",
       "refitAtCheck": "Refit {{registration}} to “{{layout}}” ({{cabin}}) with its next heavy check (due {{due}}): no extra days out of service.",

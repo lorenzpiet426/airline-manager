@@ -70,11 +70,15 @@ export const AGGRESSIVE_PENALTY = 2;
 /** Food sold on board: the airline pays only a quarter of the economy catering. */
 export const PAID_CATERING_COST = 0.25;
 
-/** Distribution costs (share of revenue) and how many business travellers (booked through agents) find the airline. */
-export const SALES: Record<Levers['sales'], { cost: number; businessReach: number }> = {
-  agents: { cost: 0.05, businessReach: 1 },
-  mixed: { cost: 0.035, businessReach: 0.96 },
-  direct: { cost: 0.015, businessReach: 0.88 },
+/** Distribution costs (share of revenue), how many business travellers (booked through agents) find the airline, and
+ * how many of its connecting passengers it keeps (2026-12-12): a connection is sold as one ticket with the bags checked
+ * through, through booking systems (GDS) and partners' sites; an airline selling only on its own website loses those
+ * and keeps only travellers who connect by themselves or through its own small "connect" product (Ryanair at Rome and
+ * Milan, Wizz Air, easyJet's "Worldwide": a few per cent of their passengers). */
+export const SALES: Record<Levers['sales'], { cost: number; businessReach: number; connections: number }> = {
+  agents: { cost: 0.05, businessReach: 1, connections: 1 },
+  mixed: { cost: 0.035, businessReach: 0.96, connections: 0.9 },
+  direct: { cost: 0.015, businessReach: 0.88, connections: 0.2 },
 };
 
 /** Quick turnarounds (minutes) instead of the standard ones. */

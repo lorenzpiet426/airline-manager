@@ -1519,6 +1519,7 @@
       "startupPlan_one": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
       "startupPlan_other": "Start-Plan: {{count}} {{type}} ({{how}}) für {{routes}}. Jedes Flugzeug eröffnet seine Strecken bei Ankunft.",
       "growthOrder": "Wachstums-Flottenplan: bestelle {{firm}} {{type}} ({{price}} pro Stück, {{total}} zusammen), Auslieferung {{first}} – {{last}}, für neue Strecken und mehr Flüge, dazu {{options}} Kaufoptionen.",
+      "unbundle": "Aufgegebenes Gepäck und Sitzplatzwahl kostenpflichtig machen, aber beim Modell „{{model}}“ bleiben: Wir haben drei Monate lang etwa {{loss}} pro Woche verloren. Netzwerk-Airlines machen das mit ihren „Light“-Tarifen; wir erwarten, dass deshalb nur wenige Reisende woanders buchen.",
       "switchModel": "Wechsel zum Modell {{model}}: Wir verlieren seit drei Monaten etwa {{loss}} pro Woche. Mit denselben Strecken — Tickets so bepreist wie bei diesem Modell, mit seinen Zusatzerlösen, Vertriebswegen, Service, Crew-Bezahlung und Verwaltung — würden wir deutlich mehr verdienen.",
       "createLayout": "Standard-Kabine für die {{type}} ({{aircraft}} Flugzeuge): „{{name}}“, {{cabin}}.",
       "refitAtCheck": "{{registration}} beim nächsten schweren Check (fällig {{due}}) auf „{{layout}}“ ({{cabin}}) umbauen: keine zusätzlichen Tage am Boden.",

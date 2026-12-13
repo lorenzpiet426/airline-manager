@@ -915,7 +915,7 @@ const MODEL_PAYBACK_WEEKS = 26;
  * channels, catering, crew pay and hours, head office — and proposes the switch when it clearly pays (2026-12-08; the
  * owner's Barcelona airline lost €0.3 m a week as a network airline at low-cost fares and nobody suggested it).
  */
-function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+export function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   if (state.time - (mg.reviewed.model ?? -Infinity) < MODEL_PAYBACK_WEEKS * WEEK) return;
   const weeks = state.finance[airline.id]?.history.slice(-MODEL_REVIEW_WEEKS) ?? [];
@@ -936,6 +936,7 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
   // Routes under a model: the week's result with that model's extras, sales and service (timetable as it is), at
   // today's fares × `mult` (a low-cost airline sells a lower ticket and the extras on top), rivals answering the fares.
   const anticipate = rivalsSettle(state, world, airline);
+  const ownModel = modelContext(state, world, airline);
   const routesWith = (who: Airline, mult = 1) => {
     const model = modelContext(state, world, who);
     let res = 0;
@@ -949,6 +950,8 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       const k = (f: number) => Math.round(clamp(f * mult, Math.max(0.5, lo), Math.min(1.5, hi)) * 100) / 100;
       const plan = mult === 1 ? base : { ...base, fareFactor: k(base.fareFactor), classFares: Object.fromEntries(Object.entries(base.classFares ?? {}).map(([c, v]) => [c, k(v ?? 1)])) as ClassFares };
       const rep = state.reputation[airline.id];
+      // The reputation the airline settles at under that model: each paid extra costs every economy passenger's rating.
+      const repScore = rep ? rep.score - Math.max(0, (model?.experience ?? 0) - (ownModel?.experience ?? 0)) : 0;
       const ground = groundContext(state, world, airline.id);
       const loyalty = loyaltyPull(state, who);
       const w = routeWeek(world, from, to, plan, date, {
@@ -956,7 +959,7 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
         conditions,
         checksSeparate: true,
         transfer: routeTransfers(world, state, route),
-        brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
+        brand: rep ? { reputation: repScore, awareness: rep.awareness } : undefined,
         ...(ground ? { ground } : {}),
         ...(loyalty ? { loyalty } : {}),
         ...(model ? { model } : {}),
@@ -969,20 +972,48 @@ function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     }
     return { res, extras };
   };
-  const now = routesWith(airline);
+  // Today's model is judged at its best fares too (2026-12-12): a full airline at too low fares earns more by raising
+  // them, and that alone isn't a reason to change the model.
+  const now = [1, 1.15, 0.85].map((mult) => ({ mult, ...routesWith(airline, mult) })).reduce((x, y) => (y.res > x.res ? y : x));
   const current = setupOf(airline).model;
   const sigma = noiseOf(m, false);
   const ideas: ChoiceIdea[] = [];
+  // The small step first (2026-12-12): paid bags and seat choice while keeping the model, as network airlines do with
+  // their "light" fares (Lufthansa, British Airways, Air France-KLM since 2016-17). Full switches must beat it clearly.
+  const levers = setupOf(airline).levers;
+  let unbundled = 0;
+  if (levers.bag === 'included' || levers.seats === 'free') {
+    const who: Airline = { ...airline, business: { model: current, levers: { ...levers, bag: 'paid', seats: 'paid' }, pending: [] } };
+    const next = routesWith(who);
+    const truth = next.res - now.res;
+    const est = truth + gauss(`model|unbundle|${state.time}`) * sigma * 0.08 * revenue * toUsd;
+    unbundled = Math.max(0, est);
+    if (est > 0.03 * revenue * toUsd) {
+      const spread = 1.3 * sigma * 0.08 * revenue * toUsd;
+      const commands = (['bag', 'seats'] as const)
+        .filter((l) => levers[l] !== 'paid')
+        .map((lever) => ({ type: 'SetLever', airlineId: airline.id, payload: { lever, value: 'paid' } }) as Command);
+      ideas.push({
+        kind: 'unbundle',
+        target: 'model',
+        params: { model: current, loss: Math.round(-result * toUsd) },
+        command: { type: 'ApplyPlan', airlineId: airline.id, payload: { commands } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: { low: Math.round(est - spread), high: Math.round(est + spread), cashNowUsd: 0, startAt: state.time, facts: { routesUsd: Math.round(truth), extrasUsd: Math.round(next.extras) } },
+      });
+    }
+  }
   for (const model of MODELS) {
     if (model === current || ownerRefuses(airline, model)) continue;
     const who = withModel(airline, model);
-    const next = [1, 0.85, 0.7].map((mult) => ({ mult, ...routesWith(who, mult) })).reduce((x, y) => (y.res > x.res ? y : x));
+    const next = [1, 1.15, 0.85, 0.7].map((mult) => ({ mult, ...routesWith(who, mult) })).reduce((x, y) => (y.res > x.res ? y : x));
     const crewSaving = crewWeek * (1 - (crewPayFactor(who) / crewPayFactor(airline)) * (crewHoursFactor(airline) / crewHoursFactor(who)));
     const officeSaving = headOffice * (overheadFactor(airline) - overheadFactor(who));
     const truth = next.res - now.res + crewSaving + officeSaving;
     const oneOff = switchCostUsd(state, world, airline, model);
     const est = truth + gauss(`model|${model}|${state.time}`) * sigma * 0.08 * revenue * toUsd;
-    if (est <= 0.03 * revenue * toUsd || oneOff / est > MODEL_PAYBACK_WEEKS) continue;
+    if (est <= 0.03 * revenue * toUsd + unbundled || oneOff / est > MODEL_PAYBACK_WEEKS) continue;
     const spread = 1.3 * sigma * 0.08 * revenue * toUsd;
     ideas.push({
       kind: 'switchModel',

@@ -346,11 +346,14 @@ describe('managers (8.3)', () => {
     for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.overhead += 400_000;
     hire(state, airlineId, 'network', 5);
     advance(state, world, simTime(2026, 6, 6));
-    const p = a().mgmt!.proposals.find((x) => x.kind === 'switchModel');
+    const p = a().mgmt!.proposals.find((x) => x.target === 'model' && (x.options ?? []).some((o) => o.kind === 'switchModel'));
     expect(p).toBeDefined();
-    const options = p!.options ?? [];
+    const options = (p!.options ?? []).filter((o) => o.kind === 'switchModel');
     expect(options.length).toBeGreaterThan(0);
     expect(options.every((o) => o.params.model !== 'network' && (o.forecastUsd ?? 0) > 0)).toBe(true);
+    // A model switch must beat simply charging for bags and seats (offered next to it when that pays too).
+    const unbundle = p!.options!.find((o) => o.kind === 'unbundle');
+    if (unbundle) expect(options.every((o) => (o.forecastUsd ?? 0) > (unbundle.forecastUsd ?? 0))).toBe(true);
     // A cheaper model: extras sold, a switch that pays back within half a year.
     const o = options[0]!;
     expect(Number(o.memo.facts.extrasUsd)).toBeGreaterThan(0);

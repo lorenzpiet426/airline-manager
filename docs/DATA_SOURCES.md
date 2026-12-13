@@ -2409,3 +2409,22 @@ Windhoek, Mauritius) fly 18–33 % full, and on the trunk routes FlySafair and L
   (0.6 × share of flights hit), congestion above 90 % peak use (0.3 ×), followed over ≈ 26 weeks. Used in the rankings
   and in passengers' choice (± 0.6 reputation points per point of punctuality). Over 2026 the average across 800+
   airlines stays within −4 … +3 points of the usual level (test).
+
+## Business-model advice (2026-12-13)
+The owner got a proposal to switch to ultra-low-cost in most saves. Replaying the managers' sums on three of their saves
+(Barcelona 2028, Berlin 2041, an old small one) showed the switch looking better even for the profitable Berlin hub
+airline (+$5.3 m a week on $37 m of revenue). Causes and fixes:
+- **Connecting passengers stayed** after a switch to selling only on the own website. A connection is sold as one ticket
+  with bags checked through, via booking systems (GDS) and partners; low-cost airlines selling directly connect only a
+  few per cent of their passengers (Ryanair's and Wizz Air's own "connect" products, easyJet "Worldwide"). Now
+  `SALES.connections` (agents 1, mixed 0.9, direct 0.2) scales a route's connecting passengers. Berlin: ultra-low-cost
+  −$14 m a week instead of +$5 m.
+- **The forecast kept today's reputation.** Each paid extra lowers every economy passenger's rating (`experience`),
+  so the reputation the airline would settle at is used.
+- **Aggressive fees counted half**, like normal extras, so they were nearly free money at a network ticket price.
+  The extra part of aggressive fees is now seen in full by holidaymakers (travellers know these airlines' fees).
+- **Only whole models were compared**, and today's model only at today's fares. Now today's model is judged at its best
+  of three fare levels, and the managers also offer the small step network airlines took from 2016-17 ("light" fares:
+  paid bags and seat choice, model kept). A switch must beat that step by 3 % of revenue.
+After the fixes a loss-making point-to-point airline at low fares (Barcelona 2028) still gets low-cost / ultra-low-cost
+options (with the small step next to them), as Aer Lingus did in 2002; hub airlines don't.

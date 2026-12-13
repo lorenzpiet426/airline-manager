@@ -48,6 +48,23 @@ const plan = { type: A320, seats: 186, cabin: economyCabin(A320, 186), frequency
 const july = new Date(Date.UTC(2026, 6, 15));
 
 describe('business models (11.2)', () => {
+  it('selling only directly keeps few connecting passengers; aggressive fees are seen in full by holidaymakers (2026-12-12)', () => {
+    const { state, a } = airline();
+    const transfer = [{ pax: 700, yield: 0.5 }, { pax: 700, yield: 0.5 }] as never;
+    const ctx = (levers: typeof PRESETS.network) => {
+      a().business = { model: 'network', levers, pending: [] };
+      return modelContext(state, world, a())!;
+    };
+    const agents = routeWeek(world, ap('LOWW'), ap('LEPA'), plan, july, { model: ctx({ ...PRESETS.network }), transfer });
+    const direct = routeWeek(world, ap('LOWW'), ap('LEPA'), plan, july, { model: ctx({ ...PRESETS.network, sales: 'direct' }), transfer });
+    expect(agents.transferPax).toBeGreaterThan(0);
+    expect(direct.transferPax).toBeLessThan(agents.transferPax * 0.3);
+    const normal = ctx({ ...PRESETS.lowcost });
+    const aggressive = ctx({ ...PRESETS.lowcost, fees: 'aggressive' });
+    expect(normal.counted.leisure).toBeCloseTo(0.5, 6);
+    expect(aggressive.counted.leisure).toBeGreaterThan(0.6);
+  });
+
   it('the network way changes nothing: airlines without a choice and the network model give the same route results', () => {
     const { state, a } = airline();
     expect(modelContext(state, world, a())).toBeUndefined();

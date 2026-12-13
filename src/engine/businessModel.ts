@@ -69,6 +69,8 @@ export interface ModelContext {
   counted: { leisure: number; business: number };
   distribution: number;
   businessReach: number;
+  /** Share of the connecting passengers the airline keeps (none sold through booking systems when it sells directly). */
+  connections: number;
   /** Factor on economy catering costs. */
   cateringCost: number;
   /** Points off each passenger's product rating (paid extras). */
@@ -100,13 +102,19 @@ export function modelContext(state: GameState, world: EngineWorld, airline: Airl
   const level = priceLevelAt(state.time) / priceLevelAt(simTime(ANCILLARY_YEAR, 7, 1));
   const short = ancillaryEurNow(levers) * eurUsd * level;
   const paid = [levers.bag, levers.seats, levers.catering].filter((x) => x === 'paid').length;
+  // The extra part of aggressive fees is seen by everybody (2026-12-12): travellers know ultra-low-cost airlines' fees
+  // (bags dearer than the ticket), so they don't pay off at a network ticket price, only with a very low one.
+  const total = ancillaryEurNow(levers);
+  const surplus = levers.fees === 'aggressive' ? total - ancillaryEurNow({ ...levers, fees: 'normal' }) : 0;
+  const leisureCounted = total > 0 ? ((1 - UNNOTICED_LEISURE) * (total - surplus) + surplus) / total : 1 - UNNOTICED_LEISURE;
   const deal = AIRPORT_DEAL[effectiveModel(levers, model)] ?? 0;
   const cache = new Map<string, number>();
   return {
     ancillaryUsd: { short, long: short * LONG_HAUL_ANCILLARY },
-    counted: { leisure: 1 - UNNOTICED_LEISURE, business: 1 + FEE_DISLIKE_BUSINESS },
+    counted: { leisure: leisureCounted, business: 1 + FEE_DISLIKE_BUSINESS },
     distribution: SALES[levers.sales].cost,
     businessReach: SALES[levers.sales].businessReach,
+    connections: SALES[levers.sales].connections,
     cateringCost: levers.catering === 'paid' ? PAID_CATERING_COST : 1,
     experience: paid * EXTRA_PENALTY + (levers.fees === 'aggressive' ? AGGRESSIVE_PENALTY : 0),
     airportDiscount: (a) => {

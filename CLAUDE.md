@@ -679,6 +679,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Fleet commonality**: every aircraft family beyond the main one costs US$ 0.5–2.5 m a year (overheads); the head of fleet counts it and proposes replacing families of ≤ 3 aircraft | Owner choice (recommended): "wouldn't it make more sense to not have as many different types of planes" |
 | 2026-12-13 | **Ask your managers**: the player asks about an aircraft (lease offer, used, factory, optionally replacing one) or a new route; the heads answer in the inbox with a memo (verdict, reasons, numbers, joint plan, other heads' views, up to two better alternatives) and the player carries out one of them | Owner choice (recommended: memo from all heads, then the player decides) |
 | 2026-12-13 | **Rivals with real limits**: AI airlines' added flights take slots from the player's pool (and their exits free them), new flying is limited by the pilots they can hire a month, noise-banned types aren't used, and their punctuality follows the weather, strikes, closures and congestion at their hubs (rankings + passengers' choice) | Owner chose "Rivals with real limits" |
+| 2026-12-13 | **Business-model advice fixed**: selling only directly keeps 20 % of connecting passengers (no booking systems/partners), the switch forecast uses the reputation the airline would settle at, aggressive fees are seen in full by holidaymakers, today's model is judged at its best fares, and managers offer "paid bags and seats, keep the model" — a switch must beat it | Owner: "in most of my saves I get the suggestion to switch to ultra-low-cost" (even a profitable hub airline would have been told to) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2038,6 +2039,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 121 (business-model advice) ✅
+- Owner: the managers suggested ultra-low-cost in most saves. Replayed `modelReview` on three owner saves: the switch
+  looked better for every one, even the profitable Berlin hub airline (+$5.3 m a week).
+- `SALES.connections` (businessModels.ts) → `ModelContext.connections`, scales connecting passengers in `routeWeek`;
+  aggressive fees' extra part counted in full by leisure travellers (`modelContext`); `modelReview` (managers.ts, now
+  exported): today's model at its best of 1/1.15/0.85 fares, reputation the new model settles at, new option
+  `unbundle` (ApplyPlan of SetLever bag/seats paid), switches must beat it. Text `mgmt.proposal.unbundle` EN/DE.
+- After: Berlin gets no switch (ultra-low-cost −$14 m a week), Barcelona 2028 still low-cost/ultra-low-cost options
+  next to "paid bags and seats". Tests: businessModel.test (connections, fees), managers.test (switch beats unbundling).
 
 ### 2026-12-13 — Session 120 (managers together, fleet commonality, ask your managers, rivals with real limits) ✅
 - `managers.ts`: `protectedRoute` (`Route.decidedAt/faresAt`, stamped in commands.ts `stamp` for OpenRoute/UpdateRoute/
