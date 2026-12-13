@@ -182,14 +182,14 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
 export function specFlights(
   world: EngineWorld,
   route: Route,
-  aircraft: Pick<Aircraft, 'typeId' | 'seats' | 'cabin'>,
+  aircraft: Pick<Aircraft, 'typeId' | 'seats' | 'cabin' | 'onboard'>,
   ageYears: number,
   spec: Pick<FlightSpec, 'dep' | 'days' | 'groundMin' | 'fares'> & { id?: string },
   time: SimTime,
 ): PlannedFlight[] {
   const times = pairTimes(world, aircraft.typeId, route, spec, time);
   const back = wrapDay(times.backDep);
-  const common = { type: getAircraftType(aircraft.typeId), seats: aircraft.seats, cabin: aircraft.cabin, ageYears };
+  const common = { type: getAircraftType(aircraft.typeId), seats: aircraft.seats, cabin: aircraft.cabin, ageYears, ...(aircraft.onboard ? { onboard: aircraft.onboard } : {}) };
   // Saved flights carry their pair's id (connecting passengers are booked flight by flight, Phase 7.1).
   const key = (dir: 0 | 1) => ({ ...(spec.id ? { key: `${spec.id}:${dir}` } : {}), ...(spec.fares && spec.fares[dir] !== 1 ? { fare: spec.fares[dir] } : {}) });
   return [

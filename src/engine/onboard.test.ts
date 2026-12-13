@@ -1,0 +1,134 @@
+// Onboard product: Wi-Fi, entertainment, meals and kits (2026-12-13).
+import { describe, expect, it } from 'vitest';
+import airportsJson from '../data/generated/airports.json';
+import countriesJson from '../data/generated/countries.json';
+import airlinesJson from '../data/generated/airlines.json';
+import networksJson from '../data/generated/networks.json';
+import detailsJson from '../data/generated/airline-details.json';
+import registersJson from '../data/generated/registers.json';
+import eurostatJson from '../data/generated/routes-eurostat.json';
+import { getAircraftType } from '../data/aircraft';
+import type { Airport, Country } from '../data/types';
+import { standardCabin, totalSeats } from './cabins';
+import { applyCommand } from './commands';
+import { createGame } from './game';
+import { ensureMgmt, routeOutlook } from './managers';
+import { onboardReview } from './product';
+import { fitQuote, onboardOf, productDelta, targetHardware, typicalHardware } from './onboard';
+import { buildRealAirlines } from './realAirlines';
+import type { Aircraft, GameState, Manager } from './state';
+import { MINUTES_PER_DAY, simTime } from './time';
+import { buildEngineWorld } from './world';
+import { slow } from '../testing/slow';
+
+const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
+const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
+const DAY = MINUTES_PER_DAY;
+
+function startup(year = 2027) {
+  const state = createGame({ seed: 9, startYear: year === 2027 ? 2026 : year, startTime: simTime(year, 3, 1), timeMode: 'weekly', realism: 'realistic', scheduling: 'simple' });
+  const r = applyCommand(state, world, {
+    type: 'FoundAirline',
+    payload: { name: 'Danube Air', iata: 'D8', icao: 'DNF', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 200_000_000, controller: 'human' },
+  }) as { ok: true; id: string };
+  delete state.airlines[r.id]!.crew;
+  return { state, airlineId: r.id };
+}
+
+function addAircraft(state: GameState, airlineId: string, id: string, typeId: string, style: 'twoShort' | 'twoLong'): Aircraft {
+  const ty = getAircraftType(typeId);
+  const cabin = standardCabin(ty, style);
+  state.aircraft[id] = {
+    id, typeId, airlineId, registration: `OE-${id}`, builtYear: 2018, seats: totalSeats(cabin), cabin, status: 'active', deliveryAt: state.time, locationId: 'LOWW',
+    lease: { lessor: 'AerCap', monthlyRent: { amount: 350_000, currency: 'USD' }, deposit: { amount: 700_000, currency: 'USD' }, startAt: state.time, endAt: state.time + 1e7 },
+  };
+  return state.aircraft[id]!;
+}
+
+describe('onboard product', () => {
+  it('typical products follow the model and the year', () => {
+    const a321 = getAircraftType('A21N');
+    const b789 = getAircraftType('B789');
+    expect(typicalHardware('network', b789, 2026)).toEqual({ wifi: 'paid', tech: 'leo', ife: 'seatback' });
+    expect(typicalHardware('lowcost', a321, 2026)).toEqual({ wifi: 'none', ife: 'none' });
+    expect(typicalHardware('network', b789, 2008).wifi).toBe('none');
+    const { state, airlineId } = startup();
+    const ctx = onboardOf(state, state.airlines[airlineId])!.onboard!;
+    // The typical product changes nothing.
+    const d = productDelta(ctx, { typeId: 'A21N' }, a321, 'Y', 900, 0);
+    expect(d).toEqual({ points: 0, costPerPaxUsd: 0, revenuePerPaxUsd: 0 });
+    // A network A321neo has paid Wi-Fi as standard: free Wi-Fi is noticed, none is missed and loses the Wi-Fi sales.
+    expect(productDelta(ctx, { typeId: 'A21N', onboard: { wifi: 'free', tech: 'leo', ife: 'none' } }, a321, 'Y', 900, 0).points).toBeGreaterThan(1.5);
+    const none = productDelta(ctx, { typeId: 'A21N', onboard: { wifi: 'none', ife: 'none' } }, a321, 'Y', 900, 0);
+    expect(none.points).toBeLessThan(0);
+    expect(none.revenuePerPaxUsd).toBeLessThan(0);
+    state.airlines[airlineId]!.service = { meals: { Y: { short: 'meal' } } };
+    const meal = productDelta(onboardOf(state, state.airlines[airlineId])!.onboard!, { typeId: 'A21N' }, a321, 'Y', 900, 0);
+    expect(meal.costPerPaxUsd).toBeGreaterThan(4);
+    expect(meal.points).toBeGreaterThan(1);
+  });
+
+  it('fitting costs money and days, waits for a heavy check if asked, and is refused where it is not possible', () => {
+    const { state, airlineId } = startup();
+    const a = addAircraft(state, airlineId, 'A1', 'A21N', 'twoShort');
+    const airline = state.airlines[airlineId]!;
+    const cash = airline.cash.amount;
+    const q = fitQuote(state, airline, a, targetHardware(state, airline, a, { wifi: 'free', ife: 'stream' }));
+    // A network airline's A321neo has paid Wi-Fi already (typical): only the streaming system is fitted.
+    expect(q.costUsd).toBeGreaterThan(100_000);
+    expect(applyCommand(state, world, { type: 'SetOnboard', airlineId, payload: { aircraftId: 'A1', wifi: 'free', ife: 'stream' } }).ok).toBe(true);
+    expect(airline.cash.amount).toBeLessThan(cash);
+    expect(a.onboard).toEqual({ wifi: 'free', tech: 'leo', ife: 'stream' });
+    expect(a.refitUntil).toBeGreaterThan(state.time);
+    expect(a.onboardDepreciation!.perDay).toBeGreaterThan(0);
+    // Paid instead of free: nothing to fit.
+    expect(fitQuote(state, airline, a, targetHardware(state, airline, a, { wifi: 'paid', ife: 'stream' })).costUsd).toBe(0);
+    const b = addAircraft(state, airlineId, 'A2', 'A21N', 'twoShort');
+    expect(applyCommand(state, world, { type: 'SetOnboard', airlineId, payload: { aircraftId: 'A2', wifi: 'free', ife: 'stream', when: 'atCheck' } }).ok).toBe(true);
+    expect(b.onboard).toBeUndefined();
+    expect(b.onboardAtCheck).toEqual({ wifi: 'free', ife: 'stream' });
+    addAircraft(state, airlineId, 'T1', 'AT76', 'twoShort');
+    expect(applyCommand(state, world, { type: 'SetOnboard', airlineId, payload: { aircraftId: 'T1', wifi: 'paid', ife: 'none' } })).toMatchObject({ ok: false, error: 'notForType' });
+    const old = startup(2005);
+    addAircraft(old.state, old.airlineId, 'O1', 'A320', 'twoShort');
+    expect(applyCommand(old.state, world, { type: 'SetOnboard', airlineId: old.airlineId, payload: { aircraftId: 'O1', wifi: 'paid', ife: 'none' } })).toMatchObject({ ok: false, error: 'notYetAvailable' });
+  });
+
+  it('a better product wins travellers and costs more on a long route', () => {
+    const { state, airlineId } = startup();
+    const a = addAircraft(state, airlineId, 'W1', 'B789', 'twoLong');
+    const opened = applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: 'KJFK', aircraftId: 'W1', frequency: 7, fareFactor: 1 } } as never) as { ok: boolean; id: string };
+    expect(opened.ok).toBe(true);
+    const route = state.routes[opened.id]!;
+    state.time += 7 * DAY;
+    const base = routeOutlook(state, world, route)!;
+    // Lean: no screens, no Wi-Fi, snacks only.
+    a.onboard = { wifi: 'none', ife: 'none' };
+    state.airlines[airlineId]!.service = { meals: { Y: { long: 'snack' }, J: { long: 'meal' } } };
+    const lean = routeOutlook(state, world, route)!;
+    expect(lean.revenue).toBeLessThan(base.revenue);
+    // Premium: free Wi-Fi, premium meals.
+    a.onboard = { wifi: 'free', tech: 'leo', ife: 'seatback' };
+    state.airlines[airlineId]!.service = { meals: { Y: { long: 'premium' }, J: { long: 'premium' } }, kits: { J: 'premium' } };
+    const rich = routeOutlook(state, world, route)!;
+    expect(rich.revenue).toBeGreaterThan(base.revenue);
+    // The richer product costs more than it earns at today's fares on this route? Either way the costs rise:
+    expect(rich.revenue - rich.result).toBeGreaterThan(base.revenue - base.result);
+    // The head of product looks at the type in January and at a class's meals in April.
+    a.onboard = { wifi: 'none', ife: 'none' };
+    delete state.airlines[airlineId]!.service;
+    ensureMgmt(state, world);
+    const head: Manager = { id: 'P1', dept: 'product', name: 'Test Head', skill: 5, experience: 10, specialty: null, salaryUsd: 150_000, hiredAt: state.time };
+    const airline = state.airlines[airlineId]!;
+    airline.mgmt!.heads.product = head;
+    airline.mgmt!.delegation.product = 'approve';
+    state.time = simTime(2028, 1, 20);
+    onboardReview(state, world, airline, head);
+    const fit = airline.mgmt!.proposals.find((p) => p.kind === 'onboardFit');
+    expect(fit).toBeDefined();
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: fit!.id, ...(fit!.options ? { optionId: fit!.options[0]!.id } : {}) } } as never).ok).toBe(true);
+    expect(a.onboardAtCheck ?? a.onboard).toBeDefined();
+    state.time = simTime(2028, 4, 20);
+    onboardReview(state, world, airline, head);
+  }, slow(60_000));
+});

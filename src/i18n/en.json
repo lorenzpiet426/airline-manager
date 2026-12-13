@@ -401,7 +401,8 @@
     "incentiveSigned": "Incentive signed at {{airport}}: {{off}} % off its charges in the first year, {{years}} years, at least {{minWeekly}} flights a week.",
     "incentiveBroken": "Incentive at {{airport}} ended early. Paid back: {{amount}}.",
     "incentiveEnded": "The incentive at {{airport}} has run its full term: full charges from now on.",
-    "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback."
+    "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback.",
+    "onboardFitted": "{{registration}}: Wi-Fi and entertainment changed ({{wifi}}, {{ife}})."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -663,7 +664,10 @@
     "aircraftAway": "This aircraft is parked or sub-leased out during that time.",
     "seasonalInvalid": "The share must be between 0 and 50 %.",
     "engineInvalid": "This engine isn't offered for the type.",
-    "alreadyAsked": "You asked this airport recently: wait for the answer (or 3 months)."
+    "alreadyAsked": "You asked this airport recently: wait for the answer (or 3 months).",
+    "notYetAvailable": "That is not available yet in this year.",
+    "notForType": "That can't be fitted to this aircraft type.",
+    "invalid": "That setting isn't valid."
   },
   "fleet": {
     "title": "Fleet",
@@ -1061,7 +1065,8 @@
       "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
       "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb.",
       "gsod": "Weather: how often each airport has fog, snow, thunderstorms, strong wind and heavy rain in each month, from its weather station's daily reports."
-    }
+    },
+    "onboard": "Onboard product: fitting costs, weights and fees of Wi-Fi (Ku, Ka, Starlink) and entertainment from suppliers' and airlines' public figures; catering costs per passenger from airline cost disclosures. Ratings and choice are modelled."
   },
   "timetable": {
     "title": "Timetable",
@@ -1565,7 +1570,9 @@
       "winterPlan": "Winter plan for {{count}} aircraft with nothing to fly from {{from}} to {{until}} (the head of network has already looked for winter-sun and ski routes for them). Take all, or the ones you want.",
       "winter_park": "Park {{registration}} ({{type}}) for the winter and do its heavy check then.",
       "winter_sublease": "Sub-lease {{registration}} ({{type}}) to an airline in the other hemisphere for the winter.",
-      "winter_acmi": "Wet-lease {{registration}} ({{type}}) with crews to {{client}} for the winter."
+      "winter_acmi": "Wet-lease {{registration}} ({{type}}) with crews to {{client}} for the winter.",
+      "onboardFit": "Wi-Fi and entertainment for the {{type}} fleet ({{aircraft}} aircraft): {{wifi}}, {{ife}}, fitted with each aircraft's next heavy check.",
+      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1668,7 +1675,9 @@
       "check": "Heavy check moved into it",
       "handoverUsd": "Handover (once)",
       "client": "Airline",
-      "hours": "Block hours a month"
+      "hours": "Block hours a month",
+      "fitAllUsd": "Fitting, all aircraft",
+      "feesYearUsd": "Fees a year (vs. now)"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -5833,5 +5842,54 @@
     },
     "paidBack": "paid back {{amount}}",
     "closeWarning": "Airport deals on this route are paid back in part: about {{amount}}."
+  },
+  "onboard": {
+    "title": "Onboard service",
+    "intro": "What passengers get on board, for the whole airline: meals and drinks per class and flight length, amenity kits and bedding in business and first on long flights. Each level is compared with what passengers expect from your kind of airline: more costs money and wins travellers (business travellers and long flights most) and better ratings; less saves money and loses them. Prices are per passenger.",
+    "paidCatering": "Economy food and drinks are sold on board (your business model), so economy has no free catering.",
+    "noFleet": "No passenger aircraft yet.",
+    "class": "Class",
+    "band": {
+      "short": "Short (< 1,500 km)",
+      "medium": "Medium (1,500–4,000 km)",
+      "long": "Long (> 4,000 km)"
+    },
+    "meal": {
+      "bob": "Sold on board",
+      "snack": "Snack and drinks",
+      "meal": "Hot meal",
+      "premium": "Premium dining"
+    },
+    "mealHint": "The head of product looks at one class and flight length each April and October and proposes a step up or down when it pays.",
+    "kits": "{{cls}}: amenity kits and bedding on long flights",
+    "kit": {
+      "none": "None",
+      "standard": "Standard kit and blanket",
+      "premium": "Designer kit, pyjamas, mattress pad"
+    },
+    "fleetTitle": "Wi-Fi and entertainment in the fleet",
+    "fleetIntro": "Fitted to each aircraft (change it on the aircraft's card in My fleet). Wi-Fi costs a fitting, monthly connection fees and some weight; paid Wi-Fi earns money, free Wi-Fi wins more travellers. Seat-back screens are expected on long flights but heavy and dear; streaming to passengers' own devices is light and cheap. The head of product reviews each type in January and July.",
+    "typical": "as usual for your kind of airline",
+    "wifi": {
+      "none": "No Wi-Fi",
+      "paid": "Paid Wi-Fi",
+      "free": "Free Wi-Fi"
+    },
+    "tech": {
+      "ku": "Ku band",
+      "ka": "Ka band",
+      "leo": "low-orbit satellites"
+    },
+    "ife": {
+      "none": "no entertainment",
+      "stream": "streaming to own devices",
+      "seatback": "seat-back screens"
+    },
+    "onAircraft": "On board:",
+    "atCheck": "next heavy check: {{what}}",
+    "change": "Change",
+    "withCheck": "With the next heavy check ({{cost}})",
+    "now": "Now: {{cost}}, {{days}} days out of service",
+    "free": "Change now (no cost)"
   }
 }

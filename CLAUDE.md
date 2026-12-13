@@ -683,6 +683,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Week in review**: a newspaper-style report of each finished week (result vs the week before split into causes that add up: travellers, fares, freight, fuel price, flying costs, disruption, company costs, one-offs; three things worth a look; decisions taken and turning out; rivals' moves and world events); opens after "End week", a banner in real-time/real-clock games; switchable in Settings; earlier weeks can be read | Owner choice (all recommended); answers "I just press next week" |
 | 2026-12-13 | **Fleet groundings and engine inspections**: real ones on their dates (DC-10 1979, Concorde 2000–01, 787 batteries 2013, Trent 1000 2018–20, 737 MAX 2019–21 ending country by country, PW4000 777s 2021–22, MAX 9 door plug 2024, GTF inspections 2023–27 …), random ones after Oct 2026 (≈ 0.4 a year); **each aircraft has its engine** (chosen when ordering, else one make per airline and type); deliveries of a grounded type wait; **manufacturers pay back part** (quarterly); **rivals fly less** by their grounded share | Owner choice (all recommended) |
 | 2026-12-13 | **Airport incentives**: big airports' **published schemes** for new destinations (50/30/15 % off charges) + **deals** with smaller airports (more off, marketing money per passenger) within the rules of the time (EU from 2014: ≤ 3 years, ≤ 50 %); **minimum flights and payback** when leaving early; **both ends** of a route; **managers count and ask for them**, **low-cost rivals go where deals are** | Owner choice (all recommended) |
+| 2026-12-13 | **Onboard product**: Wi-Fi (none / paid / free; Ku, Ka, low-orbit by year), entertainment (none / streaming / seat-back), meals per class and flight length, kits and bedding; **hardware per aircraft** (now or with the next heavy check), **service per class** for the airline; **costs, passengers' choice and ratings** against what is typical for the business model; **head of product proposes**, **service leaders offer more** | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2042,6 +2043,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 125 (onboard product) ✅
+- Owner chose (all recommended): Wi-Fi, entertainment, meals, kits; hardware per aircraft + service per class; costs,
+  choice and ratings; head of product proposes; rivals' service leaders.
+- `src/data/onboard.ts`, `src/engine/onboard.ts` (`typicalHardware`/`typicalMeal`/`typicalKit` by model and year,
+  `productDelta` (points, catering cost, Wi-Fi income per passenger against typical), `productAppeal`,
+  `extraFuelKgPerHour`, `onboardFeesPerDayUsd`, `rivalProduct`, `fitQuote`/`targetHardware`/`setOnboard` (command
+  `SetOnboard`, now or `onboardAtCheck`), `setService` (command `SetService`), `onboardWithCheck` in `startCheck`).
+  `Aircraft.onboard/onboardAtCheck/onboardDepreciation`, `Airline.service`, `PlannedFlight.onboard` (from `specFlights`).
+  `routeWeek` takes `ctx.onboard` (via `climateOf`): appeal per class in `bestClass`, catering/kits in service costs,
+  paid Wi-Fi in the extras, weight in fuel, points in the experience; rivals in `SERVICE_LEADERS` get points. Typical
+  product = no change, so calibrations hold. Head of product (`onboardReview` in product.ts): Wi-Fi/entertainment per type
+  in January and July (fitted with heavy checks), one class and flight length of meals in April and October.
+- UI: Fleet → Cabins & maintenance → Cabins: **Onboard service** (meals per class × length with prices, kits) and the
+  fleet's Wi-Fi/entertainment; fleet cards "On board" with Change (now / with next heavy check); proposals and messages;
+  Data sources; EN/DE. Test `onboard.test.ts`.
 
 ### 2026-12-13 — Session 124 (airport incentives) ✅
 - Owner chose (all recommended): schemes + deals, realistic conditions + payback, both ends, managers and rivals use them.

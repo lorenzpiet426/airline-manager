@@ -10,8 +10,11 @@ import { layoutStatus, layoutsOf } from './layouts';
 import { dueOf } from './maintenance';
 import { gauss, noiseOf, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { pairsOfAircraft } from './schedule';
-import type { Aircraft, Airline, CabinLayout, GameState, Manager } from './state';
-import { MINUTES_PER_DAY } from './time';
+import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Manager } from './state';
+import { MINUTES_PER_DAY, toDate } from './time';
+import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
+import { fitProblem, fitQuote, hardwareOf, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
+import { distanceKm } from './geo';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -127,4 +130,139 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
       refits--;
     }
   }
+}
+
+// ─── Onboard product (2026-12-13) ────────────────────────────────────────────────
+
+/** Weekly result (USD) of routes, optionally with every aircraft of a fleet given this hardware. */
+function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): number {
+  const saved = fleet.map((a) => ({ a, onboard: a.onboard }));
+  if (hw) for (const a of fleet) a.onboard = hw;
+  let sum = 0;
+  try {
+    for (const id of routeIds) {
+      const r = state.routes[id];
+      if (!r || r.charter || r.freight) continue;
+      sum += routeOutlook(state, world, r)?.result ?? 0;
+    }
+  } finally {
+    for (const s of saved) {
+      if (s.onboard) s.a.onboard = s.onboard;
+      else delete s.a.onboard;
+    }
+  }
+  return sum;
+}
+
+const sameHw = (x: Hardware, y: Hardware) => x.wifi === y.wifi && x.ife === y.ife;
+
+/** Twice a year (January, July): Wi-Fi and entertainment per aircraft type, fitted with the next heavy checks. */
+function hardwareReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager, byType: Map<string, Aircraft[]>): void {
+  const sigma = noiseOf(m);
+  const kind = productKind(airline);
+  const y = toDate(state.time).getUTCFullYear();
+  for (const [typeId, fleet] of byType) {
+    const flying = fleet.filter((a) => pairsOfAircraft(state, a.id).length);
+    if (!flying.length) continue;
+    const type = getAircraftType(typeId);
+    const now = hardwareOf(flying[0]!, kind, y);
+    const routes = new Set(Object.values(state.flights).filter((p) => flying.some((a) => a.id === p.aircraftId)).map((p) => p.routeId));
+    const base = routesScore(state, world, routes);
+    const wanted: Pick<Hardware, 'wifi' | 'ife'>[] = [
+      ...(['none', 'paid', 'free'] as const).map((wifi) => ({ wifi, ife: now.ife })),
+      ...(type.category === 'widebody' ? (['stream', 'seatback'] as const) : (['none', 'stream'] as const)).map((ife) => ({ wifi: now.wifi, ife })),
+    ];
+    const ideas: ChoiceIdea[] = [];
+    for (const w of wanted) {
+      if (fitProblem(state, flying[0]!, w)) continue;
+      const hw = targetHardware(state, airline, flying[0]!, w);
+      if (sameHw(hw, now)) continue;
+      const fitUsd = fleet.reduce((n, a) => n + fitQuote(state, airline, a, targetHardware(state, airline, a, w)).costUsd, 0);
+      const feesWeek = fleet.reduce((n, a) => {
+        const was = a.onboard;
+        a.onboard = targetHardware(state, airline, a, w);
+        const after = onboardFeesPerDayUsd(state, airline, a);
+        if (was) a.onboard = was;
+        else delete a.onboard;
+        return n + (after - onboardFeesPerDayUsd(state, airline, a)) * 7;
+      }, 0);
+      const truth = routesScore(state, world, routes, flying, hw) - base - feesWeek - fitUsd / (ONBOARD_YEARS * 52);
+      const est = truth + gauss(`onboard|${airline.id}|${typeId}|${w.wifi}|${w.ife}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
+      if (est <= 0) continue;
+      ideas.push({
+        kind: 'onboardFit',
+        target: `onboard|${typeId}`,
+        params: { type: type.name, aircraft: fleet.length, wifi: w.wifi, ife: w.ife },
+        command: { type: 'ApplyPlan', airlineId: airline.id, payload: { commands: fleet.map((a) => ({ type: 'SetOnboard', airlineId: airline.id, payload: { aircraftId: a.id, wifi: w.wifi, ife: w.ife, when: 'atCheck' } })) } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { fitAllUsd: Math.round(fitUsd), feesYearUsd: Math.round(feesWeek * 52) } },
+      });
+    }
+    proposeChoice(state, world, airline, 'product', m, ideas, true);
+  }
+}
+
+/** Twice a year (April, October): meals for one class and flight length at a time, one step up or down. */
+function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const sigma = noiseOf(m);
+  const ctx = onboardOf(state, airline).onboard;
+  if (!ctx) return;
+  // Routes by flight length and the classes flown on them.
+  const byBand = new Map<Band, Set<string>>();
+  const classes = new Set<CabinClass>();
+  for (const r of Object.values(state.routes)) {
+    if (r.airlineId !== airline.id || r.charter || r.freight) continue;
+    const a = world.airportById.get(r.originId ?? airline.hubId);
+    const b = world.airportById.get(r.destinationId);
+    if (!a || !b) continue;
+    const band = bandOf(distanceKm(a, b));
+    (byBand.get(band) ?? byBand.set(band, new Set()).get(band)!).add(r.id);
+  }
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) for (const s of a.cabin) if (s.seats > 0) classes.add(s.cls);
+  const combos: [CabinClass, Band][] = [];
+  for (const cls of ['Y', 'W', 'J', 'F'] as const) if (classes.has(cls) && !(cls === 'Y' && ctx.cateringPaid)) for (const band of BANDS) if (byBand.has(band)) combos.push([cls, band]);
+  if (!combos.length) return;
+  // One class and flight length per review, in turn.
+  const reviews = (airline.mgmt!.serviceReviews ?? 0) % combos.length;
+  airline.mgmt!.serviceReviews = reviews + 1;
+  const [cls, band] = combos[reviews]!;
+  const routes = byBand.get(band)!;
+  const now = ctx.meal(cls, band);
+  const at = MEAL_LEVELS.indexOf(now);
+  const base = routesScore(state, world, routes);
+  const ideas: ChoiceIdea[] = [];
+  const s = (airline.service ??= {});
+  const was = s.meals?.[cls]?.[band];
+  for (const step of [-1, 1]) {
+    const meal = MEAL_LEVELS[at + step];
+    if (!meal || (cls !== 'Y' && meal === 'bob')) continue;
+    ((s.meals ??= {})[cls] ??= {})[band] = meal;
+    const truth = routesScore(state, world, routes) - base;
+    const est = truth + gauss(`service|${airline.id}|${cls}|${band}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
+    if (est > 0)
+      ideas.push({
+        kind: 'serviceChange',
+        target: `service|${cls}|${band}`,
+        params: { cls, band, from: now, to: meal },
+        command: { type: 'SetService', airlineId: airline.id, payload: { cls, band, meal } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { routes: routes.size } },
+      });
+  }
+  if (was) s.meals![cls]![band] = was;
+  else delete s.meals?.[cls]?.[band];
+  proposeChoice(state, world, airline, 'product', m, ideas, true);
+}
+
+/** The onboard part of the head of product's monthly review. */
+export function onboardReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const month = toDate(state.time).getUTCMonth();
+  if (month === 0 || month === 6) {
+    const byType = new Map<string, Aircraft[]>();
+    for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId))) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
+    hardwareReview(state, world, airline, m, byType);
+  }
+  if (month === 3 || month === 9) serviceReview(state, world, airline, m);
 }

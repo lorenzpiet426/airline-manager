@@ -2,6 +2,7 @@
 // voluntary SAF an airline buys, ticket taxes travellers pay on top of the fare. Pure functions plus the airline's
 // permit bank (permits bought ahead).
 
+import { onboardOf, type OnboardContext } from './onboard';
 import type { EngineWorld } from './world';
 import { incentivesOf, type IncentiveNow } from './incentives';
 import { hardcoreOf, type HardcoreContext } from './hardcore';
@@ -350,10 +351,10 @@ export const fx2024 = (cur: string): number => FX_2024[cur] ?? 1;
 
 /** The route model's climate context for an airline (spread into a RouteContext). */
 /** The route context's rules for an airline: climate costs (Phase 12.2) and, in Hardcore games, the detailed sub-models (12.4). */
-export function climateOf(state: GameState, airline: Airline | undefined, world?: EngineWorld): { climate?: ClimateContext; hardcore?: HardcoreContext; incentives?: (airportId: string, otherId: string) => IncentiveNow | null } {
+export function climateOf(state: GameState, airline: Airline | undefined, world?: EngineWorld): { climate?: ClimateContext; hardcore?: HardcoreContext; incentives?: (airportId: string, otherId: string) => IncentiveNow | null; onboard?: OnboardContext } {
   if (!airline) return hardcoreOf(state);
-  // Airport incentives travel with the same context (2026-12-13).
-  return { climate: { free: freeShareOf(state, airline), safExtra: airline.climate?.safExtra ?? 0 }, ...hardcoreOf(state), ...(world ? incentivesOf(state, world, airline) : {}) };
+  // Airport incentives and the onboard product travel with the same context (2026-12-13).
+  return { climate: { free: freeShareOf(state, airline), safExtra: airline.climate?.safExtra ?? 0 }, ...hardcoreOf(state), ...(world ? incentivesOf(state, world, airline) : {}), ...onboardOf(state, airline) };
 }
 
 // ─── The airline's climate account ──────────────────────────────────────────────

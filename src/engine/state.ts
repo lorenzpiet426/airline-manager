@@ -76,6 +76,8 @@ export interface Airline {
   groundings?: Record<string, { days: number; paidDays: number; usd?: number; paidUsd?: number }>;
   /** Airport incentives: deals asked for and offered, contracts signed with routes (2026-12-13). */
   incentives?: import('./incentives').Incentives;
+  /** Meals, drinks, kits and bedding (2026-12-13; absent = typical for the business model). */
+  service?: import('./onboard').ServiceSettings;
   /**
    * The airline's liveries, oldest first (Phase 4.3): the last one is current; aircraft not repainted yet keep an older
    * one (their `paint`). Old liveries no aircraft wears any more are set to null to keep saves small.
@@ -554,6 +556,8 @@ export interface Decision extends Proposal {
 }
 
 export interface Management {
+  /** The head of product's service reviews so far (2026-12-13: one class and flight length each time). */
+  serviceReviews?: number;
   heads: Partial<Record<Department, Manager>>;
   delegation: Record<Department, Delegation>;
   candidates: Manager[];
@@ -901,6 +905,12 @@ export interface Aircraft {
   grounding?: { id: string; since: SimTime };
   /** Winter work (2026-12-12): parked or sub-leased to another airline for the IATA winter (rent USD a month). */
   winter?: { kind: 'park' | 'sublease'; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
+  /** Wi-Fi and entertainment fitted by the player (2026-12-13; absent = typical for the airline's model and year). */
+  onboard?: import('./onboard').Hardware;
+  /** Wi-Fi/entertainment to be fitted at the next heavy check. */
+  onboardAtCheck?: { wifi: import('../data/onboard').WifiLevel; ife: import('../data/onboard').IfeLevel };
+  /** Fitting costs written off day by day (book currency), until `until`. */
+  onboardDepreciation?: { perDay: number; until: SimTime };
   /** Its standard cabin layout (Airline.layouts), and whether it gets it at the next heavy check (2026-12-08). */
   layoutId?: string;
   refitAtCheck?: boolean;
@@ -1390,7 +1400,8 @@ export interface GameMessage {
     // Fleet groundings and engine inspections (2026-12-13).
     | 'groundingNews' | 'groundingOverNews' | 'groundingStarted' | 'groundingEnded' | 'groundingCompensation' | 'deliveryHeld'
     // Airport incentives (2026-12-13).
-    | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
+    | 'onboardFitted'
+  | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
   level: 'normal' | 'info' | 'caution' | 'warning';
   params: Record<string, string | number>;
 }

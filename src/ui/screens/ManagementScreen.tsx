@@ -78,6 +78,9 @@ export function useProposalText() {
       const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
     }
+    if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
+    if (p.kind === 'serviceChange')
+      return t('mgmt.proposal.serviceChange', { cls: t(`cabin.class.${q.cls}`), band: t(`onboard.band.${q.band}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
     const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
     // A seasonal new route (2026-12-10) says when it flies.

@@ -2486,3 +2486,28 @@ so all values are modelled:
 - **Rivals:** low-cost airlines' new-route choice × (1 + 1.5 × eagerness) of the destination.
 - **Managers:** the head of network asks one or two keen airports in reach a month; airports that offered a deal join the
   destinations the planners look at.
+
+## Onboard product (2026-12-13)
+
+`src/data/onboard.ts`, `src/engine/onboard.ts`. Modelled from public figures (no open dataset exists):
+
+- **Wi-Fi:** Ku band from 2010, Ka from 2016, low-orbit satellites (Starlink) from 2023. Fitting US$ 200 k (regional),
+  250 k (narrow-body), 450 k (wide-body) in 2025 dollars for Ka; Ku × 1.4, Starlink × 0.6 (published airline deals and
+  supplier statements: Gogo, Viasat, Panasonic, Starlink Aviation). Weight 300 / 160 / 70 kg. Monthly fees US$ 4–12 k
+  an aircraft (× 1.4 when free: more data). Paid Wi-Fi bought by 6–18 % of passengers at US$ 7–20 (short → long haul).
+- **Entertainment:** seat-back screens US$ 4,000 a seat, 4.5 kg a seat with boxes and wiring, US$ 25 a seat a month
+  for content and upkeep, 8 (narrow) / 12 (wide) shop days; streaming to own devices US$ 120 k, 30 kg, US$ 3 k a month
+  (United, Air Canada, Lufthansa Group short-haul). Seat-back from 1988, streaming from 2012.
+- **Extra weight:** 0.035 kg of fuel per kg carried per block hour.
+- **Catering** per passenger (2025 dollars, short → long haul): sold on board 0.5; economy snack 2.5–4, hot meal 8–15,
+  premium 15–28; business hot meal 35–90, premium 70–180; first 60–150 / 110–340. Kits and bedding: business 22 / 55,
+  first 50 / 140. Fitting costs written off over 6 years.
+- **What is typical** (zero cost and zero rating difference, so the calibrated results are unchanged): network airlines'
+  wide-bodies paid Wi-Fi from 2013 and seat-back screens from 1990, narrow-bodies paid Wi-Fi from 2017; low-cost
+  wide-bodies streaming from 2014; economy snack short/medium and hot meal long (network), snack (low-cost), sold on board
+  when the catering lever is "paid"; business hot meal, premium long; first premium; kits standard (network) or none.
+- **Rating points** against typical (like seat points): Wi-Fi paid 2–6 / free 4–11 (× 0.6 Ku, 0.8 Ka), streaming 1–4,
+  seat-back 1.5–9.5 (premium 1–11), each meal step 2–5 (premium 3–8), each kit step up to 6 on long flights. Points move
+  the choice like a seat (× 0.8 / 100, business travellers × 1.4, capped at ± 30 %) and the class ratings.
+- **Rivals:** the Skytrax 2025 top 20 get 1–8 points over their kind (more for the top 5 and on long flights) in the
+  player's forecasts and bookings; AI airlines' own results are unchanged.

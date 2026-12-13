@@ -401,7 +401,8 @@
     "incentiveSigned": "Anreiz in {{airport}} unterschrieben: {{off}} % Rabatt auf die Gebühren im ersten Jahr, {{years}} Jahre, mindestens {{minWeekly}} Flüge pro Woche.",
     "incentiveBroken": "Anreiz in {{airport}} vorzeitig beendet. Zurückgezahlt: {{amount}}.",
     "incentiveEnded": "Der Anreiz in {{airport}} ist ausgelaufen: ab jetzt volle Gebühren.",
-    "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung."
+    "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung.",
+    "onboardFitted": "{{registration}}: WLAN und Unterhaltung geändert ({{wifi}}, {{ife}})."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -663,7 +664,10 @@
     "aircraftAway": "Dieses Flugzeug ist in dieser Zeit abgestellt oder untervermietet.",
     "seasonalInvalid": "Der Anteil muss zwischen 0 und 50 % liegen.",
     "engineInvalid": "Dieses Triebwerk gibt es für den Typ nicht.",
-    "alreadyAsked": "Du hast diesen Flughafen gerade gefragt: Warte auf die Antwort (oder 3 Monate)."
+    "alreadyAsked": "Du hast diesen Flughafen gerade gefragt: Warte auf die Antwort (oder 3 Monate).",
+    "notYetAvailable": "Das gibt es in diesem Jahr noch nicht.",
+    "notForType": "Das kann in diesen Flugzeugtyp nicht eingebaut werden.",
+    "invalid": "Diese Einstellung ist ungültig."
   },
   "fleet": {
     "title": "Flotte",
@@ -1061,7 +1065,8 @@
       "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
       "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung.",
       "gsod": "Wetter: wie oft jeder Flughafen in jedem Monat Nebel, Schnee, Gewitter, Starkwind und Starkregen hat, aus den Tagesberichten seiner Wetterstation."
-    }
+    },
+    "onboard": "Produkt an Bord: Einbaukosten, Gewichte und Gebühren von WLAN (Ku, Ka, Starlink) und Unterhaltung aus öffentlichen Angaben von Herstellern und Airlines; Cateringkosten pro Passagier aus Kostenangaben von Airlines. Bewertungen und Wahl sind modelliert."
   },
   "timetable": {
     "title": "Flugplan",
@@ -1565,7 +1570,9 @@
       "winterPlan": "Winterplan für {{count}} Flugzeuge, die von {{from}} bis {{until}} nichts zu fliegen haben (der Netzwerkchef hat schon nach Wintersonnen- und Skistrecken für sie gesucht). Nimm alles oder die, die du willst.",
       "winter_park": "{{registration}} ({{type}}) über den Winter abstellen und dann den großen Check machen.",
       "winter_sublease": "{{registration}} ({{type}}) für den Winter an eine Airline auf der anderen Erdhalbkugel untervermieten.",
-      "winter_acmi": "{{registration}} ({{type}}) mit Crews für den Winter an {{client}} vermieten (Wet-Lease)."
+      "winter_acmi": "{{registration}} ({{type}}) mit Crews für den Winter an {{client}} vermieten (Wet-Lease).",
+      "onboardFit": "WLAN und Unterhaltung für die {{type}}-Flotte ({{aircraft}} Flugzeuge): {{wifi}}, {{ife}}, eingebaut beim nächsten großen Check jedes Flugzeugs.",
+      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1668,7 +1675,9 @@
       "check": "Großer Check dorthin verlegt",
       "handoverUsd": "Übergabe (einmalig)",
       "client": "Airline",
-      "hours": "Blockstunden pro Monat"
+      "hours": "Blockstunden pro Monat",
+      "fitAllUsd": "Einbau, alle Flugzeuge",
+      "feesYearUsd": "Gebühren pro Jahr (ggü. jetzt)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -5833,5 +5842,54 @@
     },
     "paidBack": "zurückgezahlt {{amount}}",
     "closeWarning": "Flughafen-Deals auf dieser Strecke werden teilweise zurückgezahlt: etwa {{amount}}."
+  },
+  "onboard": {
+    "title": "Service an Bord",
+    "intro": "Was Passagiere an Bord bekommen, für die ganze Airline: Essen und Getränke je Klasse und Flugstrecke, Amenity Kits und Bettzeug in Business und First auf Langstrecken. Jede Stufe wird mit dem verglichen, was Passagiere von deiner Art Airline erwarten: mehr kostet Geld und gewinnt Reisende (Geschäftsreisende und Langstrecken am meisten) und bessere Bewertungen; weniger spart Geld und verliert sie. Preise pro Passagier.",
+    "paidCatering": "Essen und Getränke in der Economy werden an Bord verkauft (dein Geschäftsmodell), daher gibt es dort kein kostenloses Catering.",
+    "noFleet": "Noch keine Passagierflugzeuge.",
+    "class": "Klasse",
+    "band": {
+      "short": "Kurz (< 1.500 km)",
+      "medium": "Mittel (1.500–4.000 km)",
+      "long": "Lang (> 4.000 km)"
+    },
+    "meal": {
+      "bob": "Verkauf an Bord",
+      "snack": "Snack und Getränke",
+      "meal": "Warme Mahlzeit",
+      "premium": "Premium-Menü"
+    },
+    "mealHint": "Die Produktleitung schaut sich jeden April und Oktober eine Klasse und Flugstrecke an und schlägt eine Stufe mehr oder weniger vor, wenn es sich lohnt.",
+    "kits": "{{cls}}: Amenity Kits und Bettzeug auf Langstrecken",
+    "kit": {
+      "none": "Keine",
+      "standard": "Standard-Kit und Decke",
+      "premium": "Designer-Kit, Pyjama, Matratzenauflage"
+    },
+    "fleetTitle": "WLAN und Unterhaltung in der Flotte",
+    "fleetIntro": "In jedes Flugzeug eingebaut (ändern auf der Karte des Flugzeugs unter Meine Flotte). WLAN kostet den Einbau, monatliche Verbindungsgebühren und etwas Gewicht; bezahltes WLAN bringt Geld, kostenloses gewinnt mehr Reisende. Bildschirme in der Sitzlehne werden auf Langstrecken erwartet, sind aber schwer und teuer; Streaming auf eigene Geräte ist leicht und günstig. Die Produktleitung prüft jeden Typ im Januar und Juli.",
+    "typical": "wie bei deiner Art Airline üblich",
+    "wifi": {
+      "none": "Kein WLAN",
+      "paid": "Bezahltes WLAN",
+      "free": "Kostenloses WLAN"
+    },
+    "tech": {
+      "ku": "Ku-Band",
+      "ka": "Ka-Band",
+      "leo": "Satelliten in niedriger Umlaufbahn"
+    },
+    "ife": {
+      "none": "keine Unterhaltung",
+      "stream": "Streaming auf eigene Geräte",
+      "seatback": "Bildschirme in der Sitzlehne"
+    },
+    "onAircraft": "An Bord:",
+    "atCheck": "nächster großer Check: {{what}}",
+    "change": "Ändern",
+    "withCheck": "Mit dem nächsten großen Check ({{cost}})",
+    "now": "Jetzt: {{cost}}, {{days}} Tage außer Dienst",
+    "free": "Jetzt ändern (kostenlos)"
   }
 }

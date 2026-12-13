@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { setOnboard, setService } from './onboard';
 import { askIncentive, routeClosed, signIncentives } from './incentives';
 import { setStandby } from './duty';
 import { switchToHardcore } from './hardcore';
@@ -631,6 +632,18 @@ export interface FitHushkit {
 }
 
 /** Climate (Phase 12.2): buy EU emission permits ahead; set the voluntary SAF share (0 … 0.2). */
+/** Wi-Fi and entertainment on one aircraft, now or at its next heavy check (2026-12-13). */
+export interface SetOnboard {
+  type: 'SetOnboard';
+  airlineId: string;
+  payload: { aircraftId: string; wifi: import('../data/onboard').WifiLevel; ife: import('../data/onboard').IfeLevel; when?: 'now' | 'atCheck' };
+}
+/** Meals for a class and flight length, or kits and bedding for a premium class (2026-12-13). */
+export interface SetService {
+  type: 'SetService';
+  airlineId: string;
+  payload: { cls: CabinClass; band?: import('../data/onboard').Band; meal?: import('../data/onboard').MealLevel; kit?: import('../data/onboard').KitLevel };
+}
 export interface ClimateCommand {
   type: 'BuyPermits' | 'SetSaf';
   airlineId: string;
@@ -660,7 +673,7 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetOnboard | SetService | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -674,6 +687,9 @@ export type CommandError =
   | 'dismissed'
   | 'airportUnknown'
   | 'alreadyAsked'
+  | 'notYetAvailable'
+  | 'notForType'
+  | 'invalid'
   | WinterError
   | 'notSummer'
   | 'standbyInvalid'
@@ -1071,6 +1087,15 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'BuyPermits': {
       const error = buyPermits(state, command.airlineId, command.payload.tonnes ?? 0);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetOnboard': {
+      const p = command.payload;
+      const error = setOnboard(state, command.airlineId, p.aircraftId, { wifi: p.wifi, ife: p.ife }, p.when ?? 'now');
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetService': {
+      const error = setService(state, command.airlineId, command.payload);
       return error ? fail(error) : { ok: true };
     }
     case 'SetSaf': {

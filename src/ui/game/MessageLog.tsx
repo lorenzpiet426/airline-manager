@@ -374,6 +374,9 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.scenarioResult', { scenario: t(`goals.name.${p.scenario}`), medal: t(`goals.medal.${p.medal}`) });
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
+      // Onboard product (2026-12-13)
+      case 'onboardFitted':
+        return t('msg.onboardFitted', { registration: p.registration, wifi: t(`onboard.wifi.${p.wifi}`), ife: t(`onboard.ife.${p.ife}`) });
       // Airport incentives (2026-12-13)
       case 'incentiveOffer':
         return t('msg.incentiveOffer', { ...p, until: date(p.until) });

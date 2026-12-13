@@ -1,3 +1,4 @@
+import { AircraftOnboard, OnboardService } from "../fleet/Onboard";
 import { AircraftLayout, LayoutsTab } from "../fleet/Layouts";
 import { NoiseFacts } from '../fleet/NoiseFacts';
 import { EngineFacts } from '../fleet/EngineFacts';
@@ -163,7 +164,10 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
           {maintTab === "maint" ? (
             <MaintenanceTab game={game} airline={airline} />
           ) : (
-            <LayoutsTab game={game} airline={airline} />
+            <>
+              <LayoutsTab game={game} airline={airline} />
+              <OnboardService game={game} airline={airline} />
+            </>
           )}
         </>
       ) : (
@@ -269,11 +273,18 @@ function MyFleet({
               />
               <CabinBar type={type} cabin={aircraft.cabin} compact />
               {type.payloadT === undefined && (
-                <AircraftLayout
-                  game={game}
-                  airline={airline}
-                  aircraft={aircraft}
-                />
+                <>
+                  <AircraftLayout
+                    game={game}
+                    airline={airline}
+                    aircraft={aircraft}
+                  />
+                  <AircraftOnboard
+                    game={game}
+                    airline={airline}
+                    aircraft={aircraft}
+                  />
+                </>
               )}
               <dl className="facts facts--compact">
                 {type.payloadT === undefined && (

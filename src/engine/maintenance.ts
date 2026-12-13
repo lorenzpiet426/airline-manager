@@ -5,6 +5,7 @@
 // who pays the heavy checks from them. Technical failures ground aircraft for hours or days: flights are cancelled,
 // passengers are compensated (EU 261) and the reputation suffers.
 import { refitWithCheck } from "./layouts";
+import { onboardWithCheck } from "./onboard";
 import { acmiHoursOn, charterOff } from "./charter";
 import {
   A_CHECK_EARLY,
@@ -487,7 +488,10 @@ function startCheck(
     where: offer.where,
   };
   // A repaint waiting for this hangar visit is done at the same time.
-  if (kind !== "A") repaintWithCheck(state, a);
+  if (kind !== "A") {
+    repaintWithCheck(state, a);
+    onboardWithCheck(state, a);
+  }
   delete m.plan;
   schedule(state, { at: m.inCheck.until, kind: "checkDone", aircraftId: a.id });
   if (kind !== "A") {

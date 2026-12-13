@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
 import { addReceived, incentivesDailyStep } from './incentives';
 import { achievementsDailyStep } from './achievements';
@@ -270,7 +271,11 @@ function bookDay(state: GameState, world: EngineWorld): void {
     // Refits were paid in cash; the accounts write them off day by day.
     const dep = aircraft.cabinDepreciation;
     if (dep && dep.until >= state.time) day.lines.depreciation += dep.perDay;
-    cashChange[airline.id] = (cashChange[airline.id] ?? 0) - crew;
+    // Onboard product (2026-12-13): Wi-Fi and entertainment fitted, written off; their fees against typical.
+    day.lines.depreciation += onboardDepreciationPerDay(aircraft, state.time);
+    const fees = aircraft.status === 'active' ? onboardFeesPerDayUsd(state, airline, aircraft) * k : 0;
+    day.lines.service += fees;
+    cashChange[airline.id] = (cashChange[airline.id] ?? 0) - crew - fees;
   }
 
   // Overheads: running the airline itself (head office, IT, marketing, insurance), from the day it is founded.

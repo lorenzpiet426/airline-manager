@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { extraFuelKgPerHour, productAppeal, productDelta, rivalProduct, type Hardware, type OnboardContext, type ProductDelta } from './onboard';
 import { PUNCTUAL_REPUTATION, rivalPunctual } from './rivalLimits';
 import { airportCharges, enRouteUsd, fuelFactor, localFactorAt, payloadShare, type HardcoreContext } from './hardcore';
 import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
@@ -1137,6 +1138,8 @@ export interface PlannedFlight {
   key?: string;
   /** This flight's fares relative to the route's fares (default 1). */
   fare?: number;
+  /** The aircraft's Wi-Fi and entertainment if fitted by the player (absent = typical; 2026-12-13). */
+  onboard?: Hardware;
 }
 
 export interface RoutePlan {
@@ -1306,6 +1309,8 @@ export interface RouteContext {
   ground?: GroundContext;
   /** The player's business model (Phase 11.2): extras, how prices are seen, sales channels, catering, airport deals. */
   model?: ModelContext;
+  /** The player's onboard product against what is typical (2026-12-13, see onboard.ts). */
+  onboard?: OnboardContext;
   /**
    * Planners' forecasts (2026-12-08): the fare a competitor will settle at once it has reacted to the calculated
    * airline's fare `own` (see managers.ts `rivalsSettle`); without it, competitors keep today's fares.
@@ -1422,11 +1427,12 @@ function bestClass(
   t: number,
   fare: (cls: CabinClass) => number,
   pull: (x: number) => number,
+  product?: (cls: CabinClass) => number,
 ): { cls: CabinClass; appeal: number } | null {
   let best: { cls: CabinClass; appeal: number } | null = null;
   for (const s of cabin) {
     if (s.seats <= 0) continue;
-    const appeal = classFit(wanted, s.cls, t) * pull(fare(s.cls)) * seatAppeal(segment, s, t);
+    const appeal = classFit(wanted, s.cls, t) * pull(fare(s.cls)) * seatAppeal(segment, s, t) * (product ? product(s.cls) : 1);
     if (!best || appeal > best.appeal) best = { cls: s.cls, appeal };
   }
   return best;
@@ -1473,6 +1479,21 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   const biz = m.businessShare;
   const season = demandSeason(world, from, to, biz, date);
   const timetable = plan.flights ?? typicalTimetable(plan, from, to, time);
+  // Onboard product (2026-12-13): each flight's product per class against what is typical for the airline.
+  const deltas = new Map<string, ProductDelta>();
+  const deltaOf = (i: number, cls: CabinClass): ProductDelta | null => {
+    const ob = ctx.onboard;
+    if (!ob) return null;
+    const key = `${i}|${cls}`;
+    let d = deltas.get(key);
+    if (!d) {
+      const f = timetable[i]!;
+      d = productDelta(ob, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}) }, f.type, cls, m.distanceKm, t);
+      deltas.set(key, d);
+    }
+    return d;
+  };
+  const onboardPull = (i: number, segment: Segment) => (ctx.onboard ? (cls: CabinClass) => productAppeal(deltaOf(i, cls)!.points, segment === 'business') : undefined);
   const longHaul = blockMinutes(GENERIC_CRUISE_KMH, from, to, m.distanceKm) > LONG_HAUL_MIN;
   const jetBlock = BLOCK_OVERHEAD_H + (m.distanceKm * ROUTING_FACTOR) / 830;
   const ends = [from, to] as const;
@@ -1613,12 +1634,14 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         if (classShare < 1e-4) continue;
         // Each flight's best class for these travellers, and its appeal (class, seat, price, brand, speed).
         // Each flight can be priced above or below the route's fares (by its time of day, Phase 9.3 per-flight fares).
-        const mine = mineIdx.map((i) => bestClass(timetable[i]!.cabin, wanted, segment, t, (c) => relative(myFactor(c) * (timetable[i]!.fare ?? 1) * (c === 'Y' || c === 'W' ? seen : 1)), pull));
+        const mine = mineIdx.map((i) => bestClass(timetable[i]!.cabin, wanted, segment, t, (c) => relative(myFactor(c) * (timetable[i]!.fare ?? 1) * (c === 'Y' || c === 'W' ? seen : 1)), pull, onboardPull(i, segment)));
         // Rivals with paid extras are compared at their ticket price plus the extras travellers count (as the player's
         // own extras above); network rivals' frequent flyers prefer them (2026-12-10, see RIVAL_EXTRAS_EUR).
         const theirs = others.map((o) => {
           const seenO = o.extras ? 1 + RIVAL_COUNTED[segment] * o.extras : 1;
-          return bestClass(o.cabin, wanted, segment, t, seenO === 1 ? o.fare : (c) => o.fare(c) * (c === 'Y' || c === 'W' ? seenO : 1), pull)?.appeal ?? 0;
+          // Rivals known for their service (Skytrax top 20) offer more than the typical product the player is compared with.
+          const lead = ctx.onboard ? rivalProduct(o.group, t) : 0;
+          return bestClass(o.cabin, wanted, segment, t, seenO === 1 ? o.fare : (c) => o.fare(c) * (c === 'Y' || c === 'W' ? seenO : 1), pull, lead ? () => productAppeal(lead, segment === 'business') : undefined)?.appeal ?? 0;
         });
         const theirBrand = others.map((o) => brandAppeal(segment, o.brand.reputation, o.brand.awareness) * (o.model === 'legacy' ? 1 + RIVAL_LOYALTY[segment] : 1));
         const firstClass = mine.find(Boolean)?.cls ?? 'Y';
@@ -1768,6 +1791,16 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           ancillary += p * extras;
           result.ancillaryPerPax = extras;
         }
+        // Onboard product: catering and kits against typical, paid Wi-Fi bought on board.
+        const od = ctx.charter ? null : deltaOf(i, s.cls);
+        if (od) {
+          costs.service += p * od.costPerPaxUsd;
+          if (od.revenuePerPaxUsd) {
+            result.revenue += p * od.revenuePerPaxUsd;
+            revenue += p * od.revenuePerPaxUsd;
+            ancillary += p * od.revenuePerPaxUsd;
+          }
+        }
         const rc = (result.classes[s.cls] ??= { seats: 0, pax: 0, revenue: 0, demand: 0, business: 0, transfer: 0, fareUsd, transferYield: ctx.transfer?.[f.dir]?.yield ?? 1 });
         rc.seats += seatsToday;
         rc.pax += p;
@@ -1800,7 +1833,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         }
         const lf = p / seatsToday;
         e.pax += p;
-        e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0));
+        e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0) + (od?.points ?? 0));
         e.age += p * (f.ageYears <= 3 ? 3 : -Math.min(8, 0.5 * Math.max(0, f.ageYears - 8)));
         e.value += p * Math.min(8, Math.max(-10, (1 - factor) * 20));
         e.crowd += p * (lf > 0.85 ? -(lf - 0.85) * 40 : 0);
@@ -1813,7 +1846,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     }
     const h = info[i]!.blockMin / 60;
     const mtowT = f.type.mtowKg / 1000;
-    const fuelKg = f.type.fuelKgPerHour * (h + 0.15) * n;
+    // Extra weight of Wi-Fi and seat-back screens against typical burns fuel (2026-12-13).
+    const fuelKg = (f.type.fuelKgPerHour * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0)) * n;
     costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1) * domesticFuelTax(A, B);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;

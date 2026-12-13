@@ -1,0 +1,326 @@
+// Onboard product (2026-12-13): Wi-Fi and entertainment fitted to each aircraft, meals and drinks set per class and
+// flight length, amenity kits and bedding in business and first. Everything is measured against what is typical for the
+// airline's business model at the time (what the calibrated costs and ratings already include): a better product costs
+// more (fitting, fees, weight, catering) and earns rating points, which make passengers choose the airline more (business
+// travellers and long flights most) and lift its reputation; a leaner one saves money and loses points. Paid Wi-Fi earns
+// money. Rivals known for their service (Skytrax top 20) offer a little more than their kind.
+import { aircraftTypeById, getAircraftType, type AircraftCategory, type AircraftType } from '../data/aircraft';
+import {
+  BANDS,
+  FUEL_PER_KG_HOUR,
+  IFE_LEVELS,
+  WIFI_LEVELS,
+  IFE,
+  KIT_COST_USD,
+  KIT_LEVELS,
+  MEAL_LEVELS,
+  ONBOARD_YEARS,
+  POINTS,
+  WIFI,
+  WIFI_TECH_FROM,
+  bandOf,
+  leaderProduct,
+  mealCostUsd,
+  type Band,
+  type IfeLevel,
+  type KitLevel,
+  type MealLevel,
+  type WifiLevel,
+  type WifiTech,
+} from '../data/onboard';
+import { SERVICE_LEADERS } from '../data/rankings';
+import { cpiOf } from '../data/inflation';
+import { effectiveModel, setupOf } from './businessModel';
+import { book, postMessage } from './core';
+import { convert, money } from './money';
+import type { Aircraft, Airline, CabinClass, GameState } from './state';
+import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
+import { pairsOfAircraft } from './schedule';
+
+const DAY = MINUTES_PER_DAY;
+
+/** The model kinds that decide what is typical. */
+export type ProductKind = 'network' | 'regional' | 'leisure' | 'lowcost';
+
+export interface Hardware {
+  wifi: WifiLevel;
+  tech?: WifiTech;
+  ife: IfeLevel;
+}
+
+/** An airline's service settings (absent = typical for its model). */
+export interface ServiceSettings {
+  meals?: Partial<Record<CabinClass, Partial<Record<Band, MealLevel>>>>;
+  kits?: Partial<Record<'J' | 'F', KitLevel>>;
+}
+
+/** For the route model: what the airline's flights offer compared with what is typical. */
+export interface OnboardContext {
+  kind: ProductKind;
+  year: number;
+  cateringPaid: boolean;
+  meal: (cls: CabinClass, band: Band) => MealLevel;
+  kit: (cls: 'J' | 'F') => KitLevel;
+}
+
+const year = (t: SimTime) => toDate(t).getUTCFullYear();
+const priceLevel = (y: number) => cpiOf(y) / cpiOf(2025);
+
+export function productKind(airline: Airline): ProductKind {
+  const setup = setupOf(airline);
+  const m = effectiveModel(setup.levers, setup.model);
+  return m === 'lowcost' || m === 'ultralowcost' ? 'lowcost' : m === 'leisure' ? 'leisure' : m === 'regional' ? 'regional' : 'network';
+}
+
+/** The newest Wi-Fi technology available in a year (null before 2010). */
+export function wifiTechIn(y: number): WifiTech | null {
+  return y >= WIFI_TECH_FROM.leo ? 'leo' : y >= WIFI_TECH_FROM.ka ? 'ka' : y >= WIFI_TECH_FROM.ku ? 'ku' : null;
+}
+
+/** What an aircraft of this kind of airline typically has in a year. */
+export function typicalHardware(kind: ProductKind, type: AircraftType, y: number): Hardware {
+  const tech = wifiTechIn(y);
+  const wide = type.category === 'widebody';
+  const narrow = type.category === 'narrowbody';
+  const wifi: WifiLevel = kind === 'network' && tech && ((wide && y >= 2013) || (narrow && y >= 2017)) ? 'paid' : 'none';
+  const ife: IfeLevel = wide ? (kind === 'lowcost' ? (y >= 2014 ? 'stream' : 'none') : y >= 1990 ? 'seatback' : 'none') : 'none';
+  return { wifi, ...(wifi !== 'none' && tech ? { tech } : {}), ife };
+}
+
+/** What an aircraft has: fitted by the player, else typical for its airline. */
+export function hardwareOf(a: Pick<Aircraft, 'typeId' | 'onboard'>, kind: ProductKind, y: number): Hardware {
+  return a.onboard ?? typicalHardware(kind, getAircraftType(a.typeId), y);
+}
+
+/** Typical meals for a class and flight length. */
+export function typicalMeal(kind: ProductKind, cateringPaid: boolean, cls: CabinClass, band: Band): MealLevel {
+  if (cls === 'F') return 'premium';
+  if (cls === 'J') return band === 'long' ? 'premium' : 'meal';
+  if (cls === 'W') return band === 'short' ? 'snack' : 'meal';
+  if (cateringPaid) return 'bob';
+  if (kind === 'lowcost') return 'snack';
+  return band === 'long' ? 'meal' : 'snack';
+}
+export const typicalKit = (kind: ProductKind, cls: 'J' | 'F'): KitLevel => (cls === 'F' ? 'premium' : kind === 'network' ? 'standard' : 'none');
+
+/** The context for the route model (the player's airlines). */
+export function onboardOf(state: GameState, airline: Airline | undefined): { onboard?: OnboardContext } {
+  if (!airline || airline.controller !== 'human') return {};
+  const kind = productKind(airline);
+  const cateringPaid = setupOf(airline).levers.catering === 'paid';
+  const s = airline.service;
+  return {
+    onboard: {
+      kind,
+      year: year(state.time),
+      cateringPaid,
+      meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
+      kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
+    },
+  };
+}
+
+const premium = (cls: CabinClass) => cls === 'J' || cls === 'F';
+
+/** Rating points of a product for a class on a flight of haul t (0 short … 1 long). */
+function points(cls: CabinClass, t: number, hw: Hardware, meal: MealLevel, kit: KitLevel | null): number {
+  let p = 0;
+  if (hw.wifi !== 'none') p += POINTS.wifi[hw.wifi](t) * WIFI.quality[hw.tech ?? 'ka'];
+  if (hw.ife === 'stream') p += POINTS.ife.stream(t);
+  if (hw.ife === 'seatback') p += POINTS.ife.seatback(t, premium(cls));
+  p += MEAL_LEVELS.indexOf(meal) * POINTS.meal(t, premium(cls));
+  if (kit) p += KIT_LEVELS.indexOf(kit) * POINTS.kit(t);
+  return p;
+}
+
+/** What one class on one flight offers compared with typical: points, extra cost per passenger, extra Wi-Fi income. */
+export interface ProductDelta {
+  points: number;
+  costPerPaxUsd: number;
+  revenuePerPaxUsd: number;
+}
+
+/** The difference a flight's product makes for a class (all zero for typical). */
+export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard'>, type: AircraftType, cls: CabinClass, km: number, t: number): ProductDelta {
+  const band = bandOf(km);
+  const hw = a.onboard ?? typicalHardware(ctx.kind, type, ctx.year);
+  const typ = typicalHardware(ctx.kind, type, ctx.year);
+  const meal = ctx.meal(cls, band);
+  const typMeal = typicalMeal(ctx.kind, ctx.cateringPaid, cls, band);
+  const kitCls = premium(cls) ? (cls as 'J' | 'F') : null;
+  const kit = kitCls && band === 'long' ? ctx.kit(kitCls) : null;
+  const typKit = kitCls && band === 'long' ? typicalKit(ctx.kind, kitCls) : null;
+  const pts = points(cls, t, hw, meal, kit) - points(cls, t, typ, typMeal, typKit);
+  const lv = priceLevel(ctx.year);
+  const c4 = (cls === 'F' || cls === 'J' || cls === 'W' || cls === 'Y' ? cls : 'Y') as 'Y' | 'W' | 'J' | 'F';
+  let cost = (mealCostUsd(c4, meal, t) - mealCostUsd(c4, typMeal, t)) * lv;
+  if (kitCls && kit && typKit) cost += (KIT_COST_USD[kitCls][kit] - KIT_COST_USD[kitCls][typKit]) * lv;
+  const paid = (w: WifiLevel) => (w === 'paid' ? 1 : 0);
+  const revenue = (paid(hw.wifi) - paid(typ.wifi)) * WIFI.takeRate(t) * WIFI.priceUsd(t) * lv;
+  return { points: pts, costPerPaxUsd: cost, revenuePerPaxUsd: revenue };
+}
+
+/** Appeal of product points for a segment (1 = typical). */
+export const productAppeal = (points: number, business: boolean): number =>
+  Math.min(1.3, Math.max(0.7, 1 + (POINTS.appealK * points * (business ? POINTS.businessFactor : 1)) / 100));
+
+/** Extra weight against typical (kg) and the fuel it costs per block hour (kg). */
+export function extraFuelKgPerHour(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard' | 'seats'>, type: AircraftType): number {
+  if (!a.onboard) return 0;
+  const kg = (hw: Hardware) => (hw.wifi !== 'none' ? WIFI.weightKg[hw.tech ?? 'ka'] : 0) + (hw.ife === 'seatback' ? IFE.seatback.kgPerSeat * a.seats : hw.ife === 'stream' ? IFE.stream.kg : 0);
+  return (kg(a.onboard) - kg(typicalHardware(ctx.kind, type, ctx.year))) * FUEL_PER_KG_HOUR;
+}
+
+/** Monthly fees of hardware (USD in the year's money): Wi-Fi connection, entertainment content and upkeep. */
+function monthlyUsd(hw: Hardware, category: AircraftCategory, seats: number): number {
+  let m = 0;
+  if (hw.wifi !== 'none') m += WIFI.monthly[category] * WIFI.monthlyTech[hw.tech ?? 'ka'] * (hw.wifi === 'free' ? WIFI.freeFactor : 1);
+  if (hw.ife === 'seatback') m += IFE.seatback.monthlyPerSeat * seats;
+  if (hw.ife === 'stream') m += IFE.stream.monthly;
+  return m;
+}
+
+/** Fees per day against typical (USD; negative = saving), for the daily accounts. */
+export function onboardFeesPerDayUsd(state: GameState, airline: Airline, a: Aircraft): number {
+  if (!a.onboard) return 0;
+  const y = year(state.time);
+  const type = getAircraftType(a.typeId);
+  const kind = productKind(airline);
+  return ((monthlyUsd(a.onboard, type.category, a.seats) - monthlyUsd(typicalHardware(kind, type, y), type.category, a.seats)) / 30) * priceLevel(y);
+}
+
+/** Rivals known for their service: points over their kind's typical product. */
+export function rivalProduct(airlineId: string, t: number): number {
+  const rank = SERVICE_LEADERS.indexOf(airlineId);
+  return rank < 0 ? 0 : leaderProduct(rank, t);
+}
+
+// ─── Fitting ─────────────────────────────────────────────────────────────────────
+
+export type OnboardError = 'aircraftUnknown' | 'notYetAvailable' | 'notForType' | 'insufficientCash' | 'inHangar';
+
+/** Cost (USD) and shop days to bring an aircraft to this hardware (removing things is free). */
+export function fitQuote(state: GameState, airline: Airline, a: Aircraft, wanted: Hardware): { costUsd: number; days: number } {
+  const y = year(state.time);
+  const type = getAircraftType(a.typeId);
+  const have = hardwareOf(a, productKind(airline), y);
+  const lv = priceLevel(y);
+  let cost = 0;
+  let days = 0;
+  const newTech = wifiTechIn(y);
+  if (wanted.wifi !== 'none' && (have.wifi === 'none' || (newTech && have.tech !== newTech && wanted.tech === newTech))) {
+    cost += WIFI.install[type.category] * WIFI.techCost[newTech ?? 'ka'];
+    days = Math.max(days, WIFI.shopDays);
+  }
+  if (wanted.ife !== have.ife && wanted.ife !== 'none' && !(have.ife === 'seatback' && wanted.ife === 'stream')) {
+    if (wanted.ife === 'seatback') {
+      cost += IFE.seatback.installPerSeat * a.seats;
+      days = Math.max(days, type.category === 'widebody' ? IFE.seatback.shopDays.wide : IFE.seatback.shopDays.narrow);
+    } else {
+      cost += IFE.stream.install;
+      days = Math.max(days, IFE.stream.shopDays);
+    }
+  }
+  return { costUsd: Math.round(cost * lv), days };
+}
+
+/** Is the hardware possible on this type in this year? */
+export function fitProblem(state: GameState, a: Aircraft, wanted: Pick<Hardware, 'wifi' | 'ife'>): OnboardError | null {
+  const y = year(state.time);
+  const type = getAircraftType(a.typeId);
+  if (type.category === 'turboprop' && (wanted.wifi !== 'none' || wanted.ife === 'seatback')) return 'notForType';
+  if (wanted.wifi !== 'none' && !wifiTechIn(y)) return 'notYetAvailable';
+  if (wanted.ife === 'seatback' && y < IFE.seatbackFrom) return 'notYetAvailable';
+  if (wanted.ife === 'stream' && y < IFE.streamFrom) return 'notYetAvailable';
+  return null;
+}
+
+/** The hardware an aircraft ends up with: Wi-Fi already fitted keeps its technology, a new fitting gets the newest. */
+export function targetHardware(state: GameState, airline: Airline, a: Aircraft, wanted: Pick<Hardware, 'wifi' | 'ife'>): Hardware {
+  const have = hardwareOf(a, productKind(airline), year(state.time));
+  const tech = wanted.wifi === 'none' ? undefined : have.wifi !== 'none' && have.tech ? have.tech : (wifiTechIn(year(state.time)) ?? undefined);
+  return { wifi: wanted.wifi, ...(tech ? { tech } : {}), ife: wanted.ife };
+}
+
+/** Puts the hardware in: paid now (written off over six years), the aircraft in the hangar for the shop days. */
+function install(state: GameState, airline: Airline, a: Aircraft, wanted: Pick<Hardware, 'wifi' | 'ife'>, shop: boolean): void {
+  const hw = targetHardware(state, airline, a, wanted);
+  const q = fitQuote(state, airline, a, hw);
+  if (q.costUsd > 0) {
+    const paid = -book(state, airline.id, 'refit', money(-q.costUsd, 'USD'), a.id).amount;
+    const today = state.time - (state.time % DAY);
+    const left = a.onboardDepreciation && a.onboardDepreciation.until > today ? (a.onboardDepreciation.perDay * (a.onboardDepreciation.until - today)) / DAY : 0;
+    const days = ONBOARD_YEARS * 365;
+    a.onboardDepreciation = { perDay: (left + paid) / days, until: today + days * DAY };
+  }
+  if (shop && q.days > 0) a.refitUntil = Math.max(a.refitUntil ?? 0, state.time + q.days * DAY);
+  a.onboard = hw;
+  delete a.onboardAtCheck;
+}
+
+/** Fit (or remove) Wi-Fi and entertainment now, or at the next heavy check (no extra days out of service). */
+export function setOnboard(state: GameState, airlineId: string, aircraftId: string, wanted: Pick<Hardware, 'wifi' | 'ife'>, when: 'now' | 'atCheck'): OnboardError | null {
+  const airline = state.airlines[airlineId];
+  const a = state.aircraft[aircraftId];
+  if (!airline || !a || a.airlineId !== airlineId) return 'aircraftUnknown';
+  if (!WIFI_LEVELS.includes(wanted.wifi) || !IFE_LEVELS.includes(wanted.ife)) return 'notForType';
+  const problem = fitProblem(state, a, wanted);
+  if (problem) return problem;
+  const q = fitQuote(state, airline, a, targetHardware(state, airline, a, wanted));
+  if (when === 'atCheck' && q.costUsd > 0 && a.status !== 'delivering') {
+    a.onboardAtCheck = { wifi: wanted.wifi, ife: wanted.ife };
+    return null;
+  }
+  if (airline.cash.amount < convert(money(q.costUsd, 'USD'), airline.currency, state.fx).amount) return 'insufficientCash';
+  // Before delivery it is fitted at the factory or by the lessor: the same price, no days out of service.
+  install(state, airline, a, wanted, a.status !== 'delivering');
+  postMessage(state, { airlineId, kind: 'onboardFitted', level: 'info', params: { registration: a.registration, wifi: wanted.wifi, ife: wanted.ife, days: q.days } });
+  return null;
+}
+
+/** A heavy check starts: hardware waiting for it goes in without extra days. */
+export function onboardWithCheck(state: GameState, a: Aircraft): void {
+  const airline = state.airlines[a.airlineId];
+  if (!a.onboardAtCheck || !airline) return;
+  install(state, airline, a, a.onboardAtCheck, false);
+  postMessage(state, { airlineId: a.airlineId, kind: 'onboardFitted', level: 'info', params: { registration: a.registration, wifi: a.onboard!.wifi, ife: a.onboard!.ife, days: 0 } });
+}
+
+/** Meals for a class and band, or kits, for the whole airline. */
+export function setService(state: GameState, airlineId: string, p: { cls: CabinClass; band?: Band; meal?: MealLevel; kit?: KitLevel }): 'airlineUnknown' | 'invalid' | null {
+  const airline = state.airlines[airlineId];
+  if (!airline) return 'airlineUnknown';
+  const s = (airline.service ??= {});
+  if (p.meal) {
+    if (!p.band || !BANDS.includes(p.band) || !MEAL_LEVELS.includes(p.meal)) return 'invalid';
+    ((s.meals ??= {})[p.cls] ??= {})[p.band] = p.meal;
+  }
+  if (p.kit) {
+    if ((p.cls !== 'J' && p.cls !== 'F') || !KIT_LEVELS.includes(p.kit)) return 'invalid';
+    (s.kits ??= {})[p.cls] = p.kit;
+  }
+  return null;
+}
+
+/** Daily write-off of fitted hardware (book currency per day). */
+export const onboardDepreciationPerDay = (a: Aircraft, t: SimTime): number => (a.onboardDepreciation && a.onboardDepreciation.until >= t ? a.onboardDepreciation.perDay : 0);
+
+/** The fleet's hardware for the screens: per type, how many have what. */
+export function fleetHardware(state: GameState, airline: Airline): { typeId: string; count: number; hw: Hardware; typical: boolean }[] {
+  const y = year(state.time);
+  const kind = productKind(airline);
+  const out = new Map<string, { typeId: string; count: number; hw: Hardware; typical: boolean }>();
+  for (const a of Object.values(state.aircraft)) {
+    if (a.airlineId !== airline.id || !a.registration) continue;
+    if (!aircraftTypeById.get(a.typeId)) continue;
+    const hw = hardwareOf(a, kind, y);
+    const key = `${a.typeId}|${hw.wifi}|${hw.tech ?? ''}|${hw.ife}`;
+    const e = out.get(key) ?? { typeId: a.typeId, count: 0, hw, typical: !a.onboard };
+    e.count++;
+    out.set(key, e);
+  }
+  return [...out.values()];
+}
+
+export const flyingAircraft = (state: GameState, airline: Airline): Aircraft[] =>
+  Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active' && pairsOfAircraft(state, a.id).length > 0);

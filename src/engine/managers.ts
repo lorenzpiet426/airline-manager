@@ -14,7 +14,7 @@ import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
-import { productReview } from './product';
+import { onboardReview, productReview } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
 import { certified, groupExtra, groupStations } from './group';
@@ -1595,7 +1595,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (report) postMessage(state, { airlineId: airline.id, kind: 'managementMeeting', level: report.items.some((i) => i.level === 'warning') ? 'caution' : 'info', params: { waiting: report.waiting, issues: report.items.filter((i) => i.level === 'caution' || i.level === 'warning').length } });
     }
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
-    if (day === 20 && h.product && certified(airline, state.time)) productReview(state, world, airline, h.product);
+    if (day === 20 && h.product && certified(airline, state.time)) {
+      productReview(state, world, airline, h.product);
+      onboardReview(state, world, airline, h.product);
+    }
     if (day === 24 && h.cargo && certified(airline, state.time)) cargoReview(state, world, airline, h.cargo);
     flushMessages(state, airline);
   }
