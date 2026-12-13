@@ -388,7 +388,13 @@
     "achievements_other": "{{count}} Erfolge erreicht – siehe Erfolge.",
     "winterParked": "{{registration}} wird über den Winter von {{from}} bis {{until}} abgestellt.",
     "winterSubleased": "{{registration}} ist für den Winter an {{lessee}} untervermietet ({{rent}} {{currency}} im Monat).",
-    "winterBack": "{{registration}} ist aus dem Winter zurück und bereit für den Sommerflugplan."
+    "winterBack": "{{registration}} ist aus dem Winter zurück und bereit für den Sommerflugplan.",
+    "groundingNews": "{{name}}: Flugzeuge dieser Art müssen am Boden bleiben.",
+    "groundingOverNews": "{{name}} ist vorbei: Die Flugzeuge fliegen wieder.",
+    "groundingStarted": "{{count}} deiner Flugzeuge gegroundet: {{name}}. Voraussichtlich zurück bis {{until}}. Die Ops-Kontrolle deckt Flüge mit Reserveflugzeugen oder Wet-Leases, wo es geht.",
+    "groundingEnded": "{{count}} deiner Flugzeuge wieder im Dienst nach: {{name}}.",
+    "groundingCompensation": "{{maker}} zahlt {{amount}} für {{days}} Flugzeugtage am Boden ({{name}}).",
+    "deliveryHeld": "{{registration}}: Das Werk kann nicht ausliefern, solange der Typ gegroundet ist. Neuer Liefertermin: {{until}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -648,7 +654,8 @@
     "tooLate": "Zu spät für diesen Winter (weniger als ein Monat übrig), oder das Flugzeug verlässt die Flotte vor dem Sommer.",
     "notSummer": "Ein Sommer-Leasing braucht ein Flugzeug, das für den Sommer kommt (höchstens 45 Tage davor oder mit mindestens 60 Tagen Sommer übrig).",
     "aircraftAway": "Dieses Flugzeug ist in dieser Zeit abgestellt oder untervermietet.",
-    "seasonalInvalid": "Der Anteil muss zwischen 0 und 50 % liegen."
+    "seasonalInvalid": "Der Anteil muss zwischen 0 und 50 % liegen.",
+    "engineInvalid": "Dieses Triebwerk gibt es für den Typ nicht."
   },
   "fleet": {
     "title": "Flotte",
@@ -869,7 +876,8 @@
       "interest": "Zinsen (für Kredite bezahlt minus auf Kassa erhalten)",
       "hedging": "Absicherung (Verluste minus Gewinne, Optionsprämien)",
       "investments": "Andere Airlines (Dividenden, Ergebnisse der Töchter, Integration; Erträge negativ)",
-      "tax": "Körperschaftsteuer"
+      "tax": "Körperschaftsteuer",
+      "manufacturer": "Entschädigung der Hersteller für gegroundete Flugzeuge"
     },
     "result": "Ergebnis",
     "margin": "Marge",
@@ -1038,6 +1046,7 @@
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
       "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
+      "groundings": "Groundings und Triebwerksinspektionen: welche Typen und Triebwerke, von wann bis wann (bei der 737 MAX Land für Land), wie viel der Flotte ausfiel und ungefähr, was die Hersteller zurückzahlten. Anteile und Zahlungen sind aus Nachrichten modelliert; zufällige Groundings nach Oktober 2026 sind modelliert.",
       "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
       "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
       "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung.",
@@ -2336,6 +2345,8 @@
       "proposals_other": "{{count}} Vorschläge deiner Manager warten auf dein OK.",
       "allianceInvited": "Eine Allianz lädt dich zum Beitritt ein.",
       "takeoverRunning": "Dein Übernahmeangebot läuft.",
+      "fleetGrounded_one": "{{count}} Flugzeug durch ein Grounding oder eine Triebwerksinspektion am Boden: Prüfe die Flüge, die die Ops-Kontrolle nicht decken konnte.",
+      "fleetGrounded_other": "{{count}} Flugzeuge durch Groundings oder Triebwerksinspektionen am Boden: Prüfe die Flüge, die die Ops-Kontrolle nicht decken konnte.",
       "leasesEnding_one": "{{count}} Leasing endet in 3 Monaten: Verlängern oder ohne das Flugzeug planen.",
       "leasesEnding_other": "{{count}} Leasings enden in 3 Monaten: Verlängern oder ohne die Flugzeuge planen.",
       "idle_one": "{{count}} Flugzeug steht ungenutzt: Gib ihm Strecken.",
@@ -5748,5 +5759,27 @@
     "settingHint": "Öffnet sich in rundenbasierten Spielen nach jeder Woche; in anderen Spielen bietet ihn ein Hinweis oben an.",
     "turnOn": "Wochenrückblick zeigen",
     "turnOff": "Wochenrückblick nicht zeigen"
+  },
+  "grounding": {
+    "engines": "Triebwerke",
+    "engineHint": "Die Triebwerkswahl zählt: Probleme treffen manchmal nur einen Hersteller (die GTF-Inspektionen von Pratt & Whitney ab 2023 hielten viele A320neo am Boden, die mit CFM LEAP flogen weiter).",
+    "status": "Gegroundet",
+    "grounded": "{{name}}, voraussichtlich bis {{until}}",
+    "inspected": "Triebwerk zur Inspektion ausgebaut ({{name}}), zurück etwa am {{until}}",
+    "name": {
+      "dc10_1979": "DC-10-Grounding (1979)",
+      "concorde_2000": "Concorde-Grounding (2000–01)",
+      "md80_2008": "MD-80-Verkabelungsinspektionen (2008)",
+      "b787_2013": "787-Batterie-Grounding (2013)",
+      "trent1000_2018": "Trent-1000-Inspektionen an der 787 (2018–20)",
+      "max_2019": "737-MAX-Grounding (2019–21)",
+      "a220_2019": "A220-Triebwerkschecks in der Schweiz (2019)",
+      "pw4000_2021": "Grounding der 777 mit PW4000 (2021–22)",
+      "max9_2024": "737-MAX-9-Grounding nach der Türpfropfen-Panne (2024)",
+      "gtf_2023": "GTF-Triebwerksinspektionen, A320neo-Familie (2023–27)",
+      "gtf220_2023": "GTF-Triebwerksinspektionen, A220 (2023–27)",
+      "randomGrounding": "{{type}}-Grounding",
+      "randomInspection": "{{engine}}-Triebwerksinspektionen, {{type}}"
+    }
   }
 }

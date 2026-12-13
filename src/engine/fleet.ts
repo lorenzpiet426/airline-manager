@@ -2,6 +2,7 @@
 // selling used aircraft, scrapping, and the end of leases (return, extension, early return). Owned aircraft are
 // written off over their useful life; selling below or above that book value is a loss or gain in the accounts.
 import { leaseRentFactor } from './managers';
+import { engineOptions } from './groundings';
 import { getAircraftType } from '../data/aircraft';
 import {
   backlogYears,
@@ -100,6 +101,7 @@ export function deliverySlots(state: GameState, airlineId: string, typeId: strin
 
 export type FleetError =
   | 'notOrderable'
+  | 'engineInvalid'
   | 'countInvalid'
   | 'notOwned'
   | 'notLeased'
@@ -120,7 +122,7 @@ const fail = (error: FleetError): Result => ({ ok: false, error });
 export function orderAircraft(
   state: GameState,
   airlineId: string,
-  p: { typeId: string; count: number; cabin: CabinStyle },
+  p: { typeId: string; count: number; cabin: CabinStyle; engine?: string },
   newRegistration: (country: string) => string,
   hubCountry: string,
 ): Result {
@@ -131,7 +133,8 @@ export function orderAircraft(
   if (!Number.isInteger(p.count) || p.count < 1 || p.count > 20) return fail('countInvalid');
   const priceUsd = newPriceUsd(type, p.count, yearOf(state.time));
   const slots = deliverySlots(state, airlineId, p.typeId, p.count);
-  return placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots, newRegistration, hubCountry);
+  if (p.engine && !engineOptions(type).includes(p.engine)) return fail('engineInvalid');
+  return placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots, newRegistration, hubCountry, 0, p.engine);
 }
 
 /** Orders aircraft for given delivery positions at a price (USD each); `prepaidUsd` already paid towards each deposit. */
@@ -145,9 +148,14 @@ function placeOrder(
   newRegistration: (country: string) => string,
   hubCountry: string,
   prepaidUsd = 0,
+  engineChoice?: string,
 ): Result {
   const airline = state.airlines[airlineId]!;
   const type = getAircraftType(typeId);
+  // Engines (2026-12-13): the one chosen, else the one the airline's aircraft of the type already have.
+  const engine =
+    engineChoice ??
+    (engineOptions(type).length > 1 ? Object.values(state.aircraft).find((a) => a.airlineId === airlineId && a.typeId === typeId && a.engine)?.engine : undefined);
   // Payments due on signing (deposit, and pre-delivery payments already due for early slots).
   const plans = slots.map((at) =>
     PAYMENT_PLAN.map((step) => ({
@@ -175,6 +183,7 @@ function placeOrder(
       deliveryAt: at,
       locationId: airline.hubId,
       order: { orderedAt: state.time, priceUsd, payments: plans[k]! },
+      ...(engine ? { engine } : {}),
     };
     schedule(state, { at, kind: 'delivery', aircraftId: id });
   });

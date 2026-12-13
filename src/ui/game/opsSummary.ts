@@ -83,6 +83,9 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < 90 * DAY && a.lease.endAt > game.time).length;
   if (leases) add('caution', 'leasesEnding', { count: leases }, 'fleet');
+  // Fleet groundings and engine inspections (2026-12-13).
+  const groundedNow = fleet.filter((a) => a.status === 'active' && a.grounding).length;
+  if (groundedNow) add('warning', 'fleetGrounded', { count: groundedNow }, 'fleet');
   const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length;
   if (idle) add('caution', 'idle', { count: idle }, 'network');
   const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !pairsOfAircraft(game, a.id).length).length;

@@ -2,6 +2,7 @@
 // real-time calls it in small steps, turn-based mode a week at a time, real-clock mode catches up.
 import { layoutOnDelivery } from './layouts';
 import { plannedArrival } from './fleetPlanning';
+import { holdDelivery } from './groundings';
 import { worldMonthlyStep } from './worldEvents';
 import { refreshPartners } from './takeover';
 import { startupsMonthly, withStartups } from './startups';
@@ -48,6 +49,9 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
       schedule(state, { at: startOfNextMonth(state.time), kind: 'monthStart' });
       break;
     case 'delivery': {
+      // Factory deliveries of a grounded type wait until it may fly again (2026-12-13).
+      const coming = state.aircraft[event.aircraftId];
+      if (coming?.status === 'delivering' && coming.order && holdDelivery(state, world, coming)) break;
       deliver(state, event.aircraftId);
       const arrived = state.aircraft[event.aircraftId];
       if (arrived?.status === 'active') plannedArrival(state, world, arrived);

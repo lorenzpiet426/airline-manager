@@ -881,7 +881,11 @@ export function competitorsOn(
     if (ai?.airlines[c.airline.id] && ai.airlines[c.airline.id]!.status !== 'active') continue;
     const change = ai?.routes[aiRouteKey(c.airline.id, from.id, to.id)];
     if (change?.closed) continue;
-    const weekly = change ? (forward ? change.weeklyAB : change.weeklyBA) : (c.weekly ?? modelled(c.airline, c.seasonal, c.charter));
+    const full = change ? (forward ? change.weeklyAB : change.weeklyBA) : (c.weekly ?? modelled(c.airline, c.seasonal, c.charter));
+    // Part of its fleet grounded (2026-12-13): fewer flights while it lasts.
+    const down = ai?.grounded?.[c.airline.id] ?? 0;
+    const weekly = down > 0 ? Math.round(full * (1 - down) * 2) / 2 : full;
+    if (weekly <= 0) continue;
     result.push({
       airlineId: c.airline.id,
       name: c.airline.name,

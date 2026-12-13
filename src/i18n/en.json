@@ -388,7 +388,13 @@
     "achievements_other": "{{count}} achievements reached – see Achievements.",
     "winterParked": "{{registration}} will be parked for the winter from {{from}} to {{until}}.",
     "winterSubleased": "{{registration}} is sub-leased to {{lessee}} for the winter ({{rent}} {{currency}} a month).",
-    "winterBack": "{{registration}} is back from its winter and ready for the summer timetable."
+    "winterBack": "{{registration}} is back from its winter and ready for the summer timetable.",
+    "groundingNews": "{{name}}: aircraft of this kind must stay on the ground.",
+    "groundingOverNews": "{{name}} is over: the aircraft are flying again.",
+    "groundingStarted": "{{count}} of your aircraft grounded: {{name}}. Expected back by {{until}}. Ops control covers flights with spares or wet leases where it can.",
+    "groundingEnded": "{{count}} of your aircraft back in service after the {{name}}.",
+    "groundingCompensation": "{{maker}} pays {{amount}} for {{days}} aircraft-days on the ground ({{name}}).",
+    "deliveryHeld": "{{registration}}: the factory can't deliver while the type is grounded. New delivery date: {{until}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -648,7 +654,8 @@
     "tooLate": "Too late for this winter (less than a month left), or the aircraft leaves the fleet before the summer.",
     "notSummer": "A summer-only lease needs the aircraft to arrive for the summer (at most 45 days before it, or with at least 60 days of it left).",
     "aircraftAway": "This aircraft is parked or sub-leased out during that time.",
-    "seasonalInvalid": "The share must be between 0 and 50 %."
+    "seasonalInvalid": "The share must be between 0 and 50 %.",
+    "engineInvalid": "This engine isn't offered for the type."
   },
   "fleet": {
     "title": "Fleet",
@@ -869,7 +876,8 @@
       "interest": "Interest (paid on loans minus earned on cash)",
       "hedging": "Hedging (losses minus gains, option premiums)",
       "investments": "Other airlines (dividends, subsidiaries' results, integration; income negative)",
-      "tax": "Corporate income tax"
+      "tax": "Corporate income tax",
+      "manufacturer": "Manufacturers' compensation for grounded aircraft"
     },
     "result": "Result",
     "margin": "Margin",
@@ -1038,6 +1046,7 @@
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
       "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
+      "groundings": "Fleet groundings and engine inspections: which types and engines, from when until when (country by country for the 737 MAX), how much of the fleet was out and roughly what manufacturers paid back. Shares and payments are modelled from news reports; random groundings after October 2026 are modelled.",
       "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
       "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
       "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb.",
@@ -2336,6 +2345,8 @@
       "proposals_other": "{{count}} proposals from your managers wait for your OK.",
       "allianceInvited": "An alliance invites you to join.",
       "takeoverRunning": "Your takeover offer is under way.",
+      "fleetGrounded_one": "{{count}} aircraft grounded by a fleet grounding or engine inspection: check the flights ops control couldn't cover.",
+      "fleetGrounded_other": "{{count}} aircraft grounded by fleet groundings or engine inspections: check the flights ops control couldn't cover.",
       "leasesEnding_one": "{{count}} lease ends within 3 months: extend it or plan without the aircraft.",
       "leasesEnding_other": "{{count}} leases end within 3 months: extend them or plan without the aircraft.",
       "idle_one": "{{count}} aircraft stands idle: give it routes.",
@@ -5748,5 +5759,27 @@
     "settingHint": "Opens after each week in turn-based games; in other games a note at the top offers it.",
     "turnOn": "Show the week in review",
     "turnOff": "Don't show the week in review"
+  },
+  "grounding": {
+    "engines": "Engines",
+    "engineHint": "Engine choice matters: problems sometimes hit only one engine make (Pratt & Whitney's GTF inspections from 2023 grounded many A320neos while CFM LEAP ones kept flying).",
+    "status": "Grounded",
+    "grounded": "{{name}}, expected until {{until}}",
+    "inspected": "Engine off for inspection ({{name}}), back around {{until}}",
+    "name": {
+      "dc10_1979": "DC-10 grounding (1979)",
+      "concorde_2000": "Concorde grounding (2000–01)",
+      "md80_2008": "MD-80 wiring inspections (2008)",
+      "b787_2013": "787 battery grounding (2013)",
+      "trent1000_2018": "Trent 1000 inspections on the 787 (2018–20)",
+      "max_2019": "737 MAX grounding (2019–21)",
+      "a220_2019": "A220 engine checks in Switzerland (2019)",
+      "pw4000_2021": "PW4000 777 grounding (2021–22)",
+      "max9_2024": "737 MAX 9 door-plug grounding (2024)",
+      "gtf_2023": "GTF engine inspections, A320neo family (2023–27)",
+      "gtf220_2023": "GTF engine inspections, A220 (2023–27)",
+      "randomGrounding": "{{type}} grounding",
+      "randomInspection": "{{engine}} engine inspections, {{type}}"
+    }
   }
 }

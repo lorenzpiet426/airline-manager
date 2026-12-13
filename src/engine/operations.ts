@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { groundingsDailyStep } from './groundings';
 import { achievementsDailyStep } from './achievements';
 import { awardsDailyStep } from './rankings';
 import { goalDailyStep } from './scenarios';
@@ -125,6 +126,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   conversionDailyStep(state);
   // Aircraft parked or sub-leased out for the winter: storage, rent, coming back (2026-12-12).
   winterDailyStep(state, world, conditionsOf(state, world).levels.costs);
+  // Fleet groundings and engine inspections: aircraft off the line, manufacturers paying back (2026-12-13).
+  groundingsDailyStep(state, world);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
   maintenanceDailyStep(state, world);
   // Flights cancelled yesterday by closures and strikes (care for passengers), then today's fuel price and new events.

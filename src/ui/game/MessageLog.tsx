@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { groundingName } from '../fleet/groundingName';
 import type { GameMessage } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { World } from '../../data/world';
@@ -373,6 +374,16 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.scenarioResult', { scenario: t(`goals.name.${p.scenario}`), medal: t(`goals.medal.${p.medal}`) });
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
+      // Fleet groundings (2026-12-13)
+      case 'groundingNews':
+      case 'groundingOverNews':
+      case 'groundingStarted':
+      case 'groundingEnded':
+        return t(`msg.${m.kind}`, { name: groundingName(t, p), count: Number(p.count ?? 0), until: p.until ? date(p.until) : '' });
+      case 'groundingCompensation':
+        return t('msg.groundingCompensation', { name: groundingName(t, p), maker: p.maker, amount: money(p), days: formatNumber(language, Number(p.days)) });
+      case 'deliveryHeld':
+        return t('msg.deliveryHeld', { registration: p.registration, until: date(p.until) });
       // Noise rules (Phase 12.3)
       case 'hushkitFitted':
         return t('msg.hushkitFitted', { registration: p.registration, until: date(p.until) });

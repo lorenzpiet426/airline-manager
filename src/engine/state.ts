@@ -72,6 +72,8 @@ export interface Airline {
   foundedAt: SimTime;
   /** Climate (Phase 12.2): voluntary SAF share, EU permits bought ahead, this year's emissions. */
   climate?: AirlineClimate;
+  /** Aircraft-days on the ground per fleet grounding and what the manufacturer owes / has paid (USD; 2026-12-13). */
+  groundings?: Record<string, { days: number; paidDays: number; usd?: number; paidUsd?: number }>;
   /**
    * The airline's liveries, oldest first (Phase 4.3): the last one is current; aircraft not repainted yet keep an older
    * one (their `paint`). Old liveries no aircraft wears any more are set to null to keep saves small.
@@ -891,6 +893,10 @@ export interface Aircraft {
   /** A spare aircraft (2026-12-08): no rotation of its own; ops control uses it when another aircraft of its subfleet
    * at its base is late, broken or in a check. */
   spare?: boolean;
+  /** Its engines where the type has a choice (e.g. "PW1100G" or "LEAP-1A"; absent = picked by the makes' shares). */
+  engine?: string;
+  /** On the ground by an authority's order or an engine inspection since a day (2026-12-13). */
+  grounding?: { id: string; since: SimTime };
   /** Winter work (2026-12-12): parked or sub-leased to another airline for the IATA winter (rent USD a month). */
   winter?: { kind: 'park' | 'sublease'; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
   /** Its standard cabin layout (Airline.layouts), and whether it gets it at the next heavy check (2026-12-08). */
@@ -1027,6 +1033,8 @@ export interface PnlLines {
   investments?: number;
   /** Emissions trading, CORSIA offsets and the SAF premium (Phase 12.2). */
   climate?: number;
+  /** Manufacturers' compensation for grounded aircraft (income, negative; 2026-12-13). */
+  manufacturer?: number;
   /** Corporate income tax (Hardcore, Phase 12.4). Not part of the operating costs: the result after tax subtracts it. */
   tax?: number;
   /** Part of the revenue: extras sold (bags, seats, food; Phase 11.2). Not a cost. */
@@ -1276,6 +1284,8 @@ export interface AiState {
   airlines: Record<string, AiAirlineState>;
   /** Fictional airlines founded during the game (Phase 6.4), by id ("*S1" …). */
   startups?: Record<string, StartupAirline>;
+  /** Share of each rival's flying lost to fleet groundings this week (2026-12-13). */
+  grounded?: Record<string, number>;
 }
 
 export const emptyAi = (): AiState => ({ routes: {}, added: {}, airlines: {} });
@@ -1372,7 +1382,9 @@ export interface GameMessage {
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
     | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
     // World events (Phase 5.1).
-    | 'worldEvent' | 'eventAffects' | 'eventCancellations';
+    | 'worldEvent' | 'eventAffects' | 'eventCancellations'
+    // Fleet groundings and engine inspections (2026-12-13).
+    | 'groundingNews' | 'groundingOverNews' | 'groundingStarted' | 'groundingEnded' | 'groundingCompensation' | 'deliveryHeld';
   level: 'normal' | 'info' | 'caution' | 'warning';
   params: Record<string, string | number>;
 }
@@ -1381,6 +1393,8 @@ export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
   // Emission permits bought ahead and settled against the ETS bill (Phase 12.2).
   | 'climate'
+  // Manufacturers paying back part of a grounding's loss (2026-12-13).
+  | 'manufacturer'
   | 'hushkit'
   | 'tax'
   // Passenger-to-freighter conversions (Phase 11.5b).
@@ -1518,7 +1532,7 @@ export const emptyPnl = (): PnlLines => ({
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +
-  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0);
+  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0) + (l.manufacturer ?? 0);
 
 // ─── Charter (Phase 11.4) ──────────────────────────────────────────────────────
 

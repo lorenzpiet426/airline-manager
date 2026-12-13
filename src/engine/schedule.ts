@@ -127,7 +127,9 @@ export const grounded = (aircraft: Aircraft, time: SimTime): boolean =>
   (aircraft.paintUntil ?? 0) > time ||
   (!!aircraft.conversion && aircraft.conversion.startAt <= time && aircraft.conversion.until > time) ||
   // Parked or sub-leased out for the winter (2026-12-12).
-  (!!aircraft.winter && aircraft.winter.from <= time && aircraft.winter.until > time);
+  (!!aircraft.winter && aircraft.winter.from <= time && aircraft.winter.until > time) ||
+  // Fleet grounding or engine inspection (2026-12-13; set each morning).
+  (!!aircraft.grounding && aircraft.grounding.since <= time);
 
 /** UTC departure of a pair's outbound flight on the UTC day starting at `day`, or null if it doesn't fly that day. */
 export function pairDepartureUtc(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'dep' | 'days'>, day: SimTime): SimTime | null {

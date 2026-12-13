@@ -179,7 +179,7 @@ export interface SetTimeMode {
 export interface OrderAircraft {
   type: 'OrderAircraft';
   airlineId: string;
-  payload: { typeId: string; count: number; cabin: CabinStyle };
+  payload: { typeId: string; count: number; cabin: CabinStyle; engine?: string };
 }
 export interface CancelOrder {
   type: 'CancelOrder';

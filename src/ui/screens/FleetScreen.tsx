@@ -1,5 +1,6 @@
 import { AircraftLayout, LayoutsTab } from "../fleet/Layouts";
 import { NoiseFacts } from '../fleet/NoiseFacts';
+import { EngineFacts } from '../fleet/EngineFacts';
 import { awayTails, lineNumber, linesOf, unavailable } from "../../engine/occ";
 import { useEffect, useMemo, useState } from "react";
 import { AIRLINE_LESSOR } from "../../engine/market";
@@ -372,6 +373,7 @@ function MyFleet({
                 })()}
               </dl>
               <Ownership game={game} airline={airline} aircraft={aircraft} />
+              <EngineFacts game={game} aircraft={aircraft} />
               <NoiseFacts game={game} airline={airline} aircraft={aircraft} />
               <CheckFacts game={game} airline={airline} aircraft={aircraft} />
               <div className="button-row">

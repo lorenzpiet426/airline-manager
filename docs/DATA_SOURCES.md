@@ -2428,3 +2428,37 @@ airline (+$5.3 m a week on $37 m of revenue). Causes and fixes:
   paid bags and seat choice, model kept). A switch must beat that step by 3 % of revenue.
 After the fixes a loss-making point-to-point airline at low fares (Barcelona 2028) still gets low-cost / ultra-low-cost
 options (with the small step next to them), as Aer Lingus did in 2002; hub airlines don't.
+
+## Fleet groundings and engine inspections (2026-12-13)
+
+`src/data/groundings.ts`, `src/engine/groundings.ts`. Hand-entered from Wikipedia articles (CC BY-SA 4.0, facts only)
+and news reports, checked 2026-12-13:
+
+| Event | Types / engine | Dates in the game | Share on the ground | Paid back (modelled) |
+|---|---|---|---|---|
+| DC-10 certificate suspended (AA 191) | DC-10 | 6 Jun – 13 Jul 1979 | all | none |
+| Concorde (AF 4590) | Concorde | 16 Aug 2000 – 7 Nov 2001 | all | none |
+| MD-80 wiring checks (FAA) | MD-80 family, US airlines | 8–13 Apr 2008 | half | none |
+| 787 batteries | 787 | 16 Jan – 27 Apr 2013 | all, deliveries stopped | 30 % |
+| Trent 1000 durability | 787 with Trent 1000 | Apr 2018 – Jul 2020 | 15 → 6 % | 40 % |
+| 737 MAX | all MAX | 12 Mar 2019 – 27 Jan 2021 (EASA); US 18 Nov 2020, Brazil 25 Nov 2020, Mexico 4 Jan 2021, Canada 20 Jan 2021, India 26 Aug 2021, China 13 Jan 2023 | all, deliveries stopped | 50 % (Boeing ≈ US$ 2.7 bn) |
+| A220 engine checks (Swiss) | A220 PW1500G, Swiss airlines | 15–18 Oct 2019 | all | none |
+| PW4000 777 (UA 328) | 777-200ER/-300 with PW4000 | 21 Feb 2021 – 31 May 2022 | all | 30 % |
+| MAX 9 door plug (AS 1282) | 737-9 | 6–27 Jan 2024 | all | 50 % (Alaska got US$ 160 m) |
+| GTF powder metal | A320neo family PW1100G | Jul 2023 – Jun 2027 | 4 → 20 % (2024) → 5 % | 45 % |
+| GTF powder metal | A220 PW1500G | Oct 2023 – Jun 2027 | 5–10 % | 45 % |
+
+- **Engines:** types with a choice (A320neo family LEAP-1A / PW1100G, 787 GEnx / Trent 1000, 777-200ER GE90 / PW4090 /
+  Trent 800 …) give every aircraft an engine: chosen when ordering, else one make per airline and type (shares from the
+  world fleets: neo 60 % LEAP / 40 % GTF, 787 65 % GEnx). Taken-over airlines and AI rivals use their real choice where
+  known (`AIRLINE_ENGINES`: Wizz, IndiGo, Lufthansa = GTF; easyJet, Air India = LEAP; BA, Virgin = Trent 1000; United's
+  777s = PW4000 …).
+- **Rolling inspections:** a share of the matching aircraft is off at a time, each for ≈ 75 days (an engine shop visit),
+  then another one's turn.
+- **Compensation:** per aircraft-day on the ground 2.5 × the type's daily market rent × the event's share, paid each quarter
+  while it lasts and at the end (P&L line "Manufacturers' compensation"). Real deals are confidential; Boeing's US$ 2.7 bn
+  for ≈ 390 aircraft over ≈ 20 months is ≈ US$ 11 k per aircraft-day, close to the game's ≈ US$ 14 k for a MAX 8.
+- **Rivals:** each Monday every real airline's share of grounded fleet (by its Wikipedia fleet, real engine choice) less 30 %
+  covered by wet leases, spares and older aircraft kept longer; its flights on every route shrink by that share.
+- **Random ones** after 24 Oct 2026: ≈ 0.4 a year (since 2010 there were 8 in 14 years, some of them tiny), a quarter full groundings (20–540 days, deliveries stop), the rest engine inspections (90–720 days,
+  5–22 % of the engine's fleet). The same for the same game seed.

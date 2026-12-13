@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { engineOptions } from '../../engine/groundings';
 import { AIRLINE_LESSOR } from '../../engine/market';
 import { useTranslation } from 'react-i18next';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../../data/aircraft';
@@ -207,6 +208,11 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   const [style, setStyle] = useState<CabinStyle>(styles.includes(preferred) ? preferred : 'single');
   const [asking, setAsking] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  // Engines (2026-12-13): types with a choice; default the one the airline's aircraft of the type already have.
+  const engines = engineOptions(type);
+  const [engine, setEngine] = useState(
+    () => Object.values(game.aircraft).find((a) => a.airlineId === airline.id && a.typeId === type.id && a.engine)?.engine ?? engines[0] ?? '',
+  );
   const price = newPriceUsd(type, count, yearOf(game.time));
   const slots = deliverySlots(game, airline.id, type.id, count);
   const local = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
@@ -217,7 +223,7 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   const dueNow = convert(money(price * deposit * count, 'USD'), airline.currency, game.fx).amount;
 
   const order = async () => {
-    const r = await sendCommand({ type: 'OrderAircraft', airlineId: airline.id, payload: { typeId: type.id, count, cabin: style } });
+    const r = await sendCommand({ type: 'OrderAircraft', airlineId: airline.id, payload: { typeId: type.id, count, cabin: style, ...(engines.length > 1 ? { engine } : {}) } });
     setAsking(false);
     setResult(r.ok ? { ok: true, text: t('fleet.orderedNotice', { count, type: type.name }) } : { ok: false, text: t(`errors.${r.error as CommandError}`) });
   };
@@ -271,7 +277,20 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
             ))}
           </select>
         </label>}
+        {engines.length > 1 && (
+          <label className="field">
+            <span className="field__label">{t('grounding.engines')}</span>
+            <select className="input" value={engine} onChange={(e) => setEngine(e.target.value)}>
+              {engines.map((e) => (
+                <option key={e} value={e}>
+                  {e}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
+      {engines.length > 1 && <p className="muted small">{t('grounding.engineHint')}</p>}
       <p className="muted small">
         {t('fleet.paymentPlan', {
           now: local(price * deposit * count),
