@@ -1,6 +1,7 @@
 // The world of a historical start year (Phase 5.3): which airports existed on a date, and the modelled national
 // carriers that fly instead of today's real airlines (real airlines of earlier years come in Phase 6).
 // Games starting in 2026 or later keep today's airports and real airlines; everything here is skipped for them.
+import { scheduledOn } from '../data/closedAirports';
 import { demandIndex } from '../data/economyHistory';
 import { EAST_GERMAN_AIRPORTS, eraLevels, fractionalYearOf, stateOf } from '../data/eras';
 import { toDate, type SimTime } from './time';
@@ -56,7 +57,7 @@ export function airportsAt(today: readonly Airport[], h: AirportHistory, date: D
   const replaced = new Map(h.replaced.filter((r) => day < r.until || (r.reopens !== undefined && day < r.reopens)).map((r) => [r.id, r]));
   const list: Airport[] = [];
   for (const a of today) {
-    if (day < (h.opened[a.id]?.[0] ?? '')) continue;
+    if (day < (h.opened[a.id]?.[0] ?? '') || !scheduledOn(a.id, day)) continue;
     const r = replaced.get(a.id);
     if (!r) list.push(a);
     else if (day < r.until) list.push(r.airport);

@@ -684,6 +684,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Fleet groundings and engine inspections**: real ones on their dates (DC-10 1979, Concorde 2000–01, 787 batteries 2013, Trent 1000 2018–20, 737 MAX 2019–21 ending country by country, PW4000 777s 2021–22, MAX 9 door plug 2024, GTF inspections 2023–27 …), random ones after Oct 2026 (≈ 0.4 a year); **each aircraft has its engine** (chosen when ordering, else one make per airline and type); deliveries of a grounded type wait; **manufacturers pay back part** (quarterly); **rivals fly less** by their grounded share | Owner choice (all recommended) |
 | 2026-12-13 | **Airport incentives**: big airports' **published schemes** for new destinations (50/30/15 % off charges) + **deals** with smaller airports (more off, marketing money per passenger) within the rules of the time (EU from 2014: ≤ 3 years, ≤ 50 %); **minimum flights and payback** when leaving early; **both ends** of a route; **managers count and ask for them**, **low-cost rivals go where deals are** | Owner choice (all recommended) |
 | 2026-12-13 | **Onboard product**: Wi-Fi (none / paid / free; Ku, Ka, low-orbit by year), entertainment (none / streaming / seat-back), meals per class and flight length, kits and bedding; **hardware per aircraft** (now or with the next heavy check), **service per class** for the airline; **costs, passengers' choice and ratings** against what is typical for the business model; **head of product proposes**, **service leaders offer more** | Owner choice (all recommended) |
+| 2026-12-13 | **Play-test fixes**: the player's connecting passengers count gateways, reach abroad, concentration on main airports and home hubs (real airlines keep their fitted model); Doha's old airport closed; less onboard service than expected weighs 1.6×, no long-haul meal cuts by the head of product | Two-year play-test: Austrian's heads opened ~25 exotic routes (Ilorin, Kinshasa, Gimpo…) at 30–50 % margins, Austrian +9.5 % (real ≈ 3 %); after: −2 % / +6 % |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2043,6 +2044,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 126 (two-year play-test) ✅
+- Owner chose a play-test round. Five start-ups + the Austrian takeover, two years, heads deciding alone (probe kept in
+  the scratchpad, not in the repo). Table and fixes in DATA_SOURCES "Play-test, two years".
+- `transfers.ts`: `hubsAt` (gateways), `intlReach`, `concentration`, `HOME_HUB_WEIGHT`, `pairData(…, strict)` used by
+  `plannedTransfers` and `playerConnections` only. `src/data/closedAirports.ts` (`scheduledOn`, in `airportsAt` and
+  today's world). `onboard.ts`: `below`, `POINTS.belowFactor/noMealLong`; product.ts no long-haul meal cuts.
+- Test: connections.test.ts "come mostly to big, well-connected airports".
 
 ### 2026-12-13 — Session 125 (onboard product) ✅
 - Owner chose (all recommended): Wi-Fi, entertainment, meals, kits; hardware per aircraft + service per class; costs,

@@ -1,5 +1,6 @@
 // The static world the engine works with (read-only): airports, countries and the airports that
 // can serve as diversion airports for ETOPS checks.
+import { scheduledOn } from '../data/closedAirports';
 import type { Airport, Country } from '../data/types';
 import type { FxHistory } from '../data/fxHistory';
 import { airportEraKey, airportOnDate, airportsAt, buildModelledAirlines, REAL_AIRLINES_FROM, type AirportHistory } from './era';
@@ -62,7 +63,8 @@ export interface WorldSources {
  */
 export function worldCache(src: WorldSources): (startYear: number | undefined, date: Date) => EngineWorld {
   const extra = { ...(src.fxHistory ? { fxHistory: src.fxHistory } : {}), ...(src.airportHistory ? { airportHistory: src.airportHistory } : {}) };
-  const today = buildEngineWorld(src.airports, src.countries, src.realAirlines, extra);
+  // Today's games start in 2026 or later (the engine never reads the clock).
+  const today = buildEngineWorld(src.airports.filter((a) => scheduledOn(a.id, '2026-01-01')), src.countries, src.realAirlines, extra);
   const cache = new Map<string, EngineWorld>();
   const years = new Map<string, EraYear>();
   return (startYear, date) => {

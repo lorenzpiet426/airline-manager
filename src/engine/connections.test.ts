@@ -12,7 +12,7 @@ import { applyCommand } from './commands';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { simTime } from './time';
-import { connectionQuality, hubFlights, mctAt, playerConnections, routeTransfers } from './transfers';
+import { connectionQuality, hubFlights, mctAt, plannedTransfers, playerConnections, routeTransfers } from './transfers';
 import { buildEngineWorld } from './world';
 import { slow } from '../testing/slow';
 
@@ -64,5 +64,18 @@ describe('connections at the hub (7.1)', () => {
     const waves = [420, 630, 810, 1020, 1230];
     const inWave = out.filter((f) => waves.some((w) => Math.abs((f.at % 1440) - w) <= 30)).length;
     expect(inWave / out.length).toBeGreaterThan(0.6);
+  }, slow(60_000));
+
+  it('come mostly to big, well-connected airports (2026-12-13 play-test)', () => {
+    const { state, id } = austrian();
+    const wanted = (iata: string) => {
+      const d = [...world.airportById.values()].find((x) => x.iata === iata)!;
+      // Twice a day: the room on the flights doesn't cap the travellers wanted.
+      return plannedTransfers(world, state, id, 'LOWW', d.id, 28)?.[0].pax ?? 0;
+    };
+    const tokyo = wanted('NRT');
+    // Ilorin (Nigeria, no flights abroad) and Gimpo (Seoul's domestic airport next to Incheon): few connect via Vienna.
+    expect(wanted('ILR')).toBeLessThan(tokyo * 0.15);
+    expect(wanted('GMP')).toBeLessThan(tokyo * 0.5);
   }, slow(60_000));
 });

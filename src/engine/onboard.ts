@@ -122,16 +122,17 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
 
 const premium = (cls: CabinClass) => cls === 'J' || cls === 'F';
 
-/** Rating points of a product for a class on a flight of haul t (0 short … 1 long). */
-function points(cls: CabinClass, t: number, hw: Hardware, meal: MealLevel, kit: KitLevel | null): number {
+/** Rating points of the hardware for a class on a flight of haul t (0 short … 1 long). */
+function hwPoints(cls: CabinClass, t: number, hw: Hardware): number {
   let p = 0;
   if (hw.wifi !== 'none') p += POINTS.wifi[hw.wifi](t) * WIFI.quality[hw.tech ?? 'ka'];
   if (hw.ife === 'stream') p += POINTS.ife.stream(t);
   if (hw.ife === 'seatback') p += POINTS.ife.seatback(t, premium(cls));
-  p += MEAL_LEVELS.indexOf(meal) * POINTS.meal(t, premium(cls));
-  if (kit) p += KIT_LEVELS.indexOf(kit) * POINTS.kit(t);
   return p;
 }
+
+/** Less than passengers expect is noticed more than more (reviews dwell on what was missing). */
+const below = (diff: number) => (diff < 0 ? diff * POINTS.belowFactor : diff);
 
 /** What one class on one flight offers compared with typical: points, extra cost per passenger, extra Wi-Fi income. */
 export interface ProductDelta {
@@ -150,7 +151,12 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   const kitCls = premium(cls) ? (cls as 'J' | 'F') : null;
   const kit = kitCls && band === 'long' ? ctx.kit(kitCls) : null;
   const typKit = kitCls && band === 'long' ? typicalKit(ctx.kind, kitCls) : null;
-  const pts = points(cls, t, hw, meal, kit) - points(cls, t, typ, typMeal, typKit);
+  const mealSteps = MEAL_LEVELS.indexOf(meal) - MEAL_LEVELS.indexOf(typMeal);
+  let pts = below(hwPoints(cls, t, hw) - hwPoints(cls, t, typ)) + below(mealSteps * POINTS.meal(t, premium(cls)));
+  if (kit && typKit) pts += below((KIT_LEVELS.indexOf(kit) - KIT_LEVELS.indexOf(typKit)) * POINTS.kit(t));
+  // Nobody expects to go without a hot meal on a long flight in a full-service cabin (sold on board is accepted only
+  // where the business model sells food).
+  if (band === 'long' && !ctx.cateringPaid && MEAL_LEVELS.indexOf(meal) < MEAL_LEVELS.indexOf('meal') && MEAL_LEVELS.indexOf(typMeal) >= MEAL_LEVELS.indexOf('meal')) pts -= POINTS.noMealLong;
   const lv = priceLevel(ctx.year);
   const c4 = (cls === 'F' || cls === 'J' || cls === 'W' || cls === 'Y' ? cls : 'Y') as 'Y' | 'W' | 'J' | 'F';
   let cost = (mealCostUsd(c4, meal, t) - mealCostUsd(c4, typMeal, t)) * lv;

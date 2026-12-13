@@ -80,6 +80,10 @@ export const POINTS = {
   meal: (t: number, premium: boolean) => (premium ? 3 + 5 * t : 2 + 3 * t),
   /** Per kit level step (only matters on long, overnight flights). */
   kit: (t: number) => 6 * t,
+  /** Less than expected counts this many times as much as more (2026-12-13 play-test: managers cut long-haul meals). */
+  belowFactor: 1.6,
+  /** Extra points lost without a hot meal on a long flight where one is expected. */
+  noMealLong: 6,
   /** Business travellers notice the product more. */
   businessFactor: 1.4,
   /** Rating points → appeal: like a seat (1 + k × points / 100). */

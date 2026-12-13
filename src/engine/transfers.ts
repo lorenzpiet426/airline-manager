@@ -106,6 +106,102 @@ function hubsServing(world: EngineWorld): Map<string, string[]> {
   return index;
 }
 
+/** Gateways (2026-12-13 play-test): travellers to or from a small airport mostly use the big airport of the same
+ * country nearby (by road or a domestic flight), so the hubs serving that gateway compete too — at the extra distance
+ * of getting there. Without this, small airports nobody connects to (Ilorin, Gimpo, Doha's old airport) drew connecting
+ * passengers from the whole world through the player's hub. */
+const GATEWAY_KM = 400;
+/** A connecting hub in the country at either end of a journey counts this many times. */
+export const HOME_HUB_WEIGHT = 3;
+const GATEWAY_EXTRA_KM = 400;
+const SAME_CITY_KM = 100;
+/** Long journeys need an airport with international flights: one with fewer than this many destinations abroad draws
+ * fewer connecting travellers (square root of the share, at least INTL_FLOOR). */
+const INTL_FULL = 10;
+const INTL_FLOOR = 0.25;
+const intlCache = new WeakMap<EngineWorld, Map<string, number>>();
+/** Long journeys (from this distance) between countries start and end mostly at each country's main airports: an
+ * airport with a smaller share of its country's busiest airport's routes draws fewer (square root, at least the floor). */
+const CONCENTRATE_KM = 4000;
+const CONCENTRATE_FLOOR = 0.25;
+const topCache = new WeakMap<EngineWorld, Map<string, number>>();
+function concentration(world: EngineWorld, e: Airport): number {
+  const real = world.realAirlines;
+  if (!real) return 1;
+  let top = topCache.get(world);
+  if (!top) {
+    top = new Map();
+    for (const a of world.airportById.values()) top.set(a.country, Math.max(top.get(a.country) ?? 0, real.routesAt(a.id).length));
+    topCache.set(world, top);
+  }
+  const most = top.get(e.country) ?? 0;
+  return most ? Math.max(CONCENTRATE_FLOOR, Math.min(1, real.routesAt(e.id).length / most) ** 0.5) : 1;
+}
+/** How well an airport is connected abroad (0.25 … 1), for connecting travellers between countries. */
+function intlReach(world: EngineWorld, e: Airport): number {
+  let cache = intlCache.get(world);
+  if (!cache) intlCache.set(world, (cache = new Map()));
+  let v = cache.get(e.id);
+  if (v === undefined) {
+    const real = world.realAirlines;
+    if (!real) v = 1;
+    else {
+      const abroad = new Set<string>();
+      for (const r of real.routesAt(e.id)) {
+        const o = world.airportById.get(r.a === e.id ? r.b : r.a);
+        if (o && o.country !== e.country) abroad.add(o.id);
+      }
+      v = Math.max(INTL_FLOOR, Math.min(1, abroad.size / INTL_FULL) ** 0.5);
+    }
+    cache.set(e.id, v);
+  }
+  return v;
+}
+/** A gateway has at least this many times the airport's real routes. */
+const GATEWAY_RATIO = 3;
+const hubsAtCache = new WeakMap<EngineWorld, Map<string, Map<string, number>>>();
+/** The hubs that connect travellers to or from an airport, with how far each is (directly, or via a gateway when
+ * `gateways`). */
+function hubsAt(world: EngineWorld, index: Map<string, string[]>, e: Airport, gateways: boolean): Map<string, number> {
+  let cache = hubsAtCache.get(world);
+  if (!cache) hubsAtCache.set(world, (cache = new Map()));
+  const ckey = `${gateways ? 'g' : ''}|${e.id}`;
+  const hit = cache.get(ckey);
+  if (hit) return hit;
+  const out = new Map<string, number>();
+  const put = (tag: string, km: number) => {
+    const was = out.get(tag);
+    if (was === undefined || km < was) out.set(tag, km);
+  };
+  for (const tag of index.get(e.id) ?? []) {
+    const G = world.airportById.get(tag.slice(tag.indexOf('@') + 1));
+    if (G) put(tag, distanceKm(e, G));
+  }
+  const real = world.realAirlines;
+  const mine = real?.routesAt(e.id).length ?? 0;
+  if (real && gateways) {
+    for (const n of world.airportById.values()) {
+      if (n.id === e.id || n.country !== e.country || n.size === 'small' || Math.abs(n.lat - e.lat) > 4 || Math.abs(n.lon - e.lon) > 6) continue;
+      const km = distanceKm(e, n);
+      if (km > GATEWAY_KM || real.routesAt(n.id).length < GATEWAY_RATIO * Math.max(1, mine)) continue;
+      for (const tag of index.get(n.id) ?? []) {
+        const G = world.airportById.get(tag.slice(tag.indexOf('@') + 1));
+        // Another airport of the same city costs little extra; a gateway further away a trip there first.
+        if (G && G.id !== e.id) put(tag, distanceKm(n, G) + (km < SAME_CITY_KM ? 0 : GATEWAY_EXTRA_KM) + 1.5 * km);
+      }
+    }
+  }
+  cache.set(ckey, out);
+  return out;
+}
+const otherHubsAt = (world: EngineWorld, index: Map<string, string[]>, e: Airport, selfTag: string, strict: boolean) => {
+  const all = hubsAt(world, index, e, strict);
+  if (!all.has(selfTag)) return all;
+  const m = new Map(all);
+  m.delete(selfTag);
+  return m;
+};
+
 const longJourney = (km: number) => Math.min(LONG_JOURNEY_MAX, Math.max(1, km / LONG_JOURNEY_FROM_KM) ** LONG_JOURNEY_EXP);
 
 const detourFactorOf = (viaKm: number, direct: number) => {
@@ -130,10 +226,13 @@ interface PairData {
 
 /** What doesn't depend on the airline's frequencies, per hub and pair of destinations (cached: AI changes are frequent). */
 const pairCaches = new WeakMap<EngineWorld, Map<string, PairData | null>>();
-function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, dE: number, dD: number, otherHubs: Map<string, Map<string, number>>): PairData | null {
+/** `strict` (the player's planning and connections, 2026-12-13): gateways, international reach, concentration on
+ * main airports and home hubs count. The real airlines' own tables keep the model they were fitted with (they fly real
+ * routes, where these rarely matter). */
+function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, dE: number, dD: number, otherHubs: Map<string, Map<string, number>>, strict = false): PairData | null {
   let cache = pairCaches.get(world);
   if (!cache) pairCaches.set(world, (cache = new Map()));
-  const key = `${selfTag}|${E.id}|${D.id}`;
+  const key = `${strict ? 's|' : ''}${selfTag}|${E.id}|${D.id}`;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
   let data: PairData | null = null;
@@ -145,12 +244,20 @@ function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, d
     const atD = otherHubs.get(D.id)!;
     for (const [tag, eg] of otherHubs.get(E.id)!) {
       const gd = atD.get(tag);
-      if (gd !== undefined) others += detourFactorOf(eg + gd, direct);
+      if (gd === undefined) continue;
+      // A hub in the country at either end connects its own country's travellers best (domestic feed, brand, flights
+      // all day): Istanbul for Gaziantep, Frankfurt for Hamburg (2026-12-13 play-test).
+      const G = world.airportById.get(tag.slice(tag.indexOf('@') + 1));
+      others += detourFactorOf(eg + gd, direct) * (strict && G && (G.country === E.country || G.country === D.country) ? HOME_HUB_WEIGHT : 1);
     }
     // Long journeys are made via hubs much more often than the gravity model (fitted to short routes) suggests.
     const share = nonstopExists(world, E.id, D.id) ? SHARE_WITH_NONSTOP : SHARE_NO_NONSTOP;
-    const flow = (gravityAnnualPax(world, E, D, direct) / 104) * share * TRANSFER_K * longJourney(direct);
-    if (flow > 0) data = { flow, detour, others: Math.max(others, OTHER_ROUTES_MIN), through: marketFareUsd(world, E, D, fareRef, 2.2) };
+    const reach = !strict || E.country === D.country ? 1 : intlReach(world, E) * intlReach(world, D) * (direct >= CONCENTRATE_KM ? concentration(world, E) * concentration(world, D) : 1);
+    const flow = (gravityAnnualPax(world, E, D, direct) / 104) * share * TRANSFER_K * longJourney(direct) * reach;
+    // The airline's own hub weighs the same way when it is in the country at either end.
+    const own = world.airportById.get(selfTag.slice(selfTag.indexOf('@') + 1));
+    const home = strict && own && (own.country === E.country || own.country === D.country) ? HOME_HUB_WEIGHT : 1;
+    if (flow > 0) data = { flow, detour: detour * home, others: Math.max(others, OTHER_ROUTES_MIN), through: marketFareUsd(world, E, D, fareRef, 2.2) };
   }
   if (cache.size > 2_000_000) cache.clear();
   cache.set(key, data);
@@ -180,17 +287,7 @@ export function transferTable(world: EngineWorld, hubId: string, legs: HubLegs, 
   if (H) {
     const toHub = new Map([...ends, ...feeders].map((e) => [e.id, Math.max(50, distanceKm(e, H))]));
     // The other connecting hubs at each destination, with their distance from it.
-    const otherHubs = new Map(
-      [...ends, ...feeders].map((e) => [
-        e.id,
-        new Map(
-          (index.get(e.id) ?? []).flatMap((tag) => {
-            const G = tag === selfTag ? undefined : world.airportById.get(tag.slice(tag.indexOf('@') + 1));
-            return G ? [[tag, distanceKm(e, G)] as const] : [];
-          }),
-        ),
-      ]),
-    );
+    const otherHubs = new Map([...ends, ...feeders].map((e) => [e.id, otherHubsAt(world, index, e, selfTag, false)]));
     const legFare = new Map(ends.map((e) => [e.id, marketFareUsd(world, H, e, fareRef, 2.2)]));
     for (let i = 0; i < ends.length; i++) {
       const E = ends[i]!;
@@ -374,12 +471,7 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
   const index = hubsServing(world);
   const selfTag = `${airline.realId ?? airlineId}@${station}`;
   const others = new Map<string, Map<string, number>>();
-  const otherHubsOf = (e: Airport) =>
-    others.get(e.id) ??
-    others.set(e.id, new Map((index.get(e.id) ?? []).flatMap((tag) => {
-      const G = tag === selfTag ? undefined : world.airportById.get(tag.slice(tag.indexOf('@') + 1));
-      return G ? [[tag, distanceKm(e, G)] as const] : [];
-    }))).get(e.id)!;
+  const otherHubsOf = (e: Airport) => others.get(e.id) ?? others.set(e.id, otherHubsAt(world, index, e, selfTag, true)).get(e.id)!;
   const dD = Math.max(50, distanceKm(D, H));
   const fare = marketFareUsd(world, H, D, fareRef, 2.2);
   // The feeder flights' seats for connecting passengers (TRANSFER_SEAT_SHARE): a new destination gets its share of them.
@@ -400,7 +492,7 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
     if (!E || E.id === station || E.id === destination) return;
     const dE = Math.max(50, distanceKm(E, H));
     const map = new Map([[E.id, otherHubsOf(E)], [D.id, otherHubsOf(D)]]);
-    const pair = pairData(world, selfTag, E, D, dE, dD, map);
+    const pair = pairData(world, selfTag, E, D, dE, dD, map, true);
     if (!pair) return;
     const mine = pair.detour * connectivity(Math.min(theirs, weekly));
     const wanted = (pair.flow * mine) / (mine + pair.others);
@@ -610,17 +702,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     const selfTag = `${self}@${hubId}`;
     const all = [...dests, ...feeders];
     const toHub = new Map(all.map((e) => [e.id, Math.max(50, distanceKm(e, H))]));
-    const otherHubs = new Map(
-      all.map((e) => [
-        e.id,
-        new Map(
-          (index.get(e.id) ?? []).flatMap((tag) => {
-            const G = tag === selfTag ? undefined : world.airportById.get(tag.slice(tag.indexOf('@') + 1));
-            return G ? [[tag, distanceKm(e, G)] as const] : [];
-          }),
-        ),
-      ]),
-    );
+    const otherHubs = new Map(all.map((e) => [e.id, otherHubsAt(world, index, e, selfTag, true)]));
     const legFare = new Map(dests.map((e) => [e.id, marketFareUsd(world, H, e, fareRef, 2.2)]));
     for (const E of dests) {
       const arrivals = flights.in.get(E.id) ?? [];
@@ -628,7 +710,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         if (D.id === E.id) continue;
         const departures = flights.out.get(D.id) ?? [];
         if (!arrivals.length || !departures.length) continue;
-        const pair = pairData(world, selfTag, E, D, toHub.get(E.id)!, toHub.get(D.id)!, otherHubs);
+        const pair = pairData(world, selfTag, E, D, toHub.get(E.id)!, toHub.get(D.id)!, otherHubs, true);
         if (!pair) continue;
         const km = distanceKm(E, D);
         // Each arrival from E with its best departure to D.
@@ -666,7 +748,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
       for (const F of feeders) {
         const dF = toHub.get(F.id)!;
         const dE = toHub.get(E.id)!;
-        const pair = pairData(world, selfTag, F, E, dF, dE, otherHubs);
+        const pair = pairData(world, selfTag, F, E, dF, dE, otherHubs, true);
         if (!pair) continue;
         const weeklyE = (flights.out.get(E.id)?.length ?? 0);
         const mine = pair.detour * connectivity(Math.min(feed.get(F.id)!, weeklyE));

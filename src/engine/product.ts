@@ -13,7 +13,7 @@ import { pairsOfAircraft } from './schedule';
 import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Manager } from './state';
 import { MINUTES_PER_DAY, toDate } from './time';
 import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
-import { fitProblem, fitQuote, hardwareOf, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
+import { fitProblem, fitQuote, hardwareOf, typicalMeal, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
 import { distanceKm } from './geo';
 import type { EngineWorld } from './world';
 
@@ -237,6 +237,9 @@ function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m
   for (const step of [-1, 1]) {
     const meal = MEAL_LEVELS[at + step];
     if (!meal || (cls !== 'Y' && meal === 'bob')) continue;
+    // Below what passengers expect on long flights hurts the brand for years (reviews, the rating), which a week's
+    // forecast on full flights can't show: the head of product doesn't go there (2026-12-13 play-test).
+    if (band === 'long' && step < 0 && at + step < MEAL_LEVELS.indexOf(typicalMeal(ctx.kind, ctx.cateringPaid, cls, band))) continue;
     ((s.meals ??= {})[cls] ??= {})[band] = meal;
     const truth = routesScore(state, world, routes) - base;
     const est = truth + gauss(`service|${airline.id}|${cls}|${band}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
@@ -252,7 +255,10 @@ function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m
       });
   }
   if (was) s.meals![cls]![band] = was;
-  else delete s.meals?.[cls]?.[band];
+  else {
+    delete s.meals?.[cls]?.[band];
+    if (s.meals?.[cls] && !Object.keys(s.meals[cls]!).length) delete s.meals[cls];
+  }
   proposeChoice(state, world, airline, 'product', m, ideas, true);
 }
 

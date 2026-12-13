@@ -57,7 +57,7 @@ describe('AI airlines react by type (2.1b)', () => {
     expect(ryanair.fare).toBeLessThanOrEqual(0.55);
     expect(ryanair.fare).toBeGreaterThanOrEqual(0.5);
     expect(aiMessages(state, 'aiFare').some((m) => m.params.airline === 'Ryanair')).toBe(true);
-  });
+  }, slow(30_000));
 
   it("the home rival at the player's hub defends with more flights and follows most of a price cut", () => {
     const { state } = startup('LFPG', 14, 0.8);

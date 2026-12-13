@@ -2511,3 +2511,38 @@ so all values are modelled:
   the choice like a seat (× 0.8 / 100, business travellers × 1.4, capped at ± 30 %) and the class ratings.
 - **Rivals:** the Skytrax 2025 top 20 get 1–8 points over their kind (more for the top 5 and on long flights) in the
   player's forecasts and bookings; AI airlines' own results are unchanged.
+
+## Play-test, two years (2026-12-13)
+
+Five start-ups (Vienna network, Gatwick low-cost, Barcelona leisure, Munich regional, Chicago low-cost) and the
+Austrian takeover, two years each from December 2026 with five 3-star heads deciding alone (every proposal approved).
+
+| Game | Year 1 | Year 2 |
+|---|---|---|
+| Vienna network | −8.7 % | +5.5 % |
+| Gatwick low-cost | +1.8 % | +13.6 % |
+| Barcelona leisure | +15.2 % | +18.6 % |
+| Munich regional | −3.6 % | −0.1 % |
+| Chicago low-cost | +8.7 % | +7.5 % |
+| Austrian takeover | +9.3 % | +9.5 % (real ≈ +3 %) |
+
+Found and fixed:
+- **Connecting passengers to small airports:** the heads opened ~25 routes Austrian would never fly (Lagos, Kinshasa,
+  Port Harcourt, Ilorin, Karachi, Lahore, Amritsar, Ürümqi, Noida, Gimpo, Doha's old airport) at 30–50 % margins, because
+  every new long-haul destination drew enough connecting passengers to fill the plane (Ilorin, an airport with 2 routes,
+  wanted 3,700 a week; Tokyo–Ilorin via Vienna alone 300). For the player's planning and connections (`strict` in
+  `pairData`, transfers.ts) four things now count: hubs serving a **gateway** of the same country within 400 km with
+  ≥ 3× the routes (+400 km, none for another airport of the same city < 100 km); an airport's **reach abroad** (√(foreign
+  destinations / 10), at least 0.25); on journeys over 4,000 km the **concentration** on each country's main airports
+  (√(routes / the busiest airport's routes), at least 0.25); and **home hubs** (a hub in the country at either end counts
+  3×, also the player's own). Wanted a week each way at Vienna: Ilorin 3,713 → 164, Doha old 4,947 → 262, Noida 4,165 →
+  49, Gimpo 22,208 → 1,059, Ürümqi 1,661 → 1,030, Tokyo 6,236 → 4,014. The real airlines' own tables keep the fitted
+  model (applying it to them moved 10 of the 38 world-check airlines out of range; they fly real routes).
+  Austrian takeover after the fix: −2.1 % / +5.6 %.
+- **Doha International** (OTBD) has had no airline flights since 27 May 2014 (`src/data/closedAirports.ts`).
+- **Long-haul meals:** the head of product cut economy meals on long flights to snacks: full flights lose no passengers
+  that week, the brand damage comes later. Less than expected now counts 1.6× (`POINTS.belowFactor`), no hot meal on a
+  long flight −6 more points, and the head no longer proposes going below the usual level on long flights.
+
+Checked and kept: start-up boards at full confidence through losses in years 1–2 (investors expect them); Vienna network
+start-ups lose a little (Austrian's home market); the leisure start-up earns most (summer charters + scheduled sun routes).
