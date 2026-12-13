@@ -6,6 +6,7 @@
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
 import { charterReview } from './charterSales';
+import { cargoFleetReview } from './cargoMgmt';
 import { bucketPriceReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
@@ -1581,6 +1582,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       }
       // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
       charterReview(state, world, airline);
+      charterReview(state, world, airline, true);
       if (h.hr) hrReview(state, world, airline);
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
@@ -1609,6 +1611,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       onboardReview(state, world, airline, h.product);
     }
     if (day === 24 && h.cargo && certified(airline, state.time)) cargoReview(state, world, airline, h.cargo);
+    // Freighters and the sales agent's report (2026-12-13).
+    if (day === 24 && certified(airline, state.time)) cargoFleetReview(state, world, airline);
     flushMessages(state, airline);
   }
 }

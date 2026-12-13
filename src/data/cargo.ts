@@ -828,3 +828,17 @@ export const CARGO_CONTRACTS = {
   cmiMaintShare: 0.5,
   openDays: [14, 30] as [number, number],
 } as const;
+
+// ─── Head of cargo: freighters and advice (2026-12-13) ─────────────────────────
+/** Freighter planning: destinations tried per aircraft, departure times (local, freighters fly mostly at night), weekly
+ * patterns (bit 0 = Monday) and the ground time at the far end. */
+export const FREIGHT_PLAN = {
+  destinations: 8,
+  deps: [1320, 60, 600] as const,
+  days: [0b1111111, 0b0011111, 0b0010101, 0b0101010, 0b0100010] as const,
+  groundMin: 150,
+  /** A freighter route losing money this many weeks running is proposed for closing. */
+  losingWeeks: 8,
+  /** Conversions are proposed only when the freighter would pay its conversion back within this many years. */
+  paybackYears: 5,
+};

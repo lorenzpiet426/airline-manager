@@ -372,6 +372,9 @@
     "conversionStarted": "{{registration}} has gone into the conversion shop at {{shop}} (back on {{until}}); its passenger flights have ended.",
     "conversionDone": "{{registration}} is back from conversion: the {{from}} is now a {{to}}. Plan its freighter routes on the Cargo screen.",
     "cargoTenders": "New cargo requests: {{count}} (Cargo).",
+    "cargoAgentReport": "{{name}} sold {{revenue}} of freight in your holds over the last four weeks and kept {{commission}} commission.",
+    "cargoAgentPays": "A head of cargo selling it yourselves would earn about {{gain}} more a month (they cost about {{salary}}): worth hiring one.",
+    "cargoAgentNotYet": "An own cargo department would earn about {{gain}} more a month, less than a head of cargo costs ({{salary}}): the agent is the better deal for now.",
     "cmiShort": "Not enough pilots for {{client}}'s freighter today ({{share}} % short): those hours aren't paid, and the client trusts you less.",
     "designationApplied": "Applied to {{side}} for a designation on flights to {{other}}{{by}}. The answer comes in 4–8 weeks.",
     "designationGranted": "{{side}} designated your airline for flights to {{other}}: up to {{cap}} flights a week.",
@@ -1455,7 +1458,7 @@
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
       "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once.",
       "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months.",
-      "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates that should earn more."
+      "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
     "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
@@ -1579,6 +1582,10 @@
       "bucketLimits": "{{cls}} on {{route}}: let the {{bucket}} bucket sell {{to}} % of the seats (now {{from}} %). Seats filled {{lfFrom}} % → {{lfTo}} %.",
       "charterBid": "Bid for {{client}}'s {{what}} at {{price}} % of the client's reference price with {{registration}}: about {{chance}} % chance to win.",
       "charterBidBlock": "Bid for {{client}}'s {{what}} at {{price}} % of the client's reference price: about {{chance}} % chance to win.",
+      "openFreightRoute": "Fly the freighter {{registration}} on {{route}}, {{perWeek}} round trips a week.",
+      "closeFreightRoute": "Close the freighter route {{route}}: it lost money in each of the last {{weeks}} weeks.",
+      "convertFreighter": "Convert {{registration}} (standing idle) into a {{to}} at {{shop}}; ready in about {{months}} months, then {{route}}.",
+      "leaseFreighter": "Lease a {{type}} (built {{built}}), arriving in {{days}} days, for {{route}}.",
       "bucketPrice": "{{cls}}, all routes: price the {{bucket}} bucket at {{to}} % of the class fare (now {{from}} %), tried on your {{routes}} busiest routes.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
@@ -1661,6 +1668,7 @@
       "contractUsd": "Contract value",
       "profitUsd": "Profit if won",
       "winChance": "Chance to win",
+      "rentWeekUsd": "Rent a week",
       "flightsChanged": "Flights changed",
       "count": "Number of aircraft",
       "routes": "First routes",

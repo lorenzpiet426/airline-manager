@@ -372,6 +372,9 @@
     "conversionStarted": "{{registration}} ist zum Umbau bei {{shop}} (zurück am {{until}}); ihre Passagierflüge sind beendet.",
     "conversionDone": "{{registration}} ist vom Umbau zurück: aus der {{from}} wurde eine {{to}}. Plane ihre Frachtstrecken im Fracht-Bildschirm.",
     "cargoTenders": "Neue Frachtanfragen: {{count}} (Fracht).",
+    "cargoAgentReport": "{{name}} hat in den letzten vier Wochen Fracht für {{revenue}} in deinen Frachträumen verkauft und {{commission}} Provision behalten.",
+    "cargoAgentPays": "Eine Leitung Fracht, die selbst verkauft, brächte etwa {{gain}} mehr im Monat (sie kostet etwa {{salary}}): es lohnt sich, eine einzustellen.",
+    "cargoAgentNotYet": "Eine eigene Frachtabteilung brächte etwa {{gain}} mehr im Monat, weniger als eine Leitung Fracht kostet ({{salary}}): der Agent ist vorerst günstiger.",
     "cmiShort": "Heute nicht genug Piloten für den Frachter von {{client}} ({{share}} % fehlen): Diese Stunden werden nicht bezahlt, und der Kunde vertraut dir weniger.",
     "designationApplied": "Antrag bei {{side}} auf Designierung für Flüge nach {{other}} gestellt{{by}}. Die Antwort kommt in 4–8 Wochen.",
     "designationGranted": "{{side}} hat deine Airline für Flüge nach {{other}} designiert: bis zu {{cap}} Flüge pro Woche.",
@@ -1455,7 +1458,7 @@
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
       "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort.",
       "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten.",
-      "cargo": "Verkauft den Frachtraum im Bauch deiner Passagierflüge selbst an Spediteure, statt eines Generalvertreters (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor, die mehr bringen sollten."
+      "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
@@ -1579,6 +1582,10 @@
       "bucketLimits": "{{cls}} auf {{route}}: die Buchungsklasse {{bucket}} darf {{to}} % der Sitze verkaufen (jetzt {{from}} %). Auslastung {{lfFrom}} % → {{lfTo}} %.",
       "charterBid": "Angebot an {{client}} für {{what}} zu {{price}} % des Referenzpreises mit {{registration}}: etwa {{chance}} % Chance auf den Zuschlag.",
       "charterBidBlock": "Angebot an {{client}} für {{what}} zu {{price}} % des Referenzpreises: etwa {{chance}} % Chance auf den Zuschlag.",
+      "openFreightRoute": "Den Frachter {{registration}} auf {{route}} einsetzen, {{perWeek}} Umläufe pro Woche.",
+      "closeFreightRoute": "Die Frachtstrecke {{route}} schließen: sie hat in jeder der letzten {{weeks}} Wochen Geld verloren.",
+      "convertFreighter": "{{registration}} (steht ungenutzt) bei {{shop}} zum {{to}} umbauen; fertig in etwa {{months}} Monaten, dann {{route}}.",
+      "leaseFreighter": "Einen {{type}} (Baujahr {{built}}) leasen, Ankunft in {{days}} Tagen, für {{route}}.",
       "bucketPrice": "{{cls}}, alle Strecken: Buchungsklasse {{bucket}} zu {{to}} % des Klassentarifs (jetzt {{from}} %), getestet auf deinen {{routes}} stärksten Strecken.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
     },
@@ -1661,6 +1668,7 @@
       "contractUsd": "Vertragswert",
       "profitUsd": "Gewinn bei Zuschlag",
       "winChance": "Chance auf den Zuschlag",
+      "rentWeekUsd": "Miete pro Woche",
       "flightsChanged": "Geänderte Flüge",
       "count": "Anzahl Flugzeuge",
       "routes": "Erste Strecken",

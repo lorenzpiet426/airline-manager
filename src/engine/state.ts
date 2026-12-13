@@ -1389,7 +1389,7 @@ export interface GameMessage {
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
-    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders' | 'winterParked' | 'winterSubleased' | 'winterBack'
+    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders' | 'cargoAgentReport' | 'winterParked' | 'winterSubleased' | 'winterBack'
     // Traffic rights (Phase 12.1).
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).

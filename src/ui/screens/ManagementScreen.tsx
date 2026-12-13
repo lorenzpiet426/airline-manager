@@ -82,7 +82,7 @@ export function useProposalText() {
     if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
     if (p.kind === 'charterBid') {
       const kind = String(q.kind);
-      const where = kind === 'acmi' ? t('charter.acmiAt', { base: q.origin }) : `${q.origin}–${q.destination}`;
+      const where = kind === 'acmi' || kind === 'cargoAcmi' || kind === 'cmi' ? t('charter.acmiAt', { base: q.origin }) : `${q.origin}–${q.destination}`;
       return t(q.registration ? 'mgmt.proposal.charterBid' : 'mgmt.proposal.charterBidBlock', {
         ...q,
         what: `${t(`charter.kind.${kind}`)} ${where}`,

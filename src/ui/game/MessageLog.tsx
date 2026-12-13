@@ -169,6 +169,13 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.charterTenders', { count: Number(p.count) });
       case 'cargoTenders':
         return t('msg.cargoTenders', { count: Number(p.count) });
+      case 'cargoAgentReport': {
+        const mo = (x: unknown) => formatMoney(language, { amount: Number(x), currency: String(p.currency) });
+        return [
+          t('msg.cargoAgentReport', { name: p.name, revenue: mo(p.revenue), commission: mo(p.commission) }),
+          t(Number(p.pays) ? 'msg.cargoAgentPays' : 'msg.cargoAgentNotYet', { gain: mo(p.gain), salary: mo(p.salary) }),
+        ].join(' ');
+      }
       case 'designationApplied':
       case 'designationGranted':
       case 'designationRefused': {

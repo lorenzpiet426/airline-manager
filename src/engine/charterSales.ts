@@ -7,7 +7,8 @@
 // answers one or two requests a week, judging less well.
 import { BID_STEPS, BID_TIME_STEP, CHARTER, CHARTER_LOOKS, MIN_WIN_CHANCE, STAND_IN_PENALTY } from '../data/charter';
 import { PAX_COST_USD } from '../data/fares';
-import { bestRival, bidEstimate, checkBid, contractValueUsd, inBook, isCargoKind, operatingDays, trustOf } from './charter';
+import { bestRival, bidEstimate, checkBid, contractValueUsd, inBook, isAcmi, isCargoKind, operatingDays, trustOf } from './charter';
+import { cmiEstimate } from './cargoContracts';
 import { stationOf } from './bases';
 import { gauss, headsOf, noiseOf, proposeChoice, type ChoiceIdea } from './managers';
 import type { Airline, CharterTender, GameState, Manager } from './state';
@@ -72,16 +73,22 @@ function fitFor(state: GameState, world: EngineWorld, airline: Airline, t: Chart
     const perSeat = displaced * 2 * yieldUsd + CHARTER.blockFill * 2 * (route.distanceKm > 4000 ? PAX_COST_USD.long : PAX_COST_USD.short);
     return { unitCostUsd: perSeat, units: operatingDays(t.from, t.until, t.days) * t.seats };
   }
+  const hoursOf = () => (((t.until - t.from) / DAY) * (t.hoursPerMonth ?? 0) * 12) / 365;
+  // Crews, line maintenance and insurance for an integrator's own freighter (CMI, Phase 11.5c): no aircraft of ours.
+  if (t.kind === 'cmi') {
+    if (checkBid(state, world, t, { airlineId: airline.id, priceUsd: t.refUsd })) return null;
+    const est = cmiEstimate(state, world, t);
+    return est ? { unitCostUsd: est.costsUsd + est.crewUsd, units: hoursOf() } : null;
+  }
   let best: Fit | null = null;
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.seats >= t.seats && !a.spare).sort((a, b) => a.seats - b.seats);
   for (const a of fleet) {
-    if (t.kind !== 'acmi' && stationOf(airline, a) !== t.originId) continue;
+    if (!isAcmi(t.kind) && stationOf(airline, a) !== t.originId) continue;
     const est = bidEstimate(state, world, t, a.id);
     if (!est) continue;
-    if (t.kind === 'acmi') {
+    if (isAcmi(t.kind)) {
       if (checkBid(state, world, t, { airlineId: airline.id, aircraftId: a.id, priceUsd: t.refUsd })) continue;
-      const hours = (((t.until - t.from) / DAY) * (t.hoursPerMonth ?? 0) * 12) / 365;
-      const fit = { aircraftId: a.id, unitCostUsd: est.costsUsd + est.crewUsd, units: hours };
+      const fit = { aircraftId: a.id, unitCostUsd: est.costsUsd + est.crewUsd, units: hoursOf() };
       if (!best || fit.unitCostUsd < best.unitCostUsd) best = fit;
       continue;
     }
@@ -97,15 +104,19 @@ function fitFor(state: GameState, world: EngineWorld, airline: Airline, t: Chart
   return best;
 }
 
-/** The weekly look at open requests (Mondays). */
-export function charterReview(state: GameState, world: EngineWorld, airline: Airline): void {
-  const seller = charterSeller(state, airline);
+/**
+ * The weekly look at open requests (Mondays): passenger work by the head of charter (or revenue standing in), freighter
+ * ACMI and CMI for integrators by the head of cargo (2026-12-13; cargo blocks are bid for by whoever sells the space).
+ */
+export function charterReview(state: GameState, world: EngineWorld, airline: Airline, cargo = false): void {
+  const head = headsOf(state, airline).cargo;
+  const seller = cargo ? (head ? { m: head, standIn: false } : null) : charterSeller(state, airline);
   if (!seller || !state.charter) return;
   const { m, standIn } = seller;
   const mg = airline.mgmt!;
   const pending = new Set(mg.proposals.map((p) => p.target));
   const tenders = Object.values(state.charter.tenders)
-    .filter((t) => t.airlineId === airline.id && !t.bid && !isCargoKind(t.kind) && t.closesAt - state.time > DAY && !pending.has(`charter|${t.id}`) && !mg.reviewed[`charter|${t.id}`])
+    .filter((t) => t.airlineId === airline.id && !t.bid && (cargo ? t.kind === 'cargoAcmi' || t.kind === 'cmi' : !isCargoKind(t.kind)) && t.closesAt - state.time > DAY && !pending.has(`charter|${t.id}`) && !mg.reviewed[`charter|${t.id}`])
     .sort((a, b) => a.closesAt - b.closesAt)
     .slice(0, standIn ? CHARTER_LOOKS.standIn : CHARTER_LOOKS.base + CHARTER_LOOKS.perStar * m.skill);
   const usdToBook = (usd: number) => inBook(state, airline.id, usd);
@@ -116,7 +127,7 @@ export function charterReview(state: GameState, world: EngineWorld, airline: Air
     const fit = fitFor(state, world, airline, t);
     if (!fit || fit.units <= 0) continue;
     const trust = trustOf(state, airline.id, t.client);
-    const match = (m.specialty === 'acmi') === (t.kind === 'acmi') && !!m.specialty && !standIn;
+    const match = cargo ? m.specialty === 'longHaul' : (m.specialty === 'acmi') === (t.kind === 'acmi') && !!m.specialty && !standIn;
     const sigma = noiseOf(m, match);
     const weeks = Math.max(1, (t.until - t.from) / WEEK);
     const rival = bestRival(state, t);
@@ -164,6 +175,6 @@ export function charterReview(state: GameState, world: EngineWorld, airline: Air
         },
       });
     }
-    proposeChoice(state, world, airline, standIn ? 'revenue' : 'charter', m, ideas, true);
+    proposeChoice(state, world, airline, cargo ? 'cargo' : standIn ? 'revenue' : 'charter', m, ideas, true);
   }
 }
