@@ -14,6 +14,8 @@ import { SlotsView } from '../network/SlotsView';
 import { designationFor } from '../../engine/trafficRights';
 import { RightsNote, RightsView } from '../network/RightsView';
 import { TaxesNote } from '../network/TaxesNote';
+import { IncentivesNote, IncentivesView } from '../network/Incentives';
+import { paybackUsd } from '../../engine/incentives';
 import { climateOf } from '../../engine/climate';
 import { HubView } from '../network/HubView';
 import { BasesView } from '../network/BasesView';
@@ -99,7 +101,7 @@ const OLD_TABS: Record<string, [NetworkPage, string?]> = {
   rights: ['rules', 'rights'],
 };
 type HubTab = 'connections' | 'gates' | 'bases';
-type RulesTab = 'slots' | 'rights';
+type RulesTab = 'slots' | 'rights' | 'incentives';
 
 export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const { t } = useTranslation();
@@ -118,7 +120,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const [rulesTab, setRulesTab] = useState<RulesTab>('slots');
   useEffect(() => {
     if (page === 'hub' && (wanted === 'connections' || wanted === 'gates' || wanted === 'bases')) setHubTab(wanted);
-    if (page === 'rules' && (wanted === 'slots' || wanted === 'rights')) setRulesTab(wanted);
+    if (page === 'rules' && (wanted === 'slots' || wanted === 'rights' || wanted === 'incentives')) setRulesTab(wanted);
   }, [page, wanted]);
   useEffect(() => setEditing(null), [page]);
   // Hub & bases: the hub or one of the bases (Phase 7.4).
@@ -248,11 +250,18 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               options={[
                 { value: 'slots', label: t('slots.tab') },
                 { value: 'rights', label: t('rights.tab') },
+                { value: 'incentives', label: t('incentives.tab') },
               ]}
               onChange={setRulesTab}
             />
           </div>
-          {rulesTab === 'slots' ? <SlotsView game={game} world={engineWorld} airline={airline} code={code} /> : <RightsView game={game} world={engineWorld} airline={airline} />}
+          {rulesTab === 'slots' ? (
+            <SlotsView game={game} world={engineWorld} airline={airline} code={code} />
+          ) : rulesTab === 'rights' ? (
+            <RightsView game={game} world={engineWorld} airline={airline} />
+          ) : (
+            engineWorld && <IncentivesView game={game} world={engineWorld} airline={airline} />
+          )}
         </>
       )}
     </div>
@@ -483,7 +492,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
       // Your other group airline's flights on the same route share its travellers (Phase 11.3).
       ...groupExtra(sim, engineWorld, airline.id, hub.id, dest.id),
       // Free permits and voluntary SAF (Phase 12.2).
-      ...climateOf(sim, sim.airlines[airline.id]),
+      ...climateOf(sim, sim.airlines[airline.id], engineWorld),
     });
     const pairs = pairsOfRoute(sim, simRoute.id).filter((p) => sim.aircraft[p.aircraftId]);
     const used = [...new Set(pairs.map((p) => p.aircraftId))].map((id) => game.aircraft[id]!).filter(Boolean);
@@ -555,7 +564,11 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
   };
 
   const close = async () => {
-    if (!route || !window.confirm(t('network.closeConfirm'))) return;
+    if (!route) return;
+    // Leaving a deal early costs a payback (airport incentives, 2026-12-13).
+    const owed = (airline.incentives?.contracts ?? []).filter((c) => c.routeId === route.id).reduce((n, c) => n + paybackUsd(c, game.time), 0);
+    const text = owed > 0 ? `${t('network.closeConfirm')} ${t('incentives.closeWarning', { amount: formatMoney(language, convert(money(owed, 'USD'), airline.currency, game.fx), false) })}` : t('network.closeConfirm');
+    if (!window.confirm(text)) return;
     await sendCommand({ type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id } });
     onDone();
   };
@@ -684,6 +697,7 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
         </div>
 
         {engineWorld && hub && dest && !route && <RightsNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
+        {engineWorld && hub && dest && !route && <IncentivesNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
         {hub && dest && <TaxesNote game={game} from={hub} to={dest} fareUsd={forecast ? classMarketFare('Y') : 0} />}
         {shown && !RIGHTS_SHOWN.has(shown) && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
         {shown === 'nightQuota' && nightOver && (

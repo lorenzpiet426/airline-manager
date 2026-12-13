@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { askIncentive, routeClosed, signIncentives } from './incentives';
 import { setStandby } from './duty';
 import { switchToHardcore } from './hardcore';
 import { chapter2Ban, ensureNightQuota, fitHushkit, quotaExceeded, quotaUsage } from './noise';
@@ -144,6 +145,12 @@ export interface UpdateRoute {
   payload: RouteSettings & { routeId: string };
 }
 
+/** Ask an airport for an incentive deal on a route (2026-12-13). */
+export interface AskIncentive {
+  type: 'AskIncentive';
+  airlineId: string;
+  payload: { airportId: string; otherId: string };
+}
 export interface CloseRoute {
   type: 'CloseRoute';
   airlineId: string;
@@ -653,7 +660,7 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -665,6 +672,8 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | 'dismissed'
+  | 'airportUnknown'
+  | 'alreadyAsked'
   | WinterError
   | 'notSummer'
   | 'standbyInvalid'
@@ -925,7 +934,16 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'OpenRoute':
       // A new subsidiary flies once its air operator certificate is there (Phase 11.3).
       if (!certified(state.airlines[command.airlineId], state.time)) return fail('noCertificate');
-      return stamp(state, withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload)), null, true);
+      {
+        const opened = stamp(state, withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload)), null, true);
+        // Airport incentives both ends offer are signed with the new route (2026-12-13).
+        if (opened.ok && opened.id && state.routes[opened.id]) signIncentives(state, world, state.routes[opened.id]!);
+        return opened;
+      }
+    case 'AskIncentive': {
+      const error = askIncentive(state, world, command.airlineId, command.payload.airportId, command.payload.otherId);
+      return error ? fail(error) : { ok: true };
+    }
     case 'SetLever':
     case 'SwitchModel': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
@@ -1340,7 +1358,12 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return { ok: true };
     case 'CloseRoute':
       if (state.routes[command.payload.routeId]?.charter) return fail('charterRoute');
-      return closeRoute(state, world, command.airlineId, command.payload.routeId);
+      {
+        const closed = closeRoute(state, world, command.airlineId, command.payload.routeId);
+        // Leaving early: deals are paid back for the years not flown (2026-12-13).
+        if (closed.ok) routeClosed(state, world, command.payload.routeId);
+        return closed;
+      }
     case 'SetScheduling':
       if (state.options.scheduling === 'detailed') return fail('alreadyDetailed');
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');

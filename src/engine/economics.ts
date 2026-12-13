@@ -1218,6 +1218,8 @@ export interface ClassResult {
 }
 
 export interface RouteWeek {
+  /** Saved by airport incentives (USD), by the airport giving them (2026-12-13). */
+  incentives?: Record<string, number>;
   /** Boarding of the player's flights (2026-12-12; cost in USD, booked as passenger compensation). */
   boarding?: import('./state').Boarding;
   /** Climate costs by scheme (USD) and the EU ETS tonnes paid for (Phase 12.2). */
@@ -1276,6 +1278,8 @@ export type ExtraSupplier = Supplier & { flights?: TimedSupplierFlight[]; cabin?
 
 /** Who else is on the route, seen from the airline being calculated. */
 export interface RouteContext {
+  /** Airport incentives at each end (2026-12-13): share off the airport's charges, marketing money per departing passenger. */
+  incentives?: (airportId: string, otherId: string) => { off: number; perPaxUsd: number } | null;
   /** The airline's free allowances and voluntary SAF (Phase 12.2). Default: an established airline, no extra SAF. */
   climate?: ClimateContext;
   /** Hardcore realism (Phase 12.4): detailed charges, local money, fuel by airport, payload limits. */
@@ -1701,6 +1705,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   // Passengers, revenue and costs flight by flight.
   const costs: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0, climate: 0 };
   const climateDetail = { ets: 0, corsia: 0, saf: 0, euTonnes: 0, co2: 0 };
+  const incentiveSaved: Record<string, number> = {};
   const fuelPrice = cond ? (cond.fuelSpot + INTO_PLANE_USD_PER_GAL * lv.prices) / KG_PER_GALLON : fuelUsdPerKg(date);
   const nav = new Map<string, number>();
   const hc = ctx.hardcore;
@@ -1834,16 +1839,32 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // Low-cost airlines get deals at secondary airports (Phase 11.2): a share off charges and handling.
     const offA = ctx.model?.airportDiscount(A) ?? 0;
     const offB = ctx.model?.airportDiscount(B) ?? 0;
+    // Airport incentives for new routes (2026-12-13): a further share off each end's charges, and marketing money per
+    // passenger departing from an airport that pays it.
+    const incA = ctx.incentives?.(A.id, B.id) ?? null;
+    const incB = ctx.incentives?.(B.id, A.id) ?? null;
+    let landingB: number;
+    let paxA: number;
     if (hc) {
       // Hardcore: each big airport's own charges, ground costs in local money (Phase 12.4).
       const long = m.distanceKm > 4000;
       const cA = airportCharges(world, A, long, airportFactor(world, A), (x) => airportFactor(world, x), hc);
       const cB = airportCharges(world, B, long, airportFactor(world, B), (x) => airportFactor(world, x), hc);
-      costs.airport += ((cB.perTonne * mtowT * n * night) * (1 - offB) + cA.pax * result.pax * (1 - offA)) * lv.costs;
+      landingB = cB.perTonne * mtowT * n * night * (1 - offB) * lv.costs;
+      paxA = cA.pax * result.pax * (1 - offA) * lv.costs;
       costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * localFactorAt(B, hc) + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc)) * lv.costs * (1 - 0.5 * offB);
     } else {
-      costs.airport += ((6 * mtowT * n * airportFactor(world, B) * night) * (1 - offB) + 13 * result.pax * airportFactor(world, A) * (1 - offA)) * lv.costs;
+      landingB = 6 * mtowT * n * airportFactor(world, B) * night * (1 - offB) * lv.costs;
+      paxA = 13 * result.pax * airportFactor(world, A) * (1 - offA) * lv.costs;
       costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
+    }
+    costs.airport += landingB + paxA;
+    if (incA || incB) {
+      const savedA = paxA * (incA?.off ?? 0) + (incA?.perPaxUsd ?? 0) * result.pax * lv.costs;
+      const savedB = landingB * (incB?.off ?? 0);
+      costs.airport -= savedA + savedB;
+      if (savedA) incentiveSaved[A.id] = (incentiveSaved[A.id] ?? 0) + savedA;
+      if (savedB) incentiveSaved[B.id] = (incentiveSaved[B.id] ?? 0) + savedB;
     }
     // Buses to and from a remote stand at the hub (Phase 7.3).
     if (ctx.ground?.gateOf && f.key && ctx.ground.gateOf.get(f.key) === 'remote') costs.handling += BUS_USD_PER_FLIGHT * n * lv.costs;
@@ -1868,6 +1889,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     pax,
     transferPax,
     ...(climateDetail.co2 ? { climateDetail } : {}),
+    ...(Object.keys(incentiveSaved).length ? { incentives: incentiveSaved } : {}),
     loadFactor: seats > 0 ? pax / seats : 0,
     fareUsd: marketFare('Y') * myFactor('Y'),
     ...(ancillary ? { ancillary } : {}),

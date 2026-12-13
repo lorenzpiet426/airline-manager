@@ -394,7 +394,14 @@
     "groundingStarted": "{{count}} deiner Flugzeuge gegroundet: {{name}}. Voraussichtlich zurück bis {{until}}. Die Ops-Kontrolle deckt Flüge mit Reserveflugzeugen oder Wet-Leases, wo es geht.",
     "groundingEnded": "{{count}} deiner Flugzeuge wieder im Dienst nach: {{name}}.",
     "groundingCompensation": "{{maker}} zahlt {{amount}} für {{days}} Flugzeugtage am Boden ({{name}}).",
-    "deliveryHeld": "{{registration}}: Das Werk kann nicht ausliefern, solange der Typ gegroundet ist. Neuer Liefertermin: {{until}}."
+    "deliveryHeld": "{{registration}}: Das Werk kann nicht ausliefern, solange der Typ gegroundet ist. Neuer Liefertermin: {{until}}.",
+    "incentiveOffer": "{{airport}} bietet einen Deal für Flüge nach {{other}}: anfangs {{off}} % Rabatt auf die Gebühren, {{years}} Jahre, mindestens {{minWeekly}} Flüge pro Woche. Eröffne die Strecke bis {{until}}, um zu unterschreiben.",
+    "incentiveAsked": "{{by}} hat {{airport}} um einen Deal für Flüge ab {{other}} gebeten.",
+    "incentiveRefused": "{{airport}} bietet für Flüge nach {{other}} keinen Deal an.",
+    "incentiveSigned": "Anreiz in {{airport}} unterschrieben: {{off}} % Rabatt auf die Gebühren im ersten Jahr, {{years}} Jahre, mindestens {{minWeekly}} Flüge pro Woche.",
+    "incentiveBroken": "Anreiz in {{airport}} vorzeitig beendet. Zurückgezahlt: {{amount}}.",
+    "incentiveEnded": "Der Anreiz in {{airport}} ist ausgelaufen: ab jetzt volle Gebühren.",
+    "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -655,7 +662,8 @@
     "notSummer": "Ein Sommer-Leasing braucht ein Flugzeug, das für den Sommer kommt (höchstens 45 Tage davor oder mit mindestens 60 Tagen Sommer übrig).",
     "aircraftAway": "Dieses Flugzeug ist in dieser Zeit abgestellt oder untervermietet.",
     "seasonalInvalid": "Der Anteil muss zwischen 0 und 50 % liegen.",
-    "engineInvalid": "Dieses Triebwerk gibt es für den Typ nicht."
+    "engineInvalid": "Dieses Triebwerk gibt es für den Typ nicht.",
+    "alreadyAsked": "Du hast diesen Flughafen gerade gefragt: Warte auf die Antwort (oder 3 Monate)."
   },
   "fleet": {
     "title": "Flotte",
@@ -931,7 +939,8 @@
       "business": "Geschäftsmodell-Wechsel"
     },
     "ofWhichCargo": "davon Fracht",
-    "afterTax": "Ergebnis nach Steuern"
+    "afterTax": "Ergebnis nach Steuern",
+    "ofWhichIncentives": "davon gespart durch Flughafen-Anreize"
   },
   "airlines": {
     "title": "Airlines",
@@ -1046,6 +1055,7 @@
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
       "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
+      "incentives": "Flughafen-Anreize: die EU-Regeln für Anlaufbeihilfen für neue Strecken (seit 2014 höchstens 3 Jahre und 50 % der Flughafengebühren an Flughäfen unter 3 Millionen Passagieren, vorher bis zu 5 Jahre), der Fall Charleroi und die Neuziel-Programme großer Flughäfen. Die Werte der Programme und Deals sind modelliert; echte Deals sind vertraulich.",
       "groundings": "Groundings und Triebwerksinspektionen: welche Typen und Triebwerke, von wann bis wann (bei der 737 MAX Land für Land), wie viel der Flotte ausfiel und ungefähr, was die Hersteller zurückzahlten. Anteile und Zahlungen sind aus Nachrichten modelliert; zufällige Groundings nach Oktober 2026 sind modelliert.",
       "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
       "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
@@ -5781,5 +5791,47 @@
       "randomGrounding": "{{type}}-Grounding",
       "randomInspection": "{{engine}}-Triebwerksinspektionen, {{type}}"
     }
+  },
+  "incentives": {
+    "tab": "Anreize",
+    "title": "Flughafen-Anreize",
+    "intro": "Flughäfen bezahlen Airlines für neue Strecken. Große Flughäfen veröffentlichen Programme für Ziele, die von dort noch niemand anfliegt; kleinere Flughäfen machen Deals (mehr Rabatt auf ihre Gebühren, Marketinggeld pro abfliegendem Passagier) gegen eine Mindestzahl an Flügen und Jahren. Steigst du früher aus, zahlst du einen Teil zurück. Beide Enden einer Strecke können etwas geben; unterschrieben wird beim Eröffnen der Strecke.",
+    "off": "{{steps}} Rabatt auf die Gebühren",
+    "marketing": "{{amount}} pro abfliegendem Passagier für {{years}} Jahre",
+    "min": "mindestens {{count}} Flüge pro Woche",
+    "payback": "teilweise zurückzuzahlen bei frühem Ausstieg",
+    "scheme": "{{airport}}-Programm für neue Ziele: {{terms}}.",
+    "offer": "{{airport}} bietet: {{terms}}.",
+    "waiting": "{{airport}} antwortet bis {{date}}.",
+    "refused": {
+      "era": "{{airport}}: Flughäfen zahlen Airlines noch nichts für Strecken (erst ab Mitte der 1990er).",
+      "notInterested": "{{airport}} bietet für diese Strecke keinen Deal an.",
+      "big": "{{airport}} ist ein großer Flughafen: Nur sein veröffentlichtes Programm zählt."
+    },
+    "none": "{{airport}}: kein Programm für diese Strecke (andere fliegen sie schon, oder der Flughafen ist voll).",
+    "canAsk": "{{airport}}: noch kein Deal.",
+    "ask": "{{airport}} um einen Deal bitten",
+    "contracts": "Laufende Verträge",
+    "noContracts": "Noch keine Anreiz-Verträge. Sie werden unterschrieben, wenn du eine Strecke von oder zu einem Flughafen mit Angebot eröffnest.",
+    "kind": {
+      "scheme": "veröffentlichtes Programm",
+      "deal": "Deal"
+    },
+    "year": "Jahr {{year}} von {{years}} (bis {{until}})",
+    "received": "bisher erhalten {{amount}}",
+    "leaveCost": "Ausstieg jetzt kostet {{amount}}",
+    "strikes": "{{count}} Wochen unter {{min}} Flügen pro Woche",
+    "offers": "Angebote und Anfragen",
+    "noOffers": "Keine offenen Angebote. Bitte im Streckenplaner einen kleineren Flughafen um einen Deal.",
+    "answerBy": "angefragt, Antwort bis {{date}}",
+    "openUntil": "offen bis {{date}} (Strecke bis dahin eröffnen, um zu unterschreiben)",
+    "past": "Beendete Verträge",
+    "status": {
+      "ended": "volle Laufzeit erfüllt",
+      "broken": "vorzeitig beendet",
+      "active": "laufend"
+    },
+    "paidBack": "zurückgezahlt {{amount}}",
+    "closeWarning": "Flughafen-Deals auf dieser Strecke werden teilweise zurückgezahlt: etwa {{amount}}."
   }
 }

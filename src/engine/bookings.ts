@@ -121,7 +121,7 @@ export function routeForecast(state: GameState, world: EngineWorld, route: Route
     const week = routeWeek(world, from, to, { ...plan, rampUp: 1 }, toDate(state.time), {
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
-      ...climateOf(state, state.airlines[route.airlineId]),
+      ...climateOf(state, state.airlines[route.airlineId], world),
       ai: state.ai,
       brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
       checksSeparate: true,

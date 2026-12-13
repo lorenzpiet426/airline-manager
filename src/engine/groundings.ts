@@ -26,6 +26,9 @@ import type { Aircraft, Airline, GameState } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, startOfWeek, toDate, type SimTime } from './time';
 import type { EngineWorld } from './world';
 import { REAL_DATA_END } from './worldEvents';
+import { unit } from './hash';
+
+export { unit };
 
 const DAY = MINUTES_PER_DAY;
 
@@ -60,22 +63,6 @@ const fromReal = ({ steps, endIn, ...g }: RealGrounding): Grounding => ({
   ...(endIn ? { endIn: Object.fromEntries(Object.entries(endIn).map(([c, s]) => [c, day(s)])) } : {}),
 });
 const REAL = REAL_GROUNDINGS.map(fromReal);
-
-/** A stable number in [0, 1) from a text (FNV-1a). */
-export function unit(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  // Final mix (MurmurHash3), so texts differing only at the end give unrelated numbers.
-  h ^= h >>> 16;
-  h = Math.imul(h, 0x85ebca6b);
-  h ^= h >>> 13;
-  h = Math.imul(h, 0xc2b2ae35);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
 
 /** The engines a type can have ("LEAP-1A / PW1100G" → two). */
 export const engineOptions = (type: AircraftType): string[] => type.engines.split(' / ').map((e) => e.trim()).filter(Boolean);

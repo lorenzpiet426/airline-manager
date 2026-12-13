@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { ClimatePanel } from '../finance/Climate';
 import { TaxPanel } from '../finance/Tax';
 import { BalanceAndLoans } from '../finance/BalanceAndLoans';
@@ -215,7 +216,11 @@ export function FinanceScreen() {
               {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {lines.cargo ? <FactLine label={t('finance.ofWhichCargo')} value={m(lines.cargo)} /> : null}
               {COST_LINES.map((k) => (
-                <FactLine key={k} label={t(`finance.line.${k}`)} value={`− ${m(lines[k] ?? 0)}`} />
+                <Fragment key={k}>
+                  {/* Negative costs are income (manufacturers' compensation, interest earned). */}
+                  <FactLine label={t(`finance.line.${k}`)} value={(lines[k] ?? 0) < 0 ? `+ ${m(-(lines[k] ?? 0))}` : `− ${m(lines[k] ?? 0)}`} />
+                  {k === 'airport' && lines.incentives ? <FactLine label={t('finance.ofWhichIncentives')} value={`+ ${m(lines.incentives)}`} /> : null}
+                </Fragment>
               ))}
               <dt className="pnl__total">{t('finance.result')}</dt>
               <dd className={`mono pnl__total ${result >= 0 ? 'text--normal' : 'text--warning'}`}>{m(result)}</dd>

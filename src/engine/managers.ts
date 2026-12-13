@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
 import { stationsOf } from './bases';
@@ -546,7 +547,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(at), {
     ...(loyalty ? { loyalty } : {}),
     ...(model ? { model } : {}),
-    ...climateOf(state, state.airlines[route.airlineId]),
+    ...climateOf(state, state.airlines[route.airlineId], world),
     ai: state.ai,
     brand: rep ? { reputation: rep.score, awareness: rep.awareness } : undefined,
     checksSeparate: true,
@@ -785,7 +786,7 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const flights = specs.flatMap((sp) => specFlights(world, route, a, age, sp, at));
     const weekly = specs.reduce((n, sp) => n + dayCount(sp.days), 0);
     if (weekly > maxRotations) return;
-    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...climateOf(state, state.airlines[route.airlineId]), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
+    const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...climateOf(state, state.airlines[route.airlineId], world), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
     candidates.push({ specs, score: result + style(specs) * 0.02 * Math.max(1, w.revenue) + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
@@ -963,7 +964,7 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
         ...(ground ? { ground } : {}),
         ...(loyalty ? { loyalty } : {}),
         ...(model ? { model } : {}),
-        ...climateOf(state, who),
+        ...climateOf(state, who, world),
         ...groupExtra(state, world, airline.id, from.id, to.id),
         anticipate,
       });
@@ -1225,7 +1226,7 @@ export function planDestination(state: GameState, world: EngineWorld, airline: A
       const weeks =
         weeksOf.get(key) ??
         weeksOf
-          .set(key, dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...ctx.extra, ...climateOf(state, airline), ...groupExtra(state, world, airline.id, origin.id, d.id), ...(connecting ? { transfer: connecting } : {}) })))
+          .set(key, dates.map((at) => routeWeek(world, origin, d, { type, seats: a.seats, cabin: a.cabin, frequency: freq, fareFactor: fare, ageYears: Math.max(0, yearOf(state.time) - a.builtYear), rampUp: 1 }, at, { ai: state.ai, conditions, ...ctx.extra, ...climateOf(state, airline, world), ...groupExtra(state, world, airline.id, origin.id, d.id), ...(connecting ? { transfer: connecting } : {}) })))
           .get(key)!;
       // The weeks that count: January and July for all year, July for summer only, January for winter only.
       const counted = season === 'summer' ? [weeks[1]!] : season === 'winter' ? [weeks[0]!] : weeks;
@@ -1294,7 +1295,13 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const byModel = modelDestinations(state, world, airline, origin, planOf(airline).destinations, 15)
     .map((d) => near.get(d.id) ?? (d.longestRunwayM >= type.takeoffM && distanceKm(origin, d) <= type.rangeKm * 0.9 && !served.has(d.id) && (!prefer?.destinationId || d.id === prefer.destinationId) ? { d, km: distanceKm(origin, d) } : null))
     .filter((x): x is { d: Airport; km: number } => !!x);
-  const options = [...new Set([...byMarket, ...byRoute, ...byUnflown, ...byModel])];
+  // And airports that offered a deal for a route from here (airport incentives, 2026-12-13).
+  const byDeal = (airline.incentives?.offers ?? [])
+    .filter((o) => o.status === 'offered' && (o.validUntil ?? 0) > state.time && o.otherId === originId && !served.has(o.airportId))
+    .map((o) => world.airportById.get(o.airportId))
+    .filter((d): d is Airport => !!d && d.longestRunwayM >= type.takeoffM && distanceKm(origin, d) <= type.rangeKm * 0.9 && (!prefer?.destinationId || d.id === prefer.destinationId))
+    .map((d) => near.get(d.id) ?? { d, km: distanceKm(origin, d) });
+  const options = [...new Set([...byMarket, ...byRoute, ...byUnflown, ...byModel, ...byDeal])];
   const ctx = destinationContext(state, world, airline, m, a, idle.bySeason);
   const ranked: DestinationPlan[] = [];
   let closest: { d: Airport; result: number; freq: number } | null = null;
@@ -1572,6 +1579,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 5 && (h.network ?? h.revenue)) modelReview(state, world, airline, (h.network ?? h.revenue)!);
     // Traffic rights: the head of network applies for designations where the biggest markets need one (Phase 12.1).
     if (day === 4 && h.network) designationReview(state, world, airline, h.network);
+    // Airport incentives: the head of network asks keen airports in range for deals (2026-12-13).
+    if (day === 6 && h.network) dealReview(state, world, airline, h.network);
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
@@ -1601,6 +1610,38 @@ export function flushMessages(state: GameState, airline: Airline): void {
 
 /** Waiting proposals, for the screens. */
 export const openProposals = (airline: Airline): Proposal[] => airline.mgmt?.proposals ?? [];
+
+/**
+ * Airport incentives (2026-12-13): once a month the head of network asks the keenest smaller airports within the fleet's
+ * reach that the airline doesn't fly to yet for a deal (one per two stars, at least one, at most two). The answers count
+ * in the forecasts of new routes while the offers are open.
+ */
+function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId))).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
+  if (!range) return;
+  const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id).flatMap((r) => [r.originId, r.destinationId]));
+  const asked = new Set((airline.incentives?.offers ?? []).filter((o) => state.time - o.askedAt < 180 * MINUTES_PER_DAY).map((o) => `${o.airportId}|${o.otherId}`));
+  const ideas: { station: string; d: string; score: number }[] = [];
+  for (const stationId of stationsOf(airline)) {
+    const station = world.airportById.get(stationId);
+    if (!station) continue;
+    for (const d of world.airportById.values()) {
+      if (flown.has(d.id) || asked.has(`${d.id}|${stationId}`)) continue;
+      const km = distanceKm(station, d);
+      if (km < 300 || km > range) continue;
+      const e = eagerness(world, d, state.time);
+      if (e < 0.3) continue;
+      ideas.push({ station: stationId, d: d.id, score: e * Math.sqrt(d.marketPop) });
+    }
+  }
+  let left = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  for (const w of ideas.sort((a, b) => b.score - a.score)) {
+    if (left <= 0) break;
+    if (askIncentive(state, world, airline.id, w.d, w.station)) continue;
+    postMessage(state, { airlineId: airline.id, kind: 'incentiveAsked', level: 'info', params: { airport: world.airportById.get(w.d)?.iata ?? w.d, other: world.airportById.get(w.station)?.iata ?? w.station, by: m.name } });
+    left--;
+  }
+}
 
 /**
  * Traffic rights (Phase 12.1): once a month the head of network applies for designations (paperwork, free) under the

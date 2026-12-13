@@ -394,7 +394,14 @@
     "groundingStarted": "{{count}} of your aircraft grounded: {{name}}. Expected back by {{until}}. Ops control covers flights with spares or wet leases where it can.",
     "groundingEnded": "{{count}} of your aircraft back in service after the {{name}}.",
     "groundingCompensation": "{{maker}} pays {{amount}} for {{days}} aircraft-days on the ground ({{name}}).",
-    "deliveryHeld": "{{registration}}: the factory can't deliver while the type is grounded. New delivery date: {{until}}."
+    "deliveryHeld": "{{registration}}: the factory can't deliver while the type is grounded. New delivery date: {{until}}.",
+    "incentiveOffer": "{{airport}} offers a deal for flights to {{other}}: {{off}} % off its charges at first, for {{years}} years, at least {{minWeekly}} flights a week. Open the route by {{until}} to sign it.",
+    "incentiveAsked": "{{by}} asked {{airport}} for a deal on flights from {{other}}.",
+    "incentiveRefused": "{{airport}} isn't offering a deal for flights to {{other}}.",
+    "incentiveSigned": "Incentive signed at {{airport}}: {{off}} % off its charges in the first year, {{years}} years, at least {{minWeekly}} flights a week.",
+    "incentiveBroken": "Incentive at {{airport}} ended early. Paid back: {{amount}}.",
+    "incentiveEnded": "The incentive at {{airport}} has run its full term: full charges from now on.",
+    "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -655,7 +662,8 @@
     "notSummer": "A summer-only lease needs the aircraft to arrive for the summer (at most 45 days before it, or with at least 60 days of it left).",
     "aircraftAway": "This aircraft is parked or sub-leased out during that time.",
     "seasonalInvalid": "The share must be between 0 and 50 %.",
-    "engineInvalid": "This engine isn't offered for the type."
+    "engineInvalid": "This engine isn't offered for the type.",
+    "alreadyAsked": "You asked this airport recently: wait for the answer (or 3 months)."
   },
   "fleet": {
     "title": "Fleet",
@@ -931,7 +939,8 @@
       "business": "Business model change"
     },
     "ofWhichCargo": "of which freight",
-    "afterTax": "Result after tax"
+    "afterTax": "Result after tax",
+    "ofWhichIncentives": "of which saved by airport incentives"
   },
   "airlines": {
     "title": "Airlines",
@@ -1046,6 +1055,7 @@
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
       "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
+      "incentives": "Airport incentives: the EU rules for start-up aid to new routes (at most 3 years and 50 % of airport charges at airports under 3 million passengers since 2014; up to 5 years before), the Charleroi case, and the new-destination schemes big airports publish. The values of the schemes and deals are modelled; real deals are confidential.",
       "groundings": "Fleet groundings and engine inspections: which types and engines, from when until when (country by country for the 737 MAX), how much of the fleet was out and roughly what manufacturers paid back. Shares and payments are modelled from news reports; random groundings after October 2026 are modelled.",
       "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
       "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
@@ -5781,5 +5791,47 @@
       "randomGrounding": "{{type}} grounding",
       "randomInspection": "{{engine}} engine inspections, {{type}}"
     }
+  },
+  "incentives": {
+    "tab": "Incentives",
+    "title": "Airport incentives",
+    "intro": "Airports pay airlines to start new routes. Big airports publish schemes for destinations nobody flies from there yet; smaller airports make deals (a bigger share off their charges, marketing money per departing passenger) in return for a minimum number of flights and years of service. Leave a deal early and you pay back part of what you got. Both ends of a route can give one; they are signed when the route opens.",
+    "off": "{{steps}} off its charges",
+    "marketing": "{{amount}} per departing passenger for {{years}} years",
+    "min": "at least {{count}} flights a week",
+    "payback": "paid back in part if you leave early",
+    "scheme": "{{airport}} scheme for new destinations: {{terms}}.",
+    "offer": "{{airport}} offers: {{terms}}.",
+    "waiting": "{{airport}} answers by {{date}}.",
+    "refused": {
+      "era": "{{airport}}: airports don't pay airlines for routes yet (only from the mid-1990s).",
+      "notInterested": "{{airport}} isn't offering a deal for this route.",
+      "big": "{{airport}} is a big airport: only its published scheme counts."
+    },
+    "none": "{{airport}}: no scheme for this route (others fly it already, or the airport is full).",
+    "canAsk": "{{airport}}: no deal yet.",
+    "ask": "Ask {{airport}} for a deal",
+    "contracts": "Contracts in force",
+    "noContracts": "No incentive contracts yet. They are signed when you open a route to or from an airport that offers one.",
+    "kind": {
+      "scheme": "published scheme",
+      "deal": "deal"
+    },
+    "year": "year {{year}} of {{years}} (until {{until}})",
+    "received": "received so far {{amount}}",
+    "leaveCost": "leaving now costs {{amount}}",
+    "strikes": "{{count}} weeks below {{min}} flights a week",
+    "offers": "Offers and requests",
+    "noOffers": "No open offers. Ask a smaller airport for a deal in the route planner.",
+    "answerBy": "asked, answer by {{date}}",
+    "openUntil": "open until {{date}} (open the route by then to sign)",
+    "past": "Ended contracts",
+    "status": {
+      "ended": "ran its full term",
+      "broken": "ended early",
+      "active": "in force"
+    },
+    "paidBack": "paid back {{amount}}",
+    "closeWarning": "Airport deals on this route are paid back in part: about {{amount}}."
   }
 }

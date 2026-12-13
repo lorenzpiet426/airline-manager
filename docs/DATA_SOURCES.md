@@ -2462,3 +2462,27 @@ and news reports, checked 2026-12-13:
   covered by wet leases, spares and older aircraft kept longer; its flights on every route shrink by that share.
 - **Random ones** after 24 Oct 2026: ≈ 0.4 a year (since 2010 there were 8 in 14 years, some of them tiny), a quarter full groundings (20–540 days, deliveries stop), the rest engine inspections (90–720 days,
   5–22 % of the engine's fleet). The same for the same game seed.
+
+## Airport incentives (2026-12-13)
+
+`src/data/incentives.ts`, `src/engine/incentives.ts`. Rules from the European Commission's Guidelines on State aid to
+airports and airlines (2014/C 99/03: start-up aid for new routes at airports under 3 m passengers, at most 3 years and
+50 % of the airport charges), the 2005 Community guidelines (up to 5 years) and the Charleroi decision (2004/393/EC, the
+first Ryanair deal judged); the shape of published "new destination" schemes from big airports' charges documents
+(Vienna, Munich, Budapest, Prague: a share off the charges for 2–3 years, falling each year). Real deals are confidential,
+so all values are modelled:
+
+- **Big airports** (≥ 60 real routes; the open data's "large" label also covers small low-cost airports like Memmingen):
+  a published scheme from 2000 for a destination nobody flies from there: 50 / 30 / 15 % off its charges in years 1–3,
+  at least 2 flights a week, no payback. Not at slot airports ≥ 95 % full (Heathrow).
+- **Smaller airports** (from 1995) answer a request in 2–4 weeks. Eagerness = 0.6 (medium) / 0.95 (small) × (1 − routes/60)
+  × a stable 0.7–1.3 per airport; halved for pairs others fly; below 0.15 they say no. Year 1: 25 % + 60 % × eagerness off
+  the charges (EU from 2014 at most 50 %, else 80 %), falling to 40 % of that in the last year; 3 years in the EU from
+  2014, else 5; marketing money US$ 10 × eagerness per departing passenger (today's dollars, × 0.6 under the EU rules) for
+  2 years; at least 2–4 flights a week; open for 12 weeks.
+- **Signed** when the route opens (both ends), counted in forecasts before (planner, managers, fleet plans), checked each
+  Monday: 4 weeks below the minimum or a closed route ends a deal with a payback of what was received × the share of the
+  term left.
+- **Rivals:** low-cost airlines' new-route choice × (1 + 1.5 × eagerness) of the destination.
+- **Managers:** the head of network asks one or two keen airports in reach a month; airports that offered a deal join the
+  destinations the planners look at.

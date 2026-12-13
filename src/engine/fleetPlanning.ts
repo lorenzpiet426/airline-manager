@@ -386,7 +386,7 @@ function routeSeasonMargins(state: GameState, world: EngineWorld, airline: Airli
       checksSeparate: true,
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
-      ...climateOf(state, airline),
+      ...climateOf(state, airline, world),
       ...(ground ? { ground } : {}),
       ...groupExtra(state, world, airline.id, station.id, d.id),
       // Rivals answer the entry fare (low-cost airlines go below it, network airlines follow most of the way).
@@ -529,7 +529,12 @@ function destinationsFrom(state: GameState, world: EngineWorld, airline: Airline
   // And what the business model looks for (holiday airports, secondary airports, thin routes, long haul …).
   const allowed = new Set(all.map((d) => d.id));
   const model = modelDestinations(state, world, airline, station, planOf(airline).destinations, Math.ceil(count / 2)).filter((d) => allowed.has(d.id) || d.size === 'small');
-  return [...new Set([...byMarket, ...byRoute, ...unflown(world, station, all, count), ...model])];
+  // And airports that offered a deal for a route from here (airport incentives, 2026-12-13).
+  const deals = (airline.incentives?.offers ?? [])
+    .filter((o) => o.status === 'offered' && (o.validUntil ?? 0) > state.time && o.otherId === station.id && !served.has(o.airportId))
+    .map((o) => world.airportById.get(o.airportId))
+    .filter((d): d is Airport => !!d);
+  return [...new Set([...byMarket, ...byRoute, ...unflown(world, station, all, count), ...model, ...deals])];
 }
 
 /** Destinations with many travellers but no non-stop flight (US DB1B: they change planes today) — where real start-ups

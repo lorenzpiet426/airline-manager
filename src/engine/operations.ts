@@ -1,6 +1,7 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
 import { groundingsDailyStep } from './groundings';
+import { addReceived, incentivesDailyStep } from './incentives';
 import { achievementsDailyStep } from './achievements';
 import { awardsDailyStep } from './rankings';
 import { goalDailyStep } from './scenarios';
@@ -128,6 +129,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   winterDailyStep(state, world, conditionsOf(state, world).levels.costs);
   // Fleet groundings and engine inspections: aircraft off the line, manufacturers paying back (2026-12-13).
   groundingsDailyStep(state, world);
+  // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
+  incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
   maintenanceDailyStep(state, world);
   // Flights cancelled yesterday by closures and strikes (care for passengers), then today's fuel price and new events.
@@ -235,7 +238,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const ground = groundContext(state, world, airline.id);
     const loyalty = loyaltyPull(state, airline);
     const model = modelContext(state, world, airline);
-    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}), ...climateOf(state, airline) });
+    const week = routeWeek(world, from, to, plan, date, { ai: state.ai, days: weekday, brand, checksSeparate: true, conditions: yesterday, transfer, ...groupExtra(state, world, airline.id, from.id, to.id), ...(ground ? { ground } : {}), ...(loyalty ? { loyalty } : {}), ...(model ? { model } : {}), ...climateOf(state, airline, world) });
     // The player's flights carried what was really booked (Phase 9.3).
     if (airline.controller === 'human') applyBookings(state, world, route, week, state.time - 1);
     // Freight in the holds of the player's flights (Phase 11.5).
@@ -334,6 +337,11 @@ function bookRouteDay(
   lines.service += week.costs.service * k;
   if (week.costs.climate) lines.climate = (lines.climate ?? 0) + week.costs.climate * k;
   if (week.climateDetail) bookClimate(state, airlineId, week.climateDetail, k);
+  if (week.incentives) {
+    const saved = Object.values(week.incentives).reduce((n, v) => n + v, 0);
+    lines.incentives = (lines.incentives ?? 0) + saved * k;
+    addReceived(state, airlineId, route.id, week.incentives);
+  }
   const stats: RouteStats = (dayOf(airlineId).routes[route.id] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
   stats.flights += week.flights;
   stats.seats += week.seats;

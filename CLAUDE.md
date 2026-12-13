@@ -682,6 +682,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Business-model advice fixed**: selling only directly keeps 20 % of connecting passengers (no booking systems/partners), the switch forecast uses the reputation the airline would settle at, aggressive fees are seen in full by holidaymakers, today's model is judged at its best fares, and managers offer "paid bags and seats, keep the model" — a switch must beat it | Owner: "in most of my saves I get the suggestion to switch to ultra-low-cost" (even a profitable hub airline would have been told to) |
 | 2026-12-13 | **Week in review**: a newspaper-style report of each finished week (result vs the week before split into causes that add up: travellers, fares, freight, fuel price, flying costs, disruption, company costs, one-offs; three things worth a look; decisions taken and turning out; rivals' moves and world events); opens after "End week", a banner in real-time/real-clock games; switchable in Settings; earlier weeks can be read | Owner choice (all recommended); answers "I just press next week" |
 | 2026-12-13 | **Fleet groundings and engine inspections**: real ones on their dates (DC-10 1979, Concorde 2000–01, 787 batteries 2013, Trent 1000 2018–20, 737 MAX 2019–21 ending country by country, PW4000 777s 2021–22, MAX 9 door plug 2024, GTF inspections 2023–27 …), random ones after Oct 2026 (≈ 0.4 a year); **each aircraft has its engine** (chosen when ordering, else one make per airline and type); deliveries of a grounded type wait; **manufacturers pay back part** (quarterly); **rivals fly less** by their grounded share | Owner choice (all recommended) |
+| 2026-12-13 | **Airport incentives**: big airports' **published schemes** for new destinations (50/30/15 % off charges) + **deals** with smaller airports (more off, marketing money per passenger) within the rules of the time (EU from 2014: ≤ 3 years, ≤ 50 %); **minimum flights and payback** when leaving early; **both ends** of a route; **managers count and ask for them**, **low-cost rivals go where deals are** | Owner choice (all recommended) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2041,6 +2042,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 124 (airport incentives) ✅
+- Owner chose (all recommended): schemes + deals, realistic conditions + payback, both ends, managers and rivals use them.
+- `src/data/incentives.ts`, `src/engine/incentives.ts` (`isBig` = ≥ 60 real routes, `schemeFor`, `eagerness`, `dealFor`,
+  `askIncentive` (command `AskIncentive`), `pending`/`incentiveAt`/`incentivesOf` (route model context, via `climateOf(state,
+  airline, world)`), `signIncentives` on OpenRoute, `routeClosed` on CloseRoute, `incentivesDailyStep` (answers; Mondays
+  contracts), `paybackUsd`, `rivalPull` (ai.ts `openNewRoute` for low-cost)). `routeWeek`: `ctx.incentives` lowers each
+  end's charges and adds marketing money; `RouteWeek.incentives` → contracts' `receivedUsd` and P&L `incentives` (part of
+  the airport line). `src/engine/hash.ts` (`unit`, shared with groundings). Head of network asks on day 6 (`dealReview`).
+- UI: planner box (`IncentivesNote`), Network → Slots & rights → **Incentives** (`IncentivesView`), close-route warning
+  with the payback, Finance "of which saved by airport incentives" and negative cost lines shown as "+"; EN/DE.
+- Test `incentives.test.ts` (LONG_TESTS). Checked in the browser (2019 Vienna game: VIE scheme, Memmingen deal offered).
 
 ### 2026-12-13 — Session 123 (fleet groundings and engine inspections) ✅
 - Owner chose (all recommended): real + random groundings, engines per aircraft, partial compensation, rivals hit too.

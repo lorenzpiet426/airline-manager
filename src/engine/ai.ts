@@ -6,6 +6,7 @@
 //   regional / charter – react little.
 // Our economics model is an approximation, so the AI judges *changes* against the real starting point: a real
 // route is only given up when it has become clearly worse than in reality (e.g. because of you) and loses money.
+import { rivalPull } from './incentives';
 import { conditionsOf } from './worldEvents';
 import { regulatedRange } from '../data/eras';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, isInService, type AircraftType } from '../data/aircraft';
@@ -677,7 +678,7 @@ function openNewRoute(ctx: Ctx, airline: RealAirline): void {
     .slice(0, 25);
   const A = world.airportById.get(base);
   if (!A) return;
-  let best: { ap: Airport; pax: number; others: number } | null = null;
+  let best: { ap: Airport; pax: number; others: number; score: number } | null = null;
   for (const id of candidates) {
     const B = world.airportById.get(id);
     if (!B) continue;
@@ -685,10 +686,12 @@ function openNewRoute(ctx: Ctx, airline: RealAirline): void {
     const t = aircraftFor(airline, m.distanceKm, yearOf(state.time));
     if (!t || noiseBanned(t.type, A, B, state)) continue;
     const others = competitorsOn(world, A, B, m, state.ai)?.length ?? 0;
-    const score = m.weeklyPax / (others + 1);
-    if (!best || score > best.pax / (best.others + 1)) best = { ap: B, pax: m.weeklyPax, others };
+    // Low-cost airlines go where smaller airports pay them to come (airport incentives, 2026-12-13).
+    const pull = airline.model === 'lowcost' ? rivalPull(world, B, state.time) : 1;
+    const score = (m.weeklyPax / (others + 1)) * pull;
+    if (!best || score > best.score) best = { ap: B, pax: m.weeklyPax, others, score };
   }
-  if (!best || best.pax < 300) return;
+  if (!best || best.score * (best.others + 1) < 300) return;
   const wanted = Math.max(2, Math.min(14, Math.round((best.pax / (best.others + 1) / 150) * 2) / 2));
   const km = distanceKm(A, best.ap);
   // Slots at both ends and pilots this month (2026-12-13).

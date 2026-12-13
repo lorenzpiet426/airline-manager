@@ -374,6 +374,17 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.scenarioResult', { scenario: t(`goals.name.${p.scenario}`), medal: t(`goals.medal.${p.medal}`) });
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
+      // Airport incentives (2026-12-13)
+      case 'incentiveOffer':
+        return t('msg.incentiveOffer', { ...p, until: date(p.until) });
+      case 'incentiveAsked':
+      case 'incentiveRefused':
+      case 'incentiveSigned':
+      case 'incentiveEnded':
+      case 'incentiveWarning':
+        return t(`msg.${m.kind}`, p);
+      case 'incentiveBroken':
+        return t('msg.incentiveBroken', { airport: p.airport, amount: money(p) });
       // Fleet groundings (2026-12-13)
       case 'groundingNews':
       case 'groundingOverNews':

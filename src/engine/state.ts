@@ -74,6 +74,8 @@ export interface Airline {
   climate?: AirlineClimate;
   /** Aircraft-days on the ground per fleet grounding and what the manufacturer owes / has paid (USD; 2026-12-13). */
   groundings?: Record<string, { days: number; paidDays: number; usd?: number; paidUsd?: number }>;
+  /** Airport incentives: deals asked for and offered, contracts signed with routes (2026-12-13). */
+  incentives?: import('./incentives').Incentives;
   /**
    * The airline's liveries, oldest first (Phase 4.3): the last one is current; aircraft not repainted yet keep an older
    * one (their `paint`). Old liveries no aircraft wears any more are set to null to keep saves small.
@@ -1043,6 +1045,8 @@ export interface PnlLines {
   charter?: number;
   /** Part of the revenue: freight carried (Phase 11.5). Not a cost. */
   cargo?: number;
+  /** Airport charges not paid and marketing money thanks to airport incentives (already in the airport line; 2026-12-13). */
+  incentives?: number;
 }
 
 /** One flight of the day as it really goes (Phase 9.1): scheduled UTC times, delays, what happened. */
@@ -1384,7 +1388,9 @@ export interface GameMessage {
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'
     // Fleet groundings and engine inspections (2026-12-13).
-    | 'groundingNews' | 'groundingOverNews' | 'groundingStarted' | 'groundingEnded' | 'groundingCompensation' | 'deliveryHeld';
+    | 'groundingNews' | 'groundingOverNews' | 'groundingStarted' | 'groundingEnded' | 'groundingCompensation' | 'deliveryHeld'
+    // Airport incentives (2026-12-13).
+    | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
   level: 'normal' | 'info' | 'caution' | 'warning';
   params: Record<string, string | number>;
 }
@@ -1395,6 +1401,8 @@ export type LedgerKind =
   | 'climate'
   // Manufacturers paying back part of a grounding's loss (2026-12-13).
   | 'manufacturer'
+  // Airport incentives paid back when a deal's route closes early (2026-12-13).
+  | 'incentivePayback'
   | 'hushkit'
   | 'tax'
   // Passenger-to-freighter conversions (Phase 11.5b).
