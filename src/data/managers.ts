@@ -3,8 +3,8 @@
 // Salaries are modelled on published pay for airline department heads (vice-president level at a mid-size European
 // airline ≈ €150–400k a year; the very best are paid much more and are poached by others).
 
-export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product' | 'cargo' | 'charter';
-export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'charter', 'cargo', 'fleet', 'product', 'maintenance', 'operations', 'hr'];
+export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product' | 'cargo' | 'charter' | 'finance';
+export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'charter', 'cargo', 'fleet', 'product', 'maintenance', 'operations', 'hr', 'finance'];
 export type Delegation = 'advise' | 'approve' | 'auto';
 
 /** What a manager is especially good at (decisions matching it are judged better). */
@@ -19,6 +19,8 @@ export const SPECIALTIES: Readonly<Record<Department, readonly string[]>> = {
   cargo: ['longHaul', 'pharma', 'ecommerce'],
   // Charter and wet-lease sales (2026-12-13): tour operators' flying, or renting out aircraft with crews.
   charter: ['leisure', 'acmi'],
+  // Finance (2026-12-13): the treasury (cash, hedging) or the capital markets (loans, bonds, shareholders).
+  finance: ['treasury', 'capitalMarkets'],
 };
 
 /** Yearly salary (2025 USD, Austrian wage level) by skill 1–5. */
@@ -115,3 +117,25 @@ export function managerName(country: string, a: number, b: number, abroad?: numb
   const n = NAMES[abroad !== undefined ? regions[Math.floor(abroad * regions.length)]! : (REGION[country] ?? 'intl')]!;
   return `${n.first[Math.floor(a * n.first.length)]} ${n.last[Math.floor(b * n.last.length)]}`;
 }
+
+/**
+ * The head of finance (2026-12-13), like an airline's treasury: keeps enough cash (airlines hold roughly 3–6 months of
+ * costs; IATA's liquidity reports put the industry near 25–35 % of a year's revenue), borrows when it runs short,
+ * repays dear loans when cash piles up, keeps the fuel and dollar hedges, buys emission permits ahead when they are
+ * cheap, and proposes dividends after a good year (European airlines paid out about 20–40 % of profits in good years).
+ */
+export const TREASURY = {
+  /** Cash kept, in months of costs: borrow below `low`, repay or pay out only above `high`. */
+  low: 3,
+  high: 6,
+  /** After repaying or paying out, at least this many months stay. */
+  keep: 4,
+  /** A loan is worth repaying early when it costs this many points more than cash earns. */
+  repaySpread: 1.5,
+  /** Share of the last 12 months' profit proposed as dividend, and the month it is paid (after the yearly results). */
+  payout: 0.3,
+  dividendMonth: 3,
+  /** Permits: bought ahead for this many months of EU emissions when the price is at least this much below its year's average. */
+  permitMonths: 6,
+  permitCheap: 0.05,
+};

@@ -7,6 +7,7 @@
 // salary, and the best ones are poached by other airlines.
 import { charterReview } from './charterSales';
 import { cargoFleetReview } from './cargoMgmt';
+import { treasuryReview } from './treasury';
 import { bucketPriceReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
@@ -238,7 +239,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', charter: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', charter: 'approve', finance: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
       candidates: [],
       proposals: [],
       decisions: [],
@@ -1555,6 +1556,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     mg.delegation.product ??= 'approve';
     mg.delegation.cargo ??= 'approve';
     mg.delegation.charter ??= 'approve';
+    mg.delegation.finance ??= 'approve';
     actedToday = proposedToday = 0;
     // Salaries (an overhead of the day).
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
@@ -1600,6 +1602,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 12 && h.revenue) bucketPriceReview(state, world, airline, h.revenue);
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
+    // The treasury (2026-12-13): cash, loans, hedging, permits, dividends.
+    if (day === 15 && h.finance) treasuryReview(state, world, airline, h.finance);
     // The monthly management meeting (2026-12-08), once last month is filed.
     if (day === 2 && Object.values(h).some(Boolean)) {
       const report = holdMeeting(state, world, airline);

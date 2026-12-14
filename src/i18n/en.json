@@ -1447,7 +1447,8 @@
       "hr": "Human resources",
       "operations": "Operations control (OCC)",
       "product": "Product (cabins)",
-      "cargo": "Cargo"
+      "cargo": "Cargo",
+      "finance": "Finance"
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
@@ -1458,7 +1459,8 @@
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
       "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once.",
       "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months.",
-      "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report."
+      "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report.",
+      "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
     "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
@@ -1508,7 +1510,9 @@
       "negotiation": "negotiation",
       "recruiting": "recruiting",
       "pharma": "pharma and perishables",
-      "ecommerce": "e-commerce"
+      "ecommerce": "e-commerce",
+      "treasury": "treasury",
+      "capitalMarkets": "capital markets"
     },
     "size": {
       "narrow": "narrow-body",
@@ -1587,7 +1591,24 @@
       "convertFreighter": "Convert {{registration}} (standing idle) into a {{to}} at {{shop}}; ready in about {{months}} months, then {{route}}.",
       "leaseFreighter": "Lease a {{type}} (built {{built}}), arriving in {{days}} days, for {{route}}.",
       "bucketPrice": "{{cls}}, all routes: price the {{bucket}} bucket at {{to}} % of the class fare (now {{from}} %), tried on your {{routes}} busiest routes.",
-      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
+      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
+      "financeLoan": "Borrow {{amount}}: {{loanName}} over {{years}} years at {{rate}} %{{onAircraft}}, to keep 3 months of costs in the bank.",
+      "financeSaleLeaseback": "Sell {{registration}} to a lessor for about {{amount}} and lease it back, to keep 3 months of costs in the bank.",
+      "financeRepay": "Repay {{loanName}} early ({{amount}} at {{rate}} %): cash only earns {{earns}} %.",
+      "financeHedge": "Hedge fuel ({{policyName}}): {{fuel1}} % of the next 3 months, {{fuel2}} % of months 4–12, {{fuel3}} % of months 13–24, {{options}} % of it as price caps (options).",
+      "financePermits": "Buy {{tonnes}} EU emission permits now at €{{priceEur}} a tonne ({{cost}}), enough for about {{months}} months; expected to cost about €{{laterEur}} then.",
+      "financeDividend": "Pay a dividend of {{amount}} ({{payout}} % of the last 12 months' profit of {{profit}}).",
+      "loanName": {
+        "bank": "a bank loan",
+        "aircraft": "aircraft finance",
+        "bond": "a bond"
+      },
+      "onAircraft": ", secured on {{registration}}",
+      "policyName": {
+        "careful": "careful",
+        "standard": "standard",
+        "group": "like a big airline group"
+      }
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1697,7 +1718,11 @@
       "client": "Airline",
       "hours": "Block hours a month",
       "fitAllUsd": "Fitting, all aircraft",
-      "feesYearUsd": "Fees a year (vs. now)"
+      "feesYearUsd": "Fees a year (vs. now)",
+      "interestYearUsd": "Interest a year",
+      "fuelMonthUsd": "Fuel a month",
+      "shockUsd": "A 30 % fuel rise for a year, unhedged",
+      "shockHedgedUsd": "… with this ladder"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3925,7 +3950,10 @@
       "cabinOnArrival": "it should arrive in one of our standard cabins",
       "modelProduct": "the product changes: passengers will notice",
       "nonStandard": "{{registration}} doesn't have our standard cabin yet",
-      "morePilots": "we fly the {{family}} family, but need {{count}} more pilots: hiring and training take about 13 weeks"
+      "morePilots": "we fly the {{family}} family, but need {{count}} more pilots: hiring and training take about 13 weeks",
+      "cashFine": "leaves cash for {{months}} months of costs",
+      "cashLow": "leaves cash for only {{months}} months of costs",
+      "cashTooLow": "would leave cash for only {{months}} months of costs: too little"
     },
     "item": {
       "charter": {
@@ -3986,6 +4014,12 @@
         "load": "holds {{share}} % full with freight last month ({{tonnes}} t)",
         "quiet": "no freight carried last month yet",
         "noHeadGroup": "no head: {{name}} (the group) sells the freight space at its standard rates"
+      },
+      "finance": {
+        "noHead": "no head: nobody proposes loans, hedges or dividends",
+        "cash": "cash covers {{months}} months of costs",
+        "cashLow": "cash covers only {{months}} months of costs",
+        "quiet": "no costs yet"
       }
     },
     "plan": {

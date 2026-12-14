@@ -1447,7 +1447,8 @@
       "hr": "Personal",
       "operations": "Einsatzsteuerung (OCC)",
       "product": "Produkt (Kabinen)",
-      "cargo": "Fracht"
+      "cargo": "Fracht",
+      "finance": "Finanzen"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
@@ -1458,7 +1459,8 @@
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
       "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort.",
       "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten.",
-      "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht."
+      "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht.",
+      "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
@@ -1508,7 +1510,9 @@
       "negotiation": "Verhandlungen",
       "recruiting": "Recruiting",
       "pharma": "Pharma und Frischware",
-      "ecommerce": "Onlinehandel"
+      "ecommerce": "Onlinehandel",
+      "treasury": "Treasury",
+      "capitalMarkets": "Kapitalmarkt"
     },
     "size": {
       "narrow": "Schmalrumpf",
@@ -1587,7 +1591,24 @@
       "convertFreighter": "{{registration}} (steht ungenutzt) bei {{shop}} zum {{to}} umbauen; fertig in etwa {{months}} Monaten, dann {{route}}.",
       "leaseFreighter": "Einen {{type}} (Baujahr {{built}}) leasen, Ankunft in {{days}} Tagen, für {{route}}.",
       "bucketPrice": "{{cls}}, alle Strecken: Buchungsklasse {{bucket}} zu {{to}} % des Klassentarifs (jetzt {{from}} %), getestet auf deinen {{routes}} stärksten Strecken.",
-      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}."
+      "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
+      "financeLoan": "{{amount}} leihen: {{loanName}} über {{years}} Jahre zu {{rate}} %{{onAircraft}}, damit 3 Monate Kosten auf dem Konto bleiben.",
+      "financeSaleLeaseback": "{{registration}} für etwa {{amount}} an einen Leasinggeber verkaufen und zurückleasen, damit 3 Monate Kosten auf dem Konto bleiben.",
+      "financeRepay": "{{loanName}} vorzeitig zurückzahlen ({{amount}} zu {{rate}} %): Guthaben bringt nur {{earns}} %.",
+      "financeHedge": "Treibstoff absichern ({{policyName}}): {{fuel1}} % der nächsten 3 Monate, {{fuel2}} % der Monate 4–12, {{fuel3}} % der Monate 13–24, davon {{options}} % als Preisobergrenzen (Optionen).",
+      "financePermits": "Jetzt {{tonnes}} EU-Emissionsrechte zu €{{priceEur}} pro Tonne kaufen ({{cost}}), genug für etwa {{months}} Monate; dann voraussichtlich etwa €{{laterEur}}.",
+      "financeDividend": "Eine Dividende von {{amount}} zahlen ({{payout}} % des Gewinns der letzten 12 Monate von {{profit}}).",
+      "loanName": {
+        "bank": "einen Bankkredit",
+        "aircraft": "eine Flugzeugfinanzierung",
+        "bond": "eine Anleihe"
+      },
+      "onAircraft": ", besichert mit {{registration}}",
+      "policyName": {
+        "careful": "vorsichtig",
+        "standard": "üblich",
+        "group": "wie ein großer Airline-Konzern"
+      }
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1697,7 +1718,11 @@
       "client": "Airline",
       "hours": "Blockstunden pro Monat",
       "fitAllUsd": "Einbau, alle Flugzeuge",
-      "feesYearUsd": "Gebühren pro Jahr (ggü. jetzt)"
+      "feesYearUsd": "Gebühren pro Jahr (ggü. jetzt)",
+      "interestYearUsd": "Zinsen pro Jahr",
+      "fuelMonthUsd": "Treibstoff pro Monat",
+      "shockUsd": "30 % teurerer Treibstoff ein Jahr lang, ungesichert",
+      "shockHedgedUsd": "… mit dieser Leiter"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3925,7 +3950,10 @@
       "cabinOnArrival": "es sollte in einer unserer Standard-Kabinen ankommen",
       "modelProduct": "das Produkt ändert sich: Fluggäste werden es merken",
       "nonStandard": "{{registration}} hat noch nicht unsere Standard-Kabine",
-      "morePilots": "wir fliegen die {{family}}-Familie, brauchen aber {{count}} weitere Pilotinnen und Piloten: Einstellung und Ausbildung dauern etwa 13 Wochen"
+      "morePilots": "wir fliegen die {{family}}-Familie, brauchen aber {{count}} weitere Pilotinnen und Piloten: Einstellung und Ausbildung dauern etwa 13 Wochen",
+      "cashFine": "lässt Geld für {{months}} Monate Kosten",
+      "cashLow": "lässt Geld für nur {{months}} Monate Kosten",
+      "cashTooLow": "ließe Geld für nur {{months}} Monate Kosten: zu wenig"
     },
     "item": {
       "charter": {
@@ -3986,6 +4014,12 @@
         "load": "Frachträume letzten Monat zu {{share}} % voll ({{tonnes}} t)",
         "quiet": "letzten Monat noch keine Fracht",
         "noHeadGroup": "keine Leitung: {{name}} (der Konzern) verkauft den Frachtraum zu Standardraten"
+      },
+      "finance": {
+        "noHead": "keine Leitung: niemand schlägt Kredite, Absicherungen oder Dividenden vor",
+        "cash": "das Guthaben deckt {{months}} Monate Kosten",
+        "cashLow": "das Guthaben deckt nur {{months}} Monate Kosten",
+        "quiet": "noch keine Kosten"
       }
     },
     "plan": {

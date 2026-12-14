@@ -434,3 +434,19 @@ export function permitsValue(state: GameState, airline: Airline): number {
 
 const PERMIT_FEE = 1.01;
 const eurToBook = (state: GameState, currency: string) => (state.fx[currency] ?? 1) / (state.fx.EUR ?? 1);
+
+/**
+ * What an EU permit is expected to cost `months` ahead (euros per tonne): before the end of the real data the real
+ * yearly prices (what a buyer could read in the market's futures), after it the game's trend (2026-12-13, treasury).
+ */
+export function expectedEuaEur(state: GameState, months: number): number {
+  const later = state.time + months * 30.4 * DAY;
+  if (later < REAL_END) return realCarbonPrices(later).euaEur;
+  const start = realCarbonPrices(REAL_END).euaEur;
+  const now = carbonPrices(state).euaEur;
+  const trend = (t: number) => start * (1 + CARBON_WALK.euaDrift) ** (Math.max(0, t - REAL_END) / (365.25 * DAY));
+  // Today's price moves back towards the trend slowly (the same pull as the weekly walk).
+  const weeks = (later - state.time) / (7 * DAY);
+  const gap = Math.log(now / trend(state.time)) * (1 - CARBON_WALK.reversion) ** weeks;
+  return trend(later) * Math.exp(gap);
+}

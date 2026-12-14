@@ -92,6 +92,18 @@ export function useProposalText() {
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
     if (p.kind === 'serviceChange')
       return t('mgmt.proposal.serviceChange', { cls: t(`cabin.class.${q.cls}`), band: t(`onboard.band.${q.band}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
+    // The head of finance (2026-12-13): amounts in the book currency.
+    if (p.kind.startsWith('finance')) {
+      return t(`mgmt.proposal.${p.kind}`, {
+        ...q,
+        amount: fmt(Number(q.amountUsd ?? 0)),
+        profit: fmt(Number(q.profitUsd ?? 0)),
+        cost: fmt(Number(q.costUsd ?? 0)),
+        loanName: q.loan ? t(`mgmt.proposal.loanName.${q.loan}`) : '',
+        onAircraft: q.registration && q.loan === 'aircraft' ? t('mgmt.proposal.onAircraft', { registration: q.registration }) : '',
+        policyName: q.policy ? t(`mgmt.proposal.policyName.${q.policy}`) : '',
+      });
+    }
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
     const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
     // A seasonal new route (2026-12-10) says when it flies.
@@ -427,11 +439,11 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           <span className="field__label">{t('mgmt.delegation')}</span>
           <Segmented<Delegation>
             label={t('mgmt.delegation')}
-            value={mg.delegation[dept]}
+            value={mg.delegation[dept] ?? 'approve'}
             options={(['advise', 'approve', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
             onChange={(level) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level } })}
           />
-          <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept]}`)}</p>
+          <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept] ?? 'approve'}`)}</p>
         </>
       )}
       <button type="button" className="button button--small" onClick={() => setShowCandidates(!showCandidates)}>

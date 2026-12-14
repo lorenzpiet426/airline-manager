@@ -1,5 +1,6 @@
 # Dependencies and build output
-node_modules/
+node_modules
+node_modules.nosync/
 dist/
 dev-dist/
 # Raw downloaded datasets (re-created by tools/ scripts)

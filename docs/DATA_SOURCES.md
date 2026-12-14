@@ -2558,3 +2558,15 @@ rough average of the game's route costs). Austrian today: full business cabins t
 fewer Saver seats (≈ +US$ 50–65 k a week each), half-empty economy to Los Angeles, Chicago and Shanghai more.
 Bucket prices are tried on the busiest routes and scaled to the network (at most 3×); like the rest of the booking model
 they don't change which airline travellers pick, only whether they buy.
+
+## Head of finance: the treasury's rules of thumb (2026-12-13)
+- **Cash kept:** 3 months of cash costs before borrowing, repaying or paying out only above 6 (and keeping 4). IATA's
+  airline liquidity reports put the industry's cash near 25–35 % of a year's revenue (≈ 3–4 months); the board goal
+  (3 months, 2026-12-08) is the same benchmark.
+- **Repaying early** when a loan costs ≥ 1.5 points more than cash earns (`cashRate`), with the game's 1 % early fee.
+- **Hedging ladders offered:** careful 50/30/0 %, standard 75/55/20 % (low-cost airlines mostly swaps, like Ryanair and
+  easyJet; network airlines mostly options), and the Lufthansa Group ladder already in the game (Phase 10.2).
+- **Permits:** bought for 6 months when the expected price then is ≥ 5 % above today's (real yearly prices before the end
+  of the real data, the game's own trend after it).
+- **Dividends:** 30 % of the last 12 months' profit after tax in April (European airlines paid about 20–40 % in good
+  years, e.g. Lufthansa's 20–40 % payout policy, IAG and Ryanair's ordinary dividends).

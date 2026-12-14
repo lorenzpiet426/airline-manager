@@ -18,6 +18,8 @@ import { dayCount } from './timetable';
 import { layoutStatus } from './layouts';
 import { dueOf } from './maintenance';
 import { headsOf } from './managers';
+import { TREASURY } from '../data/managers';
+import { cashAfter, cashMonths, monthlyCash } from './treasury';
 import { aircraftHours, pairsOfAircraft } from './schedule';
 import type { Airline, GameState, Manager, MeetingItem, MeetingReport, Opinion, PackagePart } from './state';
 import { MINUTES_PER_DAY, type SimTime } from './time';
@@ -84,6 +86,19 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
       }
       if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelPay' };
       return null;
+    }
+    case 'finance': {
+      // The treasury (2026-12-13): what big spending leaves in the bank, in months of costs.
+      const spending = ['AcquireAircraft', 'BuyAircraft', 'OrderAircraft', 'OrderFleet', 'ConvertAircraft', 'OpenBase', 'BuildLounge', 'BuildHangar', 'FoundSubsidiary', 'StartupPlan', 'ApplyPlan', 'ExerciseOption'];
+      if (!spending.includes(c.type)) return null;
+      const { costs } = monthlyCash(state, airline);
+      if (costs <= 0) return null;
+      const after = cashAfter(state, world, airline, c);
+      if (after === null) return null;
+      const months = Math.round((after / costs) * 10) / 10;
+      if (months < TREASURY.low / 2) return { stance: 'against', reason: 'cashTooLow', params: { months } };
+      if (months < TREASURY.low) return { stance: 'concern', reason: 'cashLow', params: { months } };
+      return { stance: 'support', reason: 'cashFine', params: { months } };
     }
     case 'operations': {
       if (a && (c.type === 'OpenRoute' || c.type === 'UpdateTimetable')) {
@@ -252,6 +267,14 @@ function items(state: GameState, world: EngineWorld, airline: Airline): MeetingI
   else if (short > 0) add('hr', 'crewsShort', 'warning', { count: Math.round(short) });
   else if (talks) add('hr', 'talks', 'caution', { count: talks });
   else add('hr', 'fine', 'normal');
+  // Finance (2026-12-13): months of costs the cash covers.
+  const months = cashMonths(state, airline);
+  if (!heads.finance) add('finance', 'noHead', 'info');
+  else if (months === null) add('finance', 'quiet', 'normal');
+  else {
+    const level = months < TREASURY.low / 2 ? 'warning' : months < TREASURY.low ? 'caution' : 'normal';
+    add('finance', months < TREASURY.low ? 'cashLow' : 'cash', level, { months: Math.round(months * 10) / 10 });
+  }
   return out;
 }
 

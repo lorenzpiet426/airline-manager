@@ -44,6 +44,9 @@ const LONG_TESTS = [
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
+  // node_modules is a link to node_modules.nosync (iCloud skips .nosync folders, 2026-12-13): keep the linked paths so
+  // Vite still treats the libraries as libraries.
+  resolve: { preserveSymlinks: true },
   base,
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? 'dev'),
