@@ -263,7 +263,7 @@ function routeNeeds(state: GameState, world: EngineWorld, a: Aircraft): { km: nu
 const EARNING_WEEKS = 8;
 
 /** The airline made money over the last weeks (all costs; a young airline with fewer weeks: not yet). */
-function earning(state: GameState, airline: Airline): boolean {
+export function earning(state: GameState, airline: Airline): boolean {
   const weeks = state.finance[airline.id]?.history.slice(-EARNING_WEEKS) ?? [];
   if (weeks.length < EARNING_WEEKS) return false;
   return weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) > 0;

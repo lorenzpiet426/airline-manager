@@ -73,6 +73,10 @@ describe('head of cargo: freighters', () => {
     const c = addCandidate(state, world, airline, 'cargo');
     c.skill = 3;
     expect(applyCommand(state, world, { type: 'HireManager', airlineId: id, payload: { candidateId: c.id } }).ok).toBe(true);
+    // Standing without flights for two months (wet leases only for aircraft the network has no use for).
+    state.aircraft.F1!.deliveryAt = state.time - 60 * 1440;
+    // A converted A330 freighter: a 777F's own costs are more than an integrator pays for a wide-body freighter hour.
+    state.aircraft.F1!.typeId = 'A332-F';
     const from = state.time + 40 * 1440;
     const t = {
       id: 'CTA1', kind: 'cargoAcmi' as const, client: 'dhl', airlineId: id, originId: 'EDDL', days: 0b1111111, from, until: from + 365 * 1440, seats: 0, hoursPerMonth: 300, wide: true,

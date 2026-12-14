@@ -576,6 +576,11 @@ const MULTS = [0.94, 0.97, 1, 1.03, 1.06];
 export const PROTECT_WEEKS = 8;
 /** A route losing more than this share of its revenue over the last four weeks may be changed at any time. */
 const TROUBLE_MARGIN = -0.15;
+/**
+ * Weeks every decision stands, even on a losing route: bookings take that long to show what a change did (play-test
+ * 2026-12-13: on losing routes the head of revenue cut fares every week or two, 100 → 57 % within eight months).
+ */
+export const SEE_WEEKS = 4;
 
 /** The route has clearly gone wrong lately: its last four weeks lost more than 15 % of their revenue. */
 export function troubled(state: GameState, airline: Airline, routeId: string): boolean {
@@ -588,12 +593,14 @@ export function troubled(state: GameState, airline: Airline, routeId: string): b
 
 /**
  * A decision the player, the founders or a manager took about a route is left alone: its timetable for 8 weeks and at
- * least until the next IATA season, its fares for 8 weeks — unless the route has clearly gone wrong since. Managers kept
+ * least until the next IATA season, its fares for 8 weeks — unless the route has clearly gone wrong since (but never
+ * within 4 weeks). Managers kept
  * re-timing the founders' new routes days after they opened.
  */
 export function protectedRoute(state: GameState, airline: Airline, route: Route, what: 'timetable' | 'fares', at = state.time): boolean {
   const last = (what === 'fares' ? route.faresAt : route.decidedAt) ?? 0;
   if (!last) return false;
+  if (at - last < SEE_WEEKS * WEEK) return true;
   const fresh = at - last < PROTECT_WEEKS * WEEK || (what === 'timetable' && iataSeasonAt(last).start === iataSeasonAt(at).start);
   return fresh && !troubled(state, airline, route.id);
 }

@@ -364,7 +364,7 @@ describe('managers (8.3)', () => {
 });
 
 describe('managers work together (2026-12-13)', () => {
-  it('a fresh decision is left alone: no re-timing or fare change for 8 weeks (timetable: until the next season), unless the route goes badly wrong', () => {
+  it('a fresh decision is left alone: no re-timing or fare change for 8 weeks (timetable: until the next season), unless the route goes badly wrong (then after 4)', () => {
     const { state, airlineId, a } = airline();
     const route = Object.values(state.routes)[0]!;
     expect(route.decidedAt).toBe(route.faresAt);
@@ -376,10 +376,12 @@ describe('managers work together (2026-12-13)', () => {
     expect(protectedRoute(state, a(), route, 'timetable', simTime(2026, 7, 20))).toBe(true);
     expect(protectedRoute(state, a(), route, 'timetable', simTime(2026, 11, 2))).toBe(false);
     route.decidedAt = state.time;
-    // A route that loses badly may be changed at once.
+    // A route that loses badly may be changed again once the last change has had four weeks to show its effect.
     const fin = state.finance[airlineId]!;
     for (let i = 0; i < 4; i++) fin.history.push({ ...structuredClone(fin.week), routes: { [route.id]: { revenue: 100_000, directCosts: 140_000, pax: 1000, seats: 2000 } as never } });
-    expect(protectedRoute(state, a(), route, 'timetable')).toBe(false);
+    expect(protectedRoute(state, a(), route, 'timetable')).toBe(true);
+    expect(protectedRoute(state, a(), route, 'fares', state.time + 3 * 7 * DAY)).toBe(true);
+    expect(protectedRoute(state, a(), route, 'timetable', state.time + 4 * 7 * DAY)).toBe(false);
   });
 
   it('proposals that cannot happen are never shown, and leave the inbox once they no longer work', () => {

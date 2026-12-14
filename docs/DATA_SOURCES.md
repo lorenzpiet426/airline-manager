@@ -2581,3 +2581,46 @@ they don't change which airline travellers pick, only whether they buy.
 - **Loyalty:** a grown own programme's cost = award seats (points earned × point value × (1 − breakage), half of them
   seats that would otherwise sell) + running costs net of partners' point sales: ≈ 2 % of revenue for Austrian, within
   the 1–3 % airlines report for their programmes' cost.
+
+## Play-test with every head deciding alone (2026-12-13)
+
+No new data. Five start-ups (Vienna network, Gatwick low-cost, Barcelona leisure, Munich regional, Chicago low-cost)
+for two years from December 2026, with all ten heads (3 stars) deciding alone. The world's random events matter as much as
+the managers: in one world (seed 7) a pandemic from April 2028 turned every game's second year to a loss, whichever heads
+were hired (tried with only the original five heads, and without charter, finance, product or cargo). So the heads were
+judged in a second world (seed 11) and by their own track records (what each decision was worth in the game's model).
+
+| Start-up (seed 11) | Year 1 | Year 2 | Year 2 after the fixes |
+|---|---|---|---|
+| Vienna network | −2.6 % | −6.7 % (recession 2028) | +4.5 % |
+| Gatwick low-cost | +2.9 % | −3.3 % (fuel $4.30 in spring 2028) | −3.3 % |
+| Barcelona leisure | −6.4 % | −0.8 % | −2.4 % |
+| Munich regional | −4.7 % | +3.0 % | +3.8 % |
+| Chicago low-cost | −1.0 % | +10.7 % | +7.7 % |
+
+No game went bankrupt or ran out of cash. Every department's decisions were worth something on balance. What went wrong,
+and the fixes:
+- **Wet leases of new aircraft:** the heads of charter and cargo bid for ACMI work with aircraft that had just arrived
+  for the founders' routes, priced without the aircraft's own rent (Chicago: all its aircraft away, −95 % margin;
+  Barcelona −35 % in year 1). Now only aircraft with no flights and no plan for 8 weeks, priced to cover their rent (an
+  owned one: the rent it would fetch).
+- **Freighters too early:** the head of cargo leased freighters in a start-up's first months. Now only while the airline
+  has earned money for 8 weeks, and new freighter routes are counted at three quarters of a positive forecast, like new
+  passenger routes.
+- **Hedging for weak ratings:** the head of finance set up a hedging ladder for start-ups rated B or CCC, whose banks
+  then called for cash with every fall of the fuel price (4–8 margin calls). Now only from a BB rating up.
+- **Fare cuts every week or two:** a route losing money may be changed before its 8 weeks of protection end, so on
+  losing routes the head of revenue cut fares again before the last cut showed (Vienna–Barcelona 100 → 57 % within eight
+  months, three cuts in July). Every decision now stands at least 4 weeks (`SEE_WEEKS`).
+- **A loan every month:** the Austrian takeover's cash (€350 m) never reached three months of costs (≈ €1.2 bn), and no
+  single offer closed the gap, so the head of finance took 24 loans in two years. A group's airline (owner a group, or a
+  parent airline) now borrows only below one month of costs, since the group keeps the cash (Lufthansa's cash pool), and
+  any airline at most once a quarter unless cash is below a month.
+
+Austrian takeover (all heads alone): −4.1 % / +3.8 % after the first three fixes (before −6.2 % / +3.8 %; real 2024 ≈ +3 %);
+with the loan fix the random world drew a pandemic from December 2027 instead (−0.6 % / −12.6 %, board confidence 72).
+
+Seen and kept: forecasts of new routes run 2–4× the value counted at the decision (the forecast is a year's average after
+prudence, the check is this week's timetable, and the head picks the best of many rough estimates); bucket prices about
+twice. Low-cost start-ups' fares drift down slowly (Gatwick–Málaga 70 → 50 % in a year), which the market model finds
+best next to easyJet, Ryanair and Vueling.

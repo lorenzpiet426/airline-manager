@@ -11,13 +11,13 @@ import { GROUP_POLICY, type HedgePolicy } from '../data/hedging';
 import { TREASURY } from '../data/managers';
 import { carbonPrices, expectedEuaEur } from './climate';
 import { applyCommand, type Command } from './commands';
-import { cashRate, loanOffers } from './debt';
+import { cashRate, creditView, loanOffers } from './debt';
 import { aircraftMarketValueUsd } from './fleet';
 import { callPremium, exposure, forwardFuel, market } from './hedging';
 import { gauss, noiseOf, propose, proposeChoice, type ChoiceIdea } from './managers';
 import { typicalRentUsd } from './market';
 import { pnlCosts, type Airline, type GameState, type Manager } from './state';
-import { toDate } from './time';
+import { MINUTES_PER_DAY, toDate } from './time';
 import type { EngineWorld } from './world';
 
 const DAY = 1440;
@@ -162,9 +162,17 @@ export function treasuryReview(state: GameState, world: EngineWorld, airline: Ai
   const month = toDate(state.time).getUTCMonth();
   const cash = airline.cash.amount;
   // 1. Cash short: borrow (a loss-making airline needs its losses covered too).
-  const target = TREASURY.low * costs + Math.max(0, -result) * TREASURY.low;
-  if (cash < target) {
+  // A group's airline keeps its cash in the parent's pool (Austrian in the Lufthansa Group): one month is enough.
+  const pooled = airline.board?.owner === 'group' || !!airline.parentId;
+  const low = pooled ? TREASURY.pooledLow : TREASURY.low;
+  const target = low * costs + Math.max(0, -result) * low;
+  // At most once a quarter (each loan needs time to show in the cash), unless cash is below a month of costs
+  // (play-test 2026-12-13: a gap no single offer could close brought a new loan every month, 24 in two years).
+  const mg = airline.mgmt!;
+  const lastBorrow = mg.reviewed['finance|borrow'] ?? -Infinity;
+  if (cash < target && (state.time - lastBorrow >= TREASURY.borrowEveryDays * MINUTES_PER_DAY || cash < costs)) {
     const ideas = borrowIdeas(state, airline, target - cash);
+    if (ideas.length) mg.reviewed['finance|borrow'] = state.time;
     proposeChoice(state, world, airline, 'finance', m, ideas, true);
   }
   // 2. Plenty of cash: repay the dearest loan that costs clearly more than cash earns.
@@ -188,7 +196,9 @@ export function treasuryReview(state: GameState, world: EngineWorld, airline: Ai
   // 3. Hedging: an airline with no ladder at all, once it has a month of fuel bills to go by (every quarter).
   const p = airline.hedging?.policy;
   const none = !p || [...p.fuel, ...p.fx].every((x) => x === 0);
-  if (none && months >= 1 && month % 3 === 0) proposeChoice(state, world, airline, 'finance', m, hedgeIdeas(state, world, airline), true, true);
+  // Not for weakly rated airlines: banks want cash as collateral for every loss on a swap (margin calls, Phase 10.2).
+  const strong = ['AAA', 'AA', 'A', 'BBB', 'BB'].includes(creditView(state, airline).rating);
+  if (none && strong && months >= 1 && month % 3 === 0) proposeChoice(state, world, airline, 'finance', m, hedgeIdeas(state, world, airline), true, true);
   // 4. Emission permits ahead when they are expected to be dearer later (every quarter).
   const y = airline.climate?.year;
   const price = carbonPrices(state).euaEur;

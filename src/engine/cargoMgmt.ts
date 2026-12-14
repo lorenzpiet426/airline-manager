@@ -14,6 +14,7 @@ import { checkRoute } from './economics';
 import { distanceKm } from './geo';
 import { applyCommand, type Command } from './commands';
 import { postMessage } from './core';
+import { earning } from './fleetPlanning';
 import { gauss, headsOf, noiseOf, propose, proposeChoice, type ChoiceIdea } from './managers';
 import { pairsOfAircraft } from './schedule';
 import type { Aircraft, Airline, GameState, Manager, Route } from './state';
@@ -94,7 +95,8 @@ function freighterNetwork(state: GameState, world: EngineWorld, airline: Airline
     if (Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && (c.status === 'live' || c.status === 'upcoming'))) continue;
     const plans = freighterPlans(state, world, airline, a);
     const ideas: ChoiceIdea[] = plans
-      .map((p, i) => ({ p, est: p.resultUsd + gauss(`fr|${a.id}|${state.time}|${i}`) * sigma * 0.1 * p.revenueUsd }))
+      // New freight routes take time and rivals answer: three quarters of a positive forecast (like new passenger routes).
+      .map((p, i) => ({ p, est: (p.resultUsd > 0 ? 0.75 : 1) * p.resultUsd + gauss(`fr|${a.id}|${state.time}|${i}`) * sigma * 0.1 * p.revenueUsd }))
       .filter((x) => x.est > 0)
       .map(({ p, est }) => ({
         kind: 'openFreightRoute',
@@ -134,6 +136,9 @@ function freighterNetwork(state: GameState, world: EngineWorld, airline: Airline
  * the market, each valued on its best route from the hub against what it costs.
  */
 function freighterFleet(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // Another freighter only while the airline earns money (play-test 2026-12-13: start-ups leased freighters in their
+  // first months and lost on them).
+  if (!earning(state, airline)) return;
   const sigma = noiseOf(m, m.specialty === 'longHaul');
   const pending = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const ideas: ChoiceIdea[] = [];
@@ -149,7 +154,7 @@ function freighterFleet(state: GameState, world: EngineWorld, airline: Airline, 
     f.cabin = [];
     const best = freighterPlans(sim, world, sim.airlines[airline.id]!, f, 1)[0];
     if (!best) continue;
-    const yearly = best.resultUsd * 52;
+    const yearly = best.resultUsd * 0.75 * 52;
     if (yearly * FREIGHT_PLAN.paybackYears < q.costUsd) continue;
     const est = best.resultUsd + gauss(`cv|${a.id}|${state.time}`) * sigma * 0.1 * best.revenueUsd;
     if (est <= 0) continue;
@@ -178,7 +183,7 @@ function freighterFleet(state: GameState, world: EngineWorld, airline: Airline, 
     const best = freighterPlans(sim, world, sim.airlines[airline.id]!, sim.aircraft[id]!, 1)[0];
     if (!best) continue;
     const rentUsd = (o.monthlyRent.amount * usdPerBook(state, o.monthlyRent.currency) * 12) / 52;
-    const result = best.resultUsd - rentUsd;
+    const result = best.resultUsd * 0.75 - rentUsd;
     const est = result + gauss(`lf|${o.id}|${state.time}`) * sigma * 0.1 * best.revenueUsd;
     if (est <= 0) continue;
     ideas.push({

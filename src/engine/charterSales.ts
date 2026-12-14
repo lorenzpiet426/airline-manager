@@ -12,9 +12,13 @@ import { cmiEstimate } from './cargoContracts';
 import { stationOf } from './bases';
 import { gauss, headsOf, noiseOf, proposeChoice, type ChoiceIdea } from './managers';
 import type { Airline, CharterTender, GameState, Manager } from './state';
-import { MINUTES_PER_DAY } from './time';
+import { MINUTES_PER_DAY, toDate } from './time';
+import { getAircraftType } from '../data/aircraft';
+import { typicalRentUsd } from './market';
+import { pairsOfAircraft } from './schedule';
 import type { EngineWorld } from './world';
 
+const ACMI_IDLE_DAYS = 56;
 const DAY = MINUTES_PER_DAY;
 const WEEK = 7 * DAY;
 
@@ -87,8 +91,15 @@ function fitFor(state: GameState, world: EngineWorld, airline: Airline, t: Chart
     const est = bidEstimate(state, world, t, a.id);
     if (!est) continue;
     if (isAcmi(t.kind)) {
+      // A whole aircraft for months: only one the network has had no use for (no flights, no plan, here for 8 weeks),
+      // and priced to cover what the aircraft itself costs (its rent, or what it would earn leased out) (play-test
+      // 2026-12-13: start-ups wet-leased out their new aircraft before the planned routes opened, below their rent).
+      if (a.status !== 'active' || a.plan || state.time - a.deliveryAt < ACMI_IDLE_DAYS * DAY || pairsOfAircraft(state, a.id).length) continue;
       if (checkBid(state, world, t, { airlineId: airline.id, aircraftId: a.id, priceUsd: t.refUsd })) continue;
-      const fit = { aircraftId: a.id, unitCostUsd: est.costsUsd + est.crewUsd, units: hoursOf() };
+      const year = toDate(state.time).getUTCFullYear();
+      const rentUsd = a.lease ? a.lease.monthlyRent.amount * ((state.fx.USD ?? 1) / (state.fx[a.lease.monthlyRent.currency] ?? 1)) : typicalRentUsd(getAircraftType(a.typeId), Math.max(0, year - a.builtYear), year);
+      const own = rentUsd / Math.max(50, t.hoursPerMonth ?? 300);
+      const fit = { aircraftId: a.id, unitCostUsd: est.costsUsd + est.crewUsd + own, units: hoursOf() };
       if (!best || fit.unitCostUsd < best.unitCostUsd) best = fit;
       continue;
     }

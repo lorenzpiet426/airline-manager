@@ -2046,6 +2046,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-13 — Session 132 (play-test with every head deciding alone) ✅
+- Five start-ups + the Austrian takeover for two years, all ten heads (3 stars) on "decide alone" (probe in
+  `src/probe/`, not committed). Table and findings in DATA_SOURCES "Play-test with every head deciding alone".
+- A random pandemic (seed 7, April 2028) sank every game's second year whatever heads were hired; heads judged in a
+  second world (seed 11) and by their track records instead.
+- Fixed: `charterSales.ts` wet leases (ACMI) only with aircraft idle 8 weeks without a plan, priced with their rent;
+  `cargoMgmt.ts` freighters only while `earning` (fleetPlanning.ts, now exported) and new freighter routes at 75 % of a
+  positive forecast; `treasury.ts` hedging only from a BB rating, borrowing at most every 90 days and only below 1 month
+  of costs for group airlines (`TREASURY.pooledLow`, `borrowEveryDays`); `managers.ts` `SEE_WEEKS` 4 (no route decision
+  changed again within 4 weeks, even on a losing route: fare spirals).
+- Seen, kept: managers' forecasts of new routes 2–4× the value counted at the decision; low-cost fares drift down.
+
 ### 2026-12-13 — Session 131 (managers everywhere, step 5: hub, loyalty, alliances) ✅
 - `src/engine/hubMgmt.ts` (`hubDailyStep` from managers.ts), each idea valued on a copy with `networkValue` (sum of
   `routeOutlook` results): head of operations (8th) gives back gates beyond the peak + 10 % or rents more contact

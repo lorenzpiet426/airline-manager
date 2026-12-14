@@ -127,6 +127,10 @@ export function managerName(country: string, a: number, b: number, abroad?: numb
 export const TREASURY = {
   /** Cash kept, in months of costs: borrow below `low`, repay or pay out only above `high`. */
   low: 3,
+  /** For an airline whose group keeps the cash (owner a group, or a parent airline): borrow only below this. */
+  pooledLow: 1,
+  /** Days between two borrowing proposals (unless cash is below a month of costs). */
+  borrowEveryDays: 90,
   high: 6,
   /** After repaying or paying out, at least this many months stay. */
   keep: 4,
