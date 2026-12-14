@@ -1,0 +1,357 @@
+// Managers for the hub and the partners (2026-12-13), the last part of "managers everywhere":
+//  - gates (head of operations, 8th of each month): contact gates instead of remote stands where many flights board by
+//    bus, or giving back gates the timetable no longer needs;
+//  - lounges (head of product, quarterly): an own lounge at a station with enough business and first class passengers;
+//  - slots (head of network, before each IATA season's allocation): asking for one more slot at the hours of full,
+//    profitable routes, and a warning where held slots are used too little to keep (80/20 rule);
+//  - loyalty (head of revenue, quarterly): starting an own frequent-flyer programme;
+//  - alliances and codeshares (head of network, quarterly): applying to an alliance the airline qualifies for, and
+//    codeshares with airlines that would agree.
+// Each idea is valued on a copy of the game in the same route model the airline's results come from.
+import { MEMBER_SHARE, MEMBER_SPEND, POINT_VALUE_EUR, BREAKAGE, ADMIN_EUR_MEMBER_YEAR, PARTNER_SALES_EUR_MEMBER_YEAR, TRIPS_PER_MEMBER } from '../data/loyalty';
+import { REAL_ALLIANCES } from '../data/allianceRules';
+import { slotAirport } from '../data/slots';
+import { allianceChecks, annualFeeUsd, codeshareRefusal, composePartners, joinFeeUsd, membershipOf } from './alliances';
+import { stationsOf } from './bases';
+import type { Command } from './commands';
+import { postMessage } from './core';
+import { priceLevelAt } from './era';
+import {
+  CONTACT_GATE_USD_YEAR,
+  REMOTE_STAND_USD_YEAR,
+  LOUNGE_BUILD_USD_PER_SEAT,
+  LOUNGE_RUN_USD_PER_SEAT_YEAR,
+  LOUNGE_SEATS,
+  freeGates,
+  gatesOf,
+  hubGates,
+  premiumDeparturesPerWeek,
+} from './hub';
+import { programmeValue, startProgramme } from './loyalty';
+import { gauss, noiseOf, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { connectionsValue } from './networkPlanning';
+import { outOfSeason } from './seasons';
+import { nextSeasonStart, slotNeeds, USE_IT_OR_LOSE_IT } from './slots';
+import type { Airline, GameState, Manager, Route } from './state';
+import { toDate } from './time';
+import type { EngineWorld } from './world';
+
+const DAY = 1440;
+
+function copyOf(state: GameState): GameState {
+  const { bookings, ops, ...rest } = state;
+  return { ...structuredClone(rest), bookings, ops } as GameState;
+}
+
+const passengerRoutes = (state: GameState, airline: Airline, station?: string): Route[] =>
+  Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && (!station || r.originId === station));
+
+/** The weekly result of the airline's passenger routes (at one station or all), in the route model (USD). */
+export function networkValue(state: GameState, world: EngineWorld, airline: Airline, station?: string): number {
+  return passengerRoutes(state, airline, station).reduce((n, r) => n + (routeOutlook(state, world, r)?.result ?? 0), 0);
+}
+
+/** The weekly revenue of the last four weeks (USD). */
+function weeklyRevenueUsd(state: GameState, airline: Airline): number {
+  const w = state.finance[airline.id]?.history.slice(-4) ?? [];
+  const usd = (state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1);
+  return w.length ? (w.reduce((n, x) => n + x.lines.revenue, 0) / w.length) * usd : 0;
+}
+
+/** The manager's estimate: the true effect plus an error that shrinks with skill. */
+const judged = (m: Manager, key: string, x: number, scale: number, match = false) => x + gauss(key) * noiseOf(m, match) * Math.abs(scale);
+
+// ─── Gates (head of operations) ─────────────────────────────────────────────────
+
+export function gatesReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const level = priceLevelAt(state.time);
+  for (const station of stationsOf(airline)) {
+    const g = gatesOf(airline, station);
+    if (!g) continue;
+    const hg = hubGates(state, world, airline.id, station);
+    if (!hg.peak) continue;
+    const code = world.airportById.get(station)?.iata ?? station;
+    const spare = Math.max(1, Math.ceil(hg.peak * 0.1));
+    const excess = g.contact + g.remote - (hg.peak + spare);
+    if (excess > 0) {
+      // Gates the timetable no longer needs: remote stands go back first, then contact gates.
+      const remote = Math.max(0, g.remote - excess);
+      const contact = g.contact - Math.max(0, excess - (g.remote - remote));
+      const saving = (((g.contact - contact) * CONTACT_GATE_USD_YEAR + (g.remote - remote) * REMOTE_STAND_USD_YEAR) * level) / 52;
+      propose(state, world, airline, 'operations', {
+        kind: 'gatesReturn',
+        target: `gates|${station}`,
+        params: { airport: code, contact: g.contact - contact, remote: g.remote - remote, peak: hg.peak },
+        command: { type: 'RentGates', airlineId: airline.id, payload: { contact, remote, airportId: station } },
+        forecastUsd: Math.round(saving),
+        actualUsd: Math.round(saving),
+      });
+      continue;
+    }
+    // Many flights boarding by bus while contact gates are free: a few more, as many remote stands fewer.
+    const remoteFlights = [...hg.gateOf.values()].filter((x) => x === 'remote').length;
+    const free = freeGates(state, world, airline.id, station);
+    if (remoteFlights / Math.max(1, hg.gateOf.size) < 0.2 || free.contact <= 0) continue;
+    const ideas: ChoiceIdea[] = [];
+    const before = networkValue(state, world, airline, station) + connectionsValue(state, world, airline, station);
+    for (const n of [...new Set([Math.min(free.contact, Math.max(1, Math.round(hg.peak * 0.1))), Math.min(free.contact, Math.max(2, Math.round(hg.peak * 0.25)))])]) {
+      const contact = g.contact + n;
+      const remote = Math.max(0, g.remote - n);
+      const sim = copyOf(state);
+      const a = sim.airlines[airline.id]!;
+      if (station === a.hubId) a.gates = { contact, remote };
+      else {
+        const b = a.bases?.find((x) => x.airportId === station);
+        if (!b) continue;
+        b.gates = { contact, remote };
+      }
+      const after = networkValue(sim, world, a, station) + connectionsValue(sim, world, a, station);
+      const rent = ((n * CONTACT_GATE_USD_YEAR - (g.remote - remote) * REMOTE_STAND_USD_YEAR) * level) / 52;
+      const value = after - before - rent;
+      const est = judged(m, `gates|${station}|${n}|${state.time}`, value, after - before);
+      if (est <= 0) continue;
+      ideas.push({
+        kind: 'gatesMore',
+        target: `gates|${station}`,
+        params: { airport: code, n, remoteFlights, flights: hg.gateOf.size },
+        command: { type: 'RentGates', airlineId: airline.id, payload: { contact, remote, airportId: station } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(value),
+        memo: { low: Math.round(est - Math.abs(after - before) * 0.3), high: Math.round(est + Math.abs(after - before) * 0.3), cashNowUsd: 0, startAt: state.time, facts: { rentWeekUsd: Math.round(rent) } },
+      });
+    }
+    proposeChoice(state, world, airline, 'operations', m, ideas, true);
+  }
+}
+
+// ─── Lounges (head of product) ──────────────────────────────────────────────────
+
+/** Fewer premium passengers a week than this, and a contract lounge is the sensible answer. */
+const LOUNGE_MIN_PREMIUM = 300;
+
+export function loungeReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const level = priceLevelAt(state.time);
+  for (const station of stationsOf(airline)) {
+    if (airline.lounges?.some((l) => l.airportId === station)) continue;
+    const premium = premiumDeparturesPerWeek(state, airline.id, station);
+    if (premium < LOUNGE_MIN_PREMIUM) continue;
+    // Seats for the busiest hour (about 18 % of a day's premium passengers at once) with a quarter to spare.
+    const seats = Math.min(LOUNGE_SEATS[1], Math.max(LOUNGE_SEATS[0], Math.ceil(((premium / 7) * 0.18 * 1.25) / 10) * 10));
+    const before = networkValue(state, world, airline, station);
+    const ideas: ChoiceIdea[] = [];
+    for (const quality of ['standard', 'premium'] as const) {
+      const sim = copyOf(state);
+      const a = sim.airlines[airline.id]!;
+      (a.lounges ??= []).push({ airportId: station, seats, quality, readyAt: state.time, builtUsd: 0 });
+      const after = networkValue(sim, world, a, station);
+      const run = (seats * LOUNGE_RUN_USD_PER_SEAT_YEAR[quality] * level) / 52;
+      const build = seats * LOUNGE_BUILD_USD_PER_SEAT[quality] * level;
+      const value = after - before - run;
+      const est = judged(m, `lounge|${station}|${quality}|${state.time}`, value, after - before, m.specialty === 'premium');
+      // Worth it only if it pays for itself within about ten years.
+      if (est <= 0 || build / est > 520) continue;
+      ideas.push({
+        kind: 'buildLounge',
+        target: `lounge|${station}`,
+        params: { airport: world.airportById.get(station)?.iata ?? station, seats, quality, premium: Math.round(premium) },
+        command: { type: 'BuildLounge', airlineId: airline.id, payload: { seats, quality, airportId: station } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(value),
+        memo: { low: Math.round(est * 0.7), high: Math.round(est * 1.3), cashNowUsd: -Math.round(build), startAt: state.time + 182 * DAY, facts: { costWeekUsd: Math.round(run), paxWeek: Math.round(premium) } },
+      });
+    }
+    proposeChoice(state, world, airline, 'product', m, ideas, true, true);
+  }
+}
+
+// ─── Slots (head of network) ────────────────────────────────────────────────────
+
+/**
+ * Before each season's allocation (about two months before it starts): slots at the hours of full, profitable routes at
+ * coordinated airports, to add flights next season; and a warning where slots held are used too little to keep.
+ */
+export function slotsReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const next = nextSeasonStart(state.time);
+  const days = (next - state.time) / DAY;
+  if (days < 40 || days > 75) return;
+  // Slots used too little this season (lost at the season change).
+  for (const [airportId, h] of Object.entries(state.slots ?? {})) {
+    if (!h.weeks) continue;
+    const atRisk = h.held.reduce((n, held, i) => n + (held > 0 && h.used[i]! / h.weeks < held * USE_IT_OR_LOSE_IT ? held - Math.round(h.used[i]! / h.weeks) : 0), 0);
+    if (atRisk > 0) postMessage(state, { airlineId: airline.id, kind: 'slotsAtRisk', level: 'caution', params: { airport: world.airportById.get(airportId)?.iata ?? airportId, count: atRisk, name: m.name } });
+  }
+  // Full, profitable routes touching a coordinated airport.
+  const rows = state.finance[airline.id]?.history.slice(-4) ?? [];
+  if (rows.length < 4) return;
+  const needs = slotNeeds(state, world, airline.id);
+  const asks: { route: Route; coordinated: string[]; lf: number; perWeek: number }[] = [];
+  const usd = (state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1);
+  for (const route of passengerRoutes(state, airline)) {
+    const coordinated = [route.originId, route.destinationId].filter((id) => slotAirport(id));
+    if (!coordinated.length) continue;
+    const r = rows.map((w) => w.routes[route.id]).filter((x) => !!x);
+    if (r.length < 4) continue;
+    const seats = r.reduce((n, x) => n + x!.seats, 0);
+    const lf = seats ? r.reduce((n, x) => n + x!.pax, 0) / seats : 0;
+    const result = r.reduce((n, x) => n + x!.revenue - x!.directCosts, 0);
+    if (lf < 0.85 || result <= 0) continue;
+    // One more flight on a full route earns about a third of what a flight earns on average (rough; slots aren't sure).
+    asks.push({ route, coordinated, lf, perWeek: (result / 4) * usd / Math.max(1, r[3]!.flights ?? 7) / 3 });
+  }
+  for (const { route, coordinated, lf, perWeek } of asks.sort((a, b) => b.perWeek - a.perWeek).slice(0, 3)) {
+    // The route's own hours at each coordinated airport: the needs with and without it.
+    const sim = copyOf(state);
+    delete sim.routes[route.id];
+    for (const [k, p] of Object.entries(sim.flights)) if (p.routeId === route.id) delete sim.flights[k];
+    const without = slotNeeds(sim, world, airline.id);
+    for (const airportId of coordinated) {
+      const all = (needs.get(airportId) ?? []).flatMap((n, i) => (n - (without.get(airportId)?.[i] ?? 0) > 0 ? [i] : []));
+      // One more round trip a day: at most 14 movements a week, spread over the route's hours.
+      const step = Math.max(1, all.length / 14);
+      const hours = [...new Set(Array.from({ length: Math.min(14, all.length) }, (_, k) => all[Math.floor(k * step)]!))];
+      if (!hours.length || (state.slots?.[airportId]?.requests ?? []).some((n, i) => n > 0 && hours.includes(i))) continue;
+      propose(state, world, airline, 'network', {
+        kind: 'requestSlots',
+        target: `slots|${airportId}|${route.id}`,
+        params: { airport: world.airportById.get(airportId)?.iata ?? airportId, route: `${world.airportById.get(route.originId)?.iata}–${world.airportById.get(route.destinationId)?.iata}`, count: hours.length, lf: Math.round(lf * 100) },
+        command: { type: 'RequestSlots', airlineId: airline.id, payload: { airportId, hours } },
+        forecastUsd: Math.round(perWeek * 7),
+        actualUsd: Math.round(perWeek * 7),
+      });
+    }
+  }
+}
+
+// ─── Loyalty (head of revenue) ──────────────────────────────────────────────────
+
+export function loyaltyReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  if (airline.loyalty) return;
+  // Low-cost airlines rarely run one (Ryanair, Wizz: none worth the name).
+  const model = airline.business?.model ?? 'network';
+  if (model === 'lowcost' || model === 'ultralowcost') return;
+  const routes = passengerRoutes(state, airline);
+  if (routes.length < 5) return;
+  const before = networkValue(state, world, airline);
+  const sim = copyOf(state);
+  const a = sim.airlines[airline.id]!;
+  const name = `${airline.name.split(' ')[0]} Miles`.slice(0, 30);
+  startProgramme(sim, airline.id, name);
+  // A grown programme: members as many as its value draws.
+  a.loyalty!.memberShare = MEMBER_SHARE.base + MEMBER_SHARE.perValue * programmeValue(sim, a);
+  const after = networkValue(sim, world, a);
+  // Costs: running it (partners buying points pay part), and award seats taken out of sale (about a third would have sold).
+  const week = state.finance[airline.id]?.history.at(-1);
+  const pax = Object.values(week?.routes ?? {}).reduce((n, s) => n + s.pax, 0);
+  const revenue = weeklyRevenueUsd(state, airline);
+  const eurUsd = (state.fx.USD ?? 1) / (state.fx.EUR ?? 1);
+  const members = (pax * a.loyalty!.memberShare * 52) / TRIPS_PER_MEMBER;
+  const admin = ((members * (ADMIN_EUR_MEMBER_YEAR - PARTNER_SALES_EUR_MEMBER_YEAR)) / 52) * eurUsd;
+  // Award seats: the points members earn, at what a point is worth, less those that expire; about half the award seats
+  // would otherwise have been sold.
+  const earned = revenue / eurUsd * Math.min(1, a.loyalty!.memberShare * MEMBER_SPEND) * a.loyalty!.earn;
+  const awards = earned * POINT_VALUE_EUR * (1 - BREAKAGE) * eurUsd * 0.5;
+  const value = after - before - admin - awards;
+  const est = judged(m, `loyalty|${airline.id}|${state.time}`, value, after - before);
+  if (est <= 0) return;
+  propose(state, world, airline, 'revenue', {
+    kind: 'startLoyalty',
+    target: 'loyalty|start',
+    params: { name, members: Math.round(members), share: Math.round(a.loyalty!.memberShare * 100) },
+    command: { type: 'StartLoyalty', airlineId: airline.id, payload: { name } },
+    forecastUsd: Math.round(est),
+    actualUsd: Math.round(value),
+  });
+}
+
+// ─── Alliances and codeshares (head of network) ────────────────────────────────
+
+/** Candidates for a codeshare: airlines flying most to the airline's stations that would agree. */
+function codeshareCandidates(state: GameState, world: EngineWorld, airline: Airline, n: number): string[] {
+  const real = world.realAirlines;
+  if (!real) return [];
+  const stations = new Set(stationsOf(airline));
+  const weekly = new Map<string, number>();
+  for (const r of real.byId.values()) {
+    if (r.id === airline.realId) continue;
+    let k = 0;
+    for (const x of real.routesOf(r.id)) if (stations.has(x.a) || stations.has(x.b)) k += (x.weeklyAB ?? 3) + (x.weeklyBA ?? 3);
+    if (k > 0) weekly.set(r.id, k);
+  }
+  return [...weekly]
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id)
+    .filter((id) => !codeshareRefusal(state, world, airline, id))
+    .slice(0, n);
+}
+
+export function partnersReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const conn = networkValue(state, world, airline);
+  const usdYear = (x: number) => x / 52;
+  // An alliance the airline qualifies for (all the alliance's points met).
+  const m0 = membershipOf(state, world, airline);
+  if (!m0 && !airline.ownAlliance) {
+    const revenue = weeklyRevenueUsd(state, airline);
+    const ideas: ChoiceIdea[] = [];
+    for (const al of REAL_ALLIANCES) {
+      const c = allianceChecks(state, world, airline, al);
+      if (!Object.values(c.checks).every(Boolean)) continue;
+      const sim = copyOf(state);
+      const a = sim.airlines[airline.id]!;
+      a.allianceMembership = { alliance: al.id, status: 'member', at: state.time };
+      composePartners(sim, world, a);
+      // Feed from the members, plus their sales and frequent flyers (the alliance's pull on travellers, about half of it
+      // turning into revenue).
+      const feed = networkValue(sim, world, a) - conn;
+      const pull = revenue * 0.03;
+      const fee = annualFeeUsd(state, airline);
+      const value = feed + pull - usdYear(fee);
+      const est = judged(m, `alliance|${al.id}|${state.time}`, value, feed + pull);
+      if (est <= 0) continue;
+      ideas.push({
+        kind: 'applyAlliance',
+        target: 'alliance|apply',
+        params: { alliance: al.name, sponsor: c.sponsor ?? '' },
+        command: { type: 'ApplyAlliance', airlineId: airline.id, payload: { alliance: al.id } } as Command,
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(value),
+        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: -Math.round(joinFeeUsd(state, airline)), startAt: state.time + 365 * DAY, facts: { feeYearUsd: Math.round(fee) } },
+      });
+    }
+    proposeChoice(state, world, airline, 'network', m, ideas, true);
+  }
+  // Codeshares: the airlines flying most to the stations that would sign, by the connecting passengers they would add.
+  if ((airline.codeshares?.length ?? 0) >= 12) return;
+  const ideas: ChoiceIdea[] = [];
+  for (const id of codeshareCandidates(state, world, airline, 4)) {
+    const sim = copyOf(state);
+    const a = sim.airlines[airline.id]!;
+    (a.codeshares ??= []).push({ partnerId: id, since: state.time });
+    composePartners(sim, world, a);
+    const value = networkValue(sim, world, a) - conn;
+    const est = judged(m, `codeshare|${id}|${state.time}`, value, value);
+    if (est <= 0) continue;
+    ideas.push({
+      kind: 'signCodeshare',
+      target: 'codeshare|sign',
+      params: { partner: world.realAirlines?.byId.get(id)?.name ?? id },
+      command: { type: 'SignCodeshare', airlineId: airline.id, payload: { partnerId: id } } as Command,
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(value),
+      memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: {} },
+    });
+  }
+  // Codeshares aren't exclusive: the player may sign one or more.
+  proposeChoice(state, world, airline, 'network', m, ideas, false);
+}
+
+/** The hub and partner reviews by day of the month. */
+export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airline, heads: Partial<Record<string, Manager>>): void {
+  const date = toDate(state.time);
+  const day = date.getUTCDate();
+  const month = date.getUTCMonth();
+  if (day === 8 && heads.operations) gatesReview(state, world, airline, heads.operations);
+  if (day === 9 && heads.network) slotsReview(state, world, airline, heads.network);
+  if (day === 13 && month % 3 === 1 && heads.revenue) loyaltyReview(state, world, airline, heads.revenue);
+  if (day === 7 && month % 3 === 2 && heads.network) partnersReview(state, world, airline, heads.network);
+  if (day === 21 && month % 3 === 0 && heads.product) loungeReview(state, world, airline, heads.product);
+}

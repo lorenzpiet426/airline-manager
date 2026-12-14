@@ -405,7 +405,8 @@
     "incentiveBroken": "Anreiz in {{airport}} vorzeitig beendet. Zurückgezahlt: {{amount}}.",
     "incentiveEnded": "Der Anreiz in {{airport}} ist ausgelaufen: ab jetzt volle Gebühren.",
     "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung.",
-    "onboardFitted": "{{registration}}: WLAN und Unterhaltung geändert ({{wifi}}, {{ife}})."
+    "onboardFitted": "{{registration}}: WLAN und Unterhaltung geändert ({{wifi}}, {{ife}}).",
+    "slotsAtRisk": "{{name}} (Leitung Netzplanung): {{count}} Slots in {{airport}} werden zu wenig genutzt, um sie beim Saisonwechsel zu behalten (80/20-Regel)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1451,14 +1452,14 @@
       "finance": "Finanzen"
     },
     "does": {
-      "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden.",
+      "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden. Beantragt außerdem vor jeder Saisonvergabe Slots für volle Strecken, warnt vor zu wenig genutzten Slots und prüft jedes Quartal Allianzen und Codeshares.",
       "charter": "Schaut jede Woche die offenen Anfragen von Reiseveranstaltern, Gruppen und anderen Airlines an (Serien, Sitzkontingente, Ad-hoc-Flüge, ACMI-Wet-Leases): wählt passendes Flugzeug und passende Abflugzeit, rechnet aus, was das Fliegen zusätzlich zu dem kostet, was du ohnehin zahlst, und schlägt ein paar Preise mit der Chance auf den Zuschlag vor. Ferienflieger haben große Charter-Teams, Netzwerk-Airlines kleine.",
-      "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen.",
+      "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen. Prüft außerdem jedes Quartal, ob sich ein eigenes Vielfliegerprogramm lohnt.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
-      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort.",
-      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten.",
+      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort. Prüft außerdem jeden Monat die Positionen an Drehkreuz und Basen: mehr Fluggastbrücken, wo viele per Bus einsteigen, oder Rückgabe nicht mehr gebrauchter Positionen.",
+      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen.",
       "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht.",
       "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor."
     },
@@ -1608,7 +1609,15 @@
         "careful": "vorsichtig",
         "standard": "üblich",
         "group": "wie ein großer Airline-Konzern"
-      }
+      },
+      "gatesReturn": "{{contact}} Fluggastbrücken-Positionen und {{remote}} Vorfeldpositionen in {{airport}} zurückgeben: der Flugplan braucht höchstens {{peak}} gleichzeitig.",
+      "gatesMore": "{{n}} weitere Positionen mit Fluggastbrücke in {{airport}} mieten (ebenso viele Vorfeldpositionen weniger): {{remoteFlights}} von {{flights}} Flügen pro Woche steigen jetzt per Bus ein.",
+      "buildLounge": "Eine eigene {{qualityName}} Lounge in {{airport}} mit {{seats}} Plätzen bauen ({{premium}} Business- und First-Fluggäste pro Woche); öffnet in 6 Monaten.",
+      "requestSlots": "Für die nächste Saison {{count}} weitere Slots in {{airport}} beantragen, zu den Zeiten von {{route}} ({{lf}} % ausgelastet), um Flüge hinzuzufügen.",
+      "startLoyalty": "Ein eigenes Vielfliegerprogramm starten, „{{name}}“: etwa {{share}} % der Fluggäste würden mitmachen, sobald es gewachsen ist.",
+      "applyAlliance": "Beitritt zu {{alliance}} beantragen{{sponsorText}}: Zubringer, Verkauf und Vielflieger der Partner; der Beitritt dauert etwa ein Jahr.",
+      "sponsorText": " (Pate: {{sponsor}})",
+      "signCodeshare": "Codeshare mit {{partner}} vereinbaren: deren Fluggäste steigen leichter auf deine Flüge um."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1722,7 +1731,8 @@
       "interestYearUsd": "Zinsen pro Jahr",
       "fuelMonthUsd": "Treibstoff pro Monat",
       "shockUsd": "30 % teurerer Treibstoff ein Jahr lang, ungesichert",
-      "shockHedgedUsd": "… mit dieser Leiter"
+      "shockHedgedUsd": "… mit dieser Leiter",
+      "feeYearUsd": "Gebühren pro Jahr"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",

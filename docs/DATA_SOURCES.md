@@ -2570,3 +2570,14 @@ they don't change which airline travellers pick, only whether they buy.
   of the real data, the game's own trend after it).
 - **Dividends:** 30 % of the last 12 months' profit after tax in April (European airlines paid about 20–40 % in good
   years, e.g. Lufthansa's 20–40 % payout policy, IAG and Ryanair's ordinary dividends).
+
+## Managers for the hub and partners; partner feed cap (2026-12-13)
+- **Partner feed:** at most 20 % of a partner's seats into the player's hub (150 seats a flight assumed) connect onto the
+  player's flights, each way. Without a cap a codeshare partner flying Riga–Vienna fed more connecting passengers onto
+  Austrian's network than it had seats (+$1.1 m a week); now ≈ +$0.23 m. Real hubs: connecting shares on a partner's
+  flight into another airline's hub are a minority (most of its passengers start or end there).
+- **Lounges:** an own lounge where ≥ 300 business/first passengers a week depart; seats for the busiest hour (≈ 18 % of a
+  day's premium passengers, Phase 7.3) + 25 %. **Gates:** spare of 10 % over the timetable's peak before giving back.
+- **Loyalty:** a grown own programme's cost = award seats (points earned × point value × (1 − breakage), half of them
+  seats that would otherwise sell) + running costs net of partners' point sales: ≈ 2 % of revenue for Austrian, within
+  the 1–3 % airlines report for their programmes' cost.

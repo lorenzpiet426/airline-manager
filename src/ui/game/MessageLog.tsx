@@ -266,8 +266,9 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.loungeReady', p);
       case 'slotsBought':
         return t('msg.slotsBought', { ...p, count: Number(p.count) });
+      case 'slotsAtRisk':
       case 'slotSeason':
-        return t('msg.slotSeason', p);
+        return t(`msg.${m.kind}`, p);
       case 'startupFounded':
         return t('msg.startupFounded', { ...p, count: Number(p.routes) });
       case 'subsidiaryJoined':

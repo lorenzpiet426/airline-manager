@@ -8,6 +8,7 @@
 import { charterReview } from './charterSales';
 import { cargoFleetReview } from './cargoMgmt';
 import { treasuryReview } from './treasury';
+import { hubDailyStep } from './hubMgmt';
 import { bucketPriceReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
@@ -1602,6 +1603,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 12 && h.revenue) bucketPriceReview(state, world, airline, h.revenue);
     if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
     if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
+    // The hub and the partners (2026-12-13): gates, lounges, slots, loyalty, alliances and codeshares.
+    if (certified(airline, state.time)) hubDailyStep(state, world, airline, h);
     // The treasury (2026-12-13): cash, loans, hedging, permits, dividends.
     if (day === 15 && h.finance) treasuryReview(state, world, airline, h.finance);
     // The monthly management meeting (2026-12-08), once last month is filed.

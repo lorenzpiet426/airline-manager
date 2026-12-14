@@ -104,6 +104,9 @@ export function useProposalText() {
         policyName: q.policy ? t(`mgmt.proposal.policyName.${q.policy}`) : '',
       });
     }
+    // The hub and the partners (2026-12-13).
+    if (p.kind === 'buildLounge') return t('mgmt.proposal.buildLounge', { ...q, qualityName: t(`hub.quality.${q.quality}`) });
+    if (p.kind === 'applyAlliance') return t('mgmt.proposal.applyAlliance', { ...q, sponsorText: q.sponsor ? t('mgmt.proposal.sponsorText', { sponsor: q.sponsor }) : '' });
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
     const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
     // A seasonal new route (2026-12-10) says when it flies.

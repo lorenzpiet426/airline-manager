@@ -405,7 +405,8 @@
     "incentiveBroken": "Incentive at {{airport}} ended early. Paid back: {{amount}}.",
     "incentiveEnded": "The incentive at {{airport}} has run its full term: full charges from now on.",
     "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback.",
-    "onboardFitted": "{{registration}}: Wi-Fi and entertainment changed ({{wifi}}, {{ife}})."
+    "onboardFitted": "{{registration}}: Wi-Fi and entertainment changed ({{wifi}}, {{ife}}).",
+    "slotsAtRisk": "{{name}} (head of network): {{count}} slots at {{airport}} are used too little to keep at the season change (80/20 rule)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1451,14 +1452,14 @@
       "finance": "Finance"
     },
     "does": {
-      "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours.",
+      "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours. Also asks for slots for full routes before each season's allocation, warns about slots used too little, and each quarter looks at alliances and codeshares.",
       "charter": "Every week looks at the open requests from tour operators, groups and other airlines (series, seat blocks, ad-hoc flights, ACMI wet leases): picks the aircraft and departure time that fit, works out what the flying costs on top of what you pay anyway, and proposes a few prices with the chance to win each. Leisure airlines run big charter teams; network airlines small ones.",
-      "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices.",
+      "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices. Each quarter also checks whether an own frequent-flyer programme would pay.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
       "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
-      "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once.",
-      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months.",
+      "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once. Each month also checks the gates at the hub and bases: more contact gates where many flights board by bus, or giving back gates no longer needed.",
+      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly.",
       "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report.",
       "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend."
     },
@@ -1608,7 +1609,15 @@
         "careful": "careful",
         "standard": "standard",
         "group": "like a big airline group"
-      }
+      },
+      "gatesReturn": "Give back {{contact}} contact gates and {{remote}} remote stands at {{airport}}: the timetable needs at most {{peak}} at once.",
+      "gatesMore": "Rent {{n}} more contact gates at {{airport}} (as many remote stands fewer): {{remoteFlights}} of {{flights}} flights a week board by bus now.",
+      "buildLounge": "Build an own {{qualityName}} lounge at {{airport}} with {{seats}} seats ({{premium}} business and first class passengers a week); opens in 6 months.",
+      "requestSlots": "Ask for {{count}} more slots at {{airport}} for next season, at the hours of {{route}} ({{lf}} % full), to add flights.",
+      "startLoyalty": "Start an own frequent-flyer programme, \"{{name}}\": about {{share}} % of passengers would join once it has grown.",
+      "applyAlliance": "Apply to join {{alliance}}{{sponsorText}}: partners' feed, sales and frequent flyers; joining takes about a year.",
+      "sponsorText": " (sponsor: {{sponsor}})",
+      "signCodeshare": "Sign a codeshare with {{partner}}: their passengers connect onto your flights more easily."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1722,7 +1731,8 @@
       "interestYearUsd": "Interest a year",
       "fuelMonthUsd": "Fuel a month",
       "shockUsd": "A 30 % fuel rise for a year, unhedged",
-      "shockHedgedUsd": "… with this ladder"
+      "shockHedgedUsd": "… with this ladder",
+      "feeYearUsd": "Fees a year"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",

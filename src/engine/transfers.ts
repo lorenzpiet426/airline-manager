@@ -57,6 +57,9 @@ const CONNECTING_MODELS = new Set<RealAirline['model']>(['legacy']);
  * destination wins only its share of the feeder flights, not seats that are already taken.
  */
 const TRANSFER_SEAT_SHARE = 0.8;
+/** Partners' feed (2026-12-13): seats per partner flight into the hub, and the share of them connecting to the player. */
+const PARTNER_SEATS = 150;
+const PARTNER_CONNECT_SHARE = 0.2;
 /** Seats per flight assumed on a leg whose aircraft isn't known (as the market model's typical aircraft). */
 const typicalSeats = (km: number) => (km < 1500 ? 150 : km < 4000 ? 190 : 280);
 /** Weekly transfer seats of a leg flown this often (one direction). */
@@ -693,6 +696,8 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   const missed: PlayerConnections['missed'] = [];
   // Journeys first (flights used, travellers, revenue per passenger on each), then cut to the seats there are.
   const pending: { n: number; on: [HubFlight, 0 | 1, number][]; conn?: Omit<Connection, 'pax'> }[] = [];
+  const feedOf = new Map<string, { n: number; on: [HubFlight, 0 | 1, number][] }[]>();
+  const feedFlow = new Map<string, number>();
   const legWanted = new Map<string, [number, number]>();
   const legRoomOf = new Map<string, [number, number]>();
   for (const [dir, map] of [[0, flights.out], [1, flights.in]] as const)
@@ -756,9 +761,18 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         const rev = (pair.through * (dE / (dE + dF))) / legFare.get(E.id)!;
         for (const [dir, list] of [[0, flights.out.get(E.id) ?? []], [1, arrivals]] as const) {
           if (!list.length) continue;
-          for (const f of list) pending.push({ n: flow / list.length, on: [[f, dir, rev]] });
+          const items = feedOf.get(F.id) ?? feedOf.set(F.id, []).get(F.id)!;
+          for (const f of list) items.push({ n: flow / list.length, on: [[f, dir, rev]] });
+          feedFlow.set(F.id, (feedFlow.get(F.id) ?? 0) + flow / 2);
         }
       }
+    }
+    // Partners' passengers come on the partners' own flights (2026-12-13): at most a fifth of their seats into the hub
+    // (each way) connect onto the player's flights, however many destinations the player offers.
+    for (const [F, items] of feedOf) {
+      const cap = PARTNER_CONNECT_SHARE * (feed.get(F) ?? 0) * PARTNER_SEATS;
+      const k = Math.min(1, cap / Math.max(1e-9, feedFlow.get(F) ?? 0));
+      for (const j of items) pending.push({ ...j, n: j.n * k });
     }
     // Every flight's connecting passengers fit into its seats (TRANSFER_SEAT_SHARE): journeys over full flights are cut.
     const wanted = new Map<string, number>();

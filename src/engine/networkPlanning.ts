@@ -105,7 +105,7 @@ function local(state: GameState, world: EngineWorld, route: Route): number {
 }
 
 /** What the connecting passengers at a station bring a week (USD, at their prorated fares). */
-function connectionsValue(state: GameState, world: EngineWorld, airline: Airline, station: string): number {
+export function connectionsValue(state: GameState, world: EngineWorld, airline: Airline, station: string): number {
   const date = toDate(state.time);
   let value = 0;
   for (const [routeId, [out, back]] of playerConnections(world, state, airline.id, station).legs) {

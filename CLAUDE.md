@@ -685,7 +685,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Airport incentives**: big airports' **published schemes** for new destinations (50/30/15 % off charges) + **deals** with smaller airports (more off, marketing money per passenger) within the rules of the time (EU from 2014: ≤ 3 years, ≤ 50 %); **minimum flights and payback** when leaving early; **both ends** of a route; **managers count and ask for them**, **low-cost rivals go where deals are** | Owner choice (all recommended) |
 | 2026-12-13 | **Onboard product**: Wi-Fi (none / paid / free; Ku, Ka, low-orbit by year), entertainment (none / streaming / seat-back), meals per class and flight length, kits and bedding; **hardware per aircraft** (now or with the next heavy check), **service per class** for the airline; **costs, passengers' choice and ratings** against what is typical for the business model; **head of product proposes**, **service leaders offer more** | Owner choice (all recommended) |
 | 2026-12-13 | **Play-test fixes**: the player's connecting passengers count gateways, reach abroad, concentration on main airports and home hubs (real airlines keep their fitted model); Doha's old airport closed; less onboard service than expected weighs 1.6×, no long-haul meal cuts by the head of product | Two-year play-test: Austrian's heads opened ~25 exotic routes (Ilorin, Kinshasa, Gimpo…) at 30–50 % margins, Austrian +9.5 % (real ≈ 3 %); after: −2 % / +6 % |
-| 2026-12-13 | **Managers for every part of the game** (owner: "I always just get fare adjustments or time changes"): build order **1 revenue: fare buckets + seat limits** ✅ (+ head of product's onboard advice every month) → **2 charter** ✅: an optional **head of charter and wet-lease sales** (9th department, like real leisure airlines' charter teams; without one the head of revenue answers occasional requests, less well) → **3 cargo** ✅: freighters + contracts + the sales agent's advice → **4 finance** ✅: a new head of finance (loans, hedging, permits, dividends, cash) → **5 hub, loyalty, alliances** (lounges, gates, slots, loyalty programme, codeshares) | Owner chose all areas; charter "make it realistic" |
+| 2026-12-13 | **Managers for every part of the game** (owner: "I always just get fare adjustments or time changes"): build order **1 revenue: fare buckets + seat limits** ✅ (+ head of product's onboard advice every month) → **2 charter** ✅: an optional **head of charter and wet-lease sales** (9th department, like real leisure airlines' charter teams; without one the head of revenue answers occasional requests, less well) → **3 cargo** ✅: freighters + contracts + the sales agent's advice → **4 finance** ✅: a new head of finance (loans, hedging, permits, dividends, cash) → **5 hub, loyalty, alliances** ✅ (lounges, gates, slots, loyalty programme, codeshares) | Owner chose all areas; charter "make it realistic" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2045,6 +2045,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-13 — Session 131 (managers everywhere, step 5: hub, loyalty, alliances) ✅
+- `src/engine/hubMgmt.ts` (`hubDailyStep` from managers.ts), each idea valued on a copy with `networkValue` (sum of
+  `routeOutlook` results): head of operations (8th) gives back gates beyond the peak + 10 % or rents more contact
+  gates where ≥ 20 % of flights board by bus; head of product (21st, quarterly) an own lounge (standard / premium,
+  seats for the busiest hour + 25 %) at stations with ≥ 300 premium passengers a week, paying back within ~10 years;
+  head of network (9th, 40–75 days before a season) asks for slots for the 3 full (≥ 85 %), profitable routes that gain
+  most (≤ 14 movements each) and warns of slots used too little (message `slotsAtRisk`), and (7th, quarterly) an
+  alliance the airline meets every point of plus codeshares with airlines that would sign (not exclusive); head of
+  revenue (13th, quarterly) an own frequent-flyer programme (not for low-cost models; members and award costs at a grown
+  programme). Texts EN/DE; test `hubMgmt.test.ts` (LONG_TESTS).
+- **Partner feed capped** (transfers.ts `PARTNER_CONNECT_SHARE` 0.2 × `PARTNER_SEATS` 150 per partner flight into the
+  hub, each way): a codeshare with airBaltic drew Riga passengers onto every Austrian route, more than airBaltic flies
+  (+$1.1 m a week); now ≈ +$0.23 m. Austrian calibration tests unchanged. **Managers now cover every part of the game.**
 
 ### 2026-12-13 — Session 130 (managers everywhere, step 4: head of finance) ✅
 - New 10th department `finance` (specialties treasury / capital markets; "after my OK" by default, also for old games;
