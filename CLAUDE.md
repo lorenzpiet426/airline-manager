@@ -2046,6 +2046,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-17 — Session 133 (honest new-route forecasts) ✅
+- Owner chose "honest forecasts". Probe of every route opened by the heads (18 months, seed 11, not committed): the
+  track record's "real effect" was one week at the decision (often off-season), and the forecast was for up to 14 round
+  trips while the planned timetable held fewer.
+- `plannedValue` (managers.ts): forecast and real effect = the year's value of the planned flights on a copy of the
+  game (January + July week, after crews, season share), the head's error drawn fresh; used by `openRouteIdea` and
+  `askManagers.ts`. Forecasts now within ≈ 10–20 % of the model's value; routes mostly earn more later (DATA_SOURCES
+  "Honest new-route forecasts").
+- Seen, kept: Austrian's long-haul summer routes earn a lot (Vienna–Philadelphia ≈ $414 k a week in season).
+
 ### 2026-12-13 — Session 132 (play-test with every head deciding alone) ✅
 - Five start-ups + the Austrian takeover for two years, all ten heads (3 stars) on "decide alone" (probe in
   `src/probe/`, not committed). Table and findings in DATA_SOURCES "Play-test with every head deciding alone".

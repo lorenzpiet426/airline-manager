@@ -7,10 +7,10 @@ import type { Department } from '../data/managers';
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, type Command } from './commands';
 import { opinionsOn } from './committee';
-import { competitorsOn, roundTripHours } from './economics';
+import { competitorsOn } from './economics';
 import { askAircraft, type AircraftIdea, type AskAnswer } from './fleetPlanning';
 import { distanceKm } from './geo';
-import { ensureMgmt, freeHours, headsOf, newRouteSpecs, destinationContext, planDestination, routeOutlook, tryCommand, type ChoiceIdea, type DestinationContext, type DestinationPlan } from './managers';
+import { ensureMgmt, freeHours, headsOf, newRouteSpecs, destinationContext, planDestination, plannedValue, tryCommand, type ChoiceIdea, type DestinationContext, type DestinationPlan } from './managers';
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { crewShortWithin } from './crews';
 import { rightsAllow } from './trafficRights';
@@ -55,10 +55,12 @@ function routeIdea(state: GameState, world: EngineWorld, airline: Airline, m: Ma
   const sim = { ...structuredClone(rest), bookings, ops } as GameState;
   const r = applyCommand(sim, world, command);
   const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
-  const outlook = simRoute ? routeOutlook(sim, world, simRoute, 1, 1) : null;
-  const truth = outlook ? outlook.result - ctx.crewHour * roundTripHours(ctx.type, best.km) * freq : best.w.result;
+  // The year's value of the flights really planned (as the head of network counts it, 2026-12-17).
+  const value = simRoute ? plannedValue(sim, world, ctx, simRoute, best, freq) : null;
+  const truth = value?.truth ?? best.w.result;
+  const est = value?.est ?? best.est;
+  const spread = value?.spread ?? 1.3 * ctx.sigma * 0.12 * best.w.revenue;
   const name = `${code(origin.id)}–${code(best.d.id)}${best.season ? (best.season === 'summer' ? ' ☀' : ' ❄') : ''}`;
-  const spread = 1.3 * ctx.sigma * 0.12 * best.w.revenue;
   const rivals = competitorsOn(world, origin, best.d, undefined, state.ai)?.length ?? 0;
   return {
     truth,
@@ -69,12 +71,12 @@ function routeIdea(state: GameState, world: EngineWorld, airline: Airline, m: Ma
       target: `open|${a.id}`,
       params: { route: name, frequency: freq, registration: a.registration, ...(best.season ? { season: best.season } : {}) },
       command,
-      forecastUsd: Math.round(best.est),
+      forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
       ...(planned ? { changes: planned.map((sp) => ({ route: name, flight: `${airline.iata} …`, before: '', after: `${hhmm(sp.dep)} ${daysText(sp.days)} ${a.registration}` })) } : {}),
       memo: {
-        low: Math.round(best.est - spread),
-        high: Math.round(best.est + spread),
+        low: Math.round(est - spread),
+        high: Math.round(est + spread),
         cashNowUsd: 0,
         startAt: state.time + DAY,
         facts: { ...(best.season ? { season: best.season } : {}), distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },

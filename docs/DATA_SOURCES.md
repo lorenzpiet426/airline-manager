@@ -2624,3 +2624,32 @@ Seen and kept: forecasts of new routes run 2–4× the value counted at the deci
 prudence, the check is this week's timetable, and the head picks the best of many rough estimates); bucket prices about
 twice. Low-cost start-ups' fares drift down slowly (Gatwick–Málaga 70 → 50 % in a year), which the market model finds
 best next to easyJet, Ryanair and Vueling.
+
+## Honest new-route forecasts (2026-12-17)
+
+The play-test found the head of network's new-route forecasts 2–4× above the "real effect" in the track record. A probe
+(not kept) followed every route a head opened for 18 months (seed 11) and compared three figures per route: the forecast,
+the "real effect" stored at the decision, and what the route really earned a week from its 5th week on (after crews).
+
+- The **"real effect" was one week of the model at the moment of the decision**, often in the off-season (a summer route
+  decided in March: −$911 k a week, later +$823 k). It said little about the route.
+- The **forecast was made for another timetable**: destinations are ranked for up to 14 round trips a week, but the
+  timetable the head then plans may hold fewer; the forecast of the bigger plan stayed (Gatwick–Algiers ranked for 14,
+  opened with 3: forecast $339 k a week, real $107 k; Chicago–Dallas $143 k vs $11 k).
+
+Fix (`plannedValue` in managers.ts, used by the head of network and "Ask your managers"): the forecast and the real effect
+are the year's value of the flights really planned, tried on a copy of the game (a January and a July week, the season's
+week for a seasonal route, after crews, × the season's share of the year); the head's error comes from a fresh look (not
+the ranking's lucky draw). The ranking itself is unchanged (still 75 % of a positive value).
+
+| Start-up (seed 11) | Forecast before / real effect / earned, k$ a week | After |
+|---|---|---|
+| Vienna network | 764 / 141 / 969 (17 routes) | 177 / 163 / 437 (4 routes) |
+| Gatwick low-cost | 734 / 306 / 315 | 338 / 317 / 208 |
+| Munich regional | 405 / 366 / 393 | 499 / 479 / 719 |
+| Chicago low-cost | 697 / 519 / 877 | 625 / 683 / 1,199 |
+| Austrian takeover | 2,034 / −961 / 3,540 | 963 / 810 / 1,600 |
+
+"Earned" counts seasonal routes' weeks in their season only (× ≈ 0.58 summer, 0.42 winter for the year). Routes mostly
+earn more than forecast later: the planners expect rivals to defend and answer fares, which they often can't (slots,
+crews). Single routes still miss by 2× either way (Vienna–Lagos forecast $66 k, earned $5 k).

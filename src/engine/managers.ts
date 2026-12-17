@@ -1256,6 +1256,28 @@ export function planDestination(state: GameState, world: EngineWorld, airline: A
   return { best, closest };
 }
 
+/**
+ * What a planned new route is worth a week over the year (2026-12-17), tried on a copy of the game where it is open:
+ * a January and a July week of the flights really planned (the season's week for a seasonal route), after crews, counted
+ * over the year like the ranking. The ranking looked at up to `best.freq` round trips, but the timetable may hold fewer
+ * (Gatwick–Algiers was ranked for 14 a week and opened with 3: forecast US$ 339 k a week, real US$ 107 k). `est` is the
+ * head's estimate of it: the true value with their error (a fresh look, not the ranking's lucky guess); `spread` the
+ * memo's likely range around it.
+ */
+export function plannedValue(sim: GameState, world: EngineWorld, ctx: DestinationContext, simRoute: Route, best: DestinationPlan, freq: number): { truth: number; est: number; spread: number } | null {
+  const counted = (best.season === 'summer' ? [ctx.dates[1]!] : best.season === 'winter' ? [ctx.dates[0]!] : ctx.dates).map((dt) => simTime(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()));
+  const outlooks = counted.map((at) => routeOutlook(sim, world, simRoute, 1, 1, at));
+  if (outlooks.some((o) => !o)) return null;
+  const share = best.season ? SEASON_SHARE[best.season] : 1;
+  const result = outlooks.reduce((n, o) => n + o!.result, 0) / outlooks.length - ctx.crewHour * roundTripHours(ctx.type, best.km) * freq;
+  const revenue = outlooks.reduce((n, o) => n + o!.revenue, 0) / outlooks.length;
+  return {
+    truth: result * share,
+    est: (result + gauss(`openMemo|${best.d.id}|${sim.time}`) * ctx.sigma * 0.12 * revenue) * share,
+    spread: 1.3 * ctx.sigma * 0.12 * revenue * share,
+  };
+}
+
 export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): void {
   if (!certified(airline, state.time)) return;
   const idle = Object.values(state.aircraft)
@@ -1356,12 +1378,11 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     const sim = structuredClone(state);
     const r = applyCommand(sim, world, command);
     const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
-    // A seasonal route is judged in its season (its first week), counted over the year like the ranking.
     const period = nextPeriod(season, state.time);
-    const outlook = simRoute ? routeOutlook(sim, world, simRoute, 1, 1, period ? period[0] + 3 * DAY : state.time) : null;
-    if (!outlook) continue;
-    // The effect on the timetable as it is (this week), after crews; the ranking above is the year's.
-    const truth = { result: (outlook.result - ctx.crewHour * roundTripHours(type, best.km) * freq) * (best.season ? SEASON_SHARE[best.season] : 1) };
+    // The year's value of the flights really planned, and the head's estimate of it (2026-12-17).
+    const value = simRoute ? plannedValue(sim, world, ctx, simRoute, best, freq) : null;
+    if (!value || value.est <= 0) continue;
+    const { truth, est, spread } = value;
     // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
     // crews would be cancelled and passengers compensated. The head waits until HR has the people.
     if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewNow) {
@@ -1369,20 +1390,19 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
       continue;
     }
     const name = `${code(world, originId)}–${code(world, best.d.id)}${best.season ? ` ${SEASON_MARK[best.season]}` : ''}`;
-    const spread = 1.3 * ctx.sigma * 0.12 * best.w.revenue * (best.season ? SEASON_SHARE[best.season] : 1);
     const rivals = competitorsOn(world, origin, best.d, undefined, state.ai)?.length ?? 0;
     ideas.push({
       kind: 'openRoute',
       target: `open|${a.id}`,
       params: { route: name, frequency: freq, registration: a.registration, ...(best.season ? { season: best.season } : {}) },
       command,
-      forecastUsd: Math.round(best.est),
-      actualUsd: Math.round(truth.result),
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(truth),
       // The planned flights, as in a timetable package's preview.
       ...(planned ? { changes: planned.map((sp) => ({ route: name, flight: `${airline.iata} …`, before: '', after: `${hhmm(sp.dep)} ${daysText(sp.days)} ${a.registration}` })) } : {}),
       memo: {
-        low: Math.round(best.est - spread),
-        high: Math.round(best.est + spread),
+        low: Math.round(est - spread),
+        high: Math.round(est + spread),
         cashNowUsd: 0,
         startAt: period ? Math.max(period[0], state.time + DAY) : state.time + DAY,
         facts: { ...(best.season ? { season: best.season } : {}), distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
