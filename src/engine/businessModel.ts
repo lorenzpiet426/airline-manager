@@ -175,7 +175,7 @@ export function setLever<L extends Lever>(state: GameState, world: EngineWorld, 
   let at = state.time + leadDays(lever, now, value) * MINUTES_PER_DAY;
   // Lower crew pay (2026-12-19): today's wage agreements set the pay until they end, and the unions take it badly.
   if (lever === 'crewPay' && rank('crewPay', value as Levers['crewPay']) > rank('crewPay', now as Levers['crewPay'])) {
-    for (const g of Object.values(airline.labour?.agreements ?? {})) {
+    for (const g of Object.values(airline.labour ?? {})) {
       at = Math.max(at, g.until);
       g.mood = Math.max(-1, g.mood - PAY_CUT_MOOD);
     }

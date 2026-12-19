@@ -2052,6 +2052,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-19 — Session 138 (realism check, steps 4–5) ✅ partly
+- `crews.ts` `crewSurplus` (own crews beyond the need now and in half a year + 10 %); `managers.ts` `crewSurplusReview`
+  (Mondays, after 8 weeks in a row: proposal `crewReduce` = ApplyPlan of ReleaseCrew, a CEO kind); `releaseCrew` sours the
+  union's mood. Fixed: wage agreements were read from `labour.agreements` (doesn't exist) in modelReview and setLever.
+- `cargoMgmt.ts` `freightersFit`: own freighters only for network airlines with ≥ 20 aircraft or that fly freighters.
+- **Open (step 6):** takeovers plan the other season's routes; draft in `tools/raw/step6-takeover-seasons.patch`
+  (not working yet: a November Austrian takeover got no summer routes; check `seasonFlights`/`rests`).
+
 ### 2026-12-19 — Session 137 (realism check: business-model advice, reputation, head of product) ✅
 - Owner asked for a realism check of how the game is run. Probes (src/probe, not committed): 11 airlines on four
   continents for a year; an A/B test of the business-model advice; reputation by rating part. Findings in DATA_SOURCES

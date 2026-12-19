@@ -367,7 +367,7 @@ describe('managers (8.3)', () => {
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, optionId: o.id } }).ok).toBe(true);
     expect(a().business!.model).toBe(o.params.model);
     // Lower crew pay waits until today's wage agreements end, and the unions take it badly.
-    const ag = Object.values(a().labour?.agreements ?? {});
+    const ag = Object.values(a().labour ?? {});
     const pay = a().business!.pending.find((x) => x.lever === 'crewPay');
     if (pay && ag.length) {
       expect(pay.at).toBeGreaterThanOrEqual(Math.max(...ag.map((g) => g.until)));

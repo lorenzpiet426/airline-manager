@@ -1634,7 +1634,8 @@
       "foundSubsidiary_one": "Found a {{model}} subsidiary: we have lost about {{loss}} a week. Like Lufthansa with Eurowings or Air France-KLM with Transavia, a separate airline with its own certificate, brand and crews on its own terms could fly the route that would earn more as {{model}}; our own brand, crews and connections stay as they are.",
       "foundSubsidiary_other": "Found a {{model}} subsidiary: we have lost about {{loss}} a week. Like Lufthansa with Eurowings or Air France-KLM with Transavia, a separate airline with its own certificate, brand and crews on its own terms could fly the {{count}} routes that would earn more as {{model}}; our own brand, crews and connections stay as they are.",
       "refurbish_one": "Refurbish the cabin of {{count}} {{type}} (about {{age}} years old) at its next heavy check: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; a new one lifts our brand.",
-      "refurbish_other": "Refurbish the cabins of {{count}} {{type}} (on average {{age}} years old) at their next heavy checks: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; new ones lift our brand."
+      "refurbish_other": "Refurbish the cabins of {{count}} {{type}} (on average {{age}} years old) at their next heavy checks: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; new ones lift our brand.",
+      "crewReduce": "We have more crews than the timetable needs now and next season: {{pilots}} pilots and {{cabin}} cabin crew too many for two months. Reduce them — voluntary leave, early retirement and part-time first, as airlines do — for about {{severance}} once (about three months' pay each). The union will take it badly."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",

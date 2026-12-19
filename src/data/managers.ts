@@ -25,7 +25,7 @@ export const OWN_KINDS: ReadonlySet<string> = new Set([
 export const CEO_KINDS: ReadonlySet<string> = new Set([
   'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
   'sellAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
-  'switchModel', 'foundSubsidiary', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
+  'switchModel', 'foundSubsidiary', 'crewReduce', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
   'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'winterPlan',
 ]);
 /** The limit per department: a share of the airline's yearly revenue (effect a year, either way), within bounds. A

@@ -8,7 +8,7 @@ import detailsJson from '../data/generated/airline-details.json';
 import registersJson from '../data/generated/registers.json';
 import eurostatJson from '../data/generated/routes-eurostat.json';
 import type { Airport, Country } from '../data/types';
-import { cargoFleetReview, freighterPlans } from './cargoMgmt';
+import { cargoFleetReview, freighterPlans, freightersFit } from './cargoMgmt';
 import { cargoAcmiRefUsd } from './cargoContracts';
 import { ensureCharter } from './charter';
 import { charterReview } from './charterSales';
@@ -38,6 +38,17 @@ function startup() {
 }
 
 describe('head of cargo: freighters', () => {
+  it('own freighters only for big network airlines (or one that has some): not for low-cost or small airlines', () => {
+    const { state, id, airline } = startup();
+    expect(freightersFit(state, airline)).toBe(true); // it flies a freighter already
+    delete state.aircraft.F1;
+    expect(freightersFit(state, airline)).toBe(false); // no aircraft at all
+    for (let i = 0; i < 20; i++) state.aircraft[`P${i}`] = { id: `P${i}`, typeId: 'A20N', airlineId: id, registration: `OE-P${i}`, builtYear: 2020, seats: 180, cabin: [], status: 'active', deliveryAt: state.time, locationId: HUB } as unknown as GameState['aircraft'][string];
+    expect(freightersFit(state, airline)).toBe(true);
+    airline.business = { model: 'lowcost', levers: { bag: 'paid', seats: 'paid', catering: 'paid', fees: 'normal', sales: 'direct', turnaround: 'quick', crewPay: 'low', crewHours: 'high', overhead: 'lean' }, pending: [] };
+    expect(freightersFit(state, airline)).toBe(false);
+  });
+
   it('finds work for an idle freighter, tried on copies; approving opens the freighter route', () => {
     const { state, id, airline } = startup();
     const plans = freighterPlans(state, world, airline, state.aircraft.F1!);

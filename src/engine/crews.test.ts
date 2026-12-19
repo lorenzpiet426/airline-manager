@@ -13,7 +13,8 @@ import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
-import { crewNeeds, crewPayPerDayUsd, crewShortages, ensureCrew, hiringQuota } from './crews';
+import { crewNeeds, crewPayPerDayUsd, crewShortages, crewSurplus, ensureCrew, hiringQuota } from './crews';
+import { addCandidate, hireManager } from './managers';
 import { crewCostPerDayUsd } from './economics';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
@@ -51,6 +52,37 @@ const openMalaga = (state: ReturnType<typeof startup>["state"], airlineId: strin
   });
 
 describe('crews (8.1)', () => {
+  it('too many crews for two months: the head of HR proposes letting the surplus go (severance, the union unhappy)', () => {
+    const { state, airlineId } = startup();
+    delete state.aircraft.T2;
+    expect(openMalaga(state, airlineId).ok).toBe(true);
+    ensureCrew(state, world);
+    const airline = state.airlines[airlineId]!;
+    const st = airline.crew!.stations.LOWW!;
+    // One A320 needs about 14 pilots and 26 cabin crew: 60 and 100 are far too many.
+    st.pilots.A320 = { captains: 30, firstOfficers: 30 };
+    st.cabin = 100;
+    const surplus = crewSurplus(state, world, airlineId);
+    expect(surplus.reduce((n, x) => n + x.count, 0)).toBeGreaterThan(80);
+    const c = airline.mgmt!.candidates.find((x) => x.dept === 'hr') ?? addCandidate(state, world, airline, 'hr');
+    c.skill = 3;
+    expect(hireManager(state, world, airlineId, c.id)).toBeNull();
+    // Not after one week: after eight Mondays in a row.
+    advance(state, world, state.time + 8 * 1440);
+    expect(airline.mgmt!.proposals.some((p) => p.kind === 'crewReduce')).toBe(false);
+    advance(state, world, state.time + 56 * 1440);
+    const p = airline.mgmt!.proposals.find((x) => x.kind === 'crewReduce');
+    expect(p).toBeDefined();
+    const cash = airline.cash.amount;
+    const mood = Object.values(airline.labour ?? {}).map((g) => g.mood);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
+    expect(st.pilots.A320!.captains + st.pilots.A320!.firstOfficers).toBeLessThan(25);
+    expect(st.cabin).toBeLessThan(45);
+    expect(airline.cash.amount).toBeLessThan(cash);
+    const after = Object.values(airline.labour ?? {}).map((g) => g.mood);
+    if (mood.length) expect(after.some((m, i) => m < mood[i]!)).toBe(true);
+  }, slow(120_000));
+
   it('the timetable decides the headcount: about seven crews (14 pilots) for an A320 flying 13 hours a day', () => {
     const { state, airlineId } = startup();
     expect(openMalaga(state, airlineId).ok).toBe(true);

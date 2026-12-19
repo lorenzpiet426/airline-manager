@@ -80,6 +80,7 @@ export function useProposalText() {
       const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
     }
+    if (p.kind === 'crewReduce') return t('mgmt.proposal.crewReduce', { pilots: Number(q.pilots), cabin: Number(q.cabin), severance: fmt(Number(q.severance)) });
     if (p.kind === 'refurbish') return t('mgmt.proposal.refurbish', { type: q.type, count: Number(q.count), age: Number(q.age) });
     if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
     if (p.kind === 'charterBid') {

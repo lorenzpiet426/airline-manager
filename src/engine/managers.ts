@@ -59,7 +59,7 @@ import {
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, fareRange, type Command, type CommandResult } from './commands';
 import { book, postMessage } from './core';
-import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall } from './crews';
+import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { aiRouteKey, competitorsOn, homeFare, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
@@ -1096,7 +1096,7 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
   }
   // Crews (2026-12-19): fewer crews for more hours each only if the surplus leaves (severance); lower pay only once
   // today's wage agreements have ended (the union must sign the next one), counted for that part of the coming year.
-  const agreementsEnd = Math.max(state.time, ...Object.values(airline.labour?.agreements ?? {}).map((g) => g.until));
+  const agreementsEnd = Math.max(state.time, ...Object.values(airline.labour ?? {}).map((g) => g.until));
   const payShare = Math.max(0, 1 - Math.max(0, agreementsEnd - state.time) / (52 * WEEK));
   const transferShare = (() => {
     const h = state.finance[airline.id]?.history.slice(-MODEL_REVIEW_WEEKS) ?? [];
@@ -1684,6 +1684,38 @@ function hrReview(state: GameState, world: EngineWorld, airline: Airline): void 
   });
 }
 
+/** Mondays in a row with too many crews before the head of HR proposes reductions (not after one quiet week). */
+const SURPLUS_WEEKS = 8;
+
+/**
+ * Too many crews (2026-12-19): after two months with more pilots or cabin crew than the timetable needs now and in the
+ * other season (plus a margin), the head of HR proposes letting the surplus go — voluntary leave, early retirement and
+ * part-time first, as airlines do, at about three months' pay each; the union takes it badly. Agency crews leave by
+ * themselves before that. Job cuts always come to the CEO.
+ */
+function crewSurplusReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const mg = airline.mgmt!;
+  const surplus = crewSurplus(state, world, airline.id);
+  const streak = (mg.crewSurplus ??= {});
+  const keys = new Set(surplus.map((x) => `${x.station}|${x.family ?? ''}|${x.role}`));
+  for (const k of Object.keys(streak)) if (!keys.has(k)) delete streak[k];
+  for (const k of keys) streak[k] = (streak[k] ?? 0) + 1;
+  const due = surplus.filter((x) => (streak[`${x.station}|${x.family ?? ''}|${x.role}`] ?? 0) >= SURPLUS_WEEKS);
+  if (!due.length || mg.proposals.some((p) => p.kind === 'crewReduce')) return;
+  const payWeek = due.reduce((n, x) => n + x.payYearUsd, 0) / 52;
+  const severance = due.reduce((n, x) => n + x.severanceUsd, 0);
+  const est = payWeek * (1 + gauss(`crewReduce|${airline.id}|${state.time}`) * noiseOf(m) * 0.1);
+  for (const x of due) delete streak[`${x.station}|${x.family ?? ''}|${x.role}`];
+  propose(state, world, airline, 'hr', {
+    kind: 'crewReduce',
+    target: 'crewReduce',
+    params: { pilots: due.filter((x) => x.role !== 'cabin').reduce((n, x) => n + x.count, 0), cabin: due.filter((x) => x.role === 'cabin').reduce((n, x) => n + x.count, 0), severance: Math.round(severance) },
+    command: { type: 'ApplyPlan', airlineId: airline.id, payload: { commands: due.map((x) => ({ type: 'ReleaseCrew', airlineId: airline.id, payload: { station: x.station, role: x.role, family: x.family, count: x.count } }) as Command) } },
+    forecastUsd: Math.round(est),
+    actualUsd: Math.round(payWeek),
+  });
+}
+
 /** The head of HR's offer: just above where the head thinks the union will sign (a guess that improves with skill). */
 export function managerWageOffer(m: Manager, t: WageTalks, seed: string): number {
   const sigma = noiseOf(m, m.specialty === 'negotiation');
@@ -1751,7 +1783,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
       charterReview(state, world, airline);
       charterReview(state, world, airline, true);
-      if (h.hr) hrReview(state, world, airline);
+      if (h.hr) {
+        hrReview(state, world, airline);
+        crewSurplusReview(state, world, airline, h.hr);
+      }
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
     if (day === 5 && (h.network ?? h.revenue)) modelReview(state, world, airline, (h.network ?? h.revenue)!);

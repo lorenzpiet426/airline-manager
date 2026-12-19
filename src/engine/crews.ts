@@ -61,7 +61,7 @@ import { HOTEL_NIGHT_USD, STANDBY_DAY_HOURS } from '../data/ftl';
 import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, GameState, Route, StationCrew } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { dayCount, hasDay } from './timetable';
-import { groupMood, groupPay } from './unions';
+import { agreementKey, groupMood, groupPay } from './unions';
 import { recruitingFactor } from './managers';
 import type { EngineWorld } from './world';
 
@@ -573,7 +573,68 @@ export function releaseCrew(state: GameState, world: EngineWorld, airlineId: str
   const long = family ? familyIsLong(state, airlineId, family) : false;
   const pay = groupPay(world, airline, station, role === 'cabin' ? 'cabin' : 'pilots');
   trainingCost(state, airline, ((count * yearlyPayUsd(role, long) * wageFactor(world, country) * pay) / 12) * SEVERANCE_MONTHS);
+  // Job cuts sour the union's mood (2026-12-19), the more the bigger the share of its members.
+  const group = role === 'cabin' ? 'cabin' : 'pilots';
+  const g = airline.labour?.[agreementKey(country, group)];
+  if (g) {
+    const members = role === 'cabin' ? s.cabin + count : Object.values(s.pilots).reduce((n, p) => n + p.captains + p.firstOfficers, 0) + count;
+    g.mood = Math.max(-1, g.mood - Math.min(0.3, (2 * count) / Math.max(1, members)));
+  }
   return null;
+}
+
+/** Crews kept on top of what is needed before the head of HR proposes reductions (sickness, holidays, growth). */
+const SURPLUS_MARGIN = 0.1;
+
+export interface CrewSurplus {
+  station: string;
+  family: string | null;
+  role: CrewRole;
+  count: number;
+  /** Yearly pay of these people (USD) and what letting them go costs once. */
+  payYearUsd: number;
+  severanceUsd: number;
+}
+
+/**
+ * Own crews beyond what the timetable needs now and in half a year (the other season), the aircraft arriving within
+ * 13 weeks and idle aircraft, plus a margin (2026-12-19). Agency crews aren't counted: they leave by themselves.
+ */
+export function crewSurplus(state: GameState, world: EngineWorld, airlineId: string): CrewSurplus[] {
+  const airline = state.airlines[airlineId];
+  if (!airline?.crew) return [];
+  const now = crewNeeds(state, airlineId, world, true);
+  const t = state.time;
+  let later: Map<string, StationNeed>;
+  state.time = t + 182 * MINUTES_PER_DAY;
+  try {
+    later = crewNeeds(state, airlineId, world, true);
+  } finally {
+    state.time = t;
+  }
+  const out: CrewSurplus[] = [];
+  for (const [station, s] of Object.entries(airline.crew.stations)) {
+    const country = world.airportById.get(station)?.country ?? 'AT';
+    const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
+    const add = (role: CrewRole, family: string | null, have: number, need: number) => {
+      const count = Math.floor(have + coming(role, family) - Math.ceil(planned(need) * (1 + SURPLUS_MARGIN)));
+      if (count < Math.max(2, 0.05 * have)) return;
+      const n = Math.min(count, have);
+      const long = family ? familyIsLong(state, airlineId, family) : false;
+      const payYearUsd = n * yearlyPayUsd(role, long) * wageFactor(world, country) * groupPay(world, airline, station, role === 'cabin' ? 'cabin' : 'pilots') * priceLevelAt(state.time);
+      out.push({ station, family, role, count: n, payYearUsd, severanceUsd: (payYearUsd / 12) * SEVERANCE_MONTHS });
+    };
+    const needCabin = Math.max(now.get(station)?.cabin ?? 0, later.get(station)?.cabin ?? 0);
+    add('cabin', null, s.cabin - (s.contract?.cabin ?? 0), needCabin);
+    for (const [family, p] of Object.entries(s.pilots)) {
+      const a = now.get(station)?.pilots.get(family);
+      const b = later.get(station)?.pilots.get(family);
+      const c = s.contract?.pilots[family];
+      add('captain', family, p.captains - (c?.captains ?? 0), Math.max(a?.captains ?? 0, b?.captains ?? 0));
+      add('firstOfficer', family, p.firstOfficers - (c?.firstOfficers ?? 0), Math.max(a?.firstOfficers ?? 0, b?.firstOfficers ?? 0));
+    }
+  }
+  return out;
 }
 
 export function setCrewPay(state: GameState, airlineId: string, station: string, pay: number): CrewError | null {

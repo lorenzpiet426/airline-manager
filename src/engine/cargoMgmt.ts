@@ -15,6 +15,7 @@ import { distanceKm } from './geo';
 import { applyCommand, type Command } from './commands';
 import { postMessage } from './core';
 import { earning } from './fleetPlanning';
+import { effectiveModel, setupOf } from './businessModel';
 import { gauss, headsOf, noiseOf, propose, proposeChoice, type ChoiceIdea } from './managers';
 import { pairsOfAircraft } from './schedule';
 import type { Aircraft, Airline, GameState, Manager, Route } from './state';
@@ -135,10 +136,26 @@ function freighterNetwork(state: GameState, world: EngineWorld, airline: Airline
  * Another freighter, once a quarter: converting an owned passenger aircraft standing idle, or leasing a freighter from
  * the market, each valued on its best route from the hub against what it costs.
  */
+/** Passenger aircraft a network airline flies before it runs freighters of its own (2026-12-19). */
+const FREIGHTER_MIN_FLEET = 20;
+
+/**
+ * Own freighters fit only big network airlines (Lufthansa, Air France-KLM, Turkish, Emirates, Qatar, Cathay, Korean,
+ * China Airlines …) or an airline that has some already; low-cost, leisure and regional airlines — and small network
+ * airlines like Austrian — sell their belly space and leave freighters to cargo airlines (realism check 2026-12-19:
+ * heads of cargo leased freighters for a 2-aircraft Dallas start-up and for low-cost airlines).
+ */
+export function freightersFit(state: GameState, airline: Airline): boolean {
+  const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active');
+  if (own.some((a) => isFreighter(getAircraftType(a.typeId)))) return true;
+  const setup = setupOf(airline);
+  return effectiveModel(setup.levers, setup.model) === 'network' && own.length >= FREIGHTER_MIN_FLEET;
+}
+
 function freighterFleet(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   // Another freighter only while the airline earns money (play-test 2026-12-13: start-ups leased freighters in their
   // first months and lost on them).
-  if (!earning(state, airline)) return;
+  if (!earning(state, airline) || !freightersFit(state, airline)) return;
   const sigma = noiseOf(m, m.specialty === 'longHaul');
   const pending = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const ideas: ChoiceIdea[] = [];
