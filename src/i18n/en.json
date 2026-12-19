@@ -176,7 +176,12 @@
     "speed4": "1 game day per second",
     "endWeek": "End week ▸",
     "live": "LIVE",
-    "liveHint": "Real clock: 1 game minute = 1 real minute"
+    "liveHint": "Real clock: 1 game minute = 1 real minute",
+    "toMeeting": "Meeting {{date}} ▸▸",
+    "toMeetingHint": "Play on to the monthly management meeting on {{date}}; the managers' report opens then.",
+    "toMonth": "To {{date}} ▸▸",
+    "toMonthHint": "Play on to {{date}} (with heads of department, the monthly management meeting is held that day).",
+    "playing": "Playing…"
   },
   "msg": {
     "takenOver": "You are now CEO of {{name}}: {{aircraft}} aircraft and {{routes}} routes in your timetable.",
@@ -2432,8 +2437,8 @@
       "routesLosing_other": "{{count}} routes lost money last week.",
       "charterRequests": "{{count}} charter requests are decided within a week.",
       "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week.",
-      "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\").",
-      "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\")."
+      "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
+      "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games)."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -2477,10 +2482,15 @@
       "kpi": "Key figures",
       "today": "Today",
       "messages": "Messages",
-      "world": "World and reputation"
+      "world": "World and reputation",
+      "week": "This week"
     },
     "messagesYours": "Yours",
-    "messagesNews": "World news"
+    "messagesNews": "World news",
+    "opsTitleWeek": "Operation, last 7 days",
+    "flightsWeek": "Flights planned",
+    "onTimeWeek": "On time (7 days)",
+    "opsNoteWeek": "Delays, cancellations and what is coming next week: tab \"This week\" below."
   },
   "business": {
     "title": "Business model",
@@ -5964,5 +5974,36 @@
     "withCheck": "With the next heavy check ({{cost}})",
     "now": "Now: {{cost}}, {{days}} days out of service",
     "free": "Change now (no cost)"
+  },
+  "weekOps": {
+    "title": "Last 7 days",
+    "none": "The last seven days appear after the first day of flying.",
+    "period": "{{from}} – {{to}} · {{count}} days with flights",
+    "flights": "Flights flown",
+    "onTime": "On time",
+    "cancelled": "Cancelled",
+    "pax": "Passengers",
+    "delayed": "Late departures (> 15 min)",
+    "avgLate": "on average {{min}} min late at arrival",
+    "diverted": "Diverted",
+    "causes": "Delay minutes from",
+    "reasons": "Cancelled because of",
+    "lateRoutes": "Least punctual routes",
+    "cancelRoutes": "Most cancellations",
+    "note": "On time = arrived within 15 minutes. Europe's airlines average about 72 % (EUROCONTROL 2024). Tap a route for its flights.",
+    "aheadTitle": "Coming up in the next 7 days",
+    "aheadNone": "Nothing planned for the next seven days.",
+    "ahead": {
+      "arrival": "{{registration}} ({{type}}) arrives",
+      "check": "{{registration}}: {{check}}-check starts",
+      "leaseEnd": "{{registration}}: lease ends",
+      "timetable": "new timetable in force: {{label}} ({{count}} routes)",
+      "charter": "charter contract starts ({{kind}})",
+      "tender": "a request is decided ({{kind}}): bid before then",
+      "agreementEnds": "wage agreement with the {{group}} ({{country}}) ends: talks follow",
+      "strike": "strike by the {{group}} ({{country}})",
+      "meeting": "monthly management meeting",
+      "boardReview": "the board's quarterly review"
+    }
   }
 }

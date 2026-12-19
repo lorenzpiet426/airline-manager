@@ -11,6 +11,7 @@ import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
 import { stationsOf } from '../../engine/bases';
 import { forecast } from '../../engine/weather';
+import { weekOps } from '../../engine/weekOps';
 
 export interface ActionItem {
   level: 'warning' | 'caution' | 'info';
@@ -22,7 +23,7 @@ export interface ActionItem {
 }
 
 const DAY = MINUTES_PER_DAY;
-const routeCode = (world: EngineWorld | null, r: { originId: string; destinationId: string }) =>
+export const routeCode = (world: EngineWorld | null, r: { originId: string; destinationId: string }) =>
   `${world?.airportById.get(r.originId)?.iata ?? r.originId}–${world?.airportById.get(r.destinationId)?.iata ?? r.destinationId}`;
 
 /** The last completed week's accounts. */
@@ -101,6 +102,20 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
 
 /** Today's (else yesterday's) flights: how many, how punctual, delayed, cancelled; aircraft on the ground. */
 export function operationSummary(game: GameState, airline: Airline) {
+  // Turn-based games (2026-12-19): the last seven days, since a week passes between looks.
+  if (game.options.timeMode === 'weekly') {
+    const w = weekOps(game, airline.id);
+    const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active');
+    return {
+      week: true,
+      flights: w?.planned ?? 0,
+      delayed: w?.delayed ?? 0,
+      cancelled: w?.cancelled ?? 0,
+      diverted: w?.diverted ?? 0,
+      onTime: w && w.flown ? w.onTime / w.flown : null,
+      grounded: fleet.filter((a) => grounded(a, game.time)).length,
+    };
+  }
   const today = (game.ops?.flights ?? []).filter((f) => f.airlineId === airline.id);
   const prev = (game.ops?.prev ?? []).filter((f) => f.airlineId === airline.id && f.status !== 'cancelled');
   const yesterdayOnTime = prev.length ? prev.filter((f) => f.status === 'ok' && f.arrDelay <= ON_TIME_MIN).length / prev.length : null;
@@ -110,6 +125,7 @@ export function operationSummary(game: GameState, airline: Airline) {
     delayed: today.filter((f) => f.status !== 'cancelled' && f.depDelay > ON_TIME_MIN).length,
     cancelled: today.filter((f) => f.status === 'cancelled').length,
     diverted: today.filter((f) => f.status === 'diverted').length,
+    week: false,
     onTime: yesterdayOnTime,
     grounded: fleet.filter((a) => grounded(a, game.time)).length,
   };

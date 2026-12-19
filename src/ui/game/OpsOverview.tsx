@@ -57,7 +57,7 @@ export function KeyNumbers({ game, airline }: { game: GameState; airline: Airlin
   const cells: [string, string, string][] = [
     [t('overview.cash'), money(m.cash.amount), m.cash.amount < 0 ? 'text--warning' : ''],
     [t('overview.weekResult'), money(m.result), m.result === null ? '' : m.result >= 0 ? 'text--normal' : 'text--warning'],
-    [t('overview.onTime'), pct(language, o.onTime), ''],
+    [t(o.week ? 'overview.onTimeWeek' : 'overview.onTime'), pct(language, o.onTime), ''],
     [t('overview.load'), pct(language, m.load), ''],
   ];
   return (
@@ -115,20 +115,20 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
         </a>
       </Panel>
 
-      <Panel title={t('overview.opsTitle')} code="OPS">
+      <Panel title={t(o.week ? 'overview.opsTitleWeek' : 'overview.opsTitle')} code="OPS">
         <dl className="facts facts--compact">
-          <dt>{t('overview.flightsToday')}</dt>
+          <dt>{t(o.week ? 'overview.flightsWeek' : 'overview.flightsToday')}</dt>
           <dd className="mono">{num(o.flights)}</dd>
           <dt>{t('overview.delayed')}</dt>
           <dd className={`mono ${o.delayed ? 'text--caution' : ''}`}>{num(o.delayed)}</dd>
           <dt>{t('overview.cancelled')}</dt>
           <dd className={`mono ${o.cancelled ? 'text--warning' : ''}`}>{num(o.cancelled)}</dd>
-          <dt>{t('overview.onTimeYesterday')}</dt>
+          <dt>{t(o.week ? 'overview.onTimeWeek' : 'overview.onTimeYesterday')}</dt>
           <dd className="mono">{pct(language, o.onTime)}</dd>
           <dt>{t('overview.grounded')}</dt>
           <dd className={`mono ${o.grounded ? 'text--caution' : ''}`}>{num(o.grounded)}</dd>
         </dl>
-        <p className="small muted">{t('overview.opsNote')}</p>
+        <p className="small muted">{t(o.week ? 'overview.opsNoteWeek' : 'overview.opsNote')}</p>
       </Panel>
 
       <Panel title={t('overview.networkTitle')} code="NET">

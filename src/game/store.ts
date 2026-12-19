@@ -349,6 +349,12 @@ export async function endWeek(): Promise<void> {
   void autosave(true);
 }
 
+/** Turn-based mode: play on to the next monthly management meeting. */
+export async function toMeeting(): Promise<void> {
+  accept(await getEngine().toMeeting());
+  void autosave(true);
+}
+
 /** Saves and closes the open game (it stays in the save list). */
 export async function closeGame(): Promise<void> {
   await autosave(true);

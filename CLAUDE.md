@@ -686,6 +686,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Onboard product**: Wi-Fi (none / paid / free; Ku, Ka, low-orbit by year), entertainment (none / streaming / seat-back), meals per class and flight length, kits and bedding; **hardware per aircraft** (now or with the next heavy check), **service per class** for the airline; **costs, passengers' choice and ratings** against what is typical for the business model; **head of product proposes**, **service leaders offer more** | Owner choice (all recommended) |
 | 2026-12-13 | **Play-test fixes**: the player's connecting passengers count gateways, reach abroad, concentration on main airports and home hubs (real airlines keep their fitted model); Doha's old airport closed; less onboard service than expected weighs 1.6×, no long-haul meal cuts by the head of product | Two-year play-test: Austrian's heads opened ~25 exotic routes (Ilorin, Kinshasa, Gimpo…) at 30–50 % margins, Austrian +9.5 % (real ≈ 3 %); after: −2 % / +6 % |
 | 2026-12-13 | **Managers for every part of the game** (owner: "I always just get fare adjustments or time changes"): build order **1 revenue: fare buckets + seat limits** ✅ (+ head of product's onboard advice every month) → **2 charter** ✅: an optional **head of charter and wet-lease sales** (9th department, like real leisure airlines' charter teams; without one the head of revenue answers occasional requests, less well) → **3 cargo** ✅: freighters + contracts + the sales agent's advice → **4 finance** ✅: a new head of finance (loans, hedging, permits, dividends, cash) → **5 hub, loyalty, alliances** ✅ (lounges, gates, slots, loyalty programme, codeshares) | Owner chose all areas; charter "make it realistic" |
+| 2026-12-19 | **Turn-based games show weeks, not yesterday**: Ops shows the last 7 days (flights, on time, cancellations by reason, delay causes, worst routes) and the next 7 (arrivals, checks, lease ends, tenders, strikes, wage agreements ending, the meeting, the board's review); a second button next to "End week" **plays on to the next monthly management meeting** (2nd of the month) and opens its report | Owner: "I always press next week and see daily stats from yesterday"; the week often ends a few days after the meeting. "Play until something needs me" may follow |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2045,6 +2046,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-19 — Session 134 (weekly view and "to the meeting" in turn-based games) ✅
+- Owner: in turn-based play the Ops screen showed yesterday's figures, which say little after a week; asked for more
+  weekly figures and to be able to skip to the monthly meeting.
+- `src/engine/weekOps.ts` (pure): `weekFlights`/`weekOps` (last 7 days from `ops.history`: flown, on time, delayed,
+  diverted, cancellations by reason, delay minutes by cause, least punctual routes, most cancellations, passengers),
+  `nextMeetingAt` (2nd of the month), `weekAhead` (committee's `plan`, now exported with `days`, + tenders closing,
+  wage agreements ending, strikes, the meeting, the board's quarterly review).
+- Worker `toMeeting` / store `toMeeting` (turn-based only). `SimControls`: "Meeting 2 Feb ▸▸" next to "End week" (or
+  "To 2 Feb" without heads), "Playing…" while it runs, then `#/management?show=meeting` scrolls to the report.
+- Ops in turn-based games: tab "This week" (`WeekOpsPanel`, `WeekAheadPanel` in `src/ui/game/WeekOps.tsx`) above the
+  departures board; the operation tile and the phone's key numbers use the last 7 days (`operationSummary.week`).
+- Test `weekOps.test.ts` (quick tests). Checked in the browser (Austrian takeover, desktop + phone 375 px): a month to
+  the meeting takes ≈ 20 s for Austrian.
 
 ### 2026-12-17 — Session 133 (honest new-route forecasts) ✅
 - Owner chose "honest forecasts". Probe of every route opened by the heads (18 months, seed 11, not committed): the

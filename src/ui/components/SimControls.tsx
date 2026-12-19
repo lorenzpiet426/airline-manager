@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { endWeek, setSpeed, useGame, useSpeed } from '../../game/store';
+import { endWeek, playerAirlineId, setSpeed, toMeeting, useGame, useSpeed } from '../../game/store';
+import { nextMeetingAt } from '../../engine/weekOps';
+import { toDate } from '../../engine/time';
+import { localeFor } from '../../i18n/format';
+import { useSettings } from '../../settings/settings';
 import { SPEEDS, type Speed } from '../../worker/protocol';
 import { getSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
@@ -19,7 +23,8 @@ export function SimControls() {
   const { t } = useTranslation();
   const game = useGame();
   const speed = useSpeed();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<false | 'week' | 'meeting'>(false);
+  const { language } = useSettings();
   if (!game) return null;
 
   if (game.options.timeMode === 'realclock') {
@@ -31,22 +36,43 @@ export function SimControls() {
   }
 
   if (game.options.timeMode === 'weekly') {
+    // Next to "End week": play on to the next monthly management meeting (2026-12-19).
+    const meeting = nextMeetingAt(game.time);
+    const airline = game.airlines[playerAirlineId(game) ?? ''];
+    const heads = !!airline?.mgmt && Object.values(airline.mgmt.heads ?? {}).some(Boolean);
+    const day = toDate(meeting).toLocaleDateString(localeFor(language), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     return (
-      <button
-        type="button"
-        className="button button--primary sim-endweek"
-        data-guide="time"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          await endWeek();
-          setBusy(false);
-          // The week in review opens after each week (switchable in Settings).
-          if (getSettings().weekReview) window.location.hash = hrefFor('week');
-        }}
-      >
-        {t('sim.endWeek')}
-      </button>
+      <span className="sim-weekly" data-guide="time">
+        <button
+          type="button"
+          className="button button--primary sim-endweek"
+          disabled={busy !== false}
+          onClick={async () => {
+            setBusy('week');
+            await endWeek();
+            setBusy(false);
+            // The week in review opens after each week (switchable in Settings).
+            if (getSettings().weekReview) window.location.hash = hrefFor('week');
+          }}
+        >
+          {busy === 'week' ? t('sim.playing') : t('sim.endWeek')}
+        </button>
+        <button
+          type="button"
+          className="button sim-endweek"
+          disabled={busy !== false}
+          title={t(heads ? 'sim.toMeetingHint' : 'sim.toMonthHint', { date: day })}
+          onClick={async () => {
+            setBusy('meeting');
+            await toMeeting();
+            setBusy(false);
+            // The meeting's report is on the Management screen.
+            if (heads) window.location.hash = hrefFor('management', { show: 'meeting' });
+          }}
+        >
+          {busy === 'meeting' ? t('sim.playing') : t(heads ? 'sim.toMeeting' : 'sim.toMonth', { date: day })}
+        </button>
+      </span>
     );
   }
 

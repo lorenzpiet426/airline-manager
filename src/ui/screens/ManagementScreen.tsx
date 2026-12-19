@@ -1,7 +1,7 @@
 import { cargoChannel } from '../../engine/cargo';
 import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AskPanel, AskReasons } from '../management/AskPanel';
 import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
@@ -21,7 +21,7 @@ import { unionName } from '../fleet/Unions';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { clientLabel } from '../game/charterText';
 import { usePlayer } from '../game/usePlayer';
-import { hrefFor } from '../navigation';
+import { hrefFor, useRouteParam } from '../navigation';
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
@@ -137,7 +137,9 @@ export function ManagementScreen() {
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <Inbox game={game} airline={airline} />
       <AskPanel game={game} airline={airline} />
-      <MeetingPanel airline={airline} />
+      <MeetingAnchor>
+        <MeetingPanel airline={airline} />
+      </MeetingAnchor>
       {DEPARTMENTS.map((dept) => (
         <DepartmentPanel key={dept} game={game} world={world} airline={airline} dept={dept} />
       ))}
@@ -543,6 +545,20 @@ function Opinions({ list }: { list?: Opinion[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** "Meeting ▸▸" in turn-based games opens this screen at the meeting's report (#/management?show=meeting). */
+function MeetingAnchor({ children }: { children: ReactNode }) {
+  const show = useRouteParam('show');
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (show === 'meeting') ref.current?.scrollIntoView({ block: 'start' });
+  }, [show]);
+  return (
+    <div ref={ref} style={{ scrollMarginTop: 96 }}>
+      {children}
+    </div>
   );
 }
 

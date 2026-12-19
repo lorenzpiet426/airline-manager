@@ -176,7 +176,12 @@
     "speed4": "1 Spieltag pro Sekunde",
     "endWeek": "Woche beenden ▸",
     "live": "LIVE",
-    "liveHint": "Echte Uhr: 1 Spielminute = 1 echte Minute"
+    "liveHint": "Echte Uhr: 1 Spielminute = 1 echte Minute",
+    "toMeeting": "Besprechung {{date}} ▸▸",
+    "toMeetingHint": "Weiterspielen bis zur monatlichen Managementbesprechung am {{date}}; danach öffnet sich der Bericht deiner Manager.",
+    "toMonth": "Bis {{date}} ▸▸",
+    "toMonthHint": "Weiterspielen bis {{date}} (mit Abteilungsleitern findet an diesem Tag die monatliche Managementbesprechung statt).",
+    "playing": "Läuft…"
   },
   "msg": {
     "takenOver": "Du bist jetzt CEO von {{name}}: {{aircraft}} Flugzeuge und {{routes}} Strecken in deinem Flugplan.",
@@ -2432,8 +2437,8 @@
       "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht.",
       "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
       "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
-      "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“).",
-      "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“)."
+      "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
+      "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“)."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -2477,10 +2482,15 @@
       "kpi": "Kennzahlen",
       "today": "Heute",
       "messages": "Meldungen",
-      "world": "Welt und Ruf"
+      "world": "Welt und Ruf",
+      "week": "Diese Woche"
     },
     "messagesYours": "Deine",
-    "messagesNews": "Weltnachrichten"
+    "messagesNews": "Weltnachrichten",
+    "opsTitleWeek": "Flugbetrieb, letzte 7 Tage",
+    "flightsWeek": "Geplante Flüge",
+    "onTimeWeek": "Pünktlich (7 Tage)",
+    "opsNoteWeek": "Verspätungen, Annullierungen und was nächste Woche kommt: Reiter „Diese Woche“ unten."
   },
   "business": {
     "title": "Geschäftsmodell",
@@ -5964,5 +5974,36 @@
     "withCheck": "Mit dem nächsten großen Check ({{cost}})",
     "now": "Jetzt: {{cost}}, {{days}} Tage außer Dienst",
     "free": "Jetzt ändern (kostenlos)"
+  },
+  "weekOps": {
+    "title": "Letzte 7 Tage",
+    "none": "Die letzten sieben Tage erscheinen nach dem ersten Flugtag.",
+    "period": "{{from}} – {{to}} · {{count}} Tage mit Flügen",
+    "flights": "Geflogene Flüge",
+    "onTime": "Pünktlich",
+    "cancelled": "Annulliert",
+    "pax": "Passagiere",
+    "delayed": "Verspätete Abflüge (> 15 Min.)",
+    "avgLate": "im Schnitt {{min}} Min. zu spät angekommen",
+    "diverted": "Umgeleitet",
+    "causes": "Verspätungsminuten durch",
+    "reasons": "Annulliert wegen",
+    "lateRoutes": "Unpünktlichste Strecken",
+    "cancelRoutes": "Meiste Annullierungen",
+    "note": "Pünktlich = höchstens 15 Minuten zu spät angekommen. Europas Airlines schaffen im Schnitt etwa 72 % (EUROCONTROL 2024). Tippe auf eine Strecke für ihre Flüge.",
+    "aheadTitle": "In den nächsten 7 Tagen",
+    "aheadNone": "Für die nächsten sieben Tage ist nichts geplant.",
+    "ahead": {
+      "arrival": "{{registration}} ({{type}}) kommt",
+      "check": "{{registration}}: {{check}}-Check beginnt",
+      "leaseEnd": "{{registration}}: Leasing endet",
+      "timetable": "neuer Flugplan gilt: {{label}} ({{count}} Strecken)",
+      "charter": "Chartervertrag beginnt ({{kind}})",
+      "tender": "eine Anfrage wird entschieden ({{kind}}): vorher bieten",
+      "agreementEnds": "Tarifvertrag mit den {{group}} ({{country}}) endet: Verhandlungen folgen",
+      "strike": "Streik der {{group}} ({{country}})",
+      "meeting": "monatliche Managementbesprechung",
+      "boardReview": "Quartalsprüfung durch den Aufsichtsrat"
+    }
   }
 }

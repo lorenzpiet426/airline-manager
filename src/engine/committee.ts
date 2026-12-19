@@ -279,9 +279,9 @@ function items(state: GameState, world: EngineWorld, airline: Airline): MeetingI
 }
 
 /** What is planned for the next three months (aircraft arriving, heavy checks, timetables, charter contracts). */
-function plan(state: GameState, airline: Airline): { at: SimTime; key: string; params: Record<string, string | number> }[] {
+export function plan(state: GameState, airline: Airline, days = 92): { at: SimTime; key: string; params: Record<string, string | number> }[] {
   const out: { at: SimTime; key: string; params: Record<string, string | number> }[] = [];
-  const until = state.time + 92 * DAY;
+  const until = state.time + days * DAY;
   for (const a of Object.values(state.aircraft)) {
     if (a.airlineId !== airline.id) continue;
     if (a.status === 'delivering' && a.deliveryAt < until) out.push({ at: a.deliveryAt, key: 'arrival', params: { registration: a.registration, type: getAircraftType(a.typeId).name } });

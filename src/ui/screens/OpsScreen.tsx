@@ -16,6 +16,7 @@ import { Dashboard } from '../game/Dashboard';
 import { ReputationPanel } from '../game/ReputationPanel';
 import { WorldPanel } from '../game/WorldPanel';
 import { DeparturesBoard } from '../game/DeparturesBoard';
+import { WeekAheadPanel, WeekOpsPanel } from '../game/WeekOps';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { AwayReportPanel } from '../game/AwayReport';
 import { MessageLog } from '../game/MessageLog';
@@ -145,6 +146,8 @@ export function OpsScreen() {
   // On the phone the tiles are a tab of their own (key numbers and the action list come first).
   const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'today', 'messages', 'world'];
   const shown = tabs.includes(tab) ? tab : 'kpi';
+  // Turn-based games show the last seven days and the next seven in the "today" tab (2026-12-19).
+  const weekly = game.options.timeMode === 'weekly';
 
   return (
     <div className="screen">
@@ -190,7 +193,7 @@ export function OpsScreen() {
         )}
 
         <div className="panel--wide ops-tabs">
-          <Segmented<OpsTab> label={t('overview.more')} value={shown} options={tabs.map((v) => ({ value: v, label: t(`overview.tab.${v}`) }))} onChange={chooseTab} />
+          <Segmented<OpsTab> label={t('overview.more')} value={shown} options={tabs.map((v) => ({ value: v, label: t(weekly && v === 'today' ? 'overview.tab.week' : `overview.tab.${v}`) }))} onChange={chooseTab} />
         </div>
         {shown === 'overview' && <OverviewTiles game={game} world={engineWorld} airline={airline} />}
         {shown === 'kpi' && (
@@ -200,6 +203,8 @@ export function OpsScreen() {
         )}
         {shown === 'today' && engineWorld && (
           <>
+            {weekly && <WeekOpsPanel game={game} world={engineWorld} airline={airline} />}
+            {weekly && <WeekAheadPanel game={game} airline={airline} />}
             <Panel title={t('board.title')} code="FIDS" className="panel--wide">
               <DeparturesBoard game={game} world={engineWorld} airline={airline} />
             </Panel>

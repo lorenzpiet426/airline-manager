@@ -1,5 +1,6 @@
 // The engine's home: a background thread (Web Worker). It owns the game state, runs the clock
 // and applies commands; the screen only receives copies of the state to display.
+import { nextMeetingAt } from '../engine/weekOps';
 import { withStartups } from '../engine/startups';
 import { ensureSlots } from '../engine/slots';
 import { ensureHubFacilities } from '../engine/hub';
@@ -215,6 +216,12 @@ const api = {
   /** Turn-based mode: simulate the next 7 days. */
   async endWeek(): Promise<EngineSnapshot> {
     if (state?.options.timeMode === 'weekly') advance(state, await loadWorld(), state.time + 7 * MINUTES_PER_DAY);
+    return emit();
+  },
+
+  /** Turn-based mode: play on to the next monthly management meeting (2026-12-19). */
+  async toMeeting(): Promise<EngineSnapshot> {
+    if (state?.options.timeMode === 'weekly') advance(state, await loadWorld(), nextMeetingAt(state.time));
     return emit();
   },
 

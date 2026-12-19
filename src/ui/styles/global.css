@@ -1484,6 +1484,13 @@ a.button {
   padding: 4px 12px;
 }
 
+.sim-weekly {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
 /* ---------- Ops screen ---------- */
 .panel--wide {
   grid-column: 1 / -1;
