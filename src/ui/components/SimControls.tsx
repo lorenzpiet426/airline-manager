@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { endWeek, playerAirlineId, setSpeed, toMeeting, useGame, useSpeed } from '../../game/store';
+import { endWeek, playerAirlineId, playOn, setSpeed, toMeeting, useGame, useSpeed } from '../../game/store';
 import { nextMeetingAt } from '../../engine/weekOps';
 import { toDate } from '../../engine/time';
 import { localeFor } from '../../i18n/format';
@@ -23,7 +23,7 @@ export function SimControls() {
   const { t } = useTranslation();
   const game = useGame();
   const speed = useSpeed();
-  const [busy, setBusy] = useState<false | 'week' | 'meeting'>(false);
+  const [busy, setBusy] = useState<false | 'week' | 'meeting' | 'play'>(false);
   const { language } = useSettings();
   if (!game) return null;
 
@@ -71,6 +71,22 @@ export function SimControls() {
           }}
         >
           {busy === 'meeting' ? t('sim.playing') : t(heads ? 'sim.toMeeting' : 'sim.toMonth', { date: day })}
+        </button>
+        <button
+          type="button"
+          className="button sim-endweek"
+          disabled={busy !== false}
+          title={t('sim.playOnHint', { weeks: getSettings().playWeeks })}
+          onClick={async () => {
+            setBusy('play');
+            const { playWeeks, playStops } = getSettings();
+            await playOn(playWeeks, playStops);
+            setBusy(false);
+            // The report of the weeks played is on Ops.
+            window.location.hash = hrefFor('ops');
+          }}
+        >
+          {busy === 'play' ? t('sim.playing') : t('sim.playOn')}
         </button>
       </span>
     );

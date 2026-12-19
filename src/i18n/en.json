@@ -181,7 +181,9 @@
     "toMeetingHint": "Play on to the monthly management meeting on {{date}}; the managers' report opens then.",
     "toMonth": "To {{date}} ▸▸",
     "toMonthHint": "Play on to {{date}} (with heads of department, the monthly management meeting is held that day).",
-    "playing": "Playing…"
+    "playing": "Playing…",
+    "playOn": "Play on ▸▸▸",
+    "playOnHint": "Plays on day by day until something needs you (what counts is set in Settings), at most {{weeks}} weeks."
   },
   "msg": {
     "takenOver": "You are now CEO of {{name}}: {{aircraft}} aircraft and {{routes}} routes in your timetable.",
@@ -6005,5 +6007,47 @@
       "meeting": "monthly management meeting",
       "boardReview": "the board's quarterly review"
     }
+  },
+  "playOn": {
+    "running": "Playing on until something needs you (at the latest {{to}}) …",
+    "stop": "Stop",
+    "title": "While you played on",
+    "days_one": "The game ran on for {{count}} day.",
+    "days_other": "The game ran on for {{count}} days.",
+    "stoppedFor": "Stopped because:",
+    "youStopped": "You stopped it.",
+    "ranOut": "Nothing came up that you wanted to be told about: the weeks ran out.",
+    "change": "Change what stops the game",
+    "note": "Your flights kept flying and your managers kept working as you set them (deciding alone, or waiting for your OK).",
+    "reason": {
+      "warning_one": "{{count}} warning: see below.",
+      "warning_other": "{{count}} warnings: see below.",
+      "proposal_one": "{{count}} new proposal waits for your OK. To play longer, let departments decide alone (Management) or untick proposals.",
+      "proposal_other": "{{count}} new proposals wait for your OK. To play longer, let departments decide alone (Management) or untick proposals.",
+      "board_one": "The board has reviewed you or set new targets.",
+      "board_other": "The board has reviewed you or set new targets.",
+      "union_one": "A union waits for your answer.",
+      "union_other": "Unions wait for your answer.",
+      "fleet_one": "{{count}} fleet event: an aircraft arrived, a lease ends within 2 months or a plan didn't work.",
+      "fleet_other": "{{count}} fleet events: aircraft arrived, leases end within 2 months or plans didn't work.",
+      "deadline_one": "{{count}} charter or cargo request is decided within 3 days and has no bid yet.",
+      "deadline_other": "{{count}} charter or cargo requests are decided within 3 days and have no bid yet.",
+      "meeting_one": "The monthly management meeting was held.",
+      "meeting_other": "The monthly management meeting was held."
+    },
+    "settingLabel": "\"Play on\" stops for",
+    "settingHint": "The Play on button runs the game day by day and stops on the first day one of these happens. Proposals stop it only for departments set to wait for your OK.",
+    "kind": {
+      "warning": "Warnings (cash, strikes announced, crews missing, groundings, bids for your airline …; not single technical failures, which ops control covers)",
+      "proposal": "New proposals waiting for your OK",
+      "board": "The board's quarterly review and new targets",
+      "union": "Wage talks and unions waiting for an answer",
+      "fleet": "Aircraft arriving, leases ending, fleet plans that didn't work",
+      "deadline": "Charter and cargo requests closing without a bid",
+      "meeting": "The monthly management meeting"
+    },
+    "weeksLabel": "At most",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks"
   }
 }

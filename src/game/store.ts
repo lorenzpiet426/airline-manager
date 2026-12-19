@@ -1,6 +1,7 @@
 // The screen's link to the engine worker. Screens read the latest game state with useGame()
 // and send decisions with sendCommand(). Every game has its own save slot on this device (IndexedDB) and is saved
 // automatically; copies, export and import are in the Saves screen (Phase 1.5).
+import type { StopKind } from '../engine/playOn';
 import { useSyncExternalStore } from 'react';
 import * as Comlink from 'comlink';
 import type { Command, CommandResult, FoundAirline, TakeOverAirline } from '../engine/commands';
@@ -347,6 +348,20 @@ export async function setSpeed(speed: Speed): Promise<void> {
 export async function endWeek(): Promise<void> {
   accept(await getEngine().endWeek());
   void autosave(true);
+}
+
+/** Turn-based mode: play on until something the player chose happens (2026-12-19). */
+export async function playOn(weeks: number, kinds: StopKind[]): Promise<void> {
+  // The last report goes; a new one comes when this run stops.
+  awayReport = null;
+  notify();
+  accept(await getEngine().playOn(weeks, kinds));
+  void autosave(true);
+}
+
+/** Stops "play on" at the end of the day being played. */
+export function stopPlaying(): void {
+  void getEngine().stopPlaying();
 }
 
 /** Turn-based mode: play on to the next monthly management meeting. */

@@ -1,6 +1,7 @@
 // Device settings (language, theme). These belong to this device, not to a save game.
 // A tiny store: components read it with useSettings() and re-render when it changes.
 import { useSyncExternalStore } from 'react';
+import { DEFAULT_PLAY_WEEKS, DEFAULT_STOPS, type StopKind } from '../engine/playOn';
 
 export type Language = 'en' | 'de';
 export type ThemePreference = 'system' | 'dark' | 'light';
@@ -14,6 +15,9 @@ export interface Settings {
   mapWeather: boolean;
   /** The week in review opens after each game week (2026-12-13). */
   weekReview: boolean;
+  /** Turn-based "play on" (2026-12-19): what stops the game, and the most weeks it runs. */
+  playStops: StopKind[];
+  playWeeks: number;
 }
 
 const STORAGE_KEY = 'am.settings.v1';
@@ -26,6 +30,8 @@ function defaultSettings(): Settings {
     mapProjection: 'mercator',
     mapWeather: false,
     weekReview: true,
+    playStops: [...DEFAULT_STOPS],
+    playWeeks: DEFAULT_PLAY_WEEKS,
   };
 }
 

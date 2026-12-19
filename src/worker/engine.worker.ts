@@ -1,6 +1,7 @@
 // The engine's home: a background thread (Web Worker). It owns the game state, runs the clock
 // and applies commands; the screen only receives copies of the state to display.
 import { nextMeetingAt } from '../engine/weekOps';
+import { markPlay, playStops, type StopKind, type StopReason } from '../engine/playOn';
 import { withStartups } from '../engine/startups';
 import { ensureSlots } from '../engine/slots';
 import { ensureHubFacilities } from '../engine/hub';
@@ -21,7 +22,7 @@ import { createGame, migrate, type NewGameOptions } from '../engine/game';
 import { ensureFlights } from '../engine/schedule';
 import { decodeSave, encodeSave, summarize, type SaveSummary } from '../persistence/saveFile';
 import type { GameState } from '../engine/state';
-import { fromDate, MINUTES_PER_DAY, simTime, toDate, type SimTime } from '../engine/time';
+import { fromDate, MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from '../engine/time';
 import { awaySummary, markAway } from '../engine/away';
 import { dataFile } from '../data/dataFile';
 import airportsUrl from '../data/generated/airports.json?url';
@@ -54,7 +55,9 @@ let worldPromise: Promise<WorldProvider> | null = null;
 /** Set once the world data has loaded; the clock only runs with a loaded world. Gives each game the world of its date. */
 let world: WorldProvider | null = null;
 let liveTimer: ReturnType<typeof setInterval> | null = null;
-let catchingUp: { from: SimTime; to: SimTime } | null = null;
+let catchingUp: { from: SimTime; to: SimTime; playing?: boolean } | null = null;
+/** "Play on" was asked to stop (the screen's Stop button). */
+let stopPlay = false;
 let away: AwayReport | null = null;
 
 function loadWorld(): Promise<WorldProvider> {
@@ -215,13 +218,57 @@ const api = {
 
   /** Turn-based mode: simulate the next 7 days. */
   async endWeek(): Promise<EngineSnapshot> {
-    if (state?.options.timeMode === 'weekly') advance(state, await loadWorld(), state.time + 7 * MINUTES_PER_DAY);
+    if (!busy && state?.options.timeMode === 'weekly') advance(state, await loadWorld(), state.time + 7 * MINUTES_PER_DAY);
     return emit();
+  },
+
+  /**
+   * Turn-based mode: play on day by day until something the player chose happens, or the weeks run out (2026-12-19).
+   * Then a report of the time played, like the real clock's "While you were away".
+   */
+  async playOn(weeks: number, kinds: StopKind[]): Promise<EngineSnapshot> {
+    const s = state;
+    if (!s || s.options.timeMode !== 'weekly' || busy) return emit();
+    const w = await loadWorld();
+    const player = Object.values(s.airlines).find((a) => a.controller === 'human' && !a.parentId);
+    if (!player) return emit();
+    busy = true;
+    stopPlay = false;
+    try {
+      const mark = markPlay(s, player.id);
+      const away0 = markAway(s, player.id);
+      const target = s.time + Math.max(1, Math.min(52, weeks)) * 7 * MINUTES_PER_DAY;
+      catchingUp = { from: s.time, to: target, playing: true };
+      emit();
+      let stops: StopReason[] = [];
+      let days = 0;
+      while (s.time < target && state === s && !s.dismissed && !stopPlay) {
+        advance(s, w, Math.min(target, startOfDay(s.time) + MINUTES_PER_DAY));
+        stops = playStops(s, mark, kinds);
+        if (stops.length) break;
+        if (++days % 7 === 0) emit();
+        await new Promise((resolve) => setTimeout(resolve, 0)); // let the Stop button and the screen in
+      }
+      catchingUp = null;
+      if (state === s && away0) {
+        const summary = awaySummary(s, away0);
+        if (summary) away = { ...summary, played: { stops, stopped: stopPlay } };
+      }
+      return emit();
+    } finally {
+      busy = false;
+      catchingUp = null;
+    }
+  },
+
+  /** Stops "play on" at the end of the day being played. */
+  stopPlaying(): void {
+    stopPlay = true;
   },
 
   /** Turn-based mode: play on to the next monthly management meeting (2026-12-19). */
   async toMeeting(): Promise<EngineSnapshot> {
-    if (state?.options.timeMode === 'weekly') advance(state, await loadWorld(), nextMeetingAt(state.time));
+    if (!busy && state?.options.timeMode === 'weekly') advance(state, await loadWorld(), nextMeetingAt(state.time));
     return emit();
   },
 

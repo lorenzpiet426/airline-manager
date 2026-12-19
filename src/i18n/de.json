@@ -181,7 +181,9 @@
     "toMeetingHint": "Weiterspielen bis zur monatlichen Managementbesprechung am {{date}}; danach öffnet sich der Bericht deiner Manager.",
     "toMonth": "Bis {{date}} ▸▸",
     "toMonthHint": "Weiterspielen bis {{date}} (mit Abteilungsleitern findet an diesem Tag die monatliche Managementbesprechung statt).",
-    "playing": "Läuft…"
+    "playing": "Läuft…",
+    "playOn": "Weiterspielen ▸▸▸",
+    "playOnHint": "Spielt Tag für Tag weiter, bis etwas dich braucht (was zählt, stellst du in den Einstellungen ein), höchstens {{weeks}} Wochen."
   },
   "msg": {
     "takenOver": "Du bist jetzt CEO von {{name}}: {{aircraft}} Flugzeuge und {{routes}} Strecken in deinem Flugplan.",
@@ -6005,5 +6007,47 @@
       "meeting": "monatliche Managementbesprechung",
       "boardReview": "Quartalsprüfung durch den Aufsichtsrat"
     }
+  },
+  "playOn": {
+    "running": "Spiel läuft weiter, bis etwas dich braucht (spätestens {{to}}) …",
+    "stop": "Stopp",
+    "title": "Während du weitergespielt hast",
+    "days_one": "Das Spiel lief {{count}} Tag weiter.",
+    "days_other": "Das Spiel lief {{count}} Tage weiter.",
+    "stoppedFor": "Angehalten, weil:",
+    "youStopped": "Du hast angehalten.",
+    "ranOut": "Nichts ist passiert, worüber du informiert werden wolltest: die Wochen sind um.",
+    "change": "Ändern, wann das Spiel anhält",
+    "note": "Deine Flüge sind weitergeflogen und deine Manager haben so weitergearbeitet, wie du es eingestellt hast (allein entscheiden oder auf dein OK warten).",
+    "reason": {
+      "warning_one": "{{count}} Warnung: siehe unten.",
+      "warning_other": "{{count}} Warnungen: siehe unten.",
+      "proposal_one": "{{count}} neuer Vorschlag wartet auf dein OK. Für längeres Weiterspielen: Abteilungen allein entscheiden lassen (Management) oder Vorschläge abwählen.",
+      "proposal_other": "{{count}} neue Vorschläge warten auf dein OK. Für längeres Weiterspielen: Abteilungen allein entscheiden lassen (Management) oder Vorschläge abwählen.",
+      "board_one": "Der Aufsichtsrat hat dich beurteilt oder neue Ziele gesetzt.",
+      "board_other": "Der Aufsichtsrat hat dich beurteilt oder neue Ziele gesetzt.",
+      "union_one": "Eine Gewerkschaft wartet auf deine Antwort.",
+      "union_other": "Gewerkschaften warten auf deine Antwort.",
+      "fleet_one": "{{count}} Flottenereignis: ein Flugzeug ist angekommen, ein Leasing endet in 2 Monaten oder ein Plan hat nicht geklappt.",
+      "fleet_other": "{{count}} Flottenereignisse: Flugzeuge angekommen, Leasings enden in 2 Monaten oder Pläne haben nicht geklappt.",
+      "deadline_one": "{{count}} Charter- oder Frachtanfrage wird in 3 Tagen entschieden und hat noch kein Angebot.",
+      "deadline_other": "{{count}} Charter- oder Frachtanfragen werden in 3 Tagen entschieden und haben noch kein Angebot.",
+      "meeting_one": "Die monatliche Managementbesprechung hat stattgefunden.",
+      "meeting_other": "Die monatliche Managementbesprechung hat stattgefunden."
+    },
+    "settingLabel": "„Weiterspielen“ hält an bei",
+    "settingHint": "Der Knopf Weiterspielen lässt das Spiel Tag für Tag laufen und hält am ersten Tag an, an dem etwas davon passiert. Vorschläge halten es nur bei Abteilungen an, die auf dein OK warten.",
+    "kind": {
+      "warning": "Warnungen (Geld, angekündigte Streiks, fehlende Crews, Flugverbote, Übernahmeangebote …; nicht einzelne technische Defekte, die die Einsatzsteuerung abdeckt)",
+      "proposal": "Neue Vorschläge, die auf dein OK warten",
+      "board": "Quartalsprüfung und neue Ziele des Aufsichtsrats",
+      "union": "Tarifverhandlungen und Gewerkschaften, die auf Antwort warten",
+      "fleet": "Ankommende Flugzeuge, endende Leasings, Flottenpläne, die nicht geklappt haben",
+      "deadline": "Charter- und Frachtanfragen, die ohne Angebot schließen",
+      "meeting": "Die monatliche Managementbesprechung"
+    },
+    "weeksLabel": "Höchstens",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen"
   }
 }

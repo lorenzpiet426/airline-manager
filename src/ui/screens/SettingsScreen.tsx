@@ -10,6 +10,7 @@ import { DeviceStatus } from './OpsScreen';
 import { sendCommand } from '../../game/store';
 import { formatGameDate } from '../../i18n/format';
 import { fromDate, toDate } from '../../engine/time';
+import { PLAY_WEEKS, STOP_KINDS } from '../../engine/playOn';
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -76,6 +77,7 @@ export function SettingsScreen() {
             <button type="button" className="button" onClick={() => updateSettings({ weekReview: !settings.weekReview })}>
               {t(settings.weekReview ? 'week.turnOff' : 'week.turnOn')}
             </button>
+            {game!.options.timeMode === 'weekly' && <PlayOnSettings />}
             <span className="field__label">{t('settings.timeMode')}</span>
             <p className="mono">{t(`ops.mode.${game!.options.timeMode}`)}</p>
             {game!.options.timeMode !== 'realclock' && (
@@ -112,5 +114,36 @@ export function SettingsScreen() {
         <p className="muted">{t('settings.dataNote')}</p>
       </Panel>
     </div>
+  );
+}
+
+/** Turn-based games (2026-12-19): what stops "Play on", and the most weeks it runs. */
+function PlayOnSettings() {
+  const { t } = useTranslation();
+  const settings = useSettings();
+  const on = new Set(settings.playStops);
+  return (
+    <>
+      <span className="field__label">{t('playOn.settingLabel')}</span>
+      <p className="muted small">{t('playOn.settingHint')}</p>
+      <div className="toolbar-row" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+        {STOP_KINDS.map((kind) => (
+          <label key={kind} className="check">
+            <input
+              type="checkbox"
+              checked={on.has(kind)}
+              onChange={(e) => updateSettings({ playStops: STOP_KINDS.filter((k) => (k === kind ? e.target.checked : on.has(k))) })}
+            />{' '}
+            {t(`playOn.kind.${kind}`)}
+          </label>
+        ))}
+      </div>
+      <Segmented<string>
+        label={t('playOn.weeksLabel')}
+        value={String(settings.playWeeks)}
+        options={PLAY_WEEKS.map((w) => ({ value: String(w), label: t('playOn.weeks', { count: w }) }))}
+        onChange={(v) => updateSettings({ playWeeks: Number(v) })}
+      />
+    </>
   );
 }

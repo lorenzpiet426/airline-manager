@@ -687,6 +687,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Play-test fixes**: the player's connecting passengers count gateways, reach abroad, concentration on main airports and home hubs (real airlines keep their fitted model); Doha's old airport closed; less onboard service than expected weighs 1.6×, no long-haul meal cuts by the head of product | Two-year play-test: Austrian's heads opened ~25 exotic routes (Ilorin, Kinshasa, Gimpo…) at 30–50 % margins, Austrian +9.5 % (real ≈ 3 %); after: −2 % / +6 % |
 | 2026-12-13 | **Managers for every part of the game** (owner: "I always just get fare adjustments or time changes"): build order **1 revenue: fare buckets + seat limits** ✅ (+ head of product's onboard advice every month) → **2 charter** ✅: an optional **head of charter and wet-lease sales** (9th department, like real leisure airlines' charter teams; without one the head of revenue answers occasional requests, less well) → **3 cargo** ✅: freighters + contracts + the sales agent's advice → **4 finance** ✅: a new head of finance (loans, hedging, permits, dividends, cash) → **5 hub, loyalty, alliances** ✅ (lounges, gates, slots, loyalty programme, codeshares) | Owner chose all areas; charter "make it realistic" |
 | 2026-12-19 | **Turn-based games show weeks, not yesterday**: Ops shows the last 7 days (flights, on time, cancellations by reason, delay causes, worst routes) and the next 7 (arrivals, checks, lease ends, tenders, strikes, wage agreements ending, the meeting, the board's review); a second button next to "End week" **plays on to the next monthly management meeting** (2nd of the month) and opens its report | Owner: "I always press next week and see daily stats from yesterday"; the week often ends a few days after the meeting. "Play until something needs me" may follow |
+| 2026-12-19 | **"Play on" until something needs you** (turn-based): the game runs day by day and stops on the first day with a chosen reason: warnings (not single technical failures or a strike's daily cancellations), new proposals waiting for an OK, the board, unions, fleet events (arrivals, leases ending within 2 months, failed plans), optionally tenders closing within 3 days without a bid and the monthly meeting; at most 4/8/13/26 weeks (default 13); a report of the days played names the reasons and their messages; Stop button | Owner chose to build it after the weekly view; reasons and limits chosen in Settings per device |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2046,6 +2047,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-19 — Session 135 ("Play on until something needs you") ✅
+- `src/engine/playOn.ts` (pure): `STOP_KINDS`, `DEFAULT_STOPS`, `PLAY_WEEKS`, `markPlay` (group's last message, proposals
+  waiting, tenders closing, leases ending), `playStops` (new warnings except `ROUTINE` failure/strikeCancellations,
+  message kinds per stop, new proposals/tenders/leases; reasons carry their message ids). Test `playOn.test.ts`.
+- Worker `playOn(weeks, kinds)`: day by day, yields after each day (Stop = `stopPlaying`), progress every 7 days,
+  report = `awaySummary` + `played: { stops, stopped }`; End week / Meeting refused while it runs. Store `playOn`
+  (clears the last report), `stopPlaying`. `catchingUp.playing` → banner with Stop.
+- UI: "Play on ▸▸▸" next to End week and Meeting; report "While you played on" with reasons, their messages and links;
+  Settings "Play on stops for" (checkboxes + at most N weeks; `Settings.playStops/playWeeks`). EN/DE.
+- Checked in the browser (Austrian): stops after 4 days for 8 new proposals (its heads wait for OKs every Monday);
+  without proposals 12 days until an A320neo arrived (≈ 1 s a game day); Stop works.
 
 ### 2026-12-19 — Session 134 (weekly view and "to the meeting" in turn-based games) ✅
 - Owner: in turn-based play the Ops screen showed yesterday's figures, which say little after a week; asked for more
