@@ -413,7 +413,11 @@
     "incentiveEnded": "The incentive at {{airport}} has run its full term: full charges from now on.",
     "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback.",
     "onboardFitted": "{{registration}}: Wi-Fi and entertainment changed ({{wifi}}, {{ife}}).",
-    "slotsAtRisk": "{{name}} (head of network): {{count}} slots at {{airport}} are used too little to keep at the season change (80/20 rule)."
+    "slotsAtRisk": "{{name}} (head of network): {{count}} slots at {{airport}} are used too little to keep at the season change (80/20 rule).",
+    "subsidiaryHandover": "{{name}} has its certificate and takes over {{count}} of our routes with their aircraft and crews.",
+    "subsidiaryHandoverKept": " Staying with us (their aircraft also fly other routes): {{kept}}.",
+    "cabinRefurbished": "{{registration}}: cabin refurbished with its heavy check (new seats, carpets, panels): {{amount}}. Passengers see it as new again.",
+    "brandFalling": "Head of product: our brand fell from {{from}} to {{to}} in three months. What pulls it down most: {{drags}} (rating points per passenger)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1626,7 +1630,11 @@
       "startLoyalty": "Start an own frequent-flyer programme, \"{{name}}\": about {{share}} % of passengers would join once it has grown.",
       "applyAlliance": "Apply to join {{alliance}}{{sponsorText}}: partners' feed, sales and frequent flyers; joining takes about a year.",
       "sponsorText": " (sponsor: {{sponsor}})",
-      "signCodeshare": "Sign a codeshare with {{partner}}: their passengers connect onto your flights more easily."
+      "signCodeshare": "Sign a codeshare with {{partner}}: their passengers connect onto your flights more easily.",
+      "foundSubsidiary_one": "Found a {{model}} subsidiary: we have lost about {{loss}} a week. Like Lufthansa with Eurowings or Air France-KLM with Transavia, a separate airline with its own certificate, brand and crews on its own terms could fly the route that would earn more as {{model}}; our own brand, crews and connections stay as they are.",
+      "foundSubsidiary_other": "Found a {{model}} subsidiary: we have lost about {{loss}} a week. Like Lufthansa with Eurowings or Air France-KLM with Transavia, a separate airline with its own certificate, brand and crews on its own terms could fly the {{count}} routes that would earn more as {{model}}; our own brand, crews and connections stay as they are.",
+      "refurbish_one": "Refurbish the cabin of {{count}} {{type}} (about {{age}} years old) at its next heavy check: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; a new one lifts our brand.",
+      "refurbish_other": "Refurbish the cabins of {{count}} {{type}} (on average {{age}} years old) at their next heavy checks: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; new ones lift our brand."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -1741,7 +1749,11 @@
       "fuelMonthUsd": "Fuel a month",
       "shockUsd": "A 30 % fuel rise for a year, unhedged",
       "shockHedgedUsd": "… with this ladder",
-      "feeYearUsd": "Fees a year"
+      "feeYearUsd": "Fees a year",
+      "payCutDate": "Lower crew pay from (agreements end)",
+      "certificateDate": "Certificate ready",
+      "brandPoints": "Brand points gained (over about a year)",
+      "pointWeekUsd": "One brand point is worth (a week)"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -1823,6 +1835,14 @@
         "hr": "Comes to you: wage offers to the unions.",
         "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends."
       }
+    },
+    "brandPart": {
+      "product": "seats and service",
+      "age": "tired cabins",
+      "value": "prices",
+      "crowd": "full flights",
+      "disruption": "delays and cancellations",
+      "ground": "at the airport"
     }
   },
   "board": {

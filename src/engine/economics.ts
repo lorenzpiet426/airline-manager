@@ -63,6 +63,7 @@ import {
   type DayOption,
 } from './timetable';
 import { longestHardRunwayM, type EngineWorld } from './world';
+import { cabinAgePoints } from './reputation';
 import { COUNTRY_DEMAND, type CountryDemand } from '../data/countryDemand';
 
 // ─── Flight times ──────────────────────────────────────────────────────────────
@@ -1134,6 +1135,8 @@ export interface PlannedFlight {
   /** The aircraft's cabin (seats per class, products, pitch). */
   cabin: CabinLayout;
   ageYears: number;
+  /** Years since the cabin was new or last refurbished (absent = the aircraft's age). */
+  cabinAgeYears?: number;
   /** The saved flight ("pairId:dir"), for connecting passengers booked flight by flight (Phase 7.1). */
   key?: string;
   /** This flight's fares relative to the route's fares (default 1). */
@@ -1154,6 +1157,8 @@ export interface RoutePlan {
   /** Premium classes' fares relative to their market fares (default: market fare). */
   classFares?: ClassFares;
   ageYears: number;
+  /** Years since the cabin was new or last refurbished (absent = the aircraft's age). */
+  cabinAgeYears?: number;
   /** New routes take a few weeks until everybody knows them (0…1). */
   rampUp: number;
   /** The timetable; without it, a typical timetable for `frequency` round trips of `type` is assumed. */
@@ -1834,9 +1839,12 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const lf = p / seatsToday;
         e.pax += p;
         e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0) + (od?.points ?? 0));
-        e.age += p * (f.ageYears <= 3 ? 3 : -Math.min(8, 0.5 * Math.max(0, f.ageYears - 8)));
+        // What passengers see is the cabin, not the airframe (2026-12-19): a refurbished old aircraft looks new inside;
+        // only cabins well past their usual 10–15 years look tired. Full flights are normal until about 90 %.
+        const cabinAge = f.cabinAgeYears ?? f.ageYears;
+        e.age += p * cabinAgePoints(cabinAge);
         e.value += p * Math.min(8, Math.max(-10, (1 - factor) * 20));
-        e.crowd += p * (lf > 0.85 ? -(lf - 0.85) * 40 : 0);
+        e.crowd += p * (lf > 0.9 ? -(lf - 0.9) * 40 : 0);
       }
     }
     const n = result.flights;

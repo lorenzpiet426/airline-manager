@@ -3,13 +3,13 @@
 // cabin and the product is the same on every flight. Aircraft leased or bought used arrive with their previous
 // operator's cabin: they are "non-standard" until refitted — free before delivery (part of the transition work), with
 // the next C- or D-check (the hangar time is there anyway), or at once at the price of extra days out of service.
-import { getAircraftType, isFreighter } from '../data/aircraft';
+import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
 import { cabinCode, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { book, postMessage, schedule } from './core';
 import { priceLevelAt } from './era';
 import { convert, money } from './money';
 import type { Aircraft, Airline, CabinLayout, CabinStandard, GameState } from './state';
-import { MINUTES_PER_DAY, startOfDay } from './time';
+import { MINUTES_PER_DAY, startOfDay, yearOf } from './time';
 
 /** At most this many standard layouts per aircraft type. */
 export const MAX_LAYOUTS_PER_TYPE = 3;
@@ -79,10 +79,11 @@ export function removeLayout(state: GameState, airlineId: string, id: string): L
  * Pays a refit (cash, written off over six years or until the lease ends) and puts the new cabin in. Returns the quote
  * (the caller decides the days out of service). Before delivery it is free.
  */
-export function chargeRefit(state: GameState, airline: Airline, a: Aircraft, cabin: CabinLayout): { costUsd: number; days: number } {
+export function chargeRefit(state: GameState, airline: Airline, a: Aircraft, cabin: CabinLayout, fresh = false): { costUsd: number; days: number } {
   const type = getAircraftType(a.typeId);
   const layout = clean(cabin);
-  const quote = refitQuote(type, a.cabin, layout, priceLevelAt(state.time));
+  // `fresh`: a refurbishment (2026-12-19) — every seat, carpet and panel new, the same layout.
+  const quote = fresh ? refurbishQuote(type, layout, priceLevelAt(state.time)) : refitQuote(type, a.cabin, layout, priceLevelAt(state.time));
   if (a.status !== 'delivering' && quote.costUsd > 0) {
     const cost = convert(money(quote.costUsd, 'USD'), airline.currency, state.fx);
     book(state, airline.id, 'refit', money(-quote.costUsd, 'USD'), a.id);
@@ -102,10 +103,18 @@ export function chargeRefit(state: GameState, airline: Airline, a: Aircraft, cab
 export function refitWithCheck(state: GameState, a: Aircraft): number {
   const airline = state.airlines[a.airlineId];
   const l = layoutOf(airline, a);
+  if (a.refurbishAtCheck && airline && !(a.refitAtCheck && l && layoutStatus(airline, a) !== 'standard')) {
+    delete a.refurbishAtCheck;
+    const r = chargeRefit(state, airline, a, a.cabin, true);
+    a.cabinYear = yearOf(state.time);
+    postMessage(state, { airlineId: a.airlineId, kind: 'cabinRefurbished', level: 'info', params: { registration: a.registration, amount: Math.round(convert(money(r.costUsd, 'USD'), airline.currency, state.fx).amount), currency: airline.currency } });
+    return r.days;
+  }
   if (!a.refitAtCheck || !airline || !l) return 0;
   delete a.refitAtCheck;
   if (layoutStatus(airline, a) === 'standard') return 0;
   const r = chargeRefit(state, airline, a, l.cabin);
+  a.cabinYear = yearOf(state.time);
   postMessage(state, { airlineId: a.airlineId, kind: 'layoutRefit', level: 'info', params: { registration: a.registration, layout: l.name, cabin: cabinCode(l.cabin), amount: Math.round(convert(money(r.costUsd, 'USD'), airline.currency, state.fx).amount), currency: airline.currency } });
   return r.days;
 }
@@ -127,6 +136,29 @@ export function layoutOnDelivery(state: GameState, a: Aircraft): void {
 }
 
 /** Refit an aircraft to a layout now: out of service for the refit's days. */
+/** Share of fitting all-new seats that a refurbishment costs: seats re-covered and overhauled rather than bought new,
+ * plus carpets, panels and lights (an A320 cabin refresh is roughly US$ 0.3–0.6 m; all-new seats about twice that). */
+export const REFURBISH_SHARE = 0.5;
+
+/** What a refurbishment of this cabin costs and how long it takes (days as fitting it new). */
+export function refurbishQuote(type: AircraftType, cabin: CabinLayout, level = 1): { costUsd: number; days: number } {
+  const q = refitQuote(type, [], cabin, level);
+  return { costUsd: Math.round((q.costUsd * REFURBISH_SHARE) / 1000) * 1000, days: q.days };
+}
+
+/** A cabin refurbishment (2026-12-19): new seats, carpets, panels and lights in the same layout — what passengers see
+ * as a "new" aircraft. Now (days in the hangar) or with the next heavy check (no extra days, as airlines usually do). */
+export function refurbishCabin(state: GameState, airline: Airline, a: Aircraft, when: 'now' | 'atCheck'): { days: number; costUsd: number } | null {
+  if (when === 'atCheck') {
+    a.refurbishAtCheck = true;
+    return null;
+  }
+  const r = chargeRefit(state, airline, a, a.cabin, true);
+  a.refitUntil = startOfDay(state.time) + (r.days + 1) * MINUTES_PER_DAY;
+  schedule(state, { at: a.refitUntil, kind: 'refitDone', aircraftId: a.id });
+  return r;
+}
+
 export function refitNow(state: GameState, a: Aircraft, l: CabinStandard): { days: number; costUsd: number } {
   const airline = state.airlines[a.airlineId]!;
   const r = chargeRefit(state, airline, a, l.cabin);

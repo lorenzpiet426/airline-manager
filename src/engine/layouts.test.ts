@@ -102,6 +102,46 @@ describe('standard cabin layouts', () => {
     expect(state.messages.some((m) => m.kind === 'layoutRefit')).toBe(true);
   });
 
+  it('a cabin refurbishment with the next heavy check: new seats in the same layout, the cabin counts as new', () => {
+    const { state, airlineId, add } = startup();
+    add('T7');
+    const a = state.aircraft.T7!;
+    a.builtYear = 2005;
+    const cabin = JSON.stringify(a.cabin);
+    expect(applyCommand(state, world, { type: 'RefurbishCabin', airlineId, payload: { aircraftId: 'T7', when: 'atCheck' } }).ok).toBe(true);
+    expect(a.refurbishAtCheck).toBe(true);
+    a.maint!.c = { at: addMonths(state.time, -36), fh: a.maint!.fh - 2000 };
+    advance(state, world, state.time + 3 * DAY);
+    expect(a.refurbishAtCheck).toBeUndefined();
+    expect(a.cabinYear).toBe(2027);
+    expect(JSON.stringify(a.cabin)).toBe(cabin);
+    expect(state.ledger.some((l) => l.kind === 'refit' && l.ref === 'T7' && l.amount.amount < 0)).toBe(true);
+    expect(state.messages.some((m) => m.kind === 'cabinRefurbished')).toBe(true);
+  });
+
+  it('the head of product proposes refurbishing tired cabins when the brand is worth more than the work', () => {
+    const { state, airlineId, add } = startup();
+    for (const [id, dest] of [['T8', 'LGAV'], ['T9', 'EPKK']] as const) {
+      add(id);
+      state.aircraft[id]!.builtYear = 2004;
+      applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: dest, aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: id, dep: 8 * 60, days: DAYS_ALL, groundMin: 45 }] } });
+    }
+    const airline = state.airlines[airlineId]!;
+    const mg = airline.mgmt!;
+    const c = mg.candidates.find((x) => x.dept === 'product') ?? addCandidate(state, world, airline, 'product');
+    c.skill = 4;
+    expect(hireManager(state, world, airlineId, c.id)).toBeNull();
+    mg.delegation.product = 'approve';
+    advance(state, world, simTime(2027, 2, 20) + 60);
+    const p = mg.proposals.find((x) => x.kind === 'refurbish' || (x.options ?? []).some((o) => o.kind === 'refurbish'));
+    expect(p).toBeDefined();
+    const o = (p!.options ?? [p!])[0]!;
+    expect(Number(o.params.count)).toBe(2);
+    expect(o.forecastUsd ?? 0).toBeGreaterThan(0);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, ...(p!.options ? { optionId: o.id } : {}) } }).ok).toBe(true);
+    expect(state.aircraft.T8!.refurbishAtCheck).toBe(true);
+  }, slow(120_000));
+
   it('the head of product proposes layouts from the routes flown, then refits', () => {
     const { state, airlineId, add } = startup();
     add('T5');

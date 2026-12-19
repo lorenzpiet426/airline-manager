@@ -172,9 +172,20 @@ export function setLever<L extends Lever>(state: GameState, world: EngineWorld, 
     const cost = -book(state, airlineId, 'business', money(-Math.round(severance), 'USD')).amount;
     bookPnl(state, airlineId, 'overhead', cost);
   }
-  setup.pending.push({ lever, value: value as string, at: state.time + leadDays(lever, now, value) * MINUTES_PER_DAY });
+  let at = state.time + leadDays(lever, now, value) * MINUTES_PER_DAY;
+  // Lower crew pay (2026-12-19): today's wage agreements set the pay until they end, and the unions take it badly.
+  if (lever === 'crewPay' && rank('crewPay', value as Levers['crewPay']) > rank('crewPay', now as Levers['crewPay'])) {
+    for (const g of Object.values(airline.labour?.agreements ?? {})) {
+      at = Math.max(at, g.until);
+      g.mood = Math.max(-1, g.mood - PAY_CUT_MOOD);
+    }
+  }
+  setup.pending.push({ lever, value: value as string, at });
   return null;
 }
+
+/** How much a planned pay cut sours the crews' mood (−1 … +1). */
+const PAY_CUT_MOOD = 0.3;
 
 /** Owners of a group or state airline don't let it become a low-cost or leisure airline (that's a subsidiary's job). */
 export function ownerRefuses(airline: Airline, model: ModelId): boolean {

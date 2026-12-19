@@ -6,12 +6,16 @@
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, totalSeats, type CabinStyle } from './cabins';
 import { effectiveModel, setupOf } from './businessModel';
-import { layoutStatus, layoutsOf } from './layouts';
+import { layoutStatus, layoutsOf, refurbishQuote } from './layouts';
 import { dueOf } from './maintenance';
 import { gauss, noiseOf, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { pairsOfAircraft } from './schedule';
 import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Manager } from './state';
-import { MINUTES_PER_DAY, toDate } from './time';
+import { MINUTES_PER_DAY, toDate, yearOf } from './time';
+import { cabinAgePoints } from './reputation';
+import { postMessage } from './core';
+import { priceLevelAt } from './era';
+import type { Command } from './commands';
 import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
 import { fitProblem, fitQuote, hardwareOf, typicalMeal, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
 import { distanceKm } from './geo';
@@ -134,16 +138,22 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
 
 // ─── Onboard product (2026-12-13) ────────────────────────────────────────────────
 
-/** Weekly result (USD) of routes, optionally with every aircraft of a fleet given this hardware. */
+/** Weekly result (USD) of routes, optionally with every aircraft of a fleet given this hardware, plus what it does to
+ * the brand once passengers' ratings have worked through (2026-12-19). */
 function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): number {
   const saved = fleet.map((a) => ({ a, onboard: a.onboard }));
   if (hw) for (const a of fleet) a.onboard = hw;
   let sum = 0;
+  let pax = 0;
+  let rating = 0;
   try {
     for (const id of routeIds) {
       const r = state.routes[id];
       if (!r || r.charter || r.freight) continue;
-      sum += routeOutlook(state, world, r)?.result ?? 0;
+      const o = routeOutlook(state, world, r);
+      sum += o?.result ?? 0;
+      pax += o?.ratingPax ?? 0;
+      rating += o?.ratingSum ?? 0;
     }
   } finally {
     for (const s of saved) {
@@ -151,7 +161,115 @@ function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<st
       else delete s.a.onboard;
     }
   }
-  return sum;
+  const airline = state.airlines[state.routes[[...routeIds][0] ?? '']?.airlineId ?? ''];
+  if (!airline || pax <= 0) return sum;
+  const all = weeklyPax(state, airline);
+  // Brand points: the average rating of these passengers, weighted by their share of the airline's passengers.
+  return sum + (all > 0 ? (rating / pax) * (pax / all) * brandPointUsd(state, world, airline) * BRAND_SETTLES : 0);
+}
+
+// ─── The brand (2026-12-19) ──────────────────────────────────────────────────────
+
+/** Share of a lasting brand change counted in a week's sums (it takes about a year to work through). */
+const BRAND_SETTLES = 0.75;
+/** A cabin older than this many years is worth refurbishing (most airlines: every 10–15 years, often with a D-check). */
+const REFURBISH_AGE = 15;
+/** Refurbished cabins are written off over this many years. */
+const REFURBISH_YEARS = 10;
+/** The head of product warns when the brand fell this many points in a quarter. */
+const BRAND_FALL = 1.5;
+
+/** Passengers last week (the airline's own flights). */
+function weeklyPax(state: GameState, airline: Airline): number {
+  const w = state.finance[airline.id]?.history.at(-1);
+  return w ? Object.values(w.routes).reduce((n, s) => n + s.pax, 0) : 0;
+}
+
+const pointCache = new Map<string, number>();
+/** What one point of brand reputation is worth a week (USD): all routes with the brand two points higher, halved. */
+export function brandPointUsd(state: GameState, world: EngineWorld, airline: Airline): number {
+  const key = `${state.seed}|${airline.id}|${state.time}`;
+  const hit = pointCache.get(key);
+  if (hit !== undefined) return hit;
+  const rep = state.reputation[airline.id];
+  let value = 0;
+  if (rep) {
+    const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
+    const sum = () => routes.reduce((n, r) => n + (routeOutlook(state, world, r)?.result ?? 0), 0);
+    const base = sum();
+    rep.score += 2;
+    try {
+      value = Math.max(0, (sum() - base) / 2);
+    } finally {
+      rep.score -= 2;
+    }
+  }
+  if (pointCache.size > 200) pointCache.clear();
+  pointCache.set(key, value);
+  return value;
+}
+
+/** Years since an aircraft's cabin was new or refurbished. */
+const cabinAge = (state: GameState, a: Aircraft) => Math.max(0, yearOf(state.time) - Math.max(a.builtYear, a.cabinYear ?? a.builtYear));
+
+/** What pulls the brand down most: the rating parts of last week's passengers, worst first (points per passenger). */
+export function brandDrags(state: GameState, airline: Airline): { part: string; points: number }[] {
+  const rep = state.reputation[airline.id];
+  if (!rep) return [];
+  let pax = 0;
+  const parts: Record<string, number> = { product: 0, age: 0, value: 0, crowd: 0, disruption: 0, ground: 0 };
+  for (const e of Object.values(rep.lastWeek)) {
+    if (!e) continue;
+    pax += e.pax;
+    parts.product! += e.product;
+    parts.age! += e.age;
+    parts.value! += e.value;
+    parts.crowd! += e.crowd;
+    parts.disruption! += e.disruption ?? 0;
+    parts.ground! += e.ground ?? 0;
+  }
+  if (pax <= 0) return [];
+  return Object.entries(parts).map(([part, v]) => ({ part, points: Math.round((v / pax) * 10) / 10 })).sort((x, y) => x.points - y.points);
+}
+
+/**
+ * The brand review (monthly with the product review): a warning when the brand has fallen, naming what pulls it down;
+ * and once a quarter cabin refurbishments for aircraft whose cabins look tired, done with their next heavy checks.
+ */
+export function brandReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const rep = state.reputation[airline.id];
+  if (!rep) return;
+  const then = rep.history.at(-14);
+  if (then && then.score - rep.score >= BRAND_FALL) {
+    const drags = brandDrags(state, airline).filter((d) => d.points < 0).slice(0, 2);
+    postMessage(state, { airlineId: airline.id, kind: 'brandFalling', level: 'caution', params: { from: Math.round(then.score * 10) / 10, to: Math.round(rep.score * 10) / 10, drags: drags.map((d) => d.part).join(','), points: drags.map((d) => d.points).join(',') } });
+  }
+  if (toDate(state.time).getUTCMonth() % 3 !== 1) return;
+  const flying = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId)) && pairsOfAircraft(state, a.id).length);
+  if (!flying.length) return;
+  const point = brandPointUsd(state, world, airline);
+  const sigma = noiseOf(m);
+  const byType = new Map<string, Aircraft[]>();
+  for (const a of flying) if (cabinAge(state, a) >= REFURBISH_AGE && !a.refurbishAtCheck && !a.refitAtCheck) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
+  for (const [typeId, tired] of byType) {
+    const type = getAircraftType(typeId);
+    // Each tired aircraft's passengers rate the cabin as new again; their share of all passengers moves the brand.
+    const gain = tired.reduce((n, a) => n + 2 - cabinAgePoints(cabinAge(state, a)), 0) / flying.length;
+    const truth0 = gain * point * BRAND_SETTLES;
+    const costUsd = tired.reduce((n, a) => n + refurbishQuote(type, a.cabin, priceLevelAt(state.time)).costUsd, 0);
+    const truth = truth0 - costUsd / (REFURBISH_YEARS * 52);
+    const est = truth + gauss(`refurbish|${airline.id}|${typeId}|${state.time}`) * sigma * 0.2 * Math.max(1000, truth0);
+    if (est <= 0) continue;
+    proposeChoice(state, world, airline, 'product', m, [{
+      kind: 'refurbish',
+      target: `refurbish|${typeId}`,
+      params: { type: type.name, count: tired.length, age: Math.round(tired.reduce((n, a) => n + cabinAge(state, a), 0) / tired.length) },
+      command: { type: 'ApplyPlan', airlineId: airline.id, payload: { commands: tired.map((a) => ({ type: 'RefurbishCabin', airlineId: airline.id, payload: { aircraftId: a.id, when: 'atCheck' } }) as Command) } },
+      forecastUsd: Math.round(est),
+      actualUsd: Math.round(truth),
+      memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { count: tired.length, refitAllUsd: Math.round(costUsd), brandPoints: Math.round(gain * 10) / 10, pointWeekUsd: Math.round(point) } },
+    }], true);
+  }
 }
 
 const sameHw = (x: Hardware, y: Hardware) => x.wifi === y.wifi && x.ife === y.ife;

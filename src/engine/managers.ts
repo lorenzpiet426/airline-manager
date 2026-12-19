@@ -19,13 +19,14 @@ import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
-import { onboardReview, productReview } from './product';
+import { brandReview, onboardReview, productReview } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
-import { certified, groupExtra, groupStations } from './group';
+import { certificateDate, certified, groupExtra, groupStations, subsidiaryCosts } from './group';
+import { subsidiaryHandovers } from './handover';
 import { regulatedRange } from '../data/eras';
 import { crewHoursFactor, crewPayFactor, minTurn, modelContext, overheadFactor, ownerRefuses, setupOf, switchCostUsd, withModel } from './businessModel';
-import { MODELS } from '../data/businessModels';
+import { MODELS, SEVERANCE_WEEKS } from '../data/businessModels';
 import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
 import {
@@ -83,6 +84,7 @@ import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { loyaltyPull } from './loyalty';
+import { ratingOf } from './reputation';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -608,7 +610,11 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   });
   // Freight in the holds counts too (Phase 11.5).
   addCargo(state, world, state.airlines[route.airlineId]!, route, week, plan.flights ?? [], conditionsOf(state, world, at), at);
-  return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares };
+  // What its passengers would think of the trip (for the head of product's brand sums, 2026-12-19).
+  let ratingPax = 0;
+  let ratingSum = 0;
+  for (const e of Object.values(week.experience)) if (e && e.pax > 0) { ratingPax += e.pax; ratingSum += ratingOf(e) * e.pax; }
+  return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares, ratingPax, ratingSum };
 }
 
 const MULTS = [0.94, 0.97, 1, 1.03, 1.06];
@@ -964,6 +970,26 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
 /** Weeks of results the head looks at; the switch must pay back its one-off costs within this many weeks. */
 const MODEL_REVIEW_WEEKS = 12;
 const MODEL_PAYBACK_WEEKS = 26;
+/** No model review in an airline's (or a new CEO's) first year: every new airline loses money while its routes grow. */
+const MODEL_FIRST_WEEKS = 52;
+/** A group airline this big (or one whose passengers connect, or whose owner refuses) starts a low-cost subsidiary
+ * instead of turning its own brand into one (Lufthansa → Eurowings, Air France-KLM → Transavia, IAG → Vueling/Level). */
+const MODEL_SUBSIDIARY_FLEET = 15;
+const MODEL_SUBSIDIARY_TRANSFER = 0.15;
+/** Routes moved to a new subsidiary are counted at this share of their forecast gain (a new brand starts unknown). */
+const MODEL_SUBSIDIARY_PRUDENCE = 0.75;
+const SUBSIDIARY_SUFFIX: Record<string, string> = { lowcost: 'Go', ultralowcost: 'Smart', leisure: 'Holidays', regional: 'Connect', network: 'Plus' };
+
+/** Free IATA and ICAO codes for a new subsidiary, close to the parent's. */
+function freeCodes(state: GameState, parent: Airline): { iata: string; icao: string } | null {
+  const taken = new Set(Object.values(state.airlines).flatMap((a) => [a.iata, a.icao]));
+  const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let iata: string | null = null;
+  for (const a of [parent.iata[0]!, ...L]) for (const b of L + '0123456789') if (!iata && !taken.has(a + b)) iata = a + b;
+  let icao: string | null = null;
+  for (const a of [parent.icao.slice(0, 2), ...[...L].map((x) => parent.icao[0]! + x)]) for (const b of L) if (!icao && !taken.has(a + b)) icao = a + b;
+  return iata && icao ? { iata, icao } : null;
+}
 
 /**
  * An airline losing money for weeks: the head of network (or of revenue) works out what its routes, crews and head
@@ -974,6 +1000,8 @@ const MODEL_PAYBACK_WEEKS = 26;
 export function modelReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   if (state.time - (mg.reviewed.model ?? -Infinity) < MODEL_PAYBACK_WEEKS * WEEK) return;
+  // Not in the first year (2026-12-19): a start-up's early losses are its routes growing, not the wrong model.
+  if (state.time - airline.foundedAt < MODEL_FIRST_WEEKS * WEEK || (airline.board?.since ?? -Infinity) > state.time - MODEL_FIRST_WEEKS * WEEK) return;
   const weeks = state.finance[airline.id]?.history.slice(-MODEL_REVIEW_WEEKS) ?? [];
   if (weeks.length < MODEL_REVIEW_WEEKS || setupOf(airline).pending.length) return;
   const result = weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) / weeks.length;
@@ -993,11 +1021,15 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
   // today's fares × `mult` (a low-cost airline sells a lower ticket and the extras on top), rivals answering the fares.
   const anticipate = rivalsSettle(state, world, airline);
   const ownModel = modelContext(state, world, airline);
+  // A whole year (2026-12-19): a January and a July week, not just this week.
+  const y = date.getUTCFullYear();
+  const dates = [new Date(Date.UTC(date.getUTCMonth() > 0 ? y + 1 : y, 0, 15)), new Date(Date.UTC(date.getUTCMonth() > 6 ? y + 1 : y, 6, 15))];
   const routesWith = (who: Airline, mult = 1) => {
     const model = modelContext(state, world, who);
     let res = 0;
     let extras = 0;
-    for (const route of routes) {
+    const byRoute = new Map<string, number>();
+    for (const route of routes) for (const when of dates) {
       const from = world.airportById.get(route.originId);
       const to = world.airportById.get(route.destinationId);
       const base = from && to ? planFor(state, world, route, state.time, true) : null;
@@ -1010,7 +1042,7 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
       const repScore = rep ? rep.score - Math.max(0, (model?.experience ?? 0) - (ownModel?.experience ?? 0)) : 0;
       const ground = groundContext(state, world, airline.id);
       const loyalty = loyaltyPull(state, who);
-      const w = routeWeek(world, from, to, plan, date, {
+      const w = routeWeek(world, from, to, plan, when, {
         ai: state.ai,
         conditions,
         checksSeparate: true,
@@ -1023,10 +1055,12 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
         ...groupExtra(state, world, airline.id, from.id, to.id),
         anticipate,
       });
-      res += w.revenue - totalCosts(w.costs);
-      extras += w.ancillary ?? 0;
+      const r = (w.revenue - totalCosts(w.costs)) / dates.length;
+      res += r;
+      extras += (w.ancillary ?? 0) / dates.length;
+      byRoute.set(route.id, (byRoute.get(route.id) ?? 0) + r);
     }
-    return { res, extras };
+    return { res, extras, byRoute };
   };
   // Today's model is judged at its best fares too (2026-12-12): a full airline at too low fares earns more by raising
   // them, and that alone isn't a reason to change the model.
@@ -1060,17 +1094,71 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
       });
     }
   }
+  // Crews (2026-12-19): fewer crews for more hours each only if the surplus leaves (severance); lower pay only once
+  // today's wage agreements have ended (the union must sign the next one), counted for that part of the coming year.
+  const agreementsEnd = Math.max(state.time, ...Object.values(airline.labour?.agreements ?? {}).map((g) => g.until));
+  const payShare = Math.max(0, 1 - Math.max(0, agreementsEnd - state.time) / (52 * WEEK));
+  const transferShare = (() => {
+    const h = state.finance[airline.id]?.history.slice(-MODEL_REVIEW_WEEKS) ?? [];
+    let pax = 0;
+    let transfer = 0;
+    for (const wk of h) for (const st of Object.values(wk.routes)) { pax += st.pax; transfer += st.transfer ?? 0; }
+    return pax > 0 ? transfer / pax : 0;
+  })();
+  const subsidiaryWay = active >= MODEL_SUBSIDIARY_FLEET || transferShare >= MODEL_SUBSIDIARY_TRANSFER;
   for (const model of MODELS) {
-    if (model === current || ownerRefuses(airline, model)) continue;
+    if (model === current) continue;
+    const lowFare = model === 'lowcost' || model === 'ultralowcost' || model === 'leisure';
+    const asSubsidiary = lowFare && (subsidiaryWay || ownerRefuses(airline, model));
+    if (!asSubsidiary && ownerRefuses(airline, model)) continue;
+    if (asSubsidiary && airline.parentId) continue;
     const who = withModel(airline, model);
     const next = [1, 1.15, 0.85, 0.7].map((mult) => ({ mult, ...routesWith(who, mult) })).reduce((x, y) => (y.res > x.res ? y : x));
-    const crewSaving = crewWeek * (1 - (crewPayFactor(who) / crewPayFactor(airline)) * (crewHoursFactor(airline) / crewHoursFactor(who)));
+    const hoursRatio = crewHoursFactor(airline) / crewHoursFactor(who);
+    const payRatio = crewPayFactor(who) / crewPayFactor(airline);
+    const spread = 1.3 * sigma * 0.08 * revenue * toUsd;
+    if (asSubsidiary) {
+      // The routes that would earn more under the new brand move to a subsidiary with new crews on its own terms.
+      const moved = routes.filter((r) => (next.byRoute.get(r.id) ?? 0) > (now.byRoute.get(r.id) ?? 0));
+      if (!moved.length) continue;
+      const gain = moved.reduce((n, r) => n + (next.byRoute.get(r.id) ?? 0) - (now.byRoute.get(r.id) ?? 0), 0) * MODEL_SUBSIDIARY_PRUDENCE;
+      const share = moved.length / routes.length;
+      const movedIds = new Set(moved.map((r) => r.id));
+      const fleetMoved = Math.max(2, new Set(Object.values(state.flights).filter((f) => movedIds.has(f.routeId)).map((f) => f.aircraftId)).size);
+      const office = hub ? overheadPerDayUsd(world, hub.country, fleetMoved) * 7 * priceLevelAt(state.time) * overheadFactor(who) : 0;
+      const crews = crewWeek * share * (1 - payRatio * hoursRatio);
+      const truth = gain + crews - office;
+      const est = truth + gauss(`model|sub|${model}|${state.time}`) * sigma * 0.08 * revenue * toUsd;
+      const costs = subsidiaryCosts(state, airline);
+      const setupUsd = costs.setup * ((state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1));
+      const codes = freeCodes(state, airline);
+      if (!codes || est <= 0.03 * revenue * toUsd || setupUsd / est > MODEL_PAYBACK_WEEKS) continue;
+      const certAt = certificateDate(state, world, airline, airline.hubId);
+      ideas.push({
+        kind: 'foundSubsidiary',
+        target: 'model',
+        params: { model, routes: moved.length, loss: Math.round(-result * toUsd) },
+        command: { type: 'FoundSubsidiary', airlineId: airline.id, payload: { name: `${airline.name} ${SUBSIDIARY_SUFFIX[model] ?? 'Go'}`.slice(0, 40), ...codes, primary: airline.colors.secondary === '#ffffff' ? airline.colors.primary : airline.colors.secondary, secondary: '#ffffff', hubId: airline.hubId, model, capital: costs.minCapital * 2, routes: moved.map((r) => r.id) } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: {
+          low: Math.round(est - spread),
+          high: Math.round(est + spread),
+          cashNowUsd: Math.round(setupUsd + costs.minCapital * 2 * ((state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1))),
+          startAt: certAt,
+          facts: { routes: moved.slice().sort((a, b) => (next.byRoute.get(b.id) ?? 0) - (now.byRoute.get(b.id) ?? 0) - ((next.byRoute.get(a.id) ?? 0) - (now.byRoute.get(a.id) ?? 0))).slice(0, 6).map((r) => world.airportById.get(r.destinationId)?.iata ?? '').join(', '), routesUsd: Math.round(gain), crewUsd: Math.round(crews), overheadUsd: Math.round(-office), certificateDate: toDate(certAt).toISOString().slice(0, 10) },
+        },
+      });
+      continue;
+    }
+    const hoursSaving = crewWeek * (1 - hoursRatio);
+    const paySaving = crewWeek * hoursRatio * (1 - payRatio) * (payRatio < 1 ? payShare : 1);
+    const crewSaving = hoursSaving + paySaving;
     const officeSaving = headOffice * (overheadFactor(airline) - overheadFactor(who));
     const truth = next.res - now.res + crewSaving + officeSaving;
-    const oneOff = switchCostUsd(state, world, airline, model);
+    const oneOff = switchCostUsd(state, world, airline, model) + Math.max(0, hoursSaving) * SEVERANCE_WEEKS;
     const est = truth + gauss(`model|${model}|${state.time}`) * sigma * 0.08 * revenue * toUsd;
     if (est <= 0.03 * revenue * toUsd + unbundled || oneOff / est > MODEL_PAYBACK_WEEKS) continue;
-    const spread = 1.3 * sigma * 0.08 * revenue * toUsd;
     ideas.push({
       kind: 'switchModel',
       target: 'model',
@@ -1085,7 +1173,7 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
         high: Math.round(est + spread),
         cashNowUsd: Math.round(oneOff),
         startAt: state.time,
-        facts: { fareChange: `${Math.round(next.mult * 100)} %`, routesUsd: Math.round(next.res - now.res), extrasUsd: Math.round(next.extras), crewUsd: Math.round(crewSaving), overheadUsd: Math.round(officeSaving), paybackWeeks: Math.max(1, Math.round(oneOff / est)) },
+        facts: { fareChange: `${Math.round(next.mult * 100)} %`, routesUsd: Math.round(next.res - now.res), extrasUsd: Math.round(next.extras), crewUsd: Math.round(crewSaving), overheadUsd: Math.round(officeSaving), paybackWeeks: Math.max(1, Math.round(oneOff / est)), ...(payRatio < 1 && agreementsEnd > state.time ? { payCutDate: toDate(agreementsEnd).toISOString().slice(0, 10) } : {}) },
       },
     });
   }
@@ -1618,6 +1706,7 @@ function dropStaleRouteIdeas(state: GameState, airline: Airline): void {
 }
 
 export function managersDailyStep(state: GameState, world: EngineWorld): void {
+  subsidiaryHandovers(state, world);
   const date = toDate(state.time);
   const day = date.getUTCDate();
   for (const airline of Object.values(state.airlines)) {
@@ -1691,6 +1780,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
     if (day === 20 && h.product && certified(airline, state.time)) {
       productReview(state, world, airline, h.product);
+      brandReview(state, world, airline, h.product);
       onboardReview(state, world, airline, h.product);
     }
     if (day === 24 && h.cargo && certified(airline, state.time)) cargoReview(state, world, airline, h.cargo);

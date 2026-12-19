@@ -413,7 +413,11 @@
     "incentiveEnded": "Der Anreiz in {{airport}} ist ausgelaufen: ab jetzt volle Gebühren.",
     "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung.",
     "onboardFitted": "{{registration}}: WLAN und Unterhaltung geändert ({{wifi}}, {{ife}}).",
-    "slotsAtRisk": "{{name}} (Leitung Netzplanung): {{count}} Slots in {{airport}} werden zu wenig genutzt, um sie beim Saisonwechsel zu behalten (80/20-Regel)."
+    "slotsAtRisk": "{{name}} (Leitung Netzplanung): {{count}} Slots in {{airport}} werden zu wenig genutzt, um sie beim Saisonwechsel zu behalten (80/20-Regel).",
+    "subsidiaryHandover": "{{name}} hat das Zertifikat und übernimmt {{count}} unserer Strecken mit Flugzeugen und Crews.",
+    "subsidiaryHandoverKept": " Bei uns bleiben (ihre Flugzeuge fliegen auch andere Strecken): {{kept}}.",
+    "cabinRefurbished": "{{registration}}: Kabine beim großen Check erneuert (neue Sitze, Teppiche, Verkleidungen): {{amount}}. Für die Passagiere wirkt sie wieder neu.",
+    "brandFalling": "Leitung Produkt: Unsere Marke ist in drei Monaten von {{from}} auf {{to}} gefallen. Was sie am meisten nach unten zieht: {{drags}} (Bewertungspunkte pro Passagier)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1626,7 +1630,11 @@
       "startLoyalty": "Ein eigenes Vielfliegerprogramm starten, „{{name}}“: etwa {{share}} % der Fluggäste würden mitmachen, sobald es gewachsen ist.",
       "applyAlliance": "Beitritt zu {{alliance}} beantragen{{sponsorText}}: Zubringer, Verkauf und Vielflieger der Partner; der Beitritt dauert etwa ein Jahr.",
       "sponsorText": " (Pate: {{sponsor}})",
-      "signCodeshare": "Codeshare mit {{partner}} vereinbaren: deren Fluggäste steigen leichter auf deine Flüge um."
+      "signCodeshare": "Codeshare mit {{partner}} vereinbaren: deren Fluggäste steigen leichter auf deine Flüge um.",
+      "foundSubsidiary_one": "Eine {{model}}-Tochter gründen: Wir verlieren etwa {{loss}} pro Woche. Wie Lufthansa mit Eurowings oder Air France-KLM mit Transavia könnte eine eigene Airline mit eigenem Zertifikat, eigener Marke und Crews zu eigenen Bedingungen die Strecke fliegen, die als {{model}} mehr verdienen würde; unsere Marke, Crews und Umsteigeverbindungen bleiben, wie sie sind.",
+      "foundSubsidiary_other": "Eine {{model}}-Tochter gründen: Wir verlieren etwa {{loss}} pro Woche. Wie Lufthansa mit Eurowings oder Air France-KLM mit Transavia könnte eine eigene Airline mit eigenem Zertifikat, eigener Marke und Crews zu eigenen Bedingungen die {{count}} Strecken fliegen, die als {{model}} mehr verdienen würden; unsere Marke, Crews und Umsteigeverbindungen bleiben, wie sie sind.",
+      "refurbish_one": "Die Kabine von {{count}} {{type}} (etwa {{age}} Jahre alt) beim nächsten großen Check erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; eine neue hebt unsere Marke.",
+      "refurbish_other": "Die Kabinen von {{count}} {{type}} (im Schnitt {{age}} Jahre alt) bei ihren nächsten großen Checks erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; neue heben unsere Marke."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1741,7 +1749,11 @@
       "fuelMonthUsd": "Treibstoff pro Monat",
       "shockUsd": "30 % teurerer Treibstoff ein Jahr lang, ungesichert",
       "shockHedgedUsd": "… mit dieser Leiter",
-      "feeYearUsd": "Gebühren pro Jahr"
+      "feeYearUsd": "Gebühren pro Jahr",
+      "payCutDate": "Niedrigere Crew-Gehälter ab (Ende der Verträge)",
+      "certificateDate": "Zertifikat fertig",
+      "brandPoints": "Gewonnene Markenpunkte (über etwa ein Jahr)",
+      "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -1823,6 +1835,14 @@
         "hr": "Kommt zu dir: Lohnangebote an die Gewerkschaften.",
         "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden."
       }
+    },
+    "brandPart": {
+      "product": "Sitze und Service",
+      "age": "abgenutzte Kabinen",
+      "value": "Preise",
+      "crowd": "volle Flüge",
+      "disruption": "Verspätungen und Ausfälle",
+      "ground": "am Flughafen"
     }
   },
   "board": {

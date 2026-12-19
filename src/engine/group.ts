@@ -78,6 +78,8 @@ export interface FoundSubsidiaryPayload {
   model: ModelId;
   /** Starting capital in the parent's book currency. */
   capital: number;
+  /** The parent's routes it takes over when its certificate is ready. */
+  routes?: string[];
 }
 
 const usdToParent = (state: GameState, airline: Airline, usd: number) => convert(money(usd, 'USD'), airline.currency, state.fx).amount;
@@ -137,6 +139,7 @@ export function foundSubsidiary(state: GameState, world: EngineWorld, parentId: 
     parentRating: creditView(state, parent).rating,
   };
   const sub = state.airlines[id]!;
+  if (p.routes?.length) sub.handover = { routes: [...p.routes], at: certificateAt };
   sub.liveries = [defaultLivery(sub.colors, name, iata)];
   startModel(sub, p.model);
   state.finance[id] = newFinance(state.time);

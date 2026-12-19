@@ -11,7 +11,7 @@ import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { iataSeasonAt, seasonProblem } from './seasons';
 import { endWinter, parkForWinter, setSeasonalShare, subleaseForWinter, type WinterError } from './winter';
 import { SUMMER_LEASE_RENT } from '../data/winter';
-import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, removeLayout, setLayout, type LayoutError } from './layouts';
+import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
@@ -576,7 +576,7 @@ export interface ApplyPlan {
 /** Standard cabin layouts (2026-12-08): create or change one, remove it, give an aircraft one (refit now or at the
  * next heavy check; free before delivery). */
 export interface LayoutCommand {
-  type: 'SetLayout' | 'RemoveLayout' | 'AssignLayout';
+  type: 'SetLayout' | 'RemoveLayout' | 'AssignLayout' | 'RefurbishCabin';
   airlineId: string;
   payload: { id?: string; typeId?: string; name?: string; cabin?: CabinLayout; aircraftId?: string; layoutId?: string; when?: 'now' | 'atCheck' };
 }
@@ -1044,6 +1044,22 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (airline.cash.amount < convert(money(quote.costUsd, 'USD'), airline.currency, state.fx).amount) return fail('insufficientCash');
       const r = refitNow(state, a, l);
       postMessage(state, { airlineId: airline.id, kind: 'refitStarted', level: 'caution', params: { registration: a.registration, cabin: cabinCode(l.cabin), days: r.days, amount: Math.round(convert(money(r.costUsd, 'USD'), airline.currency, state.fx).amount), currency: airline.currency, until: a.refitUntil ?? state.time } });
+      return { ok: true, id: a.id };
+    }
+    case 'RefurbishCabin': {
+      const airline = state.airlines[command.airlineId];
+      const a = state.aircraft[command.payload.aircraftId ?? ''];
+      if (!airline) return fail('airlineUnknown');
+      if (!a || a.airlineId !== airline.id || a.status !== 'active') return fail('aircraftUnknown');
+      const when = command.payload.when === 'now' ? 'now' : 'atCheck';
+      if (when === 'now') {
+        if (inRefit(a, state.time)) return fail('inRefit');
+        if (grounded(a, state.time)) return fail('inCheck');
+        const q = refurbishQuote(getAircraftType(a.typeId), a.cabin, priceLevelAt(state.time));
+        if (airline.cash.amount < convert(money(q.costUsd, 'USD'), airline.currency, state.fx).amount) return fail('insufficientCash');
+      }
+      const r = refurbishCabin(state, airline, a, when);
+      if (r) postMessage(state, { airlineId: airline.id, kind: 'refitStarted', level: 'caution', params: { registration: a.registration, cabin: cabinCode(a.cabin), days: r.days, amount: Math.round(convert(money(r.costUsd, 'USD'), airline.currency, state.fx).amount), currency: airline.currency, until: a.refitUntil ?? state.time } });
       return { ok: true, id: a.id };
     }
     case 'SetSpare': {

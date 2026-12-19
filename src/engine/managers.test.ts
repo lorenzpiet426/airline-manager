@@ -345,7 +345,13 @@ describe('managers (8.3)', () => {
     // Twelve bad weeks (as a network airline flying holiday routes at low fares).
     for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.overhead += 400_000;
     hire(state, airlineId, 'network', 5);
+    // Not in the airline's first year (every start-up loses money while its routes grow).
     advance(state, world, simTime(2026, 6, 6));
+    expect(a().mgmt!.proposals.some((x) => x.target === 'model')).toBe(false);
+    a().foundedAt = state.time - 60 * 7 * DAY;
+    if (a().board) a().board!.since = a().foundedAt;
+    delete a().mgmt!.reviewed.model;
+    advance(state, world, simTime(2026, 7, 6));
     const p = a().mgmt!.proposals.find((x) => x.target === 'model' && (x.options ?? []).some((o) => o.kind === 'switchModel'));
     expect(p).toBeDefined();
     const options = (p!.options ?? []).filter((o) => o.kind === 'switchModel');
@@ -360,7 +366,51 @@ describe('managers (8.3)', () => {
     expect(Number(o.memo.facts.paybackWeeks)).toBeLessThanOrEqual(26);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, optionId: o.id } }).ok).toBe(true);
     expect(a().business!.model).toBe(o.params.model);
-  }, slow(180_000));
+    // Lower crew pay waits until today's wage agreements end, and the unions take it badly.
+    const ag = Object.values(a().labour?.agreements ?? {});
+    const pay = a().business!.pending.find((x) => x.lever === 'crewPay');
+    if (pay && ag.length) {
+      expect(pay.at).toBeGreaterThanOrEqual(Math.max(...ag.map((g) => g.until)));
+      expect(ag.every((g) => g.mood < 1)).toBe(true);
+    }
+  }, slow(240_000));
+
+  it('a big airline losing money gets a low-cost subsidiary proposed instead of turning its own brand into one', () => {
+    const { state, airlineId, a } = airline();
+    const dests = ['LEPA', 'LTAI', 'LGIR'];
+    grantRights(state, airlineId, [['AT', 'TR']]);
+    for (const [i, d] of dests.entries()) {
+      const id = i === 0 ? 'T2' : `T${i + 2}`;
+      state.aircraft[id] ??= { ...structuredClone(state.aircraft.T2!), id, registration: `OE-L${id}` };
+      expect(applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: d, aircraftId: '', frequency: 0, fareFactor: 0.9, flights: [{ aircraftId: id, dep: 7 * 60, days: DAYS_ALL, groundMin: 45 }] } }).ok).toBe(true);
+    }
+    // A fleet of 15 (the others fly elsewhere in a real airline; here they only count).
+    for (let i = 0; i < 12; i++) state.aircraft[`B${i}`] = { ...structuredClone(state.aircraft.T2!), id: `B${i}`, registration: `OE-LB${i}` };
+    advance(state, world, simTime(2026, 6, 1));
+    for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.overhead += 1_500_000;
+    a().foundedAt = state.time - 60 * 7 * DAY;
+    if (a().board) a().board!.since = a().foundedAt;
+    hire(state, airlineId, 'network', 5);
+    advance(state, world, simTime(2026, 6, 6));
+    const p = a().mgmt!.proposals.find((x) => x.target === 'model');
+    expect(p).toBeDefined();
+    const opts = p!.options ?? [p!];
+    expect(opts.some((o) => o.kind === 'switchModel' && ['lowcost', 'ultralowcost', 'leisure'].includes(String(o.params.model)))).toBe(false);
+    const subOpt = opts.find((o) => o.kind === 'foundSubsidiary');
+    expect(subOpt).toBeDefined();
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, ...(p!.options ? { optionId: subOpt!.id } : {}) } }).ok).toBe(true);
+    const sub = Object.values(state.airlines).find((x) => x.parentId === airlineId)!;
+    expect(sub).toBeDefined();
+    expect(a().business?.model ?? 'network').toBe('network');
+    // On the day its certificate is ready the subsidiary takes over the routes, with their aircraft and crews.
+    expect(sub.handover?.routes.length).toBeGreaterThan(0);
+    advance(state, world, sub.certificateAt! + 2 * DAY);
+    expect(sub.handover).toBeUndefined();
+    const subRoutes = Object.values(state.routes).filter((r) => r.airlineId === sub.id);
+    expect(subRoutes.length).toBeGreaterThan(0);
+    expect(Object.values(state.aircraft).some((x) => x.airlineId === sub.id)).toBe(true);
+    expect(Object.values(sub.crew!.stations).some((st) => st.cabin > 0)).toBe(true);
+  }, slow(480_000));
 });
 
 describe('managers work together (2026-12-13)', () => {

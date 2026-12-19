@@ -32,7 +32,8 @@ const emptySums = (): ExperienceSums => ({ pax: 0, product: 0, age: 0, value: 0,
 export function addExperience(rep: Reputation, experience: Partial<Record<CabinClass, ExperienceSums>>): void {
   for (const cls of CLASSES) {
     const e = experience[cls];
-    if (!e || e.pax <= 0) continue;
+    // Disruption and ground points come on their own (no passengers of their own: they belong to the week's flights).
+    if (!e || (e.pax <= 0 && !e.disruption && !e.ground)) continue;
     const w = (rep.week[cls] ??= emptySums());
     w.pax += e.pax;
     w.product += e.product;
@@ -43,6 +44,9 @@ export function addExperience(rep: Reputation, experience: Partial<Record<CabinC
     if (e.ground) w.ground = (w.ground ?? 0) + e.ground;
   }
 }
+
+/** Rating points for a cabin of this age (2026-12-19): new-looking (≤ 5 years) +2, tired after 15 years. */
+export const cabinAgePoints = (years: number): number => (years <= 5 ? 2 : -Math.min(5, 0.3 * Math.max(0, years - 15)));
 
 /** Average rating (0–100) of a week's passengers in one class: 60 = as expected. */
 export function ratingOf(e: ExperienceSums): number {

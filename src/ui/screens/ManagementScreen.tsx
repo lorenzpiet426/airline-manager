@@ -74,11 +74,13 @@ export function useProposalText() {
     }
     if (p.kind === 'unbundle') return t('mgmt.proposal.unbundle', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
+    if (p.kind === 'foundSubsidiary') return t('mgmt.proposal.foundSubsidiary', { model: t(`business.model.${q.model}`), count: Number(q.routes), loss: fmt(Number(q.loss)) });
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
     if (p.kind === 'winterPlan') {
       const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
     }
+    if (p.kind === 'refurbish') return t('mgmt.proposal.refurbish', { type: q.type, count: Number(q.count), age: Number(q.age) });
     if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
     if (p.kind === 'charterBid') {
       const kind = String(q.kind);
@@ -233,6 +235,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key === 'how') return t(`mgmt.how.${v}`);
     if (key === 'strategy') return t(`mgmt.strategy.${v}`);
     if (key === 'season') return t(`season.only.${v}`);
+    if (key === 'payCutDate' || key === 'certificateDate') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'lastDelivery') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'fuelPerSeat') return `${formatNumber(language, Number(v), 1)} kg`;
     if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;

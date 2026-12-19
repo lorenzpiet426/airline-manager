@@ -2653,3 +2653,18 @@ the ranking's lucky draw). The ranking itself is unchanged (still 75 % of a posi
 "Earned" counts seasonal routes' weeks in their season only (× ≈ 0.58 summer, 0.42 winter for the year). Routes mostly
 earn more than forecast later: the planners expect rivals to defend and answer fares, which they often can't (slots,
 crews). Single routes still miss by 2× either way (Vienna–Lagos forecast $66 k, earned $5 k).
+
+## Realism check of how the game is run (2026-12-19)
+Throw-away probes (src/probe, not committed), seed 11, every head of department hired (3 stars), proposals approved.
+- **Business-model advice, A/B** (copy of the game at the proposal; one copy takes it, the other declines; 26 weeks
+  on): before the fix every start-up got it in month 3; Vienna −€273 k, Berlin −€160 k, Madrid −€78 k a week vs
+  declining, one +€250 k; the forecasts counted crew pay cuts with no union and crew-hour savings while nobody was let
+  go. After: no advice in the first year, a whole year judged: Berlin (low-cost, forecast +$148 k) +€378 k a week,
+  Vienna (regional, +$107 k) +€330 k; Rome profitable, never told; Madrid offered a low-cost subsidiary for 7 routes.
+- **Reputation by part** (economy, points per passenger): Austrian before: seat −5 (29" counted as tight), age −4.5
+  (airframe 17 years), value −1 → 61 → 51 in nine months; start-ups 60 → 54–55. Rivals stay at 64 (network) / 56
+  (low-cost). After: Austrian 62 → 57.5 (steady from June; before the on-time fix), Vienna start-up ≈ 61, Barcelona
+  low-cost ≈ 58.
+- Also seen (later steps): new airlines with 16–65 pilots per aircraft (HR never reduces crews), heads of cargo leasing
+  freighters for low-cost and 2-aircraft airlines, aircraft flying 3–8 h a day, a December takeover keeping its winter
+  timetable all year, a Barcelona low-cost start-up at €164 a passenger (Vueling ≈ €90).

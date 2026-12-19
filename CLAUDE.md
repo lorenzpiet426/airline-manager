@@ -689,6 +689,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-19 | **Turn-based games show weeks, not yesterday**: Ops shows the last 7 days (flights, on time, cancellations by reason, delay causes, worst routes) and the next 7 (arrivals, checks, lease ends, tenders, strikes, wage agreements ending, the meeting, the board's review); a second button next to "End week" **plays on to the next monthly management meeting** (2nd of the month) and opens its report | Owner: "I always press next week and see daily stats from yesterday"; the week often ends a few days after the meeting. "Play until something needs me" may follow |
 | 2026-12-19 | **"Play on" until something needs you** (turn-based): the game runs day by day and stops on the first day with a chosen reason: warnings (not single technical failures or a strike's daily cancellations), new proposals waiting for an OK, the board, unions, fleet events (arrivals, leases ending within 2 months, failed plans), optionally tenders closing within 3 days without a bid and the monthly meeting; at most 4/8/13/26 weeks (default 13); a report of the days played names the reasons and their messages; Stop button | Owner chose to build it after the weekly view; reasons and limits chosen in Settings per device |
 | 2026-12-19 | **Delegation of authority** (owner: "make this realistic"): a 4th level **"within limits"** (default for new games; old games' "after my OK" departments move to it once): the department's day-to-day decisions alone (fares, buckets, seat limits, overbooking, freight rates, retiming, tail swaps, day patterns, slot requests, crew planning, gates, refits with the next check, hedging within the policy, permits, repaying dear loans), **always to the CEO** (new/closed routes, bases, aircraft lease/buy/order/sell/return/extend, freighters, model change/unbundling, wage offers, alliances, codeshares, loyalty programme, hangar, lounges, loans/bonds, sale-and-leaseback, dividends, winter plans), the rest alone up to a **limit of 0.03 / 0.1 / 0.3 % of yearly revenue** per department (tight/standard/wide, US$ 50k … 10 m) on the yearly effect; "after my OK" still sends everything | Real airlines' delegation-of-authority tables; the inbox held 7–8 proposals a week (mostly fare tweaks) and stopped "Play on" every Monday |
+| 2026-12-19 | **Business-model advice like reality**: no model review in an airline's (or a new CEO's) first year; judged on a January and a July week; crew savings only as they really come (more hours each = surplus let go with severance; lower pay only after today's wage agreements end, and a planned pay cut sours the unions); airlines with ≥ 15 aircraft or ≥ 15 % connecting passengers (or an owner who refuses) get a **low-cost/leisure subsidiary** proposed instead of switching the main brand, which takes over the routes that would earn more, with their aircraft and crews, on the day its certificate is ready | Owner: "I always get asked to switch to low cost"; an A/B test from the moment of the advice: 3 of 4 switches earned €78–273 k a week less than declining (proposed in month 3, crew savings that never came); after the fix the two switches proposed earned +€330–378 k a week |
+| 2026-12-19 | **Fair reputation**: Europe's usual 29" economy pitch is "as expected", passengers judge the cabin's age (refurbished = new, tired after 15 years) rather than the airframe's, flights feel crowded from 90 % (was 85 %), on-time arrivals count +1.5; fixed: delays had never reached the reputation | Owner: "my reputation is always going down"; every airline sank 5–10 points a year (Austrian 61 → 51 in nine months) while rivals keep fixed values (network 64, low-cost 56); now a start-up network airline ≈ 61, low-cost ≈ 58, Austrian ≈ 58 |
+| 2026-12-19 | **Head of product looks after the brand**: counts what a brand point is worth (all routes with the brand 2 points higher) in its meal and Wi-Fi advice, proposes **cabin refurbishments** (same layout, half the price of all-new seats, with the next heavy checks) for cabins over 15 years, and warns when the brand fell ≥ 1.5 points in a quarter, naming what pulls it down | Owner: "I would love the product manager to do more" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2048,6 +2051,24 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-19 — Session 137 (realism check: business-model advice, reputation, head of product) ✅
+- Owner asked for a realism check of how the game is run. Probes (src/probe, not committed): 11 airlines on four
+  continents for a year; an A/B test of the business-model advice; reputation by rating part. Findings in DATA_SOURCES
+  "Realism check of how the game is run". Owner chose to fix in order: advice, reputation, product, HR surplus, cargo
+  head and the model, takeover seasons.
+- `managers.ts` `modelReview`: `MODEL_FIRST_WEEKS`, whole-year dates, crew savings split (hours = severance, pay =
+  after `agreementsEnd`, fact `payCutDate`), `foundSubsidiary` option (`MODEL_SUBSIDIARY_*`, `freeCodes`, CEO kind) with
+  `FoundSubsidiaryPayload.routes` → `Airline.handover` → `handover.ts` `subsidiaryHandovers` (routes, aircraft, crews
+  move on certificate day; message `subsidiaryHandover`). `businessModel.ts` `setLever`: crew pay cuts wait for the
+  agreements' end, `PAY_CUT_MOOD`.
+- Reputation: `expectedScore` Y short 58.5 (29"), `cabinAgePoints` on `PlannedFlight.cabinAgeYears` (`Aircraft.cabinYear`
+  set by refits), crowd from 90 %, `ON_TIME_EXPERIENCE` (delays.ts), `addExperience` keeps disruption/ground entries
+  without passengers (bug: delays never counted). Test `reputation.test.ts`.
+- Product: `RefurbishCabin` command (`refurbishCabin`, `refurbishQuote`, `REFURBISH_SHARE`, `Aircraft.refurbishAtCheck`,
+  message `cabinRefurbished`), `brandPointUsd`, `brandDrags`, `brandReview` (warning `brandFalling`, quarterly
+  `refurbish` proposals), `routesScore` counts the brand; `routeOutlook` returns `ratingPax/ratingSum`. Tests in
+  layouts.test.ts and managers.test.ts.
 
 ### 2026-12-19 — Session 136 (delegation of authority) ✅
 - `src/data/managers.ts`: `Delegation` + `'limits'`, `OWN_KINDS`, `CEO_KINDS`, `AUTHORITY_SHARE`, bounds. `managers.ts`:

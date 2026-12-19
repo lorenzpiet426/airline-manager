@@ -79,6 +79,9 @@ import {
 import { strikeCancelsPair } from "./unions";
 import type { EngineWorld } from "./world";
 import { badness, deiceUsd, flightWeather, weatherOn } from "./weather";
+
+/** Rating points of a passenger who arrived on time (−6 an hour late, −20 diverted, −40 cancelled overnight). */
+const ON_TIME_EXPERIENCE = 1.5;
 import { WX_CANCEL_CARE_EUR } from "../data/weather";
 
 const EU261_FROM_DAY = "2005-02-17";
@@ -504,6 +507,8 @@ function settleDay(
     let eur = 0;
     let unhappy = 0;
     let pax = 0;
+    // Arriving on time is noticed too (2026-12-19): reviews praise punctual airlines, not only blame late ones.
+    let happy = 0;
     for (const f of list) {
       if (f.status === "cancelled" && f.reason !== "curfew" && f.reason !== "weather" && f.reason !== "crewDuty" && f.reason !== "lateAircraft") continue;
       const eurBefore = eur;
@@ -534,6 +539,7 @@ function settleDay(
         eur += people * (careEur(12) + comp);
         unhappy += people * 40;
       } else {
+        if (f.status === "ok" && f.arrDelay <= ON_TIME_MIN) happy += people * ON_TIME_EXPERIENCE;
         eur += Math.max(0, f.depDelay) * DELAY_COST_EUR_MIN * (seats / 150);
         if (f.depDelay >= CARE_FROM_MIN) eur += people * MEAL_EUR;
         if (f.arrDelay >= COMPENSATION_FROM_MIN) eur += people * comp;
@@ -599,7 +605,7 @@ function settleDay(
       bookPnl(state, airlineId, "disruption", cost);
     }
     const rep = state.reputation[airlineId];
-    if (rep && pax > 0 && unhappy > 0)
+    if (rep && pax > 0 && (unhappy > 0 || happy > 0))
       addExperience(rep, {
         Y: {
           pax: 0,
@@ -607,7 +613,7 @@ function settleDay(
           age: 0,
           value: 0,
           crowd: 0,
-          disruption: -unhappy,
+          disruption: happy - unhappy,
         },
       });
   }

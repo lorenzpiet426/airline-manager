@@ -15,7 +15,7 @@ import { failureStarts, finishCheck, hangarReady } from './maintenance';
 import { money } from './money';
 import { dailyStep } from './operations';
 import type { GameState, ScheduledEvent } from './state';
-import { daysInMonth, MINUTES_PER_DAY, startOfNextMonth, type SimTime } from './time';
+import { daysInMonth, MINUTES_PER_DAY, startOfNextMonth, yearOf, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
 /** The world a game sees at its current time (historical games: the airports and carriers of that date). */
@@ -61,6 +61,7 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
       const aircraft = state.aircraft[event.aircraftId];
       if (aircraft?.refitUntil === state.time) {
         delete aircraft.refitUntil;
+        aircraft.cabinYear = yearOf(state.time);
         postMessage(state, { airlineId: aircraft.airlineId, kind: 'refitDone', level: 'normal', params: { registration: aircraft.registration } });
       }
       break;

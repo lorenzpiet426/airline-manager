@@ -341,7 +341,8 @@ export function seatScore(product: SeatProduct, pitch: number, t: number): numbe
 
 /** What passengers expect of a class today (a seat at this score is "as expected"). */
 export function expectedScore(cls: CabinClass, t: number): number {
-  return { Y: lerp(62, 54, t), W: 72, J: lerp(70, 84, t), F: 92 }[cls];
+  // Economy short-haul: 29" is Europe's usual pitch today (Lufthansa, Austrian, easyJet 29", Ryanair 30").
+  return { Y: lerp(58.5, 54, t), W: 72, J: lerp(70, 84, t), F: 92 }[cls];
 }
 
 /** How strongly a better or worse seat changes the choice. */

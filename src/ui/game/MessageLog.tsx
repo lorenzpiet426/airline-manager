@@ -162,6 +162,13 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.occCover', p);
       case 'managementMeeting':
         return t('msg.managementMeeting', { issues: Number(p.issues), waiting: Number(p.waiting) });
+      case 'cabinRefurbished':
+        return t('msg.cabinRefurbished', { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
+      case 'brandFalling': {
+        const drags = String(p.drags ?? '').split(',').filter(Boolean);
+        const points = String(p.points ?? '').split(',');
+        return t('msg.brandFalling', { from: p.from, to: p.to, drags: drags.map((d, i) => `${t(`mgmt.brandPart.${d}`)} (${points[i]})`).join(', ') || '—' });
+      }
       case 'layoutRefit':
         return t('msg.layoutRefit', { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       // Charter and ACMI (Phase 11.4).
@@ -416,6 +423,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       // Own subsidiaries (Phase 11.3)
       case 'subsidiaryFounded':
         return t('msg.subsidiaryFounded', { name: p.name, hub: p.hub, capital: formatMoney(language, { amount: Number(p.capital), currency: String(p.currency) }), date: date(p.date) });
+      case 'subsidiaryHandover':
+        return t('msg.subsidiaryHandover', { name: p.name, count: Number(p.count) }) + (p.kept ? t('msg.subsidiaryHandoverKept', { kept: p.kept }) : '');
       case 'certificateReady':
         return t('msg.certificateReady', p);
       case 'groupTransfer':
