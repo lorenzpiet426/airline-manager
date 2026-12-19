@@ -688,6 +688,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-13 | **Managers for every part of the game** (owner: "I always just get fare adjustments or time changes"): build order **1 revenue: fare buckets + seat limits** ✅ (+ head of product's onboard advice every month) → **2 charter** ✅: an optional **head of charter and wet-lease sales** (9th department, like real leisure airlines' charter teams; without one the head of revenue answers occasional requests, less well) → **3 cargo** ✅: freighters + contracts + the sales agent's advice → **4 finance** ✅: a new head of finance (loans, hedging, permits, dividends, cash) → **5 hub, loyalty, alliances** ✅ (lounges, gates, slots, loyalty programme, codeshares) | Owner chose all areas; charter "make it realistic" |
 | 2026-12-19 | **Turn-based games show weeks, not yesterday**: Ops shows the last 7 days (flights, on time, cancellations by reason, delay causes, worst routes) and the next 7 (arrivals, checks, lease ends, tenders, strikes, wage agreements ending, the meeting, the board's review); a second button next to "End week" **plays on to the next monthly management meeting** (2nd of the month) and opens its report | Owner: "I always press next week and see daily stats from yesterday"; the week often ends a few days after the meeting. "Play until something needs me" may follow |
 | 2026-12-19 | **"Play on" until something needs you** (turn-based): the game runs day by day and stops on the first day with a chosen reason: warnings (not single technical failures or a strike's daily cancellations), new proposals waiting for an OK, the board, unions, fleet events (arrivals, leases ending within 2 months, failed plans), optionally tenders closing within 3 days without a bid and the monthly meeting; at most 4/8/13/26 weeks (default 13); a report of the days played names the reasons and their messages; Stop button | Owner chose to build it after the weekly view; reasons and limits chosen in Settings per device |
+| 2026-12-19 | **Delegation of authority** (owner: "make this realistic"): a 4th level **"within limits"** (default for new games; old games' "after my OK" departments move to it once): the department's day-to-day decisions alone (fares, buckets, seat limits, overbooking, freight rates, retiming, tail swaps, day patterns, slot requests, crew planning, gates, refits with the next check, hedging within the policy, permits, repaying dear loans), **always to the CEO** (new/closed routes, bases, aircraft lease/buy/order/sell/return/extend, freighters, model change/unbundling, wage offers, alliances, codeshares, loyalty programme, hangar, lounges, loans/bonds, sale-and-leaseback, dividends, winter plans), the rest alone up to a **limit of 0.03 / 0.1 / 0.3 % of yearly revenue** per department (tight/standard/wide, US$ 50k … 10 m) on the yearly effect; "after my OK" still sends everything | Real airlines' delegation-of-authority tables; the inbox held 7–8 proposals a week (mostly fare tweaks) and stopped "Play on" every Monday |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2047,6 +2048,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-19 — Session 136 (delegation of authority) ✅
+- `src/data/managers.ts`: `Delegation` + `'limits'`, `OWN_KINDS`, `CEO_KINDS`, `AUTHORITY_SHARE`, bounds. `managers.ts`:
+  `authorityOf`, `authorityLimitUsd` (last 12 months' revenue, else 13 weeks × 52), `decidesAlone` (used by `propose`
+  and `proposeChoice`: alone = applied and recorded like "decide alone"); defaults `limits` (`authorityV` 1), old games'
+  `approve` → `limits` once in the daily step; HR within limits plans crews itself; takeover heads within limits.
+  `SetDelegation.limit`, `Management.limits`. Test `authority.test.ts`; overbooking/treasury tests set `approve`.
+- Management: "Within limits" level with Tight/Standard/Wide and their amounts, what the department decides alone and
+  what comes to you (EN/DE); glossary "Delegation" updated. Austrian: standard limit ≈ €1.8 m a year.
 
 ### 2026-12-19 — Session 135 ("Play on until something needs you") ✅
 - `src/engine/playOn.ts` (pure): `STOP_KINDS`, `DEFAULT_STOPS`, `PLAY_WEEKS`, `markPlay` (group's last message, proposals

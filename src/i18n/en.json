@@ -1490,12 +1490,14 @@
     "level": {
       "advise": "Advise",
       "approve": "After my OK",
-      "auto": "Decide alone"
+      "auto": "Decide alone",
+      "limits": "Within limits"
     },
     "levelNote": {
       "advise": "Proposals appear as advice only. You make every change yourself.",
-      "approve": "Proposals wait in the inbox until you approve or decline them (also while you are away).",
-      "auto": "The head decides alone and reports it, also while you are away in real-clock games."
+      "approve": "Every proposal waits in the inbox until you approve or decline it, even small fare changes (also while you are away).",
+      "auto": "The head decides alone and reports it, also while you are away in real-clock games.",
+      "limits": "Like a real airline's delegation of authority: the head makes the department's day-to-day decisions and others up to a limit alone and reports them (week in review, management meeting); big and hard-to-undo decisions wait for you."
     },
     "showCandidates_one": "Show {{count}} candidate",
     "showCandidates_other": "Show {{count}} candidates",
@@ -1790,7 +1792,38 @@
     "headhuntRunning": "A headhunter is searching: candidates around {{date}}.",
     "noHeadCargo": "No head: {{name}} sells your freight space for a commission, as small airlines do. Hire a head of cargo to sell it yourself.",
     "noHeadCharter": "No head: the head of revenue answers one request a week (if you have one), judging less well. Hire a head of charter sales to look at all of them.",
-    "noHeadCargoGroup": "No head: {{name}}, the group’s cargo company, sells your freight space at its standard rates. A head of cargo would set your own rates."
+    "noHeadCargoGroup": "No head: {{name}}, the group’s cargo company, sells your freight space at its standard rates. A head of cargo would set your own rates.",
+    "authority": {
+      "limit": "Limit",
+      "tight": "Tight",
+      "standard": "Standard",
+      "wide": "Wide",
+      "upTo": "Also decides alone: other decisions worth up to {{amount}} a year (more or less result). Standard = about 0.1 % of your yearly revenue.",
+      "own": {
+        "network": "Decides alone: moving flights to other times or aircraft, tail swaps, day patterns, slot requests.",
+        "revenue": "Decides alone: fares, fare buckets and seat limits, overbooking (within the pricing policy).",
+        "charter": "Decides alone: bids for charter and wet-lease requests up to the limit.",
+        "cargo": "Decides alone: freight rates on your routes.",
+        "fleet": "Decides alone: smaller fleet changes up to the limit.",
+        "product": "Decides alone: cabin refits with the next heavy check; service changes up to the limit.",
+        "maintenance": "Decides alone: planning checks within the maintenance programme.",
+        "operations": "Decides alone: everything on the day (ops control).",
+        "hr": "Decides alone: crew planning, hiring and training within the plan.",
+        "finance": "Decides alone: hedging within the policy, permits, repaying expensive loans early."
+      },
+      "ceo": {
+        "network": "Comes to you: new routes, closing routes, new bases, freighter routes.",
+        "revenue": "Comes to you: changing the business model or unbundling fares, a frequent-flyer programme.",
+        "charter": "Comes to you: bids worth more than the limit a year.",
+        "cargo": "Comes to you: leasing or converting freighters, opening or closing freighter routes.",
+        "fleet": "Comes to you: leasing, buying, ordering, selling or returning aircraft, extending leases, winter plans.",
+        "product": "Comes to you: lounges, refits now and changes worth more than the limit.",
+        "maintenance": "Comes to you: building a hangar.",
+        "operations": "Comes to you: nothing; ops control decides on the day.",
+        "hr": "Comes to you: wage offers to the unions.",
+        "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends."
+      }
+    }
   },
   "board": {
     "title": "Departures today",
@@ -5117,8 +5150,8 @@
       },
       "delegation": {
         "name": "Delegation",
-        "short": "How much a manager may decide: only advise, act after your OK, or decide alone.",
-        "real": "Good managers make fewer mistakes; letting them decide saves you time."
+        "short": "How much a manager may decide: only advise, act after your OK, decide within limits, or decide alone.",
+        "real": "Real airlines write a \"delegation of authority\": revenue managers change fares every day on their own, while new routes, aircraft and union deals go to the CEO, and the biggest (aircraft orders, loans, takeovers) to the board."
       },
       "fareBuckets": {
         "name": "Booking classes (fare buckets)",

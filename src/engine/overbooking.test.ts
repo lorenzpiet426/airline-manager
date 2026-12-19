@@ -94,6 +94,8 @@ describe('no-shows and overbooking', () => {
     c.skill = 5;
     expect(hireManager(state, world, id, c.id)).toBeNull();
     const head = airline.mgmt!.heads.revenue!;
+    // Every change waits for the OK here, so the proposals can be checked (within limits, overbooking is the department's own).
+    airline.mgmt!.delegation.revenue = 'approve';
     state.routes.R2 = { ...state.routes.R1!, id: 'R2', destinationId: 'EGLL' } as Route;
     const fin = state.finance[id]!;
     fin.history = [0, 1, 2, 3].map((i) => {

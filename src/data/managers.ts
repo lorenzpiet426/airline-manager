@@ -5,7 +5,35 @@
 
 export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product' | 'cargo' | 'charter' | 'finance';
 export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'charter', 'cargo', 'fleet', 'product', 'maintenance', 'operations', 'hr', 'finance'];
-export type Delegation = 'advise' | 'approve' | 'auto';
+/** advise = advice only; approve = every decision waits for the CEO's OK; limits = a delegation of authority like real
+ * airlines' (2026-12-19: the department's own day-to-day decisions and others up to a limit alone, the rest to the
+ * CEO); auto = everything alone. */
+export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
+
+/**
+ * Delegation of authority (2026-12-19). Every airline has a written table of who may decide what, mostly by money and by
+ * how hard a decision is to undo. Revenue management changes fares and seat limits every day within a pricing policy;
+ * schedulers move flights, ops and HR plan within their budgets; new routes, closures, aircraft, bases, union deals,
+ * borrowing, alliances and the business model go to the CEO and executive committee (and the biggest on to the board).
+ * Kinds not listed are decided alone up to a limit on their yearly effect.
+ */
+export const OWN_KINDS: ReadonlySet<string> = new Set([
+  'fares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
+  'moveAircraft', 'splitDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
+  'financePermits', 'financeRepay',
+]);
+export const CEO_KINDS: ReadonlySet<string> = new Set([
+  'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
+  'sellAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
+  'switchModel', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
+  'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'winterPlan',
+]);
+/** The limit per department: a share of the airline's yearly revenue (effect a year, either way), within bounds. A
+ * department head at a mid-size European airline signs off roughly €0.5–3 m. */
+export type AuthorityLimit = 'tight' | 'standard' | 'wide';
+export const AUTHORITY_SHARE: Readonly<Record<AuthorityLimit, number>> = { tight: 0.0003, standard: 0.001, wide: 0.003 };
+export const AUTHORITY_MIN_USD = 50_000;
+export const AUTHORITY_MAX_USD = 10_000_000;
 
 /** What a manager is especially good at (decisions matching it are judged better). */
 export const SPECIALTIES: Readonly<Record<Department, readonly string[]>> = {

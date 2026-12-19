@@ -30,7 +30,7 @@ import type { HedgePolicy } from '../data/hedging';
 import type { Tier } from '../data/loyalty';
 import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
 import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
-import type { Delegation, Department } from '../data/managers';
+import type { AuthorityLimit, Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
 import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
@@ -399,7 +399,8 @@ export interface FireManager {
 export interface SetDelegation {
   type: 'SetDelegation';
   airlineId: string;
-  payload: { dept: Department; level: Delegation };
+  /** With `limit`, the department's authority limit when it decides within limits (2026-12-19). */
+  payload: { dept: Department; level: Delegation; limit?: AuthorityLimit };
 }
 export interface ApproveProposal {
   type: 'ApproveProposal';
@@ -1184,8 +1185,8 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
           : command.type === 'FireManager'
             ? fireManager(state, world, command.airlineId, command.payload.dept)
             : command.type === 'SetDelegation'
-              ? (setDelegation(state, command.airlineId, command.payload.dept, command.payload.level) ??
-                (command.payload.dept === 'hr' && command.payload.level === 'auto' && airline.crew ? (planCrew(state, world, command.airlineId), null) : null))
+              ? (setDelegation(state, command.airlineId, command.payload.dept, command.payload.level, command.payload.limit) ??
+                (command.payload.dept === 'hr' && (command.payload.level === 'auto' || command.payload.level === 'limits') && airline.crew ? (planCrew(state, world, command.airlineId), null) : null))
               : declineProposal(state, command.airlineId, command.payload.id);
       return error ? fail(error) : { ok: true };
     }

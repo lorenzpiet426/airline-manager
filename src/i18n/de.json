@@ -1490,12 +1490,14 @@
     "level": {
       "advise": "Beraten",
       "approve": "Nach meinem OK",
-      "auto": "Selbst entscheiden"
+      "auto": "Selbst entscheiden",
+      "limits": "Im Rahmen"
     },
     "levelNote": {
       "advise": "Vorschläge erscheinen nur als Rat. Jede Änderung machst du selbst.",
-      "approve": "Vorschläge warten im Posteingang, bis du sie genehmigst oder ablehnst (auch während du weg bist).",
-      "auto": "Die Leitung entscheidet selbst und meldet es, auch während du in Echtzeit-Spielen weg bist."
+      "approve": "Jeder Vorschlag wartet im Posteingang, bis du ihn genehmigst oder ablehnst, auch kleine Tarifänderungen (auch während du weg bist).",
+      "auto": "Die Leitung entscheidet selbst und meldet es, auch während du in Echtzeit-Spielen weg bist.",
+      "limits": "Wie die Zeichnungsbefugnisse einer echten Airline: die Leitung trifft die laufenden Entscheidungen der Abteilung und andere bis zu einer Grenze allein und berichtet darüber (Wochenrückblick, Managementbesprechung); große und schwer umkehrbare Entscheidungen warten auf dich."
     },
     "showCandidates_one": "{{count}} Bewerbung zeigen",
     "showCandidates_other": "{{count}} Bewerbungen zeigen",
@@ -1790,7 +1792,38 @@
     "headhuntRunning": "Ein Headhunter sucht: Bewerbungen um den {{date}}.",
     "noHeadCargo": "Keine Leitung: {{name}} verkauft deinen Frachtraum gegen Provision, wie bei kleinen Airlines. Stell eine Frachtleitung ein, um selbst zu verkaufen.",
     "noHeadCharter": "Keine Leitung: die Leitung Revenue Management beantwortet eine Anfrage pro Woche (falls du eine hast) und urteilt schlechter. Stell eine Leitung Charter-Verkauf ein, um alle anzuschauen.",
-    "noHeadCargoGroup": "Keine Leitung: {{name}}, die Frachtgesellschaft des Konzerns, verkauft deinen Frachtraum zu ihren Standardraten. Eine Frachtleitung würde eigene Raten festlegen."
+    "noHeadCargoGroup": "Keine Leitung: {{name}}, die Frachtgesellschaft des Konzerns, verkauft deinen Frachtraum zu ihren Standardraten. Eine Frachtleitung würde eigene Raten festlegen.",
+    "authority": {
+      "limit": "Grenze",
+      "tight": "Eng",
+      "standard": "Standard",
+      "wide": "Weit",
+      "upTo": "Entscheidet außerdem allein: andere Entscheidungen bis {{amount}} im Jahr (mehr oder weniger Ergebnis). Standard = etwa 0,1 % deines Jahresumsatzes.",
+      "own": {
+        "network": "Entscheidet allein: Flüge auf andere Zeiten oder Flugzeuge legen, Flugzeugtausch, Verkehrstage, Slotanträge.",
+        "revenue": "Entscheidet allein: Tarife, Buchungsklassen und Sitzkontingente, Überbuchung (im Rahmen der Preispolitik).",
+        "charter": "Entscheidet allein: Angebote für Charter- und Wet-Lease-Anfragen bis zur Grenze.",
+        "cargo": "Entscheidet allein: Frachtraten auf deinen Strecken.",
+        "fleet": "Entscheidet allein: kleinere Flottenänderungen bis zur Grenze.",
+        "product": "Entscheidet allein: Kabinenumbauten mit dem nächsten großen Check; Serviceänderungen bis zur Grenze.",
+        "maintenance": "Entscheidet allein: Planung der Checks im Wartungsprogramm.",
+        "operations": "Entscheidet allein: alles am Tag selbst (Einsatzsteuerung).",
+        "hr": "Entscheidet allein: Crewplanung, Einstellungen und Schulungen im Rahmen des Plans.",
+        "finance": "Entscheidet allein: Absicherung im Rahmen der Richtlinie, Emissionsrechte, vorzeitige Tilgung teurer Kredite."
+      },
+      "ceo": {
+        "network": "Kommt zu dir: neue Strecken, Streckenschließungen, neue Basen, Frachterstrecken.",
+        "revenue": "Kommt zu dir: Wechsel des Geschäftsmodells oder Entbündelung der Tarife, ein Vielfliegerprogramm.",
+        "charter": "Kommt zu dir: Angebote, die mehr als die Grenze im Jahr wert sind.",
+        "cargo": "Kommt zu dir: Frachter leasen oder umbauen, Frachterstrecken eröffnen oder schließen.",
+        "fleet": "Kommt zu dir: Flugzeuge leasen, kaufen, bestellen, verkaufen oder zurückgeben, Leasingverlängerungen, Winterpläne.",
+        "product": "Kommt zu dir: Lounges, sofortige Umbauten und Änderungen über der Grenze.",
+        "maintenance": "Kommt zu dir: Bau eines Hangars.",
+        "operations": "Kommt zu dir: nichts; die Einsatzsteuerung entscheidet am Tag selbst.",
+        "hr": "Kommt zu dir: Lohnangebote an die Gewerkschaften.",
+        "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden."
+      }
+    }
   },
   "board": {
     "title": "Abflüge heute",
@@ -5117,8 +5150,8 @@
       },
       "delegation": {
         "name": "Delegation",
-        "short": "Wie viel ein Manager entscheiden darf: nur beraten, nach deinem OK handeln oder allein entscheiden.",
-        "real": "Gute Manager machen weniger Fehler; sie allein entscheiden zu lassen spart dir Zeit."
+        "short": "Wie viel ein Manager entscheiden darf: nur beraten, nach deinem OK handeln, im Rahmen entscheiden oder allein entscheiden.",
+        "real": "Echte Airlines legen Zeichnungsbefugnisse fest: das Revenue Management ändert Tarife täglich selbst, neue Strecken, Flugzeuge und Tarifverträge gehen an den CEO, die größten (Flugzeugbestellungen, Kredite, Übernahmen) an den Aufsichtsrat."
       },
       "fareBuckets": {
         "name": "Buchungsklassen",

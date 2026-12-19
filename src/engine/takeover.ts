@@ -176,7 +176,7 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   const realAgreement = simTime(2026, 12, 31);
   ensureLabour(state, world, scenario.realId === 'AUA' && state.time >= simTime(2024, 6, 1) && state.time < realAgreement ? { AT: realAgreement } : undefined);
   // Its heads of department (Phase 8.3): fares and the fleet proposed for the player's OK, the network as advice.
-  appointHeads(state, world, id, { hr: 'auto', revenue: 'approve', network: 'advise', fleet: 'approve', maintenance: 'approve' });
+  appointHeads(state, world, id, { hr: 'limits', revenue: 'limits', network: 'limits', fleet: 'limits', maintenance: 'limits' });
   // Its group's frequent-flyer programme (Phase 9.4).
   if (scenario.loyalty && yearOf(state.time) >= scenario.loyalty.from) joinPartnerProgramme(state, id, scenario.loyalty.name);
   // Its owner's backing for lenders (Phase 10.1).

@@ -37,6 +37,8 @@ function airline(start: number, revenue: number, costs: number, cashEur: number)
   const c = addCandidate(state, world, a, 'finance');
   c.skill = 4;
   expect(applyCommand(state, world, { type: 'HireManager', airlineId: id, payload: { candidateId: c.id } }).ok).toBe(true);
+  // Every decision waits for the OK here, so the proposals can be checked (within limits, repaying and hedging are the treasury's own).
+  a.mgmt!.delegation.finance = 'approve';
   return { state, id, airline: a };
 }
 

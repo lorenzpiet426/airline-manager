@@ -4,9 +4,9 @@ import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AskPanel, AskReasons } from '../management/AskPanel';
-import { DEPARTMENTS, type Delegation, type Department } from '../../data/managers';
-import type { CommandError } from '../../engine/commands';
-import { candidateOutlook, headhuntFeeUsd, leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
+import { DEPARTMENTS, type AuthorityLimit, type Delegation, type Department } from '../../data/managers';
+import type { Command, CommandError } from '../../engine/commands';
+import { authorityLimitUsd, candidateOutlook, headhuntFeeUsd, leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
 import { convert, money } from '../../engine/money';
 import type { Airline, GameState, Manager, Opinion, PackagePart, Proposal, ProposalOption, TimetableChangeView } from '../../engine/state';
 import { toDate } from '../../engine/time';
@@ -445,10 +445,11 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
           <Segmented<Delegation>
             label={t('mgmt.delegation')}
             value={mg.delegation[dept] ?? 'approve'}
-            options={(['advise', 'approve', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
+            options={(['advise', 'approve', 'limits', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
             onChange={(level) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level } })}
           />
           <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept] ?? 'approve'}`)}</p>
+          {mg.delegation[dept] === 'limits' && <AuthorityLimits game={game} airline={airline} dept={dept} run={run} />}
         </>
       )}
       <button type="button" className="button button--small" onClick={() => setShowCandidates(!showCandidates)}>
@@ -545,6 +546,29 @@ function Opinions({ list }: { list?: Opinion[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Delegation of authority (2026-12-19): the department's limit and what always comes to the CEO. */
+function AuthorityLimits({ game, airline, dept, run }: { game: GameState; airline: Airline; dept: Department; run: (c: Command) => unknown }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const current = airline.mgmt?.limits?.[dept] ?? 'standard';
+  const toBook = (usd: number) => Math.round(usd * ((game.fx[airline.currency] ?? 1) / (game.fx.USD ?? 1)));
+  const amount = (limit: AuthorityLimit) =>
+    formatMoney(language, { amount: toBook(authorityLimitUsd(game, { ...airline, mgmt: { ...airline.mgmt!, limits: { ...airline.mgmt!.limits, [dept]: limit } } }, dept)), currency: airline.currency });
+  return (
+    <>
+      <Segmented<AuthorityLimit>
+        label={t('mgmt.authority.limit')}
+        value={current}
+        options={(['tight', 'standard', 'wide'] as const).map((v) => ({ value: v, label: `${t(`mgmt.authority.${v}`)} · ${amount(v)}` }))}
+        onChange={(limit) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level: 'limits', limit } })}
+      />
+      <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
+      <p className="small">{t('mgmt.authority.upTo', { amount: amount(current) })}</p>
+      <p className="small muted">{t(`mgmt.authority.ceo.${dept}`)}</p>
+    </>
   );
 }
 

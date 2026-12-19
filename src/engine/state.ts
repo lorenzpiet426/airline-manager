@@ -8,7 +8,7 @@ import type { Currency, FxRates, Money } from './money';
 import type { SimTime } from './time';
 import type { Command } from './commands';
 import type { CabinStyle } from './cabins';
-import type { Delegation, Department } from '../data/managers';
+import type { AuthorityLimit, Delegation, Department } from '../data/managers';
 import type { DelayCause } from '../data/delays';
 import type { FareBucket } from '../data/fares';
 import type { Tier } from '../data/loyalty';
@@ -575,6 +575,10 @@ export interface Management {
   fleetReport?: FleetReviewReport;
   /** The last monthly management meetings (2026-12-08; newest last). */
   meetings?: MeetingReport[];
+  /** Delegation of authority (2026-12-19): each department's limit (absent = standard). */
+  limits?: Partial<Record<Department, AuthorityLimit>>;
+  /** Set once old games' "after my OK" departments moved to "within limits". */
+  authorityV?: number;
 }
 
 /** What the head of fleet's review found: needs looked at, proposals made, needs whose options were all too expensive, and

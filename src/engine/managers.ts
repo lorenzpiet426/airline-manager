@@ -46,6 +46,12 @@ import {
   SKILL_ODDS,
   SPECIALTIES,
   SPECIALTY_NOISE,
+  type AuthorityLimit,
+  AUTHORITY_MAX_USD,
+  AUTHORITY_MIN_USD,
+  AUTHORITY_SHARE,
+  CEO_KINDS,
+  OWN_KINDS,
   type Delegation,
   type Department,
 } from '../data/managers';
@@ -240,7 +246,8 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'approve', revenue: 'approve', fleet: 'approve', maintenance: 'approve', operations: 'auto', product: 'approve', cargo: 'approve', charter: 'approve', finance: 'approve', hr: airline.crew?.auto === false ? 'approve' : 'auto' },
+      delegation: { network: 'limits', revenue: 'limits', fleet: 'limits', maintenance: 'limits', operations: 'auto', product: 'limits', cargo: 'limits', charter: 'limits', finance: 'limits', hr: airline.crew?.auto === false ? 'approve' : 'limits' },
+      authorityV: 1,
       candidates: [],
       proposals: [],
       decisions: [],
@@ -310,11 +317,13 @@ export function fireManager(state: GameState, world: EngineWorld, airlineId: str
   return null;
 }
 
-export function setDelegation(state: GameState, airlineId: string, dept: Department, level: Delegation): ManagerError | null {
+export function setDelegation(state: GameState, airlineId: string, dept: Department, level: Delegation, limit?: AuthorityLimit): ManagerError | null {
   const airline = state.airlines[airlineId]!;
-  if (!DEPARTMENTS.includes(dept) || !['advise', 'approve', 'auto'].includes(level)) return 'delegationInvalid';
+  if (!DEPARTMENTS.includes(dept) || !['advise', 'approve', 'limits', 'auto'].includes(level)) return 'delegationInvalid';
+  if (limit !== undefined && !(limit in AUTHORITY_SHARE)) return 'delegationInvalid';
   airline.mgmt!.delegation[dept] = level;
-  if (dept === 'hr' && airline.crew) airline.crew.auto = level === 'auto';
+  if (limit !== undefined) (airline.mgmt!.limits ??= {})[dept] = limit;
+  if (dept === 'hr' && airline.crew) airline.crew.auto = level === 'auto' || level === 'limits';
   // Waiting proposals follow the new level (advice can't be approved; nothing waits when the head decides alone).
   for (const p of airline.mgmt!.proposals) if (p.dept === dept) p.advice = level === 'advise';
   return null;
@@ -359,8 +368,10 @@ function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | '
 export function propose(state: GameState, world: EngineWorld, airline: Airline, dept: Department, idea: Idea): void {
   const mg = airline.mgmt!;
   if (mg.proposals.some((p) => p.target === idea.target)) return;
+  // The department's authority (2026-12-19): within it the head decides alone, the rest waits for the CEO.
+  const alone = decidesAlone(state, airline, dept, idea.kind, idea.forecastUsd);
   // Checked against what can really happen before the player sees it (2026-12-13): options that fail now are left out.
-  if (mg.delegation[dept] !== 'auto') {
+  if (!alone) {
     if (idea.options?.length) {
       const works = idea.options.filter((o) => tryCommand(state, world, o.command).ok);
       if (!works.length) return;
@@ -386,7 +397,7 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
     const v = opinionsOn(state, world, airline, dept, o.command, `${p.id}${o.id}`);
     if (v.length) o.opinions = v;
   }
-  if (mg.delegation[dept] === 'auto') {
+  if (alone) {
     if (applyCommand(state, world, p.command).ok) {
       record(state, mg, p, 'manager');
       actedToday++;
@@ -395,6 +406,38 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
   }
   mg.proposals.push(p);
   proposedToday++;
+}
+
+/** What a decision of this kind is under a delegation of authority (2026-12-19). */
+export function authorityOf(kind: string): 'own' | 'limit' | 'ceo' {
+  return OWN_KINDS.has(kind) ? 'own' : CEO_KINDS.has(kind) ? 'ceo' : 'limit';
+}
+
+/** A department's limit in US dollars of yearly effect: a share of the airline's last 12 months' revenue. */
+export function authorityLimitUsd(state: GameState, airline: Airline, dept: Department): number {
+  const fin = state.finance[airline.id];
+  const months = fin?.months.slice(-12) ?? [];
+  let revenue = months.reduce((n, m) => n + m.lines.revenue, 0);
+  if (months.length < 12) {
+    // Young airlines: the weeks flown so far scaled to a year.
+    const weeks = fin?.history.slice(-13) ?? [];
+    revenue = weeks.length ? (weeks.reduce((n, w) => n + w.lines.revenue, 0) / weeks.length) * 52 : 0;
+  }
+  const usd = revenue * usdPerBook(state, airline.currency);
+  const share = AUTHORITY_SHARE[airline.mgmt?.limits?.[dept] ?? 'standard'];
+  return Math.round(clamp(usd * share, AUTHORITY_MIN_USD, AUTHORITY_MAX_USD) / 10_000) * 10_000;
+}
+
+/** Whether the head decides this alone: always when deciding alone, never when advising or waiting for every OK;
+ * within limits by the kind of decision and its yearly effect (forecast in US dollars a week). */
+export function decidesAlone(state: GameState, airline: Airline, dept: Department, kind: string, forecastUsd: number | null | undefined): boolean {
+  const level = airline.mgmt?.delegation[dept];
+  if (level === 'auto') return true;
+  if (level !== 'limits') return false;
+  const cls = authorityOf(kind);
+  if (cls === 'own') return true;
+  if (cls === 'ceo' || forecastUsd === null || forecastUsd === undefined) return false;
+  return Math.abs(forecastUsd) * 52 <= authorityLimitUsd(state, airline, dept);
 }
 
 /** One option of a choice, as the manager builds it (estimate, true effect, memo). */
@@ -426,7 +469,7 @@ export function proposeChoice(state: GameState, world: EngineWorld, airline: Air
   }));
   const { memo: _memo, ...idea } = first;
   void _memo;
-  if (airline.mgmt!.delegation[dept] === 'auto') {
+  if (decidesAlone(state, airline, dept, idea.kind, idea.forecastUsd)) {
     propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { alternatives: ranked.length - 1 } : {}) });
     return;
   }
@@ -1540,7 +1583,7 @@ function maintenanceReview(state: GameState, world: EngineWorld, airline: Airlin
 // ─── HR: crew plans and wage offers ─────────────────────────────────────────────
 
 function hrReview(state: GameState, world: EngineWorld, airline: Airline): void {
-  if (airline.mgmt!.delegation.hr === 'auto') return; // crews.ts plans every Monday
+  if (airline.mgmt!.delegation.hr === 'auto' || airline.mgmt!.delegation.hr === 'limits') return; // crews.ts plans every Monday
   const short = crewShortfall(state, world, airline.id);
   if (short.pilots + short.cabin <= 0) return;
   propose(state, world, airline, 'hr', {
@@ -1585,6 +1628,12 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     mg.delegation.cargo ??= 'approve';
     mg.delegation.charter ??= 'approve';
     mg.delegation.finance ??= 'approve';
+    // Delegation of authority (2026-12-19): departments that waited for every OK now decide within limits.
+    if ((mg.authorityV ?? 0) < 1) {
+      for (const d of DEPARTMENTS) if (mg.delegation[d] === 'approve') mg.delegation[d] = 'limits';
+      if (airline.crew && mg.delegation.hr === 'limits') airline.crew.auto = true;
+      mg.authorityV = 1;
+    }
     actedToday = proposedToday = 0;
     // Salaries (an overhead of the day).
     const salaries = Object.values(mg.heads).reduce((n, m) => n + salaryUsdNow(world, airline, m!, state.time) / 365, 0);
