@@ -506,7 +506,8 @@ function networkRevenue(world: EngineWorld, airline: RealAirline): number {
       const B = world.airportById.get(r.b);
       if (!A || !B) continue;
       const weekly = ((r.weeklyAB ?? 3) + (r.weeklyBA ?? 3)) / 2;
-      total += weekly * 2 * 150 * 0.8 * (60 + 0.13 * market(world, A, B).distanceKm ** 0.92);
+      // The route's length as the market model counts it (at least 50 km), without working out the whole market.
+      total += weekly * 2 * 150 * 0.8 * (60 + 0.13 * Math.max(distanceKm(A, B), 50) ** 0.92);
     }
     networkRevenueCache.set(airline.id, Math.max(total, 1));
   }

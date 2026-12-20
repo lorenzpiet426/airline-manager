@@ -60,7 +60,10 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
   const real = world.realAirlines;
   const pax = routePax(world, station);
   const routesAt = (d: Airport) => real?.routesAt(d.id).length ?? 0;
-  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && distanceKm(station, d) <= maxKm && rightsAllow(state, world, airline, station, d, true));
+  // Traffic rights only for the airports a list would pick (2026-12-20: checking all ~4,000 first was most of the time).
+  const rights = new Map<string, boolean>();
+  const allowed = (d: Airport) => rights.get(d.id) ?? rights.set(d.id, rightsAllow(state, world, airline, station, d, true)).get(d.id)!;
+  const base = [...world.airportById.values()].filter((d) => d.id !== station.id && !served.has(d.id) && distanceKm(station, d) <= maxKm);
   const near = (d: Airport, lo: number, hi = Infinity) => {
     const km = distanceKm(station, d);
     return km >= lo && km <= hi;
@@ -100,7 +103,7 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
       const out: Airport[] = [];
       for (const [to, t] of real.travellersFrom(station.id)) {
         const d = ids.get(to);
-        if (d && t.nonstop <= 0.3 && !real.on(station.id, to).length) out.push(d);
+        if (d && t.nonstop <= 0.3 && !real.on(station.id, to).length && allowed(d)) out.push(d);
         if (out.length >= count * 3) break;
       }
       return out;
@@ -111,7 +114,7 @@ export function modelDestinations(state: GameState, world: EngineWorld, airline:
     let n = 0;
     for (const d of lists[kind]()) {
       if (n >= count) break;
-      if (!ok(d)) continue;
+      if (!allowed(d) || !ok(d)) continue;
       out.add(d);
       n++;
     }

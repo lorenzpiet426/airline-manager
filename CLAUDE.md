@@ -699,6 +699,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-20 | **Travellers no airline has seats for leave the market for newcomers** (`unseatedShare`: on modelled routes, the seats fleet-limited airlines can't fly and nobody takes over); the AI's own sums keep them (calibrated with them) | Singapore start-up +27 %: Singapore–Saigon had 32,900 travellers a week for 22,600 rival seats, so a newcomer flew 97 % full at a 63 % route margin; now −7 % in year one, world check unchanged |
 | 2026-12-20 | **Takeovers fly the real airline's season frequencies**: before each IATA season the head of network proposes next season's schedule (weekdays added on busy days or taken off on quiet ones, another aircraft of the type where needed; ≤ 40 routes, valued mid-season, always the CEO's); its slots are historic rights (`UpdateTimetable.historic`) | Realism check: a takeover kept the frequencies of the season it started in (Austrian from December: 81 round trips a week too few in summer) |
 | 2026-12-20 | Kept as they are: **aircraft utilisation** (8.4–9.1 block hours a day in summer at Vienna/Munich start-ups; the earlier 3–8 h was a measuring error) and **low-cost fares** (start-ups price at 62–73 % of the average fare, the AI's low-cost airlines at 60 %; high per-passenger revenue came from a world with dear fuel and long routes) | Checked with probes, nothing out of line |
+| 2026-12-20 | **Faster play for big airlines**: exact speed-ups only (same results), plus one rule: the head of network studies an idle aircraft again only after **4 weeks** when the last study found nothing workable (unless its free hours change or only crews were missing) | Owner chose "Make it faster": Austrian's month took ≈ 34 s; the same four wide-bodies (free hours in gaps too short for any long-haul round trip) were studied in full every Thursday for the same answer |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2058,6 +2059,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-20 — Session 140 (faster play) ✅
+- Probe `src/probe/speed.probe.test.ts` (not committed): Austrian takeover from 1 Dec 2026, all heads hired, ms per game
+  day + a CPU profile written from inside the test (`node:inspector` Session; `--cpu-prof` only caught vitest's idle
+  parent). Before: 1,060 ms a day over 70 days (Thursdays and the 3rd of the month 3–5 s). After: 625 ms; a month ≈ 19 s
+  instead of ≈ 34 s. Results identical over 35 days (cash, weekly revenue, proposals) except the new 4-week rule.
+- `managers.ts`: `lightCopy` (copy without bookings/ops, also in `tryCommand`) for trying new routes; `weekCache`
+  (route weeks shared by aircraft of the same type/seats/cabin/age at a station the same day); `newRouteSpecs` checks
+  `validateSpecs` before the market forecast; `IDLE_RELOOK_DAYS` 28 + `idleKey` (fruitless studies remembered in
+  `mgmt.reviewed`); `openRouteIdea` returns 'proposed' | 'crew' | 'none' | 'skipped'.
+- `transfers.ts`: `playerConnections` walks departures sorted by time from the minimum connecting time (first workable =
+  best), hashes the timetable fingerprint as it goes (`hashText`), groups passengers by route once; `pairData` nested-map
+  cache; `otherHubsAt` cached; `realHubLegs` cached per AI revision (`computeHubLegs`).
+- `incentives.ts` `flies`: flown pairs cached per day, route count and newest route id. `ai.ts` `networkRevenue` uses the
+  distance directly. `modelPlans.ts` `modelDestinations` checks traffic rights only for airports a list would pick.
+- Left as is: the market model itself (`routeWeek`, ≈ 25 % of the time), daily bookings and the AI (≈ 90 ms a day each).
 
 ### 2026-12-20 — Session 139 (realism check, second round) ✅
 - Probes (src/probe, not committed): `util.probe` (block hours per aircraft from the timetable, routes' fare levels and

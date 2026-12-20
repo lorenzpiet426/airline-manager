@@ -152,8 +152,24 @@ function answerOffers(state: GameState, world: EngineWorld, airline: Airline): v
   inc.offers = inc.offers.filter((o) => o.status === 'asked' || state.time - o.answerAt < YEAR);
 }
 
-const flies = (state: GameState, airlineId: string, a: string, b: string) =>
-  Object.values(state.routes).some((r) => r.airlineId === airlineId && !r.charter && !r.freight && pairKey(r.originId, r.destinationId) === pairKey(a, b));
+/**
+ * The airport pairs each airline flies, worked out once until the routes change (2026-12-20): every route forecast asks
+ * about both its ends, and scanning all routes each time was a twentieth of a big airline's game day. Route ids are never
+ * reused, so the number of routes and the newest id tell whether any were opened or closed; the day covers routes moved
+ * to another airport.
+ */
+const flownCache = new WeakMap<GameState, { sig: string; pairs: Set<string> }>();
+function flies(state: GameState, airlineId: string, a: string, b: string): boolean {
+  const ids = Object.keys(state.routes);
+  const sig = `${state.time}|${ids.length}|${ids[ids.length - 1] ?? ''}`;
+  let hit = flownCache.get(state);
+  if (hit?.sig !== sig) {
+    const pairs = new Set<string>();
+    for (const r of Object.values(state.routes)) if (!r.charter && !r.freight) pairs.add(`${r.airlineId}|${pairKey(r.originId, r.destinationId)}`);
+    flownCache.set(state, (hit = { sig, pairs }));
+  }
+  return hit.pairs.has(`${airlineId}|${pairKey(a, b)}`);
+}
 
 /** What the route gets at an airport now (contracts in force; for a route not flown yet, what it would get). */
 export function incentiveAt(state: GameState, world: EngineWorld, airline: Airline, airportId: string, otherId: string, t = state.time): IncentiveNow | null {
