@@ -387,6 +387,13 @@ describe('managers (8.3)', () => {
     // A fleet of 15 (the others fly elsewhere in a real airline; here they only count).
     for (let i = 0; i < 12; i++) state.aircraft[`B${i}`] = { ...structuredClone(state.aircraft.T2!), id: `B${i}`, registration: `OE-LB${i}` };
     advance(state, world, simTime(2026, 6, 1));
+    // Their crews too (HR doesn't hire for idle aircraft since 2026-12-20): five times the three flying aircraft's.
+    const st = a().crew!.stations.LOWW!;
+    for (const p of Object.values(st.pilots)) {
+      p.captains *= 5;
+      p.firstOfficers *= 5;
+    }
+    st.cabin *= 5;
     for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.overhead += 1_500_000;
     a().foundedAt = state.time - 60 * 7 * DAY;
     if (a().board) a().board!.since = a().foundedAt;

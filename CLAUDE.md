@@ -700,6 +700,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-20 | **Takeovers fly the real airline's season frequencies**: before each IATA season the head of network proposes next season's schedule (weekdays added on busy days or taken off on quiet ones, another aircraft of the type where needed; ≤ 40 routes, valued mid-season, always the CEO's); its slots are historic rights (`UpdateTimetable.historic`) | Realism check: a takeover kept the frequencies of the season it started in (Austrian from December: 81 round trips a week too few in summer) |
 | 2026-12-20 | Kept as they are: **aircraft utilisation** (8.4–9.1 block hours a day in summer at Vienna/Munich start-ups; the earlier 3–8 h was a measuring error) and **low-cost fares** (start-ups price at 62–73 % of the average fare, the AI's low-cost airlines at 60 %; high per-passenger revenue came from a world with dear fuel and long routes) | Checked with probes, nothing out of line |
 | 2026-12-20 | **Faster play for big airlines**: exact speed-ups only (same results), plus one rule: the head of network studies an idle aircraft again only after **4 weeks** when the last study found nothing workable (unless its free hours change or only crews were missing) | Owner chose "Make it faster": Austrian's month took ≈ 34 s; the same four wide-bodies (free hours in gaps too short for any long-haul round trip) were studied in full every Thursday for the same answer |
+| 2026-12-20 | **Play-test fixes**: a station short of crews by no more than the reserve (6 %) still flies; HR sends only spare first officers on upgrade courses, hires and books agency crews for the shortest family first, agency crews grow with the airline (2 % of its crews a month) and are booked for aircraft arriving within 3 weeks; HR no longer hires for idle aircraft without planned routes; HR counts timetables approved for a later day (the season's schedule) and takeovers start with crews for the busier season; HR plans its own crews as if agency crews weren't there (so they go back); connecting passengers' price reaction only for the player's airline (real airlines keep their fitted fare levels); heavy checks are planned around wet leases and winter sub-leases; a gone aircraft offer is replaced by another of the type (else a message); route closures are judged over a year with the connecting passengers they bring; connecting passengers react to fares (^ −0.7 business, −1.6 leisure); routes nobody flies are capped the same at every distance (K 450) | Two-year play-test: Austrian cancelled flights on most days and closed 44 routes while hiring 500 pilots; long-haul fares rose to 149 %; a Barcelona leisure start-up earned 21 % flying to Abidjan and Brazzaville; a Vienna start-up got 1 of its 3 planned aircraft without a word |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2059,6 +2060,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-20 — Session 141 (play-test of the new features) ✅
+- Probe `src/probe/playtest2.probe.test.ts` (not committed): Vienna network, Vienna low-cost, Barcelona leisure and the
+  Austrian takeover for two years, heads "within limits", every proposal approved, "Play on" stops counted, monthly
+  snapshots and a crew-shortage log. Findings and results in DATA_SOURCES "Play-test of the new features".
+- `crews.ts`: `crewShortages` counts the reserve; upgrades only from spare first officers; shortest family first
+  (hiring and `bookAgency`); `agencyQuota` × size (`AGENCY_SHARE_PER_MONTH` 0.02, `agencyCaptains`); `crewNeeds(…, idle)`
+  takes `{ until }` (aircraft arriving by then or with planned routes), used by `crewGaps(…, arriving)`, HR's second
+  pass and `crewSurplus`; planned timetables within the horizon add their extra hours (`plansUntil`); `ensureCrew` staffs
+  takeovers for the busier of now and half a year on.
+- `maintenance.ts` `awayWindows`/`checkAway`: heavy checks avoid ACMI contracts and winter sub-leases, re-planned when one
+  is signed later. `commands.ts`: `AcquireAircraft` takes another offer of `typeId` when its offer has gone (fleet head,
+  base plans, start-up plans); `StartupPlan` posts `planPartMissing` (also a "Play on" stop).
+- `managers.ts` `yearOutlook` (January + July + connecting value) for closing routes; `economics.ts`
+  `TRANSFER_PRICE_EXP`, `UNSERVED_K` 450 at every distance.
 
 ### 2026-12-20 — Session 140 (faster play) ✅
 - Probe `src/probe/speed.probe.test.ts` (not committed): Austrian takeover from 1 Dec 2026, all heads hired, ms per game

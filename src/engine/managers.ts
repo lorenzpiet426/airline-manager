@@ -62,7 +62,7 @@ import { book, postMessage } from './core';
 import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, homeFare, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -75,7 +75,7 @@ import { pnlCosts, type Aircraft, type Airline, type ClassFares, type GameState,
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type SimTime } from './time';
 import { availability } from './marketCycle';
 import { dayCount } from './timetable';
-import { plannedTransfers, routeTransfers } from './transfers';
+import { plannedTransfers, playerConnections, routeTransfers } from './transfers';
 import { fleetPlanReview, unflown } from './fleetPlanning';
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
@@ -1216,7 +1216,10 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     if (route.airlineId !== airline.id || route.charter || route.freight || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
     const past = recentResultUsd(state, airline, route.id, 8);
     if (past === null || past >= 0) continue;
-    const o = routeOutlook(state, world, route);
+    // Judged over the whole year (a January and a July week) with the connecting passengers it brings to the other
+    // routes (2026-12-20: a two-year play-test closed 44 of Austrian's routes, most after a winter of losses; real
+    // network airlines keep feeder routes that lose in winter).
+    const o = yearOutlook(state, world, airline, route);
     if (!o) continue;
     const sigma = noiseOf(m, m.specialty === (route.distanceKm > 4000 ? 'longHaul' : 'shortHaul'));
     const est = o.result + gauss(`close|${route.id}|${state.time}`) * sigma * 0.1 * o.revenue;
@@ -1233,6 +1236,21 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
   }
 
   idleAircraftIdeas(state, world, airline, m);
+}
+
+/** A route's week averaged over the year (January and July weeks by season length), plus what its connecting passengers
+ * pay on the airline's other routes (about as much as on this one), as a network planner weighs a closure. */
+function yearOutlook(state: GameState, world: EngineWorld, airline: Airline, route: Route): { result: number; revenue: number } | null {
+  const year = toDate(state.time + 180 * DAY).getUTCFullYear();
+  const w = routeOutlook(state, world, route, 1, 1, simTime(year, 1, 15));
+  const s = routeOutlook(state, world, route, 1, 1, simTime(year, 7, 15));
+  if (!w || !s) return null;
+  const legs = playerConnections(world, state, airline.id, route.originId).legs.get(route.id);
+  const a = world.airportById.get(route.originId);
+  const b = world.airportById.get(route.destinationId);
+  const feed = legs && a && b ? (legs[0].pax * legs[0].yield + legs[1].pax * legs[1].yield) * marketFareUsd(world, a, b, toDate(state.time)) : 0;
+  const yr = (x: number, y: number) => x * SEASON_SHARE.winter + y * SEASON_SHARE.summer;
+  return { result: yr(w.result, s.result) + feed, revenue: yr(w.revenue, s.revenue) };
 }
 
 /** An aircraft's unused hours a week in the summer and in the winter (seasonal routes count only in their season). */

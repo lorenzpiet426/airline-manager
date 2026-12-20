@@ -30,6 +30,7 @@ import {
   EMPLOYER_PULL,
   AGENCY_CABIN_PER_MONTH,
   AGENCY_CAPTAIN_SHARE,
+  AGENCY_SHARE_PER_MONTH,
   AGENCY_PILOTS_PER_MONTH,
   AGENCY_PREMIUM,
   AGENCY_WEEKS,
@@ -101,7 +102,7 @@ const IDLE_PLAN_UTILISATION = 0.75;
  * With `ahead` (planning): also aircraft arriving within PLAN_AHEAD_DAYS, and aircraft without flights yet at a typical
  * utilisation, so crews can be hired and trained before the aircraft flies.
  */
-export function crewNeeds(state: GameState, airlineId: string, world: EngineWorld, ahead = false, idle = ahead): Map<string, StationNeed> {
+export function crewNeeds(state: GameState, airlineId: string, world: EngineWorld, ahead = false, idle: boolean | { until: SimTime } = ahead, plansUntil?: SimTime): Map<string, StationNeed> {
   const airline = state.airlines[airlineId];
   const needs = new Map<string, StationNeed>();
   if (!airline) return needs;
@@ -133,6 +134,46 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
       h.cabin += (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
     }
     if (type.category === 'widebody') h.long = true;
+  }
+  // Timetables approved for a later day within the horizon (a season's schedule, 2026-12-20: Austrian's summer schedule
+  // was approved in winter, but HR planned only today's flights, so crews were short for weeks from the season's start):
+  // the routes' extra hours over their flights today.
+  if (ahead) {
+    for (const pkg of airline.plannedTimetables ?? []) {
+      if (pkg.at > (plansUntil ?? horizon)) continue;
+      for (const r of pkg.routes) {
+        const route = state.routes[r.routeId];
+        if (!route) continue;
+        const add = new Map<string, { capt: number; fo: number; cabin: number; long: boolean }>();
+        const count = (pair: Pick<FlightPair, 'aircraftId' | 'dep' | 'days' | 'groundMin'>, sign: number) => {
+          const aircraft = state.aircraft[pair.aircraftId];
+          if (!aircraft || (aircraft.status !== 'active' && !soon(aircraft))) return;
+          const type = getAircraftType(aircraft.typeId);
+          const { out, back } = pairBlocks(world, aircraft.typeId, route);
+          const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(pair.days, d)).length;
+          const key = `${stationOf(airline, aircraft)}|${ratingFamily(aircraft.typeId)}`;
+          const h = add.get(key) ?? add.set(key, { capt: 0, fo: 0, cabin: 0, long: type.category === 'widebody' }).get(key)!;
+          const plan = crewPlan(world, aircraft.typeId, route, pair as FlightPair, state.time);
+          for (const [i, block] of [out, back].entries()) {
+            const pilots = plan.pilots[i as 0 | 1];
+            const captains = Math.floor(pilots / 2);
+            h.capt += sign * (block / 60) * captains * days;
+            h.fo += sign * (block / 60) * (pilots - captains) * days;
+            h.cabin += sign * (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
+          }
+        };
+        for (const spec of r.flights) count(spec, 1);
+        for (const pair of Object.values(state.flights)) if (pair.routeId === route.id) count(pair, -1);
+        for (const [key, x] of add) {
+          if (x.capt <= 0 && x.fo <= 0 && x.cabin <= 0) continue;
+          const h = hours.get(key) ?? hours.set(key, { capt: 0, fo: 0, cabin: 0, long: false }).get(key)!;
+          h.capt += Math.max(0, x.capt);
+          h.fo += Math.max(0, x.fo);
+          h.cabin += Math.max(0, x.cabin);
+          if (x.long) h.long = true;
+        }
+      }
+    }
   }
   // Charter contracts (Phase 11.4): flights signed for the coming weeks (planning), aircraft flying for another airline.
   for (const c of Object.values(state.charter?.contracts ?? {})) {
@@ -171,6 +212,8 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     // Aircraft without flights yet (in service, or arriving soon): planned at a typical week.
     for (const aircraft of Object.values(state.aircraft)) {
       if (aircraft.airlineId !== airlineId || scheduled.has(aircraft.id) || !(aircraft.status === 'active' || soon(aircraft))) continue;
+      // Only aircraft arriving by then, or in service with routes planned for them.
+      if (typeof idle === 'object' && !(aircraft.status === 'delivering' ? aircraft.deliveryAt <= idle.until : !!aircraft.plan?.destinations?.length)) continue;
       const type = getAircraftType(aircraft.typeId);
       const weekly = WEEKLY_AVAILABLE_HOURS[type.category] * IDLE_PLAN_UTILISATION;
       const long = type.category === 'widebody';
@@ -218,10 +261,27 @@ export function ensureCrew(state: GameState, world: EngineWorld): void {
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || airline.crew) continue;
     airline.crew = { stations: {}, auto: true, hired: {} };
-    for (const [station, need] of crewNeeds(state, airline.id, world)) {
+    // Crews for the busier season (2026-12-20: a winter takeover had crews for its winter only and cancelled A320 flights
+    // for months in summer; real airlines keep their summer crews all year).
+    const t = state.time;
+    let later: Map<string, StationNeed>;
+    state.time = t + 182 * MINUTES_PER_DAY;
+    try {
+      later = crewNeeds(state, airline.id, world);
+    } finally {
+      state.time = t;
+    }
+    const now = crewNeeds(state, airline.id, world);
+    for (const station of new Set([...now.keys(), ...later.keys()])) {
       const s = stationCrew(airline.crew, station);
-      for (const [family, p] of need.pilots) s.pilots[family] = { captains: planned(p.captains), firstOfficers: planned(p.firstOfficers) };
-      s.cabin = planned(need.cabin);
+      const a = now.get(station);
+      const b = later.get(station);
+      for (const family of new Set([...(a?.pilots.keys() ?? []), ...(b?.pilots.keys() ?? [])])) {
+        const pa = a?.pilots.get(family);
+        const pb = b?.pilots.get(family);
+        s.pilots[family] = { captains: planned(Math.max(pa?.captains ?? 0, pb?.captains ?? 0)), firstOfficers: planned(Math.max(pa?.firstOfficers ?? 0, pb?.firstOfficers ?? 0)) };
+      }
+      s.cabin = planned(Math.max(a?.cabin ?? 0, b?.cabin ?? 0));
     }
   }
 }
@@ -248,8 +308,12 @@ export function crewShortages(state: GameState, world: EngineWorld, airlineId: s
   if (!airline?.crew) return result;
   for (const [station, need] of crewNeeds(state, airlineId, world)) {
     const s = airline.crew.stations[station] ?? emptyStation();
-    const cabinRatio = need.cabin > 0 ? Math.min(1, s.cabin / need.cabin) : 1;
-    for (const [family, p] of need.pilots) {
+    // The needs include the reserve for sickness and leave (CREW_RESERVE); a station short by no more than that flies
+    // its timetable with less slack, as real reserve crews do (2026-12-20: Austrian cancelled flights for weeks at 94 %).
+    const r = 1 + CREW_RESERVE;
+    const cabinRatio = need.cabin > 0 ? Math.min(1, (s.cabin * r) / need.cabin) : 1;
+    for (const [family, p0] of need.pilots) {
+      const p = { captains: p0.captains / r, firstOfficers: p0.firstOfficers / r };
       const have = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
       // Captains can fly as first officers, not the other way round.
       const capt = p.captains > 0 ? have.captains / p.captains : 1;
@@ -423,8 +487,13 @@ export function regionalPool(country: string, time: SimTime): number {
 export function agencyQuota(airline: Airline, station: string, time: SimTime): { pilots: number; captains: number; cabin: number } {
   const done = airline.crew?.hired[station];
   const used = done && done.month === monthKey(time) ? done : undefined;
-  const pilots = Math.max(0, AGENCY_PILOTS_PER_MONTH - (used?.agencyPilots ?? 0));
-  return { pilots, captains: Math.min(pilots, Math.floor(AGENCY_PILOTS_PER_MONTH * AGENCY_CAPTAIN_SHARE)), cabin: Math.max(0, AGENCY_CABIN_PER_MONTH - (used?.agencyCabin ?? 0)) };
+  // Agencies supply big airlines more (2026-12-20: Austrian's 757/767 crews stayed 30 % short for months on 12 a month).
+  const s = airline.crew?.stations[station];
+  const employed = Object.values(s?.pilots ?? {}).reduce((n, p) => n + p.captains + p.firstOfficers, 0);
+  const pilotCap = Math.max(AGENCY_PILOTS_PER_MONTH, Math.round(employed * AGENCY_SHARE_PER_MONTH));
+  const cabinCap = Math.max(AGENCY_CABIN_PER_MONTH, Math.round((s?.cabin ?? 0) * AGENCY_SHARE_PER_MONTH));
+  const pilots = Math.max(0, pilotCap - (used?.agencyPilots ?? 0));
+  return { pilots, captains: Math.min(pilots, Math.max(0, Math.floor(pilotCap * AGENCY_CAPTAIN_SHARE) - (used?.agencyCaptains ?? 0))), cabin: Math.max(0, cabinCap - (used?.agencyCabin ?? 0)) };
 }
 
 /** Contract crews from an agency: type-rated, ready in two weeks, paid 40 % more while they work for the airline. */
@@ -439,7 +508,10 @@ export function hireAgency(state: GameState, airlineId: string, station: string,
   const month = monthKey(state.time);
   const done = (airline.crew.hired[station] = airline.crew.hired[station]?.month === month ? airline.crew.hired[station]! : { month, pilots: 0, cabin: 0, captains: 0, rated: 0 });
   if (role === 'cabin') done.agencyCabin = (done.agencyCabin ?? 0) + count;
-  else done.agencyPilots = (done.agencyPilots ?? 0) + count;
+  else {
+    done.agencyPilots = (done.agencyPilots ?? 0) + count;
+    if (role === 'captain') done.agencyCaptains = (done.agencyCaptains ?? 0) + count;
+  }
   st.pipeline.push({ role, family, count, readyAt: state.time + AGENCY_WEEKS * WEEK, source: 'agency' });
   return null;
 }
@@ -454,7 +526,7 @@ export function bookAgency(state: GameState, gaps: ReturnType<typeof crewGaps>, 
       if (n > 0 && !hireAgency(state, airlineId, station, role, family, n)) booked = true;
     };
     hire('cabin', null, Math.min(gap.cabin, q().cabin));
-    for (const [family, g] of gap.pilots) {
+    for (const [family, g] of [...gap.pilots].sort((x, y) => (y[1].share ?? 0) - (x[1].share ?? 0))) {
       hire('captain', family, Math.min(g.captains, q().captains, q().pilots));
       hire('firstOfficer', family, Math.min(g.firstOfficers, q().pilots));
     }
@@ -603,12 +675,13 @@ export interface CrewSurplus {
 export function crewSurplus(state: GameState, world: EngineWorld, airlineId: string): CrewSurplus[] {
   const airline = state.airlines[airlineId];
   if (!airline?.crew) return [];
-  const now = crewNeeds(state, airlineId, world, true);
+  const ahead = { until: state.time + PLAN_AHEAD_DAYS * MINUTES_PER_DAY };
+  const now = crewNeeds(state, airlineId, world, true, ahead);
   const t = state.time;
   let later: Map<string, StationNeed>;
   state.time = t + 182 * MINUTES_PER_DAY;
   try {
-    later = crewNeeds(state, airlineId, world, true);
+    later = crewNeeds(state, airlineId, world, true, { until: ahead.until + 182 * MINUTES_PER_DAY });
   } finally {
     state.time = t;
   }
@@ -670,22 +743,24 @@ export function crewShortfall(state: GameState, world: EngineWorld, airlineId: s
  * Crew still missing for the timetable (flights and aircraft arriving soon) after counting the people who are there and
  * those ready within `within` minutes, per station: pilots per family (captains, first officers) and cabin crew.
  */
-export function crewGaps(state: GameState, world: EngineWorld, airlineId: string, within: number): Map<string, { pilots: Map<string, { captains: number; firstOfficers: number }>; cabin: number }> {
+export function crewGaps(state: GameState, world: EngineWorld, airlineId: string, within: number, arriving = false): Map<string, { pilots: Map<string, { captains: number; firstOfficers: number; share?: number }>; cabin: number }> {
   const airline = state.airlines[airlineId];
-  const out = new Map<string, { pilots: Map<string, { captains: number; firstOfficers: number }>; cabin: number }>();
+  const out = new Map<string, { pilots: Map<string, { captains: number; firstOfficers: number; share?: number }>; cabin: number }>();
   // Airlines without crew records (old games' AI-like airlines) aren't limited by crews.
   if (!airline?.crew) return out;
-  for (const [station, need] of crewNeeds(state, airlineId, world, true, false)) {
+  // With `arriving`: also aircraft arriving within `within` (and in service with a plan of routes waiting for crews), at a
+  // typical week, so contract crews are there on the first day instead of two weeks later (2026-12-20).
+  for (const [station, need] of crewNeeds(state, airlineId, world, true, arriving ? { until: state.time + within } : false, state.time + within)) {
     const s = airline.crew?.stations[station] ?? emptyStation();
     const soon = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family && b.readyAt <= state.time + within).reduce((n, b) => n + b.count, 0);
-    const gap = { pilots: new Map<string, { captains: number; firstOfficers: number }>(), cabin: Math.max(0, Math.ceil(need.cabin) - s.cabin - soon('cabin', null)) };
+    const gap = { pilots: new Map<string, { captains: number; firstOfficers: number; share?: number }>(), cabin: Math.max(0, Math.ceil(need.cabin) - s.cabin - soon('cabin', null)) };
     for (const [family, p] of need.pilots) {
       const have = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
       const capt = Math.max(0, p.captains - have.captains - soon('captain', family));
       // Spare captains can fly as first officers.
       const spareCapt = Math.max(0, have.captains + soon('captain', family) - p.captains);
       const fo = Math.max(0, p.firstOfficers - have.firstOfficers - soon('firstOfficer', family) - spareCapt);
-      if (capt || fo) gap.pilots.set(family, { captains: capt, firstOfficers: fo });
+      if (capt || fo) gap.pilots.set(family, { captains: capt, firstOfficers: fo, share: (capt + fo) / Math.max(1, p.captains + p.firstOfficers) });
     }
     if (gap.cabin || gap.pilots.size) out.set(station, gap);
   }
@@ -715,16 +790,28 @@ export function planCrew(state: GameState, world: EngineWorld, airlineId: string
   for (const [station, need] of crewNeeds(state, airlineId, world, true, false)) {
     const s = stationCrew(airline.crew, station);
     const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
+    // Contract crews from an agency are a stopgap: HR plans its own crews as if they weren't there (2026-12-20).
+    const ownOf = (family: string) => {
+      const h = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
+      const c = s.contract?.pilots[family];
+      return { captains: h.captains - (c?.captains ?? 0), firstOfficers: h.firstOfficers - (c?.firstOfficers ?? 0) };
+    };
     // Cabin crew.
-    const cabinShort = planned(need.cabin) - s.cabin - coming('cabin', null);
+    const cabinShort = planned(need.cabin) - (s.cabin - (s.contract?.cabin ?? 0)) - coming('cabin', null);
     if (cabinShort > 0) {
       const q = hiringQuota(state, world, airline, station).cabin;
       if (q > 0) hireCrew(state, world, airlineId, station, 'cabin', null, Math.min(cabinShort, q));
     }
-    for (const [family, p] of need.pilots) {
+    // The family shortest of crews first (hiring is limited each month).
+    const shortness = ([family, p]: [string, PilotNeed]) => {
+      const h = s.pilots[family];
+      return ((h?.captains ?? 0) + (h?.firstOfficers ?? 0)) / Math.max(1, p.captains + p.firstOfficers);
+    };
+    for (const [family, p] of [...need.pilots].sort((x, y) => shortness(x) - shortness(y))) {
       const have = (s.pilots[family] ??= { captains: 0, firstOfficers: 0 });
-      let captShort = planned(p.captains) - have.captains - coming('captain', family);
-      let foShort = planned(p.firstOfficers) - have.firstOfficers - coming('firstOfficer', family);
+      const own = ownOf(family);
+      let captShort = planned(p.captains) - own.captains - coming('captain', family);
+      let foShort = planned(p.firstOfficers) - own.firstOfficers - coming('firstOfficer', family);
       // Pilots of families the station no longer needs as many of: retrain them.
       for (const [other, op] of Object.entries(s.pilots)) {
         if (other === family) continue;
@@ -741,7 +828,8 @@ export function planCrew(state: GameState, world: EngineWorld, airlineId: string
         const q = hiringQuota(state, world, airline, station);
         const direct = Math.min(captShort, q.captains, q.pilots);
         if (direct > 0 && !hireCrew(state, world, airlineId, station, 'captain', family, direct)) captShort -= direct;
-        const up = Math.min(captShort, have.firstOfficers);
+        // Only first officers the timetable can spare go on the six-week upgrade course (the rest keep flying).
+        const up = Math.min(captShort, Math.max(0, have.firstOfficers - p.firstOfficers), own.firstOfficers);
         if (up > 0 && !trainCrew(state, airlineId, station, 'upgrade', family, up)) {
           captShort -= up;
           foShort += up;
@@ -756,19 +844,23 @@ export function planCrew(state: GameState, world: EngineWorld, airlineId: string
   }
   // Gaps in the timetable that own hires don't close within three weeks: contract crews from an agency (Phase 8.1
   // follow-up), so flights aren't cancelled while own staff are being hired and trained.
-  bookAgency(state, crewGaps(state, world, airlineId, 21 * MINUTES_PER_DAY), airlineId);
+  bookAgency(state, crewGaps(state, world, airlineId, 21 * MINUTES_PER_DAY, true), airlineId);
   // Then aircraft without flights yet and those arriving soon: hired from the market only, so the crews flying today
   // aren't taken off the line for them.
-  for (const [station, need] of crewNeeds(state, airlineId, world, true, true)) {
+  // Aircraft in service without flights or planned routes aren't crewed ahead (2026-12-20: HR hired for every idle
+  // aircraft at a typical week, so Austrian's pilots grew from 575 to 1,072 while its routes were being closed).
+  for (const [station, need] of crewNeeds(state, airlineId, world, true, { until: state.time + PLAN_AHEAD_DAYS * MINUTES_PER_DAY })) {
     const s = stationCrew(airline.crew, station);
     const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
-    const cabinShort = planned(need.cabin) - s.cabin - coming('cabin', null);
+    const cabinShort = planned(need.cabin) - (s.cabin - (s.contract?.cabin ?? 0)) - coming('cabin', null);
     if (cabinShort > 0) {
       const q = hiringQuota(state, world, airline, station).cabin;
       if (q > 0) hireCrew(state, world, airlineId, station, 'cabin', null, Math.min(cabinShort, q));
     }
     for (const [family, p] of need.pilots) {
-      const have = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
+      const h = s.pilots[family] ?? { captains: 0, firstOfficers: 0 };
+      const c = s.contract?.pilots[family];
+      const have = { captains: h.captains - (c?.captains ?? 0), firstOfficers: h.firstOfficers - (c?.firstOfficers ?? 0) };
       const captShort = planned(p.captains) - have.captains - coming('captain', family);
       const foShort = planned(p.firstOfficers) - have.firstOfficers - coming('firstOfficer', family);
       const q = hiringQuota(state, world, airline, station);

@@ -351,6 +351,7 @@
     "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
     "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan).",
     "planRoutesFailedSlots": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen: {{airport}} hat keine freien Slots für {{route}}. Kaufe Slots oder beantrage sie für die nächste Saison (Netz → Slots & Rechte), oder setze das Flugzeug auf andere Strecken.",
+    "planPartMissing": "Ein Flugzeug des Startplans war nicht mehr zu haben: Es wird keine {{type}} mehr angeboten. Seine Strecken ({{routes}}) warten; lease oder kaufe ein anderes Flugzeug (Flotte & Personal → Flugzeuge holen), dann plant die Netzplanung es ein.",
     "planRoutesFailed": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen (zuerst: {{route}}). Die Netzplanung sucht andere Arbeit dafür.",
     "subsidiaryFounded": "{{name}} in {{hub}} gegründet, {{capital}} von der Muttergesellschaft. Das Luftverkehrsbetreiberzeugnis kommt am {{date}}: bis dahin kann sie Flugzeuge leasen und Crews einstellen, aber nicht fliegen.",
     "certificateReady": "{{name}} hat ihr Luftverkehrsbetreiberzeugnis: Sie darf jetzt fliegen.",

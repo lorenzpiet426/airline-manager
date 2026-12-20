@@ -216,6 +216,8 @@ export interface StartupPlan {
     items: {
       how: 'lease' | 'buy';
       offerId: string;
+      /** The planned type: another offer of it is taken if this one has gone. */
+      typeId?: string;
       plan: AircraftPlan;
       /** The business model's cabin, fitted before delivery (free) and kept as the type's standard layout. */
       cabin?: CabinLayout;
@@ -867,7 +869,11 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       // Every aircraft of the plan that can still be had (an offer may have gone): leased or bought with its routes.
       let first: CommandResult = fail('offerGone');
       for (const item of command.payload.items) {
-        const r = applyCommand(state, world, { type: 'AcquireAircraft', airlineId: command.airlineId, payload: { how: item.how, offerId: item.offerId, plan: item.plan } });
+        // A planned offer that has gone is replaced by another of the type (AcquireAircraft); if none is left, a message
+        // says what is missing (2026-12-20: a start-up got 1 of its 3 aircraft and nobody said so).
+        const r = applyCommand(state, world, { type: 'AcquireAircraft', airlineId: command.airlineId, payload: { how: item.how, offerId: item.offerId, ...(item.typeId ? { typeId: item.typeId } : {}), plan: item.plan } });
+        if (!r.ok)
+          postMessage(state, { airlineId: command.airlineId, kind: 'planPartMissing', level: 'caution', params: { type: item.typeId ? getAircraftType(item.typeId).name : '', routes: (item.plan?.destinations ?? []).map((d) => world.airportById.get(d)?.iata ?? d).join(', '), reason: r.error ?? '' } });
         if (r.ok && !first.ok) first = r;
         else if (!r.ok && !first.ok) first = r;
         const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
@@ -891,7 +897,16 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return first;
     }
     case 'AcquireAircraft': {
-      const { how, offerId, typeId, cabin, plan } = command.payload;
+      const { how, typeId, cabin, plan } = command.payload;
+      let offerId = command.payload.offerId;
+      // The offer has gone since the proposal was made (another airline took it): the same type from another lessor or
+      // seller, the cheapest first (2026-12-20).
+      const list = how === 'lease' ? state.market.offers : how === 'buy' ? state.market.sales : undefined;
+      if (list && typeId && offerId && !list.some((o) => o.id === offerId)) {
+        const price = (o: (typeof list)[number]) => ('priceUsd' in o ? o.priceUsd : convert(o.monthlyRent, 'USD', state.fx).amount);
+        const alike = (list as (typeof list)[number][]).filter((o) => o.typeId === typeId && o.expiresAt > state.time).sort((x, y) => price(x) - price(y));
+        offerId = alike[0]?.id ?? offerId;
+      }
       const sub: Command =
         how === 'option'
           ? { type: 'ExerciseOption', airlineId: command.airlineId, payload: { optionId: command.payload.optionId ?? '' } }

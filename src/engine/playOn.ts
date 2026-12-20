@@ -18,7 +18,7 @@ const KINDS: Partial<Record<StopKind, string[]>> = {
   proposal: ['allianceInvited'],
   board: ['boardReview', 'boardWarning', 'boardTargets'],
   union: ['talksOpened', 'mediationProposal', 'unionAnswer'],
-  fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'noProfitableRoute', 'acmiGrounded'],
+  fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded'],
   meeting: ['managementMeeting'],
 };
 /** Warnings that are part of daily operations: ops control covers technical failures, and a strike's cancellations

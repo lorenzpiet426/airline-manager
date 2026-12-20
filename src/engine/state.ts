@@ -668,7 +668,7 @@ export interface AirlineCrew {
   /** The HR department plans hiring and training automatically. */
   auto: boolean;
   /** Hires this month per station (the job market limits them). */
-  hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number; agencyPilots?: number; agencyCabin?: number }>;
+  hired: Record<string, { month: string; pilots: number; cabin: number; captains: number; rated: number; agencyPilots?: number; agencyCaptains?: number; agencyCabin?: number }>;
   /** Standby crews per day by "station|family" set by the player (crew duty limits, 2026-12-12); missing = default. */
   standby?: Record<string, number>;
   /** Share of crews on seasonal contracts, paid only while needed (2026-12-12); missing = the model's default. */
@@ -1406,7 +1406,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
-    | 'planArrived' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
+    | 'planArrived' | 'planPartMissing' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'
     // Fleet groundings and engine inspections (2026-12-13).

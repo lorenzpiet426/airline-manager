@@ -6,7 +6,7 @@
 // passengers are compensated (EU 261) and the reputation suffers.
 import { refitWithCheck } from "./layouts";
 import { onboardWithCheck } from "./onboard";
-import { acmiHoursOn, charterOff } from "./charter";
+import { acmiHoursOn, charterOff, isAcmi } from "./charter";
 import {
   A_CHECK_EARLY,
   coverFailure,
@@ -362,6 +362,21 @@ function siblingChecks(state: GameState, a: Aircraft): [SimTime, SimTime][] {
   return out;
 }
 
+/** Periods the aircraft flies for another airline (ACMI wet leases, Phase 11.4) or is sub-leased out for the winter:
+ * no heavy check is planned into them (2026-12-20: checks planned into winter wet leases grounded the client's aircraft). */
+function awayWindows(state: GameState, a: Aircraft): [SimTime, SimTime][] {
+  const out: [SimTime, SimTime][] = [];
+  for (const c of Object.values(state.charter?.contracts ?? {}))
+    if (isAcmi(c.kind) && c.aircraftId === a.id && (c.status === "upcoming" || c.status === "live")) out.push([c.from, c.until]);
+  if (a.winter?.kind === "sublease") out.push([a.winter.from, a.winter.until]);
+  return out;
+}
+
+/** Does a planned check collide with a period the aircraft is away? */
+function checkAway(state: GameState, a: Aircraft, start: SimTime, days: number): boolean {
+  return awayWindows(state, a).some(([from, until]) => start < until && start + days * DAY > from);
+}
+
 /**
  * The game's choice of start day: the latest low-season day before it is due on which no other aircraft of the
  * subfleet is in a heavy check (2026-12-08: spread, so the rotations keep enough aircraft), else the latest day without
@@ -378,7 +393,11 @@ function autoStart(
   const latest = Math.max(earliest, startOfDay(due) - 7 * DAY);
   const others = siblingChecks(state, a);
   const days = checkOffer(state, a, kind, latest, state.time).days;
+  const away = awayWindows(state, a);
+  const home = (day: SimTime) =>
+    !away.some(([from, until]) => day < until && day + days * DAY > from);
   const clear = (day: SimTime) =>
+    home(day) &&
     !others.some(([from, until]) => day < until && day + days * DAY > from);
   const first = Math.max(
     earliest + SHORT_NOTICE_DAYS * DAY,
@@ -389,8 +408,9 @@ function autoStart(
   }
   for (let day = latest; day >= first; day -= DAY) if (clear(day)) return day;
   for (let day = latest; day >= first; day -= DAY) {
-    if (lowSeason(world, state, a, day)) return day;
+    if (lowSeason(world, state, a, day) && home(day)) return day;
   }
+  for (let day = latest; day >= first; day -= DAY) if (home(day)) return day;
   return Math.max(
     earliest +
       Math.min(SHORT_NOTICE_DAYS, Math.max(0, (latest - earliest) / DAY)) * DAY,
@@ -666,6 +686,15 @@ export function maintenanceDailyStep(
       });
     } else if (m.plan) {
       m.plan.kind = due.next.kind;
+      // A wet lease or winter sub-lease signed after the check was planned: the game plans it around them.
+      const planDays = checkOffer(state, a, m.plan.kind, m.plan.start, m.plan.bookedAt).days;
+      if (!m.plan.moved && m.plan.start > state.time + SHORT_NOTICE_DAYS * DAY && checkAway(state, a, m.plan.start, planDays)) {
+        const start = autoStart(world, state, a, due.next.due, due.next.kind);
+        if (start !== m.plan.start && !checkAway(state, a, start, planDays)) {
+          m.plan = { ...m.plan, start, bookedAt: state.time };
+          postMessage(state, { airlineId: a.airlineId, kind: "checkMoved", level: "info", params: { registration: a.registration, check: m.plan.kind, start, due: due.next.due } });
+        }
+      }
       if (m.plan.start > due.next.due) {
         m.plan = {
           ...m.plan,

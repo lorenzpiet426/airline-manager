@@ -2685,3 +2685,22 @@ Throw-away probes (src/probe, not committed), seed 11, every head of department 
 - **Takeover seasons:** Austrian taken over on 1 Dec 2026: the real summer schedule asks for 234 more round trips a
   week on its year-round routes; the season plan adds 81 on 40 routes (the rest has no free aircraft time), worth
   ≈ +$2.2 m a week in July.
+
+## Play-test of the new features (2026-12-20)
+Four games for two years (seed 11, from 1 Dec 2026; heads "within limits", every proposal for the CEO approved): Vienna
+network and low-cost start-ups, a Barcelona leisure start-up and the Austrian takeover. Found:
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Austrian cancelled flights for want of crews on most days ("Play on" stopped daily) | crews only for the season it started in; any gap inside the 6 % reserve cancelled flights; HR sent flying first officers on upgrade courses; the agency gave 12 pilots a month to any airline, first come first served by family; summer schedules approved in winter weren't planned for | reserve covers small gaps; upgrades only from spare first officers; shortest family first; agency 2 % of the crews a month; planned timetables counted; takeovers staffed for the busier season |
+| Wet-leased aircraft grounded in their contract | heavy checks planned into the winter, where the winter wet leases are | checks planned around ACMI contracts and winter sub-leases |
+| A Vienna start-up got 1 of 3 planned aircraft, no word | the other two offers had gone by approval | another offer of the type, else a message |
+| Austrian closed 44 routes while pilots grew 575 → 1,072 | closures judged on a winter week without connecting passengers; HR hired for idle aircraft at a typical week | closures over a year with the connecting value; no hiring for idle aircraft without plans |
+| Long-haul fares rose to 149 % in two years | connecting passengers paid any fare without leaving | they react (fare ^ −0.7 business, −1.6 leisure) |
+| Barcelona leisure +21 % in year two, Abidjan/Brazzaville at ≈ 50 % | routes nobody flies capped at up to 1,000 travellers a week on long routes | 450 at every distance |
+
+After the fixes (same seed): Barcelona leisure +2 % / +8 % (was +4 / +21 %), no African routes; Vienna low-cost +1 % /
++5 %; Vienna network −8 % / −11 % (3 aircraft, next to Austrian); Austrian: crew-cancellation days 89 → 3 in 14 months,
+routes closed 44 → 14, long-haul fares no longer drift; "Play on" stops every 3–6 days (median).
+Seen, kept: low-cost fares drift down to 55–60 % of the market fare while flights stay ≈ 90 % full (bounded by the fare
+floor; real low-cost airlines price at about that level).

@@ -717,7 +717,7 @@ export function acquireIdea(state: GameState, world: EngineWorld, airline: Airli
   const command: Command = {
     type: 'AcquireAircraft',
     airlineId: airline.id,
-    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), ...(o.how === 'order' ? { typeId: o.type.id, cabin: o.style! } : {}), plan },
+    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), typeId: o.type.id, ...(o.how === 'order' ? { cabin: o.style! } : {}), plan },
   };
   const newFamily = familyExtraUsd(state, airline, o.type) > 0;
   return {
@@ -1115,6 +1115,7 @@ export function startupPlans(state: GameState, world: EngineWorld, airline: Airl
           items: fleet.map((a) => ({
             how: a.o.how as 'lease' | 'buy',
             offerId: a.o.offerId!,
+            typeId: a.o.type.id,
             cabin: a.o.cabin,
             plan: { reason: 'startup', station: hub.id, destinations: a.dests.map((d) => d.id), frequencies: a.freqs, fares: a.fares, ...(a.seasons.some(Boolean) ? { seasons: a.seasons } : {}) },
             ...(a.charters.length ? { charters: a.charters.map((c) => ({ tenderId: c.tenderId, dep: c.dep, priceUsd: c.priceUsd })) } : {}),
@@ -1496,7 +1497,7 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
       command: {
         type: 'ApplyPlan',
         airlineId: airline.id,
-        payload: { commands: [{ type: 'OpenBase', airlineId: airline.id, payload: { airportId: base.id } }, { type: 'AcquireAircraft', airlineId: airline.id, payload: { how: 'lease', offerId: best.o.offerId!, plan } }] },
+        payload: { commands: [{ type: 'OpenBase', airlineId: airline.id, payload: { airportId: base.id } }, { type: 'AcquireAircraft', airlineId: airline.id, payload: { how: 'lease', offerId: best.o.offerId!, typeId: best.o.type.id, plan } }] },
       },
       forecastUsd: Math.round(est),
       actualUsd: Math.round(best.truth),

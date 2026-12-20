@@ -135,6 +135,9 @@ const GROUND_KM = 400;
 const GROUND_EXP = 4;
 /** Share of a price cut the existing airlines match. */
 const INCUMBENT_PRICE_MATCH = 0.5;
+/** How connecting passengers react to the airline's fare level on this leg (fare factor ^ −x): softer than local
+ * travellers' choice, since the leg is part of a through fare compared with other hubs' (2026-12-20). */
+const TRANSFER_PRICE_EXP = { business: 0.7, leisure: 1.6 } as const;
 /** Big airports draw passengers from far away (tourism, transfers): at least this many "market people". */
 const LARGE_AIRPORT_FLOOR = 500_000;
 
@@ -290,7 +293,9 @@ const longHaulWealth = (poorer: number, km: number) =>
  * have flights, and where they fly the real numbers are 0.6–0.8 of the estimate (docs/DATA_SOURCES.md). K grows with
  * distance: longer routes need more travellers for a viable schedule (bigger aircraft, a few flights a week).
  */
-const UNSERVED_K = { short: 450, medium: 700, long: 1000 };
+// 2026-12-20: the same for every distance (was 450 / 700 / 1,000): a long pair nobody flies isn't busier than a short one
+// — a two-year play-test's Barcelona leisure airline flew Abidjan and Brazzaville (nobody flies them) at ≈ 50 % margins.
+const UNSERVED_K = { short: 450, medium: 450, long: 450 };
 /** Airports with at least this many real routes have complete destination lists (Wikipedia), so a pair missing from
  * such a list is not flown. Checked against the US DOT's ticket sample (2026-12-10): of 938 US pairs with ≥ 1,000
  * travellers a week, 80 % or more of them non-stop, 924 (99 %) are on a list at one end; of 1,612 with ≥ 300, 97 %. One
@@ -1748,9 +1753,13 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           for (const segment of ['business', 'leisure'] as const) {
             const segShare = segment === 'business' ? biz : 1 - biz;
             for (const wanted of CLASSES) {
-              const n = perFlight * segShare * classDemandShare(segment, wanted, t);
-              if (n <= 0) continue;
               const cls = nearestClass(timetable[i]!.cabin, wanted);
+              // They compare the whole journey's price with other hubs': dearer fares lose some of them (2026-12-20: they
+              // paid every raise without leaving, so the head of revenue raised long-haul fares to 149 % in two years).
+              // Real airlines' sums (ctx.exclude) keep their fitted fare levels (Thai × 1.3, China × 0.75) as they are.
+              const priced = ctx.exclude ? 1 : Math.max(0.5, myFactor(cls) * (timetable[i]!.fare ?? 1)) ** -TRANSFER_PRICE_EXP[segment];
+              const n = perFlight * segShare * classDemandShare(segment, wanted, t) * priced;
+              if (n <= 0) continue;
               demand[i]![day]![CLASS_INDEX[cls]]! += n;
               transferDemand[i]![day]![CLASS_INDEX[cls]]! += n;
             }

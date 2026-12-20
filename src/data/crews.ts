@@ -97,6 +97,8 @@ export const AGENCY_PREMIUM = 0.4;
 export const AGENCY_PILOTS_PER_MONTH = 12;
 export const AGENCY_CABIN_PER_MONTH = 30;
 export const AGENCY_CAPTAIN_SHARE = 0.4;
+/** Big airlines get more contract crews a month: this share of the base's own crews (floors above). */
+export const AGENCY_SHARE_PER_MONTH = 0.02;
 /** Extra applicants per month per pilot the airline already employs at the base (reputation, cadet programmes). */
 export const EMPLOYER_PULL = 0.01;
 /** Share of the pilots on the market who already hold the rating for a family (the others need a type rating). */

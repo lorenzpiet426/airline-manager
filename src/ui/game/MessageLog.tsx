@@ -372,6 +372,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         // The best route earns a little, but too little to propose (shown as "earns only", not as a negative loss).
         if (Number(p.loss) < 0) return t('msg.noProfitableRouteThin', { registration: p.registration, route: p.route, frequency: p.frequency, earn: formatMoney(language, { amount: -Number(p.loss), currency: String(p.currency) }) });
         return t(Number(p.wide) ? 'msg.noProfitableRouteWide' : 'msg.noProfitableRoute', { registration: p.registration, route: p.route, frequency: p.frequency, loss: formatMoney(language, { amount: Number(p.loss), currency: String(p.currency) }) });
+      case 'planPartMissing':
+        return t('msg.planPartMissing', { type: p.type, routes: p.routes });
       case 'planRoutesFailed':
         return t(p.reason === 'slots' ? 'msg.planRoutesFailedSlots' : 'msg.planRoutesFailed', { registration: p.registration, route: p.route, airport: p.airport });
       case 'planWaitsCrews':
