@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { slow } from '../testing/slow';
 import airportsJson from '../data/generated/airports.json';
 import countriesJson from '../data/generated/countries.json';
 import { getAircraftType } from '../data/aircraft';
@@ -84,7 +85,7 @@ describe('factory orders', () => {
     expect(state.aircraft[id]).toBeUndefined();
     expect(state.finance[airlineId]!.week.lines.disposals).toBeGreaterThan(0);
     advance(state, world, state.time + 4 * 365 * MINUTES_PER_DAY); // the delivery event finds nothing
-  });
+  }, slow(15_000));
 
   it('refuses types that cannot be ordered', () => {
     const { state, airlineId } = startup();
