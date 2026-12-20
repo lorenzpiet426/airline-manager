@@ -695,6 +695,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-19 | **Too many crews**: after 8 Mondays in a row with more own pilots or cabin crew than the timetable needs now and in half a year (+ 10 %), the head of HR proposes letting the surplus go (voluntary leave first, ≈ 3 months' pay each, the union's mood falls); always the CEO's decision | Realism check: start-ups had 16–65 pilots per aircraft and nobody ever reduced them |
 | 2026-12-19 | **Own freighters only for big network airlines** (≥ 20 aircraft) or airlines flying freighters already; others sell belly space | Realism check: heads of cargo leased freighters for low-cost and 2-aircraft airlines |
 | 2026-12-19 | **Takeovers plan both IATA seasons**: routes resting in this season (measured < 10 % of their summer flights, or small holiday airports in winter) become seasonal routes of the other season on the same aircraft (other weekdays tried where needed); routes resting in the other season fly only in this one | Realism check: a November takeover flew its winter timetable all year and never got its 23 summer holiday routes |
+| 2026-12-20 | **Head of revenue counts the brand**: each fare level's effect on passengers' value ratings, weighted by the route's share of all passengers and valued at what a brand point earns (`brandPointUsd`, now worked out once every 4 weeks) | Realism check: the revenue head raised fares for this week's result while the reputation slowly paid for it |
+| 2026-12-20 | **Travellers no airline has seats for leave the market for newcomers** (`unseatedShare`: on modelled routes, the seats fleet-limited airlines can't fly and nobody takes over); the AI's own sums keep them (calibrated with them) | Singapore start-up +27 %: Singapore–Saigon had 32,900 travellers a week for 22,600 rival seats, so a newcomer flew 97 % full at a 63 % route margin; now −7 % in year one, world check unchanged |
+| 2026-12-20 | **Takeovers fly the real airline's season frequencies**: before each IATA season the head of network proposes next season's schedule (weekdays added on busy days or taken off on quiet ones, another aircraft of the type where needed; ≤ 40 routes, valued mid-season, always the CEO's); its slots are historic rights (`UpdateTimetable.historic`) | Realism check: a takeover kept the frequencies of the season it started in (Austrian from December: 81 round trips a week too few in summer) |
+| 2026-12-20 | Kept as they are: **aircraft utilisation** (8.4–9.1 block hours a day in summer at Vienna/Munich start-ups; the earlier 3–8 h was a measuring error) and **low-cost fares** (start-ups price at 62–73 % of the average fare, the AI's low-cost airlines at 60 %; high per-passenger revenue came from a world with dear fuel and long routes) | Checked with probes, nothing out of line |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2054,6 +2058,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-20 — Session 139 (realism check, second round) ✅
+- Probes (src/probe, not committed): `util.probe` (block hours per aircraft from the timetable, routes' fare levels and
+  revenue per passenger), `sin.probe` (a route's market, rivals' flights and seats).
+- `managers.ts` `brandEffects` in `revenueReview` (fact `brandUsd`); `product.ts` exports `BRAND_SETTLES`, `weeklyPax`.
+- `economics.ts` `unseatedShare` (filled in `competitorsOn`, used in `routeWeek` unless `ctx.exclude`).
+- `networkPlanning.ts` `seasonSchedule` (kind `seasonSchedule`, CEO kind), `tryPackage(..., { historic })`;
+  `takeover.ts` exports `weeklyNow`; `UpdateTimetable.historic` grants historic slots (`plannedTimetables[].historic`).
+- Utilisation and low-cost fares checked and kept (DATA_SOURCES "Realism check, second round"); Delhi's start-up fine.
 
 ### 2026-12-19 — Session 138 (realism check, steps 4–5) ✅ partly
 - `crews.ts` `crewSurplus` (own crews beyond the need now and in half a year + 10 %); `managers.ts` `crewSurplusReview`

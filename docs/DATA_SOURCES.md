@@ -2668,3 +2668,20 @@ Throw-away probes (src/probe, not committed), seed 11, every head of department 
 - Also seen (later steps): new airlines with 16–65 pilots per aircraft (HR never reduces crews), heads of cargo leasing
   freighters for low-cost and 2-aircraft airlines, aircraft flying 3–8 h a day, a December takeover keeping its winter
   timetable all year, a Barcelona low-cost start-up at €164 a passenger (Vueling ≈ €90).
+
+## Realism check, second round (2026-12-20)
+- **Aircraft utilisation:** block hours per aircraft from the timetables after 8 months (summer, every head deciding):
+  Vienna low-cost 8.4 h a day, Munich low-cost 8.4, Vienna network 9.1, Barcelona low-cost 10.2 (real low-cost airlines
+  ≈ 10–12 in summer, network short-haul ≈ 9). Austrian takeover in December 7.1 (wide-bodies 8.3–8.9, A320neo 5.0).
+  The first round's 3–8 h divided a year's block hours by the fleet at its end (months before aircraft arrived and
+  winter counted). Kept.
+- **Low-cost fares:** Barcelona low-cost start-up at 62–73 % of the routes' average fare (AI low-cost airlines 60 %),
+  ≈ 14 % extras; its €130–170 a passenger came from that world's dear fuel and 1,000–2,000 km routes. Kept.
+- **Singapore:** modelled travellers vs rival seats a week each way (2027): Singapore–Saigon 32,900 / 22,600, –Macau
+  23,500 / 11,700, –Subang 20,000 / 11,600, –Don Mueang 16,400 / 11,700 (rivals limited by their fleets after South-East
+  Asia's demand ×2.3). Newcomer's route margins 44–63 % at 85–97 % load; network start-up +19 % in year one, +27 % in
+  its last three months. With `unseatedShare`: −5 … −7 % in year one, route margins 7–44 %; world check (44 airlines)
+  unchanged because the AI's sums keep those travellers.
+- **Takeover seasons:** Austrian taken over on 1 Dec 2026: the real summer schedule asks for 234 more round trips a
+  week on its year-round routes; the season plan adds 81 on 40 routes (the rest has no free aircraft time), worth
+  ≈ +$2.2 m a week in July.

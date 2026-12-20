@@ -18,6 +18,9 @@ import { aiRouteKey, competitorsOn } from './economics';
 import { createGame, migrate } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfRoute, validateSpecs } from './schedule';
+import { seasonSchedule } from './networkPlanning';
+import { nextSeasonStart } from './slots';
+import { dayCount } from './timetable';
 import { simTime } from './time';
 import { validateCabin } from './cabins';
 import { getAircraftType } from '../data/aircraft';
@@ -86,6 +89,19 @@ describe('taking over Austrian Airlines (6.2)', () => {
     for (const r of summer) expect(validateSpecs(state, worldW, r, pairsOfRoute(state, r.id)), r.destinationId).toBeNull();
     state.time = t;
     expect(winter.length).toBeLessThan(summer.length);
+    // Before the summer the head of network brings the real airline's summer frequencies (2026-12-20): more flights.
+    const dec = createGame({ seed: 3, startYear: 2026, startTime: simTime(2026, 12, 1), timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, worldW);
+    const decId = (applyCommand(dec, worldW, { type: 'TakeOverAirline', payload: { realId: 'AUA' } }) as { id: string }).id;
+    const o = seasonSchedule(dec, worldW, dec.airlines[decId]!, nextSeasonStart(dec.time));
+    expect(o).not.toBeNull();
+    let more = 0;
+    for (const [routeId, flights] of o!.pkg) {
+      const before = pairsOfRoute(dec, routeId).reduce((n, p) => n + dayCount(p.days), 0);
+      more += flights.reduce((n, p) => n + dayCount(p.days), 0) - before;
+    }
+    expect(more).toBeGreaterThan(20);
+    const res2 = applyCommand(dec, worldW, { type: 'UpdateTimetable', airlineId: decId, payload: { routes: [...o!.pkg].map(([routeId, flights]) => ({ routeId, flights })), historic: true } });
+    expect(res2.ok).toBe(true);
   }, slow(60_000));
 
   it('repairs cabins that are too long in saves from before the fix', () => {

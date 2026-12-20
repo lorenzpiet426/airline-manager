@@ -1635,7 +1635,8 @@
       "foundSubsidiary_other": "Eine {{model}}-Tochter gründen: Wir verlieren etwa {{loss}} pro Woche. Wie Lufthansa mit Eurowings oder Air France-KLM mit Transavia könnte eine eigene Airline mit eigenem Zertifikat, eigener Marke und Crews zu eigenen Bedingungen die {{count}} Strecken fliegen, die als {{model}} mehr verdienen würden; unsere Marke, Crews und Umsteigeverbindungen bleiben, wie sie sind.",
       "refurbish_one": "Die Kabine von {{count}} {{type}} (etwa {{age}} Jahre alt) beim nächsten großen Check erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; eine neue hebt unsere Marke.",
       "refurbish_other": "Die Kabinen von {{count}} {{type}} (im Schnitt {{age}} Jahre alt) bei ihren nächsten großen Checks erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; neue heben unsere Marke.",
-      "crewReduce": "Wir haben mehr Crews, als der Flugplan jetzt und in der nächsten Saison braucht: seit zwei Monaten {{pilots}} Piloten und {{cabin}} Flugbegleiter zu viel. Abbauen — zuerst mit freiwilligem Ausscheiden, Frühpension und Teilzeit, wie Airlines es tun — für einmalig etwa {{severance}} (rund drei Monatsgehälter pro Person). Die Gewerkschaft wird das nicht gut aufnehmen."
+      "crewReduce": "Wir haben mehr Crews, als der Flugplan jetzt und in der nächsten Saison braucht: seit zwei Monaten {{pilots}} Piloten und {{cabin}} Flugbegleiter zu viel. Abbauen — zuerst mit freiwilligem Ausscheiden, Frühpension und Teilzeit, wie Airlines es tun — für einmalig etwa {{severance}} (rund drei Monatsgehälter pro Person). Die Gewerkschaft wird das nicht gut aufnehmen.",
+      "seasonSchedule": "Flugplan der nächsten Saison ab {{station}}: {{routes}} Strecken so oft fliegen, wie die Airline es dann wirklich tut ({{flights}} Umläufe pro Woche mehr oder weniger), ab dem ersten Tag der Saison."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -1754,7 +1755,8 @@
       "payCutDate": "Niedrigere Crew-Gehälter ab (Ende der Verträge)",
       "certificateDate": "Zertifikat fertig",
       "brandPoints": "Gewonnene Markenpunkte (über etwa ein Jahr)",
-      "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)"
+      "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)",
+      "brandUsd": "Wirkung auf die Marke pro Woche (Preis-Leistungs-Urteil)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",

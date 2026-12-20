@@ -230,7 +230,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     return weeks < 104 ? t('mgmt.memo.paybackMonths', { count: Math.max(1, Math.round(weeks / 4.33)) }) : t('mgmt.memo.paybackYears', { years: formatNumber(language, weeks / 52, 1) });
   };
   const fact = (key: string, v: string | number) => {
-    if (key === 'revenueUsd' || key === 'routesUsd') return signed(Number(v));
+    if (key === 'revenueUsd' || key === 'routesUsd' || key === 'brandUsd') return signed(Number(v));
     if (key.endsWith('Usd')) return fmt(Number(v));
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
     if (key === 'how') return t(`mgmt.how.${v}`);

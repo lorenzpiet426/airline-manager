@@ -19,7 +19,7 @@ import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
-import { brandReview, onboardReview, productReview } from './product';
+import { BRAND_SETTLES, brandPointUsd, brandReview, onboardReview, productReview, weeklyPax } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
 import { certificateDate, certified, groupExtra, groupStations, subsidiaryCosts } from './group';
@@ -81,7 +81,7 @@ import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE,
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
 import { FLEET_PLAN } from '../data/fleetPlanning';
-import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, type PlanOption } from './networkPlanning';
+import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, seasonSchedule, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { loyaltyPull } from './loyalty';
 import { ratingOf } from './reputation';
@@ -686,6 +686,16 @@ export function recheckInbox(state: GameState, world: EngineWorld, airline: Airl
   });
 }
 
+/** The brand's worth (USD a week) of each fare outlook against today's (index 2), from the passengers' ratings. */
+function brandEffects(state: GameState, world: EngineWorld, airline: Airline, o: { ratingPax: number; ratingSum: number }[]): number[] {
+  const total = weeklyPax(state, airline);
+  const now = o[2]!;
+  if (total <= 0 || now.ratingPax <= 0) return o.map(() => 0);
+  const point = brandPointUsd(state, world, airline);
+  const avg = (x: { ratingPax: number; ratingSum: number }) => (x.ratingPax > 0 ? x.ratingSum / x.ratingPax : 0);
+  return o.map((x) => (x.ratingPax > 0 ? (avg(x) - avg(now)) * Math.min(1, (x.ratingPax + now.ratingPax) / 2 / total) * BRAND_SETTLES * point : 0));
+}
+
 function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   const routes = Object.values(state.routes)
@@ -701,7 +711,11 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
     const premium = Object.keys(route.classFares ?? {}).some((c) => c === 'J' || c === 'F');
     const match = (m.specialty === 'premium' && premium) || (m.specialty === 'longHaul' && route.distanceKm > 4000) || (m.specialty === 'shortHaul' && route.distanceKm <= 4000);
     const sigma = noiseOf(m, match);
-    const est = o.map((x, i) => x.result + gauss(`${route.id}|${state.time}|${i}`) * sigma * 0.06 * rev);
+    // What each fare does to the brand (2026-12-20): dearer tickets rate worse for value, cheaper ones better; the
+    // route's change of rating moves the airline's brand by its share of all passengers (settling at three quarters),
+    // valued at what a brand point earns on all routes. Before, the head counted only this week's result.
+    const brand = brandEffects(state, world, airline, o);
+    const est = o.map((x, i) => x.result + brand[i]! + gauss(`${route.id}|${state.time}|${i}`) * sigma * 0.06 * rev);
     const best = est.indexOf(Math.max(...est));
     const now = o[2]!;
     const pick = o[best]!;
@@ -718,8 +732,8 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
         params: { route: routeName(world, route), from: Math.round(route.fareFactor * 100), to: Math.round(x.fareFactor * 100) },
         command: { type: 'SetFares', airlineId: airline.id, payload: { routeId: route.id, fareFactor: x.fareFactor, classFares: x.classFares } },
         forecastUsd: Math.round(g),
-        actualUsd: Math.round(x.result - now.result),
-        memo: { low: Math.round(g - spread), high: Math.round(g + spread), cashNowUsd: 0, startAt: state.time, facts: { fare: `${Math.round(x.fareFactor * 100)} %`, revenueUsd: Math.round(x.revenue - now.revenue) } },
+        actualUsd: Math.round(x.result - now.result + brand[o.indexOf(x)]!),
+        memo: { low: Math.round(g - spread), high: Math.round(g + spread), cashNowUsd: 0, startAt: state.time, facts: { fare: `${Math.round(x.fareFactor * 100)} %`, revenueUsd: Math.round(x.revenue - now.revenue), brandUsd: Math.round(brand[o.indexOf(x)]!) } },
       }));
     proposeChoice(state, world, airline, 'revenue', m, ideas, true);
   }
@@ -946,6 +960,13 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
       const o = waveRebuild(state, world, airline, station, 3 + m.skill, atSeason);
       if (o && o.gain > 1000) picks.push(offer(o, `wave|${station}`, 50 * o.gain, season));
     }
+    // A taken-over real airline flies next season as often as the real airline does (2026-12-20): more in summer.
+    const key = `seasonSchedule|${season}`;
+    if (airline.realId && !mg.reviewed[key]) {
+      mg.reviewed[key] = state.time;
+      const o = seasonSchedule(state, world, airline, season);
+      if (o) picks.push(offer(o, 'seasonSchedule', Math.abs(o.gain) * 20 + 1, season));
+    }
   }
   for (const pick of picks) {
     const { o } = pick;
@@ -954,7 +975,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
       kind: o.kind,
       target: pick.target,
       params: o.params,
-      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}) } },
+      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}), ...(o.kind === 'seasonSchedule' ? { historic: true } : {}) } },
       forecastUsd: Math.round(pick.est),
       actualUsd: Math.round(o.gain),
       changes: preview(state, world, airline, o.pkg),

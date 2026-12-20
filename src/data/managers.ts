@@ -26,7 +26,7 @@ export const CEO_KINDS: ReadonlySet<string> = new Set([
   'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
   'sellAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
   'switchModel', 'foundSubsidiary', 'crewReduce', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
-  'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'winterPlan',
+  'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'winterPlan', 'seasonSchedule',
 ]);
 /** The limit per department: a share of the airline's yearly revenue (effect a year, either way), within bounds. A
  * department head at a mid-size European airline signs off roughly €0.5–3 m. */

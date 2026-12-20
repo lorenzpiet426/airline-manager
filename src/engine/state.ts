@@ -111,7 +111,7 @@ export interface Airline {
   ownAlliance?: OwnAlliance;
   codeshares?: { partnerId: string; since: SimTime }[];
   /** Timetable packages approved for a later day (the next season): applied on that day. */
-  plannedTimetables?: { at: SimTime; routes: { routeId: string; flights: FlightSpec[] }[]; label: string }[];
+  plannedTimetables?: { at: SimTime; routes: { routeId: string; flights: FlightSpec[] }[]; label: string; historic?: boolean }[];
   /** Subsidiaries at the hub whose aircraft and routes became this airline's (Phase 6.4). */
   absorbed?: string[];
   /** Gates rented at the hub (Phase 7.3): contact gates (jet bridge) and remote stands (bus). */

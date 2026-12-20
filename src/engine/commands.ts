@@ -36,7 +36,7 @@ import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, tr
 import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
 import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
-import { acquireSlots, buySlots, ensureSlots, requestSlots, type SlotShortfall } from './slots';
+import { acquireSlots, buySlots, ensureSlots, grantHistoricSlots, requestSlots, type SlotShortfall } from './slots';
 import { takeOver, type TakeoverError } from './takeover';
 import { defaultLivery, repaint, setLivery, type LiveryError, type RepaintError } from './livery';
 import { getAircraftType, isFreighter } from '../data/aircraft';
@@ -557,7 +557,8 @@ export interface AllianceCommand {
 export interface UpdateTimetable {
   type: 'UpdateTimetable';
   airlineId: string;
-  payload: { routes: { routeId: string; flights: FlightSpec[] }[]; effectiveAt?: SimTime; label?: string };
+  /** historic: a taken-over real airline's own season schedule (its slots are historic rights, granted). */
+  payload: { routes: { routeId: string; flights: FlightSpec[] }[]; effectiveAt?: SimTime; label?: string; historic?: boolean };
 }
 export interface AnswerBid {
   type: 'AnswerBid';
@@ -987,14 +988,25 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');
       const { routes, effectiveAt, label } = command.payload;
+      const historic = !!command.payload.historic && !!airline.realId;
       if (effectiveAt !== undefined && effectiveAt > state.time) {
         if (routes.some((r) => state.routes[r.routeId]?.airlineId !== airline.id)) return fail('routeUnknown');
         if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
-        (airline.plannedTimetables ??= []).push({ at: effectiveAt, routes, label: label ?? '' });
+        (airline.plannedTimetables ??= []).push({ at: effectiveAt, routes, label: label ?? '', ...(historic ? { historic } : {}) });
         return { ok: true };
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
-      return stamp(state, withSlots(state, world, command.airlineId, () => applyPackage(state, world, command.airlineId, routes)), routes.map((r) => r.routeId), false);
+      return stamp(
+        state,
+        withSlots(state, world, command.airlineId, () => {
+          const r = applyPackage(state, world, command.airlineId, routes);
+          // The real airline flies these every year: its slots for them are historic rights (renewed each season).
+          if (r.ok && historic) grantHistoricSlots(state, world, airline.id);
+          return r;
+        }),
+        routes.map((r) => r.routeId),
+        false,
+      );
     }
     case 'ApplyPlan': {
       // All or nothing: the game as it was comes back if one step fails.

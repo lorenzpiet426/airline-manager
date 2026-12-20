@@ -414,7 +414,7 @@ function nextRegistration(state: GameState, prefix: string): string {
 // ─── Network and timetable ───────────────────────────────────────────────────────
 
 /** Weekly round trips the airline flies to `dest` in the season of `date` (the data's summer schedule, scaled). */
-function weeklyNow(world: EngineWorld, real: RealAirline, hub: Airport, dest: Airport, date: Date, growth: number): number {
+export function weeklyNow(world: EngineWorld, real: RealAirline, hub: Airport, dest: Airport, date: Date, growth: number): number {
   const out = competitorsOn(world, hub, dest)?.find((c) => c.airlineId === real.id)?.weekly ?? 0;
   const back = competitorsOn(world, dest, hub)?.find((c) => c.airlineId === real.id)?.weekly ?? out;
   return Math.max(1, Math.round(((out + back) / 2) * seasonCapacity(world, hub, dest, date) * growth));

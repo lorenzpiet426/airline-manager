@@ -721,6 +721,27 @@ function unlistedFlyers(world: EngineWorld, from: Airport, to: Airport): { airli
 }
 /** At most this much more than its own share an airline with aircraft to spare flies for fleet-limited rivals (see competitorsOn). */
 const SPARE_TAKE = 0.25;
+/**
+ * Travellers the route's airlines have no aircraft for (2026-12-20). Where the model has more travellers than the
+ * region's fleets can fly (South-East Asia, after its demand was fitted to the airlines' real passengers), the seats a
+ * fleet-limited airline can't fly and nobody takes over were still counted as travellers, so a newcomer filled its flights
+ * with them at full fares (a Singapore start-up: Singapore–Saigon 97 % full at a 63 % route margin, the airline +27 %).
+ * In reality those trips don't happen at that price: fares rise and the market is smaller. Their share of the seats the
+ * airlines would fly is taken out of the route's travellers on routes whose numbers are modelled (for the player's
+ * airlines; the AI's own sums keep them).
+ */
+const unseatedCache = new WeakMap<EngineWorld, Map<string, number>>();
+function unseatedOf(world: EngineWorld): Map<string, number> {
+  let c = unseatedCache.get(world);
+  if (!c) unseatedCache.set(world, (c = new Map()));
+  return c;
+}
+export function unseatedShare(world: EngineWorld, from: Airport, to: Airport): number {
+  const c = unseatedOf(world);
+  const key = `${from.id}>${to.id}`;
+  if (!c.has(key)) competitorsOn(world, from, to);
+  return c.get(key) ?? 0;
+}
 /** Load of the seats added for an airline's own connecting passengers (as Europe's hub airlines' long-haul flights). */
 const TRANSFER_LOAD = 0.85;
 
@@ -872,6 +893,12 @@ export function competitorsOn(
     else spareSeats += w * seats;
   }
   const extra = spareSeats > 0 ? Math.min(SPARE_TAKE, lost / spareSeats) : 0;
+  // Seats nobody can fly (2026-12-20): their travellers leave the market (see unseatedShare).
+  if (!m.observed && !unmeasured && list.every((c) => c.weekly === null)) {
+    let wanted = 0;
+    for (const c of list) wanted += (raw.get(c.airline.id) ?? 0) * modelledSeatsPerFlight(world, c.airline, from, to, m);
+    unseatedOf(world).set(`${from.id}>${to.id}`, wanted > 0 ? Math.max(0, lost - extra * spareSeats) / wanted : 0);
+  }
   const modelled = (airline: RealAirline, seasonal: boolean, charter: boolean) => {
     const ff = fleetFactor(world, airline, from, to);
     const w = (raw.get(airline.id) ?? modelledWeekly(world, airline, from, to, m, routeShare(world, airline, airlines), seasonal, charter)) * ff * (ff >= 1 ? 1 + extra : 1);
@@ -1596,7 +1623,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // Travellers living near the same cities' other airports who would use this airport too: they join this route's
     // travellers, counted by how readily they would come here (Phase 8.3 fix for cities with several airports).
     const nearbyPax = near.reduce((n, x) => n + x.s * nearbyMarket(world, x.from, x.to).weeklyPax, 0) * NEARBY_DEMAND_SHARE;
-    const M = { m: { weeklyPax: m.weeklyPax + nearbyPax, connectingFlights: m.connectingFlights } };
+    // Travellers no airline has seats for leave the market for a newcomer (2026-12-20, see unseatedShare). The real
+    // airlines' own sums (exclude = themselves) keep them: their results were fitted with their flights full of them.
+    const unseated = ctx.exclude ? 0 : unseatedShare(world, A, B);
+    const M = { m: { weeklyPax: m.weeklyPax * (1 - unseated) + nearbyPax, connectingFlights: m.connectingFlights } };
     const mineWeight = 1;
     const otherWeight = others.map((o) => o.weight * (o.pf ? sideWeight(o.pf, A) * sideWeight(o.pt!, B) : 1));
     // Full rivals pass their overflow on (2026-12-10, see SPILL_LOAD): a first, economy-only pass counts each rival's

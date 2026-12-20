@@ -171,7 +171,7 @@ function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<st
 // ─── The brand (2026-12-19) ──────────────────────────────────────────────────────
 
 /** Share of a lasting brand change counted in a week's sums (it takes about a year to work through). */
-const BRAND_SETTLES = 0.75;
+export const BRAND_SETTLES = 0.75;
 /** A cabin older than this many years is worth refurbishing (most airlines: every 10–15 years, often with a D-check). */
 const REFURBISH_AGE = 15;
 /** Refurbished cabins are written off over this many years. */
@@ -180,7 +180,7 @@ const REFURBISH_YEARS = 10;
 const BRAND_FALL = 1.5;
 
 /** Passengers last week (the airline's own flights). */
-function weeklyPax(state: GameState, airline: Airline): number {
+export function weeklyPax(state: GameState, airline: Airline): number {
   const w = state.finance[airline.id]?.history.at(-1);
   return w ? Object.values(w.routes).reduce((n, s) => n + s.pax, 0) : 0;
 }
@@ -188,7 +188,8 @@ function weeklyPax(state: GameState, airline: Airline): number {
 const pointCache = new Map<string, number>();
 /** What one point of brand reputation is worth a week (USD): all routes with the brand two points higher, halved. */
 export function brandPointUsd(state: GameState, world: EngineWorld, airline: Airline): number {
-  const key = `${state.seed}|${airline.id}|${state.time}`;
+  // Worked out once every four weeks (it values every route twice; revenue reviews ask for it weekly).
+  const key = `${state.seed}|${airline.id}|${Math.floor(state.time / (28 * 1440))}`;
   const hit = pointCache.get(key);
   if (hit !== undefined) return hit;
   const rep = state.reputation[airline.id];
