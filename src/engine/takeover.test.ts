@@ -10,6 +10,7 @@ import eurostatJson from '../data/generated/routes-eurostat.json';
 import historyJson from '../data/generated/airline-history.json';
 import fxJson from '../data/generated/fx-history.json';
 import airportHistoryJson from '../data/generated/airport-history.json';
+import winterJson from '../data/generated/routes-eurostat-winter.json';
 import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { applyCommand } from './commands';
@@ -63,6 +64,28 @@ describe('taking over Austrian Airlines (6.2)', () => {
     expect(airline.partners).toEqual(expect.arrayContaining(['DLH', 'SWR', 'BEL', 'EWG', 'EDW']));
     // Austrian no longer flies as an AI airline: the player's flights are the supply.
     expect(competitorsOn(world, ap('LOWW'), ap('EGLL'), undefined, state.ai)!.some((c) => c.airlineId === 'AUA')).toBe(false);
+  }, slow(60_000));
+
+  it('a winter takeover plans the next summer routes too: summer-only routes fly from the summer season on the same aircraft', () => {
+    // With the measured winter schedule, as in the game.
+    const realW = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, undefined, undefined, winterJson as never);
+    const worldW = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, realW);
+    const state = createGame({ seed: 3, startYear: 2026, startTime: simTime(2026, 10, 29), timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, worldW);
+    const res = applyCommand(state, worldW, { type: 'TakeOverAirline', payload: { realId: 'AUA' } });
+    expect(res.ok).toBe(true);
+    const id = (res as { id: string }).id;
+    const routes = Object.values(state.routes).filter((r) => r.airlineId === id);
+    const summer = routes.filter((r) => r.season?.kind === 'summer');
+    const winter = routes.filter((r) => r.season?.kind === 'winter');
+    expect(summer.length).toBeGreaterThan(5);
+    expect(summer.every((r) => pairsOfRoute(state, r.id).length > 0)).toBe(true);
+    // The summer flights fit around the flights that fly all year (checked in the summer).
+    const july = simTime(2027, 7, 15);
+    const t = state.time;
+    state.time = july;
+    for (const r of summer) expect(validateSpecs(state, worldW, r, pairsOfRoute(state, r.id)), r.destinationId).toBeNull();
+    state.time = t;
+    expect(winter.length).toBeLessThan(summer.length);
   }, slow(60_000));
 
   it('repairs cabins that are too long in saves from before the fix', () => {

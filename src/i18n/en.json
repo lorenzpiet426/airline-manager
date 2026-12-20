@@ -187,7 +187,7 @@
   },
   "msg": {
     "takenOver": "You are now CEO of {{name}}: {{aircraft}} aircraft and {{routes}} routes in your timetable.",
-    "takeoverRoutes": "Not in your timetable yet – summer routes resting for the winter: {{seasonal}} · no room in the fleet: {{unplanned}} · not from the hub: {{other}}.",
+    "takeoverRoutes": "Not in your timetable yet – seasonal routes that couldn't be planned: {{seasonal}} · no room in the fleet: {{unplanned}} · not from the hub: {{other}}.",
     "founded": "{{name}} founded at {{hub}} with {{capital}} starting capital.",
     "leaseSigned": "Lease signed: {{type}} {{registration}} from {{lessor}}, delivery on {{date}}.",
     "delivered": "{{type}} {{registration}} delivered to {{airport}} in your colours.",

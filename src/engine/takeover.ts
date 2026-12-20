@@ -9,6 +9,7 @@ import { TAKEOVERS, type FleetEra, type TakeoverScenario } from '../data/takeove
 import { membersOn } from '../data/alliances';
 import { priceLevelAt, REAL_AIRLINES_FROM } from './era';
 import { conditionsOf } from './worldEvents';
+import { iataSeasonAt } from './seasons';
 import type { Airport } from '../data/types';
 import { airlineCabin } from './ai';
 import { totalSeats } from './cabins';
@@ -425,6 +426,8 @@ const isWinter = (date: Date) => {
   const d = date.getUTCDate();
   return m >= 10 || m <= 1 || (m === 9 && d >= 25) || (m === 2 && d < 25);
 };
+/** A route flown at under this share of its summer schedule (a flight or two a week) rests in that season. */
+const RESTING_CAPACITY = 0.1;
 /** Tourist arrivals per inhabitant above which a country counts as a holiday country (Greece ≈ 3, Croatia ≈ 4). */
 const HOLIDAY_COUNTRY = 1.5;
 /** Winter sun (Canaries, Egypt, Gulf): warm enough to fly to in winter. */
@@ -495,6 +498,13 @@ export function addNetwork(
   const types = [...new Set(fleet.map((a) => a.typeId))].map(getAircraftType);
   let seasonalSkipped = 0;
   let notFromHub = 0;
+  // The middle of the other IATA season, and the routes that fly only then.
+  const nowSeason = iataSeasonAt(state.time);
+  const otherStart = nowSeason.end;
+  const otherDate = toDate(otherStart + 60 * MINUTES_PER_DAY);
+  // Judged in the middle of each season (late October still flies like summer in the data's months).
+  const nowDate = toDate(Math.max(state.time, nowSeason.start + 60 * MINUTES_PER_DAY));
+  const later: { dest: Airport }[] = [];
   const units: Unit[] = [];
   const listed = new Set<string>();
   const extra = extraDestinations
@@ -509,16 +519,18 @@ export function addNetwork(
     // Seasonal routes to summer holiday airports rest in the winter (Wikipedia doesn't say which season a route is
     // seasonal in): the smaller airports of very touristy countries (Greek islands, Croatian coast …).
     // With the measured winter (2026-12-10): routes nobody flies in this season rest (summer-only or winter-only).
+    // Since 2026-12-19 such routes are planned for the season they fly in (a November takeover gets its summer routes
+    // from the last Sunday of March), and routes resting in the other season fly only in this one.
     const measured = dest ? world.realAirlines!.seasonFlights?.(hub.id, dest.id) : null;
-    if (dest && measured && (measured.summer || measured.winter) && seasonCapacity(world, hub, dest, date) === 0) {
-      seasonalSkipped++;
-      continue;
-    }
-    if (!measured && r.seasonal && dest && isWinter(date) && dest.size !== 'large' && world.tourismIntensity(dest.country) > HOLIDAY_COUNTRY && !isWarmInWinter(dest)) {
-      seasonalSkipped++;
-      continue;
-    }
+    const holiday = !measured && r.seasonal && !!dest && dest.size !== 'large' && world.tourismIntensity(dest.country) > HOLIDAY_COUNTRY && !isWarmInWinter(dest);
+    const rests = (d: Date) => !!dest && ((!!measured && (measured.summer > 0 || measured.winter > 0) && seasonCapacity(world, hub, dest, d) < RESTING_CAPACITY) || (holiday && isWinter(d)));
     if (!dest || !types.some((t) => !checkRoute(world, t, hub, dest))) continue;
+    if (rests(nowDate)) {
+      if (!rests(otherDate) && !existing.has(dest.id) && !later.some((l) => l.dest.id === dest.id)) later.push({ dest });
+      else seasonalSkipped++;
+      continue;
+    }
+    const onlyNow = rests(otherDate);
     // Past years: the frequencies of the time (air travel was smaller), like the AI airlines' (Phase 5.3).
     if (listed.has(dest.id)) continue;
     listed.add(dest.id);
@@ -537,6 +549,7 @@ export function addNetwork(
       flightNumber: 0,
       // Established routes: no new-route ramp-up.
       openedAt: state.time - ESTABLISHED_DAYS * MINUTES_PER_DAY,
+      ...(onlyNow ? { season: { kind: nowSeason.kind } } : {}),
     };
     const daily = Math.floor(weekly / 7);
     for (let k = 0; k < daily; k++) units.push({ route, dest, days: DAYS_ALL, rank: k, long: false });
@@ -563,10 +576,61 @@ export function addNetwork(
     if (!placed) unplannedFlights += countDays(u.days);
   }
 
+  // Routes of the other season: placed around the flights that fly all year, on the same aircraft (one timetable with
+  // date-limited flights, 2026-12-10).
+  const laterUnits: Unit[] = [];
+  const otherKind = nowSeason.kind === 'summer' ? 'winter' : 'summer';
+  for (const { dest } of later) {
+    const route: Route = {
+      id: nextId(state, 'R'),
+      airlineId,
+      originId: hub.id,
+      destinationId: dest.id,
+      distanceKm: Math.round(distanceKm(hub, dest)),
+      aircraftId: '',
+      frequency: 0,
+      fareFactor: MODEL_FARE[real.model],
+      classFares: { W: MODEL_FARE[real.model], J: MODEL_FARE[real.model], F: MODEL_FARE[real.model] },
+      flightNumber: 0,
+      openedAt: state.time - ESTABLISHED_DAYS * MINUTES_PER_DAY,
+      season: { kind: otherKind },
+    };
+    const weekly = weeklyNow(world, real, hub, dest, otherDate, conditions.growth(hub, dest));
+    const daily = Math.floor(weekly / 7);
+    for (let k = 0; k < daily; k++) laterUnits.push({ route, dest, days: DAYS_ALL, rank: k, long: false });
+    if (weekly % 7) laterUnits.push({ route, dest, days: spreadDays(weekly % 7), rank: daily, long: false });
+  }
+  const allYear = new Map<string, Route>();
+  for (const u of units) if (!u.route.season) allYear.set(u.route.id, u.route);
+  for (const r of existing.values()) if (!r.season || r.season.kind === otherKind) allYear.set(r.id, r);
+  const otherLines: Line[] = fleet.map((a) => ({ aircraft: a, type: getAircraftType(a.typeId), busy: [], hours: 0 }));
+  const lineOf = new Map(otherLines.map((l) => [l.aircraft.id, l]));
+  if (laterUnits.length) {
+    for (const [id, list] of specs) {
+      const route = allYear.get(id);
+      if (!route) continue;
+      for (const x of list) {
+        const line = lineOf.get(x.aircraftId);
+        if (!line) continue;
+        line.busy.push(...busyIntervals(world, line.type.id, route, x));
+        line.hours += roundTripHours(line.type, route.distanceKm) * countDays(x.days);
+      }
+    }
+    for (const u of laterUnits) u.long = u.route.distanceKm > 4500 || (seats(u.dest.id) ?? 0) > 230;
+    laterUnits.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || y.route.distanceKm - x.route.distanceKm);
+    // Routes flying only some days may take other weekdays where the aircraft are free then.
+    const rotate = (days: number, k: number) => [0, 1, 2, 3, 4, 5, 6].reduce((m, d) => (hasDay(days, d) ? m | (1 << ((d + k) % 7)) : m), 0);
+    for (const u of laterUnits) {
+      for (let k = 0; k < (u.days === DAYS_ALL ? 1 : 7); k++) if (placeUnit(world, { ...u, days: rotate(u.days, k) }, otherLines, specs, seats(u.dest.id), otherStart)) break;
+    }
+  }
+
   // Aircraft the timetable left mostly idle fly extra frequencies on routes of their kind (long-haul or not), up to
   // daily, busiest-first: an airline uses the fleet it has.
   const daysOn = (routeId: string) => (specs.get(routeId) ?? []).reduce((n, x) => n + countDays(x.days), 0);
   const byRoute = new Map(units.map((u) => [u.route.id, u]));
+  // The other season's routes join the list only after this: the extra flights below are for this season's rotations.
+  units.push(...laterUnits);
   for (const line of [...lines].sort((x, y) => x.hours - y.hours)) {
     const target = WEEKLY_AVAILABLE_HOURS[line.type.category] * IDLE_FILL_SHARE;
     const kind = [...byRoute.values()]
@@ -576,6 +640,22 @@ export function addNetwork(
       while (line.hours < target && daysOn(u.route.id) < 7) {
         const n = Math.min(7 - daysOn(u.route.id), 3);
         if (!placeUnit(world, { ...u, days: spreadDays(n), rank: 9 }, [line], specs, seats(u.dest.id), state.time)) break;
+        // A flight of a route that flies all year must also fit the other season's rotation of this aircraft.
+        const other = laterUnits.length && allYear.has(u.route.id) ? lineOf.get(line.aircraft.id) : undefined;
+        if (other) {
+          const list = specs.get(u.route.id)!;
+          const spec = list[list.length - 1]!;
+          const busy = busyIntervals(world, line.type.id, u.route, spec);
+          const rt = roundTripHours(line.type, u.route.distanceKm) * countDays(spec.days);
+          if (busy.some((a) => other.busy.some((b) => overlaps(a, b))) || other.hours + rt > WEEKLY_AVAILABLE_HOURS[line.type.category] + 1e-9) {
+            list.pop();
+            line.busy.splice(line.busy.length - busy.length, busy.length);
+            line.hours -= rt;
+            break;
+          }
+          other.busy.push(...busy);
+          other.hours += rt;
+        }
       }
       if (line.hours >= target) break;
     }

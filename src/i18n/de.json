@@ -187,7 +187,7 @@
   },
   "msg": {
     "takenOver": "Du bist jetzt CEO von {{name}}: {{aircraft}} Flugzeuge und {{routes}} Strecken in deinem Flugplan.",
-    "takeoverRoutes": "Noch nicht in deinem Flugplan – Sommerstrecken, die im Winter ruhen: {{seasonal}} · kein Platz in der Flotte: {{unplanned}} · nicht ab dem Drehkreuz: {{other}}.",
+    "takeoverRoutes": "Noch nicht in deinem Flugplan – Saisonstrecken, die nicht geplant werden konnten: {{seasonal}} · kein Platz in der Flotte: {{unplanned}} · nicht vom Drehkreuz: {{other}}.",
     "founded": "{{name}} in {{hub}} gegründet, Startkapital {{capital}}.",
     "leaseSigned": "Leasingvertrag unterzeichnet: {{type}} {{registration}} von {{lessor}}, Auslieferung am {{date}}.",
     "delivered": "{{type}} {{registration}} in deinen Farben in {{airport}} ausgeliefert.",
