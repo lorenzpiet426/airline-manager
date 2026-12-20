@@ -485,7 +485,8 @@ export function approveProposal(state: GameState, world: EngineWorld, airlineId:
   if (p.advice) return { error: 'adviceOnly' };
   const recheckAfter = new Set<string>();
   if (p.options?.length) {
-    const o = p.options.find((x) => x.id === (optionId ?? p.options![0]!.id));
+    // Without a choice: the first option that still works (an option marked unavailable is skipped).
+    const o = optionId ? p.options.find((x) => x.id === optionId) : (p.options.find((x) => !x.unavailable) ?? p.options[0]);
     if (!o) return { error: 'proposalUnknown' };
     const r = applyCommand(state, world, o.command);
     if (!r.ok) {

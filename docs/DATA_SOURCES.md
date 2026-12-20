@@ -2704,3 +2704,25 @@ After the fixes (same seed): Barcelona leisure +2 % / +8 % (was +4 / +21 %), no 
 routes closed 44 → 14, long-haul fares no longer drift; "Play on" stops every 3–6 days (median).
 Seen, kept: low-cost fares drift down to 55–60 % of the market fare while flights stay ≈ 90 % full (bounded by the fare
 floor; real low-cost airlines price at about that level).
+
+## Wider play-test (2026-12-20)
+
+Ten two-year games (seed 11, heads "within limits", everything that reaches the CEO approved): Delhi low-cost,
+Singapore network, New York network, Johannesburg regional, São Paulo low-cost, Dubai network, Sydney leisure, Berlin
+ultra-low-cost, a Vienna network start-up in 1990, and the Swissair 2001 rescue. Probe `src/probe/playtest2.probe.test.ts`
+(not committed; cases `HUB:model[:year]` and `GOAL:<scenario>`).
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Berlin lost all 14 first officers in one week (23 % of flights cancelled) | The head of HR's surplus counted pilots being hired, trained and rented from agencies, so "too many" while hiring 26 more | No crew cut for a group still being hired, trained or covered by agency crews (`crewSurplus`) |
+| Swissair stopped "Play on" 97 times for idle aircraft | "No route pays for this aircraft" comes monthly per aircraft | Stops only for an aircraft's first such message, at most once in 4 weeks per airline (`playOn.ts`) |
+| Proposals failed on approval ("overlap") | Approving without a choice took option A even when the game had marked it unavailable | The first option that still works is taken (`approveProposal`) |
+| Austrian in 1990 earned +20 % in its second year, a fifth of it freight | Freight rates followed the passenger real-fare level fully (2.9× in 1990) while freighters' main cost, fuel, was cheap then: leased 1970s freighters earned ATS 400 m a year each | Freight rates × prices × real fare level^0.5 (`CARGO_FOLLOWS_FARES`): Austrian 1990–92 +4.7 % / +8.7 %, freight 4 % of revenue |
+| São Paulo flew one aircraft for two years, 92 % full | Its only aircraft was at its Salvador base; growth was only looked for at the hub | Growth needs per station (hub and bases), destinations from that station |
+| Johannesburg regional: +27 % in year 1 on Johannesburg–Bloemfontein | South Africa's secondary airports had 3–10× their real traffic (Bloemfontein 3.5 m a year vs ≈ 0.42 m) | `COUNTRY_DEMAND.ZA` fitted to ACSA's 2019 airport totals (Port Elizabeth 0.7, George 0.75, East London 0.35, Bloemfontein 0.16, Kimberley 0.17, KMIA 0.35, Hoedspruit 0.33, Upington 0.19, others 0.15) |
+
+Re-run (same seed): Delhi −0.2 % / −0.2 %, Singapore −15 % / +9 %, New York −11 % / +9 %, São Paulo 2 aircraft at
+Salvador, Dubai +11 % / +17 %, Sydney +2 % / +7 %, Berlin +7 % / +13 %, Swissair −11 % / −1.5 % (it went bankrupt in
+October 2001). Johannesburg's regional start-up now finds no plan that pays (the founders say so). Still open: the
+Vienna 1990 start-up (+14 % / +24 %), whose routes earn what Austrian's do; its lead comes from flying only the best
+routes with cheap old aircraft in a regulated market where a second Austrian airline got designations freely.

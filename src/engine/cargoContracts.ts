@@ -14,7 +14,7 @@ import { CARGO_ACMI_PROVIDERS, CARGO_AIRLINES, CARGO_CONTRACTS, FORWARDERS, INTE
 import { CHARTER } from '../data/charter';
 import { ratingFamily } from '../data/crews';
 import { stationsOf } from './bases';
-import { bellyTonnes, cargoChannel, cargoRateUsd } from './cargo';
+import { bellyTonnes, cargoChannel, cargoLevel, cargoRateUsd } from './cargo';
 import {
   acmiRefUsd,
   addTrust,
@@ -102,7 +102,7 @@ export function cargoBlockRefUsd(state: GameState, world: EngineWorld, route: Ro
   const far = world.airportById.get(route.destinationId);
   if (!a || !b || !far) return 0;
   const levels = conditionsOf(state, world, time).levels;
-  return Math.round(cargoRateUsd(world, a, far) * levels.fares * C.blockRate * 100) / 100;
+  return Math.round(cargoRateUsd(world, a, far) * cargoLevel(levels) * C.blockRate * 100) / 100;
 }
 
 /** What a typical freighter ACMI provider asks per block hour (USD). */

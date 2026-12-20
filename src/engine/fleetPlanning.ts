@@ -321,12 +321,16 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
       const runway = Math.min(...[route.originId, route.destinationId].map((id) => world.airportById.get(id)?.longestRunwayM ?? 4000));
       needs.push({ key: `more|${route.id}`, reason: 'more', station: route.originId, route, category: getAircraftType(ref.typeId).category, minSeats: ref.seats * 0.75, maxSeats: ref.seats * 1.35, rangeKm: route.distanceKm, runwayM: runway, ...soon });
     }
-    // The fleet is busy: an aircraft for the best new route (per category the airline flies, from the hub).
-    for (const cat of new Set(active.map((a) => getAircraftType(a.typeId).category))) {
-      const own = active.filter((a) => getAircraftType(a.typeId).category === cat && stationOf(airline, a) === airline.hubId);
-      if (!own.length || !own.every(busy)) continue;
-      const seats = own.reduce((n, a) => n + a.seats, 0) / own.length;
-      needs.push({ key: `newRoute|${cat}`, reason: 'newRoute', station: airline.hubId, category: cat, minSeats: seats * 0.7, maxSeats: seats * 1.35, rangeKm: 300, runwayM: 4000, ...soon });
+    // The fleet is busy: an aircraft for the best new route (per category the airline flies, from the hub and from each
+    // base with aircraft: 2026-12-20, a São Paulo start-up's only aircraft flew from its Salvador base, full and
+    // profitable for a year, and no second one was ever looked for).
+    for (const stn of [airline.hubId, ...(airline.bases ?? []).map((b) => b.airportId)]) {
+      for (const cat of new Set(active.map((a) => getAircraftType(a.typeId).category))) {
+        const own = active.filter((a) => getAircraftType(a.typeId).category === cat && stationOf(airline, a) === stn);
+        if (!own.length || !own.every(busy)) continue;
+        const seats = own.reduce((n, a) => n + a.seats, 0) / own.length;
+        needs.push({ key: `newRoute|${cat}${stn === airline.hubId ? '' : `|${stn}`}`, reason: 'newRoute', station: stn, category: cat, minSeats: seats * 0.7, maxSeats: seats * 1.35, rangeKm: 300, runwayM: 4000, ...soon });
+      }
     }
   }
   // Most urgent first: renewals by date, then resizing and growth.
@@ -665,8 +669,11 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (need.category === 'widebody' ? 'widebody' : 'narrowbody'));
     const spreadOf = (o: FleetOption, w: Weighed) => 1.3 * sigma * 0.25 * Math.max(o.weeklyUsd, Math.abs(w.truth));
     const weighed: { w: Weighed; est: number }[] = [];
+    // Destinations from where the aircraft would be stationed (the hub's, or a base's own).
+    const from = need.station === airline.hubId ? null : world.airportById.get(need.station);
+    const needDests = from ? destinationsFrom(state, world, airline, from) : dests;
     for (const o of options) {
-      const w = weigh(state, world, airline, need, o, dests);
+      const w = weigh(state, world, airline, need, o, needDests);
       if (!w) continue;
       const est = w.truth + (gauss(`fleet|${need.key}|${o.how}|${o.type.id}|${o.offerId ?? ''}|${state.time}`) * spreadOf(o, w)) / 1.3;
       if (report.bestUsd === null || est > report.bestUsd) report.bestUsd = Math.round(est);

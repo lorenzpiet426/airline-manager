@@ -50,4 +50,21 @@ describe('play on until something needs me', () => {
     expect(playStops(state, mark, ['proposal'])).toEqual([{ kind: 'proposal', count: 1 }]);
     expect(playStops(state, mark, ['board'])).toEqual([]);
   });
+
+  it('an idle aircraft stops the game once, not every month', () => {
+    const state = createGame({ seed: 6, startYear: 2026, startTime: simTime(2026, 4, 6), timeMode: 'weekly', realism: 'realistic', scheduling: 'simple' });
+    const airlineId = (applyCommand(state, world, { type: 'FoundAirline', payload: { name: 'Stop Air', iata: 'S7', icao: 'STP', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 200_000_000, controller: 'human' } }) as { id: string }).id;
+    let mark = markPlay(state, airlineId);
+    postMessage(state, { airlineId, kind: 'noProfitableRoute', level: 'caution', params: { registration: 'OE-AAA' } });
+    expect(playStops(state, mark, DEFAULT_STOPS).map((r) => r.kind)).toEqual(['fleet']);
+    mark = markPlay(state, airlineId);
+    postMessage(state, { airlineId, kind: 'noProfitableRoute', level: 'caution', params: { registration: 'OE-AAA' } });
+    expect(playStops(state, mark, DEFAULT_STOPS)).toEqual([]);
+    // Another aircraft, but within four weeks of the last one: not again.
+    postMessage(state, { airlineId, kind: 'noProfitableRoute', level: 'caution', params: { registration: 'OE-BBB' } });
+    expect(playStops(state, mark, DEFAULT_STOPS)).toEqual([]);
+    state.time += 29 * 1440;
+    postMessage(state, { airlineId, kind: 'noProfitableRoute', level: 'caution', params: { registration: 'OE-CCC' } });
+    expect(playStops(state, mark, DEFAULT_STOPS).map((r) => r.kind)).toEqual(['fleet']);
+  });
 });

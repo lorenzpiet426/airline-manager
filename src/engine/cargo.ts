@@ -144,6 +144,16 @@ export function cargoTonnesYear(world: EngineWorld, a: Airport, b: Airport): num
   return t;
 }
 
+/**
+ * Freight rates in earlier years: prices of the time × the real fare level to this power (2026-12-20). Passenger fares
+ * after inflation were ≈ 2.9× today's in 1990; with freight rates following them fully, a leased 1970s freighter (fuel
+ * at then-year prices) earned ATS 400 m a year on Vienna–Mumbai, and belly freight rose to 20 % of a 1990 Austrian's
+ * revenue (today ≈ 5 %; the industry's freight share was ≈ 12 % in 1990 and today). Modelled, tagged so.
+ */
+export const CARGO_FOLLOWS_FARES = 0.5;
+export const cargoLevel = (levels: { prices: number; fares: number }): number =>
+  levels.prices * (levels.fares / Math.max(1e-9, levels.prices)) ** CARGO_FOLLOWS_FARES;
+
 /** Market rate from `a` to `b` (USD per kg, 2025 money): longer routes and the stronger direction pay more. */
 export function cargoRateUsd(world: EngineWorld, a: Airport, b: Airport): number {
   const km = distanceKm(a, b);
@@ -370,7 +380,7 @@ export function cargoOutlook(
       market: market0,
       capacity,
       tonnes,
-      rateUsd: cargoRateUsd(world, a, b) * rateLevel * levels.fares,
+      rateUsd: cargoRateUsd(world, a, b) * rateLevel * cargoLevel(levels),
       rivals,
       ...(block > 0 ? { block } : {}),
     };
@@ -719,7 +729,7 @@ export function freighterOutlook(
           to: b,
           market: market0,
           tonnes: share * market0 * rateLevel ** -RATE_ELASTICITY.market,
-          rateUsd: cargoRateUsd(world, a, b) * rateLevel * levels.fares,
+          rateUsd: cargoRateUsd(world, a, b) * rateLevel * cargoLevel(levels),
           connecting: false,
           span: [i, j],
         });
@@ -744,7 +754,7 @@ export function freighterOutlook(
             to: cb,
             market: m0,
             tonnes,
-            rateUsd: cargoRateUsd(world, ca, cb) * rateLevel * levels.fares,
+            rateUsd: cargoRateUsd(world, ca, cb) * rateLevel * cargoLevel(levels),
             connecting: true,
             span: [i, j],
           });

@@ -86,8 +86,16 @@ export function playStops(state: GameState, mark: PlayMark, kinds: readonly Stop
     counts.set(kind, (counts.get(kind) ?? 0) + n);
     if (messageId !== undefined) ids0.set(kind, [...(ids0.get(kind) ?? []), messageId]);
   };
+  // "No route pays for this aircraft" comes back every month while it stands idle: it stops the game for an aircraft
+  // the first time only, and at most once in four weeks for the airline (2026-12-20: the Swissair rescue stopped 97
+  // times in two years, then still 52 times for its many idle aircraft). The Ops action list shows idle aircraft.
+  const old = state.messages.filter((m) => m.id <= mark.lastMessageId && m.kind === 'noProfitableRoute');
+  const toldBefore = new Set(old.map((m) => `${m.airlineId}|${m.params?.registration}`));
+  const lastTold = new Map<string, number>();
+  for (const m of old) if (m.airlineId) lastTold.set(m.airlineId, Math.max(lastTold.get(m.airlineId) ?? -Infinity, m.at));
   for (const m of state.messages) {
     if (m.id <= mark.lastMessageId || !m.airlineId || !ids.has(m.airlineId)) continue;
+    if (m.kind === 'noProfitableRoute' && (toldBefore.has(`${m.airlineId}|${m.params?.registration}`) || m.at - (lastTold.get(m.airlineId) ?? -Infinity) < 28 * MINUTES_PER_DAY)) continue;
     if (m.level === 'warning' && !ROUTINE.has(m.kind)) {
       add('warning', 1, m.id);
       continue;

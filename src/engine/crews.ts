@@ -690,7 +690,11 @@ export function crewSurplus(state: GameState, world: EngineWorld, airlineId: str
     const country = world.airportById.get(station)?.country ?? 'AT';
     const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
     const add = (role: CrewRole, family: string | null, have: number, need: number) => {
-      const count = Math.floor(have + coming(role, family) - Math.ceil(planned(need) * (1 + SURPLUS_MARGIN)));
+      // Nobody lets people go while still hiring, training or renting crews of the same kind (2026-12-20: Berlin's
+      // ultra-low-cost start-up let all 14 first officers go while 26 more were being hired and trained).
+      if (coming(role, family) > 0) return;
+      if (family ? (s.contract?.pilots[family]?.captains ?? 0) + (s.contract?.pilots[family]?.firstOfficers ?? 0) > 0 : (s.contract?.cabin ?? 0) > 0) return;
+      const count = Math.floor(have - Math.ceil(planned(need) * (1 + SURPLUS_MARGIN)));
       if (count < Math.max(2, 0.05 * have)) return;
       const n = Math.min(count, have);
       const long = family ? familyIsLong(state, airlineId, family) : false;

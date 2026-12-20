@@ -174,7 +174,22 @@ export const SOUTH_AFRICA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
   FACT: 1.55, // CPT
   FALE: 0.9, // DUR
   FALA: 0.65, // HLA
+  // Secondary airports (2026-12-20): the model gave them 3–10× their real traffic (Bloemfontein 3.5 m passengers a
+  // year against ≈ 0.42 m, Kimberley 1.6 m against ≈ 0.21 m), so a start-up's one turboprop on Johannesburg–Bloemfontein
+  // flew 81 % full at a 45 % route margin. Fitted to ACSA's 2019 airport totals (approximate, pre-Covid; KMIA and
+  // Hoedspruit from their operators), with the trunk airports' ≈ 1.3× of model over real kept.
+  FAPE: 0.7, // PLZ ≈ 1.9 m
+  FAGG: 0.75, // GRJ ≈ 0.81 m
+  FAEL: 0.35, // ELS ≈ 0.75 m
+  FABL: 0.16, // BFN ≈ 0.42 m
+  FAKM: 0.17, // KIM ≈ 0.21 m
+  FAKN: 0.35, // MQP ≈ 0.35 m
+  FAHT: 0.33, // HDS ≈ 0.1 m
+  FAUP: 0.19, // UTN ≈ 0.06 m
 };
+/** Other South African airports: small regional fields (Polokwane, Mthatha, Richards Bay, Pietermaritzburg …), each
+ * well under 0.15 m passengers a year in 2019; the model gave them 0.5–2.4 m. */
+export const SOUTH_AFRICA_OTHER_AIRPORTS = 0.15;
 
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
@@ -182,5 +197,5 @@ export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
   TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {} },
   CN: { airports: {}, other: CHINA_OTHER_AIRPORTS, abroad: CHINA_ABROAD },
-  ZA: { airports: SOUTH_AFRICA_AIRPORT_DEMAND, other: 1, abroad: {} },
+  ZA: { airports: SOUTH_AFRICA_AIRPORT_DEMAND, other: SOUTH_AFRICA_OTHER_AIRPORTS, abroad: {} },
 };

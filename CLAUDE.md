@@ -701,6 +701,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-20 | Kept as they are: **aircraft utilisation** (8.4–9.1 block hours a day in summer at Vienna/Munich start-ups; the earlier 3–8 h was a measuring error) and **low-cost fares** (start-ups price at 62–73 % of the average fare, the AI's low-cost airlines at 60 %; high per-passenger revenue came from a world with dear fuel and long routes) | Checked with probes, nothing out of line |
 | 2026-12-20 | **Faster play for big airlines**: exact speed-ups only (same results), plus one rule: the head of network studies an idle aircraft again only after **4 weeks** when the last study found nothing workable (unless its free hours change or only crews were missing) | Owner chose "Make it faster": Austrian's month took ≈ 34 s; the same four wide-bodies (free hours in gaps too short for any long-haul round trip) were studied in full every Thursday for the same answer |
 | 2026-12-20 | **Play-test fixes**: a station short of crews by no more than the reserve (6 %) still flies; HR sends only spare first officers on upgrade courses, hires and books agency crews for the shortest family first, agency crews grow with the airline (2 % of its crews a month) and are booked for aircraft arriving within 3 weeks; HR no longer hires for idle aircraft without planned routes; HR counts timetables approved for a later day (the season's schedule) and takeovers start with crews for the busier season; HR plans its own crews as if agency crews weren't there (so they go back); connecting passengers' price reaction only for the player's airline (real airlines keep their fitted fare levels); heavy checks are planned around wet leases and winter sub-leases; a gone aircraft offer is replaced by another of the type (else a message); route closures are judged over a year with the connecting passengers they bring; connecting passengers react to fares (^ −0.7 business, −1.6 leisure); routes nobody flies are capped the same at every distance (K 450) | Two-year play-test: Austrian cancelled flights on most days and closed 44 routes while hiring 500 pilots; long-haul fares rose to 149 %; a Barcelona leisure start-up earned 21 % flying to Abidjan and Brazzaville; a Vienna start-up got 1 of its 3 planned aircraft without a word |
+| 2026-12-20 | **Wider play-test fixes**: no crew cuts for a group still being hired, trained or rented; "no route pays" stops Play on once per aircraft and at most every 4 weeks; approving without a choice takes the first option that still works; past freight rates follow the real fare level ^0.5; growth looked for at bases too; South Africa's secondary airports fitted to ACSA 2019 | Ten two-year games on five continents and two eras: Berlin lost all its first officers to a surplus proposal while hiring more, Swissair stopped 97 times, Austrian 1990 +20 % from freighters, São Paulo never grew, Johannesburg–Bloemfontein 4× its real traffic |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2060,6 +2061,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-20 — Session 142 (wider play-test) ✅
+- Ten two-year games (Delhi, Singapore, New York, Johannesburg, São Paulo, Dubai, Sydney, Berlin, Vienna 1990, Swissair
+  2001); table and fixes in DATA_SOURCES "Wider play-test". Probe supports past years and goal scenarios (not committed).
+- `crews.ts` `crewSurplus`: nothing while the same group is coming or on agency contracts. `playOn.ts`: idle-aircraft
+  message stops once per aircraft, ≤ once in 28 days per airline. `managers.ts` `approveProposal`: default option = first
+  available. `cargo.ts` `cargoLevel`/`CARGO_FOLLOWS_FARES` (also cargoContracts). `fleetPlanning.ts` growth needs per
+  station. `countryDemand.ts` South Africa's secondary airports.
+- Open: the Vienna 1990 start-up still +14 … +24 % (regulated-era designations); Johannesburg regional finds no plan.
 
 ### 2026-12-20 — Session 141 (play-test of the new features) ✅
 - Probe `src/probe/playtest2.probe.test.ts` (not committed): Vienna network, Vienna low-cost, Barcelona leisure and the
