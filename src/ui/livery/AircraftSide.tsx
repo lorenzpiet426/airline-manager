@@ -33,49 +33,72 @@ export const slotColor = (l: Livery, slot: PaintSlot): string =>
 
 type Pt = [number, number];
 
-/** Nose shapes. Real airliner noses curve outwards all the way from the tip to the roof (no dent above the radome), so
- *  each outline is a stretched quarter-ellipse: `up`/`low` = how far back (fuselage heights) the top and bottom reach
- *  full size, `tip` = height of the nose tip (share of the fuselage), `s`/`s2` = fullness (below 1 blunter, above 1
- *  longer and more pointed). The cockpit windows are a band under the outline: bottom edge at `bot` rising by `rise`,
- *  from `from` to `end` (shares of `up`), split into panes at `splits`, kept `brow` below the outline and at most `maxH` tall;
- *  `slant` leans the last pane's rear edge (Airbus, 787). Values judged from manufacturers' side views. */
+/** Nose outlines as points (x back from the tip, y up from the belly, both in fuselage heights), drawn as smooth
+ *  curves. The Airbus outline was measured on a side photo of an A320 (F-WWIO, Wikimedia Commons): a blunt round
+ *  radome, then the windshield sitting on it at a steeper angle, then the brow into the roof. Boeing noses are lower
+ *  and more pointed, the 787/A350 one smooth sweep. Cockpit windows: a level bottom edge at `bot`, from `from` to `to`,
+ *  split at `cuts`; their top follows the outline `brow` below it (thin over the windshield, `browBack` over the side
+ *  windows), at most `maxH` tall; `slant` leans the last pane's rear edge. The 747's outline is given for an upper
+ *  deck 1.32 high and stretched to the real one. */
 interface NoseSpec {
-  up: number; low: number; tip: number; s: number; s2: number;
-  from: number; bot: number; rise: number; end: number; splits: number[]; brow: number; maxH: number; slant?: number; mask?: boolean;
+  upper: Pt[]; lower: Pt[]; bot: number; from: number; to: number; cuts: number[];
+  brow: number; browBack: number; maxH: number; slant?: number; mask?: boolean;
 }
 const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
-  // A320/A330/A340: blunt and full, steep windshield, level window band; slanted rear window.
-  airbus: { up: 1.6, low: 1.0, tip: 0.42, s: 0.85, s2: 0.9, from: 0.3, bot: 0.64, rise: 0.015, end: 0.6, splits: [0.2, 0.6], brow: 0.055, maxH: 0.15, slant: 0.04 },
-  // 737/757/767/777: longer, more pointed; the window band rises towards the back.
-  boeing: { up: 1.85, low: 1.1, tip: 0.33, s: 1.15, s2: 1.0, from: 0.3, bot: 0.585, rise: 0.035, end: 0.56, splits: [0.2, 0.58], brow: 0.055, maxH: 0.15 },
-  // 787: one smooth sweep, big windows, the last one swept back.
-  b787: { up: 1.75, low: 1.1, tip: 0.4, s: 1.0, s2: 1.0, from: 0.3, bot: 0.66, rise: 0.03, end: 0.62, splits: [0.24, 0.72], brow: 0.055, maxH: 0.16, slant: 0.05 },
-  // A350: like the 787, with the black mask around the windows.
-  a350: { up: 1.7, low: 1.05, tip: 0.4, s: 0.95, s2: 1.0, from: 0.28, bot: 0.655, rise: 0.03, end: 0.62, splits: [0.3], brow: 0.055, maxH: 0.15, mask: true },
-  // 747: the nose rises in one sweep to the top of the upper deck; the cockpit sits up there.
-  b747: { up: 1.9, low: 1.05, tip: 0.36, s: 0.95, s2: 1.0, from: 0.42, bot: -0.3, rise: 0.02, end: 0.55, splits: [0.4], brow: 0.055, maxH: 0.13 },
-  // A380: short, very full nose for two decks; the cockpit between them.
-  a380: { up: 1.35, low: 0.9, tip: 0.3, s: 0.7, s2: 0.9, from: 0.36, bot: 0.56, rise: 0.015, end: 0.62, splits: [0.32], brow: 0.055, maxH: 0.09 },
-  // E-Jets, CRJ, A220.
-  regional: { up: 1.7, low: 1.05, tip: 0.35, s: 1.05, s2: 1.0, from: 0.3, bot: 0.6, rise: 0.03, end: 0.57, splits: [0.2, 0.58], brow: 0.055, maxH: 0.15 },
-  // ATR, Dash 8: long pointed radome.
-  prop: { up: 1.9, low: 1.2, tip: 0.32, s: 1.3, s2: 1.1, from: 0.33, bot: 0.6, rise: 0.03, end: 0.55, splits: [0.32], brow: 0.055, maxH: 0.19 },
-  // Concorde: the needle nose (up, as in cruise).
-  concorde: { up: 4.3, low: 3.2, tip: 0.45, s: 1.7, s2: 1.2, from: 0.6, bot: 0.9, rise: 0.02, end: 0.92, splits: [], brow: 0.03, maxH: 0.07 },
+  airbus: {
+    upper: [[0, 0.43], [0.015, 0.5], [0.04, 0.565], [0.09, 0.62], [0.16, 0.655], [0.24, 0.68], [0.33, 0.705], [0.39, 0.765], [0.51, 0.857], [0.62, 0.91], [0.75, 0.945], [0.92, 0.975], [1.05, 0.993], [1.2, 1]],
+    lower: [[0, 0.43], [0.01, 0.36], [0.04, 0.3], [0.09, 0.24], [0.18, 0.17], [0.3, 0.11], [0.5, 0.055], [0.8, 0.015], [1.2, 0]],
+    bot: 0.725, from: 0.36, to: 0.95, cuts: [0.61, 0.8], brow: 0.02, browBack: 0.085, maxH: 0.13, slant: 0.04,
+  },
+  boeing: {
+    upper: [[0, 0.36], [0.015, 0.43], [0.05, 0.5], [0.12, 0.56], [0.22, 0.61], [0.33, 0.65], [0.42, 0.685], [0.5, 0.74], [0.6, 0.81], [0.72, 0.87], [0.85, 0.92], [1.0, 0.955], [1.2, 0.983], [1.45, 1]],
+    lower: [[0, 0.36], [0.01, 0.3], [0.05, 0.23], [0.12, 0.17], [0.25, 0.11], [0.45, 0.06], [0.75, 0.02], [1.2, 0]],
+    bot: 0.69, from: 0.44, to: 1.04, cuts: [0.64, 0.85], brow: 0.02, browBack: 0.08, maxH: 0.125,
+  },
+  b787: {
+    upper: [[0, 0.42], [0.02, 0.51], [0.07, 0.6], [0.16, 0.68], [0.28, 0.75], [0.42, 0.82], [0.58, 0.88], [0.76, 0.93], [0.98, 0.97], [1.25, 0.993], [1.5, 1]],
+    lower: [[0, 0.42], [0.015, 0.34], [0.06, 0.26], [0.15, 0.18], [0.3, 0.11], [0.55, 0.05], [0.9, 0.015], [1.3, 0]],
+    bot: 0.745, from: 0.42, to: 1.08, cuts: [0.68, 0.9], brow: 0.025, browBack: 0.07, maxH: 0.14, slant: 0.07,
+  },
+  a350: {
+    upper: [[0, 0.43], [0.02, 0.52], [0.07, 0.61], [0.16, 0.69], [0.28, 0.76], [0.42, 0.83], [0.58, 0.885], [0.76, 0.935], [0.98, 0.972], [1.25, 0.994], [1.45, 1]],
+    lower: [[0, 0.43], [0.015, 0.35], [0.06, 0.27], [0.15, 0.19], [0.3, 0.115], [0.55, 0.05], [0.9, 0.015], [1.25, 0]],
+    bot: 0.75, from: 0.42, to: 1.02, cuts: [0.72], brow: 0.03, browBack: 0.06, maxH: 0.13, mask: true,
+  },
+  b747: {
+    upper: [[0, 0.37], [0.02, 0.46], [0.07, 0.55], [0.15, 0.62], [0.25, 0.68], [0.36, 0.75], [0.48, 0.84], [0.6, 0.94], [0.75, 1.05], [0.9, 1.15], [1.05, 1.23], [1.2, 1.29], [1.4, 1.32]],
+    lower: [[0, 0.37], [0.01, 0.3], [0.05, 0.23], [0.12, 0.17], [0.25, 0.11], [0.45, 0.06], [0.75, 0.02], [1.2, 0]],
+    bot: 1.08, from: 0.72, to: 1.12, cuts: [0.93], brow: 0.025, browBack: 0.06, maxH: 0.12,
+  },
+  a380: {
+    upper: [[0, 0.32], [0.02, 0.4], [0.06, 0.47], [0.13, 0.53], [0.21, 0.58], [0.27, 0.62], [0.33, 0.69], [0.42, 0.78], [0.55, 0.86], [0.72, 0.93], [0.9, 0.975], [1.1, 1]],
+    lower: [[0, 0.32], [0.01, 0.26], [0.04, 0.2], [0.1, 0.14], [0.22, 0.08], [0.45, 0.03], [0.95, 0]],
+    bot: 0.62, from: 0.29, to: 0.62, cuts: [0.45], brow: 0.015, browBack: 0.05, maxH: 0.075,
+  },
+  regional: {
+    upper: [[0, 0.38], [0.015, 0.46], [0.05, 0.53], [0.11, 0.59], [0.2, 0.635], [0.3, 0.67], [0.38, 0.72], [0.48, 0.8], [0.6, 0.87], [0.75, 0.925], [0.92, 0.965], [1.1, 0.99], [1.3, 1]],
+    lower: [[0, 0.38], [0.01, 0.31], [0.05, 0.24], [0.12, 0.17], [0.25, 0.1], [0.45, 0.05], [0.8, 0.012], [1.15, 0]],
+    bot: 0.7, from: 0.4, to: 1.0, cuts: [0.62, 0.82], brow: 0.02, browBack: 0.08, maxH: 0.13,
+  },
+  prop: {
+    upper: [[0, 0.34], [0.02, 0.41], [0.08, 0.48], [0.18, 0.54], [0.32, 0.59], [0.45, 0.63], [0.55, 0.67], [0.65, 0.75], [0.78, 0.83], [0.92, 0.9], [1.1, 0.955], [1.35, 0.99], [1.6, 1]],
+    lower: [[0, 0.34], [0.015, 0.27], [0.06, 0.2], [0.15, 0.14], [0.3, 0.08], [0.55, 0.035], [0.9, 0.01], [1.3, 0]],
+    bot: 0.68, from: 0.57, to: 1.08, cuts: [0.82], brow: 0.02, browBack: 0.07, maxH: 0.13,
+  },
+  concorde: {
+    upper: [[0, 0.45], [0.5, 0.55], [1.2, 0.66], [2, 0.75], [2.8, 0.84], [3.4, 0.92], [3.9, 0.97], [4.3, 1]],
+    lower: [[0, 0.45], [0.5, 0.36], [1.2, 0.26], [2, 0.16], [2.8, 0.08], [3.5, 0.03], [4.2, 0]],
+    bot: 0.9, from: 3.55, to: 3.85, cuts: [], brow: 0.02, browBack: 0.02, maxH: 0.05,
+  },
 };
 
-/** A nose outline and cockpit windows in fuselage heights (x back from the tip, y up from the belly); `roof` = height
- *  the upper outline reaches (1, or the top of the 747's upper deck). */
+/** A nose outline and cockpit windows in fuselage heights; `roof` = height the upper outline reaches (1, or the top
+ *  of the 747's upper deck). */
 function noseProfile(style: NoseStyle, roof: number) {
   const n = NOSE_SPECS[style];
-  const steps = 14;
-  const upper: Pt[] = [];
-  const lower: Pt[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const th = (i / steps) * (Math.PI / 2);
-    upper.push([n.up * (1 - Math.cos(th)), n.tip + (roof - n.tip) * Math.sin(th) ** n.s]);
-    lower.push([n.low * (1 - Math.cos(th)), n.tip - n.tip * Math.sin(th) ** n.s2]);
-  }
+  const lift = style === 'b747' ? (y: number) => (y <= 0.75 ? y : 0.75 + ((y - 0.75) * (roof - 0.75)) / (1.32 - 0.75)) : (y: number) => y;
+  const upper: Pt[] = n.upper.map(([x, y]) => [x, lift(y)]);
+  const lower = n.lower;
   const topAt = (x: number) => {
     for (let i = 1; i < upper.length; i++) {
       const [x1, y1] = upper[i]!;
@@ -86,38 +109,34 @@ function noseProfile(style: NoseStyle, roof: number) {
     }
     return roof;
   };
-  const xe = n.end * n.up;
-  // The band hangs just under the outline: its rear top is `brow` below it, its bottom `maxH` lower; towards the
-  // front the outline drops, so the windshield comes out lower and slanted, as on real aircraft.
-  const bot0 = topAt(xe) - n.brow - n.maxH - n.rise;
-  let xs = n.from * n.up;
-  while (xs < xe && topAt(xs) - n.brow - bot0 < 0.025) xs += 0.005;
-  const bottom = (x: number) => bot0 + (n.rise * (x - xs)) / Math.max(1e-6, xe - xs);
-  const paneTop = (x: number) => Math.min(topAt(x) - n.brow, bottom(x) + n.maxH);
-  const cuts = [xs, ...n.splits.map((f) => xs + f * (xe - xs)), xe];
-  const gap = 0.02;
+  const bottom = lift(n.bot);
+  const browAt = (x: number) => n.brow + (n.browBack - n.brow) * Math.min(1, Math.max(0, (x - n.from) / (n.to - n.from))) ** 0.7;
+  const paneTop = (x: number) => Math.min(topAt(x) - browAt(x), bottom + n.maxH);
+  let start = n.from;
+  while (start < n.to && paneTop(start) - bottom < 0.02) start += 0.005;
+  const cuts = [start, ...n.cuts.filter((c) => c > start + 0.05), n.to];
+  const gap = 0.022;
   const panes: Pt[][] = [];
   for (let i = 0; i < cuts.length - 1; i++) {
-    const a = cuts[i]! + (i === 0 ? 0 : gap / 2);
-    const b = cuts[i + 1]! - (i === cuts.length - 2 ? 0 : gap / 2);
+    const a0 = cuts[i]! + (i === 0 ? 0 : gap / 2);
+    const b0 = cuts[i + 1]! - (i === cuts.length - 2 ? 0 : gap / 2);
     const lean = i === cuts.length - 2 ? (n.slant ?? 0) : 0;
-    const front = i === 0 ? 0.05 : 0;
-    const pts: Pt[] = [[a, bottom(a)]];
-    for (let j = 0; j <= 4; j++) {
-      const x = a + front + ((b - lean - a - front) * j) / 4;
-      pts.push([x, Math.max(bottom(x) + 0.01, paneTop(x))]);
+    const pts: Pt[] = [[a0, bottom]];
+    for (let j = 0; j <= 6; j++) {
+      const x = a0 + ((b0 - lean - a0) * j) / 6;
+      pts.push([x, Math.max(bottom + 0.01, paneTop(x))]);
     }
-    pts.push([b, bottom(b)]);
+    pts.push([b0, bottom]);
     panes.push(pts);
   }
   let mask: Pt[] | undefined;
   if (n.mask) {
-    const m: Pt[] = [[xs - 0.06, bottom(xs) - 0.03]];
-    for (let j = 0; j <= 6; j++) {
-      const x = xs - 0.03 + ((xe + 0.06 - xs) * j) / 6;
-      m.push([x, Math.min(topAt(x) - 0.04, paneTop(Math.min(x, xe)) + 0.035)]);
+    const m: Pt[] = [[start - 0.05, bottom - 0.035]];
+    for (let j = 0; j <= 8; j++) {
+      const x = start - 0.03 + ((n.to + 0.05 - start) * j) / 8;
+      m.push([x, Math.min(topAt(x) - 0.015, paneTop(Math.min(x, n.to)) + 0.03)]);
     }
-    m.push([xe + 0.1, bottom(xe) + 0.02], [xe + 0.02, bottom(xe) - 0.03]);
+    m.push([n.to + 0.1, bottom + 0.02], [n.to + 0.03, bottom - 0.035]);
     mask = m;
   }
   return { upper, lower, panes, mask };
