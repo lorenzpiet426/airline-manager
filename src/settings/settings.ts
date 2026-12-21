@@ -18,6 +18,8 @@ export interface Settings {
   /** Turn-based "play on" (2026-12-19): what stops the game, and the most weeks it runs. */
   playStops: StopKind[];
   playWeeks: number;
+  /** Aircraft pictures all drawn to one scale (2026-12-21). */
+  aircraftToScale: boolean;
 }
 
 const STORAGE_KEY = 'am.settings.v1';
@@ -32,6 +34,7 @@ function defaultSettings(): Settings {
     weekReview: true,
     playStops: [...DEFAULT_STOPS],
     playWeeks: DEFAULT_PLAY_WEEKS,
+    aircraftToScale: false,
   };
 }
 

@@ -3011,6 +3011,15 @@ a.button {
   min-height: 44px;
 }
 
+.scale-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
 .fleet-side {
   display: block;
   width: 100%;

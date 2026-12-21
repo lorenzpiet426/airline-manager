@@ -9,6 +9,7 @@ import { sendCommand } from '../../game/store';
 import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { AircraftSide } from './AircraftSide';
+import { ScaleToggle } from './ScaleToggle';
 
 /** The tail of an aircraft in the livery it wears (for card heads and lists). */
 export function AircraftTail({ airline, aircraft, size = 40 }: { airline: Airline; aircraft: Aircraft; size?: number }) {
@@ -22,7 +23,7 @@ export function AircraftTail({ airline, aircraft, size = 40 }: { airline: Airlin
 /** The aircraft in its livery, and the repaint choices when it still wears an older one. */
 export function AircraftPaint({ game, airline, aircraft }: { game: GameState; airline: Airline; aircraft: Aircraft }) {
   const { t } = useTranslation();
-  const { language } = useSettings();
+  const { language, aircraftToScale } = useSettings();
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState<CommandError | null>(null);
   // Already in the paint shop: the chip on the card says until when.
@@ -36,7 +37,8 @@ export function AircraftPaint({ game, airline, aircraft }: { game: GameState; ai
   };
   return (
     <div className="aircraft-paint">
-      <AircraftSide livery={liveryOf(airline, aircraft)} typeId={aircraft.typeId} className="fleet-side" />
+      <AircraftSide livery={liveryOf(airline, aircraft)} typeId={aircraft.typeId} scale={aircraftToScale ? 'true' : 'fill'} reference="A320" className="fleet-side" />
+      <ScaleToggle compact />
       {old && (
         <div className="aircraft-paint__old">
           <span className="chip chip--caution">{t('livery.oldLivery')}</span>

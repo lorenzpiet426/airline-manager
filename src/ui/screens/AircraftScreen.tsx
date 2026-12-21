@@ -13,6 +13,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { usePlayer } from '../game/usePlayer';
 import { AircraftSide } from '../livery/AircraftSide';
+import { ScaleToggle } from '../livery/ScaleToggle';
 import { hrefFor, useRouteParam } from '../navigation';
 
 // The aircraft encyclopedia (Phase 4.4): every type in the database, today's and historical, with its specs, side view
@@ -139,7 +140,7 @@ function TypeList() {
 
 function TypeDetail({ type }: { type: AircraftType }) {
   const { t } = useTranslation();
-  const { language } = useSettings();
+  const { language, aircraftToScale: toScale } = useSettings();
   const { game, airline } = usePlayer();
   const now = game ? yearOf(game.time) : PRICE_YEAR + 1;
   const livery = airline ? currentLivery(airline) : NEUTRAL;
@@ -172,7 +173,8 @@ function TypeDetail({ type }: { type: AircraftType }) {
       </a>
       <h1 className="screen__title">{type.name.startsWith(type.manufacturer) ? type.name : `${type.manufacturer} ${type.name}`}</h1>
       <div className="type-detail">
-        <AircraftSide livery={livery} typeId={type.id} className="livery__side" title={t('livery.previewLabel', { type: type.name })} />
+        <AircraftSide livery={livery} typeId={type.id} scale={toScale ? 'true' : 'fill'} reference="A320" className="livery__side" title={t('livery.previewLabel', { type: type.name })} />
+        <ScaleToggle />
         <div className="chip-row">
           <span className={`chip ${flying ? 'chip--normal' : 'chip--planned'}`}>{flying ? t('types.statusOpt.flying') : type.eis > now ? t('types.future') : t('types.statusOpt.retired')}</span>
           {type.propulsion === 'piston' && <span className="chip">{t('types.piston')}</span>}

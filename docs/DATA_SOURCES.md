@@ -21,6 +21,7 @@ Status: **planned** = chosen but not yet downloaded; **in use** = shipped in the
 | Route totals Europe | [Eurostat](https://ec.europa.eu/eurostat) `avia_par_<country>` for 33 reporting countries (`tools/download-eurostat-routes.ts` → `build-eurostat-routes.ts` → `routes-eurostat.json`): weekly flights, seats, passengers per direction and airport pair, all airlines together, **season S24** (April–September 2024; newer months not yet published) | Eurostat reuse policy (source acknowledged) | Total supply per route, to split between real airlines | **in use** (downloaded 2026-10-27; 12,315 directed routes) |
 | Aircraft specs | `src/data/aircraft.ts`: 84 types (Phase 1.3: 25; Phase 2.1: turboprops, regional jets, older narrow/wide-bodies, A380, 747, freighters with payload), rounded manufacturer figures (typical seating, range, cruise speed, MTOW, take-off field length at MTOW/ISA/sea level, ETOPS) | Facts only | Range, runway and ETOPS checks, seats, lease market | **in use** (2026-10-27; entered from manufacturer published figures; to be cross-checked line by line against *Airport Planning* documents and EASA TCDS in Phase 4) |
 | Aircraft specs (detail) | Manufacturer *Airport Planning* documents (Airbus, Boeing, Embraer, ATR, DHC…), EASA Type Certificate Data Sheets | Public documents; facts only | Cross-check of the values above, dimensions, payload-range curves | planned |
+| Aircraft dimensions (side views) | `src/data/aircraftDims.ts`: published length, height, span, fuselage height and wheel base of 35 types (A320/A321 ceo+neo, 737-800/MAX, 757, 767, 787, 777, 747-400/-8, A330/A340/A350/A380, E-Jets, A220, CRJ900, ATR, Dash 8-400, Concorde) as in the manufacturers' *Airport Planning* / *Aircraft Characteristics* documents, rounded; positions only drawn there (wing root, engines, doors) read off their side views, ±0.5 m. 45 relatives (A319, 737-700, 777-200 …) from their published length and height; older types from a layout template and published lengths | Facts only | Aircraft pictures (encyclopedia, fleet, livery designer), "draw to scale" | **in use** (2026-12-21; values entered by hand from the published figures, not fetched) |
 | Fuel burn | Average block fuel per hour per type in `src/data/aircraft.ts` (rough estimates) | Facts only | Fuel cost per flight | **in use** (estimates; to be checked against OpenAP) |
 | Fuel burn (detail) | [OpenAP](https://github.com/junzis/openap) (TU Delft) + ICAO engine emissions databank | LGPL-3.0 (code) / open | Fuel flow per type and flight phase | planned |
 | Maintenance cost | Direct maintenance cost per block hour per type in `src/data/aircraft.ts` (rough European level, below US BTS Form 41 figures) | Facts only | Maintenance cost per flight, +1 %/year of age | **in use** (estimates) |
@@ -2726,3 +2727,15 @@ Salvador, Dubai +11 % / +17 %, Sydney +2 % / +7 %, Berlin +7 % / +13 %, Swissair
 October 2001). Johannesburg's regional start-up now finds no plan that pays (the founders say so). Still open: the
 Vienna 1990 start-up (+14 % / +24 %), whose routes earn what Austrian's do; its lead comes from flying only the best
 routes with cheap old aircraft in a regulated market where a second Austrian airline got designations freely.
+
+## Aircraft pictures from real dimensions (2026-12-21)
+
+Until now every type was one template stretched to the same length (an ATR 72 as long as a 747), with oversized engines
+and no landing gear. Now each picture is built from the type's measurements (`aircraftDims.ts`): length, height, fuselage,
+wing position, sweep and dihedral, engine size and position, nose and main gear, doors, overwing exits, windows (787
+bigger), nose and cockpit shape (Airbus, Boeing, 787, A350 mask, 747 upper deck, A380 double deck), wingtips (fence,
+sharklet, blended, split scimitar, raked, A350 curve, winglet), 737 dorsal fin, 787/747-8 serrated nozzles, ATR gear pods,
+Dash 8 gear in the nacelles, T-tails, tail engines (DC-10, MD-11, TriStar), freighters without windows and with a cargo door.
+"Draw to scale" (a device setting, on the aircraft page and fleet cards) puts all types at one scale with a dashed A320 for
+comparison. Not to the centimetre: positions that the documents show only as drawings are good to about half a metre, and
+the ~85 older types without their own row use a template of their layout.

@@ -2722,6 +2722,8 @@
     "intro": "Gestalte, wie deine Flugzeuge aussehen: Farben, Muster für Rumpf und Leitwerk, ein Logo, der Schriftzug und deine eigene Zeichnung darüber. Neue Flugzeuge kommen in der neuen Lackierung; die schon fliegenden behalten die alte, bis sie neu lackiert werden.",
     "toFleet": "Zurück zur Flotte",
     "previewLabel": "Deine Lackierung auf einer {{type}}",
+    "toScale": "Maßstabsgetreu",
+    "toScaleHint": "Alle Flugzeuge im selben Maßstab. Gestrichelt: ein A320 zum Vergleich.",
     "showOn": "Zeigen auf",
     "save": "Lackierung speichern",
     "discard": "Änderungen verwerfen",

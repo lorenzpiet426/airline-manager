@@ -2722,6 +2722,8 @@
     "intro": "Design how your aircraft look: colours, patterns for the fuselage and the tail, a logo, the titles and your own drawing on top. New aircraft arrive in the new livery; the ones already flying keep the old one until they are repainted.",
     "toFleet": "Back to the fleet",
     "previewLabel": "Your livery on a {{type}}",
+    "toScale": "Draw to scale",
+    "toScaleHint": "All aircraft at one scale. Dashed outline: an A320 for comparison.",
     "showOn": "Show on",
     "save": "Save livery",
     "discard": "Discard changes",

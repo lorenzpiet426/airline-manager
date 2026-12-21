@@ -702,6 +702,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-20 | **Faster play for big airlines**: exact speed-ups only (same results), plus one rule: the head of network studies an idle aircraft again only after **4 weeks** when the last study found nothing workable (unless its free hours change or only crews were missing) | Owner chose "Make it faster": Austrian's month took ≈ 34 s; the same four wide-bodies (free hours in gaps too short for any long-haul round trip) were studied in full every Thursday for the same answer |
 | 2026-12-20 | **Play-test fixes**: a station short of crews by no more than the reserve (6 %) still flies; HR sends only spare first officers on upgrade courses, hires and books agency crews for the shortest family first, agency crews grow with the airline (2 % of its crews a month) and are booked for aircraft arriving within 3 weeks; HR no longer hires for idle aircraft without planned routes; HR counts timetables approved for a later day (the season's schedule) and takeovers start with crews for the busier season; HR plans its own crews as if agency crews weren't there (so they go back); connecting passengers' price reaction only for the player's airline (real airlines keep their fitted fare levels); heavy checks are planned around wet leases and winter sub-leases; a gone aircraft offer is replaced by another of the type (else a message); route closures are judged over a year with the connecting passengers they bring; connecting passengers react to fares (^ −0.7 business, −1.6 leisure); routes nobody flies are capped the same at every distance (K 450) | Two-year play-test: Austrian cancelled flights on most days and closed 44 routes while hiring 500 pilots; long-haul fares rose to 149 %; a Barcelona leisure start-up earned 21 % flying to Abidjan and Brazzaville; a Vienna start-up got 1 of its 3 planned aircraft without a word |
 | 2026-12-20 | **Wider play-test fixes**: no crew cuts for a group still being hired, trained or rented; "no route pays" stops Play on once per aircraft and at most every 4 weeks; approving without a choice takes the first option that still works; past freight rates follow the real fare level ^0.5; growth looked for at bases too; South Africa's secondary airports fitted to ACSA 2019 | Ten two-year games on five continents and two eras: Berlin lost all its first officers to a surplus proposal while hiring more, Swissair stopped 97 times, Austrian 1990 +20 % from freighters, São Paulo never grew, Johannesburg–Bloemfontein 4× its real traffic |
+| 2026-12-21 | **Aircraft pictures from real dimensions** (length, height, fuselage, wing, engines, gear, doors, noses, wingtips; 35 types measured, relatives derived, older types from layout templates) + a **"draw to scale" switch** (device setting) with a dashed A320 for comparison | Owner: "make the airplane models more realistic"; every type was one stretched template (ATR 72 as long as a 747) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2061,6 +2062,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-21 — Session 143 (aircraft pictures from real dimensions) ✅
+- `src/data/aircraftDims.ts` (`Dims`, `DIMS` 35 measured types, `RELATIVES` 45 derived by length/height, `template` for the
+  rest with old layout flags + published `LENGTHS`, `dimsOf`), `src/ui/livery/AircraftSide.tsx` rewritten: `geometry(d)`
+  in metres → frame (each type fills the width, wheels on `GROUND` 302), parts `Wing`/`WingTip`/`Nacelle`/`PropNacelle`/
+  `Engines`/`TailEngine`/`Gear`/`Openings`; livery patterns use shares of the length (`fx`). `scale="true"` + `reference`
+  (dashed outline) for one scale; `ScaleToggle` (setting `aircraftToScale`) on the aircraft page and fleet cards.
+- Test `aircraftDims.test.ts` (all 165 types finite and inside the frame, real proportions). Probe page
+  `src/probe/sides.probe.test.ts` renders old vs new (not committed).
 
 ### 2026-12-20 — Session 142 (wider play-test) ✅
 - Ten two-year games (Delhi, Singapore, New York, Johannesburg, São Paulo, Dubai, Sydney, Berlin, Vienna 1990, Swissair
