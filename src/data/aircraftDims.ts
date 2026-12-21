@@ -8,7 +8,7 @@
 
 import type { AircraftType } from './aircraft';
 
-export type NoseStyle = 'airbus' | 'boeing' | 'b787' | 'a350' | 'b747' | 'a380' | 'regional' | 'prop' | 'concorde';
+export type NoseStyle = 'airbus' | 'boeing' | 'b737' | 'b787' | 'a350' | 'b747' | 'a380' | 'regional' | 'prop' | 'concorde';
 export type WingTip = 'none' | 'fence' | 'sharklet' | 'blended' | 'scimitar' | 'winglet' | 'raked' | 'a350';
 
 export interface EngineSpot {
@@ -95,7 +95,7 @@ const A21N: Dims = { ...A321, span: 35.8, tip: 'sharklet', E: 2.45, engLen: 4.9,
 const B738: Dims = {
   L: 39.47, H: 12.55, D: 4.01, c: 1.05, span: 35.8, sweep: 27, dih: 6, wing: 'low', wingX: 15.3, chord: 7.3, taper: 0.2,
   tip: 'blended', engines: 'wing', E: 2.05, engLen: 4.2, eng: [{ x: 13.8, y: 0.46, st: 0.32 }],
-  noseGear: 3.9, mainGear: 19.5, wheel: 1.12, bogie: 1, doors: 2, overwing: 2, nose: 'boeing', dorsal: true, win: BOEING_WIN,
+  noseGear: 3.9, mainGear: 19.5, wheel: 1.12, bogie: 1, doors: 2, overwing: 2, nose: 'b737', dorsal: true, win: BOEING_WIN,
 };
 const B38M: Dims = { ...B738, H: 12.3, span: 35.92, tip: 'scimitar', E: 2.2, engLen: 4.6, eng: [{ x: 13.4, y: 0.43, st: 0.32 }] };
 const B39M: Dims = { ...B38M, L: 42.16, wingX: 16.7, eng: [{ x: 14.8, y: 0.43, st: 0.32 }], mainGear: 20.95 };

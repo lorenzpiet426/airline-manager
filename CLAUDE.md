@@ -2075,6 +2075,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   measured on a side photo of an A320 (blunt round radome, the windshield on it at a steeper angle, short brow), the
   others from their known proportions (`NOSE_SPECS` points per style in AircraftSide.tsx); cockpit windows are a band
   with a level bottom whose top follows the outline (thin brow over the windshield, thicker over the side windows).
+  Then measured on more photos (Wikimedia Commons): 747-400 (nose falls from the flat upper deck in one long curve;
+  points as shares of the roof, `roofFrac`), E190 (long pointed cone, big high windows), A350 (round, windows lower in
+  the mask), 767 (blunt, windows far forward); the 737 family got its own style `b737` (step like the Airbus, lower).
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.

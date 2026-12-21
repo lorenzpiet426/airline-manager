@@ -39,10 +39,12 @@ type Pt = [number, number];
  *  and more pointed, the 787/A350 one smooth sweep. Cockpit windows: a level bottom edge at `bot`, from `from` to `to`,
  *  split at `cuts`; their top follows the outline `brow` below it (thin over the windshield, `browBack` over the side
  *  windows), at most `maxH` tall; `slant` leans the last pane's rear edge. The 747's outline is given for an upper
- *  deck 1.32 high and stretched to the real one. */
+ *  deck measured on a photo of a 747-400 as shares of the height to the upper deck's top. */
 interface NoseSpec {
   upper: Pt[]; lower: Pt[]; bot: number; from: number; to: number; cuts: number[];
   brow: number; browBack: number; maxH: number; slant?: number; mask?: boolean;
+  /** Points given as shares of the roof height (747: measured belly to upper-deck top) instead of fuselage heights. */
+  roofFrac?: boolean;
 }
 const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
   airbus: {
@@ -51,9 +53,16 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
     bot: 0.725, from: 0.36, to: 0.95, cuts: [0.61, 0.8], brow: 0.02, browBack: 0.085, maxH: 0.13, slant: 0.04,
   },
   boeing: {
-    upper: [[0, 0.36], [0.015, 0.43], [0.05, 0.5], [0.12, 0.56], [0.22, 0.61], [0.33, 0.65], [0.42, 0.685], [0.5, 0.74], [0.6, 0.81], [0.72, 0.87], [0.85, 0.92], [1.0, 0.955], [1.2, 0.983], [1.45, 1]],
-    lower: [[0, 0.36], [0.01, 0.3], [0.05, 0.23], [0.12, 0.17], [0.25, 0.11], [0.45, 0.06], [0.75, 0.02], [1.2, 0]],
-    bot: 0.69, from: 0.44, to: 1.04, cuts: [0.64, 0.85], brow: 0.02, browBack: 0.08, maxH: 0.125,
+    upper: [[0, 0.4], [0.015, 0.48], [0.05, 0.55], [0.1, 0.61], [0.18, 0.67], [0.28, 0.73], [0.4, 0.8], [0.53, 0.86], [0.68, 0.92], [0.85, 0.96], [1.05, 0.985], [1.3, 1]],
+    lower: [[0, 0.4], [0.01, 0.33], [0.05, 0.26], [0.12, 0.19], [0.25, 0.12], [0.45, 0.06], [0.75, 0.02], [1.15, 0]],
+    bot: 0.755, from: 0.3, to: 0.9, cuts: [0.55, 0.74], brow: 0.02, browBack: 0.06, maxH: 0.12,
+  },
+  // 737: like the Airbus, the windshield sits on the radome with a step, but lower and with bigger windows (photo of
+  // a 737-300, Wikimedia Commons).
+  b737: {
+    upper: [[0, 0.38], [0.015, 0.45], [0.05, 0.52], [0.1, 0.57], [0.18, 0.61], [0.27, 0.635], [0.35, 0.66], [0.42, 0.72], [0.52, 0.8], [0.63, 0.87], [0.76, 0.92], [0.92, 0.96], [1.1, 0.985], [1.35, 1]],
+    lower: [[0, 0.38], [0.01, 0.31], [0.05, 0.24], [0.12, 0.18], [0.25, 0.11], [0.45, 0.055], [0.75, 0.015], [1.15, 0]],
+    bot: 0.69, from: 0.37, to: 1.0, cuts: [0.6, 0.82], brow: 0.02, browBack: 0.07, maxH: 0.14,
   },
   b787: {
     upper: [[0, 0.42], [0.02, 0.51], [0.07, 0.6], [0.16, 0.68], [0.28, 0.75], [0.42, 0.82], [0.58, 0.88], [0.76, 0.93], [0.98, 0.97], [1.25, 0.993], [1.5, 1]],
@@ -61,14 +70,14 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
     bot: 0.745, from: 0.42, to: 1.08, cuts: [0.68, 0.9], brow: 0.025, browBack: 0.07, maxH: 0.14, slant: 0.07,
   },
   a350: {
-    upper: [[0, 0.43], [0.02, 0.52], [0.07, 0.61], [0.16, 0.69], [0.28, 0.76], [0.42, 0.83], [0.58, 0.885], [0.76, 0.935], [0.98, 0.972], [1.25, 0.994], [1.45, 1]],
-    lower: [[0, 0.43], [0.015, 0.35], [0.06, 0.27], [0.15, 0.19], [0.3, 0.115], [0.55, 0.05], [0.9, 0.015], [1.25, 0]],
-    bot: 0.75, from: 0.42, to: 1.02, cuts: [0.72], brow: 0.03, browBack: 0.06, maxH: 0.13, mask: true,
+    upper: [[0, 0.45], [0.02, 0.54], [0.08, 0.63], [0.18, 0.71], [0.3, 0.78], [0.45, 0.85], [0.62, 0.91], [0.8, 0.955], [1.0, 0.985], [1.25, 1]],
+    lower: [[0, 0.45], [0.015, 0.37], [0.06, 0.28], [0.15, 0.2], [0.3, 0.12], [0.55, 0.05], [0.9, 0.015], [1.25, 0]],
+    bot: 0.7, from: 0.38, to: 0.95, cuts: [0.7], brow: 0.05, browBack: 0.1, maxH: 0.13, mask: true,
   },
   b747: {
-    upper: [[0, 0.37], [0.02, 0.46], [0.07, 0.55], [0.15, 0.62], [0.25, 0.68], [0.36, 0.75], [0.48, 0.84], [0.6, 0.94], [0.75, 1.05], [0.9, 1.15], [1.05, 1.23], [1.2, 1.29], [1.4, 1.32]],
-    lower: [[0, 0.37], [0.01, 0.3], [0.05, 0.23], [0.12, 0.17], [0.25, 0.11], [0.45, 0.06], [0.75, 0.02], [1.2, 0]],
-    bot: 1.08, from: 0.72, to: 1.12, cuts: [0.93], brow: 0.025, browBack: 0.06, maxH: 0.12,
+    upper: [[0, 0.545], [0.036, 0.636], [0.105, 0.705], [0.218, 0.773], [0.355, 0.841], [0.49, 0.895], [0.627, 0.941], [0.81, 0.986], [0.99, 1]],
+    lower: [[0, 0.545], [0.036, 0.455], [0.127, 0.364], [0.264, 0.273], [0.445, 0.182], [0.67, 0.09], [0.9, 0.023], [1.2, 0]],
+    bot: 0.886, from: 0.6, to: 0.94, cuts: [0.78], brow: 0.012, browBack: 0.03, maxH: 0.06, roofFrac: true,
   },
   a380: {
     upper: [[0, 0.32], [0.02, 0.4], [0.06, 0.47], [0.13, 0.53], [0.21, 0.58], [0.27, 0.62], [0.33, 0.69], [0.42, 0.78], [0.55, 0.86], [0.72, 0.93], [0.9, 0.975], [1.1, 1]],
@@ -76,9 +85,9 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
     bot: 0.62, from: 0.29, to: 0.62, cuts: [0.45], brow: 0.015, browBack: 0.05, maxH: 0.075,
   },
   regional: {
-    upper: [[0, 0.38], [0.015, 0.46], [0.05, 0.53], [0.11, 0.59], [0.2, 0.635], [0.3, 0.67], [0.38, 0.72], [0.48, 0.8], [0.6, 0.87], [0.75, 0.925], [0.92, 0.965], [1.1, 0.99], [1.3, 1]],
-    lower: [[0, 0.38], [0.01, 0.31], [0.05, 0.24], [0.12, 0.17], [0.25, 0.1], [0.45, 0.05], [0.8, 0.012], [1.15, 0]],
-    bot: 0.7, from: 0.4, to: 1.0, cuts: [0.62, 0.82], brow: 0.02, browBack: 0.08, maxH: 0.13,
+    upper: [[0, 0.44], [0.03, 0.52], [0.145, 0.6], [0.31, 0.69], [0.47, 0.79], [0.6, 0.87], [0.79, 0.95], [0.98, 0.985], [1.17, 1]],
+    lower: [[0, 0.44], [0.02, 0.37], [0.08, 0.3], [0.21, 0.22], [0.47, 0.12], [0.79, 0.05], [1.1, 0.015], [1.4, 0]],
+    bot: 0.78, from: 0.47, to: 1.08, cuts: [0.82], brow: 0.02, browBack: 0.05, maxH: 0.15,
   },
   prop: {
     upper: [[0, 0.34], [0.02, 0.41], [0.08, 0.48], [0.18, 0.54], [0.32, 0.59], [0.45, 0.63], [0.55, 0.67], [0.65, 0.75], [0.78, 0.83], [0.92, 0.9], [1.1, 0.955], [1.35, 0.99], [1.6, 1]],
@@ -110,9 +119,10 @@ function bezier(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): Pt[] {
  *  of the 747's upper deck). */
 function noseProfile(style: NoseStyle, roof: number) {
   const n = NOSE_SPECS[style];
-  const lift = style === 'b747' ? (y: number) => (y <= 0.75 ? y : 0.75 + ((y - 0.75) * (roof - 0.75)) / (1.32 - 0.75)) : (y: number) => y;
-  const upper: Pt[] = n.upper.map(([x, y]) => [x, lift(y)]);
-  const lower = n.lower;
+  const f = n.roofFrac ? roof : 1;
+  const lift = (y: number) => y * f;
+  const upper: Pt[] = n.upper.map(([x, y]) => [x * f, y * f]);
+  const lower: Pt[] = n.lower.map(([x, y]) => [x * f, y * f]);
   const topAt = (x: number) => {
     for (let i = 1; i < upper.length; i++) {
       const [x1, y1] = upper[i]!;
@@ -124,11 +134,16 @@ function noseProfile(style: NoseStyle, roof: number) {
     return roof;
   };
   const bottom = lift(n.bot);
-  const browAt = (x: number) => n.brow + (n.browBack - n.brow) * Math.min(1, Math.max(0, (x - n.from) / (n.to - n.from))) ** 0.7;
-  const paneTop = (x: number) => Math.min(topAt(x) - browAt(x), bottom + n.maxH);
-  let start = n.from;
-  while (start < n.to && paneTop(start) - bottom < 0.02) start += 0.005;
-  const cuts = [start, ...n.cuts.filter((c) => c > start + 0.05), n.to];
+  const from = n.from * f;
+  const to = n.to * f;
+  const brow = n.brow * f;
+  const browBack = n.browBack * f;
+  const maxH = n.maxH * f;
+  const browAt = (x: number) => brow + (browBack - brow) * Math.min(1, Math.max(0, (x - from) / (to - from))) ** 0.7;
+  const paneTop = (x: number) => Math.min(topAt(x) - browAt(x), bottom + maxH);
+  let start = from;
+  while (start < to && paneTop(start) - bottom < 0.02) start += 0.005;
+  const cuts = [start, ...n.cuts.map((c) => c * f).filter((c) => c > start + 0.05), to];
   const gap = 0.022;
   const panes: Pt[][] = [];
   for (let i = 0; i < cuts.length - 1; i++) {
@@ -147,10 +162,10 @@ function noseProfile(style: NoseStyle, roof: number) {
   if (n.mask) {
     const m: Pt[] = [[start - 0.05, bottom - 0.035]];
     for (let j = 0; j <= 8; j++) {
-      const x = start - 0.03 + ((n.to + 0.05 - start) * j) / 8;
-      m.push([x, Math.min(topAt(x) - 0.015, paneTop(Math.min(x, n.to)) + 0.03)]);
+      const x = start - 0.03 + ((to + 0.05 - start) * j) / 8;
+      m.push([x, Math.min(topAt(x) - 0.015, paneTop(Math.min(x, to)) + 0.03)]);
     }
-    m.push([n.to + 0.1, bottom + 0.02], [n.to + 0.03, bottom - 0.035]);
+    m.push([to + 0.1, bottom + 0.02], [to + 0.03, bottom - 0.035]);
     mask = m;
   }
   return { upper, lower, panes, mask };
