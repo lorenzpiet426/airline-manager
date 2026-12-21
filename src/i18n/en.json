@@ -4276,7 +4276,7 @@
   "rights": {
     "tab": "Rights",
     "title": "Traffic rights",
-    "intro": "Between two countries an airline may only fly where an agreement lets it. Inside the European single aviation market and with open skies (e.g. the US agreements) you fly as often as you like. Elsewhere a bilateral agreement limits how many airlines each country designates and how many flights a week they fly: apply for a designation before opening a route. Flights inside another country (cabotage) aren't allowed. Routes that flew when the rules came into the game keep their rights.",
+    "intro": "Between two countries an airline may only fly where an agreement lets it. Inside the European single aviation market and with open skies (e.g. the US agreements) you fly as often as you like. Elsewhere a bilateral agreement limits how many airlines each country designates and how many flights a week they fly: apply for a designation before opening a route. While fares were still fixed by governments (Europe until 1993–94, elsewhere until 1995), each country usually named only one airline per agreement, two on the busiest ones. Flights inside another country (cabotage) aren't allowed. Routes that flew when the rules came into the game keep their rights.",
     "none": "No designations yet: all your routes fly under open skies, the single market or at home.",
     "noRoutes": "No routes yet.",
     "networkTitle": "Your network by agreement",

@@ -72,7 +72,8 @@ export const BILATERAL = {
   /** … and at least this many (before 1990 / since). */
   capMin: [7, 14] as const,
   /** Airlines each side may designate, by flights a week between the two countries (all airlines of both sides):
-   * below the first number one airline (two since 1990), below the second two (three since 1990), else any number. */
+   * below the first number one airline (two since 1990), below the second two (three since 1990), else any number.
+   * While fares between the two countries are regulated: one airline, two from the second number. */
   designationSteps: [14, 70] as const,
   /** Days until the other government answers an application. */
   decisionDays: [28, 56] as const,

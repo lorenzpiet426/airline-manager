@@ -14,7 +14,7 @@
 // - AI airlines' networks are real (or modelled from real ones) and need no check.
 
 import { inSingleMarket } from '../data/aviationMarkets';
-import { stateOf } from '../data/eras';
+import { faresFreeFrom, stateOf } from '../data/eras';
 import { ANZ_SAM_FROM, BILATERAL, EU_UK_FROM, EU_US_FROM, MALIAT, US_OPEN_SKIES } from '../data/trafficRights';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
@@ -254,7 +254,12 @@ export function bilateralView(state: GameState, world: EngineWorld, airline: Air
   const year = toDate(state.time).getUTCFullYear();
   const total = p?.total ?? 0;
   const [s1, s2] = BILATERAL.designationSteps;
-  const designations = total < s1 ? (year < 1990 ? 1 : 2) : total < s2 ? (year < 1990 ? 2 : 3) : Infinity;
+  // While fares between the two countries were still fixed by governments (Europe until the third package, elsewhere
+  // until 1995), so was market access: each side named one airline, two on the busiest pairs (dual designation).
+  const regulated = toDate(state.time).toISOString().slice(0, 10) < faresFreeFrom(side, other);
+  const designations = regulated
+    ? (total < s2 ? 1 : 2)
+    : total < s1 ? (year < 1990 ? 1 : 2) : total < s2 ? (year < 1990 ? 2 : 3) : Infinity;
   const sideFlights = (c: string) => [...(p?.bySide.get(c)?.values() ?? [])].reduce((s, x) => s + x, 0);
   const busier = Math.max(sideFlights(side), sideFlights(other));
   const cap = Math.max(BILATERAL.capMin[year < 1990 ? 0 : 1], Math.ceil((busier * BILATERAL.capHeadroom) / 7) * 7);

@@ -110,6 +110,18 @@ describe('traffic rights (12.1)', () => {
     expect(applyCommand(state, world, { type: 'UpdateRoute', airlineId, payload: { routeId: route.id, aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: 'N1', dep: 600, days: 0b0010101, groundMin: 60 }] } })).toMatchObject({ ok: true });
   });
 
+  it('while fares are regulated, each side names one airline (two on the busiest pairs)', () => {
+    // Moldova today: Austrian Airlines flies there, a second Austrian airline may be named.
+    const now = startup();
+    expect(bilateralView(now.state, world, now.airline, 'AT', 'MD').designations).toBe(2);
+    // The same agreement while fares between the two were still fixed (before 1995): Austrian's place is the only one.
+    const then = startup('LOWW', simTime(1991, 3, 1));
+    const v = bilateralView(then.state, world, then.airline, 'AT', 'MD');
+    expect(v.designations).toBe(1);
+    expect(v.holders.map((h) => h.id)).toContain('AUA');
+    expect(rightsAllow(then.state, world, then.airline, ap('LOWW'), ap('LUKK'), true)).toBe(false);
+  });
+
   it('routes flying when the rules arrive keep their rights at their flights (grandfathered)', () => {
     const { state, airlineId, airline } = startup();
     addAircraft(state, airlineId, 'N1', 'A20N');

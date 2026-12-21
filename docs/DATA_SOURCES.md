@@ -2728,6 +2728,23 @@ October 2001). Johannesburg's regional start-up now finds no plan that pays (the
 Vienna 1990 start-up (+14 % / +24 %), whose routes earn what Austrian's do; its lead comes from flying only the best
 routes with cheap old aircraft in a regulated market where a second Austrian airline got designations freely.
 
+**Regulated-era designations (2026-12-21).** Re-run of the Vienna 1990 start-up: +8 % / +22 % (year 2 above Austrian's
+modelled +9 %), flying Moscow, Leningrad, Minsk, Tel Aviv, London and Düsseldorf at 50–60 % route margins. Before
+liberalisation European bilaterals mostly allowed one designated airline per side, dual designation only on the densest
+pairs; governments protected their flag carriers from exactly this cream-skimming (Doganis, *Flying Off Course*; ICAO
+Doc 9626 on designation clauses). Now, while fares between two countries are regulated (`faresFreeFrom`), each side
+may designate one airline, two from 70 flights a week (`bilateralView`). After: −13 % / +9 %, 10 aircraft and 21
+routes (was 16 and 44), close to the flag carrier itself. Still seen: Moscow and Leningrad remain open to the start-up
+because today's data (Austrian no longer flies to Russia) leaves Austrian's 1990 network without them.
+
+**Johannesburg regional, kept (2026-12-21).** The founders try CRJ700/900, E175, E190-E2 and ATR 42 from O.R. Tambo:
+the jets find no route that pays (the trunks to Cape Town and Durban are full of FlySafair, LIFT, CemAir, Airlink and
+SAA; the thin routes are too small for 80–90 seats), the ATR 42's best routes (Pietermaritzburg, Margate) earn $6–11 k a
+week against $25.6 k of rent and overheads. The modelled Airlink itself only breaks even (+0.9 %). Real regional start-ups
+there mostly failed (Fly Blue Crane 2015–17) or stayed small (CemAir), so "no plan pays" stays. Model fares on South
+Africa's thin routes ($90–125 for 300–700 km) look about a third below Airlink's real fares; not changed without
+Airlink's figures (private company).
+
 ## Aircraft pictures from real dimensions (2026-12-21)
 
 Until now every type was one template stretched to the same length (an ATR 72 as long as a 747), with oversized engines
