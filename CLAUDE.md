@@ -2091,6 +2091,8 @@ education", forbid making the data available to others (§3 iii) and require a w
   further back (0.26–0.68 of a height); 747 cockpit windows further back (0.63–0.93 of the upper-deck height).
   Owner: check the 777 and A350 → Saudia 777 and Iberojet A350 side-on (scale checked by the cabin windows): 777 tip
   lower (0.34), long straight forehead, windows 0.19–0.57 (shared by the 767); A350's black mask longer (0.28–0.72).
+  Owner: 757 → Delta 757-200 side-on: the cockpit sits low on a drooping nose (windows 0.36–0.79, bottom 0.52), the
+  crown rises behind it over two heights.
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.

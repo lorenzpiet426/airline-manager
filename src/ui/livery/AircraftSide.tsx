@@ -67,11 +67,12 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
     lower: [[0, 0.36], [0.02, 0.3], [0.06, 0.27], [0.12, 0.246], [0.2, 0.204], [0.32, 0.158], [0.5, 0.09], [0.75, 0.035], [1, 0.01], [1.3, 0]],
     bot: 0.66, from: 0.44, to: 0.98, cuts: [0.62, 0.8], brow: 0.02, browBack: 0.06, maxH: 0.14, slant: 0.04,
   },
-  // 757 (N58101): low pointed tip, windshield right behind it, high brow
+  // 757-200 (Delta N6xxDN side-on, scale from the cabin-window line): the cockpit sits low on a drooping nose and the crown
+  // rises behind it over two fuselage heights
   b757: {
-    upper: [[0, 0.26], [0.01, 0.33], [0.03, 0.39], [0.1, 0.47], [0.16, 0.53], [0.22, 0.62], [0.28, 0.71], [0.39, 0.8], [0.54, 0.86], [0.71, 0.915], [0.93, 0.96], [1.18, 0.985], [1.5, 1]],
-    lower: [[0, 0.26], [0.02, 0.17], [0.07, 0.11], [0.15, 0.07], [0.3, 0.03], [0.5, 0.01], [0.7, 0]],
-    bot: 0.54, from: 0.17, to: 0.85, cuts: [0.42, 0.65], brow: 0.02, browBack: 0.06, maxH: 0.16, slant: 0.04, lead: 0.08,
+    upper: [[0, 0.29], [0.01, 0.33], [0.04, 0.37], [0.1, 0.41], [0.2, 0.49], [0.3, 0.57], [0.4, 0.63], [0.5, 0.672], [0.6, 0.705], [0.7, 0.74], [0.8, 0.775], [0.9, 0.815], [1, 0.855], [1.2, 0.91], [1.4, 0.95], [1.6, 0.98], [1.8, 0.995], [2, 1]],
+    lower: [[0, 0.29], [0.01, 0.24], [0.05, 0.19], [0.12, 0.13], [0.25, 0.07], [0.45, 0.03], [0.7, 0.01], [1, 0]],
+    bot: 0.52, from: 0.36, to: 0.79, cuts: [0.52, 0.64], brow: 0.012, browBack: 0.02, maxH: 0.13, slant: 0.04, lead: 0.05,
   },
   // 787 (JAL JA8xx side-on, scale checked by the cabin windows): low tip, smooth sweep, cockpit windows from a quarter to two thirds of a height back
   b787: {
