@@ -2064,6 +2064,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
 ### 2026-12-21 — Session 143 (aircraft pictures from real dimensions) ✅
+- Owner: cockpits still too round. Noses are now traced profiles (`NOSES` in AircraftSide.tsx: upper outline over radome,
+  windshield and brow, lower chin, cockpit panes, A350 mask) drawn as smooth curves (`smooth`, rounded upright tip);
+  Airbus blunter with a fuller chin, Boeing longer and pointier, 787 one smooth curve, 747 nose rising into the upper deck.
 - `src/data/aircraftDims.ts` (`Dims`, `DIMS` 35 measured types, `RELATIVES` 45 derived by length/height, `template` for the
   rest with old layout flags + published `LENGTHS`, `dimsOf`), `src/ui/livery/AircraftSide.tsx` rewritten: `geometry(d)`
   in metres → frame (each type fills the width, wheels on `GROUND` 302), parts `Wing`/`WingTip`/`Nacelle`/`PropNacelle`/

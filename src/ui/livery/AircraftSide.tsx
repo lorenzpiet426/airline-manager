@@ -31,31 +31,125 @@ export const fontStyle = (font: LiveryFont) => FONTS[font];
 export const slotColor = (l: Livery, slot: PaintSlot): string =>
   slot === 'p' ? l.colors[0] : slot === 's' ? l.colors[1] : slot === 'a' ? l.colors[2] : slot === 'w' ? WHITE : DARK;
 
-/** Nose shapes: tip height (share of the fuselage), where the upper and lower outline reach full size (fuselage
- *  heights from the tip) and how blunt the upper curve is. */
-const NOSES: Record<NoseStyle, { tip: number; up: number; low: number; a: number; b: number }> = {
-  airbus: { tip: 0.36, up: 1.45, low: 0.95, a: 0.4, b: 0.22 },
-  boeing: { tip: 0.3, up: 1.5, low: 1.0, a: 0.26, b: 0.45 },
-  b787: { tip: 0.4, up: 1.45, low: 1.0, a: 0.3, b: 0.42 },
-  a350: { tip: 0.38, up: 1.4, low: 0.95, a: 0.34, b: 0.34 },
-  b747: { tip: 0.33, up: 1.3, low: 1.0, a: 0.3, b: 0.4 },
-  a380: { tip: 0.3, up: 1.05, low: 0.9, a: 0.48, b: 0.18 },
-  regional: { tip: 0.32, up: 1.5, low: 1.0, a: 0.3, b: 0.42 },
-  prop: { tip: 0.3, up: 1.55, low: 1.1, a: 0.24, b: 0.46 },
-  concorde: { tip: 0.42, up: 4.2, low: 3.2, a: 0.06, b: 0.5 },
+type Pt = [number, number];
+
+/** Nose profiles, traced from manufacturers' side views. Points in fuselage heights: x back from the nose tip, y up from
+ *  the belly. `upper` runs from the tip over the radome, the windshield and the brow to the full-height crown; `lower`
+ *  from the tip down the chin to the belly. `panes` are the cockpit windows (front windshield seen at an angle, then the
+ *  side windows); `mask` is the A350's black surround. */
+interface NoseProfile {
+  upper: Pt[];
+  lower: Pt[];
+  panes: Pt[][];
+  mask?: Pt[];
+}
+const NOSES: Record<NoseStyle, NoseProfile> = {
+  // A320/A330/A340: blunt radome, steep windshield, a clear brow; level bottom edge of the side windows,
+  // the last one with a slanted rear edge.
+  airbus: {
+    upper: [[0, 0.42], [0.05, 0.53], [0.15, 0.61], [0.3, 0.678], [0.45, 0.768], [0.62, 0.877], [0.82, 0.952], [1.1, 0.99], [1.4, 1]],
+    lower: [[0, 0.42], [0.04, 0.3], [0.13, 0.18], [0.3, 0.08], [0.6, 0.02], [0.95, 0]],
+    panes: [
+      [[0.345, 0.66], [0.45, 0.745], [0.53, 0.8], [0.51, 0.665]],
+      [[0.535, 0.665], [0.56, 0.81], [0.72, 0.875], [0.72, 0.675]],
+      [[0.74, 0.675], [0.745, 0.88], [0.84, 0.905], [0.9, 0.69]],
+    ],
+  },
+  // 737/757/767/777: longer, pointier radome, the windshield in line with it; side windows rising slightly backwards.
+  boeing: {
+    upper: [[0, 0.32], [0.06, 0.425], [0.18, 0.515], [0.36, 0.595], [0.52, 0.68], [0.7, 0.795], [0.92, 0.91], [1.18, 0.975], [1.55, 1]],
+    lower: [[0, 0.32], [0.04, 0.22], [0.16, 0.115], [0.42, 0.04], [0.9, 0]],
+    panes: [
+      [[0.38, 0.585], [0.5, 0.665], [0.6, 0.73], [0.58, 0.595]],
+      [[0.61, 0.6], [0.63, 0.745], [0.79, 0.835], [0.8, 0.615]],
+      [[0.82, 0.62], [0.82, 0.845], [0.95, 0.9], [0.98, 0.64]],
+    ],
+  },
+  // 787: one smooth curve without a step, four large windows with a swept rear edge.
+  b787: {
+    upper: [[0, 0.4], [0.07, 0.51], [0.22, 0.625], [0.44, 0.745], [0.68, 0.855], [0.95, 0.945], [1.4, 1]],
+    lower: [[0, 0.4], [0.04, 0.29], [0.18, 0.15], [0.48, 0.05], [1.0, 0]],
+    panes: [
+      [[0.43, 0.71], [0.57, 0.79], [0.65, 0.835], [0.63, 0.71]],
+      [[0.66, 0.71], [0.68, 0.845], [0.9, 0.925], [0.92, 0.73]],
+      [[0.94, 0.735], [0.92, 0.93], [0.99, 0.945], [1.06, 0.75]],
+    ],
+  },
+  // A350: like the 787, with the black "mask" around the windows.
+  a350: {
+    upper: [[0, 0.39], [0.07, 0.5], [0.22, 0.615], [0.44, 0.74], [0.68, 0.855], [0.95, 0.945], [1.4, 1]],
+    lower: [[0, 0.39], [0.04, 0.28], [0.18, 0.145], [0.48, 0.045], [1.0, 0]],
+    mask: [[0.36, 0.69], [0.47, 0.755], [0.62, 0.835], [0.8, 0.905], [0.98, 0.935], [1.06, 0.87], [1.02, 0.72], [0.62, 0.675]],
+    panes: [
+      [[0.46, 0.715], [0.58, 0.785], [0.65, 0.825], [0.64, 0.715]],
+      [[0.67, 0.715], [0.69, 0.835], [0.9, 0.9], [0.92, 0.73]],
+    ],
+  },
+  // 747: the lower-deck nose rises straight into the upper deck; the cockpit sits on top of the hump.
+  b747: {
+    upper: [[0, 0.36], [0.06, 0.5], [0.18, 0.62], [0.36, 0.72], [0.52, 0.8], [0.66, 0.93], [0.8, 1.07], [0.96, 1.16], [1.2, 1.22], [1.5, 1.235]],
+    lower: [[0, 0.36], [0.04, 0.24], [0.16, 0.12], [0.42, 0.04], [0.9, 0]],
+    panes: [
+      [[0.67, 0.925], [0.745, 1.0], [0.8, 1.045], [0.79, 0.93]],
+      [[0.81, 0.935], [0.82, 1.06], [0.96, 1.135], [0.97, 0.96]],
+    ],
+  },
+  // A380: a deep, round nose for two decks, the cockpit between them.
+  a380: {
+    upper: [[0, 0.3], [0.05, 0.4], [0.16, 0.5], [0.34, 0.57], [0.5, 0.65], [0.66, 0.77], [0.84, 0.9], [1.05, 0.975], [1.35, 1]],
+    lower: [[0, 0.3], [0.03, 0.2], [0.13, 0.1], [0.36, 0.03], [0.8, 0]],
+    panes: [
+      [[0.4, 0.575], [0.5, 0.635], [0.57, 0.675], [0.56, 0.58]],
+      [[0.585, 0.58], [0.6, 0.685], [0.76, 0.73], [0.78, 0.59]],
+    ],
+  },
+  // E-Jets, CRJ, A220: like the Boeing shape, a little higher tip.
+  regional: {
+    upper: [[0, 0.34], [0.06, 0.43], [0.18, 0.52], [0.36, 0.595], [0.52, 0.685], [0.7, 0.805], [0.92, 0.92], [1.18, 0.98], [1.5, 1]],
+    lower: [[0, 0.34], [0.04, 0.24], [0.16, 0.125], [0.42, 0.04], [0.9, 0]],
+    panes: [
+      [[0.38, 0.605], [0.5, 0.685], [0.6, 0.745], [0.58, 0.615]],
+      [[0.61, 0.62], [0.63, 0.76], [0.79, 0.85], [0.8, 0.635]],
+      [[0.82, 0.64], [0.82, 0.86], [0.94, 0.905], [0.98, 0.66]],
+    ],
+  },
+  // ATR / Dash 8: a long pointed radome, a short steep windshield.
+  prop: {
+    upper: [[0, 0.33], [0.08, 0.43], [0.26, 0.52], [0.48, 0.6], [0.66, 0.73], [0.86, 0.87], [1.1, 0.96], [1.45, 1]],
+    lower: [[0, 0.33], [0.05, 0.22], [0.22, 0.1], [0.55, 0.03], [1.05, 0]],
+    panes: [
+      [[0.5, 0.615], [0.62, 0.71], [0.7, 0.77], [0.69, 0.625]],
+      [[0.72, 0.63], [0.73, 0.785], [0.9, 0.88], [0.93, 0.65]],
+    ],
+  },
+  // Concorde: the needle nose (shown up, as in cruise) with small windows.
+  concorde: {
+    upper: [[0, 0.45], [0.5, 0.58], [1.5, 0.76], [2.5, 0.88], [3.3, 0.95], [3.8, 0.985], [4.3, 1]],
+    lower: [[0, 0.45], [0.5, 0.33], [1.5, 0.17], [2.5, 0.06], [3.2, 0]],
+    panes: [[[3.4, 0.935], [3.55, 0.975], [3.85, 0.99], [3.85, 0.935]]],
+  },
 };
 
-/** Cockpit windows, as points (share of the nose length, share of the fuselage height above the belly). */
-const COCKPIT: Partial<Record<NoseStyle, [number, number][]>> = {
-  airbus: [[0.3, 0.68], [0.47, 0.83], [0.78, 0.9], [0.74, 0.72]],
-  boeing: [[0.32, 0.6], [0.5, 0.77], [0.74, 0.85], [0.71, 0.65]],
-  b787: [[0.36, 0.64], [0.55, 0.81], [0.8, 0.9], [0.76, 0.71]],
-  a350: [[0.25, 0.6], [0.45, 0.84], [0.8, 0.93], [0.83, 0.73], [0.48, 0.62]],
-  a380: [[0.42, 0.55], [0.6, 0.66], [0.86, 0.7], [0.83, 0.57]],
-  regional: [[0.33, 0.6], [0.5, 0.77], [0.74, 0.86], [0.71, 0.66]],
-  prop: [[0.36, 0.6], [0.52, 0.76], [0.76, 0.86], [0.73, 0.66]],
-  concorde: [[0.84, 0.84], [0.9, 0.95], [0.98, 0.98], [0.98, 0.86]],
-};
+/** A smooth curve through points (Catmull-Rom as cubic Béziers). `start`/`end` set the tangent there: level
+ *  (crown, belly) or upright (the rounded nose tip). */
+type Tangent = 'level' | 'upright';
+function smooth(pts: Pt[], P: (x: number, y: number) => string, ends: { start?: Tangent; end?: Tangent } = {}): string {
+  const first = pts[0]!;
+  const last = pts.at(-1)!;
+  const ghost = (p: Pt, next: Pt, how?: Tangent): Pt =>
+    how === 'level' ? [2 * p[0] - next[0], p[1]] : how === 'upright' ? [p[0], 2 * p[1] - next[1]] : p;
+  const before = ghost(first, pts[1]!, ends.start);
+  const after = ghost(last, pts.at(-2)!, ends.end);
+  const q = [before, ...pts, after];
+  let out = '';
+  for (let i = 1; i < q.length - 2; i++) {
+    const [p0, p1, p2, p3] = [q[i - 1]!, q[i]!, q[i + 1]!, q[i + 2]!];
+    const c1: Pt = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Pt = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    out += `C ${P(...c1)} ${P(...c2)} ${P(...p2)} `;
+  }
+  return out;
+}
 
 /** All the geometry of one aircraft in the frame, from its measurements. */
 export function geometry(d: Dims, freighter = false) {
@@ -67,8 +161,8 @@ export function geometry(d: Dims, freighter = false) {
   const { L, D, c } = d;
   const top = c + D;
   const nose = NOSES[d.nose];
-  const up = nose.up * D;
-  const low = nose.low * D;
+  const N = (p: Pt): Pt => [p[0] * D, c + p[1] * D];
+  const low = nose.lower.at(-1)![0] * D;
   const prop = d.engines === 'prop' || d.engines === 'noseProp';
   const tailLen = (d.doubleDeck ? 2.0 : prop ? 3.0 : d.delta ? 3.6 : 2.55) * D;
   const sweepUp = (d.doubleDeck ? 2.6 : prop ? 3.6 : 3.3) * D;
@@ -78,14 +172,15 @@ export function geometry(d: Dims, freighter = false) {
   const humpTop = hump ? top + hump.h : top;
 
   // ── Fuselage outline: nose, crown (747 hump), tail cone, belly with the wing fairing or ATR gear pods ──
-  const tipY = c + nose.tip * D;
-  let upper: string;
+  const tipY = c + nose.upper[0]![1] * D;
+  // The 747 profile ends at the top of its hump; types without a hump keep the plain 747 nose shape below it.
+  const upperPts = nose.upper.map((p) => N(p)).map(([x, y]): Pt => [x, Math.min(y, humpTop)]);
+  let upper = smooth(upperPts, P, { start: 'upright', end: 'level' });
   if (hump) {
-    const hx = 1.35 * D;
-    upper =
-      `C ${P(0, tipY + 0.45 * D)} ${P(0.3 * hx, humpTop)} ${P(hx, humpTop)} L ${P(hump.end - 0.9 * D, humpTop)} ` +
+    upper +=
+      `L ${P(hump.end - 0.9 * D, humpTop)} ` +
       `C ${P(hump.end - 0.35 * D, humpTop)} ${P(hump.end - 0.3 * D, top)} ${P(hump.end + 0.2 * D, top)}`;
-  } else upper = `C ${P(0, c + (nose.tip + nose.a) * D)} ${P(nose.b * up, top)} ${P(up, top)}`;
+  }
   const xt = L - tailLen;
   const crown = `L ${P(xt, top)} C ${P(xt + 0.5 * tailLen, top)} ${P(L - 0.22 * tailLen, endTop + 0.06 * D)} ${P(L, endTop)} L ${P(L, endBot)}`;
   const xs = L - sweepUp;
@@ -104,7 +199,7 @@ export function geometry(d: Dims, freighter = false) {
   }
   const fuselage =
     `M ${P(0, tipY)} ${upper} ${crown} ${tailBelly} ${belly}L ${P(low, c)} ` +
-    `C ${P(0.35 * low, c)} ${P(0, tipY - 0.3 * D)} ${P(0, tipY)} Z`;
+    `${smooth([...nose.lower].reverse().map(N), P, { start: 'level', end: 'upright' })}Z`;
 
   // ── Fin and stabiliser ──
   const finH = d.H - (d.tailEngine ? top + 0.8 * d.E : top) - (d.tTail ? 0.35 : 0);
@@ -181,17 +276,16 @@ export function geometry(d: Dims, freighter = false) {
       windows.push({ x: X(x), y: Y(row.y + d.win.h / 2), w: d.win.w * k, h: d.win.h * k });
     }
   }
-  const pts: [number, number][] = d.nose === 'b747' && hump
-    ? ([[3.9, humpTop - 1.25], [5.0, humpTop - 0.62], [6.6, humpTop - 0.45], [6.6, humpTop - 1.15]] as [number, number][])
-    : (COCKPIT[d.nose] ?? COCKPIT.boeing!).map(([fx, fy]): [number, number] => [fx * up, c + fy * D]);
-  const cockpit = `M ${pts.map(([x, y]) => P(x, y)).join(' L ')} Z`;
+  const poly = (pts: Pt[]) => `M ${pts.map((p) => P(...N(p))).join(' L ')} Z`;
+  const cockpit = nose.panes.map(poly).join(' ');
+  const cockpitMask = nose.mask ? poly(nose.mask) : '';
 
   return {
     k, X, Y, P, d, top, prop, tailLen,
     n: X(0), e: X(L), h: D * k, cy: Y(c + 0.5 * D), topPx: Y(top), bot: Y(c), hump: hump ? hump.h * k : 0,
     fx: (f: number) => X(f * L),
     fuselage, tail, rudder, stab, tailBox, rootLE, rootTE, logo, tipY: Y(finTop), rootY: Y(rootY),
-    doors, upperDoors, exits, cargoDoor, windows, cockpit, first, titleY: Y(deck ? c + 0.88 * D : c + 0.82 * D),
+    doors, upperDoors, exits, cargoDoor, windows, cockpit, cockpitMask, first, titleY: Y(deck ? c + 0.88 * D : c + 0.82 * D),
   };
 }
 
@@ -556,7 +650,8 @@ function Openings({ g }: { g: Geo }) {
         {g.exits.map((d, i) => <rect key={`e${i}`} x={d.x} y={d.y} width={d.w} height={d.h} rx={rx(d.w) / 2} />)}
         {g.cargoDoor && <rect x={g.cargoDoor.x} y={g.cargoDoor.y} width={g.cargoDoor.w} height={g.cargoDoor.h} rx={3} />}
       </g>
-      <path d={g.cockpit} fill={DARK} opacity={0.85} stroke={DARK} strokeLinejoin="round" strokeWidth={1} />
+      {g.cockpitMask && <path d={g.cockpitMask} fill="#15181d" />}
+      <path d={g.cockpit} fill={g.cockpitMask ? '#3a434f' : DARK} opacity={0.88} strokeLinejoin="round" />
     </g>
   );
 }
