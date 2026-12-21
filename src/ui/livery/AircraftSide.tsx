@@ -67,12 +67,12 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
     lower: [[0, 0.36], [0.02, 0.3], [0.06, 0.27], [0.12, 0.246], [0.2, 0.204], [0.32, 0.158], [0.5, 0.09], [0.75, 0.035], [1, 0.01], [1.3, 0]],
     bot: 0.66, from: 0.44, to: 0.98, cuts: [0.62, 0.8], brow: 0.02, browBack: 0.06, maxH: 0.14, slant: 0.04,
   },
-  // 757-200 (Delta N6xxDN side-on, scale from the cabin-window line): the cockpit sits low on a drooping nose and the crown
-  // rises behind it over two fuselage heights
+  // 757-200 (DHL G-DHKx side-on, belly and crown traced from the paint; United N1xxUW checks tip and windows): blunt tip
+  // at a quarter of the height, a long sloping forehead, big cockpit windows from a quarter to 0.86 of a height back
   b757: {
-    upper: [[0, 0.29], [0.01, 0.33], [0.04, 0.37], [0.1, 0.41], [0.2, 0.49], [0.3, 0.57], [0.4, 0.63], [0.5, 0.672], [0.6, 0.705], [0.7, 0.74], [0.8, 0.775], [0.9, 0.815], [1, 0.855], [1.2, 0.91], [1.4, 0.95], [1.6, 0.98], [1.8, 0.995], [2, 1]],
-    lower: [[0, 0.29], [0.01, 0.24], [0.05, 0.19], [0.12, 0.13], [0.25, 0.07], [0.45, 0.03], [0.7, 0.01], [1, 0]],
-    bot: 0.52, from: 0.36, to: 0.79, cuts: [0.52, 0.64], brow: 0.012, browBack: 0.02, maxH: 0.13, slant: 0.04, lead: 0.05,
+    upper: [[0, 0.245], [0.011, 0.295], [0.023, 0.32], [0.045, 0.35], [0.068, 0.383], [0.09, 0.405], [0.113, 0.424], [0.135, 0.447], [0.158, 0.467], [0.18, 0.485], [0.203, 0.502], [0.225, 0.518], [0.248, 0.54], [0.27, 0.567], [0.304, 0.604], [0.338, 0.64], [0.372, 0.676], [0.405, 0.71], [0.45, 0.75], [0.563, 0.824], [0.676, 0.874], [0.788, 0.908], [0.9, 0.937], [1.014, 0.962], [1.126, 0.98], [1.24, 0.991], [1.35, 0.998], [1.5, 1]],
+    lower: [[0, 0.245], [0.011, 0.21], [0.023, 0.178], [0.045, 0.155], [0.068, 0.137], [0.09, 0.125], [0.113, 0.113], [0.158, 0.09], [0.203, 0.074], [0.248, 0.061], [0.338, 0.047], [0.45, 0.029], [0.563, 0.018], [0.676, 0.009], [0.9, 0.002], [1.1, 0]],
+    bot: 0.515, from: 0.24, to: 0.86, cuts: [0.46, 0.63], brow: 0.012, browBack: 0.02, maxH: 0.145, slant: 0.02, lead: 0.05,
   },
   // 787 (JAL JA8xx side-on, scale checked by the cabin windows): low tip, smooth sweep, cockpit windows from a quarter to two thirds of a height back
   b787: {

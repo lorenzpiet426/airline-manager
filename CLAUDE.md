@@ -2093,6 +2093,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   lower (0.34), long straight forehead, windows 0.19–0.57 (shared by the 767); A350's black mask longer (0.28–0.72).
   Owner: 757 → Delta 757-200 side-on: the cockpit sits low on a drooping nose (windows 0.36–0.79, bottom 0.52), the
   crown rises behind it over two heights.
+  Owner: try better on the 757 → the Delta photo's belly was in shadow, so its scale was wrong. Re-traced on a DHL 757
+  side-on (belly and crown read from the paint) and checked on a United one: tip at 0.25 of the height, a long sloping
+  forehead, big cockpit windows 0.24–0.86 back (bottom 0.515, top 0.66).
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.
