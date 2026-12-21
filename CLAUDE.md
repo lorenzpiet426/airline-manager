@@ -2089,6 +2089,8 @@ education", forbid making the data available to others (§3 iii) and require a w
   Owner: check the 787 and 747 again → JAL 787 and a second KLM 747 photo, each photo's scale checked against the real
   fuselage size (the first 747 photo was slightly angled and squeezed the nose): 787 tip lower (0.23), cockpit windows
   further back (0.26–0.68 of a height); 747 cockpit windows further back (0.63–0.93 of the upper-deck height).
+  Owner: check the 777 and A350 → Saudia 777 and Iberojet A350 side-on (scale checked by the cabin windows): 777 tip
+  lower (0.34), long straight forehead, windows 0.19–0.57 (shared by the 767); A350's black mask longer (0.28–0.72).
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.
