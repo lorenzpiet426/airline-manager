@@ -92,6 +92,20 @@ const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
   },
 };
 
+/** Points along a cubic Bézier curve (without its start). */
+function bezier(p0: Pt, p1: Pt, p2: Pt, p3: Pt, n: number): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 1; i <= n; i++) {
+    const u = i / n;
+    const v = 1 - u;
+    out.push([
+      v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0],
+      v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1],
+    ]);
+  }
+  return out;
+}
+
 /** A nose outline and cockpit windows in fuselage heights; `roof` = height the upper outline reaches (1, or the top
  *  of the 747's upper deck). */
 function noseProfile(style: NoseStyle, roof: number) {
@@ -214,26 +228,62 @@ export function geometry(d: Dims, freighter = false) {
     `${smooth([...nose.lower].reverse().map(N), P, { start: 'level', end: 'upright' })}Z`;
 
   // ── Fin and stabiliser ──
-  const finH = d.H - (d.tailEngine ? top + 0.8 * d.E : top) - (d.tTail ? 0.35 : 0);
-  const finSweep = d.fin?.sweep ?? (prop ? 32 : d.tTail ? 40 : 38);
-  const rootChord = Math.min(d.fin?.chord ?? (prop ? 1.0 : 0.85) * finH, 0.3 * L);
-  const rootTE = L - (d.tTail ? 0.7 : 0.35);
-  const rootLE = rootTE - rootChord;
-  // A centre engine in the tail (DC-10, MD-11, TriStar) carries the fin on top of it.
-  const rootY = d.tailEngine ? top + 0.8 * d.E : top - 0.12 * D;
-  const finTipLE = rootLE + finH * Math.tan(rad(finSweep));
-  const finTipChord = Math.min(rootChord * (d.tTail ? 0.75 : 0.36), L + 0.8 - finTipLE);
+  // Height of the fuselage's upper outline over the tail cone (the fin's root sits on it).
+  const crownPts = [[xt, top] as Pt, ...bezier([xt, top], [xt + 0.5 * tailLen, top], [L - 0.22 * tailLen, endTop + 0.06 * D], [L, endTop], 16)];
+  const crownAt = (x: number) => {
+    if (x <= xt) return top;
+    for (let i = 1; i < crownPts.length; i++) {
+      const [x1, y1] = crownPts[i]!;
+      if (x1 >= x) {
+        const [x0, y0] = crownPts[i - 1]!;
+        return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0);
+      }
+    }
+    return endTop;
+  };
+  // As on real aircraft (checked on A320 photos): the trailing edge leans back going up and its top ends a little
+  // ahead of the tail cone's end; the leading edge runs into the fuselage through a curved fillet (long on the 737's
+  // dorsal fin); a centre engine (DC-10, MD-11, TriStar) carries the fin on top of it.
+  const engineTop = top + 0.8 * d.E;
   const finTop = d.H - (d.tTail ? 0.35 : 0);
-  const dorsal = d.dorsal ? `M ${P(rootLE - 0.5 * rootChord, rootY + 0.08 * D)} L ${P(rootLE + 0.28 * finH * Math.tan(rad(finSweep)), top + 0.28 * finH)} ` : `M ${P(rootLE, rootY)} `;
-  const tail = `${dorsal}L ${P(finTipLE, finTop)} L ${P(finTipLE + finTipChord, finTop)} L ${P(rootTE, rootY)} Z`;
-  const rudder = `M ${P(rootTE - 0.3 * rootChord, rootY + 0.15 * D)} L ${P(finTipLE + 0.72 * finTipChord, finTop - 0.15)}`;
+  const finH = finTop - (d.tailEngine ? engineTop : top);
+  const finSweep = d.fin?.sweep ?? (prop ? 32 : d.tTail ? 40 : 38);
+  const teSweep = d.tTail ? 28 : prop ? 10 : d.tailEngine ? 20 : 13;
+  const rootChord = Math.min(d.fin?.chord ?? (prop ? 1.0 : 0.85) * finH, 0.3 * L);
+  const tipTE = d.tTail ? L - 0.35 : d.tailEngine ? L - 0.2 : L - (prop ? 0.1 : 0.25) * D;
+  const rootTE = tipTE - finH * Math.tan(rad(teSweep));
+  let rootLE = rootTE - rootChord;
+  let finTipLE = rootLE + finH * Math.tan(rad(finSweep));
+  const minTip = rootChord * (d.tTail ? 0.62 : prop ? 0.45 : 0.3);
+  if (tipTE - finTipLE < minTip) finTipLE = tipTE - minTip;
+  if (finTipLE < rootLE) rootLE = finTipLE - 0.3 * rootChord;
+  const finTipChord = tipTE - finTipLE;
+  const rootY = d.tailEngine ? engineTop : top;
+  const baseY = d.tailEngine ? engineTop - 0.3 * d.E : c + 0.55 * D; // hidden inside the fuselage or the engine
+  const leAt = (y: number) => rootLE + ((finTipLE - rootLE) * (y - rootY)) / (finTop - rootY);
+  const fillet = rootChord * (d.dorsal ? 0.75 : prop ? 0.45 : d.tailEngine ? 0.1 : 0.28);
+  const filletY = rootY + (d.dorsal ? 0.32 : 0.16) * finH;
+  const fStart: Pt = [rootLE - fillet, d.tailEngine ? rootY : crownAt(rootLE - fillet)];
+  const teBase = d.tailEngine ? rootY : crownAt(rootTE);
+  const tipCap = Math.min(0.12, 0.04 * finTipChord);
+  // Outline drawn on top (no root line), and the closed shape (reaching down inside the fuselage) for paint.
+  const finEdge =
+    `M ${P(fStart[0], fStart[1])} Q ${P(leAt(rootY), rootY + 0.02 * finH)} ${P(leAt(filletY), filletY)} ` +
+    `L ${P(finTipLE, finTop - tipCap)} Q ${P(finTipLE + 0.02, finTop)} ${P(finTipLE + 0.25, finTop)} L ${P(tipTE, finTop)} L ${P(rootTE, teBase)}`;
+  const tail = `M ${P(fStart[0], baseY)} L ${P(fStart[0], fStart[1])} ${finEdge.slice(finEdge.indexOf('Q'))} L ${P(rootTE, baseY)} Z`;
+  // Rudder hinge: about 30 % of the chord ahead of the trailing edge; a short cap line at the tip.
+  const rudder =
+    `M ${P(rootTE - 0.3 * rootChord, teBase + 0.06 * finH)} L ${P(tipTE - 0.3 * finTipChord, finTop - 0.05 * finH)} ` +
+    `M ${P(finTipLE + 0.1, finTop - 0.06 * finH)} L ${P(tipTE - 0.02, finTop - 0.06 * finH)}`;
   let stab = '';
   if (d.delta) stab = '';
   else if (d.tTail) {
-    const span = 0.13 * L;
-    const a = finTipLE - 0.4;
-    const b = finTipLE + finTipChord + span * 0.45;
-    stab = `M ${P(a, finTop - 0.05)} L ${P(b, finTop + 0.12)} L ${P(b + 0.4, finTop - 0.12)} L ${P(a + 0.6, finTop - 0.38)} Z`;
+    // Seen from the side: the root on top of the fin, the swept tip trailing behind it.
+    const rc = 0.95 * finTipChord;
+    const le = finTipLE + 0.05;
+    const tipLE = le + 0.12 * L * Math.tan(rad(32));
+    const tc = 0.45 * rc;
+    stab = `M ${P(le, finTop - 0.02)} L ${P(tipLE, finTop + 0.12)} L ${P(tipLE + tc, finTop + 0.1)} L ${P(le + rc, finTop - 0.22)} L ${P(le + 0.15 * rc, finTop - 0.25)} Z`;
   } else {
     const chord = 0.095 * L;
     const te = 0.93 * L;
@@ -244,12 +294,12 @@ export function geometry(d: Dims, freighter = false) {
     const tipY = y + semi * 0.1;
     stab = `M ${P(le, y)} L ${P(tipLE, tipY)} L ${P(tipLE + 0.35 * chord, tipY + 0.03 * D)} L ${P(te, y + 0.05 * D)} L ${P(le + 0.2 * chord, y + 0.08 * D)} Z`;
   }
-  const tailBox = { x: X(rootLE), y: Y(finTop), w: X(Math.max(rootTE, finTipLE + finTipChord)) - X(rootLE), hgt: Y(rootY) - Y(finTop) };
+  const tailBox = { x: X(fStart[0]), y: Y(finTop), w: X(Math.max(rootTE, tipTE)) - X(fStart[0]), hgt: Y(rootY) - Y(finTop) };
   // The logo sits halfway up the fin, between its leading and trailing edges at that height.
   const logoM = rootY + (finTop - rootY) * 0.5;
   const t = (logoM - rootY) / (finTop - rootY);
   const lead = rootLE + t * (finTipLE - rootLE);
-  const trail = rootTE + t * (finTipLE + finTipChord - rootTE);
+  const trail = rootTE + t * (tipTE - rootTE);
   const logo = { x: X((lead + trail) / 2), y: Y(logoM), size: Math.min(95, (trail - lead) * k * 0.62, (finTop - rootY) * k * 0.5) };
 
   // ── Doors, windows, cockpit ──
@@ -316,7 +366,7 @@ export function geometry(d: Dims, freighter = false) {
     k, X, Y, P, d, top, prop, tailLen,
     n: X(0), e: X(L), h: D * k, cy: Y(c + 0.5 * D), topPx: Y(top), bot: Y(c), hump: hump ? hump.h * k : 0,
     fx: (f: number) => X(f * L),
-    fuselage, tail, rudder, stab, tailBox, rootLE, rootTE, logo, tipY: Y(finTop), rootY: Y(rootY),
+    fuselage, tail, finEdge, rudder, stab, tailBox, rootLE, rootTE, logo, tipY: Y(finTop), rootY: Y(rootY),
     doors, upperDoors, exits, cargoDoor, holdDoors, apu, antennas, windows, cockpit, cockpitMask, first, titleY: Y(deck ? c + 0.88 * D : c + 0.82 * D),
   };
 }
@@ -791,6 +841,7 @@ export function AircraftSide({ livery: l, typeId, crop, scale = 'fill', referenc
           <TailPaint l={l} g={g} gradientId={`${id}g`} />
           <Logo l={l} g={g} />
         </g>
+        <path d={g.tail} fill={`url(#${id}w)`} />
         <path d={g.rudder} fill="none" stroke={DARK} strokeOpacity={0.18} strokeWidth={1.2} />
         {full && d.wing === 'high' && <Wing g={g} />}
         <path d={g.fuselage} fill={base} />
@@ -804,10 +855,9 @@ export function AircraftSide({ livery: l, typeId, crop, scale = 'fill', referenc
             <polyline key={i} points={stroke.points.join(' ')} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" />
           ))}
         </g>
-        <path d={g.tail} fill={`url(#${id}w)`} />
         <path d={g.fuselage} fill={`url(#${id}s)`} />
         <path d={g.fuselage} fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={2} />
-        <path d={g.tail} fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={2} />
+        <path d={g.finEdge} fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={2} strokeLinejoin="round" />
         {full && g.antennas.map((a, i) => <path key={i} d={a} fill="#4a525c" />)}
         {g.stab && !d.tTail && <path d={g.stab} fill={WING} stroke={DARK} strokeOpacity={0.35} strokeWidth={1.5} strokeLinejoin="round" />}
         {full && <TailEngine g={g} color={engines} shade={`${id}c`} />}

@@ -2075,6 +2075,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   measured on a side photo of an A320 (blunt round radome, the windshield on it at a steeper angle, short brow), the
   others from their known proportions (`NOSE_SPECS` points per style in AircraftSide.tsx); cockpit windows are a band
   with a level bottom whose top follows the outline (thin brow over the windshield, thicker over the side windows).
+- Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
+  tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
+  rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.
 - `src/data/aircraftDims.ts` (`Dims`, `DIMS` 35 measured types, `RELATIVES` 45 derived by length/height, `template` for the
   rest with old layout flags + published `LENGTHS`, `dimsOf`), `src/ui/livery/AircraftSide.tsx` rewritten: `geometry(d)`
   in metres → frame (each type fills the width, wheels on `GROUND` 302), parts `Wing`/`WingTip`/`Nacelle`/`PropNacelle`/
