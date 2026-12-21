@@ -33,102 +33,95 @@ export const slotColor = (l: Livery, slot: PaintSlot): string =>
 
 type Pt = [number, number];
 
-/** Nose profiles, traced from manufacturers' side views. Points in fuselage heights: x back from the nose tip, y up from
- *  the belly. `upper` runs from the tip over the radome, the windshield and the brow to the full-height crown; `lower`
- *  from the tip down the chin to the belly. `panes` are the cockpit windows (front windshield seen at an angle, then the
- *  side windows); `mask` is the A350's black surround. */
-interface NoseProfile {
-  upper: Pt[];
-  lower: Pt[];
-  panes: Pt[][];
-  mask?: Pt[];
+/** Nose shapes. Real airliner noses curve outwards all the way from the tip to the roof (no dent above the radome), so
+ *  each outline is a stretched quarter-ellipse: `up`/`low` = how far back (fuselage heights) the top and bottom reach
+ *  full size, `tip` = height of the nose tip (share of the fuselage), `s`/`s2` = fullness (below 1 blunter, above 1
+ *  longer and more pointed). The cockpit windows are a band under the outline: bottom edge at `bot` rising by `rise`,
+ *  from `from` to `end` (shares of `up`), split into panes at `splits`, kept `brow` below the outline and at most `maxH` tall;
+ *  `slant` leans the last pane's rear edge (Airbus, 787). Values judged from manufacturers' side views. */
+interface NoseSpec {
+  up: number; low: number; tip: number; s: number; s2: number;
+  from: number; bot: number; rise: number; end: number; splits: number[]; brow: number; maxH: number; slant?: number; mask?: boolean;
 }
-const NOSES: Record<NoseStyle, NoseProfile> = {
-  // A320/A330/A340: blunt radome, steep windshield, a clear brow; level bottom edge of the side windows,
-  // the last one with a slanted rear edge.
-  airbus: {
-    upper: [[0, 0.42], [0.05, 0.53], [0.15, 0.61], [0.3, 0.678], [0.45, 0.768], [0.62, 0.877], [0.82, 0.952], [1.1, 0.99], [1.4, 1]],
-    lower: [[0, 0.42], [0.04, 0.3], [0.13, 0.18], [0.3, 0.08], [0.6, 0.02], [0.95, 0]],
-    panes: [
-      [[0.4, 0.63], [0.46, 0.7], [0.52, 0.745], [0.53, 0.635]],
-      [[0.555, 0.635], [0.56, 0.755], [0.73, 0.815], [0.73, 0.64]],
-      [[0.75, 0.64], [0.75, 0.82], [0.82, 0.835], [0.86, 0.645]],
-    ],
-  },
-  // 737/757/767/777: longer, pointier radome, the windshield in line with it; side windows rising slightly backwards.
-  boeing: {
-    upper: [[0, 0.32], [0.06, 0.425], [0.18, 0.515], [0.36, 0.595], [0.52, 0.68], [0.7, 0.795], [0.92, 0.91], [1.18, 0.975], [1.55, 1]],
-    lower: [[0, 0.32], [0.04, 0.22], [0.16, 0.115], [0.42, 0.04], [0.9, 0]],
-    panes: [
-      [[0.43, 0.56], [0.49, 0.615], [0.55, 0.655], [0.56, 0.565]],
-      [[0.58, 0.567], [0.59, 0.67], [0.74, 0.74], [0.75, 0.58]],
-      [[0.77, 0.583], [0.77, 0.75], [0.88, 0.795], [0.9, 0.6]],
-    ],
-  },
-  // 787: one smooth curve without a step, four large windows with a swept rear edge.
-  b787: {
-    upper: [[0, 0.4], [0.07, 0.51], [0.22, 0.625], [0.44, 0.745], [0.68, 0.855], [0.95, 0.945], [1.4, 1]],
-    lower: [[0, 0.4], [0.04, 0.29], [0.18, 0.15], [0.48, 0.05], [1.0, 0]],
-    panes: [
-      [[0.47, 0.665], [0.55, 0.73], [0.61, 0.77], [0.62, 0.67]],
-      [[0.64, 0.67], [0.655, 0.78], [0.86, 0.86], [0.88, 0.685]],
-      [[0.9, 0.69], [0.885, 0.865], [0.94, 0.875], [1.0, 0.7]],
-    ],
-  },
-  // A350: like the 787, with the black "mask" around the windows.
-  a350: {
-    upper: [[0, 0.39], [0.07, 0.5], [0.22, 0.615], [0.44, 0.74], [0.68, 0.855], [0.95, 0.945], [1.4, 1]],
-    lower: [[0, 0.39], [0.04, 0.28], [0.18, 0.145], [0.48, 0.045], [1.0, 0]],
-    mask: [[0.4, 0.65], [0.5, 0.73], [0.66, 0.81], [0.86, 0.875], [0.98, 0.89], [1.04, 0.83], [1.0, 0.68], [0.62, 0.64]],
-    panes: [
-      [[0.5, 0.67], [0.58, 0.73], [0.64, 0.77], [0.64, 0.675]],
-      [[0.67, 0.675], [0.68, 0.785], [0.88, 0.85], [0.9, 0.69]],
-    ],
-  },
-  // 747: the lower-deck nose rises straight into the upper deck; the cockpit sits on top of the hump.
-  b747: {
-    upper: [[0, 0.36], [0.06, 0.5], [0.18, 0.62], [0.36, 0.72], [0.52, 0.8], [0.66, 0.93], [0.8, 1.07], [0.96, 1.16], [1.2, 1.22], [1.5, 1.235]],
-    lower: [[0, 0.36], [0.04, 0.24], [0.16, 0.12], [0.42, 0.04], [0.9, 0]],
-    panes: [
-      [[0.72, 0.92], [0.77, 0.98], [0.81, 1.01], [0.815, 0.925]],
-      [[0.83, 0.93], [0.84, 1.03], [0.97, 1.09], [0.98, 0.95]],
-    ],
-  },
-  // A380: a deep, round nose for two decks, the cockpit between them.
-  a380: {
-    upper: [[0, 0.3], [0.05, 0.4], [0.16, 0.5], [0.34, 0.57], [0.5, 0.65], [0.66, 0.77], [0.84, 0.9], [1.05, 0.975], [1.35, 1]],
-    lower: [[0, 0.3], [0.03, 0.2], [0.13, 0.1], [0.36, 0.03], [0.8, 0]],
-    panes: [
-      [[0.47, 0.555], [0.52, 0.6], [0.57, 0.63], [0.58, 0.56]],
-      [[0.6, 0.56], [0.61, 0.645], [0.78, 0.7], [0.8, 0.57]],
-    ],
-  },
-  // E-Jets, CRJ, A220: like the Boeing shape, a little higher tip.
-  regional: {
-    upper: [[0, 0.34], [0.06, 0.43], [0.18, 0.52], [0.36, 0.595], [0.52, 0.685], [0.7, 0.805], [0.92, 0.92], [1.18, 0.98], [1.5, 1]],
-    lower: [[0, 0.34], [0.04, 0.24], [0.16, 0.125], [0.42, 0.04], [0.9, 0]],
-    panes: [
-      [[0.44, 0.575], [0.5, 0.63], [0.56, 0.67], [0.57, 0.58]],
-      [[0.59, 0.583], [0.6, 0.685], [0.75, 0.755], [0.76, 0.595]],
-      [[0.78, 0.598], [0.78, 0.765], [0.89, 0.81], [0.91, 0.615]],
-    ],
-  },
-  // ATR / Dash 8: a long pointed radome, a short steep windshield.
-  prop: {
-    upper: [[0, 0.33], [0.08, 0.43], [0.26, 0.52], [0.48, 0.6], [0.66, 0.73], [0.86, 0.87], [1.1, 0.96], [1.45, 1]],
-    lower: [[0, 0.33], [0.05, 0.22], [0.22, 0.1], [0.55, 0.03], [1.05, 0]],
-    panes: [
-      [[0.56, 0.6], [0.62, 0.66], [0.68, 0.7], [0.69, 0.605]],
-      [[0.71, 0.61], [0.72, 0.72], [0.88, 0.8], [0.9, 0.625]],
-    ],
-  },
-  // Concorde: the needle nose (shown up, as in cruise) with small windows.
-  concorde: {
-    upper: [[0, 0.45], [0.5, 0.58], [1.5, 0.76], [2.5, 0.88], [3.3, 0.95], [3.8, 0.985], [4.3, 1]],
-    lower: [[0, 0.45], [0.5, 0.33], [1.5, 0.17], [2.5, 0.06], [3.2, 0]],
-    panes: [[[3.4, 0.935], [3.55, 0.975], [3.85, 0.99], [3.85, 0.935]]],
-  },
+const NOSE_SPECS: Record<NoseStyle, NoseSpec> = {
+  // A320/A330/A340: blunt and full, steep windshield, level window band; slanted rear window.
+  airbus: { up: 1.6, low: 1.0, tip: 0.42, s: 0.85, s2: 0.9, from: 0.3, bot: 0.64, rise: 0.015, end: 0.6, splits: [0.2, 0.6], brow: 0.055, maxH: 0.15, slant: 0.04 },
+  // 737/757/767/777: longer, more pointed; the window band rises towards the back.
+  boeing: { up: 1.85, low: 1.1, tip: 0.33, s: 1.15, s2: 1.0, from: 0.3, bot: 0.585, rise: 0.035, end: 0.56, splits: [0.2, 0.58], brow: 0.055, maxH: 0.15 },
+  // 787: one smooth sweep, big windows, the last one swept back.
+  b787: { up: 1.75, low: 1.1, tip: 0.4, s: 1.0, s2: 1.0, from: 0.3, bot: 0.66, rise: 0.03, end: 0.62, splits: [0.24, 0.72], brow: 0.055, maxH: 0.16, slant: 0.05 },
+  // A350: like the 787, with the black mask around the windows.
+  a350: { up: 1.7, low: 1.05, tip: 0.4, s: 0.95, s2: 1.0, from: 0.28, bot: 0.655, rise: 0.03, end: 0.62, splits: [0.3], brow: 0.055, maxH: 0.15, mask: true },
+  // 747: the nose rises in one sweep to the top of the upper deck; the cockpit sits up there.
+  b747: { up: 1.9, low: 1.05, tip: 0.36, s: 0.95, s2: 1.0, from: 0.42, bot: -0.3, rise: 0.02, end: 0.55, splits: [0.4], brow: 0.055, maxH: 0.13 },
+  // A380: short, very full nose for two decks; the cockpit between them.
+  a380: { up: 1.35, low: 0.9, tip: 0.3, s: 0.7, s2: 0.9, from: 0.36, bot: 0.56, rise: 0.015, end: 0.62, splits: [0.32], brow: 0.055, maxH: 0.09 },
+  // E-Jets, CRJ, A220.
+  regional: { up: 1.7, low: 1.05, tip: 0.35, s: 1.05, s2: 1.0, from: 0.3, bot: 0.6, rise: 0.03, end: 0.57, splits: [0.2, 0.58], brow: 0.055, maxH: 0.15 },
+  // ATR, Dash 8: long pointed radome.
+  prop: { up: 1.9, low: 1.2, tip: 0.32, s: 1.3, s2: 1.1, from: 0.33, bot: 0.6, rise: 0.03, end: 0.55, splits: [0.32], brow: 0.055, maxH: 0.19 },
+  // Concorde: the needle nose (up, as in cruise).
+  concorde: { up: 4.3, low: 3.2, tip: 0.45, s: 1.7, s2: 1.2, from: 0.6, bot: 0.9, rise: 0.02, end: 0.92, splits: [], brow: 0.03, maxH: 0.07 },
 };
+
+/** A nose outline and cockpit windows in fuselage heights (x back from the tip, y up from the belly); `roof` = height
+ *  the upper outline reaches (1, or the top of the 747's upper deck). */
+function noseProfile(style: NoseStyle, roof: number) {
+  const n = NOSE_SPECS[style];
+  const steps = 14;
+  const upper: Pt[] = [];
+  const lower: Pt[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const th = (i / steps) * (Math.PI / 2);
+    upper.push([n.up * (1 - Math.cos(th)), n.tip + (roof - n.tip) * Math.sin(th) ** n.s]);
+    lower.push([n.low * (1 - Math.cos(th)), n.tip - n.tip * Math.sin(th) ** n.s2]);
+  }
+  const topAt = (x: number) => {
+    for (let i = 1; i < upper.length; i++) {
+      const [x1, y1] = upper[i]!;
+      if (x1 >= x) {
+        const [x0, y0] = upper[i - 1]!;
+        return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0);
+      }
+    }
+    return roof;
+  };
+  const xe = n.end * n.up;
+  // The band hangs just under the outline: its rear top is `brow` below it, its bottom `maxH` lower; towards the
+  // front the outline drops, so the windshield comes out lower and slanted, as on real aircraft.
+  const bot0 = topAt(xe) - n.brow - n.maxH - n.rise;
+  let xs = n.from * n.up;
+  while (xs < xe && topAt(xs) - n.brow - bot0 < 0.025) xs += 0.005;
+  const bottom = (x: number) => bot0 + (n.rise * (x - xs)) / Math.max(1e-6, xe - xs);
+  const paneTop = (x: number) => Math.min(topAt(x) - n.brow, bottom(x) + n.maxH);
+  const cuts = [xs, ...n.splits.map((f) => xs + f * (xe - xs)), xe];
+  const gap = 0.02;
+  const panes: Pt[][] = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const a = cuts[i]! + (i === 0 ? 0 : gap / 2);
+    const b = cuts[i + 1]! - (i === cuts.length - 2 ? 0 : gap / 2);
+    const lean = i === cuts.length - 2 ? (n.slant ?? 0) : 0;
+    const front = i === 0 ? 0.05 : 0;
+    const pts: Pt[] = [[a, bottom(a)]];
+    for (let j = 0; j <= 4; j++) {
+      const x = a + front + ((b - lean - a - front) * j) / 4;
+      pts.push([x, Math.max(bottom(x) + 0.01, paneTop(x))]);
+    }
+    pts.push([b, bottom(b)]);
+    panes.push(pts);
+  }
+  let mask: Pt[] | undefined;
+  if (n.mask) {
+    const m: Pt[] = [[xs - 0.06, bottom(xs) - 0.03]];
+    for (let j = 0; j <= 6; j++) {
+      const x = xs - 0.03 + ((xe + 0.06 - xs) * j) / 6;
+      m.push([x, Math.min(topAt(x) - 0.04, paneTop(Math.min(x, xe)) + 0.035)]);
+    }
+    m.push([xe + 0.1, bottom(xe) + 0.02], [xe + 0.02, bottom(xe) - 0.03]);
+    mask = m;
+  }
+  return { upper, lower, panes, mask };
+}
 
 /** A smooth curve through points (Catmull-Rom as cubic Béziers). `start`/`end` set the tangent there: level
  *  (crown, belly) or upright (the rounded nose tip). */
@@ -160,9 +153,7 @@ export function geometry(d: Dims, freighter = false) {
   const P = (x: number, y: number) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
   const { L, D, c } = d;
   const top = c + D;
-  const nose = NOSES[d.nose];
   const N = (p: Pt): Pt => [p[0] * D, c + p[1] * D];
-  const low = nose.lower.at(-1)![0] * D;
   const prop = d.engines === 'prop' || d.engines === 'noseProp';
   const tailLen = (d.doubleDeck ? 2.0 : prop ? 3.0 : d.delta ? 3.6 : 2.55) * D;
   const sweepUp = (d.doubleDeck ? 2.6 : prop ? 3.6 : 3.3) * D;
@@ -170,6 +161,8 @@ export function geometry(d: Dims, freighter = false) {
   const endBot = c + (prop ? 0.66 : 0.6) * D;
   const hump = d.hump;
   const humpTop = hump ? top + hump.h : top;
+  const nose = noseProfile(d.nose, (humpTop - c) / D);
+  const low = nose.lower.at(-1)![0] * D;
 
   // ── Fuselage outline: nose, crown (747 hump), tail cone, belly with the wing fairing or ATR gear pods ──
   const tipY = c + nose.upper[0]![1] * D;

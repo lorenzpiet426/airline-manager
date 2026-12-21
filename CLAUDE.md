@@ -2071,6 +2071,10 @@ education", forbid making the data available to others (§3 iii) and require a w
   made narrower, as on real aircraft; softer window colour; slim regional jets get a lower cabin floor and shorter doors.
 - Owner: "make more realistic". Shading (light from above on the fuselage, cylinder shading on nacelles, fin), bare-metal
   inlet lips and a thrust-reverser seam on jet engines, lower-deck cargo doors, VHF antennas on the crown, APU exhaust.
+- Owner: noses still looked wrong. The traced profiles had a dent above the radome; noses are now stretched
+  quarter-ellipses per style (`NOSE_SPECS`/`noseProfile`: length to full height, tip height, fullness), always curving
+  outwards, and the cockpit windows are placed automatically as a band hanging just under the outline (windshield lower
+  and slanted at the front).
 - `src/data/aircraftDims.ts` (`Dims`, `DIMS` 35 measured types, `RELATIVES` 45 derived by length/height, `template` for the
   rest with old layout flags + published `LENGTHS`, `dimsOf`), `src/ui/livery/AircraftSide.tsx` rewritten: `geometry(d)`
   in metres → frame (each type fills the width, wheels on `GROUND` 302), parts `Wing`/`WingTip`/`Nacelle`/`PropNacelle`/
