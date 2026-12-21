@@ -8,7 +8,7 @@
 
 import type { AircraftType } from './aircraft';
 
-export type NoseStyle = 'airbus' | 'boeing' | 'b737' | 'b787' | 'a350' | 'b747' | 'a380' | 'regional' | 'prop' | 'concorde';
+export type NoseStyle = 'airbus' | 'boeing' | 'b737' | 'b757' | 'b787' | 'a350' | 'b747' | 'a380' | 'regional' | 'a220' | 'crj' | 'prop' | 'dash8' | 'concorde';
 export type WingTip = 'none' | 'fence' | 'sharklet' | 'blended' | 'scimitar' | 'winglet' | 'raked' | 'a350';
 
 export interface EngineSpot {
@@ -162,7 +162,7 @@ const B763: Dims = {
 const B752: Dims = {
   L: 47.32, H: 13.56, D: 4.11, c: 1.25, span: 38.05, sweep: 27, dih: 6, wing: 'low', wingX: 19, chord: 8, taper: 0.22,
   tip: 'none', engines: 'wing', E: 2.4, engLen: 5, eng: [{ x: 16.6, y: 0.6, st: 0.32 }],
-  noseGear: 4.0, mainGear: 22.3, wheel: 1.14, bogie: 2, doors: 3, overwing: 2, nose: 'boeing', win: BOEING_WIN,
+  noseGear: 4.0, mainGear: 22.3, wheel: 1.14, bogie: 2, doors: 3, overwing: 2, nose: 'b757', win: BOEING_WIN,
 };
 
 const E190: Dims = {
@@ -184,14 +184,14 @@ const E295: Dims = { ...E290, L: 41.5, H: 10.9, span: 35.12, wingX: 17.6, eng: [
 const BCS1: Dims = {
   L: 35.0, H: 11.5, D: 3.7, c: 1.1, span: 35.1, sweep: 25, dih: 5, wing: 'low', wingX: 14.7, chord: 6.2, taper: 0.25,
   tip: 'raked', engines: 'wing', E: 2.1, engLen: 4.4, eng: [{ x: 13.3, y: 0.5, st: 0.33 }],
-  noseGear: 3.5, mainGear: 18.2, wheel: 1.1, bogie: 1, doors: 2, overwing: 0, nose: 'airbus', win: { pitch: 0.56, w: 0.28, h: 0.4 },
+  noseGear: 3.5, mainGear: 18.2, wheel: 1.1, bogie: 1, doors: 2, overwing: 0, nose: 'a220', win: { pitch: 0.56, w: 0.28, h: 0.4 },
 };
 const BCS3: Dims = { ...BCS1, L: 38.71, wingX: 16.7, eng: [{ x: 15.3, y: 0.5, st: 0.33 }], mainGear: 20.2, overwing: 2 };
 
 const CRJ9: Dims = {
   L: 36.2, H: 7.51, D: 2.69, c: 0.9, span: 24.85, sweep: 26, dih: 3, wing: 'low', wingX: 15, chord: 4.3, taper: 0.3,
   tip: 'winglet', engines: 'rear', E: 1.45, engLen: 3.4, eng: [{ x: 27.3, y: 3.3, st: 0 }],
-  noseGear: 2.6, mainGear: 19.2, wheel: 0.9, bogie: 1, doors: 2, overwing: 2, nose: 'regional', tTail: true,
+  noseGear: 2.6, mainGear: 19.2, wheel: 0.9, bogie: 1, doors: 2, overwing: 2, nose: 'crj', tTail: true,
   win: { pitch: 0.51, w: 0.23, h: 0.31 }, fin: { chord: 3.8, sweep: 42 },
 };
 
@@ -205,7 +205,7 @@ const AT46: Dims = { ...AT76, L: 22.67, H: 7.59, span: 24.57, wingX: 9.6, eng: [
 const DH8D: Dims = {
   L: 32.81, H: 8.34, D: 2.69, c: 1.1, span: 28.4, sweep: 2, dih: 0, wing: 'high', wingX: 12.6, chord: 2.9, taper: 0.55,
   tip: 'none', engines: 'prop', E: 1.15, engLen: 7.4, eng: [{ x: 10.6, y: 3.6, st: 0.3 }], prop: 4.11,
-  noseGear: 2.0, mainGear: 14.4, wheel: 0.85, bogie: 1, gearIn: 'nacelle', doors: 2, overwing: 0, nose: 'prop', tTail: true,
+  noseGear: 2.0, mainGear: 14.4, wheel: 0.85, bogie: 1, gearIn: 'nacelle', doors: 2, overwing: 0, nose: 'dash8', tTail: true,
   win: PROP_WIN, fin: { chord: 4.2, sweep: 32 },
 };
 

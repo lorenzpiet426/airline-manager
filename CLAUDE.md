@@ -2078,6 +2078,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   Then measured on more photos (Wikimedia Commons): 747-400 (nose falls from the flat upper deck in one long curve;
   points as shares of the roof, `roofFrac`), E190 (long pointed cone, big high windows), A350 (round, windows lower in
   the mask), 767 (blunt, windows far forward); the 737 family got its own style `b737` (step like the Airbus, lower).
+  Owner: many noses still off → every type re-measured on square-on taxi photos (Wikimedia Commons) with a fuselage-height
+  grid laid over the photo (outline traced from the white fuselage where the background allowed): real noses are longer
+  (the crown falls from 1.5–2 heights back), tips lower (0.15–0.38) and cockpit windows lower (0.54–0.66). New styles
+  `b757`, `a220`, `crj`, `dash8` (they had shared the 777, A320, E190 and ATR noses); `lead` rakes the windshield's front
+  edge; curve control points no longer overshoot in height (no dents next to steep parts).
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.
