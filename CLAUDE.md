@@ -2085,7 +2085,10 @@ education", forbid making the data available to others (§3 iii) and require a w
   edge; curve control points no longer overshoot in height (no dents next to steep parts).
   Owner: check the A320 family and the 747 → re-traced on side-on photos (A321 N966JB, A320 9A-BTI, KLM 747-400): the
   A320's cockpit windows sit just below the cabin-window line and end well before the door (were too high and too far
-  back); the 747's forehead is nearly straight from a tip at half the upper-deck height, with a fuller chin.
+  back); the 747's forehead slopes from a tip at about 0.4 of the upper-deck height, with a fuller chin.
+  Owner: check the 787 and 747 again → JAL 787 and a second KLM 747 photo, each photo's scale checked against the real
+  fuselage size (the first 747 photo was slightly angled and squeezed the nose): 787 tip lower (0.23), cockpit windows
+  further back (0.26–0.68 of a height); 747 cockpit windows further back (0.63–0.93 of the upper-deck height).
 - Owner: tails more realistic. Fins checked on an A320 photo: trailing edge leans back going up and ends ahead of the
   tail cone's end, leading edge runs into the body through a curved fillet (long dorsal on the 737), rounded tip cap,
   rudder hinge and tip lines; outline stroked without the root line; T-tail stabilisers trail behind the fin top.
