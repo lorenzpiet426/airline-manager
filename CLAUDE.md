@@ -704,6 +704,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-20 | **Wider play-test fixes**: no crew cuts for a group still being hired, trained or rented; "no route pays" stops Play on once per aircraft and at most every 4 weeks; approving without a choice takes the first option that still works; past freight rates follow the real fare level ^0.5; growth looked for at bases too; South Africa's secondary airports fitted to ACSA 2019 | Ten two-year games on five continents and two eras: Berlin lost all its first officers to a surplus proposal while hiring more, Swissair stopped 97 times, Austrian 1990 +20 % from freighters, São Paulo never grew, Johannesburg–Bloemfontein 4× its real traffic |
 | 2026-12-21 | **Aircraft pictures from real dimensions** (length, height, fuselage, wing, engines, gear, doors, noses, wingtips; 35 types measured, relatives derived, older types from layout templates) + a **"draw to scale" switch** (device setting) with a dashed A320 for comparison | Owner: "make the airplane models more realistic"; every type was one stretched template (ATR 72 as long as a 747) |
 | 2026-12-21 | **Regulated-era designations**: while fares between two countries are regulated (Europe until 1993–94, elsewhere 1995), each side designates one airline, two from 70 flights a week | Owner chose "back to gameplay": a Vienna 1990 start-up skimmed the flag carrier's best routes (+22 % in year 2); real pre-liberalisation bilaterals protected flag carriers |
+| 2026-12-21 | **New game in steps, hub on a map**: first the kind of game (own airline / sandbox, a real airline, goal scenarios), then the year, then (own airlines only) a **map or globe to pick the home airport** with its market and the airlines based there, aircraft range rings and today's busiest routes, slots/curfew/runway/books/market access, and the **founders' outlook per business model** (their start-up plans worked out on a throwaway game in the worker); then name, livery and model, then money and play settings. Takeovers and rescues skip the map | Owner: "I want to see things, maybe choose a location on the map"; chose map first with steps beside it and all four kinds of hub information |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2063,6 +2064,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-21 — Session 145 (new-game screen in steps, hub picked on the map) ✅
+- `NewGameScreen.tsx`: steps `type` → `year` → `hub` (own airlines) → `airline` → `setup` with Back/Next ("Step n of m");
+  step 1 lists own airline + sandbox, real airlines, goal scenarios (with their goals); a name is needed to go on.
+- `src/ui/newgame/HubPicker.tsx`: `WorldMap` (tap picks, search flies there; new `focusZoom` prop keeps the zoom) with
+  range rings of the start year's typical turboprop / narrow-body / wide-body and the 12 busiest real routes; panel with
+  market and rivals (catchment, wealth, tourism, airlines with a hub/base here, others flying in), busiest destinations,
+  rules (runway, slots, night curfew, books currency, single market or bilateral), founders' outlook.
+- Worker `founderOutlook(options, hubId, model, capitalEur)` (store `founderOutlook`): founds a throwaway airline and runs
+  `startupPlans`; the best plan's estimate, aircraft and routes per model (≈ 1 s each). "Choose this model" sets it.
+- Texts `newGame.step.*`, `hubPick.*` (EN/DE). Checked on desktop 1440 px and phone 375 px (no sideways scrolling).
 
 ### 2026-12-21 — Session 144 (gameplay: regulated-era designations, Johannesburg) ✅
 - Vienna 1990 start-up (probe `playtest2`, seed 11): +8 % / +22 % flying Moscow, Leningrad, Tel Aviv, London at 50–60 %

@@ -45,6 +45,8 @@ interface Props {
   projection: MapProjection;
   theme: ResolvedTheme;
   initialZoom: number;
+  /** Zoom to fly to an airport at (default 6); no room is kept for a docked panel when set. */
+  focusZoom?: number;
 }
 
 // MapLibre does its heavy lifting in a background worker shipped as a separate file.
@@ -68,7 +70,7 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loadedRef = useRef(false);
@@ -176,8 +178,8 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
     whenReady((map) => {
       // Keep the airport visible next to the detail panel (right side) or above the phone's bottom sheet.
       const { clientWidth, clientHeight } = map.getContainer();
-      const padding = clientWidth >= 768 ? { right: 384, top: 0, bottom: 0, left: 0 } : { bottom: clientHeight * 0.6, top: 0, left: 0, right: 0 };
-      map.flyTo({ center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), 6), speed: 1.4, padding });
+      const padding = focusZoom !== undefined ? 0 : clientWidth >= 768 ? { right: 384, top: 0, bottom: 0, left: 0 } : { bottom: clientHeight * 0.6, top: 0, left: 0, right: 0 };
+      map.flyTo({ center: [focus.lon, focus.lat], zoom: focusZoom ?? Math.max(map.getZoom(), 6), speed: 1.4, padding });
     });
   }, [focus]);
 

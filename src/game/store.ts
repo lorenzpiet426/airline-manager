@@ -20,7 +20,8 @@ import {
   writeSlot,
   type SlotMeta,
 } from '../persistence/saves';
-import type { EngineApi, Outcome } from '../worker/engine.worker';
+import type { EngineApi, FounderOutlook, Outcome } from '../worker/engine.worker';
+import type { ModelId } from '../data/businessModels';
 import type { AwayReport, EngineSnapshot, Speed } from '../worker/protocol';
 
 /** The single autosave of versions before Phase 1.5 (moved into a save slot on first start). */
@@ -334,6 +335,11 @@ export async function startNewGame(options: NewGameOptions, founding: FoundAirli
   accept(outcome.snapshot);
   if (outcome.result.ok) await adopt(newSlotId('game'));
   return outcome.result;
+}
+
+/** The founders' first look at a hub with one business model (new-game screen); the open game isn't touched. */
+export async function founderOutlook(options: NewGameOptions, hubId: string, model: ModelId, capitalEur: number): Promise<FounderOutlook> {
+  return getEngine().founderOutlook(options, hubId, model, capitalEur);
 }
 
 export async function sendCommand(command: Command): Promise<CommandResult> {

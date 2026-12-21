@@ -8,6 +8,8 @@ import { ensureHubFacilities } from '../engine/hub';
 import { ensureCrew } from '../engine/crews';
 import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
+import { startupPlans } from '../engine/fleetPlanning';
+import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
 import { ensureBoard } from '../engine/board';
 import * as Comlink from 'comlink';
@@ -201,6 +203,31 @@ const api = {
   /** Loads a saved game (its state as plain data). Returns null if the save cannot be used. */
   load: loadState,
 
+  /**
+   * The founding team's first look at a hub (new-game screen): a throwaway game with an airline of `model` at `hubId`,
+   * whose founders draw up their start-up plans as they would on day one. The game being played isn't touched.
+   */
+  async founderOutlook(options: NewGameOptions, hubId: string, model: ModelId, capitalEur: number): Promise<FounderOutlook> {
+    const provider = await loadWorld();
+    const g = createGame(options, provider({ options: { startYear: options.startYear }, time: options.startTime ?? simTime(options.startYear, 1, 1) } as GameState));
+    const w = provider(g);
+    const r = applyCommand(g, w, { type: 'FoundAirline', payload: { name: 'Outlook', iata: 'ZZ', icao: 'ZZZ', primary: '#000000', secondary: '#ffffff', hubId, capitalEur, controller: 'human', model } });
+    if (!r.ok) return { model, plans: 0, error: r.error };
+    const airline = g.airlines[(r as { id: string }).id]!;
+    ensureMgmt(g, w);
+    startupPlans(g, w, airline);
+    const proposal = airline.mgmt?.proposals.find((p) => p.kind === 'startupPlan');
+    const options2 = proposal ? (proposal.options ?? [proposal]) : [];
+    const best = [...options2].sort((a, b) => (b.forecastUsd ?? 0) - (a.forecastUsd ?? 0))[0];
+    if (!best) return { model, plans: 0 };
+    const p = best.params as Record<string, unknown>;
+    return {
+      model,
+      plans: options2.length,
+      best: { forecastUsd: best.forecastUsd ?? 0, type: String(p.type ?? ''), count: Number(p.count ?? 0), how: String(p.how ?? ''), routes: String(p.routes ?? ''), strategy: String(p.strategy ?? '') },
+    };
+  },
+
   async command(command: Command): Promise<Outcome> {
     if (!state) return { result: { ok: false, error: 'airlineUnknown' }, snapshot: emit() };
     const result = applyCommand(state, (await loadWorld())(state), command);
@@ -295,6 +322,15 @@ const api = {
     return setSpeed(0);
   },
 };
+
+/** What the founders would do at a hub with one business model (new-game screen). */
+export interface FounderOutlook {
+  model: ModelId;
+  /** Start-up plans that would pay (0: nothing pays here). */
+  plans: number;
+  best?: { forecastUsd: number; type: string; count: number; how: string; routes: string; strategy: string };
+  error?: string;
+}
 
 export type EngineApi = typeof api;
 

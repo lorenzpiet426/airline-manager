@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { TailFin } from '../components/TailFin';
-import { AirportSearch } from '../map/AirportSearch';
+import { HubPicker } from '../newgame/HubPicker';
 import { useWorld } from '../../data/world';
 import { ECB_RATES } from '../../data/currencies';
 import { currencyAt, ratesPerEurAt } from '../../data/fxHistory';
@@ -16,8 +16,8 @@ import { screenWorld, useEngineWorldAt } from '../game/useEngineWorld';
 import type { Airport } from '../../data/types';
 import { CAPITAL_OPTIONS_EUR, startingCapital, type CommandError } from '../../engine/commands';
 import type { Scheduling, TimeMode } from '../../engine/state';
-import { startNewGame, useGame } from '../../game/store';
-import { countryName, formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { founderOutlook, startNewGame, useGame } from '../../game/store';
+import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor, useRouteParam } from '../navigation';
 import { jobOffers } from '../../engine/board';
@@ -35,6 +35,9 @@ const LIVERY_PRESETS: [string, string][] = [
   ['#111111', '#ffd400'],
   ['#e6edf7', '#1f6feb'],
 ];
+
+/** The steps of the new-game screen (2026-12-21). */
+type Step = 'type' | 'year' | 'hub' | 'airline' | 'setup';
 
 const CAPITAL_KEYS = ['tight', 'standard', 'funded'] as const;
 /** Quick choices for the start year (any year from 1970 can be typed). */
@@ -92,6 +95,7 @@ export function NewGameScreen() {
   const [schedulingChoice, setScheduling] = useState<Scheduling>('simple');
   // A taken-over airline flies several aircraft per route: its timetable is Detailed from the start.
   const scheduling: Scheduling = takeover ? 'detailed' : schedulingChoice;
+  const [step, setStep] = useState<Step>('type');
   const [error, setError] = useState<CommandError | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -162,61 +166,178 @@ export function NewGameScreen() {
     else setError(result.error);
   };
 
+  const sandbox = GOAL_SCENARIOS.find((g) => g.kind === 'sandbox');
+  // Step 1 picks the kind of game; the steps after it follow from it (a takeover or rescue has its hub already).
+  const steps: Step[] = [
+    'type',
+    ...(!careerGame && goal?.kind !== 'rescue' ? (['year'] as const) : []),
+    ...(!takeover ? (['hub'] as const) : []),
+    'airline',
+    'setup',
+  ];
+  const at = Math.max(0, steps.indexOf(step));
+  // Each step opens at its top (the game scrolls its main panel, not the window).
+  const toTop = () => {
+    window.scrollTo(0, 0);
+    document.querySelector('main')?.scrollTo(0, 0);
+  };
+  const go = (d: number) => {
+    setStep(steps[Math.min(steps.length - 1, Math.max(0, at + d))]!);
+    toTop();
+  };
+  const pickType = (kind: 'startup' | string) => {
+    if (kind === 'startup') {
+      setScenario('startup');
+      chooseGoal(null);
+    } else if (TAKEOVERS[kind]) {
+      setGoalId(null);
+      setScenario(kind);
+    } else chooseGoal(kind);
+    setStep(kind !== 'startup' && goalScenario(kind)?.kind === 'rescue' ? 'airline' : careerGame ? (TAKEOVERS[kind] ? 'airline' : 'hub') : 'year');
+    toTop();
+  };
+  const smallHubWrong = !!goal?.smallHub && hub?.size === 'large';
+  const blocked = (step === 'hub' && (!hub || smallHubWrong)) || (step === 'airline' && !takeover && !name.trim());
+  // The founding team's first look at a hub with one model (a throwaway game in the engine worker).
+  const askFounders = (m: ModelId) =>
+    founderOutlook(
+      {
+        seed: 1,
+        startYear,
+        ...(careerStart !== null ? { startTime: careerStart } : mode === 'realclock' ? { startTime: fromDate(new Date()) } : {}),
+        timeMode: 'weekly',
+        realism,
+        scheduling: 'detailed',
+      },
+      hubId,
+      m,
+      goal?.kind === 'sandbox' ? SANDBOX.capitalEur : capitalEur,
+    );
+  const typeTitle = takeover
+    ? goal
+      ? t(`goals.name.${goal.id}`)
+      : t('newGame.takeoverTitle', { name: real?.name ?? takeover.realId })
+    : goal
+      ? t(`goals.name.${goal.id}`)
+      : t('newGame.scenarioStartupTitle');
+
+  const header = (
+    <header className="newgame__steps">
+      <span className="muted small mono">{t('newGame.stepOf', { n: at + 1, of: steps.length })}</span>
+      <h1 className="screen__title">{t(`newGame.step.${step}`)}</h1>
+      {step !== 'type' && <p className="muted small">{typeTitle}</p>}
+    </header>
+  );
+  const nav = (
+    <div className="newgame__actions">
+      {at === 0 ? (
+        <a href={hrefFor('ops')} className="button">
+          {t('common.cancel')}
+        </a>
+      ) : (
+        <button type="button" className="button" onClick={() => go(-1)}>
+          {t('newGame.back')}
+        </button>
+      )}
+      {step === 'setup' ? (
+        <button type="button" className="button button--primary" disabled={busy || (takeover ? !real : !hub) || smallHubWrong} onClick={() => void found()}>
+          {takeover ? t('newGame.takeoverStart') : t('newGame.found')}
+        </button>
+      ) : step !== 'type' ? (
+        <button type="button" className="button button--primary" disabled={blocked} onClick={() => go(1)}>
+          {t('newGame.next')}
+        </button>
+      ) : null}
+    </div>
+  );
+
+  // The hub step fills the screen with the map; the panel beside it (below on a phone) carries the steps' buttons.
+  if (step === 'hub' && world && engine) {
+    return (
+      <div className="screen newgame newgame--map">
+        {header}
+        <HubPicker
+          world={world}
+          engine={engine}
+          hubId={hubId}
+          onPick={setHubId}
+          startDate={startDate}
+          currency={shownCurrency}
+          askFounders={askFounders}
+          onModel={(m) => {
+            setModel(m);
+            go(1);
+          }}
+          {...(goal?.model ? { models: [goal.model] } : {})}
+          warning={smallHubWrong ? t('goals.smallHubNeeded') : null}
+        />
+        {nav}
+      </div>
+    );
+  }
+
   return (
     <div className="screen screen--narrow newgame">
-      <h1 className="screen__title">{t('newGame.title')}</h1>
-      <p className="muted">{t('newGame.intro')}</p>
-      {careerGame && (
+      {header}
+      {careerGame && step === 'type' && (
         <p className="notice">
           {t('newGame.careerIntro', { date: formatGameDate(language, toDate(careerStart!), false) })} {offers?.length ? t('newGame.careerOffers') : t('newGame.careerNoOffers')}
         </p>
       )}
 
-      {!careerGame && (
-        <Panel title={t('goals.title')} code="0">
-          <div className="choices" role="radiogroup" aria-label={t('goals.title')}>
-            <button type="button" role="radio" aria-checked={!goalId} className="choice" onClick={() => chooseGoal(null)}>
-              <span className="choice__title">{t('goals.free')}</span>
-              <span className="muted small">{t('goals.freeHint')}</span>
-            </button>
-            {GOAL_SCENARIOS.map((g) => (
-              <button key={g.id} type="button" role="radio" aria-checked={goalId === g.id} className="choice" onClick={() => chooseGoal(g.id)}>
-                <span className="choice__title">{t(`goals.name.${g.id}`)}</span>
-                <span className="muted small">{t(`goals.hint.${g.id}`)}</span>
-                {g.years ? <span className="mono small">{t('goals.years', { count: g.years })}</span> : null}
+      {step === 'type' && (
+        <>
+          <p className="muted">{t('newGame.intro')}</p>
+          <Panel title={t('newGame.typeOwn')} code="1">
+            <div className="choices">
+              <button type="button" className="choice" onClick={() => pickType('startup')}>
+                <span className="choice__title">{t('newGame.scenarioStartupTitle')}</span>
+                <span className="muted small">{t('newGame.typeStartupHint')}</span>
               </button>
-            ))}
-          </div>
-          {goal && goal.goals.length > 0 && (
-            <ul className="small">
-              {goal.goals.map((x) => (
-                <li key={x.metric}>{goalText(t, x)}</li>
-              ))}
-            </ul>
+              {sandbox && !careerGame && (
+                <button type="button" className="choice" onClick={() => pickType(sandbox.id)}>
+                  <span className="choice__title">{t(`goals.name.${sandbox.id}`)}</span>
+                  <span className="muted small">{t(`goals.hint.${sandbox.id}`)}</span>
+                </button>
+              )}
+            </div>
+          </Panel>
+          {Object.values(TAKEOVERS).some((x) => !x.rescueOnly && (!offers || offers.includes(x.realId))) && (
+            <Panel title={t('newGame.typeTakeover')} code="2">
+              <div className="choices">
+                {Object.values(TAKEOVERS)
+                  .filter((x) => !x.rescueOnly && (!offers || offers.includes(x.realId)))
+                  .map((x) => (
+                    <button key={x.realId} type="button" className="choice" onClick={() => pickType(x.realId)}>
+                      <span className="choice__title">{t('newGame.takeoverTitle', { name: engine?.realAirlines?.byId.get(x.realId)?.name ?? x.realId })}</span>
+                      <span className="muted small">{t('newGame.takeoverHint')}</span>
+                    </button>
+                  ))}
+              </div>
+            </Panel>
           )}
-        </Panel>
+          {!careerGame && (
+            <Panel title={t('newGame.typeGoals')} code="3">
+              <div className="choices">
+                {GOAL_SCENARIOS.filter((g) => g.kind !== 'sandbox').map((g) => (
+                  <button key={g.id} type="button" className="choice" onClick={() => pickType(g.id)}>
+                    <span className="choice__title">{t(`goals.name.${g.id}`)}</span>
+                    <span className="muted small">{t(`goals.hint.${g.id}`)}</span>
+                    {g.years ? <span className="mono small">{t('goals.years', { count: g.years })}</span> : null}
+                    <ul className="small newgame__goals">
+                      {g.goals.map((x) => (
+                        <li key={x.metric}>{goalText(t, x)}</li>
+                      ))}
+                    </ul>
+                  </button>
+                ))}
+              </div>
+            </Panel>
+          )}
+        </>
       )}
 
-      {goal?.kind !== 'rescue' && (
-      <Panel title={t('newGame.scenarioTitle')} code="1">
-        <div className="choices" role="radiogroup" aria-label={t('newGame.scenarioTitle')}>
-          <button type="button" role="radio" aria-checked={scenario === 'startup'} className="choice" onClick={() => setScenario('startup')}>
-            <span className="choice__title">{t('newGame.scenarioStartupTitle')}</span>
-            <span className="muted small">{t('newGame.scenarioStartupHint')}</span>
-          </button>
-          {Object.values(TAKEOVERS)
-            .filter((x) => !goal && !x.rescueOnly && (!offers || offers.includes(x.realId)))
-            .map((x) => (
-            <button key={x.realId} type="button" role="radio" aria-checked={scenario === x.realId} className="choice" onClick={() => setScenario(x.realId)}>
-              <span className="choice__title">{t('newGame.takeoverTitle', { name: engine?.realAirlines?.byId.get(x.realId)?.name ?? x.realId })}</span>
-              <span className="muted small">{t('newGame.takeoverHint')}</span>
-            </button>
-          ))}
-        </div>
-      </Panel>
-      )}
-
-      {!careerGame && goal?.kind !== 'rescue' && (
+      {step === 'year' && (
         <Panel title={t('newGame.era')} code="2">
           <div className="choices choices--years" role="radiogroup" aria-label={t('newGame.era')}>
             {[...YEAR_PRESETS, REAL_AIRLINES_FROM].map((y) => (
@@ -244,7 +365,10 @@ export function NewGameScreen() {
         </Panel>
       )}
 
-      {takeover ? (
+      {step === 'hub' && <p className="muted">{t('map.loading')}</p>}
+
+      {step === 'airline' &&
+        (takeover ? (
         <Panel title={real?.name ?? takeover.realId} code="3">
           {real ? (
             <>
@@ -286,8 +410,8 @@ export function NewGameScreen() {
             <p className="muted">{t('map.loading')}</p>
           )}
         </Panel>
-      ) : (
-      <>
+        ) : (
+          <>
       <Panel title={t('newGame.identity')} code="3">
         <div className="identity">
           <TailFin primary={colors[0]} secondary={colors[1]} code={iata || '··'} size={96} />
@@ -358,27 +482,24 @@ export function NewGameScreen() {
         </div>
       </Panel>
 
-      <Panel title={t('newGame.hub')} code="4">
-        {hub ? (
-          <div className="hubcard">
-            <span className="hubcard__code mono">{hub.iata ?? hub.id}</span>
-            <span className="hubcard__text">
-              <span>{hub.name}</span>
-              <span className="muted small">
-                {hub.city} · {countryName(language, hub.country, hub.country)} · {t('newGame.longestRunway')}{' '}
-                {formatNumber(language, hub.longestRunwayM)} m
-              </span>
-            </span>
-          </div>
-        ) : world ? (
-          <p className="notice notice--error">{t('newGame.hubNotYet', { year: startYear })}</p>
-        ) : (
-          <p className="muted">{t('map.loading')}</p>
-        )}
-        {world && <AirportSearch world={world} onPick={(a) => setHubId(a.id)} />}
-        <p className="muted small">{t('newGame.hubHint', { currency: shownCurrency })}</p>
+      {!goal?.model && (
+      <Panel title={t('business.wizardTitle')} code="5b">
+        <div className="choices" role="radiogroup" aria-label={t('business.wizardTitle')}>
+          {MODELS.map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={model === m} className="choice" onClick={() => setModel(m)}>
+              <span className="choice__title">{t(`business.model.${m}`)}</span>
+              <span className="muted small">{t(`business.modelHint.${m}`)}</span>
+            </button>
+          ))}
+        </div>
+        <p className="muted small">{t('business.wizardNote')}</p>
       </Panel>
+      )}
+          </>
+        ))}
 
+      {step === 'setup' && (
+        <>
       {goal?.kind !== 'sandbox' && (
       <Panel title={t('newGame.capital')} code="5">
         <div className="choices" role="radiogroup" aria-label={t('newGame.capital')}>
@@ -398,23 +519,6 @@ export function NewGameScreen() {
           ))}
         </div>
       </Panel>
-      )}
-
-      {!goal?.model && (
-      <Panel title={t('business.wizardTitle')} code="5b">
-        <div className="choices" role="radiogroup" aria-label={t('business.wizardTitle')}>
-          {MODELS.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={model === m} className="choice" onClick={() => setModel(m)}>
-              <span className="choice__title">{t(`business.model.${m}`)}</span>
-              <span className="muted small">{t(`business.modelHint.${m}`)}</span>
-            </button>
-          ))}
-        </div>
-        <p className="muted small">{t('business.wizardNote')}</p>
-      </Panel>
-      )}
-      {goal?.smallHub && hub?.size === 'large' && <p className="notice notice--error">{t('goals.smallHubNeeded')}</p>}
-      </>
       )}
 
       <Panel title={t('newGame.mode')} code={takeover ? '4' : '6'}>
@@ -471,16 +575,11 @@ export function NewGameScreen() {
         </dl>
       </Panel>
 
-      {existingGame && <p className="notice notice--error">{t('newGame.replaceWarning')}</p>}
-      {error && <p className="form-error text--warning">{t(`errors.${error}`)}</p>}
-      <div className="newgame__actions">
-        <a href={hrefFor('ops')} className="button">
-          {t('common.cancel')}
-        </a>
-        <button type="button" className="button button--primary" disabled={busy || (takeover ? !real : !hub) || (!!goal?.smallHub && hub?.size === 'large')} onClick={() => void found()}>
-          {takeover ? t('newGame.takeoverStart') : t('newGame.found')}
-        </button>
-      </div>
+          {existingGame && <p className="notice notice--error">{t('newGame.replaceWarning')}</p>}
+          {error && <p className="form-error text--warning">{t(`errors.${error}`)}</p>}
+        </>
+      )}
+      {nav}
     </div>
   );
 }

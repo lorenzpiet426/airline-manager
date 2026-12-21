@@ -3706,3 +3706,159 @@ span + .wx-possible { margin-left: 4px; }
 .week__bar--down { background: var(--red); }
 .week__decision .chip { margin-right: 4px; }
 .week-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---------- New game: steps and the hub map (2026-12-21) ---------- */
+.newgame__steps {
+  margin-bottom: 12px;
+}
+
+.newgame__steps .screen__title {
+  display: block; /* also on phones, where other screens leave the title to the header */
+  margin: 2px 0;
+}
+
+.newgame__goals {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  text-align: left;
+}
+
+.newgame--map {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.hubpick {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 12px;
+}
+
+.hubpick__map {
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.hubpick__panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.hubpick__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: calc(100% - 24px);
+}
+
+.hubpick__swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+.hubpick__swatch--routes {
+  background: var(--cyan);
+}
+
+.hubfacts__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.hubfacts__section {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.hubfacts__section h3 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+}
+
+.hubfacts__sub {
+  margin: 10px 0 4px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.hubfacts__airlines,
+.hubfacts__verdicts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.hubfacts__airlines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+
+.hubfacts__verdicts {
+  margin-top: 10px;
+}
+
+.hubfacts__model {
+  display: block;
+  font-weight: 600;
+}
+
+.hubfacts__routes {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.newgame--map .newgame__actions {
+  margin-top: 12px;
+}
+
+@media (max-width: 899px) {
+  .newgame--map {
+    height: auto;
+  }
+
+  .hubpick {
+    grid-template-columns: 1fr;
+  }
+
+  .hubpick__map {
+    min-height: 0;
+    height: 58vh;
+  }
+
+  .hubpick__legend {
+    gap: 0 10px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+  }
+
+  .hubpick__panel {
+    overflow: visible;
+  }
+
+  .newgame--map .newgame__actions {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0;
+    background: var(--bg);
+  }
+}
