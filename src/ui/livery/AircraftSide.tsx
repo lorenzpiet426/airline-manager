@@ -256,6 +256,26 @@ export function geometry(d: Dims, freighter = false) {
     freighter || !d.overwing
       ? []
       : Array.from({ length: d.overwing }, (_, i) => ({ x: X(d.wingX + 0.12 * d.chord + i * 0.95), y: Y(floor + 1.35), w: 0.5 * k, h: 0.95 * k }));
+  // Lower-deck cargo doors (jets): one ahead of the wing, one behind it.
+  const holdDoors: { x: number; y: number; w: number; h: number }[] = [];
+  if (!prop && !d.delta) {
+    const wide = d.doors >= 4 || deck || !!hump;
+    const w = wide ? 2.7 : D < 3.4 ? 1.1 : 1.8;
+    const h = wide ? 1.7 : D < 3.4 ? 0.9 : 1.24;
+    const y0 = c + 0.1 * D;
+    for (const x of [Math.max(first + 2.2, d.noseGear + 2.2), d.wingX + d.chord + 1.4]) {
+      if (x + w < L - tailLen * 0.8) holdDoors.push({ x: X(x), y: Y(y0 + h), w: w * k, h: h * k });
+    }
+  }
+  const apu = { x: X(L - 0.08), y: Y((endTop + endBot) / 2), rx: Math.max(1.2, 0.1 * k), ry: Math.max(1.5, 0.28 * (endTop - endBot) * k) };
+  // VHF antennas on the crown: small swept blades.
+  const antennas = d.delta
+    ? []
+    : [0.3, 0.6].map((f) => {
+        const x = f * L;
+        const h = Math.max(0.35, 0.07 * D);
+        return `M ${P(x, top - 0.05)} L ${P(x + 0.25 * h, top + h)} L ${P(x + 0.55 * h, top + h)} L ${P(x + 0.7 * h, top - 0.05)} Z`;
+      });
   const cargoDoor = freighter
     ? d.doors >= 4 || deck || hump
       ? { x: X(0.7 * L), y: Y(floor + 3.05), w: 3.4 * k, h: 3.05 * k }
@@ -285,7 +305,7 @@ export function geometry(d: Dims, freighter = false) {
     n: X(0), e: X(L), h: D * k, cy: Y(c + 0.5 * D), topPx: Y(top), bot: Y(c), hump: hump ? hump.h * k : 0,
     fx: (f: number) => X(f * L),
     fuselage, tail, rudder, stab, tailBox, rootLE, rootTE, logo, tipY: Y(finTop), rootY: Y(rootY),
-    doors, upperDoors, exits, cargoDoor, windows, cockpit, cockpitMask, first, titleY: Y(deck ? c + 0.88 * D : c + 0.82 * D),
+    doors, upperDoors, exits, cargoDoor, holdDoors, apu, antennas, windows, cockpit, cockpitMask, first, titleY: Y(deck ? c + 0.88 * D : c + 0.82 * D),
   };
 }
 
@@ -374,7 +394,7 @@ function WingTip({ g, x, y, tc }: { g: Geo; x: number; y: number; tc: number }) 
 }
 
 /** A jet engine nacelle: fan cowl, nozzle, core and inlet lip. */
-function Nacelle({ g, x0, yb, color, pylonTo }: { g: Geo; x0: number; yb: number; color: string; pylonTo?: number }) {
+function Nacelle({ g, x0, yb, color, pylonTo, shade }: { g: Geo; x0: number; yb: number; color: string; pylonTo?: number; shade: string }) {
   const { d, P } = g;
   const E = d.E;
   const len = d.engLen;
@@ -385,6 +405,10 @@ function Nacelle({ g, x0, yb, color, pylonTo }: { g: Geo; x0: number; yb: number
     `Q ${P(x0 + 0.12 * E, yt)} ${P(x0 + 0.32 * E, yt)} L ${P(x0 + 0.62 * len, yt)} Q ${P(x0 + 0.8 * len, yt - 0.02 * E)} ${P(x0 + 0.86 * len, yt - 0.15 * E)} ` +
     `L ${P(x0 + 0.86 * len, yb + 0.15 * E)} Q ${P(x0 + 0.8 * len, yb + 0.02 * E)} ${P(x0 + 0.62 * len, yb)} L ${P(x0 + 0.32 * E, yb)} ` +
     `Q ${P(x0 + 0.12 * E, yb)} ${P(x0 + 0.06 * E, yb + 0.1 * E)} Z`;
+  // Inlet lip (bare metal) in front of the painted fan cowl.
+  const lip =
+    `M ${P(x0 + 0.06 * E, yb + 0.1 * E)} Q ${P(x0 - 0.03 * E, cy)} ${P(x0 + 0.06 * E, yt - 0.1 * E)} ` +
+    `Q ${P(x0 + 0.12 * E, yt)} ${P(x0 + 0.24 * E, yt)} L ${P(x0 + 0.24 * E, yb)} Q ${P(x0 + 0.12 * E, yb)} ${P(x0 + 0.06 * E, yb + 0.1 * E)} Z`;
   const core = `M ${P(x0 + 0.86 * len, cy + 0.24 * E)} L ${P(x0 + len, cy + 0.07 * E)} L ${P(x0 + len, cy - 0.07 * E)} L ${P(x0 + 0.86 * len, cy - 0.24 * E)} Z`;
   const teeth: string[] = [];
   if (d.chevron) {
@@ -403,7 +427,10 @@ function Nacelle({ g, x0, yb, color, pylonTo }: { g: Geo; x0: number; yb: number
         />
       )}
       <path d={core} fill={METAL} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.2} />
-      <path d={cowl} fill={color} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.5} />
+      <path d={cowl} fill={color} />
+      <path d={lip} fill="#cdd3da" />
+      <path d={`M ${P(x0 + 0.55 * len, yt - 0.03 * E)} L ${P(x0 + 0.55 * len, yb + 0.03 * E)}`} stroke={DARK} strokeOpacity={0.25} strokeWidth={1} />
+      <path d={cowl} fill={`url(#${shade})`} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.5} />
       {teeth.length > 0 && <path d={teeth.join(' ')} fill="none" stroke={DARK} strokeOpacity={0.5} strokeWidth={1.2} />}
       <ellipse cx={g.X(x0 + 0.05 * E)} cy={g.Y(cy)} rx={Math.max(1.5, 0.05 * E * g.k)} ry={0.4 * E * g.k} fill={DARK} opacity={0.6} />
     </g>
@@ -411,7 +438,7 @@ function Nacelle({ g, x0, yb, color, pylonTo }: { g: Geo; x0: number; yb: number
 }
 
 /** A turboprop nacelle with its propeller; Dash 8 nacelles hold the main gear. */
-function PropNacelle({ g, x0, cy, color }: { g: Geo; x0: number; cy: number; color: string }) {
+function PropNacelle({ g, x0, cy, color, shade }: { g: Geo; x0: number; cy: number; color: string; shade: string }) {
   const { d, P, X, Y, k } = g;
   const E = d.E;
   const end = x0 + d.engLen;
@@ -423,7 +450,8 @@ function PropNacelle({ g, x0, cy, color }: { g: Geo; x0: number; cy: number; col
   const r = (d.prop ?? 2.6) / 2;
   return (
     <g>
-      <path d={body} fill={color} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.5} />
+      <path d={body} fill={color} />
+      <path d={body} fill={`url(#${shade})`} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.5} />
       <path d={`M ${P(x0 + 0.15, cy + 0.22 * E)} Q ${P(x0 - 0.55, cy)} ${P(x0 + 0.15, cy - 0.22 * E)} Z`} fill={METAL} stroke={DARK} strokeOpacity={0.4} strokeWidth={1.2} />
       <ellipse cx={X(x0 - 0.05)} cy={Y(cy)} rx={Math.max(3, 0.22 * k)} ry={r * k} fill={DARK} opacity={0.14} />
       <rect x={X(x0 - 0.1)} y={Y(cy + r)} width={Math.max(2, 0.12 * k)} height={2 * r * k} rx={1} fill={DARK} opacity={0.45} />
@@ -431,7 +459,7 @@ function PropNacelle({ g, x0, cy, color }: { g: Geo; x0: number; cy: number; col
   );
 }
 
-function Engines({ g, color }: { g: Geo; color: string }) {
+function Engines({ g, color, shade }: { g: Geo; color: string; shade: string }) {
   const { d } = g;
   if (d.engines === 'noseProp') {
     const cy = d.c + 0.45 * d.D;
@@ -443,27 +471,27 @@ function Engines({ g, color }: { g: Geo; color: string }) {
       </g>
     );
   }
-  if (d.engines === 'prop') return <g>{d.eng.map((e) => <PropNacelle key={e.x} g={g} x0={e.x} cy={e.y} color={color} />)}</g>;
-  if (d.engines === 'rear') return <g>{d.eng.map((e) => <Nacelle key={e.x} g={g} x0={e.x} yb={e.y - d.E / 2} color={color} />)}</g>;
+  if (d.engines === 'prop') return <g>{d.eng.map((e) => <PropNacelle key={e.x} g={g} x0={e.x} cy={e.y} color={color} shade={shade} />)}</g>;
+  if (d.engines === 'rear') return <g>{d.eng.map((e) => <Nacelle key={e.x} g={g} x0={e.x} yb={e.y - d.E / 2} color={color} shade={shade} />)}</g>;
   const semi = d.span / 2 - d.D / 2;
   const high = d.wing === 'high';
   const yw = high ? g.top + 0.03 : d.c + 0.2 * d.D;
   return (
     <g>
       {d.eng.map((e) => (
-        <Nacelle key={e.x} g={g} x0={e.x} yb={e.y} color={color} pylonTo={high ? yw : Math.max(e.y + d.E * 0.75, yw + e.st * semi * Math.tan(rad(d.dih)) + 0.15)} />
+        <Nacelle key={e.x} g={g} x0={e.x} yb={e.y} color={color} shade={shade} pylonTo={high ? yw : Math.max(e.y + d.E * 0.75, yw + e.st * semi * Math.tan(rad(d.dih)) + 0.15)} />
       ))}
     </g>
   );
 }
 
 /** The third engine at the fin of the DC-10, MD-11 and TriStar. */
-function TailEngine({ g, color }: { g: Geo; color: string }) {
+function TailEngine({ g, color, shade }: { g: Geo; color: string; shade: string }) {
   const { d } = g;
   if (!d.tailEngine) return null;
   // The DC-10 and MD-11 carry it straight through the fin; the TriStar's sits at the very end (S-duct).
   const x0 = g.d.L - d.engLen - 0.3 < g.rootLE - 0.6 ? g.rootLE - 0.6 : g.d.L - d.engLen - 0.3;
-  return <Nacelle g={g} x0={x0} yb={g.top - 0.15 * d.E} color={color} />;
+  return <Nacelle g={g} x0={x0} yb={g.top - 0.15 * d.E} color={color} shade={shade} />;
 }
 
 function Gear({ g }: { g: Geo }) {
@@ -648,8 +676,10 @@ function Openings({ g }: { g: Geo }) {
       <g fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={1.2}>
         {[...g.doors, ...g.upperDoors].map((d, i) => <rect key={i} x={d.x} y={d.y} width={d.w} height={d.h} rx={rx(d.w)} />)}
         {g.exits.map((d, i) => <rect key={`e${i}`} x={d.x} y={d.y} width={d.w} height={d.h} rx={rx(d.w) / 2} />)}
+        {g.holdDoors.map((d, i) => <rect key={`h${i}`} x={d.x} y={d.y} width={d.w} height={d.h} rx={2} strokeOpacity={0.2} strokeWidth={0.9} />)}
         {g.cargoDoor && <rect x={g.cargoDoor.x} y={g.cargoDoor.y} width={g.cargoDoor.w} height={g.cargoDoor.h} rx={3} />}
       </g>
+      <ellipse cx={g.apu.x} cy={g.apu.y} rx={g.apu.rx} ry={g.apu.ry} fill="#1f242b" opacity={0.75} />
       {g.cockpitMask && <path d={g.cockpitMask} fill="#15181d" />}
       <path d={g.cockpit} fill={g.cockpitMask ? '#3d4754' : '#26303c'} strokeLinejoin="round" />
     </g>
@@ -717,6 +747,24 @@ export function AircraftSide({ livery: l, typeId, crop, scale = 'fill', referenc
           <path d={g.fuselage} />
           <path d={g.tail} />
         </clipPath>
+        {/* Light from above: a highlight along the crown, shadow towards the belly (fuselage, nacelles). */}
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.3} />
+          <stop offset="0.22" stopColor="#fff" stopOpacity={0.06} />
+          <stop offset="0.5" stopColor="#000" stopOpacity={0} />
+          <stop offset="0.82" stopColor="#000" stopOpacity={0.1} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.24} />
+        </linearGradient>
+        <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.15} />
+          <stop offset="0.25" stopColor="#fff" stopOpacity={0.4} />
+          <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.32} />
+        </linearGradient>
+        <linearGradient id={`${id}w`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.12} />
+        </linearGradient>
         <linearGradient id={`${id}m`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#e4e8ec" />
           <stop offset="0.5" stopColor="#b9c1ca" />
@@ -744,13 +792,16 @@ export function AircraftSide({ livery: l, typeId, crop, scale = 'fill', referenc
             <polyline key={i} points={stroke.points.join(' ')} fill="none" stroke={stroke.color} strokeWidth={stroke.width} strokeLinecap="round" strokeLinejoin="round" />
           ))}
         </g>
+        <path d={g.tail} fill={`url(#${id}w)`} />
+        <path d={g.fuselage} fill={`url(#${id}s)`} />
         <path d={g.fuselage} fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={2} />
         <path d={g.tail} fill="none" stroke={DARK} strokeOpacity={0.4} strokeWidth={2} />
+        {full && g.antennas.map((a, i) => <path key={i} d={a} fill="#4a525c" />)}
         {g.stab && !d.tTail && <path d={g.stab} fill={WING} stroke={DARK} strokeOpacity={0.35} strokeWidth={1.5} strokeLinejoin="round" />}
-        {full && <TailEngine g={g} color={engines} />}
+        {full && <TailEngine g={g} color={engines} shade={`${id}c`} />}
         {full && <Gear g={g} />}
         {full && d.wing === 'low' && <Wing g={g} />}
-        {full && <Engines g={g} color={engines} />}
+        {full && <Engines g={g} color={engines} shade={`${id}c`} />}
       </g>
       {ref}
     </svg>

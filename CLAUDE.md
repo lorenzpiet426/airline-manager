@@ -2069,6 +2069,8 @@ education", forbid making the data available to others (§3 iii) and require a w
   Airbus blunter with a fuller chin, Boeing longer and pointier, 787 one smooth curve, 747 nose rising into the upper deck.
 - Owner: fix the windows, especially the cockpit. Cockpit panes moved down below the brow (white skin above them) and
   made narrower, as on real aircraft; softer window colour; slim regional jets get a lower cabin floor and shorter doors.
+- Owner: "make more realistic". Shading (light from above on the fuselage, cylinder shading on nacelles, fin), bare-metal
+  inlet lips and a thrust-reverser seam on jet engines, lower-deck cargo doors, VHF antennas on the crown, APU exhaust.
 - `src/data/aircraftDims.ts` (`Dims`, `DIMS` 35 measured types, `RELATIVES` 45 derived by length/height, `template` for the
   rest with old layout flags + published `LENGTHS`, `dimsOf`), `src/ui/livery/AircraftSide.tsx` rewritten: `geometry(d)`
   in metres → frame (each type fills the width, wheels on `GROUND` 302), parts `Wing`/`WingTip`/`Nacelle`/`PropNacelle`/
