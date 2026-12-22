@@ -97,6 +97,8 @@ export function useProposalText() {
       return t('mgmt.proposal.flightFares', { ...q, changes: parts.join(t('mix.flightFares.and')) });
     }
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
+    if (p.kind === 'routeService')
+      return t('mgmt.proposal.routeService', { route: q.route, cls: t(`cabin.class.${q.cls}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
     if (p.kind === 'serviceChange')
       return t('mgmt.proposal.serviceChange', { cls: t(`cabin.class.${q.cls}`), band: t(`onboard.band.${q.band}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
     // The head of finance (2026-12-13): amounts in the book currency.

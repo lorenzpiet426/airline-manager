@@ -998,6 +998,8 @@ export interface Route {
   faresAt?: SimTime;
   /** Seats each fare bucket may sell, as a share of the cabin (Phase 9.3; per class and bucket id; null = no limit). */
   bucketLimits?: Partial<Record<CabinClass, Record<string, number | null>>>;
+  /** This route's own onboard service per class (2026-12-22; absent = the airline's standard). */
+  service?: RouteService;
   /** This route's own overbooking per cabin (2026-12-12; absent = the airline's). */
   overbook?: Partial<Record<CabinClass, import('../data/fares').OverbookLevel>>;
   /** A charter route (Phase 11.4): the contract it flies for. It exists only while the contract's flights operate,
@@ -1008,6 +1010,12 @@ export interface Route {
   /** A freighter route (Phase 11.5b): flown by freighters, carries freight only; optionally with one stop on the way
    * (out: origin → via → destination, back the other way round). `distanceKm` is then the distance flown. */
   freight?: { viaId?: string };
+}
+
+/** A route's own meals per class and kits for premium classes (2026-12-22); classes not set follow the airline. */
+export interface RouteService {
+  meals?: Partial<Record<CabinClass, import('../data/onboard').MealLevel>>;
+  kits?: Partial<Record<'J' | 'F', import('../data/onboard').KitLevel>>;
 }
 
 /** When a seasonal route flies: an IATA season, optionally only between two dates ("MM-DD") inside it. */

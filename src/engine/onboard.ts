@@ -33,7 +33,7 @@ import { cpiOf } from '../data/inflation';
 import { effectiveModel, setupOf } from './businessModel';
 import { book, postMessage } from './core';
 import { convert, money } from './money';
-import type { Aircraft, Airline, CabinClass, GameState } from './state';
+import type { Aircraft, Airline, CabinClass, GameState, Route, RouteService } from './state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
 import { pairsOfAircraft } from './schedule';
 
@@ -61,6 +61,8 @@ export interface OnboardContext {
   cateringPaid: boolean;
   meal: (cls: CabinClass, band: Band) => MealLevel;
   kit: (cls: 'J' | 'F') => KitLevel;
+  /** The product on one route: its own meals and kits where set (2026-12-22), else the airline's. */
+  forRoute?: (a: string, b: string) => OnboardContext;
 }
 
 const year = (t: SimTime) => toDate(t).getUTCFullYear();
@@ -109,15 +111,67 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
   const kind = productKind(airline);
   const cateringPaid = setupOf(airline).levers.catering === 'paid';
   const s = airline.service;
-  return {
-    onboard: {
-      kind,
-      year: year(state.time),
-      cateringPaid,
-      meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
-      kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
-    },
+  const base: OnboardContext = {
+    kind,
+    year: year(state.time),
+    cateringPaid,
+    meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
+    kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
   };
+  // Routes with their own product, by airport pair (both ways); passenger routes only.
+  let byPair: Map<string, RouteService> | null = null;
+  const pairs = () => {
+    if (byPair) return byPair;
+    byPair = new Map();
+    for (const r of Object.values(state.routes)) {
+      if (r.airlineId !== airline.id || !r.service || r.freight || r.charter) continue;
+      const origin = r.originId ?? airline.hubId;
+      byPair.set(`${origin}|${r.destinationId}`, r.service);
+      byPair.set(`${r.destinationId}|${origin}`, r.service);
+    }
+    return byPair;
+  };
+  base.forRoute = (a, b) => {
+    const rs = pairs().get(`${a}|${b}`);
+    return rs ? withRouteService(base, rs) : base;
+  };
+  return { onboard: base };
+}
+
+/** The airline's product with a route's own meals and kits on top. */
+export function withRouteService(base: OnboardContext, rs: RouteService): OnboardContext {
+  return {
+    ...base,
+    meal: (cls, band) => (cls === 'Y' && base.cateringPaid ? 'bob' : (rs.meals?.[cls] ?? base.meal(cls, band))),
+    kit: (cls) => rs.kits?.[cls] ?? base.kit(cls),
+    forRoute: undefined,
+  };
+}
+
+/** A route's own meal for a class, or its own kit (null = back to the airline's standard). */
+export function setRouteService(state: GameState, airlineId: string, p: { routeId: string; cls: CabinClass; meal?: MealLevel | null; kit?: KitLevel | null }): 'routeUnknown' | 'invalid' | null {
+  const r: Route | undefined = state.routes[p.routeId];
+  if (!r || r.airlineId !== airlineId || r.freight || r.charter) return 'routeUnknown';
+  if (p.meal !== undefined) {
+    if (p.meal !== null && (!MEAL_LEVELS.includes(p.meal) || (p.cls !== 'Y' && p.meal === 'bob'))) return 'invalid';
+    const meals = { ...(r.service?.meals ?? {}) };
+    if (p.meal === null) delete meals[p.cls];
+    else meals[p.cls] = p.meal;
+    r.service = { ...r.service, meals };
+  }
+  if (p.kit !== undefined) {
+    if ((p.cls !== 'J' && p.cls !== 'F') || (p.kit !== null && !KIT_LEVELS.includes(p.kit))) return 'invalid';
+    const kits = { ...(r.service?.kits ?? {}) };
+    if (p.kit === null) delete kits[p.cls];
+    else kits[p.cls] = p.kit;
+    r.service = { ...r.service, kits };
+  }
+  if (r.service && !Object.keys(r.service.meals ?? {}).length && !Object.keys(r.service.kits ?? {}).length) delete r.service;
+  else if (r.service) {
+    if (r.service.meals && !Object.keys(r.service.meals).length) delete r.service.meals;
+    if (r.service.kits && !Object.keys(r.service.kits).length) delete r.service.kits;
+  }
+  return null;
 }
 
 const premium = (cls: CabinClass) => cls === 'J' || cls === 'F';

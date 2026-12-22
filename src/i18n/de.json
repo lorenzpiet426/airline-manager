@@ -614,6 +614,17 @@
     "sold": "{{cls}}: {{sold}} von {{seats}} verkauft",
     "soldNote": "Verkaufte Sitze je Klasse, über die Kabine verteilt (die Fluggäste wählen ihre Plätze beim Check-in)."
   },
+  "routeService": {
+    "button": "An Bord",
+    "chip": "Eigenes Produkt",
+    "noFlights": "Auf dieser Strecke fliegt noch kein Flugzeug.",
+    "intro": "Eigene Verpflegung und Kits dieser Strecke (Flugdauer: {{band}}). Klassen beim Airline-Standard folgen deinen Bordservice-Einstellungen (Flotte → Kabinen & Wartung → Kabinen).",
+    "meal": "Verpflegung in {{cls}}",
+    "own": "eigenes der Strecke",
+    "standard": "Airline-Standard ({{level}})",
+    "weekly": "Catering gegenüber dem Airline-Standard, bei den Fluggästen der letzten Woche: {{amount}} pro Woche.",
+    "hint": "Ein besseres Produkt kostet mehr Catering, bringt aber Bewertungspunkte: Geschäftsreisende merken es am meisten. Urlaubsstrecken kommen oft mit weniger aus. Weniger als erwartet auf Langstrecken schadet der Marke."
+  },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
     "notYet": "Die Airline flog in diesem Jahr noch nicht.",
@@ -1737,6 +1748,7 @@
       "leaseFreighter": "Einen {{type}} (Baujahr {{built}}) leasen, Ankunft in {{days}} Tagen, für {{route}}.",
       "bucketPrice": "{{cls}}, alle Strecken: Buchungsklasse {{bucket}} zu {{to}} % des Klassentarifs (jetzt {{from}} %), getestet auf deinen {{routes}} stärksten Strecken.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
+      "routeService": "Eigenes Produkt auf {{route}}: {{cls}} {{from}} → {{to}}.",
       "financeLoan": "{{amount}} leihen: {{loanName}} über {{years}} Jahre zu {{rate}} %{{onAircraft}}, damit 3 Monate Kosten auf dem Konto bleiben.",
       "financeSaleLeaseback": "{{registration}} für etwa {{amount}} an einen Leasinggeber verkaufen und zurückleasen, damit 3 Monate Kosten auf dem Konto bleiben.",
       "financeRepay": "{{loanName}} vorzeitig zurückzahlen ({{amount}} zu {{rate}} %): Guthaben bringt nur {{earns}} %.",

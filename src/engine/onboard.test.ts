@@ -13,7 +13,7 @@ import { standardCabin, totalSeats } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { ensureMgmt, routeOutlook } from './managers';
-import { onboardReview } from './product';
+import { onboardReview, routeServiceReview } from './product';
 import { fitQuote, onboardOf, productDelta, targetHardware, typicalHardware } from './onboard';
 import { buildRealAirlines } from './realAirlines';
 import type { Aircraft, GameState, Manager } from './state';
@@ -130,5 +130,42 @@ describe('onboard product', () => {
     expect(a.onboardAtCheck ?? a.onboard).toBeDefined();
     state.time = simTime(2028, 4, 20);
     onboardReview(state, world, airline, head);
+  }, slow(60_000));
+
+  it("a route's own product (2026-12-22) changes that route only; the head of product proposes one on a busy route", () => {
+    const { state, airlineId } = startup();
+    addAircraft(state, airlineId, 'W1', 'B789', 'twoLong');
+    addAircraft(state, airlineId, 'W2', 'B789', 'twoLong');
+    const open = (dest: string, ac: string) => (applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: dest, aircraftId: ac, frequency: 7, fareFactor: 1 } } as never) as { ok: boolean; id: string }).id;
+    const jfk = state.routes[open('KJFK', 'W1')]!;
+    const ord = state.routes[open('KORD', 'W2')]!;
+    state.time += 7 * DAY;
+    const before = [routeOutlook(state, world, jfk)!, routeOutlook(state, world, ord)!];
+    // Premium meals in business on JFK only.
+    expect(applyCommand(state, world, { type: 'SetRouteService', airlineId, payload: { routeId: jfk.id, cls: 'J', meal: 'premium' } } as never).ok).toBe(true);
+    expect(applyCommand(state, world, { type: 'SetRouteService', airlineId, payload: { routeId: jfk.id, cls: 'Y', meal: 'snack' } } as never).ok).toBe(true);
+    expect(jfk.service).toEqual({ meals: { J: 'premium', Y: 'snack' } });
+    const after = [routeOutlook(state, world, jfk)!, routeOutlook(state, world, ord)!];
+    expect(after[0]!.result).not.toBe(before[0]!.result);
+    expect(after[1]!.result).toBe(before[1]!.result);
+    // Back to the airline's standard; nonsense refused.
+    applyCommand(state, world, { type: 'SetRouteService', airlineId, payload: { routeId: jfk.id, cls: 'J', meal: null } } as never);
+    applyCommand(state, world, { type: 'SetRouteService', airlineId, payload: { routeId: jfk.id, cls: 'Y', meal: null } } as never);
+    expect(jfk.service).toBeUndefined();
+    expect(routeOutlook(state, world, jfk)!.result).toBe(before[0]!.result);
+    expect(applyCommand(state, world, { type: 'SetRouteService', airlineId, payload: { routeId: jfk.id, cls: 'J', meal: 'bob' } } as never).ok).toBe(false);
+    // The head of product looks at the busiest routes: needs last week's figures.
+    state.finance[airlineId] = { ...(state.finance[airlineId] as object), history: [{ routes: { [jfk.id]: { pax: 3000, classes: { J: { pax: 300, seats: 400 }, Y: { pax: 2700, seats: 3000 } } } } } as never] } as never;
+    ensureMgmt(state, world);
+    const airline = state.airlines[airlineId]!;
+    const head: Manager = { id: 'P1', dept: 'product', name: 'Test Head', skill: 5, experience: 10, specialty: null, salaryUsd: 150_000, hiredAt: state.time };
+    airline.mgmt!.heads.product = head;
+    airline.mgmt!.delegation.product = 'approve';
+    routeServiceReview(state, world, airline, head);
+    // Whatever it proposes is for that route, and trying the options left the route as it was.
+    expect(airline.mgmt!.proposals.filter((x) => x.kind === 'routeService').length).toBeGreaterThan(0);
+    for (const p of airline.mgmt!.proposals.filter((x) => x.kind === 'routeService')) expect((p.command as { payload: { routeId: string } }).payload.routeId).toBe(jfk.id);
+    expect(jfk.service).toBeUndefined();
+    expect(airline.mgmt!.reviewed[`rs|${jfk.id}`]).toBe(state.time);
   }, slow(60_000));
 });

@@ -614,6 +614,17 @@
     "sold": "{{cls}}: {{sold}} of {{seats}} sold",
     "soldNote": "Seats sold per class, spread over the cabin (passengers choose their seats at check-in)."
   },
+  "routeService": {
+    "button": "On board",
+    "chip": "Own product",
+    "noFlights": "No aircraft fly this route yet.",
+    "intro": "This route's own meals and kits (flight length: {{band}}). Classes left at the airline's standard follow your onboard service settings (Fleet → Cabins & maintenance → Cabins).",
+    "meal": "Meals in {{cls}}",
+    "own": "route's own",
+    "standard": "Airline standard ({{level}})",
+    "weekly": "Catering against the airline's standard, at last week's passengers: {{amount}} a week.",
+    "hint": "A better product costs more catering but earns rating points: business travellers notice it most. Holiday routes can often do with less. Below what passengers expect on long flights hurts the brand."
+  },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
     "notYet": "The airline wasn't flying yet in that year.",
@@ -1737,6 +1748,7 @@
       "leaseFreighter": "Lease a {{type}} (built {{built}}), arriving in {{days}} days, for {{route}}.",
       "bucketPrice": "{{cls}}, all routes: price the {{bucket}} bucket at {{to}} % of the class fare (now {{from}} %), tried on your {{routes}} busiest routes.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
+      "routeService": "{{route}}'s own product: {{cls}} {{from}} → {{to}}.",
       "financeLoan": "Borrow {{amount}}: {{loanName}} over {{years}} years at {{rate}} %{{onAircraft}}, to keep 3 months of costs in the bank.",
       "financeSaleLeaseback": "Sell {{registration}} to a lessor for about {{amount}} and lease it back, to keep 3 months of costs in the bank.",
       "financeRepay": "Repay {{loanName}} early ({{amount}} at {{rate}} %): cash only earns {{earns}} %.",

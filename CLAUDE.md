@@ -709,8 +709,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | **Fewer business travellers on holiday routes**: 104 resort airports rated 0…1 (`src/data/resorts.ts`); a route touching one has 1 − 0.8 × rating of the usual business share (min 3 %): Vienna–Palma 24 → 7 %, Tenerife 24 → 5 %, Málaga 24 → 13 %, business routes unchanged | Owner: "Yes, fix it" after the new bar showed holiday routes with 24–32 % business travellers (real ≈ 3–10 %) |
 | 2026-12-22 | **The business/leisure split at work**: route type chip (business / holiday / connecting / mixed, by the business share of *local* passengers; connecting from 50 % transfers) with sort and filter on Routes; the head of revenue proposes **fares per flight** from each flight's business share (1 + k × (flight − route share), k 0.5/1/2, ±20 %; every 12 weeks per route, detailed scheduling only; 'flightFares' decided within limits); the week in review flags routes that **lost business travellers** (share −8 points and −20 %) | Owner chose "put the business/leisure split to work"; per-flight fares existed since 2026-10-30 but no manager proposed them |
 | 2026-12-22 | **Seat maps**: cabins drawn from above in each product's real arrangement (3-3, 1-2-1 …) with row numbers, galleys, toilets, dividers, doors and exits, legroom to scale; in the cabin editor and the standard layouts a class is tapped to edit it (seat, legroom slider, rows) and the border behind it dragged a row at a time (the last class takes up the rest); flight pages show the seats sold per class | Owner: "a more interactive seat layout picker where you can see the seat map"; chose realistic cabin, drag + tap + slider, editor + layouts + flight page |
-| 2026-12-22 | **More product options**, build order: **1 more seat types** ✅ → **2 product per route** → **3 ground and travel extras** (fast track, priority boarding, chauffeur, lounge access to buy, bag allowance per fare) → **4 paid extras on board** (seat choice by row, empty middle seat, preordered meals, duty-free, Wi-Fi tiers); then **rivals renew their fleets** (real order books, then own orders and retirements) | Owner: "I like [rivals renewing fleets], but I would also like more product options"; chose all four product areas and product options first |
+| 2026-12-22 | **More product options**, build order: **1 more seat types** ✅ → **2 product per route** ✅ → **3 ground and travel extras** (fast track, priority boarding, chauffeur, lounge access to buy, bag allowance per fare) → **4 paid extras on board** (seat choice by row, empty middle seat, preordered meals, duty-free, Wi-Fi tiers); then **rivals renew their fleets** (real order books, then own orders and retirements) | Owner: "I like [rivals renewing fleets], but I would also like more product options"; chose all four product areas and product options first |
 | 2026-12-22 | **More seat types**: slimline economy (28–31", feels +1.5" short-haul, −3 kg), economy with Skycouch rows (wide-bodies, better overnight, +4 kg), premium cradle seat (2-2-2 on a 787, +7 kg), lie-flat 2-2-2 without aisle access (more seats, rated lower overnight, −10 kg) and a business suite with a door (1-2-1, 1-1 on narrow-bodies like JetBlue Mint, best rated, +35 kg); seat weight against the class's usual seat burns fuel (3.5 % of the weight an hour; older products count 0, so the calibration holds) | Owner chose "more seat types" (modelled prices, weights and ratings) |
+| 2026-12-22 | **Product per route**: a route can set its own meals per class and (long flights) its own amenity kits; unset classes follow the airline's service; the head of product looks at the busiest routes (2 + skill) in February, June and October, each at most every 16 weeks, and proposes one class's meal one step better or simpler worth ≥ US$ 300 a week on that route (not below what long flights expect); decided within limits | Owner chose "product per route" (e.g. a better meal on a business route, a simpler one on holiday routes) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2070,6 +2071,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 151 (product per route) ✅
+- `Route.service` (`RouteService`: meals per class, kits for J/F) in state.ts; onboard.ts `OnboardContext.forRoute`,
+  `withRouteService`, `setRouteService` (command `SetRouteService`, null = back to the airline's standard); `routeWeek`
+  uses the route's product (`routeOnboard`).
+- product.ts `routeServiceReview` (months 1, 5, 9 of `onboardReview`; `ROUTE_SERVICE_WEEKS` 16, `ROUTE_SERVICE_MIN_USD`
+  300; proposal kind `routeService`). UI `src/ui/network/RouteService.tsx` (route card "On board", chip "Own product",
+  catering change a week at last week's passengers). Texts `routeService.*`, `mgmt.proposal.routeService` (EN/DE).
+  Test in onboard.test.ts.
+- Next product step: ground and travel extras.
 
 ### 2026-12-22 — Session 150 (more seat types) ✅
 - `SeatProduct` + `slim`, `couch`, `cradle`, `flatClose`, `door` (state.ts); cabins.ts: `PRODUCTS`, `PRODUCTS_OF`, `abreast`,

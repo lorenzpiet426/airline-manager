@@ -6,6 +6,7 @@
 // Geometry and seat counts follow manufacturers' typical layouts (Airport Planning documents); seat scores, prices and
 // refit times are rough industry figures from trade-press reporting, marked "modelled" (docs/DATA_SOURCES.md).
 import type { AircraftType } from '../data/aircraft';
+import { FUEL_PER_KG_HOUR } from '../data/onboard';
 import type { BusinessModel } from './realAirlines';
 import type { CabinClass, CabinLayout, CabinSection, ClassFares, SeatProduct } from './state';
 
@@ -45,8 +46,6 @@ export const PRODUCTS: Record<SeatProduct, { cls: CabinClass; pitch: [number, nu
  * as before (their weight is part of each type's fuel burn).
  */
 export const SEAT_WEIGHT_DELTA_KG: Partial<Record<SeatProduct, number>> = { slim: -3, couch: 4, cradle: 7, flatClose: -10, door: 35 };
-/** Fuel burnt per hour for each kg carried (kg/kg/h; typical airline rule of thumb ≈ 3–4 %). */
-export const FUEL_PER_KG_HOUR = 0.035;
 
 /** Extra fuel per block hour from the cabin's seats (kg/h; negative = lighter than usual). */
 export function seatFuelKgPerHour(cabin: readonly CabinSection[]): number {

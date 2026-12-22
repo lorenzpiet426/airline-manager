@@ -1527,8 +1527,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   const timetable = plan.flights ?? typicalTimetable(plan, from, to, time);
   // Onboard product (2026-12-13): each flight's product per class against what is typical for the airline.
   const deltas = new Map<string, ProductDelta>();
+  // A route can have its own meals and kits (2026-12-22).
+  const routeOnboard = ctx.onboard?.forRoute ? ctx.onboard.forRoute(from.id, to.id) : ctx.onboard;
   const deltaOf = (i: number, cls: CabinClass): ProductDelta | null => {
-    const ob = ctx.onboard;
+    const ob = routeOnboard;
     if (!ob) return null;
     const key = `${i}|${cls}`;
     let d = deltas.get(key);

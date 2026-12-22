@@ -64,6 +64,7 @@ import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
 import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
 import { addMix, emptyMix, localBusinessShare, routeCharacter, type RouteCharacter } from '../../engine/travellerMix';
+import { RouteService } from '../network/RouteService';
 import { TravellerMixBar } from '../components/TravellerMixBar';
 import { RichText } from '../help/Term';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
@@ -324,6 +325,7 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
   const stats = history[history.length - 1]?.routes[route.id];
   const result = stats ? stats.revenue - stats.directCosts : null;
   const character = routeCharacter(stats?.mix);
+  const [onboard, setOnboard] = useState(false);
 
   return (
     <li className="card">
@@ -341,6 +343,7 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
         </div>
         <span className="chip chip--normal">{t('network.perWeek', { count: route.frequency })}</span>
         {character && <span className={`chip tmix__chip tmix__chip--${character}`}>{t(`mix.character.${character}`)}</span>}
+        {route.service && <span className="chip chip--planned">{t('routeService.chip')}</span>}
         {route.season && (
           <span className={`chip ${outOfSeason(route, game.time) ? 'chip--caution' : 'chip--normal'}`}>
             {outOfSeason(route, game.time)
@@ -426,7 +429,13 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
         <a className="button" href={hrefFor('flights', { route: route.id })}>
           {t('flight.lastFlights')}
         </a>
+        {!route.freight && !route.charter && (
+          <button type="button" className="button" aria-expanded={onboard} onClick={() => setOnboard(!onboard)}>
+            {t('routeService.button')}
+          </button>
+        )}
       </div>
+      {onboard && <RouteService game={game} airline={airline} route={route} />}
     </li>
   );
 }

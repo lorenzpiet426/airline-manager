@@ -381,6 +381,70 @@ function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m
   proposeChoice(state, world, airline, 'product', m, ideas, true);
 }
 
+/** Weeks before the head of product looks at a route's own product again. */
+const ROUTE_SERVICE_WEEKS = 16;
+/** A route's own product must be worth at least this much a week (USD) to be proposed. */
+const ROUTE_SERVICE_MIN_USD = 300;
+
+/**
+ * A route's own product (2026-12-22): on the busiest routes, a meal one step better or simpler for one class than the
+ * route has now (e.g. a hot meal in business on a busy business route, a snack instead of a meal on a holiday route),
+ * valued on that route alone (passengers' choice, catering, rating).
+ */
+export function routeServiceReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const sigma = noiseOf(m);
+  const ctx = onboardOf(state, airline).onboard;
+  if (!ctx) return;
+  const mg = airline.mgmt!;
+  const history = state.finance[airline.id]?.history ?? [];
+  const last = history[history.length - 1];
+  if (!last) return;
+  const routes = Object.values(state.routes)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && last.routes[r.id] && state.time - (mg.reviewed[`rs|${r.id}`] ?? -Infinity) >= ROUTE_SERVICE_WEEKS * 7 * DAY)
+    .sort((a, b) => (last.routes[b.id]?.pax ?? 0) - (last.routes[a.id]?.pax ?? 0))
+    .slice(0, 2 + m.skill);
+  for (const r of routes) {
+    mg.reviewed[`rs|${r.id}`] = state.time;
+    const stats = last.routes[r.id]!;
+    const band = bandOf(r.distanceKm);
+    const classes = (['F', 'J', 'W', 'Y'] as const).filter((c) => (stats.classes?.[c]?.pax ?? 0) > 0 && !(c === 'Y' && ctx.cateringPaid));
+    if (!classes.length) continue;
+    const route = ctx.forRoute?.(r.originId ?? airline.hubId, r.destinationId) ?? ctx;
+    const base = routesScore(state, world, [r.id]);
+    const saved = r.service;
+    const ideas: ChoiceIdea[] = [];
+    try {
+      for (const cls of classes) {
+        const now = route.meal(cls, band);
+        const at = MEAL_LEVELS.indexOf(now);
+        for (const step of [-1, 1]) {
+          const meal = MEAL_LEVELS[at + step];
+          if (!meal || (cls !== 'Y' && meal === 'bob')) continue;
+          // Not below what passengers expect on long flights (see serviceReview).
+          if (band === 'long' && step < 0 && at + step < MEAL_LEVELS.indexOf(typicalMeal(ctx.kind, ctx.cateringPaid, cls, band))) continue;
+          r.service = { ...saved, meals: { ...(saved?.meals ?? {}), [cls]: meal } };
+          const truth = routesScore(state, world, [r.id]) - base;
+          const est = truth + gauss(`routeService|${r.id}|${cls}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
+          if (est < ROUTE_SERVICE_MIN_USD) continue;
+          ideas.push({
+            kind: 'routeService',
+            target: `routeService|${r.id}`,
+            params: { route: `${world.airportById.get(r.originId ?? airline.hubId)?.iata ?? r.originId}–${world.airportById.get(r.destinationId)?.iata ?? r.destinationId}`, cls, from: now, to: meal },
+            command: { type: 'SetRouteService', airlineId: airline.id, payload: { routeId: r.id, cls, meal } },
+            forecastUsd: Math.round(est),
+            actualUsd: Math.round(truth),
+            memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { pax: stats.pax } },
+          });
+        }
+      }
+    } finally {
+      if (saved) r.service = saved;
+      else delete r.service;
+    }
+    if (ideas.length) proposeChoice(state, world, airline, 'product', m, ideas, true);
+  }
+}
+
 /** The onboard part of the head of product's monthly review. */
 export function onboardReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const month = toDate(state.time).getUTCMonth();
@@ -391,5 +455,7 @@ export function onboardReview(state: GameState, world: EngineWorld, airline: Air
     for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId))) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
     hardwareReview(state, world, airline, m, byType);
   }
+  // Routes' own products in February, June and October (2026-12-22), the airline's menu in the other months.
+  else if (month % 4 === 1) routeServiceReview(state, world, airline, m);
   else serviceReview(state, world, airline, m);
 }
