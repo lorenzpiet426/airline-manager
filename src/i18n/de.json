@@ -6483,5 +6483,18 @@
       "park": "im Winter abgestellt {{from}} – {{date}}",
       "sublease": "im Winter untervermietet {{from}} – {{date}}"
     }
+  },
+  "mapRoute": {
+    "flights": "Umläufe",
+    "aircraft": "Flugzeuge",
+    "connecting": "Umsteiger an deinem Drehkreuz",
+    "airport": "Flughafen {{code}}",
+    "forYou": "Für {{airline}}",
+    "yourHub": "Dein Drehkreuz: {{count}} Strecken beginnen oder enden hier.",
+    "yourBase": "Deine Basis: {{count}} Strecken beginnen oder enden hier.",
+    "fromStation": "Ab {{code}}",
+    "rivals_one": "1 Airline, {{flights}} Flüge pro Woche je Richtung ({{names}})",
+    "rivals_other": "{{count}} Airlines, {{flights}} Flüge pro Woche je Richtung ({{names}})",
+    "open": "Strecke {{from}}–{{to}} eröffnen"
   }
 }

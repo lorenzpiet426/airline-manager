@@ -2103,6 +2103,10 @@ education", forbid making the data available to others (§3 iii) and require a w
   vs each rival in their colours (`FlightShare`).
 - Board: confidence since becoming CEO as a step line rebuilt from reviews and events, with dashed warning (40) and
   dismissal (20) lines (`ConfidenceLine`); the last review's score per target (−1 … +1) as diverging bars.
+- Map: tap one of your route lines → `RoutePanel` (map/RoutePanel.tsx: distance, round trips, aircraft, last week,
+  13-week trend (`RouteTrend`, now in network/RouteTrend.tsx; `lfClass` in network/lfClass.ts), rivals, edit / flights /
+  airport); the airport panel has `AirportActions` (your routes there, or from the hub and each base: distance, market,
+  rivals and "Open a route" → `#/network?open=<airport>&from=<station>`; `?edit=<route>` opens a route's planner).
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

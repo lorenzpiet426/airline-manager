@@ -64,8 +64,8 @@ import {
 } from '../../engine/economics';
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
-import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix, PnlWeek } from '../../engine/state';
-import { Sparkline } from '../game/Dashboard';
+import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
+import { RouteTrend } from '../network/RouteTrend';
 import { addMix, emptyMix, localBusinessShare, routeCharacter, type RouteCharacter } from '../../engine/travellerMix';
 import { RouteService } from '../network/RouteService';
 import { TravellerMixBar } from '../components/TravellerMixBar';
@@ -82,7 +82,8 @@ import { stationOf, stationsOf } from '../../engine/bases';
 import { nextSeasonStart, slotPriceUsd, type SlotShortfall } from '../../engine/slots';
 
 /** Load factor colours (ECAM logic): green good, amber weak, red poor. */
-export const lfClass = (lf: number) => (lf >= 0.75 ? 'text--normal' : lf >= 0.55 ? 'text--caution' : 'text--warning');
+export { lfClass } from '../network/lfClass';
+import { lfClass } from '../network/lfClass';
 
 /** Fare factor as a signed percentage: 0.85 → "−15", 1.1 → "+10". */
 const signed = (factor: number) => {
@@ -90,7 +91,7 @@ const signed = (factor: number) => {
   return pct > 0 ? `+${pct}` : pct < 0 ? `−${-pct}` : '±0';
 };
 
-type Editing = { mode: 'new' } | { mode: 'edit'; routeId: string } | null;
+type Editing = { mode: 'new'; destinationId?: string; originId?: string } | { mode: 'edit'; routeId: string } | null;
 
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
 const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
@@ -130,6 +131,15 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
     if (page === 'rules' && (wanted === 'slots' || wanted === 'rights' || wanted === 'incentives')) setRulesTab(wanted);
   }, [page, wanted]);
   useEffect(() => setEditing(null), [page]);
+  // From the map (2026-12-22): #/network?open=<airport>&from=<station> opens the planner to there, ?edit=<route> a route.
+  const openTo = useRouteParam('open');
+  const openFrom = useRouteParam('from');
+  const editId = useRouteParam('edit');
+  useEffect(() => {
+    if (page !== 'network' || (!openTo && !editId)) return;
+    setEditing(editId ? { mode: 'edit', routeId: editId } : { mode: 'new', destinationId: openTo!, ...(openFrom ? { originId: openFrom } : {}) });
+    window.history.replaceState(null, '', hrefFor('network'));
+  }, [page, openTo, openFrom, editId]);
   // Hub & bases: the hub or one of the bases (Phase 7.4).
   const [station, setStation] = useState(airline?.hubId ?? '');
   // Routes list (2026-12-22): sort and filter by who flies.
@@ -184,6 +194,8 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           game={game}
           airline={airline}
           route={editing.mode === 'edit' ? game.routes[editing.routeId] : undefined}
+          initialDestination={editing.mode === 'new' ? editing.destinationId : undefined}
+          initialOrigin={editing.mode === 'new' ? editing.originId : undefined}
           onDone={() => setEditing(null)}
         />
       ) : page === 'network' ? (
@@ -445,18 +457,18 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
   );
 }
 
-function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airline: Airline; route?: Route; onDone: () => void }) {
+function RoutePlanner({ game, airline, route, onDone, initialDestination, initialOrigin }: { game: GameState; airline: Airline; route?: Route; onDone: () => void; initialDestination?: string; initialOrigin?: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const world = useGameWorld();
   const engineWorld = useEngineWorld();
   // Where the route starts (Phase 7.4): the hub or a base; only aircraft stationed there can fly it.
-  const [originId, setOriginId] = useState(route?.originId ?? airline.hubId);
+  const [originId, setOriginId] = useState(route?.originId ?? (initialOrigin && stationsOf(airline).includes(initialOrigin) ? initialOrigin : airline.hubId));
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && stationOf(airline, a) === originId);
   const detailed = game.options.scheduling === 'detailed';
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
 
-  const [destinationId, setDestinationId] = useState<string | null>(route?.destinationId ?? null);
+  const [destinationId, setDestinationId] = useState<string | null>(route?.destinationId ?? initialDestination ?? null);
   const [aircraftId, setAircraftId] = useState(route?.aircraftId ?? fleet[0]?.id ?? '');
   const [frequency, setFrequency] = useState(route?.frequency ?? 7);
   const [fareFactor, setFareFactor] = useState(route?.fareFactor ?? 1);
@@ -1100,32 +1112,3 @@ function FlightShare({ mine, mineLabel, others }: { mine: number; mineLabel: str
   );
 }
 
-/** A route's last 13 weeks (2026-12-22): its result and load factor as two small trend lines. */
-function RouteTrend({ history, routeId, currency }: { history: PnlWeek[]; routeId: string; currency: string }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const [hover, setHover] = useState<number | null>(null);
-  const weeks = history.slice(-13);
-  const results = weeks.map((w) => (w.routes[routeId] ? w.routes[routeId]!.revenue - w.routes[routeId]!.directCosts : null));
-  const lfs = weeks.map((w) => (w.routes[routeId] && w.routes[routeId]!.seats > 0 ? w.routes[routeId]!.pax / w.routes[routeId]!.seats : null));
-  if (results.filter((v) => v !== null).length < 3) return null;
-  const i = hover ?? weeks.length - 1;
-  const week = weeks[i]!;
-  return (
-    <div className="route-trend">
-      <div className="dept-figure">
-        <span className="field__label">{t('charts.trendResult')}</span>
-        <span className={`dept-figure__value mono ${(results[i] ?? 0) >= 0 ? 'text--normal' : 'text--warning'}`}>
-          {results[i] === null ? '—' : formatMoney(language, { amount: Math.round(results[i]!), currency })}
-        </span>
-        <Sparkline values={results} hover={hover} onHover={setHover} />
-      </div>
-      <div className="dept-figure">
-        <span className="field__label">{t('network.lfShort')}</span>
-        <span className={`dept-figure__value mono ${lfs[i] === null ? '' : lfClass(lfs[i]!)}`}>{lfs[i] === null ? '—' : `${formatNumber(language, lfs[i]! * 100)} %`}</span>
-        <Sparkline values={lfs} hover={hover} onHover={setHover} />
-      </div>
-      <span className="small muted route-trend__week">{t('charts.trendWeek', { date: formatGameDate(language, toDate(week.start), false) })}</span>
-    </div>
-  );
-}

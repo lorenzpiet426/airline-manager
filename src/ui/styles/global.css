@@ -4047,3 +4047,9 @@ span + .wx-possible { margin-left: 4px; }
 .conf-line__warn, .conf-line__dismiss { stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .conf-line__warn { stroke: var(--amber); }
 .conf-line__dismiss { stroke: var(--red); }
+/* Map: what an airport means for you, route panel (2026-12-22). */
+.airport-actions { display: grid; gap: 6px; margin: 6px 0 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.airport-actions__from { display: grid; gap: 6px; }
+.airport-actions__from + .airport-actions__from { border-top: 1px dashed var(--line); padding-top: 8px; }
+.linklike { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; cursor: pointer; text-align: left; }
+.linklike:hover { text-decoration: underline; }

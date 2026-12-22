@@ -6483,5 +6483,18 @@
       "park": "parked for the winter {{from}} – {{date}}",
       "sublease": "sub-leased for the winter {{from}} – {{date}}"
     }
+  },
+  "mapRoute": {
+    "flights": "Round trips",
+    "aircraft": "Aircraft",
+    "connecting": "Changing planes at your hub",
+    "airport": "Airport {{code}}",
+    "forYou": "For {{airline}}",
+    "yourHub": "Your hub: {{count}} routes start or end here.",
+    "yourBase": "Your base: {{count}} routes start or end here.",
+    "fromStation": "From {{code}}",
+    "rivals_one": "1 airline, {{flights}} flights a week each way ({{names}})",
+    "rivals_other": "{{count}} airlines, {{flights}} flights a week each way ({{names}})",
+    "open": "Open a route {{from}}–{{to}}"
   }
 }

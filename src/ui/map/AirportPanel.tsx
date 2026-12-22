@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { curfewsAt } from '../../data/curfews';
@@ -19,7 +20,7 @@ import {
 } from '../../i18n/format';
 
 /** Everything we know about one airport. Docked on the right (computer) or a bottom sheet (phone). */
-export function AirportPanel({ airport, country, onClose }: { airport: Airport; country: Country | undefined; onClose: () => void }) {
+export function AirportPanel({ airport, country, onClose, children }: { airport: Airport; country: Country | undefined; onClose: () => void; children?: ReactNode }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const n = (value: number) => formatNumber(language, value);
@@ -49,6 +50,7 @@ export function AirportPanel({ airport, country, onClose }: { airport: Airport; 
       <p className="muted">
         {airport.city} · {countryName(language, airport.country, country?.name ?? airport.country)}
       </p>
+      {children}
 
       <section className="airport-panel__section">
         <h3>{t('airport.section.position')}</h3>

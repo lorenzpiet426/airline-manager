@@ -12,6 +12,9 @@ import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { WorldMap, type MapFocus } from '../map/WorldMap';
 import { AirportPanel } from '../map/AirportPanel';
+import { AirportActions } from '../map/AirportActions';
+import { RoutePanel } from '../map/RoutePanel';
+import { usePlayer } from '../game/usePlayer';
 import { AirportSearch } from '../map/AirportSearch';
 import { formatNumber } from '../../i18n/format';
 import { useGame } from '../../game/store';
@@ -71,6 +74,18 @@ export default function MapScreen() {
   }, [settings.mapWeather, world, wxDay]);
 
   const selected = selectedId && world ? world.airportById.get(selectedId) : undefined;
+  const { airline: player } = usePlayer();
+  const engineWorld = useEngineWorld();
+  const [routeId, setRouteId] = useState<string | null>(null);
+  const route = routeId && game && player ? game.routes[routeId] : undefined;
+  const pickAirport = (id: string | null) => {
+    setRouteId(null);
+    setSelectedId(id);
+  };
+  const pickRoute = (id: string) => {
+    setSelectedId(null);
+    setRouteId(id);
+  };
 
   return (
     <div className="screen screen--map">
@@ -82,7 +97,8 @@ export default function MapScreen() {
             airports={world.airports}
             basemap={world.basemap}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={pickAirport}
+            onRoute={game && player ? pickRoute : undefined}
             focus={focus}
             projection={settings.mapProjection}
             theme={theme}
@@ -97,7 +113,7 @@ export default function MapScreen() {
             <AirportSearch
               world={world}
               onPick={(a) => {
-                setSelectedId(a.id);
+                pickAirport(a.id);
                 setFocus((f) => ({ lon: a.lon, lat: a.lat, seq: (f?.seq ?? 0) + 1 }));
               }}
             />
@@ -143,7 +159,7 @@ export default function MapScreen() {
           </div>
         )}
 
-        {settings.mapResults && game && !selected && (
+        {settings.mapResults && game && !selected && !route && (
           <div className="mapview__wxlegend mapview__reslegend small">
             {(['good', 'thin', 'loss'] as const).map((k) => (
               <span key={k}>
@@ -154,7 +170,7 @@ export default function MapScreen() {
           </div>
         )}
 
-        {weather && !selected && (
+        {weather && !selected && !route && (
           <div className="mapview__wxlegend small">
             {(['fog', 'snow', 'storm', 'wind', 'rain'] as const).map((k) => (
               <span key={k}>
@@ -164,7 +180,7 @@ export default function MapScreen() {
           </div>
         )}
 
-        {world && !selected && (
+        {world && !selected && !route && (
           <div className="mapview__legend">
             <span className="mono">{formatNumber(settings.language, world.airports.length)}</span> {t('map.airportsCount')}
             {overlay && overlay.routes.features.length > 0 && (
@@ -177,7 +193,14 @@ export default function MapScreen() {
           </div>
         )}
 
-        {selected && <AirportPanel airport={selected} country={world?.countries[selected.country]} onClose={() => setSelectedId(null)} />}
+        {selected && (
+          <AirportPanel airport={selected} country={world?.countries[selected.country]} onClose={() => setSelectedId(null)}>
+            {game && player && engineWorld && <AirportActions game={game} world={engineWorld} airline={player} airportId={selected.id} onRoute={pickRoute} />}
+          </AirportPanel>
+        )}
+        {route && player && game && !selected && (
+          <RoutePanel game={game} world={engineWorld} airline={player} route={route} onClose={() => setRouteId(null)} onAirport={(id) => pickAirport(id)} />
+        )}
       </div>
     </div>
   );

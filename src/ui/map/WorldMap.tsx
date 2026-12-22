@@ -47,6 +47,8 @@ interface Props {
   initialZoom: number;
   /** Zoom to fly to an airport at (default 6); no room is kept for a docked panel when set. */
   focusZoom?: number;
+  /** One of your route lines was tapped (2026-12-22). */
+  onRoute?: (routeId: string) => void;
 }
 
 // MapLibre does its heavy lifting in a background worker shipped as a separate file.
@@ -70,7 +72,7 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loadedRef = useRef(false);
@@ -78,6 +80,8 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
   const pendingRef = useRef<((map: maplibregl.Map) => void)[]>([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const onRouteRef = useRef(onRoute);
+  onRouteRef.current = onRoute;
 
   // Create the map once.
   useEffect(() => {
@@ -118,7 +122,13 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
         return;
       }
       const hits = map.queryRenderedFeatures(e.point, { layers: ['airport-hit'] });
-      if (!hits.length) return onSelectRef.current(null);
+      if (!hits.length) {
+        // One of your route lines (2026-12-22): a wider box, lines are thin.
+        const wide: [[number, number], [number, number]] = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
+        const line = onRouteRef.current && map.getLayer('routes') ? map.queryRenderedFeatures(wide, { layers: ['routes'] })[0] : undefined;
+        if (line?.properties?.id) return onRouteRef.current!(String(line.properties.id));
+        return onSelectRef.current(null);
+      }
       // Several airports under the finger: prefer the biggest, then the closest.
       const best = hits
         .map((f) => ({ f, d: map.project((f.geometry as Point).coordinates as [number, number]).dist(e.point) }))
@@ -127,6 +137,8 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
     });
     map.on('mouseenter', 'airport-hit', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseenter', 'planes', () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseenter', 'routes', () => (map.getCanvas().style.cursor = 'pointer'));
+    map.on('mouseleave', 'routes', () => (map.getCanvas().style.cursor = ''));
     map.on('mouseleave', 'planes', () => (map.getCanvas().style.cursor = ''));
     map.on('mouseleave', 'airport-hit', () => (map.getCanvas().style.cursor = ''));
 
