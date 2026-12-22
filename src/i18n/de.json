@@ -1344,7 +1344,26 @@
       "recliner": "Liegesitz (Recliner)",
       "angled": "Schräges Liegebett",
       "flat": "Flaches Bett",
-      "suite": "First-Class-Suite"
+      "suite": "First-Class-Suite",
+      "slim": "Slimline-Sitz",
+      "couch": "Economy mit Skycouch-Reihen",
+      "cradle": "Premium-Cradle-Sitz",
+      "flatClose": "Liegesitz 2-2-2 (ohne direkten Gangzugang)",
+      "door": "Business-Suite mit Tür"
+    },
+    "productHint": {
+      "economy": "Der übliche Economy-Sitz.",
+      "slim": "Dünne Rückenlehne: etwas mehr Knieraum beim gleichen Sitzabstand und 3 kg leichter, auf langen Flügen aber weniger bequem.",
+      "couch": "Die Beinstützen einer Reihe klappen zu einer Liegefläche für zwei oder drei hoch (Air New Zealand, China Airlines). Nur auf der Langstrecke; 4 kg schwerer.",
+      "premium": "Ein breiterer Liegesitz mit mehr Beinfreiheit.",
+      "cradle": "Ein Cradle-Sitz mit Beinstütze, ein Sitz weniger pro Reihe (2-2-2 in einer 787). Auf langen Flügen besser bewertet; 7 kg schwerer.",
+      "euro": "Ein Economy-Sitz mit freiem Mittelplatz und verschiebbarem Vorhang, wie bei europäischen Netzwerk-Airlines.",
+      "recliner": "Ein breiter Liegesitz wie in der nordamerikanischen Inlands-First-Class.",
+      "angled": "Liegt schräg flach: günstiger als ein volles Bett, über Nacht schlechter bewertet.",
+      "flatClose": "Ein volles Bett nebeneinander (2-2-2): mehr Sitze als 1-2-1, aber Fenstergäste steigen über ihren Nachbarn. 10 kg leichter als versetzte Betten.",
+      "flat": "Ein volles Bett mit direktem Gangzugang (1-2-1 versetzt oder Fischgrät).",
+      "door": "Eine Suite mit Schiebetür und Gangzugang für alle (Qatar Qsuite, Delta One; 1-1 in Schmalrumpfjets wie JetBlue Mint). Der bestbewertete Business-Sitz, aber teuer und 35 kg schwerer.",
+      "suite": "Eine private First-Class-Suite."
     },
     "abreast_one": "{{count}} pro Reihe",
     "abreast_other": "{{count}} pro Reihe",

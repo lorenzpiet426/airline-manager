@@ -122,6 +122,7 @@ export function CabinDesigner({ type, cabin, onChange }: { type: AircraftType; c
                     {t(`cabin.productName.${s.product}`)} · {t('cabin.abreast', { count: abreast(type, s.product) })}
                   </span>
                 )}
+                <span className="muted small">{t(`cabin.productHint.${s.product}`)}</span>
               </label>
             );
           })()}

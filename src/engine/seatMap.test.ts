@@ -1,7 +1,7 @@
 // Seat maps (2026-12-22): seat arrangements, rows, and the edits made on the map.
 import { describe, expect, it } from 'vitest';
 import { getAircraftType } from '../data/aircraft';
-import { abreast, rowsOf, standardCabin, totalSeats, validateCabin } from './cabins';
+import { abreast, rowsOf, seatFuelKgPerHour, seatScore, standardCabin, totalSeats, validateCabin } from './cabins';
 import { seatMap, withPitch, withRows } from './seatMap';
 
 describe('seat maps', () => {
@@ -48,5 +48,31 @@ describe('seat maps', () => {
     expect(validateCabin(a320, tooMany)).toBeNull();
     expect(totalSeats(tooMany)).toBeLessThanOrEqual(a320.seats.max);
     expect(abreast(a320, 'economy')).toBe(6);
+  });
+
+  it('more seat types (2026-12-22): where they fit, how passengers rate them and what they weigh', () => {
+    const a321 = getAircraftType('A21N');
+    const b789 = getAircraftType('B789');
+    // A suite with a door fits a narrow-body as 1-1 (JetBlue Mint) and a wide-body as 1-2-1; 2-2-2 beds only wide-bodies.
+    expect(abreast(a321, 'door')).toBe(2);
+    expect(seatMap(a321, [{ cls: 'J', product: 'door', pitch: 46, seats: 16 }, { cls: 'Y', product: 'slim', pitch: 29, seats: 150 }]).rows[0]!.groups).toEqual([1, 1]);
+    expect(abreast(b789, 'door')).toBe(4);
+    expect(abreast(b789, 'flatClose')).toBe(6);
+    expect(abreast(a321, 'flatClose')).toBe(0);
+    expect(abreast(b789, 'cradle')).toBe(6);
+    expect(abreast(a321, 'couch')).toBe(0);
+    expect(validateCabin(b789, [{ cls: 'J', product: 'door', pitch: 46, seats: 28 }, { cls: 'W', product: 'cradle', pitch: 38, seats: 24 }, { cls: 'Y', product: 'couch', pitch: 31, seats: 180 }])).toBeNull();
+    expect(validateCabin(a321, [{ cls: 'Y', product: 'couch', pitch: 31, seats: 150 }])).toBe('productInvalid');
+    // Overnight: door > staggered bed > 2-2-2 bed; cradle > premium; slimline better on a short hop, worse long-haul.
+    expect(seatScore('door', 46, 1)).toBeGreaterThan(seatScore('flat', 46, 1));
+    expect(seatScore('flat', 46, 1)).toBeGreaterThan(seatScore('flatClose', 46, 1));
+    expect(seatScore('cradle', 38, 1)).toBeGreaterThan(seatScore('premium', 38, 1));
+    expect(seatScore('slim', 29, 0)).toBeGreaterThan(seatScore('economy', 29, 0));
+    expect(seatScore('slim', 29, 1) - seatScore('economy', 29, 1)).toBeLessThan(seatScore('slim', 29, 0) - seatScore('economy', 29, 0));
+    expect(seatScore('couch', 31, 1)).toBeGreaterThan(seatScore('economy', 31, 1));
+    // Weight: heavier suites burn fuel, slimline seats save some; the older products count nothing (calibration kept).
+    expect(seatFuelKgPerHour([{ cls: 'J', product: 'door', pitch: 46, seats: 28 }])).toBeGreaterThan(30);
+    expect(seatFuelKgPerHour([{ cls: 'Y', product: 'slim', pitch: 29, seats: 180 }])).toBeLessThan(0);
+    expect(seatFuelKgPerHour(standardCabin(b789, 'threeLong'))).toBe(0);
   });
 });

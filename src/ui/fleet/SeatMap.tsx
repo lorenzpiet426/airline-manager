@@ -18,7 +18,7 @@ const TOP = 16;
 const WALL = 5;
 
 /** How deep each product's seat is (inches), drawn inside its pitch. */
-const DEPTH: Record<SeatProduct, number> = { economy: 24, euro: 24, premium: 30, recliner: 38, angled: 52, flat: 70, suite: 76 };
+const DEPTH: Record<SeatProduct, number> = { economy: 24, euro: 24, premium: 30, recliner: 38, angled: 52, flat: 70, suite: 76, slim: 21, couch: 24, cradle: 34, flatClose: 70, door: 72 };
 
 /** A stable pseudo-random order of a class's seats, so sold seats look scattered the same way every time. */
 const scatter = (n: number, seed: string) => {
@@ -80,6 +80,7 @@ export function SeatMap({
     const w = (inner - aisles * AISLE) / positions;
     const depth = Math.min(r.pitch * S * 0.86, DEPTH[r.product] * S);
     const x = X(r.y) + (r.pitch * S - depth) / 2;
+    const backW = r.product === 'slim' ? Math.max(1.5, depth * 0.12) : Math.max(2, depth * 0.22);
     const out = [];
     let pos = 0;
     let left = r.seats;
@@ -94,8 +95,10 @@ export function SeatMap({
         const taken = !sold || (idx >= 0 && soldSet.get(r.cls)?.has(idx));
         out.push(
           <g key={`${r.row}-${pos}`} className={`seatmap__seat${blocked ? ' seatmap__seat--blocked' : ''}${taken ? '' : ' seatmap__seat--free'}`}>
+            {r.product === 'door' && <rect x={x - 2} y={y0} width={depth + 4} height={w} rx={2} className="seatmap__shell" />}
+            {r.product === 'couch' && <rect x={x - Math.min(5, (r.pitch * S - depth) / 2)} y={y0 + 2} width={Math.min(5, (r.pitch * S - depth) / 2)} height={w - 4} rx={1} className={`seatmap__legrest cls-fill--${r.cls}`} />}
             <rect x={x} y={y0 + 1} width={depth} height={w - 2} rx={Math.min(3, w / 4)} className={`seatmap__cushion cls-fill--${r.cls}`} />
-            <rect x={x + depth - Math.max(2, depth * 0.22)} y={y0 + 1} width={Math.max(2, depth * 0.22)} height={w - 2} rx={1.5} className="seatmap__back" />
+            <rect x={x + depth - backW} y={y0 + 1} width={backW} height={w - 2} rx={1.5} className="seatmap__back" />
           </g>,
         );
       }

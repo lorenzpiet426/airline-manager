@@ -1344,7 +1344,26 @@
       "recliner": "Recliner",
       "angled": "Angled lie-flat",
       "flat": "Full flat bed",
-      "suite": "First-class suite"
+      "suite": "First-class suite",
+      "slim": "Slimline seat",
+      "couch": "Economy with Skycouch rows",
+      "cradle": "Premium cradle seat",
+      "flatClose": "Lie-flat, 2-2-2 (no aisle access)",
+      "door": "Business suite with door"
+    },
+    "productHint": {
+      "economy": "The usual economy seat.",
+      "slim": "Thin seat back: a little more knee room at the same pitch and 3 kg lighter, but less comfortable on long flights.",
+      "couch": "Each row's leg rests lift into a flat couch for two or three (Air New Zealand, China Airlines). Long-haul only; 4 kg heavier.",
+      "premium": "A wider recliner with more legroom.",
+      "cradle": "A cradle seat with a leg rest, one seat fewer across (2-2-2 on a 787). Rated higher on long flights; 7 kg heavier.",
+      "euro": "An economy seat with the middle seat kept free and a movable curtain, as European network airlines fly.",
+      "recliner": "A wide recliner, as in North American domestic first class.",
+      "angled": "Lies flat at an angle: cheaper than a full bed, rated lower overnight.",
+      "flatClose": "A full bed side by side (2-2-2): more seats than 1-2-1, but window passengers climb over their neighbour. 10 kg lighter than staggered beds.",
+      "flat": "A full flat bed with direct aisle access (1-2-1 staggered or herringbone).",
+      "door": "A suite with a sliding door and aisle access for everyone (Qatar Qsuite, Delta One; 1-1 on narrow-bodies such as JetBlue Mint). The best-rated business seat, but dear and 35 kg heavier.",
+      "suite": "A private first-class suite."
     },
     "abreast_one": "{{count}} per row",
     "abreast_other": "{{count}} per row",

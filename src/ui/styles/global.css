@@ -3939,3 +3939,5 @@ span + .wx-possible { margin-left: 4px; }
 .cabin-designer__panel { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg-raised); }
 .cabin-designer__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .seatmap-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.85em; }
+.seatmap__shell { fill: none; stroke: var(--text-dim); stroke-width: 1; }
+.seatmap__legrest { opacity: 0.55; }

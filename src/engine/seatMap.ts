@@ -62,7 +62,7 @@ const wide = (type: AircraftType) => type.category === 'widebody';
 export function seatGroups(type: AircraftType, product: SeatProduct, n: number): number[] {
   if (n <= 0) return [];
   if (wide(type)) {
-    if (product === 'flat' || product === 'suite') return n >= 4 ? [1, n - 2, 1] : n === 3 ? [1, 1, 1] : [1, 1];
+    if (product === 'flat' || product === 'suite' || product === 'door') return n >= 4 ? [1, n - 2, 1] : n === 3 ? [1, 1, 1] : [1, 1];
     if (product === 'angled' && n === 5) return [2, 1, 2];
     const byN: Record<number, number[]> = { 4: [1, 2, 1], 5: [2, 1, 2], 6: [2, 2, 2], 7: [2, 3, 2], 8: [2, 4, 2], 9: [3, 3, 3], 10: [3, 4, 3], 11: [3, 5, 3] };
     return byN[n] ?? [n];

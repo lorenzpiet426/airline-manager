@@ -816,7 +816,20 @@ export interface FactoryOrder {
 /** Cabin classes: first, business, premium economy, economy. */
 export type CabinClass = 'F' | 'J' | 'W' | 'Y';
 /** Seat products (see cabins.ts): what a seat is, from an economy seat to a first-class suite. */
-export type SeatProduct = 'suite' | 'flat' | 'angled' | 'recliner' | 'euro' | 'premium' | 'economy';
+export type SeatProduct =
+  | 'suite'
+  | 'flat'
+  | 'angled'
+  | 'recliner'
+  | 'euro'
+  | 'premium'
+  | 'economy'
+  // 2026-12-22: more seat types.
+  | 'slim'
+  | 'couch'
+  | 'cradle'
+  | 'flatClose'
+  | 'door';
 
 /** One class of a cabin: its seat product, seat pitch in inches and number of seats. */
 export interface CabinSection {

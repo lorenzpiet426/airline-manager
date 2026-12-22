@@ -26,13 +26,38 @@ export const PRODUCTS: Record<SeatProduct, { cls: CabinClass; pitch: [number, nu
   // Full-flat seats are staggered or in a herringbone, so they nest: their "pitch" is shorter than the bed.
   flat: { cls: 'J', pitch: [42, 80], priceUsd: 250_000 },
   suite: { cls: 'F', pitch: [78, 90], priceUsd: 600_000 },
+  // More seat types (2026-12-22, prices and weights modelled from trade-press reporting):
+  // slimline economy (thin back, a little more knee room at the same pitch; Recaro SL3510, Ryanair, Lufthansa A320neo),
+  slim: { cls: 'Y', pitch: [28, 31], priceUsd: 3_000 },
+  // economy whose rows lift their leg rests into a flat couch for two (Air New Zealand Skycouch, China Airlines),
+  couch: { cls: 'Y', pitch: [30, 34], priceUsd: 9_000 },
+  // premium economy cradle seat with a leg rest, a row fewer across (2-2-2 on a 787; Lufthansa, Air France),
+  cradle: { cls: 'W', pitch: [37, 42], priceUsd: 30_000 },
+  // lie-flat side by side without direct aisle access (2-2-2; older Lufthansa, Austrian's 767s and 777s),
+  flatClose: { cls: 'J', pitch: [44, 62], priceUsd: 180_000 },
+  // business suite with a sliding door and direct aisle access (Qatar Qsuite, Delta One; 1-1 on narrow-bodies such as
+  // JetBlue Mint or Aer Lingus's A321XLR).
+  door: { cls: 'J', pitch: [44, 58], priceUsd: 400_000 },
 };
+
+/**
+ * Weight of a seat against the class's usual one (kg per seat, modelled): it burns fuel. The older products count 0,
+ * as before (their weight is part of each type's fuel burn).
+ */
+export const SEAT_WEIGHT_DELTA_KG: Partial<Record<SeatProduct, number>> = { slim: -3, couch: 4, cradle: 7, flatClose: -10, door: 35 };
+/** Fuel burnt per hour for each kg carried (kg/kg/h; typical airline rule of thumb ≈ 3–4 %). */
+export const FUEL_PER_KG_HOUR = 0.035;
+
+/** Extra fuel per block hour from the cabin's seats (kg/h; negative = lighter than usual). */
+export function seatFuelKgPerHour(cabin: readonly CabinSection[]): number {
+  return cabin.reduce((n, s) => n + s.seats * (SEAT_WEIGHT_DELTA_KG[s.product] ?? 0), 0) * FUEL_PER_KG_HOUR;
+}
 
 export const PRODUCTS_OF: Record<CabinClass, SeatProduct[]> = {
   F: ['suite'],
-  J: ['euro', 'recliner', 'angled', 'flat'],
-  W: ['premium'],
-  Y: ['economy'],
+  J: ['euro', 'recliner', 'angled', 'flatClose', 'flat', 'door'],
+  W: ['premium', 'cradle'],
+  Y: ['economy', 'slim', 'couch'],
 };
 
 /** Galleys, closets and a divider between classes take some cabin length (inches). */
@@ -79,6 +104,16 @@ export function abreast(type: AircraftType, product: SeatProduct): number {
       return y < 5 ? 0 : wide ? (y >= 8 ? 4 : 3) : 4;
     case 'suite':
       return wide ? (y >= 9 ? 4 : 3) : 0;
+    case 'slim':
+      return y;
+    case 'couch':
+      return wide ? y : 0;
+    case 'cradle':
+      return wide ? (y >= 9 ? y - 3 : y - 2) : 0;
+    case 'flatClose':
+      return wide ? (y >= 9 ? 6 : 5) : 0;
+    case 'door':
+      return wide ? (y >= 8 ? 4 : 3) : y >= 6 ? 2 : 0;
   }
 }
 
@@ -240,7 +275,7 @@ export function refitQuote(type: AircraftType, from: CabinLayout, to: CabinLayou
   let cost = 0;
   // Old seats that can be reused (an economy seat is an economy seat, a euro-business seat too).
   const pool = new Map<string, number>();
-  const kind = (p: SeatProduct) => (p === 'euro' ? 'economy' : p);
+  const kind = (p: SeatProduct): SeatProduct => (p === 'euro' ? 'economy' : p);
   for (const s of from) pool.set(kind(s.product), (pool.get(kind(s.product)) ?? 0) + s.seats);
   for (const s of to) {
     const k = kind(s.product);
@@ -334,6 +369,29 @@ export function seatScore(product: SeatProduct, pitch: number, t: number): numbe
     case 'suite':
       short = 90;
       long = 92 + 0.3 * (pitch - 82);
+      break;
+    // A slimline seat feels like 1.5" more on a short hop, but its thin cushion tires on a long flight.
+    case 'slim':
+      short = 62 + 3.5 * (pitch + 1.5 - 30);
+      long = 54 + 6 * (pitch + 0.5 - 31);
+      break;
+    // Couch rows: couples and families can lie down overnight; the same seat by day.
+    case 'couch':
+      short = 62 + 3.5 * (pitch - 30);
+      long = 58 + 6 * (pitch - 31);
+      break;
+    case 'cradle':
+      short = 76 + 2 * (pitch - 38);
+      long = 77 + 3 * (pitch - 38);
+      break;
+    // A bed, but window passengers climb over their neighbour.
+    case 'flatClose':
+      short = 84 + 0.1 * (pitch - 46);
+      long = 78 + 0.3 * (pitch - 50);
+      break;
+    case 'door':
+      short = 89;
+      long = 89 + 0.3 * (pitch - 46);
       break;
   }
   return clamp(lerp(short, long, t), 0, 100);

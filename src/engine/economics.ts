@@ -37,6 +37,7 @@ import {
   premiumCrew,
   seatAppeal,
   seatScore,
+  seatFuelKgPerHour,
   serviceCostUsd,
   START_REPUTATION,
   totalSeats,
@@ -1915,7 +1916,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const h = info[i]!.blockMin / 60;
     const mtowT = f.type.mtowKg / 1000;
     // Extra weight of Wi-Fi and seat-back screens against typical burns fuel (2026-12-13).
-    const fuelKg = (f.type.fuelKgPerHour * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0)) * n;
+    // Seats heavier or lighter than usual too (2026-12-22).
+    const fuelKg = (f.type.fuelKgPerHour * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0) + seatFuelKgPerHour(f.cabin) * h) * n;
     costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1) * domesticFuelTax(A, B);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;
