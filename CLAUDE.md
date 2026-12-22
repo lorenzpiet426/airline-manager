@@ -2087,6 +2087,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   Bars.tsx; Finance: cash cushion (`HaveNeed`, weeks of cash costs vs 13), "Where the money went" waterfall for the
   chosen period, "Costs over time" tiles (last 13 completed periods, share of revenue); the week in review has the
   week's waterfall. Texts `charts.*`.
+- Charts step 3 (routes): `src/ui/network/RoutesGlance.tsx` on the Routes screen (last week's result per route as
+  diverging bars, best to worst, the 8 best and 8 worst until "show all", with a load-factor `ShareBar`; follows the
+  route-type filter). `DivergingBars` rows take an `extra` column.
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

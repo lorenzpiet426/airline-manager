@@ -1,4 +1,5 @@
 import { SubfleetTable } from '../game/OccPanel';
+import { RoutesGlance } from '../network/RoutesGlance';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
 import { airlineName } from '../game/airlineName';
@@ -220,6 +221,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               </label>
             </div>
           )}
+          <RoutesGlance game={game} airline={airline} routes={routes} code={code} />
           {routes.length === 0 && allRoutes.length > 0 ? (
             <p className="muted">{t('mix.noneOfKind')}</p>
           ) : routes.length === 0 ? (

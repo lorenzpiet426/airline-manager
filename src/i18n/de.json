@@ -6429,6 +6429,11 @@
     "runwayValue": "≈ {{weeks}} Wochen Kosten · üblich 13",
     "costTrends": "Kosten im Zeitverlauf",
     "costTrendsIntro": "Jede Kostenart in den letzten abgeschlossenen Perioden; über eine Linie fahren oder tippen zeigt eine Periode. Der Anteil am Umsatz zeigt, ob eine Kostenart schneller wuchs als dein Geschäft.",
-    "ofRevenue": "{{pct}} % des Umsatzes"
+    "ofRevenue": "{{pct}} % des Umsatzes",
+    "routesTitle": "Strecken auf einen Blick",
+    "routesIntro": "Letzte Woche, von der besten zur schlechtesten: Umsatz jeder Strecke minus ihre Flugkosten (vor Crews, Leasing und Verwaltung), und wie voll ihre Flüge waren. {{losing}} von {{count}} Strecken verloren Geld.",
+    "routesAll": "Alle {{count}} Strecken zeigen",
+    "routesFewer": "Nur die besten und schlechtesten",
+    "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen."
   }
 }

@@ -12,6 +12,8 @@ export interface BarRow {
   href?: string;
   /** Good when positive (default) or when negative (costs). */
   goodUp?: boolean;
+  /** Something shown after the value (e.g. a second small bar). */
+  extra?: ReactNode;
 }
 
 /** Horizontal bars around a zero line: gains to the right in green, losses to the left in red. */
@@ -23,7 +25,7 @@ export function DivergingBars({ rows, label }: { rows: BarRow[]; label: string }
   const zero = anyNeg && anyPos ? 50 : anyNeg ? 100 : 0;
   const room = anyNeg && anyPos ? 50 : 100;
   return (
-    <ul className="dbars" aria-label={label}>
+    <ul className={`dbars${rows.some((r) => r.extra) ? ' dbars--extra' : ''}`} aria-label={label}>
       {rows.map((r) => {
         const w = (Math.abs(r.value) / max) * room;
         const good = (r.value >= 0) === (r.goodUp ?? true);
@@ -36,6 +38,7 @@ export function DivergingBars({ rows, label }: { rows: BarRow[]; label: string }
               <span className={`dbars__bar ${good ? 'dbars__bar--good' : 'dbars__bar--bad'}`} style={{ left: `${left}%`, width: `${Math.max(w, r.value ? 0.8 : 0)}%` }} />
             </span>
             <span className={`dbars__value mono ${good ? 'text--normal' : 'text--warning'}`}>{r.text}</span>
+            {r.extra}
           </li>
         );
       })}
@@ -141,5 +144,18 @@ export function Waterfall({ steps, totalLabel, format, label }: { steps: WaterSt
         <strong className={`dbars__value mono ${total >= 0 ? 'text--normal' : 'text--warning'}`}>{format(total)}</strong>
       </li>
     </ul>
+  );
+}
+
+/** A small bar 0–100 % (load factors): green from 75 %, amber from 55 %, red below. */
+export function ShareBar({ share, text }: { share: number; text: string }) {
+  const tone = share >= 0.75 ? 'hn__bar--ok' : share >= 0.55 ? 'hn__bar--caution' : 'hn__bar--short';
+  return (
+    <span className="sharebar">
+      <span className="hn__track">
+        <span className={`hn__bar ${tone}`} style={{ width: `${Math.min(100, share * 100)}%` }} />
+      </span>
+      <span className="mono small">{text}</span>
+    </span>
   );
 }
