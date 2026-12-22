@@ -6449,7 +6449,10 @@
     "routeMoneyNote": "Flugzeuge und Crews sind, was die Flugzeuge in der Woche kosten: das fällt an, ob sie diese Strecke fliegen oder nicht. Verwaltungskosten sind nicht aufgeteilt.",
     "flightShare": "Flüge pro Woche (je Richtung)",
     "trendResult": "Ergebnis, letzte 13 Wochen",
-    "trendWeek": "Woche ab {{date}} · über die Linien fahren oder tippen"
+    "trendWeek": "Woche ab {{date}} · über die Linien fahren oder tippen",
+    "lastReviewScores": "Wie die Ziele bei der letzten Prüfung abschnitten ({{date}})",
+    "lastReviewNote": "Jeder Balken ist die Bewertung des Ziels von −1 (weit darunter) bis +1 (klar darüber); die Prüfung rechnet sie gewichtet in das Vertrauen ein. Die Zahlen sind der gemessene Wert und das Ziel.",
+    "confidenceLine": "Vertrauen seit du CEO bist (gestrichelt: Warnung bei 40, Entlassung bei 20)"
   },
   "calendar": {
     "title": "Flottenkalender: die nächsten 12 Monate",

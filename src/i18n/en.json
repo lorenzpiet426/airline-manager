@@ -6449,7 +6449,10 @@
     "routeMoneyNote": "Aircraft and crews are what the aircraft cost for the week: they are paid whether or not they fly this route. Head office costs are not shared out.",
     "flightShare": "Flights a week (each way)",
     "trendResult": "Result, last 13 weeks",
-    "trendWeek": "Week from {{date}} · hover or tap the lines"
+    "trendWeek": "Week from {{date}} · hover or tap the lines",
+    "lastReviewScores": "How the targets scored at the last review ({{date}})",
+    "lastReviewNote": "Each bar is the target's score from −1 (far below) to +1 (well above); the review adds them, weighted, to the confidence. The numbers are what was measured and the goal.",
+    "confidenceLine": "Confidence since you became CEO (dashed: warning at 40, dismissal at 20)"
   },
   "calendar": {
     "title": "Fleet calendar: the next 12 months",

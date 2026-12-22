@@ -2101,6 +2101,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Route detail: each route card has a 13-week trend of result and load factor (`RouteTrend`); the route planner's
   forecast has the route's waterfall (revenue → cost lines → aircraft and crews) and a "flights a week" share bar of you
   vs each rival in their colours (`FlightShare`).
+- Board: confidence since becoming CEO as a step line rebuilt from reviews and events, with dashed warning (40) and
+  dismissal (20) lines (`ConfidenceLine`); the last review's score per target (−1 … +1) as diverging bars.
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

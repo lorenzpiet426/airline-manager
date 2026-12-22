@@ -7,6 +7,7 @@ import { MINUTES_PER_DAY, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { DivergingBars } from '../charts/Bars';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
@@ -108,6 +109,7 @@ function ConfidencePanel({ game, airline, board }: { game: GameState; airline: A
           </>
         )}
       </dl>
+      <ConfidenceLine board={board} now={game.time} />
       {honeymoon && board.dismissedAt === undefined && <p className="small text--info">{t('directors.honeymoon')}</p>}
       <p className="small muted">{t('directors.confidenceNote', { warning: WARNING_BELOW, dismiss: DISMISS_BELOW })}</p>
     </Panel>
@@ -116,6 +118,7 @@ function ConfidencePanel({ game, airline, board }: { game: GameState; airline: A
 
 function TargetsPanel({ game, airline, board }: { game: GameState; airline: Airline; board: Board }) {
   const { t } = useTranslation();
+  const { language } = useSettings();
   const fmt = useTargetFormat();
   const row = (target: BoardTarget) => {
     const value = measure(game, airline, board, target);
@@ -146,6 +149,25 @@ function TargetsPanel({ game, airline, board }: { game: GameState; airline: Airl
           <tbody>{board.targets.map(row)}</tbody>
         </table>
       </div>
+      {(() => {
+        const last = board.reviews.at(-1);
+        if (!last || last.results.length === 0) return null;
+        return (
+          <>
+            <span className="field__label">{t('charts.lastReviewScores', { date: formatGameDate(language, toDate(last.at), false) })}</span>
+            <DivergingBars
+              label={t('charts.lastReviewScores', { date: '' })}
+              rows={last.results.map((r) => ({
+                key: r.kind,
+                label: t(`directors.target.${r.kind}`),
+                value: r.score,
+                text: `${fmt(r.kind, r.value)} / ${fmt(r.kind, r.goal)}`,
+              }))}
+            />
+            <p className="small muted">{t('charts.lastReviewNote')}</p>
+          </>
+        );
+      })()}
       <p className="small muted">{t('directors.targetsNote')}</p>
     </Panel>
   );
@@ -248,5 +270,44 @@ function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
       )}
       <p className="small muted">{t('directors.careerNote')}</p>
     </Panel>
+  );
+}
+
+/**
+ * The board's confidence since you became CEO (2026-12-22), rebuilt from the reviews and events (each moved it by its
+ * delta), as a step line with the warning and dismissal lines.
+ */
+function ConfidenceLine({ board, now }: { board: Board; now: number }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const changes = [...board.reviews.map((r) => ({ at: r.at, delta: r.delta })), ...board.events.map((e) => ({ at: e.at, delta: e.delta }))].sort((a, b) => a.at - b.at);
+  if (changes.length === 0) return null;
+  // Walk back from today's value to the value before the first change.
+  let v = board.confidence;
+  for (let i = changes.length - 1; i >= 0; i--) v -= changes[i]!.delta;
+  const start = Math.min(board.since, changes[0]!.at);
+  const end = Math.max(now, changes.at(-1)!.at + 1);
+  const W = 300;
+  const H = 70;
+  const x = (at: number) => ((at - start) / (end - start)) * W;
+  const y = (c: number) => H - (Math.max(0, Math.min(100, c)) / 100) * H;
+  let d = `M0,${y(v)}`;
+  for (const c of changes) {
+    d += ` H${x(c.at)}`;
+    v += c.delta;
+    d += ` V${y(v)}`;
+  }
+  d += ` H${W}`;
+  return (
+    <figure className="conf-line">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('charts.confidenceLine')}>
+        <line x1="0" x2={W} y1={y(WARNING_BELOW)} y2={y(WARNING_BELOW)} className="conf-line__warn" />
+        <line x1="0" x2={W} y1={y(DISMISS_BELOW)} y2={y(DISMISS_BELOW)} className="conf-line__dismiss" />
+        <path d={d} className="conf-line__path" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <figcaption className="small muted">
+        {t('charts.confidenceLine')} · {formatGameDate(language, toDate(start), false)} – {formatGameDate(language, toDate(now), false)}
+      </figcaption>
+    </figure>
   );
 }
