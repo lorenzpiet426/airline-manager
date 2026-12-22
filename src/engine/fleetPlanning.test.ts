@@ -28,7 +28,7 @@ const real = buildRealAirlines(airlinesJson as never, networksJson as never, det
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
 
 /** A startup with one aircraft flying Vienna–Palma (an established route) and a head of fleet. */
-function airline(typeId: string, seats: number, builtYear: number, deps: number[], owned = false, fare = 0.9) {
+function airline(typeId: string, seats: number, builtYear: number, deps: number[], owned = false, fare = 0.9, dest = 'LEPA') {
   const state = createGame({ seed: 5, startYear: 2026, startTime: simTime(2026, 5, 4), timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' });
   const r = applyCommand(state, world, {
     type: 'FoundAirline',
@@ -49,7 +49,7 @@ function airline(typeId: string, seats: number, builtYear: number, deps: number[
   const open = applyCommand(state, world, {
     type: 'OpenRoute',
     airlineId,
-    payload: { destinationId: 'LEPA', aircraftId: '', frequency: 0, fareFactor: fare, flights: deps.map((dep) => ({ aircraftId: 'T1', dep, days: DAYS_ALL, groundMin: 40 })) },
+    payload: { destinationId: dest, aircraftId: '', frequency: 0, fareFactor: fare, flights: deps.map((dep) => ({ aircraftId: 'T1', dep, days: DAYS_ALL, groundMin: 40 })) },
   });
   expect(open.ok).toBe(true);
   state.routes[Object.keys(state.routes)[0]!]!.openedAt = 0;
@@ -171,10 +171,12 @@ describe('fleet planning (head of fleet)', () => {
   }, slow(480_000));
 
   it('several old aircraft of a kind: the head proposes a fleet plan order as a choice of types', () => {
-    const { state, airlineId, mg } = airline('A320', 170, 2003, [6 * 60, 12 * 60], true, 1);
+    // City routes: holiday routes such as Palma carry few business travellers since 2026-12-22, and renewing an old
+    // aircraft there pays a little less (leisure airlines keep old aircraft longer).
+    const { state, airlineId, mg } = airline('A320', 170, 2003, [6 * 60, 12 * 60], true, 1, 'LEBL');
     const type = getAircraftType('A320');
     // Three more old A320s, each with its own route.
-    for (const [id, dest] of [['T2', 'LEMG'], ['T3', 'LIRF'], ['T4', 'LFPG']] as const) {
+    for (const [id, dest] of [['T2', 'LEMD'], ['T3', 'LIRF'], ['T4', 'LFPG']] as const) {
       state.aircraft[id] = {
         id, typeId: 'A320', airlineId, registration: `OE-L${id}`, builtYear: 2003, seats: 170, cabin: economyCabin(type, 170), status: 'active', deliveryAt: 0, locationId: 'LOWW',
         owned: { price: 40_000_000, boughtAt: 0, residual: 4_000_000, writtenOffAt: simTime(2026, 1, 1) },
