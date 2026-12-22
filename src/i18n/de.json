@@ -600,6 +600,20 @@
       "mixed": "Gemischte Strecke"
     }
   },
+  "seatmap": {
+    "label": "Sitzplan der {{type}}: {{layout}}",
+    "editClass": "{{cls}} bearbeiten",
+    "border": "Grenze hinter {{cls}}: Reihen",
+    "freeRows_one": "{{count}} weitere Reihe passt",
+    "freeRows_other": "{{count}} weitere Reihen passen",
+    "classes": "Klassen",
+    "hint": "Tippe auf eine Klasse im Plan, um sie zu bearbeiten; ziehe den ⇔-Griff dahinter, um die Grenze Reihe für Reihe zu verschieben (die Economy dahinter füllt den Rest). G = Bordküche, WC = Toilette, Markierungen an den Wänden = Türen und Notausgänge.",
+    "legroom": "Beinfreiheit (Sitzabstand)",
+    "legroomHint": "Mehr Beinfreiheit = weniger Reihen; die Klasse dahinter füllt die übrige Länge.",
+    "soldTitle": "Verkaufte Sitze",
+    "sold": "{{cls}}: {{sold}} von {{seats}} verkauft",
+    "soldNote": "Verkaufte Sitze je Klasse, über die Kabine verteilt (die Fluggäste wählen ihre Plätze beim Check-in)."
+  },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
     "notYet": "Die Airline flog in diesem Jahr noch nicht.",
@@ -4088,7 +4102,12 @@
       "twoLong": "Langstrecke",
       "threeLong": "3 Klassen",
       "fourLong": "4 Klassen"
-    }
+    },
+    "design": "Layout im Sitzplan entwerfen",
+    "edit": "Bearbeiten",
+    "saveNew": "Als Standardlayout speichern",
+    "saveChanges": "Änderungen speichern",
+    "editNote": "Flugzeuge mit diesem Layout behalten ihre Kabine, bis sie umgebaut werden (Ändern auf der Flottenkarte oder beim nächsten großen Check)."
   },
   "committee": {
     "title": "Managementsitzung",

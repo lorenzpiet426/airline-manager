@@ -89,7 +89,7 @@ export const rowsOf = (type: AircraftType, s: Pick<CabinSection, 'product' | 'se
   Math.ceil(s.seats / Math.max(1, abreast(type, s.product)));
 
 /** A divider (bulkhead, galley or closet) behind a class; European business only has a movable curtain. */
-const dividerIn = (s: Pick<CabinSection, 'product'>): number => (s.product === 'euro' ? 0 : CLASS_DIVIDER_IN);
+export const dividerIn = (s: Pick<CabinSection, 'product'>): number => (s.product === 'euro' ? 0 : CLASS_DIVIDER_IN);
 
 /** Inches the layout takes (rows × pitch, plus dividers between classes). */
 export function usedLengthIn(type: AircraftType, cabin: CabinLayout): number {

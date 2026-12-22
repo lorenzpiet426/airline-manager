@@ -11,7 +11,7 @@ import {
 import { bookingOf, bucketsOf, limitOf } from "../../engine/bookings";
 import { pairBlocks } from "../../engine/schedule";
 import { lineNumber } from "../../engine/occ";
-import type { Airline, GameState, OpsFlight } from "../../engine/state";
+import type { Airline, CabinClass, GameState, OpsFlight } from "../../engine/state";
 import {
   MINUTES_PER_DAY,
   startOfDay,
@@ -30,6 +30,7 @@ import { lfClass } from "./NetworkScreen";
 import { useWxText } from "../game/Weather";
 import { RichText } from "../help/Term";
 import { TravellerMixBar } from "../components/TravellerMixBar";
+import { SeatMap } from "../fleet/SeatMap";
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
@@ -417,6 +418,8 @@ function FlightView({
           )}
         </Panel>
 
+        <SeatsSold game={game} f={f} />
+
         <Panel
           title={t("flight.rotation", {
             registration: aircraft?.registration ?? "",
@@ -703,5 +706,42 @@ export function FlightsScreen() {
         />
       </Panel>
     </div>
+  );
+}
+
+/** The flight's seat map with the seats sold per class (2026-12-22): flown flights their passengers, upcoming ones their
+ * bookings so far (award and tour-operator seats count as taken). */
+function SeatsSold({ game, f }: { game: GameState; f: OpsFlight }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const aircraft = f.wet ? undefined : game.aircraft[f.aircraftId];
+  if (!aircraft || f.status === "cancelled") return null;
+  const type = getAircraftType(aircraft.typeId);
+  if (type.payloadT !== undefined) return null;
+  const rec = f.econ ? undefined : bookingOf(game, f.pairId, f.dir, f.dep);
+  const sold: Partial<Record<CabinClass, number>> = {};
+  for (const c of CLASSES) {
+    if (f.econ) {
+      const k = f.econ.classes[c];
+      if (k) sold[c] = k.pax;
+    } else if (rec) {
+      const n = Object.values(rec.sold[c] ?? {}).reduce((a, b) => a + b, 0) + (c === "Y" ? (rec.awards ?? 0) + (rec.block ?? 0) : 0);
+      if (n > 0) sold[c] = n;
+    }
+  }
+  if (!Object.keys(sold).length) return null;
+  return (
+    <Panel title={t("seatmap.soldTitle")} code="SEAT" className="panel--wide">
+      <SeatMap type={type} cabin={aircraft.cabin} sold={sold} seed={`${f.pairId}|${f.dir}|${f.dep}`} />
+      <p className="seatmap-legend mono">
+        {aircraft.cabin.map((sec) => (
+          <span key={sec.cls}>
+            <span className={`cls-dot cls-dot--${sec.cls}`} aria-hidden="true" />{" "}
+            {t("seatmap.sold", { cls: t(`cabin.class.${sec.cls}`), sold: formatNumber(language, Math.round(Math.min(sec.seats, sold[sec.cls] ?? 0))), seats: formatNumber(language, sec.seats) })}
+          </span>
+        ))}
+      </p>
+      <p className="small muted">{t("seatmap.soldNote")}</p>
+    </Panel>
   );
 }

@@ -3892,3 +3892,50 @@ span + .wx-possible { margin-left: 4px; }
 .tmix__chip--holiday { color: var(--pax-leisure); }
 .tmix__chip--connecting { color: var(--pax-transfer); }
 .tmix__chip--mixed { color: var(--text-dim); }
+
+/* Seat map (2026-12-22) */
+.cls-fill--F { fill: var(--cls-f); }
+.cls-fill--J { fill: var(--cls-j); }
+.cls-fill--W { fill: var(--cls-w); }
+.cls-fill--Y { fill: var(--cls-y); }
+.seatmap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; max-width: 100%; touch-action: pan-x; }
+.seatmap svg { display: block; height: auto; user-select: none; }
+.seatmap__hull { fill: var(--panel-header); stroke: var(--line-strong); stroke-width: 1.2; }
+.seatmap__floor { fill: var(--bg-raised); }
+.seatmap__area { fill: transparent; }
+.seatmap__area--tap { cursor: pointer; }
+.seatmap__area--tap:hover { fill: color-mix(in srgb, var(--accent) 7%, transparent); }
+.seatmap__area--selected { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 1.5; }
+.seatmap__area:focus-visible { outline: none; stroke: var(--accent); stroke-width: 2; }
+.seatmap__cushion { stroke: color-mix(in srgb, var(--bg) 40%, transparent); stroke-width: 0.6; }
+.seatmap__back { fill: color-mix(in srgb, var(--bg) 35%, transparent); }
+.seatmap__seat--free .seatmap__cushion { fill: transparent; stroke: var(--text-faint); stroke-width: 0.8; }
+.seatmap__seat--free .seatmap__back { fill: transparent; }
+.seatmap__seat--blocked .seatmap__cushion { fill: var(--bg-raised); stroke: var(--text-faint); stroke-dasharray: 2 1.5; }
+.seatmap__seat--blocked .seatmap__back { fill: transparent; }
+.seatmap__monument { fill: var(--line); stroke: var(--line-strong); stroke-width: 0.8; }
+.seatmap__monument--lav { fill: color-mix(in srgb, var(--cyan) 14%, var(--line)); }
+.seatmap__monument--divider { fill: var(--line-strong); }
+.seatmap__mlabel { font: 600 8px var(--font-mono, monospace); fill: var(--text-dim); text-anchor: middle; }
+.seatmap__curtain { stroke: var(--text-dim); stroke-width: 1; stroke-dasharray: 3 2; }
+.seatmap__free { fill: color-mix(in srgb, var(--green) 8%, transparent); stroke: var(--green); stroke-dasharray: 3 3; stroke-width: 0.8; }
+.seatmap__over { fill: color-mix(in srgb, var(--red) 22%, transparent); stroke: var(--red); stroke-width: 1; }
+.seatmap__freelabel { font: 9px var(--font-mono, monospace); fill: var(--green); text-anchor: middle; }
+.seatmap__rownum { font: 8px var(--font-mono, monospace); fill: var(--text-faint); text-anchor: middle; }
+.seatmap__exit line { stroke: var(--amber); stroke-width: 3; }
+.seatmap__exit--overwing line { stroke-width: 2; }
+.seatmap__handle { cursor: ew-resize; touch-action: none; }
+.seatmap__handle:focus-visible { outline: none; }
+.seatmap__handle:focus-visible .seatmap__grip { stroke: var(--text); stroke-width: 2; }
+.seatmap__handlehit { fill: transparent; }
+.seatmap__handleline { stroke: var(--accent); stroke-width: 2; }
+.seatmap__grip { fill: var(--accent); }
+.seatmap__griptext { font: 700 9px sans-serif; fill: var(--accent-ink); text-anchor: middle; pointer-events: none; }
+.seatmap--dragging { cursor: ew-resize; }
+.cabin-designer { display: grid; gap: 10px; min-width: 0; }
+.cabin-designer__classes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cabin-designer__toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cabin-designer__toggle--on { border-color: var(--accent); }
+.cabin-designer__panel { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg-raised); }
+.cabin-designer__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.seatmap-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.85em; }

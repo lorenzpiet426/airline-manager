@@ -708,6 +708,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | **Business and leisure passengers shown**: every flight and route records its business travellers, leisure travellers (holidays, visiting family; award and tour-operator seats too) and connecting passengers with their ticket revenue; shown as a bar with counts, shares and average fares (+ a one-line hint: business / holiday / connecting / mixed route) on route cards, flight pages, the route planner's forecast and the week in review | Owner: "what about adding business and leisure passenger details?"; the model and booking system always used the three groups but never showed them |
 | 2026-12-22 | **Fewer business travellers on holiday routes**: 104 resort airports rated 0…1 (`src/data/resorts.ts`); a route touching one has 1 − 0.8 × rating of the usual business share (min 3 %): Vienna–Palma 24 → 7 %, Tenerife 24 → 5 %, Málaga 24 → 13 %, business routes unchanged | Owner: "Yes, fix it" after the new bar showed holiday routes with 24–32 % business travellers (real ≈ 3–10 %) |
 | 2026-12-22 | **The business/leisure split at work**: route type chip (business / holiday / connecting / mixed, by the business share of *local* passengers; connecting from 50 % transfers) with sort and filter on Routes; the head of revenue proposes **fares per flight** from each flight's business share (1 + k × (flight − route share), k 0.5/1/2, ±20 %; every 12 weeks per route, detailed scheduling only; 'flightFares' decided within limits); the week in review flags routes that **lost business travellers** (share −8 points and −20 %) | Owner chose "put the business/leisure split to work"; per-flight fares existed since 2026-10-30 but no manager proposed them |
+| 2026-12-22 | **Seat maps**: cabins drawn from above in each product's real arrangement (3-3, 1-2-1 …) with row numbers, galleys, toilets, dividers, doors and exits, legroom to scale; in the cabin editor and the standard layouts a class is tapped to edit it (seat, legroom slider, rows) and the border behind it dragged a row at a time (the last class takes up the rest); flight pages show the seats sold per class | Owner: "a more interactive seat layout picker where you can see the seat map"; chose realistic cabin, drag + tap + slider, editor + layouts + flight page |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2067,6 +2068,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 149 (seat maps) ✅
+- `src/engine/seatMap.ts` (pure): `seatGroups` (blocks between aisles per product and seats across), `seatMap` (rows with
+  numbers, position, blocked middle seats in European business; galleys/toilets at both ends, dividers or a curtain
+  between classes, doors and over-wing exits, free length), edits `refillLast`, `withRows`, `withPitch` (the last class
+  takes up or gives back the length, within the exit limit). `dividerIn` now exported from cabins.ts. Test `seatMap.test.ts`.
+- `src/ui/fleet/SeatMap.tsx` (SVG, nose left; tap a class, drag the ⇔ border handle or arrow keys; `sold` colours seats sold
+  per class in a stable scattered order), `CabinDesigner.tsx` (presets, class switches, map, panel for the tapped class:
+  seat, legroom slider, rows; `Comfort`, `classesFor` moved here). CabinEditor uses it; Layouts: "Design a layout on the
+  seat map" and Edit per layout (`SetLayout`); FlightScreen "Seats sold" (flown = passengers, upcoming = bookings + award
+  and tour-operator seats). Texts `seatmap.*`, `layouts.design/edit/saveNew/saveChanges/editNote` (EN/DE).
 
 ### 2026-12-22 — Session 148 (the business/leisure split at work) ✅
 - `travellerMix.ts` `localBusinessShare`, `routeCharacter` (connecting ≥ 50 % transfers, business ≥ 30 % / holiday

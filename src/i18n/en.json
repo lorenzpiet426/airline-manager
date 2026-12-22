@@ -600,6 +600,20 @@
       "mixed": "Mixed route"
     }
   },
+  "seatmap": {
+    "label": "Seat map of the {{type}}: {{layout}}",
+    "editClass": "Edit {{cls}}",
+    "border": "Border behind {{cls}}: rows",
+    "freeRows_one": "{{count}} more row fits",
+    "freeRows_other": "{{count}} more rows fit",
+    "classes": "Classes",
+    "hint": "Tap a class on the map to edit it; drag the ⇔ handle behind it to move the border a row at a time (economy behind takes up the rest). G = galley, WC = toilet, marks on the walls = doors and exits.",
+    "legroom": "Legroom (seat pitch)",
+    "legroomHint": "More legroom = fewer rows; the class behind takes up the length left.",
+    "soldTitle": "Seats sold",
+    "sold": "{{cls}}: {{sold}} of {{seats}} sold",
+    "soldNote": "Seats sold per class, spread over the cabin (passengers choose their seats at check-in)."
+  },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
     "notYet": "The airline wasn't flying yet in that year.",
@@ -4088,7 +4102,12 @@
       "twoLong": "Long-haul",
       "threeLong": "3-class",
       "fourLong": "4-class"
-    }
+    },
+    "design": "Design a layout on the seat map",
+    "edit": "Edit",
+    "saveNew": "Save as a standard layout",
+    "saveChanges": "Save changes",
+    "editNote": "Aircraft already in this layout keep their cabin until they are refitted (Change on the fleet card, or with the next heavy check)."
   },
   "committee": {
     "title": "Management meeting",
