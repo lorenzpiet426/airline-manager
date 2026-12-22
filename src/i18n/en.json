@@ -28,6 +28,7 @@
     "investments": "Other airlines",
     "alliances": "Alliances",
     "business": "Business model",
+    "product": "Product",
     "group": "Group",
     "charter": "Charter",
     "cargo": "Cargo",
@@ -42,7 +43,7 @@
     "hub": "Hub & bases",
     "rules": "Slots & rights",
     "acquire": "Get aircraft",
-    "maintenance": "Cabins & maintenance",
+    "maintenance": "Maintenance",
     "crews": "Crews",
     "week": "Week in review"
   },
@@ -646,7 +647,7 @@
       "included": "Included",
       "sold": "Sold as an extra"
     },
-    "loungeSettings": "Lounge settings (Hub & bases)",
+    "loungeSettings": "Your own lounges: below",
     "note": "“usual” = what your kind of airline typically offers. Below what passengers of your kind of airline expect (e.g. no fast track in business at a network airline) costs more rating than the same step up earns.",
     "usual": "usual"
   },
@@ -3918,7 +3919,8 @@
       "flagship": "flagship"
     },
     "buildCost": "Building: {{cost}} · running: {{run}} a year · opens in {{months}} months.",
-    "build": "Build lounge"
+    "build": "Build lounge",
+    "loungeMoved": "Your lounges are now on the Product screen (On the ground)."
   },
   "bases": {
     "tab": "Bases",
@@ -4972,11 +4974,6 @@
           "what": "Checks planned for each aircraft and your own hangar.",
           "check": "now and then: heavy checks take an aircraft away for weeks, best in the quiet season."
         },
-        "cabins": {
-          "title": "Cabin layouts",
-          "what": "Your standard seat layouts per aircraft type.",
-          "check": "when a new aircraft type joins or passengers rate a class badly."
-        },
         "livery": {
           "title": "Livery",
           "what": "Design the colours your aircraft wear.",
@@ -4992,6 +4989,11 @@
           "title": "Business model",
           "what": "Network, regional, leisure or low-cost, and the levers behind it (fees, seats, service).",
           "check": "if you keep losing money next to cheaper rivals."
+        },
+        "product": {
+          "title": "Product",
+          "what": "Cabins, meals, Wi-Fi, ground and onboard extras, lounges and routes with their own product, with your brand and what pulls it down.",
+          "check": "every month or two, and when the brand falls or the head of product proposes something."
         },
         "loyalty": {
           "title": "Loyalty programme",
@@ -5592,6 +5594,12 @@
         "read": "Each lever (fees for bags or seats, seat density, service, sales channels…) changes costs, [[ancillary|extras]] and how passengers see you. The summary shows what your levers add up to.",
         "next": "If you lose money next to low-cost rivals, compare what another model would earn before switching."
       },
+      "product": {
+        "what": "Everything passengers see and buy: cabin layouts, meals and kits, Wi-Fi and entertainment, ground and onboard [[ancillary|extras]], your own lounges, and routes with their own product.",
+        "read": "Overview: your brand, what pulls it down, how many settings differ from what your kind of airline usually offers, and the money extras bring in. Each tab holds one part; \"(usual)\" marks the normal choice.",
+        "good": "A brand that holds or rises, every aircraft in a standard layout, extras that earn more than the rating they cost.",
+        "next": "Look at what pulls the brand down; try a change on one tab and watch the next weeks; let the head of product propose changes."
+      },
       "loyalty": {
         "what": "Your [[ffp|frequent-flyer programme]]: members, tiers, points and what it costs.",
         "read": "Members choose you more often; points they collect are a debt until they fly on award seats.",
@@ -5694,7 +5702,7 @@
         "next": "Raise fares or cut cheap seats on full routes; lower them where flights leave half empty."
       },
       "hub": {
-        "what": "Your stations: [[transfer|connecting passengers]] at the hub, gates and lounges, and crew [[base|bases]] away from the hub.",
+        "what": "Your stations: [[transfer|connecting passengers]] at the hub, gates, and crew [[base|bases]] away from the hub. Lounges are on the Product screen.",
         "read": "Connections: arrivals above, departures below, per hour; good [[wave|waves]] show arrivals just before departures. Gates and lounges: aircraft on the ground against your gates. Bases: each station with its aircraft and routes.",
         "good": "Arrivals and departures in waves, most aircraft at contact gates, a lounge where many business travellers fly.",
         "next": "Retime flights to fit the waves; rent gates or build a lounge as the hub grows; open a base for routes that don't start at the hub."
@@ -5712,10 +5720,10 @@
         "next": "After leasing or buying, check Crews: hiring and type ratings take weeks."
       },
       "maintenance": {
-        "what": "Keeping aircraft flying: the check plan (A, C and D checks), your own hangar, and the cabin layouts you use per aircraft type.",
-        "read": "Maintenance: each aircraft's next checks and when it is out of service; move heavy checks to the quiet season. Cabins: your standard layouts and which aircraft still have another airline's cabin.",
-        "good": "Heavy checks in winter, never two aircraft of the same type out at once, every aircraft in a standard layout.",
-        "next": "Move checks that fall into summer; refit non-standard cabins with the next heavy check (it costs no extra days)."
+        "what": "Keeping aircraft flying: the check plan (A, C and D checks) and your own hangar. Cabin layouts are on the Product screen.",
+        "read": "Each aircraft's next checks and when it is out of service; move heavy checks to the quiet season.",
+        "good": "Heavy checks in winter, never two aircraft of the same type out at once.",
+        "next": "Move checks that fall into summer; refits of non-standard cabins go with the next heavy check (no extra days)."
       },
       "crews": {
         "what": "Your pilots and cabin crew per base, against what the timetable needs, plus wage agreements with the unions.",
@@ -6324,5 +6332,44 @@
     "withSeatFees": "Sold with your seat fees",
     "notYet": "Not yet offered by anyone",
     "note": "Money from these extras is counted in the extras line of the accounts. The head of product looks at them together with the ground extras in April, August and December."
+  },
+  "product": {
+    "tab": {
+      "overview": "Overview",
+      "cabins": "Cabins",
+      "onboard": "On board",
+      "ground": "On the ground",
+      "routes": "By route"
+    },
+    "intro": "Everything passengers see and buy: seats, meals, Wi-Fi, extras, lounges. \"Usual\" means what your kind of airline normally offers; the game counts only what you change from that.",
+    "overviewTitle": "Your product",
+    "row": {
+      "cabins": "Cabins",
+      "cabinsValue": "{{layouts}} standard layouts · {{other}} aircraft not in one",
+      "onboard": "Service and extras on board",
+      "aircraft": "Wi-Fi and entertainment",
+      "aircraftValue": "{{count}} aircraft fitted differently from usual",
+      "ground": "Ground and travel extras",
+      "lounges": "Own lounges",
+      "routes": "Routes with their own product",
+      "changes": "{{count}} settings differ from the usual",
+      "usual": "as usual for your kind of airline",
+      "none": "none"
+    },
+    "extrasWeek": "Extras sold last week",
+    "serviceWeek": "Service costs last week",
+    "head": "Head of product",
+    "headValue": "{{name}} ({{stars}} ★)",
+    "noHead": "none: hire one in Management",
+    "waiting": "{{count}} proposals waiting",
+    "brandTitle": "Brand and ratings",
+    "drags": "What pulls the brand down most (rating points per passenger):",
+    "loungesIntro": "Your own lounges at the hub and bases: business, first and frequent flyers use them instead of a contract lounge paid per visit.",
+    "routesTitle": "Product by route",
+    "routesIntro": "Busiest routes first. A route can have its own meals and amenity kits, e.g. a better meal on a business route or a simpler one on holiday routes; anything not set follows the airline's service.",
+    "onlyOwn": "Only routes with their own product",
+    "noRoutes": "No routes to show.",
+    "paxWeek": "{{pax}} passengers last week",
+    "cabinsMoved": "Cabin layouts are now on the Product screen."
   }
 }

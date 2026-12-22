@@ -28,6 +28,7 @@
     "investments": "Andere Airlines",
     "alliances": "Allianzen",
     "business": "Geschäftsmodell",
+    "product": "Produkt",
     "group": "Konzern",
     "charter": "Charter",
     "cargo": "Fracht",
@@ -42,7 +43,7 @@
     "hub": "Drehkreuz & Basen",
     "rules": "Slots & Rechte",
     "acquire": "Flugzeuge holen",
-    "maintenance": "Kabinen & Wartung",
+    "maintenance": "Wartung",
     "crews": "Crews",
     "week": "Wochenrückblick"
   },
@@ -646,7 +647,7 @@
       "included": "Inklusive",
       "sold": "Als Extra verkauft"
     },
-    "loungeSettings": "Lounge-Einstellungen (Hub & Basen)",
+    "loungeSettings": "Eigene Lounges: weiter unten",
     "note": "„üblich“ = was deine Art von Airline normalerweise anbietet. Weniger als Fluggäste deiner Art von Airline erwarten (z. B. kein Fast Track in der Business einer Netzwerk-Airline) kostet mehr Bewertung, als der gleiche Schritt nach oben bringt.",
     "usual": "üblich"
   },
@@ -3918,7 +3919,8 @@
       "flagship": "Flagship"
     },
     "buildCost": "Bau: {{cost}} · Betrieb: {{run}} pro Jahr · öffnet in {{months}} Monaten.",
-    "build": "Lounge bauen"
+    "build": "Lounge bauen",
+    "loungeMoved": "Deine Lounges sind jetzt im Bildschirm Produkt (Am Boden)."
   },
   "bases": {
     "tab": "Basen",
@@ -4972,11 +4974,6 @@
           "what": "Geplante Checks je Flugzeug und dein eigener Hangar.",
           "check": "ab und zu: schwere Checks nehmen ein Flugzeug für Wochen weg, am besten in der ruhigen Saison."
         },
-        "cabins": {
-          "title": "Kabinen",
-          "what": "Deine Standard-Sitzpläne je Flugzeugtyp.",
-          "check": "wenn ein neuer Typ dazukommt oder Passagiere eine Klasse schlecht bewerten."
-        },
         "livery": {
           "title": "Bemalung",
           "what": "Gestalte die Farben deiner Flugzeuge.",
@@ -4992,6 +4989,11 @@
           "title": "Geschäftsmodell",
           "what": "Netzwerk, Regional, Ferien oder Billig, und die Hebel dahinter (Gebühren, Sitze, Service).",
           "check": "wenn du neben billigeren Konkurrenten dauernd Geld verlierst."
+        },
+        "product": {
+          "title": "Produkt",
+          "what": "Kabinen, Essen, WLAN, Extras am Boden und an Bord, Lounges und Strecken mit eigenem Produkt, dazu deine Marke und was sie nach unten zieht.",
+          "check": "alle ein, zwei Monate und wenn die Marke fällt oder der Produktchef etwas vorschlägt."
         },
         "loyalty": {
           "title": "Vielfliegerprogramm",
@@ -5592,6 +5594,12 @@
         "read": "Jeder Hebel (Gebühren für Gepäck oder Sitze, Sitzabstand, Service, Vertriebswege …) ändert Kosten, [[ancillary|Zusatzerlöse]] und wie Passagiere dich sehen. Die Zusammenfassung zeigt, was deine Hebel ergeben.",
         "next": "Verlierst du neben Billigairlines Geld, vergleiche vor einem Wechsel, was ein anderes Modell verdienen würde."
       },
+      "product": {
+        "what": "Alles, was Passagiere sehen und kaufen: Kabinen-Layouts, Essen und Kits, WLAN und Unterhaltung, [[ancillary|Extras]] am Boden und an Bord, deine eigenen Lounges und Strecken mit eigenem Produkt.",
+        "read": "Überblick: deine Marke, was sie nach unten zieht, wie viele Einstellungen vom Üblichen deiner Art von Airline abweichen und was die Extras einbringen. Jeder Reiter enthält einen Teil; „(üblich)“ markiert die normale Wahl.",
+        "good": "Eine Marke, die hält oder steigt, jedes Flugzeug im Standard-Layout, Extras, die mehr einbringen als sie an Bewertung kosten.",
+        "next": "Schau, was die Marke nach unten zieht; probier eine Änderung in einem Reiter und beobachte die nächsten Wochen; lass den Produktchef Änderungen vorschlagen."
+      },
       "loyalty": {
         "what": "Dein [[ffp|Vielfliegerprogramm]]: Mitglieder, Stufen, Punkte und Kosten.",
         "read": "Mitglieder wählen dich öfter; ihre gesammelten Punkte sind eine Schuld, bis sie auf Prämiensitzen fliegen.",
@@ -5694,7 +5702,7 @@
         "next": "Auf vollen Strecken Preise rauf oder billige Sitze kürzen; wo Flüge halb leer fliegen, Preise runter."
       },
       "hub": {
-        "what": "Deine Stationen: [[transfer|Umsteiger]] am Drehkreuz, Gates und Lounges, und Crew-[[base|Basen]] außerhalb des Drehkreuzes.",
+        "what": "Deine Stationen: [[transfer|Umsteiger]] am Drehkreuz, Gates und Crew-[[base|Basen]] außerhalb des Drehkreuzes. Die Lounges sind im Bildschirm Produkt.",
         "read": "Umsteigen: Ankünfte oben, Abflüge unten, je Stunde; gute [[wave|Wellen]] zeigen Ankünfte kurz vor den Abflügen. Gates und Lounges: Flugzeuge am Boden gegen deine Gates. Basen: jede Station mit ihren Flugzeugen und Strecken.",
         "good": "Ankünfte und Abflüge in Wellen, die meisten Flugzeuge an Gebäude-Gates, eine Lounge, wo viele Geschäftsreisende fliegen.",
         "next": "Flüge in die Wellen legen; mit wachsendem Drehkreuz Gates mieten oder eine Lounge bauen; eine Basis für Strecken eröffnen, die nicht am Drehkreuz beginnen."
@@ -5712,10 +5720,10 @@
         "next": "Nach dem Leasen oder Kaufen Crews prüfen: Einstellen und Musterberechtigungen dauern Wochen."
       },
       "maintenance": {
-        "what": "Flugzeuge in der Luft halten: der Check-Plan (A-, C- und D-Checks), deine eigene Halle und die Kabinen-Layouts je Flugzeugtyp.",
-        "read": "Wartung: die nächsten Checks jedes Flugzeugs und wann es ausfällt; schwere Checks in die ruhige Saison legen. Kabinen: deine Standard-Layouts und welche Flugzeuge noch die Kabine einer anderen Airline haben.",
-        "good": "Schwere Checks im Winter, nie zwei Flugzeuge desselben Typs gleichzeitig weg, jedes Flugzeug im Standard-Layout.",
-        "next": "Checks aus dem Sommer verschieben; fremde Kabinen mit dem nächsten schweren Check umbauen (kostet keine zusätzlichen Tage)."
+        "what": "Flugzeuge in der Luft halten: der Check-Plan (A-, C- und D-Checks) und deine eigene Halle. Die Kabinen-Layouts sind im Bildschirm Produkt.",
+        "read": "Die nächsten Checks jedes Flugzeugs und wann es ausfällt; schwere Checks in die ruhige Saison legen.",
+        "good": "Schwere Checks im Winter, nie zwei Flugzeuge desselben Typs gleichzeitig weg.",
+        "next": "Checks aus dem Sommer verschieben; Umbauten fremder Kabinen laufen mit dem nächsten schweren Check (keine zusätzlichen Tage)."
       },
       "crews": {
         "what": "Deine Piloten und Flugbegleiter je Basis gegen den Bedarf des Flugplans, dazu die Tarifverträge mit den Gewerkschaften.",
@@ -6324,5 +6332,44 @@
     "withSeatFees": "Mit deinen Sitzplatzgebühren verkauft",
     "notYet": "Bietet noch niemand an",
     "note": "Das Geld aus diesen Extras steht in der Zeile Zusatzerlöse der Abrechnung. Der Produktchef schaut sie sich zusammen mit den Extras am Boden im April, August und Dezember an."
+  },
+  "product": {
+    "tab": {
+      "overview": "Überblick",
+      "cabins": "Kabinen",
+      "onboard": "An Bord",
+      "ground": "Am Boden",
+      "routes": "Nach Strecke"
+    },
+    "intro": "Alles, was Passagiere sehen und kaufen: Sitze, Essen, WLAN, Extras, Lounges. „Üblich“ heißt, was deine Art von Airline normalerweise bietet; das Spiel zählt nur, was du davon änderst.",
+    "overviewTitle": "Dein Produkt",
+    "row": {
+      "cabins": "Kabinen",
+      "cabinsValue": "{{layouts}} Standard-Layouts · {{other}} Flugzeuge in keinem",
+      "onboard": "Service und Extras an Bord",
+      "aircraft": "WLAN und Unterhaltung",
+      "aircraftValue": "{{count}} Flugzeuge anders ausgestattet als üblich",
+      "ground": "Extras am Boden und auf der Reise",
+      "lounges": "Eigene Lounges",
+      "routes": "Strecken mit eigenem Produkt",
+      "changes": "{{count}} Einstellungen weichen vom Üblichen ab",
+      "usual": "wie üblich für deine Art von Airline",
+      "none": "keine"
+    },
+    "extrasWeek": "Verkaufte Extras letzte Woche",
+    "serviceWeek": "Servicekosten letzte Woche",
+    "head": "Produktchef",
+    "headValue": "{{name}} ({{stars}} ★)",
+    "noHead": "keiner: stell einen im Management ein",
+    "waiting": "{{count}} Vorschläge warten",
+    "brandTitle": "Marke und Bewertungen",
+    "drags": "Was die Marke am meisten nach unten zieht (Bewertungspunkte pro Passagier):",
+    "loungesIntro": "Deine eigenen Lounges am Drehkreuz und an den Basen: Business, First und Vielflieger nutzen sie statt einer Vertragslounge, die pro Besuch kostet.",
+    "routesTitle": "Produkt nach Strecke",
+    "routesIntro": "Die meistgeflogenen Strecken zuerst. Eine Strecke kann eigenes Essen und eigene Amenity Kits haben, z. B. ein besseres Essen auf einer Geschäftsstrecke oder ein einfacheres auf Ferienstrecken; was nicht gesetzt ist, folgt dem Service der Airline.",
+    "onlyOwn": "Nur Strecken mit eigenem Produkt",
+    "noRoutes": "Keine Strecken.",
+    "paxWeek": "{{pax}} Passagiere letzte Woche",
+    "cabinsMoved": "Die Kabinen-Layouts sind jetzt im Bildschirm Produkt."
   }
 }

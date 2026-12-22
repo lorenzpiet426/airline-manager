@@ -1,5 +1,5 @@
-import { AircraftOnboard, OnboardService } from "../fleet/Onboard";
-import { AircraftLayout, LayoutsTab } from "../fleet/Layouts";
+import { AircraftOnboard } from "../fleet/Onboard";
+import { AircraftLayout } from "../fleet/Layouts";
 import { NoiseFacts } from '../fleet/NoiseFacts';
 import { EngineFacts } from '../fleet/EngineFacts';
 import { awayTails, lineNumber, linesOf, unavailable } from "../../engine/occ";
@@ -51,15 +51,13 @@ import { CrewTab } from "../fleet/Crews";
 /** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
 export type FleetPage = "fleet" | "acquire" | "maintenance" | "crews";
 type AcquireTab = "market" | "buy" | "order";
-type MaintTab = "maint" | "cabins";
 /** Where the old tab links (#/fleet?tab=…) lead now. */
 const OLD_TABS: Record<string, [FleetPage, string?]> = {
   crew: ["crews"],
   market: ["acquire", "market"],
   buy: ["acquire", "buy"],
   order: ["acquire", "order"],
-  maint: ["maintenance", "maint"],
-  cabins: ["maintenance", "cabins"],
+  maint: ["maintenance"],
 };
 
 /** In a check or grounded by a failure right now (the card shows a maintenance chip instead of the location). */
@@ -76,15 +74,18 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
   // Links can still open an old tab (#/fleet?tab=crew): send them to the screen that has it now.
   const wanted = useRouteParam("tab");
   useEffect(() => {
+    // Cabins moved to the Product screen (2026-12-22).
+    if ((page === "fleet" || page === "maintenance") && wanted === "cabins") {
+      window.location.replace(hrefFor("product", { tab: "cabins" }));
+      return;
+    }
     if (page !== "fleet" || !wanted || !OLD_TABS[wanted]) return;
     const [to, sub] = OLD_TABS[wanted]!;
     window.location.replace(hrefFor(to, sub ? { tab: sub } : undefined));
   }, [page, wanted]);
   const [acquireTab, setAcquireTab] = useState<AcquireTab>("market");
-  const [maintTab, setMaintTab] = useState<MaintTab>("maint");
   useEffect(() => {
     if (page === "acquire" && (wanted === "market" || wanted === "buy" || wanted === "order")) setAcquireTab(wanted);
-    if (page === "maintenance" && (wanted === "maint" || wanted === "cabins")) setMaintTab(wanted);
   }, [page, wanted]);
   const world = useGameWorld();
   const hubRunway = airline
@@ -152,23 +153,10 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
         </>
       ) : page === "maintenance" ? (
         <>
-          <Segmented<MaintTab>
-            label={title}
-            value={maintTab}
-            options={[
-              { value: "maint", label: t("fleet.tabMaint") },
-              { value: "cabins", label: t("layouts.tab") },
-            ]}
-            onChange={setMaintTab}
-          />
-          {maintTab === "maint" ? (
-            <MaintenanceTab game={game} airline={airline} />
-          ) : (
-            <>
-              <LayoutsTab game={game} airline={airline} />
-              <OnboardService game={game} airline={airline} />
-            </>
-          )}
+          <p className="small muted">
+            {t("product.cabinsMoved")} <a href={hrefFor("product", { tab: "cabins" })}>{t("nav.product")} →</a>
+          </p>
+          <MaintenanceTab game={game} airline={airline} />
         </>
       ) : (
         <CrewTab game={game} airline={airline} />

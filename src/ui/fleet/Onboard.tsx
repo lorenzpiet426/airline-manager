@@ -17,7 +17,10 @@ import { Panel } from '../components/Panel';
 const T: Record<Band, number> = { short: 0, medium: 0.5, long: 1 };
 
 /** Meals, drinks, kits and bedding for the whole airline, and the fleet's Wi-Fi and entertainment (2026-12-13). */
-export function OnboardService({ game, airline }: { game: GameState; airline: Airline }) {
+export type OnboardPart = 'meals' | 'ground' | 'sales' | 'fleet';
+const ALL_PARTS: readonly OnboardPart[] = ['meals', 'ground', 'sales', 'fleet'];
+
+export function OnboardService({ game, airline, parts = ALL_PARTS }: { game: GameState; airline: Airline; parts?: readonly OnboardPart[] }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const [error, setError] = useState<CommandError | null>(null);
@@ -33,6 +36,7 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
   const fleet = fleetHardware(game, airline);
   return (
     <>
+      {parts.includes('meals') && (
       <Panel title={t('onboard.title')} code="SVC" className="panel--wide">
         <p className="small muted">{t('onboard.intro')}</p>
         {ctx.cateringPaid && <p className="small">{t('onboard.paidCatering')}</p>}
@@ -96,6 +100,8 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
             </label>
           ))}
       </Panel>
+      )}
+      {parts.includes('ground') && (
       <Panel title={t('ground.title')} code="GND" className="panel--wide">
         <p className="small muted">{t('ground.intro')}</p>
         {shown.length > 0 && (
@@ -142,6 +148,8 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
         )}
         <p className="small muted">{t('ground.note')}</p>
       </Panel>
+      )}
+      {parts.includes('sales') && (
       <Panel title={t('sales.title')} code="SALE" className="panel--wide">
         <p className="small muted">{t('sales.intro')}</p>
         {shown.length > 0 && (
@@ -189,6 +197,8 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
         )}
         <p className="small muted">{t('sales.note')}</p>
       </Panel>
+      )}
+      {parts.includes('fleet') && (
       <Panel title={t('onboard.fleetTitle')} code="WIFI" className="panel--wide">
         <p className="small muted">{t('onboard.fleetIntro')}</p>
         {fleet.length > 0 && (
@@ -201,6 +211,7 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
           </ul>
         )}
       </Panel>
+      )}
     </>
   );
 }

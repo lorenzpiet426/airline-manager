@@ -12,6 +12,7 @@ import { AirlinesScreen } from './AirlinesScreen';
 import { ManagementScreen } from './ManagementScreen';
 import { FlightScreen, FlightsScreen } from './FlightScreen';
 import { LoyaltyScreen } from './LoyaltyScreen';
+import { ProductScreen } from './ProductScreen';
 import { SharesScreen } from './SharesScreen';
 import { BoardScreen } from './BoardScreen';
 import { InvestmentsScreen } from './InvestmentsScreen';
@@ -67,6 +68,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <FlightScreen />;
     case 'flights':
       return <FlightsScreen />;
+    case 'product':
+      return <ProductScreen />;
     case 'loyalty':
       return <LoyaltyScreen />;
     case 'shares':

@@ -25,6 +25,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { weekdayNames } from '../game/timetableText';
 import type { CommandError } from '../../engine/commands';
+import { hrefFor } from '../navigation';
 
 const W = 720;
 const H = 140;
@@ -42,8 +43,6 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     setContact(gates.contact);
     setRemote(gates.remote);
   }, [gates.contact, gates.remote]);
-  const [seats, setSeats] = useState(200);
-  const [quality, setQuality] = useState<LoungeQuality>('premium');
   const [error, setError] = useState<CommandError | null>(null);
   const level = priceLevelAt(game.time);
   const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
@@ -63,8 +62,6 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const total = hub ? gatesAt(hub) : { contact: 0, remote: 0 };
   const max = Math.max(1, data.peak, gates.contact + gates.remote);
   const bar = W / 24;
-  const lounge = airline.lounges?.find((l) => l.airportId === airportId);
-  const crowd = lounge ? loungeCrowding(game, airline.id, lounge) : null;
   const run = async (command: Parameters<typeof sendCommand>[0]) => {
     const r = await sendCommand(command);
     setError(r.ok ? null : r.error);
@@ -123,9 +120,34 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         >
           {t('hub.applyGates')}
         </button>
+        {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
 
-      <Panel title={t('hub.loungeTitle', { hub: hub?.iata ?? airportId })} code="LNG">
+      <p className="small muted">
+        {t('hub.loungeMoved')} <a href={hrefFor('product', { tab: 'ground' })}>{t('nav.product')} →</a>
+      </p>
+    </>
+  );
+}
+
+/** Your own lounge at a station (Phase 7.3; shown on the Product screen since 2026-12-22). */
+export function LoungePanel({ game, world, airline, airportId }: { game: GameState; world: EngineWorld; airline: Airline; airportId: string }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const hub = world.airportById.get(airportId);
+  const [seats, setSeats] = useState(200);
+  const [quality, setQuality] = useState<LoungeQuality>('premium');
+  const [error, setError] = useState<CommandError | null>(null);
+  const level = priceLevelAt(game.time);
+  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
+  const lounge = airline.lounges?.find((l) => l.airportId === airportId);
+  const crowd = lounge ? loungeCrowding(game, airline.id, lounge) : null;
+  const run = async (command: Parameters<typeof sendCommand>[0]) => {
+    const r = await sendCommand(command);
+    setError(r.ok ? null : r.error);
+  };
+  return (
+    <Panel title={t('hub.loungeTitle', { hub: hub?.iata ?? airportId })} code="LNG">
         <p className="muted small">{t('hub.loungeIntro')}</p>
         {lounge ? (
           <>
@@ -182,7 +204,6 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           </>
         )}
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
-      </Panel>
-    </>
+    </Panel>
   );
 }

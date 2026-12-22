@@ -43,11 +43,11 @@ const CARDS: Record<Exclude<AreaId, 'ops'>, Card[]> = {
     { key: 'managers', route: 'management', icon: 'people' },
     { key: 'getAircraft', route: 'acquire', icon: 'fleet' },
     { key: 'maintenance', route: 'maintenance', icon: 'settings' },
-    { key: 'cabins', route: 'maintenance', query: { tab: 'cabins' }, icon: 'types' },
     { key: 'livery', route: 'livery', icon: 'star' },
   ],
   commercial: [
     { key: 'business', route: 'business', icon: 'briefcase' },
+    { key: 'product', route: 'product', icon: 'seat' },
     { key: 'loyalty', route: 'loyalty', icon: 'star' },
     { key: 'alliances', route: 'alliances', icon: 'alliance' },
     { key: 'charter', route: 'charter', icon: 'charter' },
