@@ -3,7 +3,9 @@ import { engineOptions } from '../../engine/groundings';
 import { AIRLINE_LESSOR } from '../../engine/market';
 import { useTranslation } from 'react-i18next';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../../data/aircraft';
-import { newPriceUsd, orderBlock, PAYMENT_PLAN } from '../../data/factory';
+import { newPriceUsd, PAYMENT_PLAN } from '../../data/factory';
+import { launchFactor, orderBlockIn } from '../../engine/programmes';
+import { ProgrammeNote } from './ProgrammeFacts';
 import { standardCabin, stylesFor, totalSeats, type CabinStyle } from '../../engine/cabins';
 import type { CommandError } from '../../engine/commands';
 import { deliverySlots } from '../../engine/fleet';
@@ -131,13 +133,14 @@ function SaleCard({
 export function OrderNew({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState<Filter>('all');
-  const year = yearOf(game.time);
   const types = AIRCRAFT_TYPES.filter((type) => passesFilter(type, filter));
-  const orderable = types.filter((type) => !orderBlock(type, year)).sort((a, b) => a.manufacturer.localeCompare(b.manufacturer) || a.listPriceUsdM - b.listPriceUsdM);
+  const orderable = types.filter((type) => !orderBlockIn(game, type)).sort((a, b) => a.manufacturer.localeCompare(b.manufacturer) || a.listPriceUsdM - b.listPriceUsdM);
   const blocked = types.filter((type) => {
-    const b = orderBlock(type, year);
+    const b = orderBlockIn(game, type);
     return b === 'sanctions' || b === 'chinaOnly';
   });
+  // Types still being studied by their makers (2026-12-22): shown, but not on sale yet.
+  const studied = types.filter((type) => orderBlockIn(game, type) === 'notLaunched');
   return (
     <>
       <PurchaseOptions game={game} airline={airline} />
@@ -151,7 +154,12 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
       {blocked.length > 0 && (
         <p className="muted small">
           {t('fleet.notOrderable')}{' '}
-          {blocked.map((type) => `${type.name} (${t(`fleet.block.${orderBlock(type, year)}`)})`).join(' · ')}
+          {blocked.map((type) => `${type.name} (${t(`fleet.block.${orderBlockIn(game, type)}`)})`).join(' · ')}
+        </p>
+      )}
+      {studied.length > 0 && (
+        <p className="muted small">
+          {t('fleet.inStudy')} {studied.map((type) => (type.name.startsWith(type.manufacturer) ? type.name : `${type.manufacturer} ${type.name}`)).join(' · ')}
         </p>
       )}
       <p className="muted small">{t('fleet.orderNote')}</p>
@@ -213,7 +221,7 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   const [engine, setEngine] = useState(
     () => Object.values(game.aircraft).find((a) => a.airlineId === airline.id && a.typeId === type.id && a.engine)?.engine ?? engines[0] ?? '',
   );
-  const price = newPriceUsd(type, count, yearOf(game.time));
+  const price = Math.round(newPriceUsd(type, count, yearOf(game.time)) * launchFactor(game, type.id));
   const slots = deliverySlots(game, airline.id, type.id, count);
   const local = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
   const date = (time: number) => formatGameDate(language, toDate(time), false);
@@ -243,6 +251,7 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
         </span>
       </div>
       <CabinBar type={type} cabin={cabin} compact />
+      <ProgrammeNote game={game} typeId={type.id} />
       <dl className="facts facts--compact">
         <dt>{t('fleet.firstDelivery')}</dt>
         <dd className="mono">

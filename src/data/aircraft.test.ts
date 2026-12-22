@@ -10,7 +10,8 @@ describe('aircraft database', () => {
     for (const t of AIRCRAFT_TYPES) {
       expect(t.icao, t.id).toMatch(/^[A-Z0-9]{3,4}$/);
       expect(t.seats.typical, t.id).toBeLessThanOrEqual(t.seats.max);
-      expect(t.rangeKm, t.id).toBeGreaterThan(1000);
+      // Battery-hybrid commuters (ES-30, 2026-12-22) fly only a few hundred km; everything else over 1,000 km.
+      expect(t.rangeKm, t.id).toBeGreaterThan(t.id === 'ES30' ? 300 : 1000);
       expect(t.rangeKm, t.id).toBeLessThan(18000);
       expect(t.takeoffM, t.id).toBeGreaterThan(300); // a Twin Otter needs 366 m
       expect(t.takeoffM, t.id).toBeLessThan(3500);

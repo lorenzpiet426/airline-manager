@@ -4,6 +4,8 @@ import { noiseText } from '../fleet/NoiseFacts';
 import { useTranslation } from 'react-i18next';
 import { AIRCRAFT_TYPES, isFreighter, isInService, listPriceUsd, PRICE_YEAR, type AircraftCategory, type AircraftType } from '../../data/aircraft';
 import { orderBlock } from '../../data/factory';
+import { orderBlockIn } from '../../engine/programmes';
+import { ProgrammePanelBody, useProgramme } from '../fleet/ProgrammeFacts';
 import { currentLivery, defaultLivery } from '../../engine/livery';
 import { money } from '../../engine/money';
 import { yearOf } from '../../engine/time';
@@ -144,16 +146,18 @@ function TypeDetail({ type }: { type: AircraftType }) {
   const { game, airline } = usePlayer();
   const now = game ? yearOf(game.time) : PRICE_YEAR + 1;
   const livery = airline ? currentLivery(airline) : NEUTRAL;
-  const flying = isInService(type, now);
-  const block = orderBlock(type, now);
+  const prog = useProgramme(game, type.id);
+  const flying = prog ? prog.stage === 'inService' : isInService(type, now);
+  const block = game ? orderBlockIn(game, type) : orderBlock(type, now);
   const priceYear = type.priceYear ?? PRICE_YEAR;
   const usd = (v: number) => formatMoney(language, money(v, 'USD'));
   const facts: [string, string][] = [
     [t('types.manufacturer'), type.manufacturer],
     [t('types.engines'), type.engines],
-    [t('types.firstService'), String(type.eis)],
-    [t('types.built'), `${type.built[0]}–${type.built[1] ?? t('types.today')}`],
-    [t('types.lastPassengers'), type.retired ? String(type.retired) : t('types.stillFlying')],
+    // Types still in development (2026-12-22): expected dates instead of "still flying".
+    [t('types.firstService'), prog && !flying ? (prog.stage === 'cancelled' || prog.stage === 'shelved' ? '—' : t('types.plannedFrom', { year: yearOf(prog.expectedEis) })) : String(type.eis)],
+    [t('types.built'), prog && !flying ? '—' : `${type.built[0]}–${type.built[1] ?? t('types.today')}`],
+    [t('types.lastPassengers'), prog && !flying ? '—' : type.retired ? String(type.retired) : t('types.stillFlying')],
     [t('types.seats'), isFreighter(type) ? t('types.payload', { t: type.payloadT }) : t('types.seatsValue', { typical: type.seats.typical, max: type.seats.max })],
     [t('fleet.range'), `${formatNumber(language, type.rangeKm)} km`],
     [t('types.cruise'), `${formatNumber(language, type.cruiseKmh)} km/h`],
@@ -176,10 +180,17 @@ function TypeDetail({ type }: { type: AircraftType }) {
         <AircraftSide livery={livery} typeId={type.id} scale={toScale ? 'true' : 'fill'} reference="A320" className="livery__side" title={t('livery.previewLabel', { type: type.name })} />
         <ScaleToggle />
         <div className="chip-row">
-          <span className={`chip ${flying ? 'chip--normal' : 'chip--planned'}`}>{flying ? t('types.statusOpt.flying') : type.eis > now ? t('types.future') : t('types.statusOpt.retired')}</span>
+          <span className={`chip ${flying ? 'chip--normal' : 'chip--planned'}`}>
+            {flying ? t('types.statusOpt.flying') : prog ? t(`programme.stage.${prog.stage}`) : type.eis > now ? t('types.future') : t('types.statusOpt.retired')}
+          </span>
           {type.propulsion === 'piston' && <span className="chip">{t('types.piston')}</span>}
           {isFreighter(type) && <span className="chip">{t('types.freighter')}</span>}
         </div>
+        {prog && (
+          <Panel title={t('programme.title')} code={prog.programme.maker}>
+            <ProgrammePanelBody game={game} typeId={type.id} />
+          </Panel>
+        )}
         <Panel title={t('types.timeline')} code={`${type.eis}`}>
           <Timeline type={type} now={now} large />
           <p className="small muted">{t('types.legend')}</p>
@@ -199,6 +210,8 @@ function TypeDetail({ type }: { type: AircraftType }) {
           <p>
             {!block
               ? t('types.orderable')
+              : block === 'notLaunched' || block === 'cancelled'
+                ? t(`types.${block}`)
               : flying && !isFreighter(type)
                 ? t('types.marketOnly')
                 : isFreighter(type)

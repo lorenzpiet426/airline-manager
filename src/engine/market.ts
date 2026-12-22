@@ -1,6 +1,8 @@
 // The aircraft lease market: lessors offer used aircraft that a startup can lease.
 // Offers appear and expire every month. Rents depend on type and age, like in reality.
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, isInService, PRICE_YEAR, type AircraftType } from '../data/aircraft';
+import { programmeOfType } from '../data/programmes';
+import { serviceYear, typeInService } from './programmes';
 import { seedOf } from './timetable';
 import { CONVERSIONS } from '../data/cargo';
 import { usdInYear } from '../data/inflation';
@@ -150,6 +152,27 @@ function makeSale(state: GameState, type: AircraftType, now: SimTime, avail: num
   };
 }
 
+/**
+ * Types on the lease and sale markets now: flying in this game (new types from the year after they entered service,
+ * built from then on; 2026-12-22) and not behind the Iron Curtain.
+ */
+function marketTypes(state: GameState, freighters: boolean): AircraftType[] {
+  const year = yearOf(state.time);
+  const out: AircraftType[] = [];
+  for (const t of AIRCRAFT_TYPES) {
+    if (isFreighter(t) !== freighters || behindIronCurtain(t, year)) continue;
+    if (!programmeOfType.has(t.id)) {
+      if (isInService(t, year) && buildYears(t, year)) out.push(t);
+      continue;
+    }
+    const first = serviceYear(state.seed, t);
+    if (first === null || first >= year || !typeInService(state.seed, t, state.time)) continue;
+    const type = { ...t, built: [Math.max(t.built[0], first), t.built[1]] as [number, number | null] };
+    if (buildYears(type, year)) out.push(type);
+  }
+  return out;
+}
+
 /** A market size for this month: the normal size × the cycle × chance. */
 function sizeNow(state: GameState, normal: number, avail: number, power: number, [lo, hi]: readonly [number, number]): number {
   const g = Math.sqrt(-2 * Math.log(Math.max(1e-9, random(state)))) * Math.cos(2 * Math.PI * random(state));
@@ -162,14 +185,13 @@ function sizeNow(state: GameState, normal: number, avail: number, power: number,
  */
 export function refreshMarket(state: GameState): void {
   const now = state.time;
-  const year = yearOf(now);
   const avail = availability(state, now);
   state.market.availability = Math.round(avail * 100) / 100;
   const freighter = (o: { typeId: string }) => isFreighter(getAircraftType(o.typeId));
   const live = state.market.offers.filter((o) => o.expiresAt > now);
   state.market.offers = live.filter((o) => !freighter(o));
   // Passenger aircraft (freighters have their own small market below).
-  const types = AIRCRAFT_TYPES.filter((t) => !isFreighter(t) && isInService(t, year) && buildYears(t, year) && !behindIronCurtain(t, year));
+  const types = marketTypes(state, false);
   if (!types.length) return;
   // Common types show up more often, but rare ones still appear (square root of fleet size).
   const weights = types.map((t) => Math.sqrt(t.fleetWeight));
@@ -189,8 +211,7 @@ export function refreshMarket(state: GameState): void {
  * They use their own random numbers so that the passenger market of a game stays as it was before freighters came.
  */
 function freighterMarket(state: GameState, now: SimTime, avail: number, offers: number, sales: number, keepOffers: LeaseOffer[], keepSales: SaleOffer[]): void {
-  const year = yearOf(now);
-  const types = AIRCRAFT_TYPES.filter((t) => isFreighter(t) && isInService(t, year) && buildYears(t, year) && !behindIronCurtain(t, year));
+  const types = marketTypes(state, true);
   if (!types.length) return;
   const weights = types.map((t) => Math.sqrt(t.fleetWeight));
   // Own random numbers and own ids (the game's id counter stays untouched, so later ids are the same as without them).

@@ -4053,3 +4053,7 @@ span + .wx-possible { margin-left: 4px; }
 .airport-actions__from + .airport-actions__from { border-top: 1px dashed var(--line); padding-top: 8px; }
 .linklike { background: none; border: 0; padding: 0; color: var(--cyan); font: inherit; cursor: pointer; text-align: left; }
 .linklike:hover { text-decoration: underline; }
+
+/* Aircraft programmes (2026-12-22) */
+.programme-stages li { color: var(--text-dim); }
+.programme-stages .programme-stages__done { color: var(--text); }

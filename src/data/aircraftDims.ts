@@ -266,6 +266,19 @@ const RELATIVES: Record<string, { of: string; L: number; H?: number; over?: Part
   DH8C: { of: 'DH8D', L: 25.7, H: 7.49, over: { span: 27.43, engLen: 5.5, prop: 3.96 } },
   DH8A: { of: 'DH8D', L: 22.25, H: 7.49, over: { span: 25.91, engLen: 5.3, prop: 3.96 } },
   DH8B: { of: 'DH8D', L: 22.25, H: 7.49, over: { span: 25.91, engLen: 5.3, prop: 3.96 } },
+  // Future types (2026-12-22): sized from the type they grow out of or replace (published targets where known).
+  BCS5: { of: 'BCS3', L: 43 },
+  E275: { of: 'E290', L: 32.4 },
+  AT7E: { of: 'AT76', L: 27.2 },
+  E3TP: { of: 'AT76', L: 29.5 },
+  ES30: { of: 'AT46', L: 23.5 },
+  C929: { of: 'A359', L: 63.8 },
+  'ANSA-200': { of: 'A21N', L: 42 },
+  'ANSA-240': { of: 'A21N', L: 47 },
+  'BNSA-180': { of: 'B39M', L: 40 },
+  'BNSA-220': { of: 'B39M', L: 45 },
+  BNWB: { of: 'B789', L: 62 },
+  ANWB: { of: 'A35K', L: 70 },
 };
 
 // ── Types without measurements: a template of their layout, sized by an estimated length ────────────────────────────

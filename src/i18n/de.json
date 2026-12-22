@@ -426,7 +426,19 @@
     "subsidiaryHandover": "{{name}} hat das Zertifikat und übernimmt {{count}} unserer Strecken mit Flugzeugen und Crews.",
     "subsidiaryHandoverKept": " Bei uns bleiben (ihre Flugzeuge fliegen auch andere Strecken): {{kept}}.",
     "cabinRefurbished": "{{registration}}: Kabine beim großen Check erneuert (neue Sitze, Teppiche, Verkleidungen): {{amount}}. Für die Passagiere wirkt sie wieder neu.",
-    "brandFalling": "Leitung Produkt: Unsere Marke ist in drei Monaten von {{from}} auf {{to}} gefallen. Was sie am meisten nach unten zieht: {{drags}} (Bewertungspunkte pro Passagier)."
+    "brandFalling": "Leitung Produkt: Unsere Marke ist in drei Monaten von {{from}} auf {{to}} gefallen. Was sie am meisten nach unten zieht: {{drags}} (Bewertungspunkte pro Passagier).",
+    "programmeLaunched": "{{maker}} startet die {{name}}: Bestellungen sind offen, Indienststellung geplant für {{eis}}.",
+    "programmeFirstFlight": "Die {{name}} ({{maker}}) ist zum ersten Mal geflogen. Indienststellung erwartet {{eis}}.",
+    "programmeCertified": "Die {{name}} ({{maker}}) ist zugelassen. Indienststellung erwartet {{eis}}.",
+    "programmeInService": "Die {{name}} ({{maker}}) fliegt bei ihrer ersten Airline.",
+    "programmeDelayed_one": "{{maker}} verschiebt die {{name}} um {{count}} Monat: Indienststellung jetzt erwartet {{eis}}.",
+    "programmeDelayed_other": "{{maker}} verschiebt die {{name}} um {{count}} Monate: Indienststellung jetzt erwartet {{eis}}.",
+    "programmeCancelled": "{{maker}} stellt das Programm {{name}} ein.",
+    "programmeShelved": "{{maker}} legt die Pläne für die {{name}} auf Eis: sie wird nicht gestartet.",
+    "ordersDelayed_one": "Deine bestellte {{type}} kommt wegen der Verspätung des Herstellers später. Erste Auslieferung jetzt {{first}}.",
+    "ordersDelayed_other": "Deine {{count}} bestellten {{type}} kommen wegen der Verspätung des Herstellers später. Erste Auslieferung jetzt {{first}}.",
+    "ordersCancelledByMaker_one": "Die {{name}} wurde eingestellt: deine Bestellung über {{count}} Flugzeug entfällt, {{amount}} bereits bezahlt kommen zurück.",
+    "ordersCancelledByMaker_other": "Die {{name}} wurde eingestellt: deine Bestellung über {{count}} Flugzeuge entfällt, {{amount}} bereits bezahlt kommen zurück."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -939,7 +951,9 @@
       "freighter": "Frachter",
       "notInService": "noch nicht verfügbar",
       "eastBloc": "Sowjetischer Typ: vor 1992 nicht an westliche Airlines verkauft",
-      "converted": "umgebaut (vom Umbaubetrieb oder Gebrauchtmarkt)"
+      "converted": "umgebaut (vom Umbaubetrieb oder Gebrauchtmarkt)",
+      "notLaunched": "noch nicht gestartet",
+      "cancelled": "Programm eingestellt"
     },
     "orderNote": "Wartezeiten und Preise sind aus öffentlichen Nachrichten modelliert (die Bestelllisten der Hersteller dürfen nicht übernommen werden). Leasing (auch neue Flugzeuge von Leasinggebern) und Gebrauchtkauf sind die schnellen Wege zu wachsen.",
     "boughtNotice": "{{type}} gekauft.",
@@ -972,7 +986,8 @@
       "title": "Umbau",
       "booked": "{{shop}}: in der Werft {{start}} – {{until}}",
       "inShop": "Im Umbau bei {{shop}} bis {{until}}"
-    }
+    },
+    "inStudy": "In Entwicklung, erst bestellbar, wenn der Hersteller sie startet:"
   },
   "network": {
     "title": "Netz",
@@ -3075,7 +3090,10 @@
     "marketOnly": "Wird nicht mehr gebaut, fliegt aber noch: gebrauchte Flugzeuge können auf dem Leasing- und Gebrauchtmarkt auftauchen.",
     "freighterLater": "Ein Frachter: Frachtflüge kommen in einer späteren Phase.",
     "historical": "Im Jahr deines Spiels nicht gebaut oder geflogen. Starte ein Spiel in den Jahren, in denen er flog (Neues Spiel → Startjahr), um ihn zu leasen oder zu kaufen.",
-    "source": "Gerundete Hersteller- und Lexikonwerte, von Hand eingetragen; Ausmusterungsjahre sind ungefähr."
+    "source": "Gerundete Hersteller- und Lexikonwerte, von Hand eingetragen; Ausmusterungsjahre sind ungefähr.",
+    "notLaunched": "Noch in Entwicklung: bestellbar, sobald der Hersteller das Programm startet.",
+    "cancelled": "Der Hersteller hat das Programm in diesem Spiel eingestellt.",
+    "plannedFrom": "erwartet {{year}}"
   },
   "world": {
     "title": "Weltlage",
@@ -6496,5 +6514,35 @@
     "rivals_one": "1 Airline, {{flights}} Flüge pro Woche je Richtung ({{names}})",
     "rivals_other": "{{count}} Airlines, {{flights}} Flüge pro Woche je Richtung ({{names}})",
     "open": "Strecke {{from}}–{{to}} eröffnen"
+  },
+  "programme": {
+    "title": "Programm",
+    "workingName": "(Arbeitsname)",
+    "around": "erwartet",
+    "stage": {
+      "study": "In Studie",
+      "launched": "Gestartet",
+      "flown": "Erstflug erfolgt",
+      "certified": "Zugelassen",
+      "inService": "Im Dienst",
+      "cancelled": "Eingestellt",
+      "shelved": "Auf Eis gelegt"
+    },
+    "step": {
+      "launch": "Programmstart (Bestellungen offen)",
+      "firstFlight": "Erstflug",
+      "certified": "Zulassung",
+      "eis": "Indienststellung"
+    },
+    "expected": "Indienststellung erwartet: {{date}}",
+    "delayed_one": "{{count}} Monat später als zuerst geplant",
+    "delayed_other": "{{count}} Monate später als zuerst geplant",
+    "launchCustomer": "Preis für Erstkunden: {{pct}} % günstiger",
+    "risk": "Neue Flugzeuge kommen meist zu spät: eine Verspätung verschiebt deine Auslieferungen (und die Zahlungen davor). Stellt der Hersteller ein, bekommst du dein Geld zurück.",
+    "ended": {
+      "cancelled": "Eingestellt im {{date}}.",
+      "shelved": "Auf Eis gelegt im {{date}}: nie gestartet."
+    },
+    "explain": "Die Termine sind, was der Hersteller öffentlich sagt; in jedem Spiel kommen die echten Termine anders (die meisten neuen Flugzeuge 1–4 Jahre zu spät, einige Programme werden eingestellt). Erstkunden zahlen vor dem Erstflug {{first}} % weniger und bis zur Indienststellung {{later}} % weniger."
   }
 }

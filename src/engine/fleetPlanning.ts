@@ -15,7 +15,8 @@ import { groupExtra } from './group';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { familiesOf, familyShareUsdWeek, newFamilyUsdYear } from './fleetMix';
 import { AGENCY_WEEKS, CREW_RESERVE, HIRE_WEEKS, PILOT_HOURS_YEAR, ratingFamily, TYPE_RATING_USD, TYPE_RATING_WEEKS } from '../data/crews';
-import { newPriceUsd, OPTION_FEE_SHARE, orderBlock, PAYMENT_PLAN } from '../data/factory';
+import { newPriceUsd, OPTION_FEE_SHARE, PAYMENT_PLAN } from '../data/factory';
+import { orderBlockIn } from './programmes';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
 import { baseRight, BASE_RUN_USD_YEAR, BASE_SETUP_USD, stationOf, stationsOf } from './bases';
@@ -166,7 +167,7 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
     .map((o) => ({ how: 'buy', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: ownWeeklyUsd(o.priceUsd, year - o.builtYear), upfrontUsd: o.priceUsd, priceUsd: o.priceUsd, offerId: o.id }));
   const orders: FleetOption[] = [];
   for (const type of AIRCRAFT_TYPES) {
-    if (isFreighter(type) || orderBlock(type, year) || (need.category && type.category !== need.category)) continue;
+    if (isFreighter(type) || orderBlockIn(state, type) || (need.category && type.category !== need.category)) continue;
     const style = orderStyle(airline, type);
     const cabin = standardCabin(type, style);
     const seats = totalSeats(cabin);
@@ -803,7 +804,7 @@ function fleetPlanOrders(state: GameState, world: EngineWorld, airline: Airline,
     const sigma = noiseOf(m, m.specialty === (cat === 'widebody' ? 'widebody' : 'narrowbody'));
     const ideas: ChoiceIdea[] = [];
     for (const type of AIRCRAFT_TYPES) {
-      if (isFreighter(type) || type.category !== cat || orderBlock(type, year) || type.rangeKm * 0.9 < km || type.takeoffM > runway) continue;
+      if (isFreighter(type) || type.category !== cat || orderBlockIn(state, type) || type.rangeKm * 0.9 < km || type.takeoffM > runway) continue;
       const style = orderStyle(airline, type);
       const cabin = standardCabin(type, style);
       const seats = totalSeats(cabin);
@@ -890,7 +891,7 @@ function growthOrders(state: GameState, world: EngineWorld, airline: Airline, m:
     const sigma = noiseOf(m, m.specialty === (cat === 'widebody' ? 'widebody' : 'narrowbody'));
     const ideas: ChoiceIdea[] = [];
     for (const type of AIRCRAFT_TYPES) {
-      if (isFreighter(type) || type.category !== cat || orderBlock(type, year) || type.takeoffM > hub.longestRunwayM) continue;
+      if (isFreighter(type) || type.category !== cat || orderBlockIn(state, type) || type.takeoffM > hub.longestRunwayM) continue;
       const style = orderStyle(airline, type);
       const cabin = standardCabin(type, style);
       const seats = totalSeats(cabin);
@@ -1551,7 +1552,7 @@ function optionOf(state: GameState, airline: Airline, idea: AircraftIdea): Fleet
     return { how: 'buy', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: ownWeeklyUsd(o.priceUsd, year - o.builtYear), upfrontUsd: o.priceUsd, priceUsd: o.priceUsd, offerId: o.id };
   }
   const type = AIRCRAFT_TYPES.find((t) => t.id === idea.typeId);
-  if (!type || isFreighter(type) || orderBlock(type, year)) return null;
+  if (!type || isFreighter(type) || orderBlockIn(state, type)) return null;
   const style = orderStyle(airline, type);
   const cabin = standardCabin(type, style);
   const arrival = deliverySlots(state, airline.id, type.id, 1)[0]!;

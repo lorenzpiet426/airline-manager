@@ -5,6 +5,7 @@
 // 2025 market levels from public trade-press reporting. Sources and caveats: docs/DATA_SOURCES.md.
 // Fuel burn and maintenance costs are added in Phase 1.4 (from OpenAP and BTS Form 41).
 
+import { FUTURE_TYPES } from './aircraftFuture';
 import { HISTORICAL_TYPES } from './aircraftHistorical';
 import { usdInYear } from './inflation';
 
@@ -841,8 +842,8 @@ const CURRENT_TYPES: AircraftType[] = [
   },
 ];
 
-/** Every type: today's types and the historical ones (Phase 4.4). */
-export const AIRCRAFT_TYPES: AircraftType[] = [...CURRENT_TYPES, ...HISTORICAL_TYPES];
+/** Every type: today's types, the historical ones (Phase 4.4) and the future ones (2026-12-22). */
+export const AIRCRAFT_TYPES: AircraftType[] = [...CURRENT_TYPES, ...HISTORICAL_TYPES, ...FUTURE_TYPES];
 
 /** The year the database's undated prices are in. */
 export const PRICE_YEAR = 2025;

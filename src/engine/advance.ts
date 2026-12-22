@@ -3,6 +3,7 @@
 import { layoutOnDelivery } from './layouts';
 import { plannedArrival } from './fleetPlanning';
 import { holdDelivery } from './groundings';
+import { holdForProgramme } from './programmes';
 import { worldMonthlyStep } from './worldEvents';
 import { refreshPartners } from './takeover';
 import { startupsMonthly, withStartups } from './startups';
@@ -52,6 +53,16 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
       // Factory deliveries of a grounded type wait until it may fly again (2026-12-13).
       const coming = state.aircraft[event.aircraftId];
       if (coming?.status === 'delivering' && coming.order && holdDelivery(state, world, coming)) break;
+      // A maker's delay moved the delivery (an old date's event is left in the queue), or the type isn't in service yet.
+      if (coming?.status === 'delivering' && coming.order && coming.deliveryAt > event.at) break;
+      if (coming?.status === 'delivering' && coming.order) {
+        const wait = holdForProgramme(state, coming.typeId);
+        if (wait !== null) {
+          coming.deliveryAt = wait;
+          schedule(state, { at: wait, kind: 'delivery', aircraftId: coming.id });
+          break;
+        }
+      }
       deliver(state, event.aircraftId);
       const arrived = state.aircraft[event.aircraftId];
       if (arrived?.status === 'active') plannedArrival(state, world, arrived);

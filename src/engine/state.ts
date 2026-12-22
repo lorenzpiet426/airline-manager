@@ -1448,6 +1448,8 @@ export interface GameMessage {
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'
     // Fleet groundings and engine inspections (2026-12-13).
     | 'groundingNews' | 'groundingOverNews' | 'groundingStarted' | 'groundingEnded' | 'groundingCompensation' | 'deliveryHeld'
+    | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
+    | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'onboardFitted'
   | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';

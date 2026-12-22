@@ -3,6 +3,7 @@
 // written off over their useful life; selling below or above that book value is a loss or gain in the accounts.
 import { leaseRentFactor } from './managers';
 import { engineOptions } from './groundings';
+import { earliestDelivery, launchFactor, orderBlockIn } from './programmes';
 import { getAircraftType } from '../data/aircraft';
 import {
   backlogYears,
@@ -14,7 +15,6 @@ import {
   newPriceUsd,
   OPTION_FEE_SHARE,
   OPTION_NOTICE_MONTHS,
-  orderBlock,
   partsValueUsd,
   PAYMENT_PLAN,
   RESIDUAL_SHARE,
@@ -27,7 +27,7 @@ import { typicalRentUsd } from './market';
 import { initialMaint } from './maintenance';
 import { autoPlanAircraft, pairsOfAircraft } from './schedule';
 import type { Aircraft, GameState, Ownership, PnlLines } from './state';
-import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, yearOf, type SimTime } from './time';
+import { addMonths, MINUTES_PER_DAY, startOfDay, yearOf, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
 const YEAR_MIN = 365.25 * MINUTES_PER_DAY;
@@ -91,7 +91,7 @@ export function deliverySlots(state: GameState, airlineId: string, typeId: strin
   const type = getAircraftType(typeId);
   const now = state.time;
   // A type that hasn't flown yet can't come before it enters service.
-  let first = Math.max(addMonths(startOfDay(now), Math.round(backlogYears(type, yearOf(now)) * 12)), simTime(type.eis, 7, 1));
+  let first = Math.max(addMonths(startOfDay(now), Math.round(backlogYears(type, yearOf(now)) * 12)), earliestDelivery(state, type));
   // Earlier orders of the same type for this airline come first.
   const earlier = Object.values(state.aircraft).filter((a) => a.airlineId === airlineId && a.typeId === typeId && a.order).map((a) => a.deliveryAt);
   if (earlier.length) first = Math.max(first, addMonths(Math.max(...earlier), 1));
@@ -129,9 +129,10 @@ export function orderAircraft(
   const airline = state.airlines[airlineId];
   if (!airline) return fail('airlineUnknown');
   const type = getAircraftType(p.typeId);
-  if (orderBlock(type, yearOf(state.time))) return fail('notOrderable');
+  if (orderBlockIn(state, type)) return fail('notOrderable');
   if (!Number.isInteger(p.count) || p.count < 1 || p.count > 20) return fail('countInvalid');
-  const priceUsd = newPriceUsd(type, p.count, yearOf(state.time));
+  // Launch customers of a type not yet in service pay less (2026-12-22).
+  const priceUsd = Math.round(newPriceUsd(type, p.count, yearOf(state.time)) * launchFactor(state, type.id));
   const slots = deliverySlots(state, airlineId, p.typeId, p.count);
   if (p.engine && !engineOptions(type).includes(p.engine)) return fail('engineInvalid');
   return placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots, newRegistration, hubCountry, 0, p.engine);
@@ -211,9 +212,9 @@ export function orderFleet(
   const airline = state.airlines[airlineId];
   if (!airline) return fail('airlineUnknown');
   const type = getAircraftType(p.typeId);
-  if (orderBlock(type, yearOf(state.time))) return fail('notOrderable');
+  if (orderBlockIn(state, type)) return fail('notOrderable');
   if (!Number.isInteger(p.firm) || !Number.isInteger(p.options) || p.firm < 1 || p.firm > 20 || p.options < 0 || p.options > 20) return fail('countInvalid');
-  const priceUsd = newPriceUsd(type, p.firm + p.options, yearOf(state.time));
+  const priceUsd = Math.round(newPriceUsd(type, p.firm + p.options, yearOf(state.time)) * launchFactor(state, type.id));
   const slots = deliverySlots(state, airlineId, type.id, p.firm + p.options);
   const optionSlots = slots.slice(p.firm).filter((at) => addMonths(at, -OPTION_NOTICE_MONTHS) > state.time + 30 * MINUTES_PER_DAY);
   const fee = Math.round(priceUsd * OPTION_FEE_SHARE);

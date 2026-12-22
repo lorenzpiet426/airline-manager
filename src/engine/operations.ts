@@ -2,6 +2,7 @@
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
 import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
+import { programmesDailyStep } from './programmes';
 import { addReceived, incentivesDailyStep } from './incentives';
 import { achievementsDailyStep } from './achievements';
 import { awardsDailyStep } from './rankings';
@@ -132,6 +133,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   winterDailyStep(state, world, conditionsOf(state, world).levels.costs);
   // Fleet groundings and engine inspections: aircraft off the line, manufacturers paying back (2026-12-13).
   groundingsDailyStep(state, world);
+  programmesDailyStep(state, world);
   // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
   incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.

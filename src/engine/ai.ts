@@ -10,6 +10,7 @@ import { rivalPull } from './incentives';
 import { conditionsOf } from './worldEvents';
 import { regulatedRange } from '../data/eras';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, isInService, type AircraftType } from '../data/aircraft';
+import { FUTURE_TYPE_IDS } from '../data/programmes';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
 import {
@@ -139,7 +140,7 @@ function typicalTypeOf(km: number, year: number): AircraftType | null {
   if (!eraTypes.has(key)) {
     const need = [2500, 5000, 9000, 15000][band]!;
     const pick = AIRCRAFT_TYPES.filter(
-      (t) => !isFreighter(t) && isInService(t, year) && t.rangeKm >= need * 1.05 && t.category !== 'turboprop' && (band === 0) === (t.category !== 'widebody'),
+      (t) => !isFreighter(t) && !FUTURE_TYPE_IDS.has(t.id) && isInService(t, year) && t.rangeKm >= need * 1.05 && t.category !== 'turboprop' && (band === 0) === (t.category !== 'widebody'),
     ).sort((x, y) => y.fleetWeight - x.fleetWeight)[0];
     eraTypes.set(key, pick ?? null);
   }

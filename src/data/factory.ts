@@ -2,6 +2,7 @@
 // types a new European airline can order at all. All values are modelled from public news reporting (2025–2026):
 // manufacturers' own order-and-delivery files may not be reused (docs/DATA_SOURCES.md), so nothing here is copied.
 import { CONVERSIONS } from './cargo';
+import { programmeOfType } from './programmes';
 import { listPriceUsd, type AircraftCategory, type AircraftType } from './aircraft';
 import { PRICE_BASE_YEAR, priceLevel } from './eras';
 
@@ -20,13 +21,15 @@ const BACKLOG_YEARS: Record<string, number> = {
   AT46: 2, AT76: 2,
   // Factory freighters (Phase 11.5b): 777F and 767-300F lines busy, A350F from 2027, 777-8F from 2028.
   'B77L-F': 3, 'B763-F': 2, A35F: 3, 'B778-F': 3.5, 'AT76-F': 2,
+  // Future types (2026-12-22): the first slots go to launch customers at entry into service, then the queue grows.
+  BCS5: 3, E275: 2, ES30: 1.5, AT7E: 2, E3TP: 2, C929: 3, 'ANSA-200': 4, 'ANSA-240': 4, 'BNSA-180': 4, 'BNSA-220': 4, BNWB: 3, ANWB: 3,
   DHC6: 1.5, L410: 1.5, C208: 1, PC12: 1, BE20: 1, C408: 1.5, D228: 1.5, BN2P: 1.5,
 };
 
 /** Types still built that a new European airline can't order (reason shown in the game). */
 const NOT_FOR_YOU: Record<string, 'sanctions' | 'chinaOnly'> = {
   SU95: 'sanctions', MC21: 'sanctions', T204: 'sanctions', IL96: 'sanctions',
-  C919: 'chinaOnly', AJ27: 'chinaOnly', MA60: 'chinaOnly',
+  C919: 'chinaOnly', AJ27: 'chinaOnly', MA60: 'chinaOnly', C929: 'chinaOnly',
 };
 
 /** What airlines really pay compared with the list price (big orders get big discounts). */
@@ -54,6 +57,12 @@ export type OrderBlock = 'notBuilt' | 'freighter' | 'converted' | 'sanctions' | 
 
 /** Can a startup order this type new from the factory in `year`? */
 export function orderBlock(type: AircraftType, year: number): OrderBlock | null {
+  // Types still in development: without a game, only once their planned entry into service has come (the game's
+  // programme timeline decides in engine/programmes.ts `orderBlockIn`).
+  return baseBlock(type, year) ?? (programmeOfType.has(type.id) && type.eis > year ? 'notInService' : null);
+}
+
+function baseBlock(type: AircraftType, year: number): OrderBlock | null {
   // Converted freighters come from conversion shops (or the used market), not from the factory (Phase 11.5b).
   if (CONVERSIONS.some((c) => c.to === type.id)) return 'converted';
   if (year < PRICE_BASE_YEAR) {

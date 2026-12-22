@@ -3,7 +3,7 @@ import { groundingName } from '../fleet/groundingName';
 import type { GameMessage } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { World } from '../../data/world';
-import { countryName, formatGameDate, formatMoney, formatNumber, formatZulu } from '../../i18n/format';
+import { countryName, formatGameDate, formatMoney, formatMonthYear, formatNumber, formatZulu } from '../../i18n/format';
 import { airlineName } from './airlineName';
 import { clientLabel } from './charterText';
 import { unionName } from '../fleet/Unions';
@@ -415,6 +415,19 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.groundingCompensation', { name: groundingName(t, p), maker: p.maker, amount: money(p), days: formatNumber(language, Number(p.days)) });
       case 'deliveryHeld':
         return t('msg.deliveryHeld', { registration: p.registration, until: date(p.until) });
+      // Aircraft programmes (2026-12-22)
+      case 'programmeLaunched':
+      case 'programmeFirstFlight':
+      case 'programmeCertified':
+      case 'programmeInService':
+      case 'programmeCancelled':
+      case 'programmeShelved':
+      case 'programmeDelayed':
+        return t(`msg.${m.kind}`, { maker: p.maker, name: p.name, eis: p.eis ? formatMonthYear(language, toDate(Number(p.eis))) : '', count: Number(p.months ?? 0) });
+      case 'ordersDelayed':
+        return t('msg.ordersDelayed', { type: p.type, count: Number(p.count), first: date(p.first) });
+      case 'ordersCancelledByMaker':
+        return t('msg.ordersCancelledByMaker', { name: p.name, count: Number(p.count), amount: money(p) });
       // Noise rules (Phase 12.3)
       case 'hushkitFitted':
         return t('msg.hushkitFitted', { registration: p.registration, until: date(p.until) });

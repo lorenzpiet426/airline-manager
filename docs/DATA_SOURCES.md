@@ -2798,3 +2798,28 @@ Survey: Palma, Alicante, Faro) against ≈ 30 % at Heathrow.
 
 Total travellers are unchanged (measured or modelled as before); holiday routes now carry fewer business-class and
 late, high-fare travellers and react more to price. The Austrian calibration and the world check of 44 airlines still pass.
+
+## Future aircraft and their programmes (2026-12-22)
+
+`src/data/programmes.ts`, `src/data/aircraftFuture.ts`, `src/engine/programmes.ts`. Modelled from public reporting up to
+the end of 2026; nothing copied from manufacturers' order or delivery files.
+
+- **Types:** A220-500, E175-E2, Heart Aerospace ES-30 (battery hybrid, ≈ 200 km on batteries, ≈ 400 km with reserves),
+  ATR EVO, an Embraer turboprop, COMAC C929 (China only), Airbus next single-aisle (200 and 240 seats) and Boeing new
+  single-aisle (180 and 220 seats, both with open-fan or very-high-bypass engines), Boeing and Airbus next wide-bodies.
+  The last six carry **working names**. Fuel burn per seat is about 20 % below today's type they replace (makers'
+  targets: CFM RISE −20 %, ATR EVO −20 %, E2 family −16 %); prices and lease rates follow today's types of the same size.
+- **Already-known programmes** 777-9, 777-8F, 737-7/-10 and A350F (in the database since earlier phases) follow the same
+  timeline, so in each game they too may come a little later than the makers' 2027–2028 dates.
+- **Timeline per game** (stable random numbers from the seed, no save change): stages reached before 24 Oct 2026 stay
+  real. Delay of entry into service = median × e^(spread·z), with a chance of none (median 0.3–2 years; history: 787 ≈ 3
+  years, A380 ≈ 2, 777-9 ≈ 6, C919 ≈ 6, MC-21 ≈ 6, A350-1000 on time); first flight moves by half of it, certification by
+  90 %. Planned programmes' launches may slip (up to 1.5–3 years). Cancellation chances 0–45 % (start-ups and paused
+  programmes highest); planned programmes are shelved instead of launched, launched ones stop before certification.
+- **What the player sees:** the maker's plan as known; delays come in one or two announcements before the planned date.
+  Orders and their unpaid instalments move with each announcement; a cancellation removes the orders and pays back
+  everything paid (and option fees).
+- **Launch customers:** 12 % off before the first flight, 6 % off until entry into service (launch customers of new types
+  are widely reported to get the deepest discounts); first delivery slots at the expected entry into service.
+- Rival airlines start using the new types with "rivals renew their fleets" (next step); until then AI airlines never
+  pick them.

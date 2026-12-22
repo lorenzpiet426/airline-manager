@@ -716,6 +716,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | **Paid extras on board**: per class for the whole airline, seats with more legroom (exit and front rows: free to choose or sold; sold as usual from 2012, part of the seat fees at airlines selling all seats), an empty middle seat (economy, from 2010), meals ordered ahead, duty-free and shopping (usual: sold), Wi-Fi at one price or in plans with free messaging (from 2014, only on aircraft selling Wi-Fi); measured against the usual like the ground extras (`productDelta`); the head of product's review in April, August and December now looks at 2 + half their stars ground or onboard extras each time and proposes the best change of each that pays (taken one by one) | Owner chose "paid extras on board" (prices and take rates modelled) |
 | 2026-12-22 | **Product screen** (Commercial area, next to Business model): Overview (brand and what pulls it down, what differs from the usual per part, extras sold and service costs last week, head of product and waiting proposals) · Cabins (standard layouts, from Cabins & maintenance, which is Maintenance again) · On board (meals and kits, paid extras, the fleet's Wi-Fi and entertainment) · On the ground (ground extras + own lounges at every station, moved from Hub & bases) · By route (every route's own meals and kits, busiest first); old links to cabins lead there | Owner: "there should be a whole product tab"; real airlines run product as its own commercial department |
 | 2026-12-22 | **A page per department** (Management → a department's card): its head, hiring and delegation, what it decides alone and what comes to the CEO, its figures week by week (13 weeks, small trend lines), its proposals and its track record with forecast-vs-real bars; the Management overview shows one card per department (head, level, proposals waiting, share of forecasts met). **"Decided by"** line at the top of each settings screen (department, head, level, waiting proposals → its page). Then **graphics, small and inline**, in the order money → routes → fleet and crews | Owner: "a tab for each manager" and "a lack of graphics"; chose all four graphic areas, small inline style |
+| 2026-12-22 | **Future aircraft** (owner: "new planes, future tech"): **announced + likely types** (A220-500, C929, hybrid-electric regionals, Airbus/Boeing single-aisle successors with open-fan engines, later wide-body successors; no pure fantasy); **realistic programme timeline per game** (launch, first flight, certification, entry into service with drawn delays, mostly 1–4 years, some programmes cancelled; shown as news); **tech trend** (engine upgrade packages for flying types, ≈ 1 %/year better fuel burn per seat for new designs, SAF getting cheaper); **you and rivals order them** (launch customers get better prices and carry the delay risk) | Owner choice (all recommended). Without it a game in 2040 still orders 2028 designs |
+| 2026-12-22 | Build order: **1 future types + programme timeline + ordering** ✅ → **2 tech trend** → **3 rivals renew their fleets** (real order books, then own orders and retirements incl. new types) | Rivals ordering the new types needs step 3 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2075,6 +2077,25 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 156 (future aircraft, step 1: types, programmes, ordering) ✅
+- `src/data/aircraftFuture.ts` (12 types: BCS5, E275, ES30, AT7E, E3TP, C929, ANSA-200/240, BNSA-180/220, BNWB, ANWB; dims
+  as `RELATIVES`, noise margins, backlog years; C929 China only), `src/data/programmes.ts` (`PROGRAMMES` 14 incl. 777-9,
+  777-8F, 737-7/-10, A350F; `programmeOfType`, `LAUNCH_DISCOUNT`, `FUTURE_TYPE_IDS`).
+- `src/engine/programmes.ts`: `drawTimeline`/`timelineOf` (per seed: launch slip, delay, cancellation, one or two delay
+  announcements before the planned date; past stages real), `programmeView` (stage, expected entry into service as the
+  public knows it, `knownShift`), `typeInService`, `serviceYear`, `orderBlockIn` ('notLaunched' / 'cancelled', else the
+  usual reasons), `launchFactor`, `earliestDelivery`, `programmesDailyStep` (world news per stage; delays move orders,
+  unpaid instalments and purchase options (`ordersDelayed`); cancellations refund (`ordersCancelledByMaker`)),
+  `holdForProgramme`. `factory.ts` `orderBlock` keeps programme types blocked without a game (`baseBlock`).
+- Wired: fleet.ts (`deliverySlots`, `orderAircraft`, `orderFleet`), fleetPlanning.ts (`orderBlockIn` ×4), advance.ts
+  (stale delivery events skipped, hold until in service), market.ts (`marketTypes`: programme types from the year after
+  they entered service), ai.ts (era airlines never pick `FUTURE_TYPE_IDS`), operations.ts daily step, playOn fleet stops.
+- UI: `src/ui/fleet/ProgrammeFacts.tsx` (`ProgrammeNote` on order cards, `ProgrammePanelBody` in the encyclopedia),
+  "In development" list under Order new, encyclopedia facts for types not flying yet, message texts; `formatMonthYear`.
+  Texts `programme.*`, `fleet.block.notLaunched/cancelled`, `msg.programme*`/`ordersDelayed`/`ordersCancelledByMaker` (EN/DE).
+- Test `programmes.test.ts` (timelines, ordering as launch customer, delay moves orders, cancellation refunds).
+- Next: step 2 (tech trend), step 3 (rivals renew their fleets).
 
 ### 2026-12-22 — Session 155 (department pages, "Decided by", charts step 1) ✅
 - `src/ui/charts/Bars.tsx` (`DivergingBars`, `ForecastBars`, `HaveNeed`; CSS `.dbars`, `.fbars`, `.hn`), reused by the

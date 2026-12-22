@@ -67,6 +67,9 @@ export const NOISE_CERT: Readonly<Record<string, NoiseCert>> = {
   A21N: { margin: 17 }, 'A21N-XLR': { margin: 16 }, BCS1: { margin: 24 }, BCS3: { margin: 24 }, B38M: { margin: 17 },
   B39M: { margin: 17 }, B37M: { margin: 17 }, B3XM: { margin: 17 }, E290: { margin: 22 }, E295: { margin: 21 },
   C919: { margin: 16 }, MC21: { margin: 18 }, B779: { margin: 20 }, 'B778-F': { margin: 18 },
+  // Future types (2026-12-22): makers' targets of a few dB quieter than today's (open fans are no quieter than turbofans).
+  BCS5: { margin: 23 }, E275: { margin: 22 }, AT7E: { margin: 20 }, E3TP: { margin: 20 }, ES30: { margin: 25 }, C929: { margin: 20 },
+  'ANSA-200': { margin: 20 }, 'ANSA-240': { margin: 19 }, 'BNSA-180': { margin: 20 }, 'BNSA-220': { margin: 19 }, BNWB: { margin: 24 }, ANWB: { margin: 24 },
 };
 
 /** A hush-kitted Chapter 2 jet: Chapter 3 by a small margin. */

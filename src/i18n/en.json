@@ -426,7 +426,19 @@
     "subsidiaryHandover": "{{name}} has its certificate and takes over {{count}} of our routes with their aircraft and crews.",
     "subsidiaryHandoverKept": " Staying with us (their aircraft also fly other routes): {{kept}}.",
     "cabinRefurbished": "{{registration}}: cabin refurbished with its heavy check (new seats, carpets, panels): {{amount}}. Passengers see it as new again.",
-    "brandFalling": "Head of product: our brand fell from {{from}} to {{to}} in three months. What pulls it down most: {{drags}} (rating points per passenger)."
+    "brandFalling": "Head of product: our brand fell from {{from}} to {{to}} in three months. What pulls it down most: {{drags}} (rating points per passenger).",
+    "programmeLaunched": "{{maker}} launches the {{name}}: orders are open, entry into service planned for {{eis}}.",
+    "programmeFirstFlight": "The {{name}} ({{maker}}) has made its first flight. Entry into service expected {{eis}}.",
+    "programmeCertified": "The {{name}} ({{maker}}) is certified. Entry into service expected {{eis}}.",
+    "programmeInService": "The {{name}} ({{maker}}) enters service with its first airline.",
+    "programmeDelayed_one": "{{maker}} delays the {{name}} by {{count}} month: entry into service now expected {{eis}}.",
+    "programmeDelayed_other": "{{maker}} delays the {{name}} by {{count}} months: entry into service now expected {{eis}}.",
+    "programmeCancelled": "{{maker}} cancels the {{name}} programme.",
+    "programmeShelved": "{{maker}} shelves its plans for the {{name}}: it won't be launched.",
+    "ordersDelayed_one": "Your {{type}} on order comes later because of the maker's delay. First delivery now {{first}}.",
+    "ordersDelayed_other": "Your {{count}} {{type}} on order come later because of the maker's delay. First delivery now {{first}}.",
+    "ordersCancelledByMaker_one": "The {{name}} was cancelled: your order for {{count}} aircraft is gone and {{amount}} already paid comes back.",
+    "ordersCancelledByMaker_other": "The {{name}} was cancelled: your order for {{count}} aircraft is gone and {{amount}} already paid comes back."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -939,7 +951,9 @@
       "freighter": "freighter",
       "notInService": "not yet available",
       "eastBloc": "Soviet type: not for sale to Western airlines before 1992",
-      "converted": "converted (from a conversion shop or the used market)"
+      "converted": "converted (from a conversion shop or the used market)",
+      "notLaunched": "not launched yet",
+      "cancelled": "programme cancelled"
     },
     "orderNote": "Backlog years and prices are modelled from public news reports (manufacturers' order files may not be reused). Leasing (also new aircraft from lessors) and buying used are the quick ways to grow.",
     "boughtNotice": "{{type}} bought.",
@@ -972,7 +986,8 @@
       "title": "Conversion",
       "booked": "{{shop}}: in the shop {{start}} – {{until}}",
       "inShop": "In the shop at {{shop}} until {{until}}"
-    }
+    },
+    "inStudy": "In development, not on sale until the maker launches them:"
   },
   "network": {
     "title": "Network",
@@ -3075,7 +3090,10 @@
     "marketOnly": "No longer built, but still flying: used aircraft can show up on the lease and used markets.",
     "freighterLater": "A freighter: cargo flights come in a later phase.",
     "historical": "Not built or flown in your game's year. Start a game in the years it flew (New game → start year) to lease or buy it.",
-    "source": "Specs are rounded manufacturer and encyclopedic figures, typed in by hand; retirement years are approximate."
+    "source": "Specs are rounded manufacturer and encyclopedic figures, typed in by hand; retirement years are approximate.",
+    "notLaunched": "Still in development: you can order it once the maker launches the programme.",
+    "cancelled": "The maker cancelled the programme in this game.",
+    "plannedFrom": "expected {{year}}"
   },
   "world": {
     "title": "World situation",
@@ -6496,5 +6514,35 @@
     "rivals_one": "1 airline, {{flights}} flights a week each way ({{names}})",
     "rivals_other": "{{count}} airlines, {{flights}} flights a week each way ({{names}})",
     "open": "Open a route {{from}}–{{to}}"
+  },
+  "programme": {
+    "title": "Programme",
+    "workingName": "(working name)",
+    "around": "expected",
+    "stage": {
+      "study": "In study",
+      "launched": "Launched",
+      "flown": "First flight done",
+      "certified": "Certified",
+      "inService": "In service",
+      "cancelled": "Cancelled",
+      "shelved": "Shelved"
+    },
+    "step": {
+      "launch": "Launch (orders open)",
+      "firstFlight": "First flight",
+      "certified": "Certification",
+      "eis": "Entry into service"
+    },
+    "expected": "Expected in service: {{date}}",
+    "delayed_one": "{{count}} month later than first planned",
+    "delayed_other": "{{count}} months later than first planned",
+    "launchCustomer": "launch customer price: {{pct}} % off",
+    "risk": "New aircraft are usually late: a delay moves your deliveries (and the payments before them). If the maker cancels, you get your money back.",
+    "ended": {
+      "cancelled": "Cancelled in {{date}}.",
+      "shelved": "Shelved in {{date}}: never launched."
+    },
+    "explain": "Dates are what the maker says publicly; in each game the real dates differ (most new aircraft arrive 1–4 years late, a few programmes are cancelled). Launch customers pay {{first}} % less before the first flight and {{later}} % less until entry into service."
   }
 }

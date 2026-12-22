@@ -86,6 +86,11 @@ export function formatGameDate(language: Language, date: Date, weekday = true): 
   }).format(date);
 }
 
+/** Month and year in UTC, e.g. "Jul 2037" / "Juli 2037" (dates known only to the month). */
+export function formatMonthYear(language: Language, date: Date): string {
+  return new Intl.DateTimeFormat(localeFor(language), { timeZone: 'UTC', month: 'short', year: 'numeric' }).format(date);
+}
+
 /** Aviation time in UTC: "0905Z". */
 export function formatZulu(date: Date): string {
   return `${String(date.getUTCHours()).padStart(2, '0')}${String(date.getUTCMinutes()).padStart(2, '0')}Z`;
