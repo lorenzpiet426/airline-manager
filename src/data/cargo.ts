@@ -187,7 +187,7 @@ export const AIRPORT_KT: Readonly<Record<string, number>> = {
   SKBO: 700,
   SEQM: 300,
   SCEL: 450,
-  SPJC: 300,
+  SPIM: 300,
   SAEZ: 200,
   MPTO: 220,
   CYYZ: 550,

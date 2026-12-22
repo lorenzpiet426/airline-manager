@@ -1751,7 +1751,8 @@
       "closeRoute": "Close {{route}}: it has lost money for two months.",
       "openRoute_one": "Open {{route}} with {{registration}}, {{count}} round trip a week.",
       "openRoute_other": "Open {{route}} with {{registration}}, {{count}} round trips a week.",
-      "extendLease": "Extend the lease of {{registration}} by {{years}} years.",
+      "extendLease_one": "Extend the lease of {{registration}} by {{count}} year.",
+      "extendLease_other": "Extend the lease of {{registration}} by {{count}} years.",
       "returnLease_one": "Give {{registration}} back to the lessor early: idle for {{count}} week (early-return fee {{fee}} now).",
       "returnLease_other": "Give {{registration}} back to the lessor early: idle for {{count}} weeks (early-return fee {{fee}} now).",
       "sellAircraft_one": "Sell {{registration}}: idle for {{count}} week.",
@@ -1849,7 +1850,8 @@
       "seasonSchedule": "Next season's schedule from {{station}}: fly {{routes}} routes as often as the airline really does then ({{flights}} round trips a week more or fewer), from the season's first day.",
       "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}",
       "upgrade_one": "Fit the {{name}} to {{count}} aircraft with its next heavy check: {{cost}} in all, saves about {{saves}} a year.",
-      "upgrade_other": "Fit the {{name}} to {{count}} aircraft with their next heavy checks: {{cost}} in all, saves about {{saves}} a year."
+      "upgrade_other": "Fit the {{name}} to {{count}} aircraft with their next heavy checks: {{cost}} in all, saves about {{saves}} a year.",
+      "movedNote": "{{registration}} moves to {{airport}} for it: no route pays from where it stands now."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -2716,7 +2718,8 @@
       "charterRequests": "{{count}} charter requests are decided within a week.",
       "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week.",
       "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
-      "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games)."
+      "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
+      "headLeft": "{{deptName}} has no head since {{name}} left: nobody plans or proposes anything there. Hire someone."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -3818,6 +3821,10 @@
     "heathrowFire2025": {
       "name": "Heathrow power cut",
       "text": "A fire at an electrical substation closes Heathrow for a day."
+    },
+    "indiaPakistan2025": {
+      "name": "No flights between India and Pakistan",
+      "text": "After an attack in Kashmir, India and Pakistan close their airspace to each other's airlines."
     },
     "twelveDayWar2025": {
       "name": "Twelve-Day War",

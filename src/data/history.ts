@@ -206,6 +206,7 @@ export const HISTORIC_EVENTS: readonly HistoricEvent[] = [
   { id: 'israel2023', kind: 'disruption', start: '2023-10-08', end: '2024-06-30', airports: ['LLBG'], depth: 0.6, source: 'Effects of the Gaza war' },
   { id: 'iranIsrael2024', kind: 'airspace', start: '2024-04-13', end: '2024-04-15', countries: ['IL', 'JO', 'IQ', 'IR', 'LB'], depth: 1, source: '2024 Iranian strikes on Israel' },
   { id: 'heathrowFire2025', kind: 'disruption', start: '2025-03-21', end: '2025-03-22', airports: ['EGLL'], depth: 1, source: '2025 Heathrow Airport fire' },
+  { id: 'indiaPakistan2025', kind: 'flightBan', start: '2025-04-24', end: null, countries: ['IN'], pairWith: ['PK'], depth: 1, source: '2025 India–Pakistan crisis' },
   { id: 'twelveDayWar2025', kind: 'airspace', start: '2025-06-13', end: '2025-06-25', countries: ['IR', 'IQ', 'IL', 'JO'], depth: 1, source: 'Twelve-Day War' },
   { id: 'gulf2025', kind: 'airspace', start: '2025-06-23', end: '2025-06-24', countries: ['QA', 'BH', 'KW'], depth: 0.8, source: 'Twelve-Day War' },
   { id: 'bulgariaEuro2026', kind: 'milestone', start: '2026-01-01', end: '2026-01-01', depth: 0, source: 'Bulgaria and the euro' },
@@ -219,3 +220,12 @@ export const HISTORIC_EVENTS: readonly HistoricEvent[] = [
     profile: [['2026-02-28', 1], ['2026-04-30', 1], ['2026-12-31', 0]], source: '2026 Iran war',
   },
 ];
+
+/**
+ * Flights between the two countries are banned in the years the real route data come from (bans still going on when it
+ * ends): no airline is listed there, but some would come back once the ban is over (see unlistedFlyers).
+ */
+export function bannedInData(a: string, b: string): boolean {
+  return HISTORIC_EVENTS.some((e) => e.kind === 'flightBan' && e.end === null && e.pairWith && e.countries
+    && ((e.countries.includes(a) && e.pairWith.includes(b)) || (e.countries.includes(b) && e.pairWith.includes(a))));
+}

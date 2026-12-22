@@ -16,7 +16,7 @@ import { weeklyNow } from './takeover';
 import { conditionsOf } from './worldEvents';
 import { crewShortWithin } from './crews';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec } from './schedule';
-import { nextSeasonStart, slotsFit } from './slots';
+import { nextSeasonStart, slotNeeds, slotsFit, type SlotNeeds } from './slots';
 import { freeGates, gatesOf, hubGates } from './hub';
 import type { Airline, FlightPair, GameState, Route, TimetableChangeView } from './state';
 import { MINUTES_PER_DAY, MINUTES_PER_WEEK, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
@@ -86,8 +86,8 @@ function valid(state: GameState, world: EngineWorld, pkg: Package): boolean {
 
 /** The package also fits the airports: slots at coordinated airports, enough stands at the stations (a proposal that
  * would be refused when approved is not made). */
-function fitsAirports(state: GameState, world: EngineWorld, airline: Airline, pkg: Package): boolean {
-  if (!slotsFit(state, world, airline.id)) return false;
+function fitsAirports(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, needed?: SlotNeeds): boolean {
+  if (!slotsFit(state, world, airline.id, needed)) return false;
   for (const station of new Set([...pkg.keys()].map((id) => state.routes[id]!.originId))) {
     const g = gatesOf(airline, station);
     if (!g) continue;
@@ -141,10 +141,17 @@ export function tryPackage(state: GameState, world: EngineWorld, airline: Airlin
   const key = [...pkg.keys()].sort().join(',');
   const before = base.get(key) ?? base.set(key, score(state, world, airline, pkg.keys())).get(key)!;
   const crewBefore = opts.ignoreCrew ? 0 : (base.get('#crew') ?? base.set('#crew', crewShortWithin(state, world, airline.id, CREW_READY)).get('#crew')!);
-  const undo = put(state, pkg);
+  let undo = put(state, pkg);
   try {
     // (A real airline's own season schedule holds its slots as historic rights: granted when it takes effect.)
-    if (!valid(state, world, pkg) || (!opts.historic && !fitsAirports(state, world, airline, pkg))) return null;
+    if (!valid(state, world, pkg)) return null;
+    if (!opts.historic && !fitsAirports(state, world, airline, pkg)) {
+      // Again, leaving out flights that were short of a slot before (2026-12-22).
+      undo();
+      const needed = slotNeeds(state, world, airline.id);
+      undo = put(state, pkg);
+      if (!fitsAirports(state, world, airline, pkg, needed)) return null;
+    }
     // More flying needs crews who are there now (the changes start at once); otherwise flights would be cancelled
     // until HR's hires or agency crews arrive.
     // (Fleet planning looks months ahead: HR hires for the aircraft before it arrives.)

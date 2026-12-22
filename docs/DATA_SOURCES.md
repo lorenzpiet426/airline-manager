@@ -2868,3 +2868,36 @@ the end of 2026; nothing copied from manufacturers' order or delivery files.
 - **Effect on the game:** rivals' costs on the routes they review (types, age, rent), passengers' view (± 3 points at most),
   range for new routes, groundings, rankings, takeovers, and up to 3 years of extra waiting for new types. **Not** the
   number of flights on their real routes: that stays measured and grows with world traffic, so growth isn't counted twice.
+
+## Long play-test into the 2040s (2026-12-22)
+Twelve airlines for 1.5–2 years each (Vienna 2027, New York 2034, Nairobi 2041, Delhi 2041, Gatwick 2034, Singapore
+2041, Chicago 2027, Sydney 2034, Berlin 2041, Tokyo 2034, São Paulo 2041, the Austrian takeover) and longer games at
+Munich (2028–36), Singapore and New York (2037–42); heads (3 stars) within limits, every proposal approved. Second-year
+margins −9 … +27 %, Munich 9–18 % a year, Singapore 5–11 % and New York −24 → +22 % once established. (The first Munich
+run showed idle aircraft for years because its head of network had been hired away and the test never replaced them.)
+
+- **Airports with new ICAO codes had no airlines.** The game's ids are OurAirports' first codes; Wikipedia and Wikidata
+  use the new ones (Lima SPIM → SPJC; Tashkent, Lusaka, Harare, Phnom Penh, Semarang, Padang, Varanasi, West Palm Beach …).
+  `tools/airport-codes.ts` links them (OurAirports' `icao_code`/`gps_code` and article links); the missing articles were
+  downloaded on 2026-12-22 (`download-wikipedia-airports.ts --missing`, the others keep their October date). 1,593 airline
+  routes added (51,760 → 53,353), none removed or changed; 23 more closed airlines in the history.
+- **Indonesia:** nine reconnected airports fitted to their 2018 totals × 0.82 like the others (Wikipedia "List of the
+  busiest airports in Indonesia": Semarang 5.0 m, Padang 4.1 m, Solo 2.6 m …; Timika on its 2010 level). Domestic 71 m a
+  year (real 63.7 m; before 56 m), Jakarta 52.7 m (target 54 m), Garuda 13.3 m (real 11.4 m; before 9.6 m).
+- **Banned countries:** no airline is listed between the EU/West and Russia/Belarus or between India and Pakistan, so
+  once a ban ended in the game a newcomer had London–Moscow or Berlin–Moscow to itself at 50 % margins. The biggest
+  airline with a hub at each end comes back (`unlistedFlyers`, `bannedInData`; at least 15 aircraft). New event:
+  India–Pakistan airspace closed to each other's airlines since 24 April 2025 (Wikipedia "2025 India–Pakistan crisis").
+- **Leased aircraft were never replaced:** fleets averaged 20–24 years in the 2040s. From 18 years on, a leased aircraft
+  counts for renewal like an owned one (also with factory orders years ahead); its lease is only extended to bridge
+  the wait or by one year in its last 120 days.
+- **One missing slot blocked every change:** when a single flight anywhere was short of an airport slot (lost under the
+  80/20 rule, or another aircraft's block time), every timetable change and every aircraft replacement was refused, so
+  established airlines stood still. Now only the slots a change needs in addition count (`slotNeeds` before and after).
+  Replaying Munich from July 2032 for 18 months: 38 aircraft and 79 routes instead of 23 and 26, aircraft flying 9–10
+  instead of 4–5 hours a day, 16 A320neo ordered, margin +15.7 % in the last year (high: every proposal approved).
+- **Teterboro** (KTEB) has no scheduled airliner service: left out.
+- **Speed:** rivals' routes unchanged for a year that don't lose money or meet the player are reviewed a third a month;
+  routes every newcomer has left aren't reviewed at all. A day in a Munich game's fourth year: 330 → ≈ 245 ms.
+
+Open: new airlines at Lima and Tashkent find no start-up plan that pays (like São Paulo): the founders say so.

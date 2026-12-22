@@ -4,6 +4,7 @@
 // Output: docs/validation/real-airlines.md. Run after build-networks.ts: node tools/build-validation-report.ts
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { airportCodes } from './airport-codes.ts';
 import { mapType } from './aircraft-names.ts';
 import { cleanWikitext, fetchArticle, linkTargets, resolveTitles } from './wikipedia.ts';
 import { readSheet } from './xlsx.ts';
@@ -20,7 +21,7 @@ const details = new Map(((await read('airline-details.json')).airlines as { id: 
 const networks = await read('networks.json');
 const nets = new Map((networks.airlines as { id: string; hubs: string[]; bases: string[]; routes: { a: string; b: string; seasonal: boolean; weeklyAB: number | null; weeklyBA: number | null }[] }[]).map((n) => [n.id, n]));
 const eurostat = new Map(((await read('routes-eurostat.json')).routes as { from: string; to: string; weeklyFlights: number }[]).map((r) => [`${r.from}>${r.to}`, r.weeklyFlights]));
-const airportTitles = JSON.parse(await readFile(join(RAW, 'wikidata-airport-titles.json'), 'utf8')) as Record<string, string>;
+const airportTitles = (await airportCodes()).titles;
 
 const CHECKS: { id: string; list: string; register: { file: string; label: string; match: RegExp } | null; note?: string }[] = [
   {

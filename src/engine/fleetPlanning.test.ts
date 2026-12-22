@@ -129,6 +129,18 @@ describe('fleet planning (head of fleet)', () => {
     expect(state.aircraft.T1?.airlineId === airlineId && state.aircraft.T1.status === 'active').toBe(false);
   }, slow(300_000));
 
+  it('an old aircraft on lease: no three-year extensions, only a year at a time in its last months', () => {
+    const { state, airlineId, mg } = airline('A320', 170, 2005, [6 * 60, 12 * 60], false, 1, 'LEBL');
+    hire(state, airlineId, 'fleet', 4);
+    state.aircraft.T1!.lease!.endAt = simTime(2027, 2, 20);
+    const extension = () => [...mg().proposals, ...mg().decisions].filter((x) => x.kind === 'extendLease');
+    advance(state, world, simTime(2026, 7, 12));
+    expect(extension()).toEqual([]);
+    advance(state, world, simTime(2026, 12, 12));
+    expect(extension().length).toBeGreaterThan(0);
+    expect(extension()[0]!.params.years).toBe(1);
+  }, slow(300_000));
+
   it('without a head of fleet nothing is proposed; with cash below the reserve nothing that needs cash', () => {
     const { state, airlineId, mg } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
     advance(state, world, simTime(2026, 6, 12));

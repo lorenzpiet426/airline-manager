@@ -294,6 +294,9 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
       // Due within a year (or overdue): it keeps flying until the new one comes, also from a factory order years ahead.
       const to = by <= state.time + 365 * DAY ? state.time + P.renewLookYears * 365 * DAY : by + 60 * DAY;
       needs.push({ ...base, key: `renew|${a.id}`, reason: 'renewal', minSeats: a.seats * 0.8, maxSeats: a.seats * 1.25, from: Math.min(by - 365 * DAY, state.time), to });
+    } else if (a.lease && !a.lease.summer && age >= P.leaseOldAge) {
+      // Around the end of its lease or later: it stays until the new one comes (fleetReview extends it that long).
+      needs.push({ ...base, key: `renew|${a.id}`, reason: 'renewal', minSeats: a.seats * 0.8, maxSeats: a.seats * 1.25, from: a.lease.endAt - P.leaseEarlyDays * DAY, to: state.time + P.renewLookYears * 365 * DAY });
     } else if (a.lease && a.lease.endAt - state.time <= P.leaseLookDays * DAY && (age >= 15 || (type.built[1] !== null && type.built[1] < yearOf(state.time)))) {
       const by = a.lease.endAt;
       needs.push({ ...base, key: `renew|${a.id}`, reason: 'renewal', minSeats: a.seats * 0.8, maxSeats: a.seats * 1.25, from: by - P.leaseEarlyDays * DAY, to: by });
@@ -773,7 +776,7 @@ export function acquireIdea(state: GameState, world: EngineWorld, airline: Airli
 // ─── Fleet plan orders ──────────────────────────────────────────────────────────
 
 /**
- * Twice a year: when several owned aircraft of a category reach their replacement age within the planning horizon, the
+ * Twice a year: when several aircraft of a category (owned, or on lease and old) reach their replacement age within the planning horizon, the
  * head proposes a fleet-plan order — firm aircraft for those renewals (each replacing the oldest in turn) plus purchase
  * options for growth — one option per suitable type, at the volume price, with the delivery stream the factory can give.
  */
@@ -788,7 +791,7 @@ function fleetPlanOrders(state: GameState, world: EngineWorld, airline: Airline,
     const key = `fleetplan|${cat}`;
     if (state.time - (mg.reviewed[key] ?? -Infinity) < 182 * DAY) continue;
     const aging = fleet
-      .filter((a) => a.status === 'active' && a.owned && getAircraftType(a.typeId).category === cat && !replacing.has(a.id) && year - a.builtYear >= P.renewAge - P.renewLookYears && pairsOfAircraft(state, a.id).length)
+      .filter((a) => a.status === 'active' && getAircraftType(a.typeId).category === cat && !replacing.has(a.id) && year - a.builtYear >= (a.lease ? P.leaseOldAge : P.renewAge - P.renewLookYears) && pairsOfAircraft(state, a.id).length)
       .sort((x, y) => x.builtYear - y.builtYear);
     // Orders already coming for the category cover part of it.
     const coming = fleet.filter((a) => a.order && getAircraftType(a.typeId).category === cat).length;

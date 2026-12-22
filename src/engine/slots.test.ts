@@ -88,6 +88,25 @@ describe('slots (7.2)', () => {
     expect(applyCommand(state, world, { type: 'BuySlots', airlineId, payload: { airportId: 'LPPT', hours: [8] } })).toMatchObject({ ok: false, error: 'notTradable' });
   });
 
+  it('one flight short of a slot does not stop changes that need no more slots there', () => {
+    const { state, airlineId } = startup();
+    const r = open(state, airlineId, 'EGLL', 7 * 60) as { slots: { airportId: string; hours: number[] } };
+    applyCommand(state, world, { type: 'BuySlots', airlineId, payload: r.slots });
+    expect(open(state, airlineId, 'EGLL', 7 * 60).ok).toBe(true);
+    // The Heathrow slots are lost (80/20 rule): the flights are short of slots there now.
+    state.slots!.EGLL!.held.fill(0);
+    const flight = (id: string, dep: number) => ({ aircraftId: id, dep, days: DAYS_ALL, groundMin: 45 });
+    const change = (flights: ReturnType<typeof flight>[]) => {
+      const route = Object.values(state.routes)[0]!;
+      return applyCommand(state, world, { type: 'UpdateRoute', airlineId, payload: { routeId: route.id, aircraftId: '', frequency: 0, fareFactor: 1, flights } });
+    };
+    // Another aircraft takes over the same flights: allowed. More flights at Heathrow's peak: still refused.
+    expect(change([flight('T2', 7 * 60)]).ok).toBe(true);
+    expect(change([flight('T2', 7 * 60), flight('T1', 7 * 60)])).toMatchObject({ ok: false, error: 'noSlot' });
+    // Another route elsewhere isn't stopped by it either.
+    expect(open(state, airlineId, 'LEMD', 14 * 60).ok).toBe(true);
+  });
+
   it('use it or lose it, and requests decided at the season start', () => {
     const { state, airlineId } = startup();
     state.slots = { EGLL: { ...slotHolding(0), weeks: 20 } };

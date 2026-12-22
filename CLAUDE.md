@@ -720,6 +720,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | Build order: **1 future types + programme timeline + ordering** ✅ → **2 tech trend** ✅ → **3 rivals renew their fleets** ✅ (real order books, then own orders and retirements incl. new types) | Rivals ordering the new types needs step 3 |
 | 2026-12-22 | **Technology trend**: real **upgrade kits** for flying aircraft (sharklets, sharkskin film, engine durability kits; later ones modelled, dates per game), fitted now or with the next heavy check, written off over 8 years or the lease; **new-built aircraft 0.3 % less fuel per year of construction** after 2026 (max 5 %; the rest of the ≈ 1 %/year trend comes from new types); SAF's falling price shown as an outlook; the head of maintenance proposes kits that pay every quarter | Owner choice (realistic trend); details chosen by Claude |
 | 2026-12-22 | **Rivals renew their fleets**: real fleets and order books (Oct 2026) as the start, then modelled deliveries, retirements, used aircraft and own orders incl. new programmes; affects their costs, appeal, range, groundings, rankings and the queue for new types, **not** the flights on their real routes (these already grow with world traffic) | Owner choice (step 3 of future aircraft); details chosen by Claude |
+| 2026-12-22 | **Long play-test fixes**: airlines come back when flight bans end (Russia, India–Pakistan); an idle aircraft is offered a move to another base where a route pays; old leased aircraft (18+) are replaced, their leases only extended year by year; a head who leaves stops "Play on" and stays on Ops until replaced; airports found by their new ICAO codes too (1,593 airline routes added); one missing slot no longer blocks every other change | Owner chose the long play-test into the 2040s; details in DATA_SOURCES |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2079,6 +2080,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 159 (long play-test into the 2040s) ✅
+- Probe `src/probe/playtest3.probe.test.ts` (not committed): any start date, `FROM` a dumped save, `DUMP`; it rehires heads
+  who leave (without that a long game loses its planners and says nothing about normal play). Results in DATA_SOURCES
+  "Long play-test into the 2040s".
+- `tools/airport-codes.ts` (new → the game's codes; used by all airline tools), networks/details/airlines/history rebuilt;
+  a rebuild without changes gives identical files, so diffs show only the change. Download tools use a generic client name.
+- `economics.ts` `unlistedFlyers` + `bannedInData` (history.ts), event `indiaPakistan2025`; `closedAirports.ts` KTEB.
+- `managers.ts` `otherStationIdea` (ApplyPlan [StationAircraft, OpenRoute]; note `movedNote`), `Management.left` (Ops item
+  `headLeft`, message level warning), lease extensions by age; fleetPlanning.ts renewals of leased aircraft from
+  `leaseOldAge`.
+- `slots.ts` `slotsFit`/`acquireSlots` take the slots needed before a change (`SlotNeeds`): only additional needs can
+  refuse it (one lost slot anywhere had blocked every timetable change and aircraft replacement).
+- `ai.ts` settled routes (`SETTLED_EVERY`, `AiAirlineState.settled`).
+- Open: Lima and Tashkent start-ups find no plan.
 
 ### 2026-12-22 — Session 158 (future aircraft, step 3: rivals renew their fleets) ✅
 - `src/data/rivalFleets.ts`, `src/engine/rivalFleets.ts`: `state.ai.fleets` (`RivalFleet`: cohorts [type, built, n], book,

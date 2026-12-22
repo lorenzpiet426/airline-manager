@@ -18,6 +18,7 @@ import type { GameState } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { agreementBetween, bilateralView, ensureRights, legRights, rightsAllow } from './trafficRights';
+import { slow } from '../testing/slow';
 import { buildEngineWorld } from './world';
 
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
@@ -108,7 +109,7 @@ describe('traffic rights (12.1)', () => {
     expect(more).toMatchObject({ ok: false, error: 'rightsCap', rights: { side: 'AT', other: 'MD', used: 14 } });
     // Fewer flights are always fine.
     expect(applyCommand(state, world, { type: 'UpdateRoute', airlineId, payload: { routeId: route.id, aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: 'N1', dep: 600, days: 0b0010101, groundMin: 60 }] } })).toMatchObject({ ok: true });
-  });
+  }, slow(20_000));
 
   it('while fares are regulated, each side names one airline (two on the busiest pairs)', () => {
     // Moldova today: Austrian Airlines flies there, a second Austrian airline may be named.

@@ -7,6 +7,7 @@
 // Run after download-airlines-history.ts and download-airline-articles.ts: node tools/build-airline-history.ts
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { airportCodes } from './airport-codes.ts';
 import { mapHistoricalType } from './aircraft-names.ts';
 import { cleanWikitext, linkTargets, resolveTitles } from './wikipedia.ts';
 
@@ -21,7 +22,8 @@ const todayArticles = JSON.parse(await readFile(join(RAW, 'wikipedia-airlines.js
 const today = JSON.parse(await readFile(join(OUT, 'airlines.json'), 'utf8')).airlines as { id: string; icao: string | null; wikidata: string; founded: number | null }[];
 const airports = JSON.parse(await readFile(join(OUT, 'airports.json'), 'utf8')) as { id: string }[];
 const airportIds = new Set(airports.map((a) => a.id));
-const airportTitles = JSON.parse(await readFile(join(RAW, 'wikidata-airport-titles.json'), 'utf8')) as Record<string, string>;
+const codes = await airportCodes();
+const airportTitles = codes.titles;
 const todayByQid = new Map(today.map((a) => [a.wikidata, a.id]));
 
 /** Corrections where Wikidata's dates are not when flights stopped (source: the airline's Wikipedia article). */
@@ -184,7 +186,7 @@ for (const r of wd.defunct) {
   // Several values (two closing dates, two successors): the earliest closing day (flights stop before the company is
   // wound up, e.g. Malév 2012 / 2018) and the first successor.
   if (ceased < item.ceased) item.ceased = ceased;
-  if (r.hubIcao && airportIds.has(r.hubIcao)) item.hubs.add(r.hubIcao);
+  if (r.hubIcao && airportIds.has(codes.idOf(r.hubIcao))) item.hubs.add(codes.idOf(r.hubIcao));
   if (r.typeLabel) item.types.add(r.typeLabel);
   items.set(qid, item);
 }

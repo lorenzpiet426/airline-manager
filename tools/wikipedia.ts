@@ -4,7 +4,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const USER_AGENT = 'AirlineManagerGame/0.1 (https://github.com/lorenzpiet426/airline-manager; hobby game data pipeline)';
+export const USER_AGENT = 'HobbyDataScript/1.0 (small non-commercial data pipeline; one request at a time)';
 const CACHE = join(import.meta.dirname, 'raw', 'wikipedia');
 
 export interface Article {

@@ -78,8 +78,7 @@ export const INDIA_ABROAD: Readonly<Record<string, number>> = {
 // ─── Indonesia ──────────────────────────────────────────────────────────────────────────────────────────────────────
 // Fitted 2026-12-11 so each airport's passengers (both directions, domestic + international) match its real total × 0.82
 // (Wikipedia "List of the busiest airports in Indonesia", 2018 = last complete year, scaled to BPS 2024: 63.7 m domestic
-// passengers). Airports without routes in the game's data (Semarang, Padang, Solo, Jambi, Bengkulu, Tarakan, Ternate,
-// Manokwari, Pangkalan Bun) are left out. The gravity model had Indonesia's domestic travel at 25 m a year (2.5× too low):
+// passengers). Ternate and Pangkalan Bun aren't in that list. The gravity model had Indonesia's domestic travel at 25 m a year (2.5× too low):
 // thousands of islands make flying the only way to travel, and cities are bigger than their airports' catchments say.
 export const INDONESIA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
   WIII: 1.48, // CGK
@@ -113,6 +112,16 @@ export const INDONESIA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
   WAMG: 3.46, // GTO
   WALS: 1.2, // AAP
   WAQT: 6.64, // BEJ
+  // Connected again on 2026-12-22 (their routes were lost under new ICAO codes), fitted to the same totals:
+  WARS: 0.6, // SRG
+  WIPT: 1.46, // PDG
+  WARQ: 0.99, // SOC
+  WIPA: 1.8, // DJB
+  WIPL: 1.81, // BKS
+  WALR: 2.68, // TRK
+  WASR: 4.59, // MKW
+  WAKK: 4.88, // MKQ
+  WABP: 3.03, // TIM
 };
 export const INDONESIA_OTHER_AIRPORTS = 3.99;
 

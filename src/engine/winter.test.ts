@@ -61,6 +61,8 @@ describe('winter work for aircraft', () => {
     // An aircraft flying all year can't be parked.
     expect(applyCommand(state, world, { type: 'WinterAircraft', airlineId: id, payload: { aircraftId: 'T2', action: 'park' } })).toMatchObject({ ok: false, error: 'aircraftWinterFlights' });
     expect(applyCommand(state, world, { type: 'WinterAircraft', airlineId: id, payload: { aircraftId: 'T1', action: 'park' } }).ok).toBe(true);
+    // (Checked at once: the message log only keeps the last 200.)
+    expect(state.messages.some((m) => m.kind === 'winterParked')).toBe(true);
     const [from, until] = nextWinter(state.time);
     const a = state.aircraft.T1!;
     expect(a.winter).toMatchObject({ kind: 'park', from, until });
@@ -71,7 +73,6 @@ describe('winter work for aircraft', () => {
     expect(open(state, id, 'LIRF', 'T1', 15 * 60, { kind: 'summer' }).ok).toBe(true);
     const cash = state.airlines[id]!.cash.amount;
     advance(state, world, from + 20 * DAY);
-    expect(state.messages.some((m) => m.kind === 'winterParked')).toBe(true);
     expect(state.ledger.filter((l) => l.airlineId === id && l.kind === 'business' && l.at > from).length).toBeGreaterThan(10);
     expect(state.airlines[id]!.cash.amount).toBeLessThan(cash);
     advance(state, world, until + 2 * DAY);

@@ -575,6 +575,8 @@ export interface Management {
   /** When each route's fares were last reviewed; since when aircraft have stood idle. */
   reviewed: Record<string, SimTime>;
   idleSince: Record<string, SimTime>;
+  /** Heads who left for another airline and weren't replaced yet: department → name (on Ops until someone is hired). */
+  left?: Partial<Record<Department, string>>;
   /** The network head looks for a new route again on this day (agency crews booked for it arrive). */
   recheckOpen?: SimTime;
   /** The head of fleet's last monthly look at the fleet's future. */
@@ -1325,6 +1327,9 @@ export interface AiAirlineState {
   status: 'active' | 'bankrupt' | 'player';
   /** Rolling profit margin of the airline's network (−1 … +1). */
   health: number;
+  /** Routes settled for a year are reviewed a third a month: each third's profit against the real starting point,
+   * revenue and profit (USD a week) at its last review (2026-12-22). */
+  settled?: [number, number, number][];
   /** Punctuality against its usual level, from the weather, strikes and congestion at its hubs, about the last half year
    * (−0.3 … +0.1; 2026-12-13). */
   punctual?: number;

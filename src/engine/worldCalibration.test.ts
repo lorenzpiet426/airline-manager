@@ -88,8 +88,8 @@ const BASELINE: [string, number, number, number, string][] = [
   ['THA', 15.5, 0.68, 0.235, 'Thai Airways: 16.1 m, LF 0.79, EBIT 22.1 %'],
   ['AIQ', 20.9, 0.96, 0.132, 'Thai AirAsia'],
   ['VJC', 30.6, 0.87, 0.033, 'VietJet: 25.9 m'],
-  ['GIA', 9.6, 0.66, -0.063, 'Garuda Indonesia (known gap: loses money)'],
-  ['LNI', 11.3, 0.71, -0.004, 'Lion Air'],
+  ['GIA', 13.3, 0.64, -0.064, 'Garuda Indonesia (real 11.4 m; 2026-12-22: Semarang, Padang, Solo … connected again; known gap: loses money)'],
+  ['LNI', 13.7, 0.68, -0.019, 'Lion Air (2026-12-22: Semarang, Padang, Solo … connected again)'],
   // Oceania
   ['QFA', 16.1, 0.62, 0.092, 'Qantas brand: ≈ 28 m (known gap: too few passengers)'],
   ['JST', 14.7, 0.82, 0.111, 'Jetstar (Australia): ≈ 15 m'],

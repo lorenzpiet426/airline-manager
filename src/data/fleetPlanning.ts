@@ -18,6 +18,10 @@ export const FLEET_PLAN = {
   /** Leases ending within this many days are looked at (a replacement arriving up to 90 days before the end). */
   leaseLookDays: 365,
   leaseEarlyDays: 90,
+  /** Leased aircraft this old are replaced like owned ones at their age limit, also from factory orders years ahead
+   * (2026-12-22): their lease is only extended to bridge the wait, or year by year in its last months. */
+  leaseOldAge: 18,
+  leaseOldExtendDays: 120,
   /** Growth and resizing: the aircraft must arrive within this many days. */
   growthDays: 270,
   /** Ownership: cost of capital a year, life in years, value left at the end. */

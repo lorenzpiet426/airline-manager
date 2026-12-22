@@ -127,9 +127,10 @@ export function useProposalText() {
     if (p.kind === 'buildLounge') return t('mgmt.proposal.buildLounge', { ...q, qualityName: t(`hub.quality.${q.quality}`) });
     if (p.kind === 'applyAlliance') return t('mgmt.proposal.applyAlliance', { ...q, sponsorText: q.sponsor ? t('mgmt.proposal.sponsorText', { sponsor: q.sponsor }) : '' });
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
-    const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? 0) });
+    const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? q.years ?? 0) });
     // A seasonal new route (2026-12-10) says when it flies.
-    return q.season && p.kind === 'openRoute' ? `${text} ${t(`mgmt.proposal.seasonNote.${q.season}`)}` : text;
+    const moved = q.movedTo && p.kind === 'openRoute' ? ` ${t('mgmt.proposal.movedNote', { registration: q.registration, airport: q.movedTo })}` : '';
+    return q.season && p.kind === 'openRoute' ? `${text} ${t(`mgmt.proposal.seasonNote.${q.season}`)}${moved}` : `${text}${moved}`;
   };
 }
 

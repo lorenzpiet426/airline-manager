@@ -37,7 +37,7 @@ import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, tr
 import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
 import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
-import { acquireSlots, buySlots, ensureSlots, grantHistoricSlots, requestSlots, type SlotShortfall } from './slots';
+import { acquireSlots, buySlots, ensureSlots, grantHistoricSlots, requestSlots, slotNeeds, type SlotShortfall } from './slots';
 import { takeOver, type TakeoverError } from './takeover';
 import { defaultLivery, repaint, setLivery, type LiveryError, type RepaintError } from './livery';
 import { getAircraftType, isFreighter } from '../data/aircraft';
@@ -848,7 +848,15 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
     }
     return undo({ ok: false, error: 'nightQuota', nightQuota: night });
   }
-  const shortfall = acquireSlots(state, world, airlineId);
+  let shortfall = acquireSlots(state, world, airlineId);
+  if (shortfall) {
+    // Flights that were short of a slot before the change don't stop it (2026-12-22).
+    const now = { routes: state.routes, flights: state.flights };
+    Object.assign(state, { routes: before.routes, flights: before.flights });
+    const needed = slotNeeds(state, world, airlineId);
+    Object.assign(state, now);
+    shortfall = acquireSlots(state, world, airlineId, needed);
+  }
   if (shortfall) return undo({ ok: false, error: 'noSlot', slots: shortfall });
   // Enough gates at the hub for the busiest moment (remote stands are rented as needed, Phase 7.3).
   if (!ensureGates(state, world, airlineId)) return undo(fail('noGate'));

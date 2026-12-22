@@ -69,6 +69,7 @@ import {
 } from './timetable';
 import { longestHardRunwayM, type EngineWorld } from './world';
 import { cabinAgePoints } from './reputation';
+import { bannedInData } from '../data/history';
 import { COUNTRY_DEMAND, type CountryDemand } from '../data/countryDemand';
 
 // ─── Flight times ──────────────────────────────────────────────────────────────
@@ -708,8 +709,14 @@ export function modelledLegSeats(world: EngineWorld, airline: RealAirline, from:
  * Routes with measured travellers but no airline in the destination lists (2026-12-11): Istanbul–Tehran carries ≈ 21,800
  * passengers a week each way (Eurostat) but neither airport's list names Turkish Airlines, so the player had it to
  * itself (100 % full at 1.4 × the fare). Such routes get the biggest airline with a hub at each end (modelled).
+ *
+ * The same for countries whose flights are banned while the data was measured (2026-12-22, EU–Russia since 2022,
+ * India–Pakistan since 2025): once the ban ends in the game, those airlines come back. Before, a newcomer had
+ * London–Moscow or Berlin–Moscow to itself at 50 % margins. The travellers are the model's estimate there.
  */
 const UNLISTED_MIN_WEEKLY = 300;
+/** Not tiny ones (Private Wings' few turboprops are the only airline with a hub at Berlin in the data). */
+const UNLISTED_MIN_FLEET = 15;
 const hubAirlineCache = new WeakMap<EngineWorld, Map<string, RealAirline | null>>();
 function biggestHubAirline(world: EngineWorld, airportId: string): RealAirline | null {
   let cache = hubAirlineCache.get(world);
@@ -717,7 +724,7 @@ function biggestHubAirline(world: EngineWorld, airportId: string): RealAirline |
   if (cache.has(airportId)) return cache.get(airportId)!;
   let best: RealAirline | null = null;
   for (const a of world.realAirlines?.byId.values() ?? []) {
-    if (!a.hubs.includes(airportId) || a.era || a.startup || a.model === 'charter') continue;
+    if (!a.hubs.includes(airportId) || a.era || a.startup || a.model === 'charter' || fleetSize(a) < UNLISTED_MIN_FLEET) continue;
     if (!best || fleetSize(a) > fleetSize(best)) best = a;
   }
   cache.set(airportId, best);
@@ -725,7 +732,10 @@ function biggestHubAirline(world: EngineWorld, airportId: string): RealAirline |
 }
 function unlistedFlyers(world: EngineWorld, from: Airport, to: Airport): { airline: RealAirline; weekly: number | null; seasonal: boolean; charter: boolean }[] {
   const real = world.realAirlines;
-  if (!real || (real.observedWeeklyPax(from.id, to.id) ?? 0) < UNLISTED_MIN_WEEKLY) return [];
+  if (!real) return [];
+  const weekly = real.observedWeeklyPax(from.id, to.id)
+    ?? (bannedInData(from.country, to.country) ? market(world, from, to).weeklyPax : 0);
+  if (weekly < UNLISTED_MIN_WEEKLY) return [];
   const out = new Map<string, RealAirline>();
   for (const id of [from.id, to.id]) {
     const a = biggestHubAirline(world, id);

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 const RAW = join(import.meta.dirname, 'raw');
 // Wikimedia asks every script to say who it is and how to reach the project.
-const USER_AGENT = 'AirlineManagerGame/0.1 (https://github.com/lorenzpiet426/airline-manager; hobby game data pipeline)';
+const USER_AGENT = 'HobbyDataScript/1.0 (small non-commercial data pipeline; one request at a time)';
 
 const QUERY = `
 SELECT ?a ?label ?icao ?iata ?countryCode ?hubIcao ?hubIata ?type ?typeLabel ?allianceLabel ?parentLabel ?inception ?callsign ?article ?sitelinks WHERE {

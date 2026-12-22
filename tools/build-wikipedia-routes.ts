@@ -5,6 +5,7 @@
 // Run: node tools/build-wikipedia-routes.ts
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { airportCodes } from './airport-codes.ts';
 import { parseAirportDestinations, resolveTitles } from './wikipedia.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -15,7 +16,7 @@ const { downloaded, airports: articles } = JSON.parse(await readFile(join(RAW, '
   downloaded: string;
   airports: Record<string, { title: string; revid: number; section: string | null }>;
 };
-const airportTitles = JSON.parse(await readFile(join(RAW, 'wikidata-airport-titles.json'), 'utf8')) as Record<string, string>;
+const airportTitles = (await airportCodes()).titles;
 const gameAirports = new Set((JSON.parse(await readFile(join(OUT, 'airports.json'), 'utf8')) as { id: string }[]).map((a) => a.id));
 const airlines = JSON.parse(await readFile(join(OUT, 'airlines.json'), 'utf8')).airlines as { id: string; wikipedia: string | null }[];
 

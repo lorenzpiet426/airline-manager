@@ -1751,7 +1751,8 @@
       "closeRoute": "{{route}} schließen: seit zwei Monaten Verlust.",
       "openRoute_one": "{{route}} mit {{registration}} eröffnen, {{count}} Umlauf pro Woche.",
       "openRoute_other": "{{route}} mit {{registration}} eröffnen, {{count}} Umläufe pro Woche.",
-      "extendLease": "Leasing von {{registration}} um {{years}} Jahre verlängern.",
+      "extendLease_one": "Leasing von {{registration}} um {{count}} Jahr verlängern.",
+      "extendLease_other": "Leasing von {{registration}} um {{count}} Jahre verlängern.",
       "returnLease_one": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: seit {{count}} Woche ungenutzt (Gebühr für die frühe Rückgabe jetzt {{fee}}).",
       "returnLease_other": "{{registration}} vorzeitig an den Leasinggeber zurückgeben: seit {{count}} Wochen ungenutzt (Gebühr für die frühe Rückgabe jetzt {{fee}}).",
       "sellAircraft_one": "{{registration}} verkaufen: steht seit {{count}} Woche.",
@@ -1849,7 +1850,8 @@
       "seasonSchedule": "Flugplan der nächsten Saison ab {{station}}: {{routes}} Strecken so oft fliegen, wie die Airline es dann wirklich tut ({{flights}} Umläufe pro Woche mehr oder weniger), ab dem ersten Tag der Saison.",
       "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}",
       "upgrade_one": "{{name}} in {{count}} Flugzeug beim nächsten großen Check einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
-      "upgrade_other": "{{name}} in {{count}} Flugzeuge bei ihren nächsten großen Checks einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr."
+      "upgrade_other": "{{name}} in {{count}} Flugzeuge bei ihren nächsten großen Checks einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
+      "movedNote": "{{registration}} zieht dafür nach {{airport}} um: Am jetzigen Standort lohnt sich keine Strecke."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -2716,7 +2718,8 @@
       "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
       "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
       "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
-      "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“)."
+      "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
+      "headLeft": "{{deptName}} ist ohne Leitung, seit {{name}} gegangen ist: Dort plant niemand und schlägt niemand etwas vor. Stelle jemanden ein."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -3818,6 +3821,10 @@
     "heathrowFire2025": {
       "name": "Stromausfall in Heathrow",
       "text": "Ein Brand in einem Umspannwerk schließt Heathrow für einen Tag."
+    },
+    "indiaPakistan2025": {
+      "name": "Keine Flüge zwischen Indien und Pakistan",
+      "text": "Nach einem Anschlag in Kaschmir sperren Indien und Pakistan ihren Luftraum für die Airlines des anderen."
     },
     "twelveDayWar2025": {
       "name": "Zwölftagekrieg",

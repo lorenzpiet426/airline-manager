@@ -4,6 +4,7 @@
 // Run: node tools/build-airlines.ts
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { airportCodes } from './airport-codes.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const RAW = join(import.meta.dirname, 'raw');
@@ -13,6 +14,7 @@ type Row = Record<string, string | undefined>;
 const { downloaded, rows } = JSON.parse(await readFile(join(RAW, 'wikidata-airlines.json'), 'utf8')) as { downloaded: string; rows: Row[] };
 const airports = JSON.parse(await readFile(join(OUT, 'airports.json'), 'utf8')) as { id: string; iata: string | null }[];
 const airportIds = new Set(airports.map((a) => a.id));
+const { idOf } = await airportCodes();
 
 /** Wikidata "instance of" values that are not passenger airlines. */
 const EXCLUDED_TYPES = new Set([
@@ -56,7 +58,7 @@ for (const r of rows) {
       article: r.article ? decodeURIComponent(r.article.replace('https://en.wikipedia.org/wiki/', '')).replace(/_/g, ' ') : null,
       sitelinks: Number(r.sitelinks ?? 0),
     } satisfies Item);
-  if (r.hubIcao && airportIds.has(r.hubIcao)) item.hubs.add(r.hubIcao);
+  if (r.hubIcao && airportIds.has(idOf(r.hubIcao))) item.hubs.add(idOf(r.hubIcao));
   if (r.typeLabel) item.types.add(r.typeLabel);
   items.set(qid, item);
 }
@@ -102,7 +104,7 @@ try {
         },
         parentIcao: r.parentIcao ?? null,
       } satisfies Extra);
-    if (r.hubIcao && airportIds.has(r.hubIcao)) e.item.hubs.add(r.hubIcao);
+    if (r.hubIcao && airportIds.has(idOf(r.hubIcao))) e.item.hubs.add(idOf(r.hubIcao));
     byQid.set(qid, e);
   }
   extras.push(...byQid.values());

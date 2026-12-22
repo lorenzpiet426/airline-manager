@@ -135,7 +135,7 @@ export function slotRoom(state: GameState, world: EngineWorld, airlineId: string
 }
 
 /** Movements (take-offs and landings) of an airline's timetable per coordinated airport and hour of the week, local. */
-export function slotNeeds(state: GameState, world: EngineWorld, airlineId: string): Map<string, number[]> {
+export function slotNeeds(state: GameState, world: EngineWorld, airlineId: string): SlotNeeds {
   const needs = new Map<string, number[]>();
   const add = (airportId: string, minuteOfWeek: number) => {
     if (!slotAirport(airportId)) return;
@@ -203,6 +203,9 @@ export function ensureSlots(state: GameState, world: EngineWorld): void {
   for (const airline of Object.values(state.airlines)) if (airline.controller === 'human') grantHistoricSlots(state, world, airline.id);
 }
 
+/** Slots a timetable needs: airport → movements per hour of the week. */
+export type SlotNeeds = Map<string, number[]>;
+
 export interface SlotShortfall {
   airportId: string;
   /** Hours of the week with a missing slot (repeated when several are missing). */
@@ -213,19 +216,21 @@ export interface SlotShortfall {
  * After a timetable change: takes the free slots the new flights need. Returns the first airport where the coordinator
  * has none left (and changes nothing then).
  */
-/** Whether the airline's timetable fits the slots it holds plus the free ones (nothing is granted). */
-export function slotsFit(state: GameState, world: EngineWorld, airlineId: string): boolean {
+/** Whether the airline's timetable fits the slots it holds plus the free ones (nothing is granted). `before`: the slots
+ * the timetable needed before a change — only what it needs beyond them counts (2026-12-22): with one flight short of a
+ * slot anywhere (lost under the 80/20 rule, another aircraft's block time), every change to any route was refused. */
+export function slotsFit(state: GameState, world: EngineWorld, airlineId: string, before?: SlotNeeds): boolean {
   if (!state.slots) return true;
   for (const [airportId, need] of slotNeeds(state, world, airlineId)) {
     for (let h = 0; h < need.length; h++) {
       const short = need[h]! - (state.slots[airportId]?.held[h] ?? 0);
-      if (short > 0 && freeSlots(state, world, airportId, h) < short) return false;
+      if (short > 0 && need[h]! > (before?.get(airportId)?.[h] ?? 0) && freeSlots(state, world, airportId, h) < Math.min(short, need[h]! - (before?.get(airportId)?.[h] ?? 0))) return false;
     }
   }
   return true;
 }
 
-export function acquireSlots(state: GameState, world: EngineWorld, airlineId: string): SlotShortfall | null {
+export function acquireSlots(state: GameState, world: EngineWorld, airlineId: string, before?: SlotNeeds): SlotShortfall | null {
   ensureSlots(state, world);
   const needs = slotNeeds(state, world, airlineId);
   const grants: [string, number, number][] = [];
@@ -236,7 +241,12 @@ export function acquireSlots(state: GameState, world: EngineWorld, airlineId: st
       if (short <= 0) return;
       const free = freeSlots(state, world, airportId, h);
       if (free >= short) grants.push([airportId, h, short]);
-      else for (let k = 0; k < short - free; k++) missing.push(h);
+      else {
+        // Only what the change needs in addition can stop it; flights already short of a slot get what is free.
+        const more = Math.min(short, before ? n - (before.get(airportId)?.[h] ?? 0) : n);
+        for (let k = 0; k < more - free; k++) missing.push(h);
+        if (free > 0) grants.push([airportId, h, free]);
+      }
     });
     if (missing.length) return { airportId, hours: missing };
   }

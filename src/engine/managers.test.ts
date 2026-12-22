@@ -196,6 +196,25 @@ describe('managers (8.3)', () => {
     expect(Object.values(state.routes).length).toBe(2);
   }, slow(180_000));
 
+  it('an idle aircraft at a station where no route pays is moved to one where a route does, in one step', () => {
+    const { state, airlineId, a } = airline();
+    a().cash.amount = 100_000_000;
+    expect(applyCommand(state, world, { type: 'OpenBase', airlineId, payload: { airportId: 'LOWK' } }).ok).toBe(true);
+    expect(applyCommand(state, world, { type: 'StationAircraft', airlineId, payload: { aircraftId: 'T2', airportId: 'LOWK' } }).ok).toBe(true);
+    const crews = () => ({ pilots: { A320: { captains: 40, firstOfficers: 40 } }, cabin: 120, pay: 1, pipeline: [] });
+    a().crew = { stations: { LOWW: crews(), LOWK: crews() }, auto: false, hired: {} };
+    hire(state, airlineId, 'network', 5);
+    advance(state, world, simTime(2026, 3, 14));
+    const p = a().mgmt!.proposals.find((x) => x.target === 'open|T2');
+    expect(p?.command.type).toBe('ApplyPlan');
+    expect((p!.command as unknown as { payload: { commands: { type: string }[] } }).payload.commands.map((c) => c.type)).toEqual(['StationAircraft', 'OpenRoute']);
+    // Until the player agrees, it stays where it is.
+    expect(state.aircraft.T2!.baseId).toBe('LOWK');
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
+    expect(state.aircraft.T2!.baseId).toBeUndefined();
+    expect(aircraftHours(state, 'T2')).toBeGreaterThan(0);
+  }, slow(180_000));
+
   it('aircraft the player got without advice: the head of network finds them work every week, one aircraft after another', () => {
     const { state, airlineId, a } = airline();
     hire(state, airlineId, 'network', 4);

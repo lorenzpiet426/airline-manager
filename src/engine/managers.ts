@@ -13,7 +13,7 @@ import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt'
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
-import { stationsOf } from './bases';
+import { stationAircraft, stationsOf } from './bases';
 import { rightsAllow } from './trafficRights';
 import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
@@ -305,6 +305,7 @@ export function hireManager(state: GameState, world: EngineWorld, airlineId: str
   const old = mg.heads[c.dept];
   if (old) payOff(state, world, airline, old);
   mg.heads[c.dept] = { ...c, hiredAt: state.time };
+  delete mg.left?.[c.dept];
   mg.candidates = mg.candidates.filter((x) => x.id !== candidateId);
   postMessage(state, { airlineId, kind: 'managerHired', level: 'info', params: { name: c.name, dept: c.dept, skill: c.skill } });
   return null;
@@ -1345,11 +1346,54 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
     .slice(0, IDLE_PER_CHECK);
   for (const { a } of idle) {
     const key = idleKey(state, a);
-    const outcome = openRouteIdea(state, world, airline, m, { aircraftId: a.id });
+    let tell: (() => void) | null = null;
+    let outcome = openRouteIdea(state, world, airline, m, { aircraftId: a.id, onNone: (f) => (tell = f) });
+    if (outcome === 'none' && !pairsOfAircraft(state, a.id).length) {
+      const elsewhere = otherStationIdea(state, world, airline, m, a);
+      if (elsewhere !== 'none') outcome = elsewhere;
+    }
+    if (outcome === 'none') (tell as (() => void) | null)?.();
     const reviewed = airline.mgmt!.reviewed;
     for (const k of Object.keys(reviewed)) if (k.startsWith(`idle|${a.id}|`)) delete reviewed[k];
     if (outcome === 'none') reviewed[key] = state.time;
   }
+}
+
+/** Other stations looked at for one idle aircraft. */
+const OTHER_STATIONS = 3;
+
+/**
+ * Work for an aircraft without any flights at another of the airline's stations (2026-12-22): when no route pays from
+ * where it stands, airlines move it to a base where one does. Before, spare aircraft stood at the hub while the head of
+ * fleet leased more for the bases (a Munich airline: two idle 737s, four aircraft on their way to Paris and Bologna).
+ * The stations with the fewest free hours in their own aircraft come first.
+ */
+function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, a: Aircraft): 'proposed' | 'crew' | 'none' {
+  const home = stationOf(airline, a);
+  const { baseId, locationId } = a;
+  const freeAt = (id: string) =>
+    Object.values(state.aircraft)
+      .filter((x) => x.airlineId === airline.id && x.status === 'active' && x.id !== a.id && stationOf(airline, x) === id)
+      .reduce((n, x) => n + Math.max(...Object.values(freeHours(state, x))), 0);
+  const others = stationsOf(airline)
+    .filter((id) => id !== home)
+    .map((id) => ({ id, free: freeAt(id) }))
+    .sort((x, y) => x.free - y.free)
+    .slice(0, OTHER_STATIONS);
+  let result: 'proposed' | 'crew' | 'none' = 'none';
+  for (const { id } of others) {
+    // Looked at as if it stood there; it only really moves with the approved plan.
+    if (stationAircraft(state, airline.id, a.id, id)) continue;
+    const outcome = openRouteIdea(state, world, airline, m, { aircraftId: a.id, from: home, onNone: () => {} });
+    // A head deciding alone has already moved it and opened the route.
+    if (pairsOfAircraft(state, a.id).length) return 'proposed';
+    if (baseId === undefined) delete a.baseId;
+    else a.baseId = baseId;
+    a.locationId = locationId;
+    if (outcome === 'proposed') return 'proposed';
+    if (outcome === 'crew') result = 'crew';
+  }
+  return result;
 }
 
 /**
@@ -1491,7 +1535,7 @@ export function plannedValue(sim: GameState, world: EngineWorld, ctx: Destinatio
  * Returns what came of it: 'proposed', 'crew' (only crews were missing: HR books them and the head looks again when they
  * arrive), 'none' (nothing workable) or 'skipped' (no idle aircraft to look at).
  */
-export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string }): 'proposed' | 'crew' | 'none' | 'skipped' {
+export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string; from?: string; onNone?: (tell: () => void) => void }): 'proposed' | 'crew' | 'none' | 'skipped' {
   if (!certified(airline, state.time)) return 'skipped';
   const idle = Object.values(state.aircraft)
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
@@ -1511,7 +1555,10 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === originId).map((r) => r.destinationId));
   // Destinations already offered for another aircraft wait for the player's answer there.
   for (const p of airline.mgmt!.proposals) {
-    for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) if (o.command.type === 'OpenRoute' && !o.unavailable) served.add(o.command.payload.destinationId);
+    for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) {
+      if (o.unavailable) continue;
+      for (const c of o.command.type === 'ApplyPlan' ? o.command.payload.commands : [o.command]) if (c.type === 'OpenRoute') served.add(c.payload.destinationId);
+    }
   }
   const reachable = [...world.airportById.values()]
     .filter((d) => d.id !== originId && !served.has(d.id) && (d.size === 'large' || d.size === 'medium') && d.longestRunwayM >= type.takeoffM)
@@ -1563,10 +1610,14 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   if (!ranked.length) {
     const key = `noroute|${a.id}`;
     const mgm = airline.mgmt!;
-    if (closest && state.time - (mgm.reviewed[key] ?? -Infinity) >= 28 * DAY) {
+    const tell = () => {
+      if (!closest || state.time - (mgm.reviewed[key] ?? -Infinity) < 28 * DAY) return;
       mgm.reviewed[key] = state.time;
       postMessage(state, { airlineId: airline.id, kind: 'noProfitableRoute', level: 'caution', params: { registration: a.registration, route: `${code(world, originId)}–${code(world, closest.d.id)}`, frequency: closest.freq, loss: Math.round(-closest.result * ((state.fx[airline.currency] ?? 1) / (state.fx.USD ?? 1))), currency: airline.currency, wide: getAircraftType(a.typeId).category === 'widebody' ? 1 : 0 } });
-    }
+    };
+    // Its other stations are looked at first (2026-12-22).
+    if (prefer?.onNone) prefer.onNone(tell);
+    else tell();
     return 'none';
   }
   const detailed = state.options.scheduling === 'detailed';
@@ -1608,8 +1659,11 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     ideas.push({
       kind: 'openRoute',
       target: `open|${a.id}`,
-      params: { route: name, frequency: freq, registration: a.registration, ...(best.season ? { season: best.season } : {}) },
-      command,
+      params: { route: name, frequency: freq, registration: a.registration, ...(best.season ? { season: best.season } : {}), ...(prefer?.from ? { movedTo: code(world, originId) } : {}) },
+      // An aircraft from another station moves here first, in one step with the route.
+      command: prefer?.from
+        ? { type: 'ApplyPlan', airlineId: airline.id, payload: { commands: [{ type: 'StationAircraft', airlineId: airline.id, payload: { aircraftId: a.id, airportId: originId } }, command] } }
+        : command,
       forecastUsd: Math.round(est),
       actualUsd: Math.round(truth),
       // The planned flights, as in a timetable package's preview.
@@ -1665,7 +1719,12 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     else mg.idleSince[a.id] ??= state.time;
 
     // A lease ending within a year: extend it if the aircraft earns more than the new rent.
-    if (a.lease && a.lease.endAt - state.time <= 365 * DAY && a.lease.endAt - state.time > 30 * DAY && flying) {
+    // An old one only as long as its replacement takes, or for one more year in its last months (2026-12-22): before,
+    // leases of 25-year-old aircraft were extended by three years again and again.
+    const successor = Object.values(state.aircraft).find((x) => x.plan?.replaces === a.id);
+    const old = yearOf(state.time) - a.builtYear >= FLEET_PLAN.leaseOldAge;
+    const years = !a.lease ? 0 : successor ? Math.min(6, Math.ceil((successor.deliveryAt - a.lease.endAt) / (365 * DAY))) : old ? 1 : 3;
+    if (a.lease && years >= 1 && a.lease.endAt - state.time <= (old && !successor ? FLEET_PLAN.leaseOldExtendDays : 365) * DAY && a.lease.endAt - state.time > 30 * DAY && flying) {
       const rentWeek = ((extensionRentUsd(a, state.time) * leaseRentFactor(airline)) * 12) / 52;
       const truth = aircraftContributionUsd(state, airline, a) - rentWeek;
       const est = truth + gauss(`extend|${a.id}|${state.time}`) * sigma * 0.3 * rentWeek;
@@ -1673,8 +1732,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
         propose(state, world, airline, 'fleet', {
           kind: 'extendLease',
           target: `aircraft|${a.id}`,
-          params: { registration: a.registration, years: 3 },
-          command: { type: 'ExtendLease', airlineId: airline.id, payload: { aircraftId: a.id, years: 3 } },
+          params: { registration: a.registration, years },
+          command: { type: 'ExtendLease', airlineId: airline.id, payload: { aircraftId: a.id, years } },
           forecastUsd: Math.round(est),
           actualUsd: Math.round(truth),
         });
@@ -1815,7 +1874,7 @@ export function managerWageOffer(m: Manager, t: WageTalks, seed: string): number
 function dropStaleRouteIdeas(state: GameState, airline: Airline): void {
   const mg = airline.mgmt!;
   const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => `${r.originId}|${r.destinationId}`));
-  const stale = (c: Command) => c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`);
+  const stale = (c: Command): boolean => (c.type === 'ApplyPlan' ? c.payload.commands.some(stale) : c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`));
   mg.proposals = mg.proposals.filter((p) => {
     if (!p.options?.length) return !stale(p.command);
     for (const o of p.options) if (!o.unavailable && stale(o.command)) o.unavailable = 'routeExists';
@@ -1856,8 +1915,9 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       for (const [dept, m] of Object.entries(mg.heads)) {
         if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) continue;
         delete mg.heads[dept as Department];
+        (mg.left ??= {})[dept as Department] = m.name;
         mg.proposals = mg.proposals.filter((p) => p.dept !== dept);
-        postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'caution', params: { name: m.name, dept, skill: m.skill } });
+        postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'warning', params: { name: m.name, dept, skill: m.skill } });
       }
     }
     const h = headsOf(state, airline);

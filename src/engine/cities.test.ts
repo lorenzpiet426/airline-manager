@@ -14,7 +14,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { routeOutlook } from './managers';
-import { nearbyAirports, nearbyCompetitors } from './economics';
+import { competitorsOn, nearbyAirports, nearbyCompetitors } from './economics';
 import { buildRealAirlines } from './realAirlines';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
@@ -77,4 +77,15 @@ describe('cities with several airports', () => {
     const ory = world.airportById.get('LFPO')!;
     expect(nearbyCompetitors(world, vie, ory).some((n) => n.to.id === 'LFPG' && n.competitors.some((c) => c.airlineId === 'AUA'))).toBe(true);
   }, slow(120_000));
+});
+
+describe('countries whose flights are banned while the route data was measured', () => {
+  it('airlines come back once a ban ends: London–Moscow and Delhi–Lahore are not left to a newcomer', () => {
+    const on = (a: string, b: string) => competitorsOn(world, world.airportById.get(a)!, world.airportById.get(b)!)!;
+    for (const [a, b] of [['EGLL', 'UUEE'], ['EDDF', 'UUEE'], ['VIDP', 'OPLA']] as const) {
+      const rivals = on(a, b);
+      expect(rivals.length, `${a}-${b}`).toBeGreaterThan(0);
+      expect(rivals.reduce((n, c) => n + c.weekly, 0), `${a}-${b}`).toBeGreaterThan(3);
+    }
+  });
 });

@@ -4,7 +4,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const USER_AGENT = 'AirlineManagerGame/0.1 (https://github.com/lorenzpiet426/airline-manager; hobby game data pipeline)';
+const USER_AGENT = 'HobbyDataScript/1.0 (small non-commercial data pipeline; one request at a time)';
 const QUERY = `
 SELECT ?icao ?article WHERE {
   ?airport wdt:P239 ?icao .

@@ -68,6 +68,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
     else if (a.talks) add('caution', 'talks', { group: a.group, country: a.country }, 'crews');
   }
   // Managers.
+  for (const [dept, name] of Object.entries(airline.mgmt?.left ?? {})) add('caution', 'headLeft', { name, dept }, 'management', { dept });
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
   // Partners and other airlines.

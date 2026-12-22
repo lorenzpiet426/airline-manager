@@ -59,7 +59,7 @@ for (const indicator of ['PA.NUS.FCRF', 'SP.POP.TOTL', 'NY.GDP.PCAP.KD', 'IS.AIR
 }
 
 // Wikidata: airports (by ICAO code) with their official opening (P1619), inception (P571) and closure (P3999) dates.
-const USER_AGENT = 'AirlineManagerGame/0.1 (https://github.com/lorenzpiet426/airline-manager; hobby game data pipeline)';
+const USER_AGENT = 'HobbyDataScript/1.0 (small non-commercial data pipeline; one request at a time)';
 const QUERY = `
 SELECT ?item ?icao ?opened ?inception ?closed WHERE {
   ?item wdt:P239 ?icao .

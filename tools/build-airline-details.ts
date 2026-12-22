@@ -4,6 +4,7 @@
 // Run after download-airline-articles.ts: node tools/build-airline-details.ts
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { airportCodes } from './airport-codes.ts';
 import { mapType } from './aircraft-names.ts';
 import { cleanWikitext, linkTargets, resolveTitles } from './wikipedia.ts';
 
@@ -17,7 +18,7 @@ const { downloaded, airlines: articles } = JSON.parse(await readFile(join(RAW, '
 const wikidata = new Map(
   (JSON.parse(await readFile(join(OUT, 'airlines.json'), 'utf8')).airlines as { id: string; model: string; alliance: string | null }[]).map((a) => [a.id, a]),
 );
-const airportTitles = JSON.parse(await readFile(join(RAW, 'wikidata-airport-titles.json'), 'utf8')) as Record<string, string>;
+const airportTitles = (await airportCodes()).titles;
 
 const num = (cell: string): number | null => {
   const v = cell.replace(/<[^>]+>|\{\{[^}]*\}\}|'''|''/g, '').replace(/&mdash;|—|–|-/g, ' ').trim();

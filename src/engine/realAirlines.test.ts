@@ -36,6 +36,12 @@ describe('real airlines in the engine', () => {
     expect(c.weekly).toBeGreaterThanOrEqual(1);
   });
 
+  it('airports with a new ICAO code keep their airlines (Lima SPIM → SPJC, Tashkent, Lusaka, Harare)', () => {
+    for (const [id, min] of [['SPIM', 80], ['UTTT', 100], ['FLLS', 15], ['FVHA', 15], ['WARS', 8]] as const) expect(real.routesAt(id).length, id).toBeGreaterThan(min);
+    expect(real.byId.get('LPE')!.hubs).toContain('SPIM');
+    expect(competitorsOn(world, ap('SPIM'), ap('SPZO'))!.length).toBeGreaterThan(1);
+  });
+
   it('gives low-cost airlines a lower fare level and real colours where known', () => {
     expect(real.byId.get('RYR')!.model).toBe('lowcost');
     expect(real.byId.get('AUA')!.colors).toEqual({ primary: '#e2001a', secondary: '#ffffff', source: 'known' });

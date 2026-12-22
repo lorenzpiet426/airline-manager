@@ -523,6 +523,22 @@ function weeklyOf(world: EngineWorld, state: GameState, airline: RealAirline, A:
   return competitorsOn(world, A, B, undefined, state.ai)?.find((c) => c.airlineId === airline.id)?.weekly ?? 0;
 }
 
+/**
+ * Routes where the last change (the airline's own or another airline joining) is more than a year old, that don't lose
+ * money and don't meet the player are looked at every third month (2026-12-22): the list grows by about 300 routes a
+ * year, and after a few years of play these reviews were more than half of a day's calculation. In between they count
+ * with their last sums (`AiAirlineState.settled`).
+ */
+const SETTLED_EVERY = 3;
+const SETTLED_AFTER = 365 * MINUTES_PER_DAY;
+const settled = (r: AiRouteState, now: number): boolean => r.badReviews === 0 && now - r.since > SETTLED_AFTER;
+/** Which of the three months a route is looked at (stable, spread evenly). */
+function settledTurn(key: string): number {
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  return h % SETTLED_EVERY;
+}
+
 function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   const { state, world } = ctx;
   const status = (state.ai.airlines[airline.id] ??= { status: 'active', health: 0 });
@@ -540,6 +556,9 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     ...world.realAirlines!.routesOf(airline.id).map((r) => ({ a: r.a, b: r.b, added: false })),
     ...ctx.addedBy(airline.id).map(([a, b2]) => ({ a, b: b2, added: true })),
   ];
+  // Settled routes: this month's third is worked out again, the others count with their last sums. The first time, all.
+  const thisTurn = Math.floor(state.time / (28 * MINUTES_PER_DAY)) % SETTLED_EVERY;
+  const sums: ([number, number, number] | undefined)[] = [];
   for (const r of routes) {
     const key = aiRouteKey(airline.id, r.a, r.b);
     const change = state.ai.routes[key];
@@ -550,6 +569,17 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     const A = world.airportById.get(r.a);
     const B = world.airportById.get(r.b);
     if (!A || !B) continue;
+    let bucket: [number, number, number] | null = null;
+    if (!players.length) {
+      const entrants = (state.ai.added[pair] ?? []).filter((x) => x !== airline.id).map((x) => state.ai.routes[aiRouteKey(x, r.a, r.b)]);
+      // Every airline that had joined has left again: the route is as in reality.
+      if (!change && entrants.every((e) => !e || e.closed)) continue;
+      if ((!change || settled(change, state.time)) && entrants.every((e) => !e || e.closed || state.time - e.since > SETTLED_AFTER)) {
+        const turn = settledTurn(key);
+        if (turn !== thisTurn && status.settled) continue;
+        bucket = (sums[turn] ??= [0, 0, 0]);
+      }
+    }
     const weeklyAB = change ? change.weeklyAB : weeklyOf(world, state, airline, A, B);
     const weeklyBA = change ? change.weeklyBA : weeklyOf(world, state, airline, B, A);
     const fare = change?.fare ?? homeFare(airline);
@@ -559,9 +589,16 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     // The real-world starting point of this route (no player, no AI changes): what "normal" looks like here.
     const base = r.added ? null : evaluate(world, state, airline, A, B, weekly, homeFare(airline), [], ctx.date, false);
     // Health counts how much the airline's *real* routes suffered; a new route that doesn't work is simply dropped.
-    if (base) delta += now.profit - base.profit;
-    affectedRevenue += now.revenue;
-    affectedProfit += now.profit;
+    const change0 = base ? now.profit - base.profit : 0;
+    if (bucket) {
+      bucket[0] += change0;
+      bucket[1] += now.revenue;
+      bucket[2] += now.profit;
+    } else {
+      delta += change0;
+      affectedRevenue += now.revenue;
+      affectedProfit += now.profit;
+    }
     const edit = (): AiRouteState => {
       const e = (state.ai.routes[key] ??= { weeklyAB, weeklyBA, fare, badReviews: 0, since: state.time });
       markBase(e);
@@ -638,6 +675,18 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
       }
     } else if (change && change.badReviews > 0) {
       change.badReviews--;
+    }
+  }
+
+  if (sums.length || status.settled) {
+    status.settled = Array.from({ length: SETTLED_EVERY }, (_, i) => {
+      const s = sums[i] ?? (i !== thisTurn ? status.settled?.[i] : undefined) ?? [0, 0, 0];
+      return s.map(Math.round) as [number, number, number];
+    });
+    for (const [d, rev, p] of status.settled) {
+      delta += d;
+      affectedRevenue += rev;
+      affectedProfit += p;
     }
   }
 

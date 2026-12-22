@@ -35,7 +35,7 @@ export function ActionPanel({
           {items.map((it, i) => (
             <li key={`${it.key}${i}`} className={`action-list__item action-list__item--${it.level}`}>
               <span className={`dot dot--${it.level === 'warning' ? 'warning' : it.level === 'caution' ? 'caution' : 'info'}`} aria-hidden="true" />
-              <span className="action-list__text">{t(`overview.action.${it.key}`, { ...it.params, ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}), ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}) })}</span>
+              <span className="action-list__text">{t(`overview.action.${it.key}`, { ...it.params, ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}), ...(it.params.dept ? { deptName: t(`mgmt.dept.${it.params.dept}`) } : {}), ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}) })}</span>
               <a className="button button--small" href={hrefFor(it.route, it.query)}>
                 {t('overview.open')}
               </a>
