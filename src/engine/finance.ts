@@ -2,6 +2,7 @@
 import type { DelayCause } from '../data/delays';
 import { emptyPnl, type CabinClass, type ClassStats, type PnlLines, type PnlWeek, type RouteStats } from './state';
 import type { SimTime } from './time';
+import { addMix, emptyMix } from './travellerMix';
 
 /** A profit-and-loss period (a day, week, month, quarter or year): same shape as a week. */
 export type PnlPeriod = PnlWeek;
@@ -30,6 +31,7 @@ export function mergePnl(target: PnlPeriod, src: PnlPeriod): void {
     for (const f of ['noShows', 'upgrades', 'volunteers', 'denied'] as const) if (s[f] !== undefined) t[f] = (t[f] ?? 0) + s[f]!;
     if (s.cargoCap !== undefined) t.cargoCap = (t.cargoCap ?? 0) + s.cargoCap;
     if (s.cargoRevenue !== undefined) t.cargoRevenue = (t.cargoRevenue ?? 0) + s.cargoRevenue;
+    if (s.mix) addMix((t.mix ??= emptyMix()), s.mix);
     for (const [cause, min] of Object.entries(s.causes ?? {}) as [DelayCause, number][]) (t.causes ??= {})[cause] = (t.causes[cause] ?? 0) + min;
     for (const [cls, c] of Object.entries(s.classes ?? {}) as [CabinClass, ClassStats][]) {
       const tc = ((t.classes ??= {})[cls] ??= { seats: 0, pax: 0, revenue: 0 });

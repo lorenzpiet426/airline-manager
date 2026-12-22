@@ -560,6 +560,24 @@
     "nothingPays": "nothing pays here for a newcomer",
     "runway": "Longest runway"
   },
+  "mix": {
+    "title": "Who flies",
+    "kind": {
+      "business": "Business",
+      "leisure": "Leisure",
+      "transfer": "Connecting"
+    },
+    "avgFare": "avg {{fare}}",
+    "perFlight": "per flight on average",
+    "hint": {
+      "business": "Business route: [[frequency]], good times of day and flexible tickets matter most; business travellers mind a fare rise less.",
+      "holiday": "Holiday route: price and the season matter most; holidaymakers book early and react strongly to fares. Consider flying it only in its busy season.",
+      "connecting": "Connecting route: it lives on your hub's [[wave|connection waves]]; each passenger's fare is shared between this flight and their other one.",
+      "mixed": "Mixed route: business travellers and holidaymakers both count; cheap early fares fill the seats, late flexible fares bring the money."
+    },
+    "weekTitle": "Who flew",
+    "weekChange": "Business travellers {{business}} % (week before {{prevBusiness}} %), leisure {{leisure}} %, connecting {{transfer}} %."
+  },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
     "notYet": "The airline wasn't flying yet in that year.",
@@ -5414,6 +5432,11 @@
         "name": "Fleet commonality",
         "short": "Flying few aircraft families: each extra family needs its own spare parts, engineers, maintenance programme and a separate pool of pilots with their own type rating and training.",
         "real": "Low-cost airlines fly one family (Ryanair: Boeing 737; Wizz Air, easyJet: A320 family); network airlines keep a few. In the game each family beyond the main one costs about $0.5 m (turboprops) to $2.5 m (wide-bodies) a year."
+      },
+      "travellerMix": {
+        "name": "Business and leisure passengers",
+        "short": "Why people fly. Business travellers book late, pay more and want flexible tickets and good times; holidaymakers and people visiting family book early and choose by price; connecting passengers change planes at a hub and pay part of a through fare.",
+        "real": "On European short-haul routes about 25–35 % of passengers travel on business, on holiday routes under 10 %; business travellers often bring a third or more of a network airline's ticket revenue."
       }
     },
     "screen": {

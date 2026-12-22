@@ -10,6 +10,9 @@ import type { EngineWorld } from '../../engine/world';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { TravellerMixBar } from '../components/TravellerMixBar';
+import { mixShares } from '../../engine/travellerMix';
+import { RichText } from '../help/Term';
 import { MessageLog } from '../game/MessageLog';
 import { actionItems } from '../game/opsSummary';
 import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
@@ -65,6 +68,21 @@ export function WeekReviewScreen() {
             onTime: review.onTime === null ? '–' : `${Math.round(review.onTime * 100)} %`,
           })}
         </p>
+        {review.mix && (
+          <div className="week__mix">
+            <span className="field__label">
+              <RichText text={`[[travellerMix|${t('mix.weekTitle')}]]`} />
+            </span>
+            <TravellerMixBar mix={review.mix} money={fmt} hint={false} />
+            {(() => {
+              const now = mixShares(review.mix);
+              const before = mixShares(review.prevMix);
+              if (!now || !before) return null;
+              const pc = (v: number) => formatNumber(language, Math.round(v * 100));
+              return <p className="small muted">{t('mix.weekChange', { business: pc(now.business), prevBusiness: pc(before.business), leisure: pc(now.leisure), transfer: pc(now.transfer) })}</p>;
+            })()}
+          </div>
+        )}
         <div className="row-actions">
           <a className={`button button--small${review.index === 0 ? ' button--disabled' : ''}`} href={review.index === 0 ? undefined : hrefFor('week', { i: String(review.index - 1) })} aria-disabled={review.index === 0}>
             ◀ {t('week.earlier')}

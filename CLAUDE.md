@@ -705,6 +705,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-21 | **Aircraft pictures from real dimensions** (length, height, fuselage, wing, engines, gear, doors, noses, wingtips; 35 types measured, relatives derived, older types from layout templates) + a **"draw to scale" switch** (device setting) with a dashed A320 for comparison | Owner: "make the airplane models more realistic"; every type was one stretched template (ATR 72 as long as a 747) |
 | 2026-12-21 | **Regulated-era designations**: while fares between two countries are regulated (Europe until 1993–94, elsewhere 1995), each side designates one airline, two from 70 flights a week | Owner chose "back to gameplay": a Vienna 1990 start-up skimmed the flag carrier's best routes (+22 % in year 2); real pre-liberalisation bilaterals protected flag carriers |
 | 2026-12-21 | **New game in steps, hub on a map**: first the kind of game (own airline / sandbox, a real airline, goal scenarios), then the year, then (own airlines only) a **map or globe to pick the home airport** with its market and the airlines based there, aircraft range rings and today's busiest routes, slots/curfew/runway/books/market access, and the **founders' outlook per business model** (their start-up plans worked out on a throwaway game in the worker); then name, livery and model, then money and play settings. Takeovers and rescues skip the map | Owner: "I want to see things, maybe choose a location on the map"; chose map first with steps beside it and all four kinds of hub information |
+| 2026-12-22 | **Business and leisure passengers shown**: every flight and route records its business travellers, leisure travellers (holidays, visiting family; award and tour-operator seats too) and connecting passengers with their ticket revenue; shown as a bar with counts, shares and average fares (+ a one-line hint: business / holiday / connecting / mixed route) on route cards, flight pages, the route planner's forecast and the week in review | Owner: "what about adding business and leisure passenger details?"; the model and booking system always used the three groups but never showed them |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2064,6 +2065,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 146 (business and leisure passengers shown) ✅
+- `src/engine/travellerMix.ts` (`TravellerMix` = pax + ticket revenue by business / leisure / transfer; `addMix`,
+  `scaledMix`, `mixShares`, `mixFares`, `routeCharacter`, `periodMix`). `routeWeek` fills `FlightResult.mix` from the
+  model's business and transfer shares; bookings count business travellers and value per class from the first sale
+  (`BookingRecord.mix` flag; flights on sale before use the model's share), `applyBookings` splits the flown flight's
+  passengers and ticket money; `RouteStats.mix`, `FlightEcon.mix`, merged in finance.ts; `WeekReview.mix/prevMix`.
+- UI `src/ui/components/TravellerMixBar.tsx` (bar + legend + hint; colours `--pax-*`): route cards, flight page,
+  planner forecast, week in review ("Who flew" with the week before). Glossary term `travellerMix`; texts `mix.*` EN/DE.
+- Test `travellerMix.test.ts` (kinds add up to passengers and ticket revenue, per flight too).
+- Seen: the market's business share depends only on wealth (`businessShare` in economics.ts: 0.1 + 0.15 × wealth),
+  so holiday routes from Vienna show 24–32 % business (Tenerife, Málaga, Larnaca; real ≈ 5–10 %) — not changed yet
+  (it would move demand, fares and the calibration); asked the owner.
 
 ### 2026-12-21 — Session 145 (new-game screen in steps, hub picked on the map) ✅
 - `NewGameScreen.tsx`: steps `type` → `year` → `hub` (own airlines) → `airline` → `setup` with Back/Next ("Step n of m");

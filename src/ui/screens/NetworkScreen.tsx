@@ -62,7 +62,10 @@ import {
 } from '../../engine/economics';
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
-import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason } from '../../engine/state';
+import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
+import { addMix, emptyMix } from '../../engine/travellerMix';
+import { TravellerMixBar } from '../components/TravellerMixBar';
+import { RichText } from '../help/Term';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
 import { fromDate, toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
@@ -337,6 +340,16 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
                 <dt>{t('network.transferPax')}</dt>
                 <dd className="mono">
                   {formatNumber(language, Math.round(stats.transfer))} · {formatNumber(language, (stats.transfer / stats.pax) * 100)} %
+                </dd>
+              </>
+            )}
+            {stats.mix && (
+              <>
+                <dt>
+                  <RichText text={`[[travellerMix|${t('mix.title')}]]`} />
+                </dt>
+                <dd>
+                  <TravellerMixBar mix={stats.mix} money={(v) => formatMoney(language, { amount: v, currency: airline.currency }, false)} />
                 </dd>
               </>
             )}
@@ -822,6 +835,19 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
               label={`· ${t('network.transferPax')}`}
               value={`${formatNumber(language, Math.round(w.transferPax))} · ${formatNumber(language, w.pax > 0 ? (w.transferPax / w.pax) * 100 : 0)} %`}
             />
+            {(() => {
+              const mix = w.byFlight.reduce<TravellerMix | undefined>((m, r) => (r.mix ? (addMix((m ??= emptyMix()), r.mix), m) : m), undefined);
+              return mix ? (
+                <>
+                  <dt>
+                    <RichText text={`[[travellerMix|${t('mix.title')}]]`} />
+                  </dt>
+                  <dd>
+                    <TravellerMixBar mix={mix} money={fmt} />
+                  </dd>
+                </>
+              ) : null;
+            })()}
             {Object.keys(w.byClass).length > 1 &&
               CLASSES.filter((cls) => w.byClass[cls]).map((cls) => {
                 const c = w.byClass[cls]!;

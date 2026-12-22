@@ -560,6 +560,24 @@
     "nothingPays": "für einen Neuling rechnet sich hier nichts",
     "runway": "Längste Piste"
   },
+  "mix": {
+    "title": "Wer fliegt",
+    "kind": {
+      "business": "Geschäftlich",
+      "leisure": "Privat",
+      "transfer": "Umsteiger"
+    },
+    "avgFare": "Ø {{fare}}",
+    "perFlight": "pro Flug im Schnitt",
+    "hint": {
+      "business": "Geschäftsstrecke: [[frequency|Frequenz]], gute Tageszeiten und flexible Tickets zählen am meisten; Geschäftsreisende stören höhere Preise weniger.",
+      "holiday": "Urlaubsstrecke: Preis und Saison zählen am meisten; Urlauber buchen früh und reagieren stark auf Preise. Überlege, sie nur in der Hauptsaison zu fliegen.",
+      "connecting": "Umsteigestrecke: sie lebt von den [[wave|Umsteigewellen]] deines Drehkreuzes; der Preis jedes Passagiers wird zwischen diesem und seinem anderen Flug aufgeteilt.",
+      "mixed": "Gemischte Strecke: Geschäftsreisende und Urlauber zählen beide; günstige frühe Tarife füllen die Sitze, späte flexible bringen das Geld."
+    },
+    "weekTitle": "Wer flog",
+    "weekChange": "Geschäftsreisende {{business}} % (Woche davor {{prevBusiness}} %), privat {{leisure}} %, Umsteiger {{transfer}} %."
+  },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
     "notYet": "Die Airline flog in diesem Jahr noch nicht.",
@@ -5414,6 +5432,11 @@
         "name": "Flotten-Einheitlichkeit",
         "short": "Wenige Flugzeugfamilien fliegen: Jede weitere Familie braucht eigene Ersatzteile, Techniker, ein eigenes Wartungsprogramm und einen eigenen Pilotenpool mit eigener Musterberechtigung und Schulung.",
         "real": "Low-Cost-Airlines fliegen eine Familie (Ryanair: Boeing 737; Wizz Air, easyJet: A320-Familie), Netzwerk-Airlines einige wenige. Im Spiel kostet jede Familie über die Hauptfamilie hinaus etwa 0,5 Mio. $ (Turboprops) bis 2,5 Mio. $ (Großraumflugzeuge) im Jahr."
+      },
+      "travellerMix": {
+        "name": "Geschäfts- und Privatreisende",
+        "short": "Warum Menschen fliegen. Geschäftsreisende buchen spät, zahlen mehr und wollen flexible Tickets und gute Zeiten; Urlauber und Familienbesuche buchen früh und wählen nach Preis; Umsteiger wechseln an einem Drehkreuz das Flugzeug und zahlen einen Teil eines Gesamtpreises.",
+        "real": "Auf europäischen Kurzstrecken reisen etwa 25–35 % geschäftlich, auf Urlaubsstrecken unter 10 %; Geschäftsreisende bringen einer Netzwerkairline oft ein Drittel oder mehr der Ticketerlöse."
       }
     },
     "screen": {

@@ -42,7 +42,8 @@ import {
   totalSeats,
   type Segment,
 } from './cabins';
-import type { AiState, CabinClass, CabinLayout, CabinSection, ClassFares, ExperienceSums } from './state';
+import type { AiState, CabinClass, CabinLayout, CabinSection, ClassFares, ExperienceSums, TravellerMix } from './state';
+import { emptyMix } from './travellerMix';
 import { fromDate, utcOffsetMin, yearOf, type SimTime } from './time';
 import {
   BLOCK_OVERHEAD_H,
@@ -1231,6 +1232,8 @@ export interface FlightResult {
   cargo?: { tonnes: number; capacity: number; revenue: number };
   /** Boarding of the player's flights (2026-12-12; cost in USD). */
   boarding?: import('./state').Boarding;
+  /** Passengers and ticket revenue (USD) by kind of traveller (2026-12-22; not on charter flights). */
+  mix?: TravellerMix;
 }
 
 /** One class of one flight (all its days together): seats, passengers carried, revenue, and the demand behind it. */
@@ -1844,6 +1847,19 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
             revenue += p * od.revenuePerPaxUsd;
             ancillary += p * od.revenuePerPaxUsd;
           }
+        }
+        // Who these passengers are (2026-12-22): business travellers and connecting passengers in the share they want
+        // the flight; the rest travel on holiday or to see friends and family.
+        if (!ctx.charter && p > 0) {
+          const bShare = d > 0 ? Math.min(1 - transferShare, businessDemand[i]![day]![CLASS_INDEX[s.cls]]! / d) : 0;
+          const lShare = Math.max(0, 1 - bShare - transferShare);
+          const mx = (result.mix ??= emptyMix());
+          mx.pax.business += p * bShare;
+          mx.pax.transfer += p * transferShare;
+          mx.pax.leisure += p * lShare;
+          mx.revenue.business += p * bShare * fareUsd;
+          mx.revenue.transfer += p * transferShare * fareUsd * (ctx.transfer?.[f.dir]?.yield ?? 1);
+          mx.revenue.leisure += p * lShare * fareUsd;
         }
         const rc = (result.classes[s.cls] ??= { seats: 0, pax: 0, revenue: 0, demand: 0, business: 0, transfer: 0, fareUsd, transferYield: ctx.transfer?.[f.dir]?.yield ?? 1 });
         rc.seats += seatsToday;

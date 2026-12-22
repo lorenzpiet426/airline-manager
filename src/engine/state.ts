@@ -1129,6 +1129,8 @@ export interface FlightEcon {
   cargo?: { tonnes: number; capacity: number; revenue: number };
   /** Boarding (2026-12-12): no-shows, upgrades, volunteers, denied boarding and their cost (book currency). */
   boarding?: Boarding;
+  /** Passengers and ticket revenue (book currency) by kind of traveller (2026-12-22). */
+  mix?: TravellerMix;
 }
 
 export interface Boarding {
@@ -1198,12 +1200,24 @@ export interface RouteStats {
   upgrades?: number;
   volunteers?: number;
   denied?: number;
+  /** Passengers and ticket revenue by kind of traveller (2026-12-22; missing in older periods). */
+  mix?: TravellerMix;
 }
 
 export interface ClassStats {
   seats: number;
   pax: number;
   revenue: number;
+}
+
+/** Why passengers travel (2026-12-22): business travellers, holidaymakers and people visiting friends or family
+ * (leisure; award passengers and tour operators' seat blocks count here), and connecting passengers changing planes. */
+export type TravellerKind = 'business' | 'leisure' | 'transfer';
+
+/** Passengers and ticket revenue (fares only: no extras, freight or charter money) by kind of traveller. */
+export interface TravellerMix {
+  pax: Record<TravellerKind, number>;
+  revenue: Record<TravellerKind, number>;
 }
 
 /**
@@ -1489,6 +1503,13 @@ export interface BookingRecord {
   sold: Partial<Record<CabinClass, Record<string, number>>>;
   /** Of them transfer passengers, per class. */
   transfer: Partial<Record<CabinClass, number>>;
+  /** Of them business travellers, per class, and the value (seats × price factor) sold to business travellers and
+   * to transfer passengers (2026-12-22). */
+  business?: Partial<Record<CabinClass, number>>;
+  /** Set on flights put on sale since 2026-12-22, whose kinds of traveller are counted from the first sale. */
+  mix?: 1;
+  businessValue?: Partial<Record<CabinClass, number>>;
+  transferValue?: Partial<Record<CabinClass, number>>;
   /** Economy seats kept for award passengers (frequent flyers paying with points; Phase 9.4). */
   awards?: number;
   /** Economy seats sold to a tour operator as a block (Phase 11.4), and its contract. */

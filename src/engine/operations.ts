@@ -35,6 +35,7 @@ import { conversionDailyStep } from './conversion';
 import { winterDailyStep } from './winter';
 import { CHARTER } from '../data/charter';
 import { routeTransfers } from './transfers';
+import { addMix, emptyMix, scaledMix } from './travellerMix';
 import { bookClosures } from './closures';
 import { conditionsOf, worldDailyStep } from './worldEvents';
 import { currencyChangeStep } from './books';
@@ -106,6 +107,7 @@ function recordFlightEcon(ops: Map<string, OpsFlight[]>, week: ReturnType<typeof
       ...(r.bookings ? { buckets: r.bookings.sold, curve: r.bookings.curve } : {}),
       ...(r.cargo ? { cargo: { tonnes: r.cargo.tonnes, capacity: r.cargo.capacity, revenue: r.cargo.revenue * k } } : {}),
       ...(r.boarding ? { boarding: { ...r.boarding, cost: r.boarding.cost * k } } : {}),
+      ...(r.mix ? { mix: scaledMix(r.mix, k) } : {}),
     };
   });
 }
@@ -356,6 +358,7 @@ function bookRouteDay(
   stats.blockHours = (stats.blockHours ?? 0) + week.blockHours;
   stats.transfer = (stats.transfer ?? 0) + week.transferPax;
   stats.revenue += week.revenue * k;
+  for (const r of week.byFlight) if (r.mix) addMix((stats.mix ??= emptyMix()), r.mix, k);
   for (const [cls, c] of Object.entries(week.byClass) as [CabinClass, ClassResult][]) {
     const sc = ((stats.classes ??= {})[cls] ??= { seats: 0, pax: 0, revenue: 0 });
     sc.seats += c.seats;

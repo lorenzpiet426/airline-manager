@@ -29,6 +29,7 @@ import { hrefFor, useRouteParam } from "../navigation";
 import { lfClass } from "./NetworkScreen";
 import { useWxText } from "../game/Weather";
 import { RichText } from "../help/Term";
+import { TravellerMixBar } from "../components/TravellerMixBar";
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
@@ -352,6 +353,14 @@ function FlightView({
                   share: x.number(e.pax ? (e.transfer / e.pax) * 100 : 0),
                 })}
               </p>
+              {e.mix && (
+                <div className="flight__mix">
+                  <span className="field__label">
+                    <RichText text={`[[travellerMix|${t('mix.title')}]]`} />
+                  </span>
+                  <TravellerMixBar mix={e.mix} money={x.money} />
+                </div>
+              )}
               {e.cargo && e.cargo.capacity > 0 && (
                 <p className="small">
                   {t("flight.cargo", {

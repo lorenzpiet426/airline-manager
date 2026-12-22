@@ -7,7 +7,8 @@
 // - decisions decided or turning out that week (managers' and yours);
 // - what rivals did on the airline's routes, and world events that touch it.
 import { groupIds } from './group';
-import { pnlCosts, type Decision, type GameMessage, type GameState, type PnlLines, type PnlWeek, type RouteStats } from './state';
+import { pnlCosts, type Decision, type GameMessage, type GameState, type PnlLines, type PnlWeek, type RouteStats, type TravellerMix } from './state';
+import { periodMix } from './travellerMix';
 import { MINUTES_PER_DAY, type SimTime } from './time';
 
 const WEEK = 7 * MINUTES_PER_DAY;
@@ -46,6 +47,9 @@ export interface WeekReview {
   loadFactor: number | null;
   onTime: number | null;
   causes: ReviewCause[];
+  /** Business travellers, holidaymakers and connecting passengers that week and the week before (2026-12-22). */
+  mix?: TravellerMix;
+  prevMix?: TravellerMix;
   routes: ReviewRoute[];
   /** Decisions taken that week, and earlier ones whose real effect became known that week. */
   decided: Decision[];
@@ -176,6 +180,8 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
     loadFactor: seats > 0 ? sum(w.routes, (r) => r.pax) / seats : null,
     onTime: ops > 0 ? sum(w.routes, (r) => r.onTime) / ops : null,
     causes: p ? weekCauses(state, w, p) : [],
+    mix: periodMix(w),
+    prevMix: p ? periodMix(p) : undefined,
     routes: weekRoutes(state, airlineId, w).slice(0, 5),
     decided: decisions.filter((d) => inWeek(d.decidedAt)).slice(-6),
     revealed: decisions.filter((d) => inWeek(d.revealAt) && d.actualUsd !== null && d.forecastUsd !== null).slice(-6),

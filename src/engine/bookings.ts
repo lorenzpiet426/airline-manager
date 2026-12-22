@@ -12,6 +12,7 @@ import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
 import { SALES } from '../data/businessModels';
 import { modelContext, setupOf } from './businessModel';
+import { emptyMix } from './travellerMix';
 import {
   BOOKING_DAYS,
   BUSINESS_NEEDS_FLEX,
@@ -197,7 +198,13 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
         sold[b.id] = (sold[b.id] ?? 0) + take;
         rec.value[cls] = (rec.value[cls] ?? 0) + take * b.factor;
         total += take;
-        if (segment === 'transfer') rec.transfer[cls] = (rec.transfer[cls] ?? 0) + take;
+        if (segment === 'transfer') {
+          rec.transfer[cls] = (rec.transfer[cls] ?? 0) + take;
+          if (rec.mix) (rec.transferValue ??= {})[cls] = (rec.transferValue[cls] ?? 0) + take * b.factor;
+        } else if (segment === 'business' && rec.mix) {
+          (rec.business ??= {})[cls] = (rec.business[cls] ?? 0) + take;
+          (rec.businessValue ??= {})[cls] = (rec.businessValue[cls] ?? 0) + take * b.factor;
+        }
       }
       // Those who found no seat at this price: the ones who would also pay the next bucket's price try that.
       const next = order[j + 1];
@@ -375,7 +382,7 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
             // A tour operator's seat block (Phase 11.4) leaves economy before sales start.
             const block = blockSeatsFor(state, world, route.id, key, dep);
             if (block) cap[3] = Math.max(0, cap[3]! - block.seats);
-            return { airlineId: airline.id, routeId: route.id, key, dep, cap, awards: full[3]! - cap[3]! - (block?.seats ?? 0), sold: {}, transfer: {}, value: {}, curve: {}, last: 0, ...(block ? { block: block.seats, blockContract: block.contract } : {}) };
+            return { airlineId: airline.id, routeId: route.id, key, dep, mix: 1 as const, cap, awards: full[3]! - cap[3]! - (block?.seats ?? 0), sold: {}, transfer: {}, value: {}, curve: {}, last: 0, ...(block ? { block: block.seats, blockContract: block.contract } : {}) };
           })());
           // Far from departure only every third day (the bookings in between are counted together).
           const far = dep - today > FAR_DAYS * DAY && rec.last > 0 && today - rec.last < 3 * DAY;
@@ -423,6 +430,7 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     // rebooks the rest): every class is cut in the same proportion.
     // A tour operator's seat block (Phase 11.4): paid in full, filled by its holidaymakers.
     const block = rec.block && rec.blockContract ? blockFlown(state, rec.blockContract) : null;
+    const mix = emptyMix();
     const blockPax = block ? (rec.block ?? 0) * block.fill : 0;
     // At the gate (2026-12-12): no-shows, then upgrades, volunteers and denied boarding when more turned up than seats.
     const board = boardFlight(state, rec, route, `${state.seed}|${rec.key}|${rec.dep}`);
@@ -443,6 +451,32 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
         blockRevenue += blockMoney;
         const k = (state.fx[state.airlines[route.airlineId]?.currency ?? 'USD'] ?? 1) / (state.fx.USD ?? 1);
         noteBlockLeg(state, rec.blockContract!, blockMoney * k, f.dir === 0);
+      }
+      // Who they are (2026-12-22): the business travellers' share of the tickets sold in the class (flights put on sale
+      // before this was counted: the market model's share), the connecting passengers, the rest leisure (award
+      // passengers and the tour operator's block too). Ticket money is split by what each group paid.
+      {
+        const soldN = Object.values(rec.sold[cls] ?? {}).reduce((a, x) => a + x, 0);
+        const ticketPax = (board.carried[cls] ?? 0) * fit;
+        const bShare = rec.mix ? (soldN > 0 ? (rec.business?.[cls] ?? 0) / soldN : 0) : c.demand > 0 ? c.business / c.demand : 0;
+        const bPax = Math.max(0, Math.min(n - tr, ticketPax * bShare));
+        const lPax = Math.max(0, n - tr - bPax);
+        const value = rec.value?.[cls] ?? 0;
+        const vB = rec.mix ? (rec.businessValue?.[cls] ?? 0) : value * bShare;
+        const tValue = rec.mix ? (rec.transferValue?.[cls] ?? 0) : value * (soldN > 0 ? (rec.transfer[cls] ?? 0) / soldN : 0);
+        const vT = tValue * c.transferYield;
+        const vL = Math.max(0, value - vB - tValue);
+        const w = vB + vT + vL;
+        const tickets = money - blockMoney;
+        mix.pax.business += bPax;
+        mix.pax.transfer += tr;
+        mix.pax.leisure += lPax;
+        if (w > 0) {
+          mix.revenue.business += (tickets * vB) / w;
+          mix.revenue.transfer += (tickets * vT) / w;
+          mix.revenue.leisure += (tickets * vL) / w;
+        }
+        mix.revenue.leisure += blockMoney;
       }
       const wc = week.byClass[cls];
       if (wc) {
@@ -476,6 +510,7 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     r.revenue = revenue;
     r.transferPax = transfer;
     r.bookings = { sold: rec.sold, curve: rec.curve };
+    r.mix = mix;
     const costUsd = (board.costEur / (state.fx.EUR ?? 1)) * (state.fx.USD ?? 1);
     r.boarding = { noShows: board.noShows, upgrades: board.upgrades, volunteers: board.volunteers, denied: board.denied, cost: costUsd };
     const wb = (week.boarding ??= { noShows: 0, upgrades: 0, volunteers: 0, denied: 0, cost: 0 });
@@ -604,7 +639,7 @@ export function trialSales(
         const d = fd?.classes[cls];
         if (!fd || !d) continue;
         const cap = capacity(state, pair.aircraftId, fd, airline?.loyalty?.awardRate ?? 0);
-        const rec: BookingRecord = { airlineId: route.airlineId, routeId: route.id, key: `${pair.id}:${dir}`, dep: 0, cap, sold: {}, transfer: {}, value: {}, curve: {}, last: 0 };
+        const rec: BookingRecord = { airlineId: route.airlineId, routeId: route.id, key: `${pair.id}:${dir}`, dep: 0, mix: 1, cap, sold: {}, transfer: {}, value: {}, curve: {}, last: 0 };
         let before = Infinity;
         for (const left of days) {
           for (const segment of ['transfer', 'leisure', 'business'] as const) {

@@ -3862,3 +3862,26 @@ span + .wx-possible { margin-left: 4px; }
     background: var(--bg);
   }
 }
+
+/* Who flies (2026-12-22): business / leisure / connecting passengers. */
+:root[data-theme='dark'] {
+  --pax-business: #f27fbf;
+  --pax-leisure: #3fcfbd;
+  --pax-transfer: #9f8cff;
+}
+:root[data-theme='light'] {
+  --pax-business: #c2387f;
+  --pax-leisure: #0e8578;
+  --pax-transfer: #5b46d6;
+}
+.tmix { display: grid; gap: 4px; min-width: 0; }
+.tmix__bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: var(--line); }
+.tmix__seg { display: block; min-width: 3px; }
+.tmix__seg--business { background: var(--pax-business); }
+.tmix__seg--leisure { background: var(--pax-leisure); }
+.tmix__seg--transfer { background: var(--pax-transfer); }
+.tmix__legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.85em; }
+.tmix__legend li { display: inline-flex; align-items: center; gap: 5px; }
+.tmix__dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
+.tmix__hint { margin: 0; }
+.week__mix, .flight__mix { display: grid; gap: 4px; margin: 8px 0; }
