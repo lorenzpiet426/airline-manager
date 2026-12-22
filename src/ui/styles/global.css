@@ -3885,3 +3885,10 @@ span + .wx-possible { margin-left: 4px; }
 .tmix__dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
 .tmix__hint { margin: 0; }
 .week__mix, .flight__mix { display: grid; gap: 4px; margin: 8px 0; }
+.routes__tools { justify-content: flex-start; gap: 16px; flex-wrap: wrap; }
+.field--inline { flex-direction: row; align-items: center; gap: 8px; }
+.tmix__chip { border-color: currentColor; }
+.tmix__chip--business { color: var(--pax-business); }
+.tmix__chip--holiday { color: var(--pax-leisure); }
+.tmix__chip--connecting { color: var(--pax-transfer); }
+.tmix__chip--mixed { color: var(--text-dim); }

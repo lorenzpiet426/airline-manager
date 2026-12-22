@@ -28,7 +28,7 @@ const routeCode = (world: EngineWorld | null, game: GameState, routeId: string) 
   return `${code(r.originId)}–${code(r.destinationId)}`;
 };
 
-const ROUTE_LINK: Record<ReviewRoute['signal'], Route> = { losing: 'network', empty: 'network', full: 'fares', late: 'flights' };
+const ROUTE_LINK: Record<ReviewRoute['signal'], Route> = { losing: 'network', empty: 'network', full: 'fares', late: 'flights', businessLost: 'network' };
 
 export function WeekReviewScreen() {
   const { t } = useTranslation();
@@ -176,7 +176,7 @@ function LookAt({ game, world, airline, routes, latest, fmt }: { game: GameState
     ...now.map((it) => ({ key: `a${it.key}`, text: t(`overview.action.${it.key}`, { ...it.params, ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}), ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}) }), href: hrefFor(it.route, it.query), level: it.level })),
     ...routes.map((r) => ({
       key: `r${r.routeId}${r.signal}`,
-      text: t(`week.route.${r.signal}`, { route: routeCode(world, game, r.routeId), lf: r.params.lf ?? 0, onTime: r.params.onTime ?? 0, result: fmt(r.params.result ?? 0) }),
+      text: t(`week.route.${r.signal}`, { ...r.params, route: routeCode(world, game, r.routeId), lf: r.params.lf ?? 0, onTime: r.params.onTime ?? 0, result: fmt(r.params.result ?? 0) }),
       href: r.signal === 'late' ? hrefFor('flights', { route: r.routeId }) : hrefFor(ROUTE_LINK[r.signal]),
       level: r.signal === 'losing' ? 'caution' : 'info',
     })),

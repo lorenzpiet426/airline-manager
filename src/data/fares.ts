@@ -109,3 +109,15 @@ export const LIMIT_STEPS = [0, 0.5, 0.75, 1.5, 2] as const;
 export const PRICE_STEPS = [-0.1, -0.05, 0.05, 0.1] as const;
 /** Minimum gain worth a proposal (share of the class's weekly revenue). */
 export const RM_MIN_GAIN = 0.005;
+
+/**
+ * Fares per flight from who flies it (2026-12-22): the head of revenue tilts each flight's fare by how far its share of
+ * business travellers is from the route's (business-heavy morning and evening flights dearer, holiday-heavy ones
+ * cheaper), trying these strengths: fare = 1 + strength × (flight's business share − route's), within ±FLIGHT_TILT_MAX.
+ */
+export const FLIGHT_TILT_STEPS = [0.5, 1, 2] as const;
+export const FLIGHT_TILT_MAX = 0.2;
+/** Flights within this of the route's business share keep the route fare. */
+export const FLIGHT_TILT_MIN_GAP = 0.03;
+/** Weeks before the head looks at a route's flight fares again. */
+export const FLIGHT_TILT_WEEKS = 12;

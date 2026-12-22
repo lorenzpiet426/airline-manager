@@ -18,7 +18,7 @@ export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
  * Kinds not listed are decided alone up to a limit on their yearly effect.
  */
 export const OWN_KINDS: ReadonlySet<string> = new Set([
-  'fares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
+  'fares', 'flightFares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
   'moveAircraft', 'splitDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
   'financePermits', 'financeRepay',
 ]);

@@ -707,6 +707,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-21 | **New game in steps, hub on a map**: first the kind of game (own airline / sandbox, a real airline, goal scenarios), then the year, then (own airlines only) a **map or globe to pick the home airport** with its market and the airlines based there, aircraft range rings and today's busiest routes, slots/curfew/runway/books/market access, and the **founders' outlook per business model** (their start-up plans worked out on a throwaway game in the worker); then name, livery and model, then money and play settings. Takeovers and rescues skip the map | Owner: "I want to see things, maybe choose a location on the map"; chose map first with steps beside it and all four kinds of hub information |
 | 2026-12-22 | **Business and leisure passengers shown**: every flight and route records its business travellers, leisure travellers (holidays, visiting family; award and tour-operator seats too) and connecting passengers with their ticket revenue; shown as a bar with counts, shares and average fares (+ a one-line hint: business / holiday / connecting / mixed route) on route cards, flight pages, the route planner's forecast and the week in review | Owner: "what about adding business and leisure passenger details?"; the model and booking system always used the three groups but never showed them |
 | 2026-12-22 | **Fewer business travellers on holiday routes**: 104 resort airports rated 0…1 (`src/data/resorts.ts`); a route touching one has 1 − 0.8 × rating of the usual business share (min 3 %): Vienna–Palma 24 → 7 %, Tenerife 24 → 5 %, Málaga 24 → 13 %, business routes unchanged | Owner: "Yes, fix it" after the new bar showed holiday routes with 24–32 % business travellers (real ≈ 3–10 %) |
+| 2026-12-22 | **The business/leisure split at work**: route type chip (business / holiday / connecting / mixed, by the business share of *local* passengers; connecting from 50 % transfers) with sort and filter on Routes; the head of revenue proposes **fares per flight** from each flight's business share (1 + k × (flight − route share), k 0.5/1/2, ±20 %; every 12 weeks per route, detailed scheduling only; 'flightFares' decided within limits); the week in review flags routes that **lost business travellers** (share −8 points and −20 %) | Owner chose "put the business/leisure split to work"; per-flight fares existed since 2026-10-30 but no manager proposed them |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2066,6 +2067,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 148 (the business/leisure split at work) ✅
+- `travellerMix.ts` `localBusinessShare`, `routeCharacter` (connecting ≥ 50 % transfers, business ≥ 30 % / holiday
+  ≤ 12 % of local passengers). Routes screen: chip, sort (flight number / business share / result), filter by type.
+- `revenueMgmt.ts` `flightFareReview` (Mondays with the revenue review; `FLIGHT_TILT_*` in data/fares.ts), tried with
+  `routeOutlook` (now also returns its `week`); proposal kind `flightFares` (texts `mix.flightFares.*`). Austrian test:
+  8 of 25 routes, +$1–14 k a week each.
+- `weekReview.ts` `weekRoutes(…, prev)` signal `businessLost`.
+- Tests: revenueMgmt.test (flight fares), travellerMix.test (weekly flag).
 
 ### 2026-12-22 — Session 147 (business travellers on holiday routes) ✅
 - `src/data/resorts.ts` (`RESORTS` ICAO → 0…1, `RESORT_BUSINESS_CUT` 0.8, `MIN_BUSINESS_SHARE` 0.03), used in `market()`

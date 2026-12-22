@@ -63,7 +63,7 @@ import {
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
 import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
-import { addMix, emptyMix } from '../../engine/travellerMix';
+import { addMix, emptyMix, localBusinessShare, routeCharacter, type RouteCharacter } from '../../engine/travellerMix';
 import { TravellerMixBar } from '../components/TravellerMixBar';
 import { RichText } from '../help/Term';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
@@ -128,6 +128,9 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   useEffect(() => setEditing(null), [page]);
   // Hub & bases: the hub or one of the bases (Phase 7.4).
   const [station, setStation] = useState(airline?.hubId ?? '');
+  // Routes list (2026-12-22): sort and filter by who flies.
+  const [routeSort, setRouteSort] = useState<'number' | 'business' | 'result'>('number');
+  const [routeKind, setRouteKind] = useState<'all' | RouteCharacter>('all');
   const title = t(`nav.${page === 'network' ? 'routes' : page}`);
 
   if (!game || !airline) {
@@ -145,9 +148,20 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   }
 
   // Charter flights (Phase 11.4) are on the Charter screen.
-  const routes = Object.values(game.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight)
-    .sort((a, b) => a.flightNumber - b.flightNumber);
+  const lastWeek = game.finance[airline.id]?.history.at(-1);
+  const allRoutes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
+  const bizOf = (r: Route) => {
+    // Routes with few local passengers (nearly all connecting) say little about business travel: last.
+    const m = lastWeek?.routes[r.id]?.mix;
+    return m && m.pax.business + m.pax.leisure >= 100 ? (localBusinessShare(m) ?? -1) : -1;
+  };
+  const resultOf = (r: Route) => {
+    const s = lastWeek?.routes[r.id];
+    return s ? s.revenue - s.directCosts : -Infinity;
+  };
+  const routes = allRoutes
+    .filter((r) => routeKind === 'all' || routeCharacter(lastWeek?.routes[r.id]?.mix) === routeKind)
+    .sort((a, b) => (routeSort === 'business' ? bizOf(b) - bizOf(a) : routeSort === 'result' ? resultOf(b) - resultOf(a) : 0) || a.flightNumber - b.flightNumber);
   const hasAircraft = Object.values(game.aircraft).some((a) => a.airlineId === airline.id);
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
   const detailed = game.options.scheduling === 'detailed';
@@ -182,7 +196,32 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               </a>
             )}
           </div>
-          {routes.length === 0 ? (
+          {allRoutes.length > 1 && (
+            <div className="toolbar-row routes__tools">
+              <label className="field field--inline">
+                <span className="field__label">{t('mix.sortBy')}</span>
+                <select className="input" value={routeSort} onChange={(e) => setRouteSort(e.target.value as typeof routeSort)}>
+                  <option value="number">{t('mix.sort.number')}</option>
+                  <option value="business">{t('mix.sort.business')}</option>
+                  <option value="result">{t('mix.sort.result')}</option>
+                </select>
+              </label>
+              <label className="field field--inline">
+                <span className="field__label">{t('mix.show')}</span>
+                <select className="input" value={routeKind} onChange={(e) => setRouteKind(e.target.value as typeof routeKind)}>
+                  <option value="all">{t('mix.kindAll', { count: allRoutes.length })}</option>
+                  {(['business', 'holiday', 'connecting', 'mixed'] as const).map((k) => (
+                    <option key={k} value={k}>
+                      {t(`mix.character.${k}`)} ({allRoutes.filter((r) => routeCharacter(lastWeek?.routes[r.id]?.mix) === k).length})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+          {routes.length === 0 && allRoutes.length > 0 ? (
+            <p className="muted">{t('mix.noneOfKind')}</p>
+          ) : routes.length === 0 ? (
             <Panel title={t('network.routes')}>
               <p className="muted">{t('network.empty')}</p>
             </Panel>
@@ -284,6 +323,7 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
   const history = game.finance[airline.id]?.history ?? [];
   const stats = history[history.length - 1]?.routes[route.id];
   const result = stats ? stats.revenue - stats.directCosts : null;
+  const character = routeCharacter(stats?.mix);
 
   return (
     <li className="card">
@@ -300,6 +340,7 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
           </span>
         </div>
         <span className="chip chip--normal">{t('network.perWeek', { count: route.frequency })}</span>
+        {character && <span className={`chip tmix__chip tmix__chip--${character}`}>{t(`mix.character.${character}`)}</span>}
         {route.season && (
           <span className={`chip ${outOfSeason(route, game.time) ? 'chip--caution' : 'chip--normal'}`}>
             {outOfSeason(route, game.time)

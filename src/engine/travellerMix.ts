@@ -39,14 +39,22 @@ export function mixFares(m: TravellerMix): Record<TravellerKind, number | null> 
   return { business: f('business'), leisure: f('leisure'), transfer: f('transfer') };
 }
 
-/** What kind of route the passengers make it, for a one-line hint (null when mixed or too few passengers). */
+/** Business travellers' share of the local passengers (those not changing planes); null without any. */
+export function localBusinessShare(m: TravellerMix | undefined): number | null {
+  const local = m ? m.pax.business + m.pax.leisure : 0;
+  return m && local > 0 ? m.pax.business / local : null;
+}
+
+/** What kind of route the passengers make it, for a one-line hint (null with too few passengers): connecting when
+ * half its passengers change planes, else by the business travellers' share of the local passengers. */
 export type RouteCharacter = 'business' | 'holiday' | 'connecting' | 'mixed';
 export function routeCharacter(m: TravellerMix | undefined): RouteCharacter | null {
   const s = mixShares(m);
-  if (!s || mixPax(m!) < 20) return null;
-  if (s.transfer >= 0.4) return 'connecting';
-  if (s.business >= 0.35) return 'business';
-  if (s.leisure >= 0.7) return 'holiday';
+  const b = localBusinessShare(m);
+  if (!s || b === null || mixPax(m!) < 20) return null;
+  if (s.transfer >= 0.5) return 'connecting';
+  if (b >= 0.3) return 'business';
+  if (b <= 0.12) return 'holiday';
   return 'mixed';
 }
 

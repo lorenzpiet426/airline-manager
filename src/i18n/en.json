@@ -576,7 +576,29 @@
       "mixed": "Mixed route: business travellers and holidaymakers both count; cheap early fares fill the seats, late flexible fares bring the money."
     },
     "weekTitle": "Who flew",
-    "weekChange": "Business travellers {{business}} % (week before {{prevBusiness}} %), leisure {{leisure}} %, connecting {{transfer}} %."
+    "weekChange": "Business travellers {{business}} % (week before {{prevBusiness}} %), leisure {{leisure}} %, connecting {{transfer}} %.",
+    "flightFares": {
+      "up_one": "{{count}} business-heavy flight up to +{{max}} %",
+      "up_other": "{{count}} business-heavy flights up to +{{max}} %",
+      "down_one": "{{count}} holiday-heavy flight up to −{{min}} %",
+      "down_other": "{{count}} holiday-heavy flights up to −{{min}} %",
+      "and": ", "
+    },
+    "sortBy": "Sort",
+    "sort": {
+      "number": "Flight number",
+      "business": "Business share (local passengers)",
+      "result": "Last week's result"
+    },
+    "show": "Show",
+    "kindAll": "All routes ({{count}})",
+    "noneOfKind": "No route of this kind last week.",
+    "character": {
+      "business": "Business route",
+      "holiday": "Holiday route",
+      "connecting": "Connecting route",
+      "mixed": "Mixed route"
+    }
   },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
@@ -1673,6 +1695,7 @@
       "winter_acmi": "Wet-lease {{registration}} ({{type}}) with crews to {{client}} for the winter.",
       "onboardFit": "Wi-Fi and entertainment for the {{type}} fleet ({{aircraft}} aircraft): {{wifi}}, {{ife}}, fitted with each aircraft's next heavy check.",
       "bucketLimits": "{{cls}} on {{route}}: let the {{bucket}} bucket sell {{to}} % of the seats (now {{from}} %). Seats filled {{lfFrom}} % → {{lfTo}} %.",
+      "flightFares": "Fares per flight on {{route}} by who flies them ({{business}} % business travellers on the route): {{changes}}.",
       "charterBid": "Bid for {{client}}'s {{what}} at {{price}} % of the client's reference price with {{registration}}: about {{chance}} % chance to win.",
       "charterBidBlock": "Bid for {{client}}'s {{what}} at {{price}} % of the client's reference price: about {{chance}} % chance to win.",
       "openFreightRoute": "Fly the freighter {{registration}} on {{route}}, {{perWeek}} round trips a week.",
@@ -5986,7 +6009,8 @@
       "losing": "{{route}} lost money before crews and leases ({{result}}, {{lf}} % full): fares, timetable or aircraft?",
       "full": "{{route}} was {{lf}} % full: room to raise fares or add flights.",
       "empty": "{{route}} was only {{lf}} % full: too many seats or fares too high?",
-      "late": "{{route}}: only {{onTime}} % of flights on time."
+      "late": "{{route}}: only {{onTime}} % of flights on time.",
+      "businessLost": "{{route}} lost business travellers: {{from}} % → {{to}} % of its passengers ({{lost}} fewer): a fare rise, a worse departure time or a rival's new flights?"
     },
     "decisionsTitle": "Decisions",
     "decisionsNone": "No decisions taken or turning out this week.",

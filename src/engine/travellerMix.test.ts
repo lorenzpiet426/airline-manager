@@ -18,6 +18,7 @@ import { buildRealAirlines } from './realAirlines';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { mixPax, mixShares, periodMix, routeCharacter } from './travellerMix';
+import { weekRoutes } from './weekReview';
 import { buildEngineWorld } from './world';
 import { slow } from '../testing/slow';
 
@@ -75,4 +76,17 @@ describe('business and leisure passengers', () => {
     },
     slow(60_000),
   );
+});
+
+describe('week in review: business travellers staying away', () => {
+  it('flags a route whose business share fell clearly', () => {
+    const mix = (b: number, l: number) => ({ pax: { business: b, leisure: l, transfer: 0 }, revenue: { business: b * 300, leisure: l * 120, transfer: 0 } });
+    const row = (b: number, l: number) => ({ flights: 14, seats: 2500, pax: b + l, revenue: b * 300 + l * 120, directCosts: 100_000, mix: mix(b, l) });
+    const state = { routes: { R1: { id: 'R1', airlineId: 'A', charter: undefined }, R2: { id: 'R2', airlineId: 'A' } } } as never;
+    const prev = { start: 0, lines: {} as never, routes: { R1: row(600, 1200), R2: row(600, 1200) } };
+    const now = { start: 0, lines: {} as never, routes: { R1: row(380, 1300), R2: row(580, 1210) } };
+    const flags = weekRoutes(state, 'A', now, prev).filter((r) => r.signal === 'businessLost');
+    expect(flags.map((r) => r.routeId)).toEqual(['R1']);
+    expect(flags[0]!.params).toMatchObject({ from: 33, to: 23, lost: 220 });
+  });
 });

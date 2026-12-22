@@ -14,7 +14,8 @@ import { applyCommand } from './commands';
 import { createGame } from './game';
 import { addCandidate, ensureMgmt } from './managers';
 import { buildRealAirlines } from './realAirlines';
-import { bucketPriceReview, limitReview } from './revenueMgmt';
+import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt';
+import { routeOutlook } from './managers';
 import { simTime } from './time';
 import { buildEngineWorld } from './world';
 import { slow } from '../testing/slow';
@@ -68,4 +69,41 @@ describe('head of revenue: buckets and seat limits', () => {
     const all = [...airline.mgmt!.proposals, ...airline.mgmt!.decisions.map((d) => d as unknown as { kind: string })];
     expect(all.some((p) => p.kind === 'bucketPrice' || (p as { options?: { kind: string }[] }).options?.some((o) => o.kind === 'bucketPrice'))).toBe(true);
   }, slow(240_000));
+
+  it(
+    'prices business-heavy flights up and holiday-heavy ones down when that earns more',
+    () => {
+      const { state, id, airline, head } = austrian();
+      for (const r of Object.values(state.routes)) if (r.airlineId === id) r.openedAt -= 60 * 1440;
+      for (let i = 0; i < 25; i++) flightFareReview(state, world, airline, head);
+      const props = airline.mgmt!.proposals.filter((p) => p.kind === 'flightFares' || p.options?.some((o) => o.kind === 'flightFares'));
+      expect(props.length).toBeGreaterThan(0);
+      const p = props[0]!;
+      const opt = p.options?.[0];
+      const cmd = (opt ?? p).command as { payload: { routeId: string; flightFares: Record<string, [number, number]> } };
+      const route = state.routes[cmd.payload.routeId]!;
+      // Who flies each flight at one fare for all: the dearer flights carry more business travellers than the cheaper ones.
+      const pairs = Object.values(state.flights).filter((f) => f.routeId === route.id);
+      const saved = pairs.map((f) => f.fares);
+      pairs.forEach((f) => delete f.fares);
+      const week = routeOutlook(state, world, route)!.week;
+      pairs.forEach((f, i) => (saved[i] ? (f.fares = saved[i]) : undefined));
+      const share = (key: string) => {
+        const i = week.timetable.findIndex((f) => f.key === key);
+        const m = week.byFlight[i]!.mix!;
+        return m.pax.business / (m.pax.business + m.pax.leisure);
+      };
+      const ups: number[] = [];
+      const downs: number[] = [];
+      for (const [pairId, f] of Object.entries(cmd.payload.flightFares)) {
+        f.forEach((v, dir) => (v > 1 ? ups : v < 1 ? downs : []).push(share(`${pairId}:${dir}`)));
+      }
+      expect(ups.length + downs.length).toBeGreaterThan(0);
+      if (ups.length && downs.length) expect(Math.min(...ups)).toBeGreaterThan(Math.max(...downs));
+      expect((opt ?? p).forecastUsd!).toBeGreaterThan(0);
+      expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId: id, payload: { id: p.id, ...(opt ? { optionId: opt.id } : {}) } }).ok).toBe(true);
+      expect(pairs.some((f) => f.fares)).toBe(true);
+    },
+    slow(120_000),
+  );
 });

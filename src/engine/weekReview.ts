@@ -8,7 +8,7 @@
 // - what rivals did on the airline's routes, and world events that touch it.
 import { groupIds } from './group';
 import { pnlCosts, type Decision, type GameMessage, type GameState, type PnlLines, type PnlWeek, type RouteStats, type TravellerMix } from './state';
-import { periodMix } from './travellerMix';
+import { mixShares, periodMix } from './travellerMix';
 import { MINUTES_PER_DAY, type SimTime } from './time';
 
 const WEEK = 7 * MINUTES_PER_DAY;
@@ -22,7 +22,7 @@ export interface ReviewCause {
   params: Record<string, number>;
 }
 
-export type RouteSignal = 'losing' | 'full' | 'empty' | 'late';
+export type RouteSignal = 'losing' | 'full' | 'empty' | 'late' | 'businessLost';
 
 export interface ReviewRoute {
   routeId: string;
@@ -123,7 +123,7 @@ export function weekCauses(state: GameState, w: PnlWeek, p: PnlWeek): ReviewCaus
 }
 
 /** Routes worth a look in a week: losing money before crews and leases, nearly full, half empty, often late. */
-export function weekRoutes(state: GameState, airlineId: string, w: PnlWeek): ReviewRoute[] {
+export function weekRoutes(state: GameState, airlineId: string, w: PnlWeek, prev?: PnlWeek | null): ReviewRoute[] {
   const out: ReviewRoute[] = [];
   for (const [routeId, r] of Object.entries(w.routes)) {
     const route = state.routes[routeId];
@@ -133,6 +133,16 @@ export function weekRoutes(state: GameState, airlineId: string, w: PnlWeek): Rev
     if (result < 0) out.push({ routeId, signal: 'losing', weight: -result, params: { result: Math.round(result), lf: Math.round(lf * 100) } });
     else if (lf >= 0.92) out.push({ routeId, signal: 'full', weight: r.revenue * 0.06, params: { lf: Math.round(lf * 100), result: Math.round(result) } });
     else if (lf > 0 && lf < 0.55) out.push({ routeId, signal: 'empty', weight: r.revenue * 0.12, params: { lf: Math.round(lf * 100), result: Math.round(result) } });
+    // Business travellers stayed away (2026-12-22): their share fell by 8 points or more and a fifth of them are gone
+    // (after a fare rise, a worse departure time, a rival's new flights).
+    const before = prev?.routes[routeId]?.mix;
+    if (before && r.mix && before.pax.business >= 30) {
+      const sb = mixShares(before)!.business;
+      const sn = mixShares(r.mix)?.business ?? 0;
+      const lost = before.pax.business - r.mix.pax.business;
+      if (sb - sn >= 0.08 && lost >= 0.2 * before.pax.business)
+        out.push({ routeId, signal: 'businessLost', weight: (before.revenue.business / before.pax.business) * lost, params: { from: Math.round(sb * 100), to: Math.round(sn * 100), lost: Math.round(lost) } });
+    }
     if (r.opsFlights && r.opsFlights >= 6 && (r.onTime ?? 0) / r.opsFlights < 0.6)
       out.push({ routeId, signal: 'late', weight: r.revenue * 0.04, params: { onTime: Math.round(((r.onTime ?? 0) / r.opsFlights) * 100), flights: r.opsFlights } });
   }
@@ -182,7 +192,7 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
     causes: p ? weekCauses(state, w, p) : [],
     mix: periodMix(w),
     prevMix: p ? periodMix(p) : undefined,
-    routes: weekRoutes(state, airlineId, w).slice(0, 5),
+    routes: weekRoutes(state, airlineId, w, p).slice(0, 5),
     decided: decisions.filter((d) => inWeek(d.decidedAt)).slice(-6),
     revealed: decisions.filter((d) => inWeek(d.revealAt) && d.actualUsd !== null && d.forecastUsd !== null).slice(-6),
     rivals: messages.filter((m) => RIVAL_KINDS.has(m.kind) && m.airlineId !== null && own.has(m.airlineId)).slice(-6),

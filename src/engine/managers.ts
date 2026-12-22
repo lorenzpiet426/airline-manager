@@ -9,7 +9,7 @@ import { charterReview } from './charterSales';
 import { cargoFleetReview } from './cargoMgmt';
 import { treasuryReview } from './treasury';
 import { hubDailyStep } from './hubMgmt';
-import { bucketPriceReview, limitReview } from './revenueMgmt';
+import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
@@ -615,7 +615,7 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
   let ratingPax = 0;
   let ratingSum = 0;
   for (const e of Object.values(week.experience)) if (e && e.pax > 0) { ratingPax += e.pax; ratingSum += ratingOf(e) * e.pax; }
-  return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares, ratingPax, ratingSum };
+  return { result: week.revenue - totalCosts(week.costs), revenue: week.revenue, fareFactor, classFares, ratingPax, ratingSum, week };
 }
 
 const MULTS = [0.94, 0.97, 1, 1.03, 1.06];
@@ -1862,6 +1862,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (h.revenue) {
         revenueReview(state, world, airline, h.revenue);
         limitReview(state, world, airline, h.revenue);
+        flightFareReview(state, world, airline, h.revenue);
       }
       // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
       charterReview(state, world, airline);

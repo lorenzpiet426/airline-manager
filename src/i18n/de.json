@@ -576,7 +576,29 @@
       "mixed": "Gemischte Strecke: Geschäftsreisende und Urlauber zählen beide; günstige frühe Tarife füllen die Sitze, späte flexible bringen das Geld."
     },
     "weekTitle": "Wer flog",
-    "weekChange": "Geschäftsreisende {{business}} % (Woche davor {{prevBusiness}} %), privat {{leisure}} %, Umsteiger {{transfer}} %."
+    "weekChange": "Geschäftsreisende {{business}} % (Woche davor {{prevBusiness}} %), privat {{leisure}} %, Umsteiger {{transfer}} %.",
+    "flightFares": {
+      "up_one": "{{count}} Flug mit vielen Geschäftsreisenden bis +{{max}} %",
+      "up_other": "{{count}} Flüge mit vielen Geschäftsreisenden bis +{{max}} %",
+      "down_one": "{{count}} Flug mit vielen Urlaubern bis −{{min}} %",
+      "down_other": "{{count}} Flüge mit vielen Urlaubern bis −{{min}} %",
+      "and": ", "
+    },
+    "sortBy": "Sortieren",
+    "sort": {
+      "number": "Flugnummer",
+      "business": "Anteil Geschäftsreisende (ohne Umsteiger)",
+      "result": "Ergebnis letzte Woche"
+    },
+    "show": "Zeigen",
+    "kindAll": "Alle Strecken ({{count}})",
+    "noneOfKind": "Letzte Woche keine Strecke dieser Art.",
+    "character": {
+      "business": "Geschäftsstrecke",
+      "holiday": "Urlaubsstrecke",
+      "connecting": "Umsteigestrecke",
+      "mixed": "Gemischte Strecke"
+    }
   },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
@@ -1673,6 +1695,7 @@
       "winter_acmi": "{{registration}} ({{type}}) mit Crews für den Winter an {{client}} vermieten (Wet-Lease).",
       "onboardFit": "WLAN und Unterhaltung für die {{type}}-Flotte ({{aircraft}} Flugzeuge): {{wifi}}, {{ife}}, eingebaut beim nächsten großen Check jedes Flugzeugs.",
       "bucketLimits": "{{cls}} auf {{route}}: die Buchungsklasse {{bucket}} darf {{to}} % der Sitze verkaufen (jetzt {{from}} %). Auslastung {{lfFrom}} % → {{lfTo}} %.",
+      "flightFares": "Preise je Flug auf {{route}} nach den Fluggästen ({{business}} % Geschäftsreisende auf der Strecke): {{changes}}.",
       "charterBid": "Angebot an {{client}} für {{what}} zu {{price}} % des Referenzpreises mit {{registration}}: etwa {{chance}} % Chance auf den Zuschlag.",
       "charterBidBlock": "Angebot an {{client}} für {{what}} zu {{price}} % des Referenzpreises: etwa {{chance}} % Chance auf den Zuschlag.",
       "openFreightRoute": "Den Frachter {{registration}} auf {{route}} einsetzen, {{perWeek}} Umläufe pro Woche.",
@@ -5986,7 +6009,8 @@
       "losing": "{{route}} hat vor Crews und Leasing Geld verloren ({{result}}, {{lf}} % ausgelastet): Preise, Flugplan oder Flugzeug?",
       "full": "{{route}} war zu {{lf}} % ausgelastet: Spielraum für höhere Preise oder mehr Flüge.",
       "empty": "{{route}} war nur zu {{lf}} % ausgelastet: zu viele Sitze oder zu hohe Preise?",
-      "late": "{{route}}: nur {{onTime}} % der Flüge pünktlich."
+      "late": "{{route}}: nur {{onTime}} % der Flüge pünktlich.",
+      "businessLost": "{{route}} hat Geschäftsreisende verloren: {{from}} % → {{to}} % der Passagiere ({{lost}} weniger): Preiserhöhung, schlechtere Abflugzeit oder neue Flüge eines Konkurrenten?"
     },
     "decisionsTitle": "Entscheidungen",
     "decisionsNone": "Diese Woche wurde nichts entschieden und keine Wirkung zeigte sich.",

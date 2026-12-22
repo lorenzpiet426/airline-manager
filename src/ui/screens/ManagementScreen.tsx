@@ -92,6 +92,10 @@ export function useProposalText() {
         client: clientLabel(t, language, String(q.client ?? ''), q.who),
       });
     }
+    if (p.kind === 'flightFares') {
+      const parts = [Number(q.up) ? t('mix.flightFares.up', { count: Number(q.up), max: q.max }) : '', Number(q.down) ? t('mix.flightFares.down', { count: Number(q.down), min: q.min }) : ''].filter(Boolean);
+      return t('mgmt.proposal.flightFares', { ...q, changes: parts.join(t('mix.flightFares.and')) });
+    }
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
     if (p.kind === 'serviceChange')
       return t('mgmt.proposal.serviceChange', { cls: t(`cabin.class.${q.cls}`), band: t(`onboard.band.${q.band}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
