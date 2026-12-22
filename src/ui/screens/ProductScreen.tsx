@@ -1,6 +1,7 @@
 // The product (2026-12-22): everything passengers see and buy, in one place — what was spread over Cabins &
 // maintenance, Hub & bases and the route cards. Like real airlines' product or customer-experience departments, it sits
 // with the commercial side; cabins and maintenance only meet when an aircraft goes in for a refit.
+import { DivergingBars } from '../charts/Bars';
 import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType, isFreighter } from '../../data/aircraft';
@@ -94,7 +95,7 @@ function Overview({ game, airline, onTab }: { game: GameState; airline: Airline;
   const { t } = useTranslation();
   const { language } = useSettings();
   const rep = game.reputation[airline.id];
-  const drags = brandDrags(game, airline).filter((d) => d.points < 0);
+  const parts = [...brandDrags(game, airline)].sort((x, y) => y.points - x.points);
   const last = game.finance[airline.id]?.history.at(-1);
   const money = (n: number) => formatMoney(language, { amount: Math.round(n), currency: airline.currency });
   const c = changes(game, airline);
@@ -141,14 +142,14 @@ function Overview({ game, airline, onTab }: { game: GameState; airline: Airline;
       {rep && (
         <Panel title={t('product.brandTitle')} code="REP" className="panel--wide">
           <ReputationPanel rep={rep} />
-          {drags.length > 0 && (
-            <p className="small">
-              {t('product.drags')}{' '}
-              {drags
-                .slice(0, 3)
-                .map((d) => `${t(`mgmt.brandPart.${d.part}`)} (${formatNumber(language, d.points, 1)})`)
-                .join(', ')}
-            </p>
+          {parts.some((d) => d.points !== 0) && (
+            <>
+              <p className="small muted">{t('charts.brandParts')}</p>
+              <DivergingBars
+                label={t('charts.brandParts')}
+                rows={parts.map((d) => ({ key: d.part, label: t(`mgmt.brandPart.${d.part}`), value: d.points, text: `${d.points > 0 ? '+' : d.points < 0 ? '−' : ''}${formatNumber(language, Math.abs(d.points), 1)}` }))}
+              />
+            </>
           )}
         </Panel>
       )}

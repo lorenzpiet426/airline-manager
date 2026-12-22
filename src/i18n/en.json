@@ -6434,7 +6434,8 @@
     "routesIntro": "Last week, best to worst: each route's revenue minus its flying costs (before crews, leases and head office), and how full its flights were. {{losing}} of {{count}} routes lost money.",
     "routesAll": "Show all {{count}} routes",
     "routesFewer": "Show the best and worst only",
-    "routesNote": "Green load factor from 75 %, amber from 55 %. A route that loses a little but brings many connecting passengers can still be worth flying."
+    "routesNote": "Green load factor from 75 %, amber from 55 %. A route that loses a little but brings many connecting passengers can still be worth flying.",
+    "brandParts": "What lifted (green) and pulled down (red) your passengers' ratings last week, in points of the brand score (0–100), against what they expect from your kind of airline."
   },
   "calendar": {
     "title": "Fleet calendar: the next 12 months",

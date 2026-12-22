@@ -6434,7 +6434,8 @@
     "routesIntro": "Letzte Woche, von der besten zur schlechtesten: Umsatz jeder Strecke minus ihre Flugkosten (vor Crews, Leasing und Verwaltung), und wie voll ihre Flüge waren. {{losing}} von {{count}} Strecken verloren Geld.",
     "routesAll": "Alle {{count}} Strecken zeigen",
     "routesFewer": "Nur die besten und schlechtesten",
-    "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen."
+    "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen.",
+    "brandParts": "Was die Bewertungen deiner Passagiere letzte Woche hob (grün) und drückte (rot), in Punkten des Markenwerts (0–100), gemessen an dem, was sie von deiner Art Airline erwarten."
   },
   "calendar": {
     "title": "Flottenkalender: die nächsten 12 Monate",
