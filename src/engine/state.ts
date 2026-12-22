@@ -1343,6 +1343,31 @@ export interface SlotHolding {
   requests: number[];
 }
 
+/** An order of a rival airline: `years` = how long its deliveries take from `from` on (2026-12-22). */
+export interface RivalOrder {
+  type: string;
+  count: number;
+  done: number;
+  from: SimTime;
+  years: number;
+  /** Placed during the game (else from the real order book). */
+  own?: boolean;
+}
+/** A rival's fleet as it develops in this game (engine/rivalFleets.ts): replaced, never changed in place. */
+export interface RivalFleet {
+  /** Quarter of its last review. */
+  quarter: number;
+  /** Average age at the start (years). */
+  age0: number;
+  /** Aircraft the airline wants. */
+  target: number;
+  /** [type, year built, aircraft] */
+  fleet: [string, number, number][];
+  book: RivalOrder[];
+  /** Points passengers give for a younger (or take for an older) fleet than at the start. */
+  youth?: number;
+}
+
 export interface AiState {
   /** Key: "airline|A|B" with A < B (airport ids). */
   routes: Record<string, AiRouteState>;
@@ -1353,6 +1378,8 @@ export interface AiState {
   startups?: Record<string, StartupAirline>;
   /** Share of each rival's flying lost to fleet groundings this week (2026-12-13). */
   grounded?: Record<string, number>;
+  /** Rivals' fleets and order books from Oct 2026 on (2026-12-22). */
+  fleets?: Record<string, RivalFleet>;
 }
 
 export const emptyAi = (): AiState => ({ routes: {}, added: {}, airlines: {} });
@@ -1428,6 +1455,7 @@ export interface GameMessage {
   kind:
     | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
+    | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
     | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt'
     // Cabins (Phase 2).
     | 'cabinChanged' | 'refitStarted' | 'refitDone' | 'cabinRefurbished' | 'brandFalling'

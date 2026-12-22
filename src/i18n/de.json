@@ -442,7 +442,11 @@
     "upgradeAvailable_one": "{{maker}} verkauft jetzt: {{name}}. Es passt für {{count}} deiner Flugzeuge.",
     "upgradeAvailable_other": "{{maker}} verkauft jetzt: {{name}}. Es passt für {{count}} deiner Flugzeuge.",
     "upgradeFitted": "{{registration}}: {{name}} beim großen Check eingebaut.",
-    "upgradeFittedShop": "{{registration}}: {{name}} wird eingebaut, ab {{until}} wieder im Einsatz."
+    "upgradeFittedShop": "{{registration}}: {{name}} wird eingebaut, ab {{until}} wieder im Einsatz.",
+    "rivalOrder_one": "{{airline}} bestellt {{count}} {{type}}, Lieferungen ab {{year}}.",
+    "rivalOrder_other": "{{airline}} bestellt {{count}} {{type}}, Lieferungen ab {{year}}.",
+    "rivalNewType": "{{airline}} nimmt den ersten {{type}} in Betrieb.",
+    "rivalLastOf": "{{airline}} mustert den letzten {{type}} aus."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1202,7 +1206,16 @@
     "fictionalNote": "Eine erfundene Airline, gegründet in deinem Spiel am {{date}}: Name, Code und Farben sind ausgedacht. Sie fliegt die typischen Flugzeuge ihrer Zeit und wächst, schrumpft oder scheitert wie ein echtes Start-up.",
     "punctual": "Pünktlichkeit zuletzt",
     "punctualWorse": "{{points}} Prozentpunkte weniger pünktlich als sonst (Wetter, Streiks oder Überlastung an seinen Drehkreuzen)",
-    "punctualBetter": "{{points}} Prozentpunkte pünktlicher als sonst (ruhige Wochen an seinen Drehkreuzen)"
+    "punctualBetter": "{{points}} Prozentpunkte pünktlicher als sonst (ruhige Wochen an seinen Drehkreuzen)",
+    "live": {
+      "summary_one": "{{count}} Flugzeug, im Schnitt {{age}} Jahre alt, {{orders}} bestellt.",
+      "summary_other": "{{count}} Flugzeuge, im Schnitt {{age}} Jahre alt, {{orders}} bestellt.",
+      "now": "Jetzt",
+      "start": "Okt. 2026",
+      "age": "Ø Alter",
+      "from": "ab {{year}}",
+      "note": "Voller Balken: fliegt jetzt; gestreift: bestellt. Flotte und Bestellungen von Oktober 2026 sind echt (Wikipedia; Baujahre teils geschätzt). Auslieferungen, Ausmusterungen und spätere Bestellungen sind für dein Spiel modelliert."
+    }
   },
   "sources": {
     "title": "Datenquellen",

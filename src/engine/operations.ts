@@ -44,6 +44,7 @@ import { currencyChangeStep } from './books';
 import { moveFromClosedAirports } from './airportMoves';
 import { getAircraftType } from '../data/aircraft';
 import { aiDailyStep } from './ai';
+import { rivalFleetsDailyStep } from './rivalFleets';
 import { rivalPunctualityStep } from './rivalLimits';
 import { postMessage } from './core';
 import { fleetComplexityPerDayUsd } from './fleetMix';
@@ -144,6 +145,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   bookClosures(state, world);
   worldDailyStep(state, world);
   // The real airlines review their networks (a share of them each day) and react to the player.
+  rivalFleetsDailyStep(state, world);
   aiDailyStep(state, world);
   rivalPunctualityStep(state, world);
   // Crews start or leave, the HR department plans, yesterday's flights without crew are paid for (Phase 8.1).

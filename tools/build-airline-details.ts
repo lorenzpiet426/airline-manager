@@ -43,6 +43,8 @@ function parseFleet(section: string): { fleet: FleetEntry[]; unmapped: string[] 
   // tables of yearly deliveries and orders that must not be added up).
   const tables = [...current.matchAll(/\{\|[\s\S]*?\n\|\}/g)].map((m) => m[0]);
   const fleetTable = tables.find((t) => /In\s*(service|fleet)|Active/i.test(t.slice(0, 1500))) ?? tables[0];
+  // Without an "Orders" column the second number is the seat count (2026-12-22: Avion Express had "180 orders" for A320s).
+  const hasOrders = /\border(s|ed)?\b/i.test((fleetTable ?? '').split(/\n\|-[^\n]*\n\s*\|/)[0]!);
   for (const table of fleetTable ? [[fleetTable]] : []) {
     for (const row of table[0].split(/\n\|-[^\n]*/).slice(1)) {
       if (/^\s*!/.test(row) || /Total/i.test(row.split('\n').find((l) => l.trim()) ?? '')) continue;
@@ -76,7 +78,7 @@ function parseFleet(section: string): { fleet: FleetEntry[]; unmapped: string[] 
       if (type === null) continue;
       lastType = type;
       const inService = numbers[0] ?? 0;
-      const orders = numbers[1] ?? 0;
+      const orders = hasOrders ? (numbers[1] ?? 0) : 0;
       const seatCandidates = numbers.slice(2).filter((n): n is number => n !== null && n >= 9 && n <= 900);
       const e = fleet.get(type) ?? { type, inService: 0, orders: 0, seats: null };
       e.inService += inService;

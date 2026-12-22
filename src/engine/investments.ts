@@ -437,7 +437,15 @@ export function mergeAirline(state: GameState, world: EngineWorld, airlineId: st
   // The aircraft: the register's where known, else the fleet table's.
   const year = yearOf(state.time);
   const added = new Set<string>();
-  const regs = real.registered.length && !real.era ? real.registered.map(([reg, type, built]) => ({ reg, type, built })) : real.fleet.flatMap((f) => Array.from({ length: f.inService }, () => ({ reg: null as string | null, type: f.type, built: null as number | null })));
+  // With the fleet it has in this game now (2026-12-22), else the data's.
+  const known = real.era ? [] : [...real.registered];
+  const developed = state.ai.fleets?.[memberId]?.fleet.flatMap(([type, built, n]) =>
+    Array.from({ length: n }, () => {
+      const i = known.findIndex((r) => r[1] === type && r[2] === built);
+      return { reg: i >= 0 ? known.splice(i, 1)[0]![0] : null, type, built: built as number | null };
+    }),
+  );
+  const regs = developed ?? (real.registered.length && !real.era ? real.registered.map(([reg, type, built]) => ({ reg, type, built })) : real.fleet.flatMap((f) => Array.from({ length: f.inService }, () => ({ reg: null as string | null, type: f.type, built: null as number | null }))));
   regs.forEach((f, i) => {
     let type: AircraftType;
     try {

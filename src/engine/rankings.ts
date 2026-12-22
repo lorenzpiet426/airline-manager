@@ -1,5 +1,6 @@
 // Rankings of all airlines in the game and yearly industry awards (Phase 13.2). The player's figures come from their
 // accounts (last 12 months); AI airlines' are modelled: type, region, real service ratings and how they do in the game.
+import { fleetNow, youthPoints } from './rivalFleets';
 import { rivalPunctual } from './rivalLimits';
 import {
   AWARD_MIN_FLEET,
@@ -121,7 +122,7 @@ export function rankingRows(state: GameState, world: EngineWorld): RankRow[] {
   for (const a of real.byId.values()) {
     const status = state.ai.airlines[a.id];
     if (status && status.status !== 'active') continue;
-    const fleet = a.fleet.reduce((s, f) => s + f.inService, 0);
+    const fleet = fleetNow(state.ai, a);
     if (!fleet) continue;
     const country = a.country ?? (a.hubs[0] ? world.airportById.get(a.hubs[0])?.country ?? null : null);
     const region = regionOf(country, country ? world.countries[country]?.continent : undefined);
@@ -143,7 +144,7 @@ export function rankingRows(state: GameState, world: EngineWorld): RankRow[] {
       routes: Math.max(0, real.routesOf(a.id).length + (added.get(a.id) ?? 0) - (closed.get(a.id) ?? 0)),
       margin: clamp((listedMargin.get(a.id) ?? BASE_MARGIN[a.model]) + health + SPREAD.margin * noise(a.id, year, 'm'), -0.3, 0.3),
       onTime: clamp(onTimeBase + MODEL_ON_TIME[a.model] + SPREAD.onTime * noise(a.id, year, 'p') + 0.1 * Math.min(0, health) + rivalPunctual(state, a.id), 0.45, 0.95),
-      satisfaction: clamp(MODEL_REPUTATION[a.model] + (leader >= 0 ? leaderBonus(leader) : 0) + wealth + SPREAD.satisfaction * noise(a.id, year, 's') + SPREAD.health * health, 20, 95),
+      satisfaction: clamp(MODEL_REPUTATION[a.model] + (leader >= 0 ? leaderBonus(leader) : 0) + wealth + SPREAD.satisfaction * noise(a.id, year, 's') + SPREAD.health * health + youthPoints(state.ai, a.id), 20, 95),
       months: 99,
     });
   }

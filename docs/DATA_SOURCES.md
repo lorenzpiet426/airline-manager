@@ -2846,3 +2846,25 @@ the end of 2026; nothing copied from manufacturers' order or delivery files.
   larger industry trend (≈ 1 % a year) comes from replacing old types with the new ones, about 20 % better per seat.
 - **SAF** already became cheaper in the climate model (2.84× fossil fuel in 2024 → 1.5× in 2050); the outlook is now shown.
 - Rival airlines get the year-of-construction effect (assumed fleet age 10 years), not the kits.
+
+## Rivals' fleets and order books (2026-12-22)
+
+`src/data/rivalFleets.ts`, `src/engine/rivalFleets.ts`; 401 airlines with at least 10 passenger aircraft.
+
+- **Real start (Wikipedia, CC BY-SA 4.0, 27 Oct 2026):** aircraft and orders per type from the airlines' fleet tables
+  (`airline-details.json`). Orders count only for types still built (≈ 13,800 aircraft).
+  **Corrected 2026-12-22:** in tables without an "Orders" column the seat count had been read as orders (53 airlines, 2,942
+  false orders, e.g. Avion Express "180"); `tools/build-airline-details.ts` now needs that column. Nothing else changed.
+- **Build years:** the official registers where they know at least half of an airline's aircraft of a type, else spread
+  evenly over the years the type was built (at most 24 years back); in steps of three years.
+- **Modelled:** pace of deliveries (orders spread over ≥ 7 years, at most 9 % of the fleet a year for network, 18 % for
+  low-cost airlines; types in development arrive when they enter service in this game), age at which aircraft leave (23
+  years, low-cost 18, turboprops +4, poorer countries +5), used aircraft (never four-engine types) for gaps over 3 % of the fleet, growth (network 1.5 % a year, low-cost
+  3.5 %, faster only through the real order book), and one look nine years ahead a year for own orders (fuel per seat,
+  families and makers the airline knows, its own taste). Russian airlines order Russian types, Chinese types stay in China
+  and a few partner countries.
+- **Check (fleets alone, 24 years, one seed):** world fleet of these airlines ≈ 26,600 (2027) → ≈ 37,800 (2035) → ≈ 42,800
+  (2040), about 4.5 % a year while today's order books arrive and 2.5 % later; average age 12–13 years.
+- **Effect on the game:** rivals' costs on the routes they review (types, age, rent), passengers' view (± 3 points at most),
+  range for new routes, groundings, rankings, takeovers, and up to 3 years of extra waiting for new types. **Not** the
+  number of flights on their real routes: that stays measured and grows with world traffic, so growth isn't counted twice.

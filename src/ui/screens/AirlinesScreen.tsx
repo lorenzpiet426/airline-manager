@@ -6,6 +6,7 @@ import { SourceTag } from '../components/SourceTag';
 import { TailFin } from '../components/TailFin';
 import { useEngineWorld, useRealAirlines } from '../game/useEngineWorld';
 import { useGame } from '../../game/store';
+import { fleetNow, fleetRows, type FleetRow } from '../../engine/rivalFleets';
 import { currentRoutes } from '../../engine/ai';
 import { competitorsOn } from '../../engine/economics';
 import { toDate } from '../../engine/time';
@@ -19,7 +20,6 @@ import type { RealAirline, RealAirlines } from '../../engine/realAirlines';
 import { countryName, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 
-const fleetSize = (a: RealAirline) => a.fleet.reduce((s, f) => s + f.inService, 0);
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 /** The real airlines of the world: a searchable list and one page per airline. */
@@ -50,7 +50,8 @@ function AirlineList({ real }: { real: RealAirlines }) {
   const world = useGameWorld();
   const [query, setQuery] = useState('');
   const nameOf = (n: string) => airlineName(t, language, n);
-  const all = useMemo(() => [...real.byId.values()].sort((a, b) => fleetSize(b) - fleetSize(a) || real.routesOf(b.id).length - real.routesOf(a.id).length), [real]);
+  const ai = game?.ai;
+  const all = useMemo(() => [...real.byId.values()].sort((a, b) => fleetNow(ai, b) - fleetNow(ai, a) || real.routesOf(b.id).length - real.routesOf(a.id).length), [real, ai]);
   const q = normalize(query.trim());
   const shown = (q
     ? all.filter((a) => normalize(nameOf(a.name)).includes(q) || a.iata?.toLowerCase() === q || a.icao?.toLowerCase() === q || a.hubs.some((h) => world?.airportById.get(h)?.iata?.toLowerCase() === q))
@@ -89,7 +90,7 @@ function AirlineList({ real }: { real: RealAirlines }) {
                 {a.hubs.slice(0, 2).map((h) => world?.airportById.get(h)?.iata ?? h).join(' ')}
               </span>
               <span className="airline-row__facts mono small">
-                  {a.startup ? t('airlines.fictional') : a.modelled ? t(`airlines.model.${a.model}`) : t('airlines.aircraftShort', { count: fleetSize(a) })}
+                  {a.startup ? t('airlines.fictional') : a.modelled ? t(`airlines.model.${a.model}`) : t('airlines.aircraftShort', { count: fleetNow(ai, a) })}
                 </span>
               <span className="airline-row__facts mono small">{t('airlines.routesShort', { count: real.routesOf(a.id).length })}</span>
             </a>
@@ -120,6 +121,8 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
     : real.routesOf(a.id).map((r) => ({ ...r, added: false, changed: false }));
   const registeredBy = new Map<string, number>();
   for (const [, type] of a.registered) registeredBy.set(type, (registeredBy.get(type) ?? 0) + 1);
+  // Its fleet as it develops in this game (2026-12-22).
+  const rows = game && status?.status !== 'player' ? fleetRows(game, a) : null;
   const fleetTypes = [...new Set([...a.fleet.map((f) => f.type), ...registeredBy.keys()])];
   const year = game ? toDate(game.time).getUTCFullYear() : new Date().getUTCFullYear();
   const dateOf = (day: string) => formatGameDate(language, new Date(`${day}T12:00:00Z`), false);
@@ -233,8 +236,10 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
           </a>
         </Panel>
 
-        <Panel title={t('airlines.fleet')} code={t('airlines.aircraftShort', { count: fleetSize(a) })}>
-          {fleetTypes.length ? (
+        <Panel title={t('airlines.fleet')} code={t('airlines.aircraftShort', { count: fleetNow(game?.ai, a) })}>
+          {rows ? (
+            <LiveFleet rows={rows} start={a} />
+          ) : fleetTypes.length ? (
             <table className="table">
               <thead>
                 <tr>
@@ -314,6 +319,53 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
         </table>
         {fromBase.length > 150 && <p className="muted small">{t('airlines.moreRoutes', { count: fromBase.length - 150 })}</p>}
       </Panel>
+    </>
+  );
+}
+
+/** A rival's fleet now: aircraft, age, orders and when they come, next to the fleet it started with. */
+function LiveFleet({ rows, start }: { rows: FleetRow[]; start: RealAirline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const total = rows.reduce((n, r) => n + r.count, 0);
+  const age = rows.reduce((n, r) => n + (r.age ?? 0) * r.count, 0) / Math.max(1, total);
+  const orders = rows.reduce((n, r) => n + r.orders, 0);
+  const most = Math.max(1, ...rows.map((r) => r.count + r.orders));
+  return (
+    <>
+      <p className="small">{t('airlines.live.summary', { count: total, age: formatNumber(language, age, 1), orders: formatNumber(language, orders) })}</p>
+      <table className="table">
+        <thead>
+          <tr>
+            <th>{t('airlines.type')}</th>
+            <th className="num">{t('airlines.live.now')}</th>
+            <th className="num">{t('airlines.live.start')}</th>
+            <th className="num">{t('airlines.live.age')}</th>
+            <th className="num">{t('airlines.orders')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.type}>
+              <td>
+                {aircraftTypeById.get(r.type)?.name ?? r.type}
+                <span className="fleet-bar" aria-hidden="true">
+                  <span className="fleet-bar__now" style={{ width: `${(100 * r.count) / most}%` }} />
+                  <span className="fleet-bar__orders" style={{ width: `${(100 * r.orders) / most}%` }} />
+                </span>
+              </td>
+              <td className="num mono">{r.count || '—'}</td>
+              <td className="num mono muted">{start.fleet.find((f) => f.type === r.type)?.inService || '—'}</td>
+              <td className="num mono">{r.age === null ? '—' : formatNumber(language, r.age, 0)}</td>
+              <td className="num mono">
+                {r.orders || '—'}
+                {r.orders > 0 && r.from !== null && <span className="muted small"> {t('airlines.live.from', { year: r.from })}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small">{t('airlines.live.note')}</p>
     </>
   );
 }

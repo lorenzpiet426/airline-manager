@@ -442,7 +442,11 @@
     "upgradeAvailable_one": "{{maker}} now sells the {{name}}: it fits {{count}} of your aircraft.",
     "upgradeAvailable_other": "{{maker}} now sells the {{name}}: it fits {{count}} of your aircraft.",
     "upgradeFitted": "{{registration}}: {{name}} fitted during the heavy check.",
-    "upgradeFittedShop": "{{registration}}: {{name}} being fitted, back in service on {{until}}."
+    "upgradeFittedShop": "{{registration}}: {{name}} being fitted, back in service on {{until}}.",
+    "rivalOrder_one": "{{airline}} orders {{count}} {{type}}, deliveries from {{year}}.",
+    "rivalOrder_other": "{{airline}} orders {{count}} {{type}}, deliveries from {{year}}.",
+    "rivalNewType": "{{airline}} puts its first {{type}} into service.",
+    "rivalLastOf": "{{airline}} retires its last {{type}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1202,7 +1206,16 @@
     "fictionalNote": "A fictional airline founded in your game on {{date}}: made-up name, code and colours. It flies the typical aircraft of its time and grows, shrinks or fails like a real startup.",
     "punctual": "Punctuality lately",
     "punctualWorse": "{{points}} points less on time than usual (weather, strikes or congestion at its hubs)",
-    "punctualBetter": "{{points}} points more on time than usual (calm weeks at its hubs)"
+    "punctualBetter": "{{points}} points more on time than usual (calm weeks at its hubs)",
+    "live": {
+      "summary_one": "{{count}} aircraft, {{age}} years old on average, {{orders}} on order.",
+      "summary_other": "{{count}} aircraft, {{age}} years old on average, {{orders}} on order.",
+      "now": "Now",
+      "start": "Oct 2026",
+      "age": "Avg. age",
+      "from": "from {{year}}",
+      "note": "Solid bar: flying now; striped: on order. Fleet and orders of October 2026 are real (Wikipedia; build years partly estimated). Deliveries, retirements and later orders are modelled for your game."
+    }
   },
   "sources": {
     "title": "Data sources",

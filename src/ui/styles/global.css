@@ -4060,3 +4060,8 @@ span + .wx-possible { margin-left: 4px; }
 
 /* Upgrade kits (2026-12-22) */
 .upgrade-list li { padding: 6px 0; border-top: 1px solid var(--line); }
+
+/* Rivals' fleets (2026-12-22): aircraft now (solid) and on order (striped) */
+.fleet-bar { display: flex; height: 4px; margin-top: 3px; max-width: 220px; }
+.fleet-bar__now { background: var(--cyan); }
+.fleet-bar__orders { background: repeating-linear-gradient(90deg, var(--magenta) 0 3px, transparent 3px 5px); }

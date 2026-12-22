@@ -5,6 +5,7 @@
 // engine (chosen when ordering, otherwise the one it came with). Grounded aircraft don't fly (ops control covers with
 // spares or wet leases, or the flights are cancelled); deliveries of a grounded type wait; the manufacturer pays part of
 // the loss back; rival airlines flying the type fly less.
+import { withFleet } from './rivalFleets';
 import {
   AIRLINE_ENGINES,
   COMPENSATION_RENT_DAYS,
@@ -316,7 +317,7 @@ export function rivalGroundings(state: GameState, world: EngineWorld): void {
   }
   const out: Record<string, number> = {};
   for (const airline of real.byId.values()) {
-    const fleet = airline.fleet.filter((f) => f.inService > 0);
+    const fleet = withFleet(ai, airline).fleet.filter((f) => f.inService > 0);
     const total = fleet.reduce((n, f) => n + f.inService, 0);
     if (!total) continue;
     const country = airline.hubs[0] ? (world.airportById.get(airline.hubs[0])?.country ?? airline.country) : airline.country;

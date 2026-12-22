@@ -429,6 +429,11 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'ordersCancelledByMaker':
         return t('msg.ordersCancelledByMaker', { name: p.name, count: Number(p.count), amount: money(p) });
       // Noise rules (Phase 12.3)
+      case 'rivalOrder':
+        return t('msg.rivalOrder', { ...p, count: Number(p.count) });
+      case 'rivalNewType':
+      case 'rivalLastOf':
+        return t(`msg.${m.kind}`, p);
       case 'upgradeAvailable':
         return t('msg.upgradeAvailable', { maker: p.maker, name: t(`upgrade.name.${p.upgrade}`), count: Number(p.count) });
       case 'upgradeFitted':

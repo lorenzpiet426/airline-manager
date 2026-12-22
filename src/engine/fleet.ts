@@ -1,6 +1,7 @@
 // Fleet ownership (Phase 4.1): ordering new aircraft from the factory (delivery slots, payments in stages), buying and
 // selling used aircraft, scrapping, and the end of leases (return, extension, early return). Owned aircraft are
 // written off over their useful life; selling below or above that book value is a loss or gain in the accounts.
+import { rivalQueueYears } from './rivalFleets';
 import { leaseRentFactor } from './managers';
 import { engineOptions } from './groundings';
 import { earliestDelivery, launchFactor, orderBlockIn } from './programmes';
@@ -91,7 +92,7 @@ export function deliverySlots(state: GameState, airlineId: string, typeId: strin
   const type = getAircraftType(typeId);
   const now = state.time;
   // A type that hasn't flown yet can't come before it enters service.
-  let first = Math.max(addMonths(startOfDay(now), Math.round(backlogYears(type, yearOf(now)) * 12)), earliestDelivery(state, type));
+  let first = Math.max(addMonths(startOfDay(now), Math.round((backlogYears(type, yearOf(now)) + rivalQueueYears(state, type)) * 12)), earliestDelivery(state, type));
   // Earlier orders of the same type for this airline come first.
   const earlier = Object.values(state.aircraft).filter((a) => a.airlineId === airlineId && a.typeId === typeId && a.order).map((a) => a.deliveryAt);
   if (earlier.length) first = Math.max(first, addMonths(Math.max(...earlier), 1));

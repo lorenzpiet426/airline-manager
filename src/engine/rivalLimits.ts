@@ -6,12 +6,13 @@
 //  - noise: aircraft a country has banned (Chapter 2) don't fly there;
 //  - punctuality: each airline's on-time share follows the weather, strikes, closures and congestion at its hubs, so a
 //    snowy winter in Frankfurt or a French ATC strike shows in its results, its ranking and the passengers' choice.
+import { fleetNow } from './rivalFleets';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import { pilotMarket, PILOT_HOURS_YEAR, CREW_RESERVE } from '../data/crews';
 import type { Airport } from '../data/types';
 import { roundTripHours } from './economics';
 import { chapter2Ban } from './noise';
-import { fleetSize, type RealAirline } from './realAirlines';
+import type { RealAirline } from './realAirlines';
 import { freeSlots, aiMovementsChanged, slotUse, HOURS_OF_WEEK } from './slots';
 import { slotAirport } from '../data/slots';
 import type { AiAirlineState, AiRouteState, AiState, GameState } from './state';
@@ -44,7 +45,7 @@ const monthIndex = (state: GameState) => {
 
 /** Weekly block hours of new flying the airline can still start this month. */
 export function crewRoom(state: GameState, airline: RealAirline): number {
-  const pilots = Math.max(MIN_PILOTS_MONTH, fleetSize(airline) * PILOTS_PER_AIRCRAFT_MONTH) * pilotMarket(yearOf(state.time));
+  const pilots = Math.max(MIN_PILOTS_MONTH, fleetNow(state.ai, airline) * PILOTS_PER_AIRCRAFT_MONTH) * pilotMarket(yearOf(state.time));
   const cap = pilots * HOURS_PER_PILOT_WEEK;
   const g = state.ai.airlines[airline.id]?.grown;
   return Math.max(0, cap - (g && g.month === monthIndex(state) ? g.hours : 0));
