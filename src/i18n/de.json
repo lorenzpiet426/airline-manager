@@ -438,7 +438,11 @@
     "ordersDelayed_one": "Deine bestellte {{type}} kommt wegen der Verspätung des Herstellers später. Erste Auslieferung jetzt {{first}}.",
     "ordersDelayed_other": "Deine {{count}} bestellten {{type}} kommen wegen der Verspätung des Herstellers später. Erste Auslieferung jetzt {{first}}.",
     "ordersCancelledByMaker_one": "Die {{name}} wurde eingestellt: deine Bestellung über {{count}} Flugzeug entfällt, {{amount}} bereits bezahlt kommen zurück.",
-    "ordersCancelledByMaker_other": "Die {{name}} wurde eingestellt: deine Bestellung über {{count}} Flugzeuge entfällt, {{amount}} bereits bezahlt kommen zurück."
+    "ordersCancelledByMaker_other": "Die {{name}} wurde eingestellt: deine Bestellung über {{count}} Flugzeuge entfällt, {{amount}} bereits bezahlt kommen zurück.",
+    "upgradeAvailable_one": "{{maker}} verkauft jetzt: {{name}}. Es passt für {{count}} deiner Flugzeuge.",
+    "upgradeAvailable_other": "{{maker}} verkauft jetzt: {{name}}. Es passt für {{count}} deiner Flugzeuge.",
+    "upgradeFitted": "{{registration}}: {{name}} beim großen Check eingebaut.",
+    "upgradeFittedShop": "{{registration}}: {{name}} wird eingebaut, ab {{until}} wieder im Einsatz."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -849,7 +853,8 @@
     "alreadyAsked": "Du hast diesen Flughafen gerade gefragt: Warte auf die Antwort (oder 3 Monate).",
     "notYetAvailable": "Das gibt es in diesem Jahr noch nicht.",
     "notForType": "Das kann in diesen Flugzeugtyp nicht eingebaut werden.",
-    "invalid": "Diese Einstellung ist ungültig."
+    "invalid": "Diese Einstellung ist ungültig.",
+    "noUpgrade": "Diese Verbesserung gibt es für dieses Flugzeug nicht."
   },
   "fleet": {
     "title": "Flotte",
@@ -1829,7 +1834,9 @@
       "refurbish_other": "Die Kabinen von {{count}} {{type}} (im Schnitt {{age}} Jahre alt) bei ihren nächsten großen Checks erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; neue heben unsere Marke.",
       "crewReduce": "Wir haben mehr Crews, als der Flugplan jetzt und in der nächsten Saison braucht: seit zwei Monaten {{pilots}} Piloten und {{cabin}} Flugbegleiter zu viel. Abbauen — zuerst mit freiwilligem Ausscheiden, Frühpension und Teilzeit, wie Airlines es tun — für einmalig etwa {{severance}} (rund drei Monatsgehälter pro Person). Die Gewerkschaft wird das nicht gut aufnehmen.",
       "seasonSchedule": "Flugplan der nächsten Saison ab {{station}}: {{routes}} Strecken so oft fliegen, wie die Airline es dann wirklich tut ({{flights}} Umläufe pro Woche mehr oder weniger), ab dem ersten Tag der Saison.",
-      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}"
+      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}",
+      "upgrade_one": "{{name}} in {{count}} Flugzeug beim nächsten großen Check einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
+      "upgrade_other": "{{name}} in {{count}} Flugzeuge bei ihren nächsten großen Checks einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -4560,7 +4567,8 @@
     "safSaved": "SAF-Anteil gespeichert.",
     "taxesTitle": "Steuern der Fluggäste",
     "taxesNone": "Auf dieser Strecke keine Ticketsteuern.",
-    "taxesNote": "Von den Reisenden zusätzlich zu deinem Tarif bezahlt (nicht dein Umsatz): Höhere Steuern bedeuten weniger Reisende, billige Urlaubstarife leiden am meisten."
+    "taxesNote": "Von den Reisenden zusätzlich zu deinem Tarif bezahlt (nicht dein Umsatz): Höhere Steuern bedeuten weniger Reisende, billige Urlaubstarife leiden am meisten.",
+    "safOutlook": "Erwarteter SAF-Preis im Vergleich zu fossilem Treibstoff:"
   },
   "noise": {
     "title": "Lärmregeln",
@@ -6544,5 +6552,48 @@
       "shelved": "Auf Eis gelegt im {{date}}: nie gestartet."
     },
     "explain": "Die Termine sind, was der Hersteller öffentlich sagt; in jedem Spiel kommen die echten Termine anders (die meisten neuen Flugzeuge 1–4 Jahre zu spät, einige Programme werden eingestellt). Erstkunden zahlen vor dem Erstflug {{first}} % weniger und bis zur Indienststellung {{later}} % weniger."
+  },
+  "upgrade": {
+    "title": "Verbesserungen",
+    "typeTitle": "Verbesserungen",
+    "summary": "{{fitted}} eingebaut, {{available}} verfügbar",
+    "plannedCount": "{{count}} beim nächsten großen Check",
+    "show": "Anzeigen",
+    "hide": "Ausblenden",
+    "fuel": "{{pct}} % weniger Treibstoff",
+    "maint": "{{pct}} % weniger Wartung pro Stunde",
+    "price": "{{price}}",
+    "savesYear": "spart auf seinen Flügen etwa {{amount}} im Jahr",
+    "atCheck": "Beim nächsten großen Check",
+    "now_one": "Jetzt ({{count}} Tag in der Werft)",
+    "now_other": "Jetzt ({{count}} Tage in der Werft)",
+    "cancel": "Nicht einbauen",
+    "since": "erhältlich seit {{date}}",
+    "factory": "ab Baujahr {{year}} ab Werk eingebaut",
+    "none": "Für diesen Typ gibt es bisher keine Verbesserungspakete.",
+    "trend": "Die Hersteller verbessern auch die laufende Produktion: {{pct}} % weniger Treibstoff pro Baujahr nach {{year}}, höchstens {{max}} %.",
+    "status": {
+      "fitted": "eingebaut",
+      "planned": "beim nächsten Check",
+      "available": "verfügbar",
+      "coming": "angekündigt"
+    },
+    "name": {
+      "scimitar": "Split-Scimitar-Winglets",
+      "sharklets": "Sharklet-Flügelspitzen",
+      "riblet777": "Haifischhaut-Folie (AeroSHARK)",
+      "leap1a": "LEAP-1A-Haltbarkeitspaket",
+      "leap1b": "LEAP-1B-Haltbarkeitspaket",
+      "trent1000": "Trent-1000-Haltbarkeitspaket",
+      "trent7000": "Trent-7000-Haltbarkeitspaket",
+      "gtfHsPlus": "GTF Hot Section Plus",
+      "riblet330": "Haifischhaut-Folie für die A330",
+      "gtfSmall": "GTF-Heißteilpaket (A220, E2)",
+      "xwb": "Trent-XWB-Verbesserungspaket",
+      "ribletNarrow": "Haifischhaut-Folie für Schmalrumpfflugzeuge",
+      "genx": "GEnx-Leistungspaket",
+      "leapPip": "LEAP-Leistungspaket",
+      "gtfPip": "GTF-Leistungspaket"
+    }
   }
 }

@@ -9,6 +9,7 @@ import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
 import { benchmarkFreeShare, carbonUsd, climateFareUsd, flightClimate, fx2024, jetUsdPerKg, realCarbonPrices, safPull, taxDemandFactor, type ClimateContext } from './climate';
 import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
+import { buildFuelFactor } from '../data/upgrades';
 import { curfewAtTime } from '../data/curfews';
 import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
 import { getAircraftType, TURNAROUND_MIN, type AircraftCategory, type AircraftType } from '../data/aircraft';
@@ -1182,6 +1183,8 @@ export interface PlannedFlight {
   fare?: number;
   /** The aircraft's Wi-Fi and entertainment if fitted by the player (absent = typical; 2026-12-13). */
   onboard?: Hardware;
+  /** Fuel and maintenance against the type's figures from upgrade kits (absent = none; 2026-12-22). */
+  tech?: { fuel: number; maint: number };
 }
 
 export interface RoutePlan {
@@ -1919,7 +1922,9 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const mtowT = f.type.mtowKg / 1000;
     // Extra weight of Wi-Fi and seat-back screens against typical burns fuel (2026-12-13).
     // Seats heavier or lighter than usual too (2026-12-22).
-    const fuelKg = (f.type.fuelKgPerHour * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0) + seatFuelKgPerHour(f.cabin) * h) * n;
+    // Newer-built aircraft burn a little less, and upgrade kits save fuel and maintenance (2026-12-22).
+    const burn = f.type.fuelKgPerHour * buildFuelFactor(f.type, date.getUTCFullYear() - f.ageYears) * (f.tech?.fuel ?? 1);
+    const fuelKg = (burn * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0) + seatFuelKgPerHour(f.cabin) * h) * n;
     costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1) * domesticFuelTax(A, B);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;
@@ -1928,7 +1933,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     climateDetail.saf += cl.saf;
     climateDetail.euTonnes += cl.euTonnes;
     climateDetail.co2 += cl.co2;
-    costs.maintenance += f.type.maintUsdPerBlockHour * (1 + 0.01 * f.ageYears) * (ctx.checksSeparate ? 1 - CHECK_SHARE : 1) * h * n * lv.prices;
+    costs.maintenance += f.type.maintUsdPerBlockHour * (1 + 0.01 * f.ageYears) * (ctx.checksSeparate ? 1 - CHECK_SHARE : 1) * (f.tech?.maint ?? 1) * h * n * lv.prices;
     // Landing fee per tonne of MTOW at the arrival airport, passenger fee at the departure airport; take-offs and
     // landings in a night quota period pay double landing fees (night noise charges, Phase 7.2).
     const year = date.getUTCFullYear();

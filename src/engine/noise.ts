@@ -304,7 +304,7 @@ export function fitHushkit(state: GameState, airlineId: string, aircraftId: stri
   // In the shop (its flights are cancelled, like a cabin refit); written off as part of the aircraft.
   aircraft.refitUntil = Math.max(aircraft.refitUntil ?? 0, state.time + quote.days * DAY);
   aircraft.hushkit = true;
-  schedule(state, { at: aircraft.refitUntil, kind: 'refitDone', aircraftId });
+  schedule(state, { at: aircraft.refitUntil, kind: 'shopDone', aircraftId });
   postMessage(state, { airlineId, kind: 'hushkitFitted', level: 'info', params: { registration: aircraft.registration, until: aircraft.refitUntil } });
   return null;
 }

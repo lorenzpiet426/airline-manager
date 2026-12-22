@@ -6,6 +6,7 @@ import { AIRCRAFT_TYPES, isFreighter, isInService, listPriceUsd, PRICE_YEAR, typ
 import { orderBlock } from '../../data/factory';
 import { orderBlockIn } from '../../engine/programmes';
 import { ProgrammePanelBody, useProgramme } from '../fleet/ProgrammeFacts';
+import { TypeUpgrades } from '../fleet/Upgrades';
 import { currentLivery, defaultLivery } from '../../engine/livery';
 import { money } from '../../engine/money';
 import { yearOf } from '../../engine/time';
@@ -205,6 +206,9 @@ function TypeDetail({ type }: { type: AircraftType }) {
             ))}
           </dl>
           <p className="small muted">{t('types.priceNote')}</p>
+        </Panel>
+        <Panel title={t('upgrade.typeTitle')}>
+          <TypeUpgrades game={game} type={type} />
         </Panel>
         <Panel title={t('types.inGame')}>
           <p>

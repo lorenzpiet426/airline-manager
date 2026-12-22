@@ -4,7 +4,7 @@ import { SAF_VOLUNTARY } from '../../data/climate';
 import type { CommandError } from '../../engine/commands';
 import { benchmarkFreeShare, carbonPrices, corsiaOffsetShare, freeShareOf, safMandate, safPriceRatio } from '../../engine/climate';
 import type { Airline, GameState } from '../../engine/state';
-import { toDate } from '../../engine/time';
+import { simTime, toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
@@ -109,6 +109,15 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
       </button>
 
       <h3 className="world-panel__title">{t('climate.safTitle')}</h3>
+      <p className="small">
+        {t('climate.safOutlook')}{' '}
+        {[0, 5, 10, 20].map((d) => (
+          <span key={d} className="mono">
+            {d > 0 && ' → '}
+            {year + d}: {n(safPriceRatio(simTime(year + d, 7, 1)), 1)}×
+          </span>
+        ))}
+      </p>
       <p className="small muted">{t('climate.safIntro', { max: SAF_VOLUNTARY.max * 100 })}</p>
       <div className="field-row">
         <label className="field">

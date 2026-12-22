@@ -9,6 +9,7 @@
 // Series and ad-hoc flights become a charter route (Route.charter) while the contract runs, so crews, maintenance,
 // delays, slots, the map and the accounts treat them like other flights; they sell no tickets and carry no connecting
 // passengers. Before and after, the contract's times keep the aircraft busy in the timetable checks.
+import { kitsOn } from './upgrades';
 import { noiseProblem } from './noise';
 import { ACMI_PROVIDERS, ACMI_PROVIDERS_SINCE, CHARTER, HOLIDAY_AIRPORTS, LAPLAND_AIRPORTS, referenceType, SKI_AIRPORTS, TOUR_OPERATORS, type AdhocClient, type CharterSeason } from '../data/charter';
 import { WINTER_ACMI_COUNTRIES, WINTER_ACMI_PER_MONTH } from '../data/winter';
@@ -759,7 +760,7 @@ function settleAcmi(state: GameState, world: EngineWorld, c: CharterContract, da
   // The airline pays its crews (their salaries are in the crew line already), their hotels and allowances away from
   // home, and the maintenance; the other airline pays fuel, fees and catering.
   charge(state, c.airlineId, 'crew', CHARTER.acmiCrewTravelUsdPerBh * hours * levels.costs);
-  charge(state, c.airlineId, 'maintenance', type.maintUsdPerBlockHour * (1 + 0.01 * (yearOf(day) - aircraft.builtYear)) * 0.8 * hours * levels.prices);
+  charge(state, c.airlineId, 'maintenance', type.maintUsdPerBlockHour * (1 + 0.01 * (yearOf(day) - aircraft.builtYear)) * (kitsOn(aircraft)?.maint ?? 1) * 0.8 * hours * levels.prices);
   addTrust(state, c.airlineId, c.client, CHARTER.trustPerFlight / 2);
 }
 

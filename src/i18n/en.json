@@ -438,7 +438,11 @@
     "ordersDelayed_one": "Your {{type}} on order comes later because of the maker's delay. First delivery now {{first}}.",
     "ordersDelayed_other": "Your {{count}} {{type}} on order come later because of the maker's delay. First delivery now {{first}}.",
     "ordersCancelledByMaker_one": "The {{name}} was cancelled: your order for {{count}} aircraft is gone and {{amount}} already paid comes back.",
-    "ordersCancelledByMaker_other": "The {{name}} was cancelled: your order for {{count}} aircraft is gone and {{amount}} already paid comes back."
+    "ordersCancelledByMaker_other": "The {{name}} was cancelled: your order for {{count}} aircraft is gone and {{amount}} already paid comes back.",
+    "upgradeAvailable_one": "{{maker}} now sells the {{name}}: it fits {{count}} of your aircraft.",
+    "upgradeAvailable_other": "{{maker}} now sells the {{name}}: it fits {{count}} of your aircraft.",
+    "upgradeFitted": "{{registration}}: {{name}} fitted during the heavy check.",
+    "upgradeFittedShop": "{{registration}}: {{name}} being fitted, back in service on {{until}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -849,7 +853,8 @@
     "alreadyAsked": "You asked this airport recently: wait for the answer (or 3 months).",
     "notYetAvailable": "That is not available yet in this year.",
     "notForType": "That can't be fitted to this aircraft type.",
-    "invalid": "That setting isn't valid."
+    "invalid": "That setting isn't valid.",
+    "noUpgrade": "This upgrade isn't available for this aircraft."
   },
   "fleet": {
     "title": "Fleet",
@@ -1829,7 +1834,9 @@
       "refurbish_other": "Refurbish the cabins of {{count}} {{type}} (on average {{age}} years old) at their next heavy checks: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; new ones lift our brand.",
       "crewReduce": "We have more crews than the timetable needs now and next season: {{pilots}} pilots and {{cabin}} cabin crew too many for two months. Reduce them — voluntary leave, early retirement and part-time first, as airlines do — for about {{severance}} once (about three months' pay each). The union will take it badly.",
       "seasonSchedule": "Next season's schedule from {{station}}: fly {{routes}} routes as often as the airline really does then ({{flights}} round trips a week more or fewer), from the season's first day.",
-      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}"
+      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}",
+      "upgrade_one": "Fit the {{name}} to {{count}} aircraft with its next heavy check: {{cost}} in all, saves about {{saves}} a year.",
+      "upgrade_other": "Fit the {{name}} to {{count}} aircraft with their next heavy checks: {{cost}} in all, saves about {{saves}} a year."
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -4560,7 +4567,8 @@
     "safSaved": "SAF share saved.",
     "taxesTitle": "Taxes passengers pay",
     "taxesNone": "No ticket taxes on this route.",
-    "taxesNote": "Paid by travellers on top of your fare (not your revenue): higher taxes mean fewer travellers, cheap holiday fares suffer most."
+    "taxesNote": "Paid by travellers on top of your fare (not your revenue): higher taxes mean fewer travellers, cheap holiday fares suffer most.",
+    "safOutlook": "Expected SAF price against fossil fuel:"
   },
   "noise": {
     "title": "Noise rules",
@@ -6544,5 +6552,48 @@
       "shelved": "Shelved in {{date}}: never launched."
     },
     "explain": "Dates are what the maker says publicly; in each game the real dates differ (most new aircraft arrive 1–4 years late, a few programmes are cancelled). Launch customers pay {{first}} % less before the first flight and {{later}} % less until entry into service."
+  },
+  "upgrade": {
+    "title": "Upgrades",
+    "typeTitle": "Upgrades",
+    "summary": "{{fitted}} fitted, {{available}} available",
+    "plannedCount": "{{count}} at the next heavy check",
+    "show": "Show",
+    "hide": "Hide",
+    "fuel": "{{pct}} % less fuel",
+    "maint": "{{pct}} % less hourly maintenance",
+    "price": "{{price}}",
+    "savesYear": "saves about {{amount}} a year on its flights",
+    "atCheck": "At next heavy check",
+    "now_one": "Now ({{count}} day in the shop)",
+    "now_other": "Now ({{count}} days in the shop)",
+    "cancel": "Don't fit it",
+    "since": "on sale since {{date}}",
+    "factory": "in aircraft built from {{year}} on",
+    "none": "No upgrade kits for this type so far.",
+    "trend": "Makers also keep improving the aircraft they build: {{pct}} % less fuel per year of construction after {{year}}, up to {{max}} %.",
+    "status": {
+      "fitted": "fitted",
+      "planned": "at next check",
+      "available": "available",
+      "coming": "announced"
+    },
+    "name": {
+      "scimitar": "Split Scimitar winglets",
+      "sharklets": "Sharklet wingtips",
+      "riblet777": "Sharkskin film (AeroSHARK)",
+      "leap1a": "LEAP-1A durability kit",
+      "leap1b": "LEAP-1B durability kit",
+      "trent1000": "Trent 1000 durability package",
+      "trent7000": "Trent 7000 durability package",
+      "gtfHsPlus": "GTF Hot Section Plus",
+      "riblet330": "Sharkskin film for the A330",
+      "gtfSmall": "GTF hot-section kit (A220, E2)",
+      "xwb": "Trent XWB improvement package",
+      "ribletNarrow": "Sharkskin film for narrow-bodies",
+      "genx": "GEnx performance package",
+      "leapPip": "LEAP performance package",
+      "gtfPip": "GTF performance package"
+    }
   }
 }

@@ -54,6 +54,14 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      // Dev server only: React's developer build compares every component's props for the browser's profiler, and with the
+      // whole game as a prop one click on My fleet took a minute (2026-12-22; 0.2 s in the built game). It checks for
+      // console.timeStamp once at the start, so taking that away switches it off.
+      name: 'no-react-dev-profiling',
+      apply: 'serve',
+      transformIndexHtml: () => [{ tag: 'script', children: 'console.timeStamp = undefined;', injectTo: 'head-prepend' }],
+    },
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],

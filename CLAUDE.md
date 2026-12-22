@@ -717,7 +717,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | **Product screen** (Commercial area, next to Business model): Overview (brand and what pulls it down, what differs from the usual per part, extras sold and service costs last week, head of product and waiting proposals) · Cabins (standard layouts, from Cabins & maintenance, which is Maintenance again) · On board (meals and kits, paid extras, the fleet's Wi-Fi and entertainment) · On the ground (ground extras + own lounges at every station, moved from Hub & bases) · By route (every route's own meals and kits, busiest first); old links to cabins lead there | Owner: "there should be a whole product tab"; real airlines run product as its own commercial department |
 | 2026-12-22 | **A page per department** (Management → a department's card): its head, hiring and delegation, what it decides alone and what comes to the CEO, its figures week by week (13 weeks, small trend lines), its proposals and its track record with forecast-vs-real bars; the Management overview shows one card per department (head, level, proposals waiting, share of forecasts met). **"Decided by"** line at the top of each settings screen (department, head, level, waiting proposals → its page). Then **graphics, small and inline**, in the order money → routes → fleet and crews | Owner: "a tab for each manager" and "a lack of graphics"; chose all four graphic areas, small inline style |
 | 2026-12-22 | **Future aircraft** (owner: "new planes, future tech"): **announced + likely types** (A220-500, C929, hybrid-electric regionals, Airbus/Boeing single-aisle successors with open-fan engines, later wide-body successors; no pure fantasy); **realistic programme timeline per game** (launch, first flight, certification, entry into service with drawn delays, mostly 1–4 years, some programmes cancelled; shown as news); **tech trend** (engine upgrade packages for flying types, ≈ 1 %/year better fuel burn per seat for new designs, SAF getting cheaper); **you and rivals order them** (launch customers get better prices and carry the delay risk) | Owner choice (all recommended). Without it a game in 2040 still orders 2028 designs |
-| 2026-12-22 | Build order: **1 future types + programme timeline + ordering** ✅ → **2 tech trend** → **3 rivals renew their fleets** (real order books, then own orders and retirements incl. new types) | Rivals ordering the new types needs step 3 |
+| 2026-12-22 | Build order: **1 future types + programme timeline + ordering** ✅ → **2 tech trend** ✅ → **3 rivals renew their fleets** (real order books, then own orders and retirements incl. new types) | Rivals ordering the new types needs step 3 |
+| 2026-12-22 | **Technology trend**: real **upgrade kits** for flying aircraft (sharklets, sharkskin film, engine durability kits; later ones modelled, dates per game), fitted now or with the next heavy check, written off over 8 years or the lease; **new-built aircraft 0.3 % less fuel per year of construction** after 2026 (max 5 %; the rest of the ≈ 1 %/year trend comes from new types); SAF's falling price shown as an outlook; the head of maintenance proposes kits that pay every quarter | Owner choice (realistic trend); details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2077,6 +2078,20 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 157 (future aircraft, step 2: technology trend) ✅
+- `src/data/upgrades.ts` (`UPGRADES` 15 kits, `BUILD_TREND`, `buildFuelFactor`, `kitFactors`), `src/engine/upgrades.ts`
+  (`upgradeFrom` per seed, `fits` by type/engine/year built, `upgradesFor`, `kitsOn` incl. factory-fitted, `fitUpgrade`
+  (command `FitUpgrade` now / atCheck / cancel), `upgradesWithCheck` in `startCheck`, `upgradesDailyStep` news,
+  `upgradeSavingUsdYear`, `upgradeReview` in February, May, August, November → proposal `upgrade`). `Aircraft.upgrades/
+  upgradesAtCheck/upgradeDepreciation`; `PlannedFlight.tech` (from `specFlights`) used in `routeWeek`; no save version change.
+- New event `shopDone` (refit end without making the cabin new); hush kits use it too (they had reset the cabin's age).
+- UI: `src/ui/fleet/Upgrades.tsx` (fleet cards, encyclopedia), SAF outlook in Finance → Climate; texts `upgrade.*` (EN/DE).
+- Dev server: React's developer build compared every component's props for the browser profiler (the whole game per fleet
+  card: 60 s per click with 86 aircraft, 0.2–0.35 s in the built game); switched off in `vite.config.ts` (serve only). **Measure
+  slow screens in the built game (`preview`) before changing code.** `npm run build` type-checks `src/probe` too: use
+  `npx vite build` locally.
+- Test `upgrades.test.ts`. Next: step 3 (rivals renew their fleets: real order books, then own orders and retirements).
 
 ### 2026-12-22 — Session 156 (future aircraft, step 1: types, programmes, ordering) ✅
 - `src/data/aircraftFuture.ts` (12 types: BCS5, E275, ES30, AT7E, E3TP, C929, ANSA-200/240, BNSA-180/220, BNWB, ANWB; dims

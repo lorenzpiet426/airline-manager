@@ -429,6 +429,12 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'ordersCancelledByMaker':
         return t('msg.ordersCancelledByMaker', { name: p.name, count: Number(p.count), amount: money(p) });
       // Noise rules (Phase 12.3)
+      case 'upgradeAvailable':
+        return t('msg.upgradeAvailable', { maker: p.maker, name: t(`upgrade.name.${p.upgrade}`), count: Number(p.count) });
+      case 'upgradeFitted':
+        return p.until
+          ? t('msg.upgradeFittedShop', { registration: p.registration, name: t(`upgrade.name.${p.upgrade}`), until: date(p.until) })
+          : t('msg.upgradeFitted', { registration: p.registration, name: t(`upgrade.name.${p.upgrade}`) });
       case 'hushkitFitted':
         return t('msg.hushkitFitted', { registration: p.registration, until: date(p.until) });
       case 'noiseBanSoon':

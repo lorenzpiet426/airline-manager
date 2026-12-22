@@ -16,6 +16,7 @@ import { AIRCRAFT_TYPES, getAircraftType, isFreighter, type AircraftCategory, ty
 import { familiesOf, familyShareUsdWeek, newFamilyUsdYear } from './fleetMix';
 import { AGENCY_WEEKS, CREW_RESERVE, HIRE_WEEKS, PILOT_HOURS_YEAR, ratingFamily, TYPE_RATING_USD, TYPE_RATING_WEEKS } from '../data/crews';
 import { newPriceUsd, OPTION_FEE_SHARE, PAYMENT_PLAN } from '../data/factory';
+import { buildFuelFactor } from '../data/upgrades';
 import { orderBlockIn } from './programmes';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
@@ -761,7 +762,7 @@ export function acquireIdea(state: GameState, world: EngineWorld, airline: Airli
         built: o.builtYear,
         ...(o.how === 'lease' ? { rentUsd: Math.round(o.priceUsd) } : { priceUsd: Math.round(o.priceUsd) }),
         costWeekUsd: Math.round(o.weeklyUsd),
-        fuelPerSeat: Math.round((o.type.fuelKgPerHour / o.seats) * 10) / 10,
+        fuelPerSeat: Math.round(((o.type.fuelKgPerHour * buildFuelFactor(o.type, o.builtYear)) / o.seats) * 10) / 10,
         newFamily: newFamily ? 1 : 0,
         ...costOverYears(state, o),
       },

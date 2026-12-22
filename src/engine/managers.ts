@@ -83,6 +83,7 @@ import { winterPlanReview } from './winter';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, seasonSchedule, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
+import { upgradeReview } from './upgrades';
 import { loyaltyPull } from './loyalty';
 import { ratingOf } from './reputation';
 import type { EngineWorld } from './world';
@@ -1714,6 +1715,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
 // ─── Maintenance: an own hangar ─────────────────────────────────────────────────
 
 function maintenanceReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // Upgrade kits every quarter (2026-12-22).
+  if (toDate(state.time).getUTCMonth() % 3 === 1) upgradeReview(state, world, airline, m);
   const level = priceLevelAt(state.time);
   for (const size of ['narrow', 'wide'] as HangarSize[]) {
     if (Object.values(state.hangars ?? {}).some((h) => h.airlineId === airline.id && h.size === size)) continue;

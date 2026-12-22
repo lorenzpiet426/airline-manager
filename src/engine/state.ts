@@ -938,6 +938,10 @@ export interface Aircraft {
   onboardAtCheck?: { wifi: import('../data/onboard').WifiLevel; ife: import('../data/onboard').IfeLevel };
   /** Fitting costs written off day by day (book currency), until `until`. */
   onboardDepreciation?: { perDay: number; until: SimTime };
+  /** Upgrade kits fitted, or waiting for the next heavy check (2026-12-22; src/data/upgrades.ts), and their write-off. */
+  upgrades?: string[];
+  upgradesAtCheck?: string[];
+  upgradeDepreciation?: { perDay: number; until: SimTime };
   /** Its standard cabin layout (Airline.layouts), and whether it gets it at the next heavy check (2026-12-08). */
   layoutId?: string;
   refitAtCheck?: boolean;
@@ -1409,6 +1413,7 @@ export type ScheduledEvent =
   | { at: SimTime; seq: number; kind: 'dayStart' }
   | { at: SimTime; seq: number; kind: 'delivery'; aircraftId: string }
   | { at: SimTime; seq: number; kind: 'refitDone'; aircraftId: string }
+  | { at: SimTime; seq: number; kind: 'shopDone'; aircraftId: string }
   | { at: SimTime; seq: number; kind: 'checkDone'; aircraftId: string }
   | { at: SimTime; seq: number; kind: 'failure'; aircraftId: string }
   | { at: SimTime; seq: number; kind: 'hangarReady'; hangarId: string }
@@ -1452,6 +1457,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'onboardFitted'
+    | 'upgradeAvailable' | 'upgradeFitted'
   | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
   level: 'normal' | 'info' | 'caution' | 'warning';
   params: Record<string, string | number>;

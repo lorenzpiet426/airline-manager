@@ -1,4 +1,5 @@
 import { AircraftOnboard } from "../fleet/Onboard";
+import { UpgradeFacts } from "../fleet/Upgrades";
 import { AircraftLayout } from "../fleet/Layouts";
 import { NoiseFacts } from '../fleet/NoiseFacts';
 import { EngineFacts } from '../fleet/EngineFacts';
@@ -179,6 +180,14 @@ function MyFleet({
   const { language } = useSettings();
   const world = useGameWorld();
   const engineWorld = useEngineWorld();
+  // Lines still flown by an aircraft away since yesterday, looked up once for all cards (2026-12-22: once per card before).
+  const awayLines = useMemo(() => {
+    const out = new Map<string, string>();
+    if (engineWorld)
+      for (const [line, tail] of awayTails(game, engineWorld, airline, startOfDay(game.time)))
+        if (!out.has(tail)) out.set(tail, line);
+    return out;
+  }, [engineWorld, game, airline]);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
@@ -320,14 +329,7 @@ function MyFleet({
                   )
                     return null;
                   const lines = linesOf(game, aircraft.id, game.time);
-                  const awayLine = [
-                    ...awayTails(
-                      game,
-                      engineWorld,
-                      airline,
-                      startOfDay(game.time),
-                    ),
-                  ].find(([, tail]) => tail === aircraft.id)?.[0];
+                  const awayLine = awayLines.get(aircraft.id);
                   const why = unavailable(
                     game,
                     aircraft,
@@ -375,6 +377,7 @@ function MyFleet({
               </dl>
               <Ownership game={game} airline={airline} aircraft={aircraft} />
               <EngineFacts game={game} aircraft={aircraft} />
+              <UpgradeFacts game={game} airline={airline} aircraft={aircraft} />
               <NoiseFacts game={game} airline={airline} aircraft={aircraft} />
               <CheckFacts game={game} airline={airline} aircraft={aircraft} />
               <div className="button-row">

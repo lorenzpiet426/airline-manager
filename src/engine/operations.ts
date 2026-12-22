@@ -3,6 +3,7 @@
 import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
 import { programmesDailyStep } from './programmes';
+import { upgradeDepreciationPerDay, upgradesDailyStep } from './upgrades';
 import { addReceived, incentivesDailyStep } from './incentives';
 import { achievementsDailyStep } from './achievements';
 import { awardsDailyStep } from './rankings';
@@ -134,6 +135,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // Fleet groundings and engine inspections: aircraft off the line, manufacturers paying back (2026-12-13).
   groundingsDailyStep(state, world);
   programmesDailyStep(state, world);
+  upgradesDailyStep(state);
   // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
   incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
@@ -276,7 +278,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const dep = aircraft.cabinDepreciation;
     if (dep && dep.until >= state.time) day.lines.depreciation += dep.perDay;
     // Onboard product (2026-12-13): Wi-Fi and entertainment fitted, written off; their fees against typical.
-    day.lines.depreciation += onboardDepreciationPerDay(aircraft, state.time);
+    day.lines.depreciation += onboardDepreciationPerDay(aircraft, state.time) + upgradeDepreciationPerDay(aircraft, state.time);
     const fees = aircraft.status === 'active' ? onboardFeesPerDayUsd(state, airline, aircraft) * k : 0;
     day.lines.service += fees;
     cashChange[airline.id] = (cashChange[airline.id] ?? 0) - crew - fees;

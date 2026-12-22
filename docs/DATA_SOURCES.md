@@ -2823,3 +2823,26 @@ the end of 2026; nothing copied from manufacturers' order or delivery files.
   are widely reported to get the deepest discounts); first delivery slots at the expected entry into service.
 - Rival airlines start using the new types with "rivals renew their fleets" (next step); until then AI airlines never
   pick them.
+
+## Technology trend: upgrade kits, newer-built aircraft, SAF (2026-12-22)
+
+`src/data/upgrades.ts`, `src/engine/upgrades.ts`. Facts entered by hand from the makers' announcements and trade press;
+**prices and the maintenance saving per hour are modelled** (makers publish time on wing, not money).
+
+| Kit | On sale | Effect in the game | Based on |
+|---|---|---|---|
+| Split Scimitar winglets (737-800/-900) | 2014 | −1.6 % fuel | Aviation Partners Boeing (from memory, not re-checked) |
+| A319/A320 sharklets | 2015 | −3 % fuel ("up to 4 %"), aircraft built before 2013 | [Airbus 2013](https://www.airbus.com/en/newsroom/press-releases/2013-10-airbus-launches-sharklet-retrofit-for-in-service-a320-family) |
+| AeroSHARK film (777) | 2023 | −1 % fuel | [Lufthansa Technik](https://www.lufthansa-technik.com/en/aeroshark) |
+| LEAP-1A durability kit | Dec 2024 | −8 % hourly maintenance | [Safran 2024](https://www.safran-group.com/pressroom/faa-and-easa-certify-more-durable-cfm-leap-hpt-hardware-2024-12-09.md) |
+| LEAP-1B durability kit | Jul 2026 | −8 % | [Safran 2026](https://www.safran-group.com/pressroom/cfm-secures-certification-leap-1b-durability-kit-2026-07-18.md) |
+| Trent 1000 / 7000 packages | Jun 2025 / 2026 | −10 % / −6 % | [Rolls-Royce 2025](https://www.rolls-royce.com/media/press-releases/2025/12-06-2025-rr-launches-durability-enhancement-package-that-will-double-trent-1000-time-on-wing.aspx) |
+| GTF Hot Section Plus | 2027 (0–12 months later per game) | −12 % | [RTX 2025](https://www.rtx.com/news/news-center/2025/06/16/rtxs-pratt-whitney-announces-gtf-hot-section-plus), [Aviation Week](https://aviationweek.com/mro/aircraft-propulsion/pratt-whitney-says-gtf-upgrade-kit-track-2027-rollout) |
+
+- **Expected kits (modelled, dates slip per game):** sharkskin film for the A330 (Airbus and Lufthansa Technik work on it)
+  and narrow-bodies, hot-section kit for the A220/E2, Trent XWB, GEnx, LEAP and GTF performance packages, 2028–2035.
+  They stay hidden until they go on sale.
+- **New-built aircraft:** 0.3 % less fuel per year of construction after 2026 (or a later type's first year), up to 5 %. The
+  larger industry trend (≈ 1 % a year) comes from replacing old types with the new ones, about 20 % better per seat.
+- **SAF** already became cheaper in the climate model (2.84× fossil fuel in 2024 → 1.5× in 2050); the outlook is now shown.
+- Rival airlines get the year-of-construction effect (assumed fleet age 10 years), not the kits.

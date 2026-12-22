@@ -77,6 +77,15 @@ function handle(state: GameState, world: EngineWorld, event: ScheduledEvent): vo
       }
       break;
     }
+    case 'shopDone': {
+      // Back from the shop with an upgrade or hush kit (the cabin stays as it was).
+      const aircraft = state.aircraft[event.aircraftId];
+      if (aircraft?.refitUntil === state.time) {
+        delete aircraft.refitUntil;
+        postMessage(state, { airlineId: aircraft.airlineId, kind: 'refitDone', level: 'normal', params: { registration: aircraft.registration } });
+      }
+      break;
+    }
     case 'checkDone':
       finishCheck(state, event.aircraftId);
       break;

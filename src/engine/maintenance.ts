@@ -6,6 +6,7 @@
 // passengers are compensated (EU 261) and the reputation suffers.
 import { refitWithCheck } from "./layouts";
 import { onboardWithCheck } from "./onboard";
+import { upgradesWithCheck } from "./upgrades";
 import { acmiHoursOn, charterOff, isAcmi } from "./charter";
 import {
   A_CHECK_EARLY,
@@ -511,6 +512,7 @@ function startCheck(
   if (kind !== "A") {
     repaintWithCheck(state, a);
     onboardWithCheck(state, a);
+    upgradesWithCheck(state, a);
   }
   delete m.plan;
   schedule(state, { at: m.inCheck.until, kind: "checkDone", aircraftId: a.id });
