@@ -1,6 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
-import { setGround, setOnboard, setRouteService, setService } from './onboard';
+import { setExtra, setGround, setOnboard, setRouteService, setService } from './onboard';
 import { askIncentive, routeClosed, signIncentives } from './incentives';
 import { setStandby } from './duty';
 import { switchToHardcore } from './hardcore';
@@ -660,6 +660,12 @@ export interface SetGround {
   airlineId: string;
   payload: { extra: import('../data/ground').GroundExtra; cls: CabinClass; mode: import('../data/ground').GroundMode | null };
 }
+/** A paid extra on board for a class (2026-12-22); null = typical again. */
+export interface SetExtra {
+  type: 'SetExtra';
+  airlineId: string;
+  payload: { extra: import('../data/onboardSales').SaleExtra; cls: CabinClass; mode: import('../data/onboardSales').SaleMode | null };
+}
 export interface ClimateCommand {
   type: 'BuyPermits' | 'SetSaf';
   airlineId: string;
@@ -689,7 +695,7 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = SetOnboard | SetService | SetRouteService | SetGround | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetOnboard | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -1156,6 +1162,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'SetGround': {
       const error = setGround(state, command.airlineId, command.payload);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetExtra': {
+      const error = setExtra(state, command.airlineId, command.payload);
       return error ? fail(error) : { ok: true };
     }
     case 'SetRouteService': {

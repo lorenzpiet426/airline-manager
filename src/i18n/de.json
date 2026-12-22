@@ -1805,7 +1805,8 @@
       "refurbish_one": "Die Kabine von {{count}} {{type}} (etwa {{age}} Jahre alt) beim nächsten großen Check erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; eine neue hebt unsere Marke.",
       "refurbish_other": "Die Kabinen von {{count}} {{type}} (im Schnitt {{age}} Jahre alt) bei ihren nächsten großen Checks erneuern: neue Sitze, Teppiche, Verkleidungen und Licht im selben Layout. Passagiere bewerten abgenutzte Kabinen schlechter; neue heben unsere Marke.",
       "crewReduce": "Wir haben mehr Crews, als der Flugplan jetzt und in der nächsten Saison braucht: seit zwei Monaten {{pilots}} Piloten und {{cabin}} Flugbegleiter zu viel. Abbauen — zuerst mit freiwilligem Ausscheiden, Frühpension und Teilzeit, wie Airlines es tun — für einmalig etwa {{severance}} (rund drei Monatsgehälter pro Person). Die Gewerkschaft wird das nicht gut aufnehmen.",
-      "seasonSchedule": "Flugplan der nächsten Saison ab {{station}}: {{routes}} Strecken so oft fliegen, wie die Airline es dann wirklich tut ({{flights}} Umläufe pro Woche mehr oder weniger), ab dem ersten Tag der Saison."
+      "seasonSchedule": "Flugplan der nächsten Saison ab {{station}}: {{routes}} Strecken so oft fliegen, wie die Airline es dann wirklich tut ({{flights}} Umläufe pro Woche mehr oder weniger), ab dem ersten Tag der Saison.",
+      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}"
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -6294,5 +6295,34 @@
     "weeksLabel": "Höchstens",
     "weeks_one": "{{count}} Woche",
     "weeks_other": "{{count}} Wochen"
+  },
+  "sales": {
+    "title": "Bezahlte Extras an Bord",
+    "intro": "Was Passagiere an Bord oder mit ihrem Sitz kaufen können, pro Klasse für die ganze Airline. Extras bringen Geld, kosten aber etwas Bewertung, wo Passagiere früher etwas gratis bekamen oder sich als Kunden „ausgenommen“ fühlen. „(üblich)“ ist, was deine Art von Airline normalerweise macht; solange du nichts änderst, ändert sich nichts.",
+    "extra": "Extra",
+    "name": {
+      "legroom": "Sitze mit mehr Beinfreiheit",
+      "emptyMiddle": "Freier Mittelsitz",
+      "preorder": "Vorbestellte Mahlzeiten",
+      "dutyFree": "Duty-free und Bordverkauf",
+      "wifiPlans": "WLAN-Preise"
+    },
+    "hint": {
+      "legroom": "Notausgangs- und vordere Reihen: beim Check-in gratis vergeben oder verkauft (etwa 20 $ Kurz-, 100 $ Langstrecke; 5–8 % kaufen einen).",
+      "emptyMiddle": "Passagiere können den Sitz neben sich kaufen, wenn der Flug Platz hat (30–120 $; 1–2 % kaufen).",
+      "preorder": "Warme Mahlzeiten und Snacks vor dem Flug online bestellt (12–22 $; das Catering kostet etwa 45 % des Preises).",
+      "dutyFree": "Trolley-Runden mit Parfum, Getränken und Geschenken: etwas Geld für die Airline, die Durchsagen stören manche Passagiere.",
+      "wifiPlans": "Nur auf Flugzeugen, die WLAN verkaufen: ein Preis oder Tarife (Nachrichten gratis, Surfen, Streaming): mehr Passagiere zahlen, jeder etwas weniger."
+    },
+    "mode": {
+      "none": "Nicht angeboten",
+      "included": "Frei wählbar",
+      "sold": "Verkauft",
+      "wifi_sold": "Ein Preis",
+      "wifi_tiers": "Tarife mit Gratis-Nachrichten"
+    },
+    "withSeatFees": "Mit deinen Sitzplatzgebühren verkauft",
+    "notYet": "Bietet noch niemand an",
+    "note": "Das Geld aus diesen Extras steht in der Zeile Zusatzerlöse der Abrechnung. Der Produktchef schaut sie sich zusammen mit den Extras am Boden im April, August und Dezember an."
   }
 }

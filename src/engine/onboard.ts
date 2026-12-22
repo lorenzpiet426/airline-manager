@@ -30,6 +30,7 @@ import {
 } from '../data/onboard';
 import { SERVICE_LEADERS } from '../data/rankings';
 import { GROUND, GROUND_EXTRAS, groundModes, type GroundExtra, type GroundMode } from '../data/ground';
+import { SALE_EXTRAS, SALES_ON_BOARD, saleModes, type SaleExtra, type SaleMode } from '../data/onboardSales';
 import { cpiOf } from '../data/inflation';
 import { effectiveModel, setupOf } from './businessModel';
 import { book, postMessage } from './core';
@@ -55,6 +56,8 @@ export interface ServiceSettings {
   kits?: Partial<Record<'J' | 'F', KitLevel>>;
   /** Ground and travel extras per class (2026-12-22). */
   ground?: Partial<Record<GroundExtra, Partial<Record<CabinClass, GroundMode>>>>;
+  /** Paid extras on board per class (2026-12-22). */
+  extras?: Partial<Record<SaleExtra, Partial<Record<CabinClass, SaleMode>>>>;
 }
 
 /** For the route model: what the airline's flights offer compared with what is typical. */
@@ -67,6 +70,8 @@ export interface OnboardContext {
   /** Ground and travel extras per class (2026-12-22); `seatsPaid`: the airline sells seats with priority boarding. */
   ground: (cls: CabinClass, extra: GroundExtra) => GroundMode;
   seatsPaid: boolean;
+  /** Paid extras on board per class (2026-12-22). */
+  extra: (cls: CabinClass, extra: SaleExtra) => SaleMode;
   /** The product on one route: its own meals and kits where set (2026-12-22), else the airline's. */
   forRoute?: (a: string, b: string) => OnboardContext;
 }
@@ -122,6 +127,45 @@ export function typicalGround(kind: ProductKind, seatsPaid: boolean, cls: CabinC
   return 'none';
 }
 
+/** Typical paid extras on board (2026-12-22): extra-legroom seats sold from 2012 (given out at check-in before),
+ * duty-free sold, Wi-Fi at one price; nobody sells empty middle seats or meals ahead as standard. */
+export function typicalExtra(y: number, cls: CabinClass, extra: SaleExtra): SaleMode {
+  void cls;
+  if (extra === 'legroom') return y >= SALES_ON_BOARD.legroom.soldFrom ? 'sold' : 'included';
+  if (extra === 'dutyFree' || extra === 'wifiPlans') return 'sold';
+  return 'none';
+}
+
+/** Is an extra offered at all in a year (empty middle seats from 2010, Wi-Fi plans from 2014)? */
+export function extraAvailable(extra: SaleExtra, y: number): boolean {
+  if (extra === 'emptyMiddle') return y >= SALES_ON_BOARD.emptyMiddle.from;
+  if (extra === 'wifiPlans') return y >= SALES_ON_BOARD.wifiPlans.from;
+  return true;
+}
+
+/** What a paid extra on board in one mode gives per passenger: points, cost, money from sales (US$ 2025).
+ * `paidWifi`: the aircraft sells Wi-Fi (plans only matter then). */
+function extraValue(extra: SaleExtra, mode: SaleMode, cls: CabinClass, t: number, paidWifi: boolean): { points: number; cost: number; revenue: number } {
+  const zero = { points: 0, cost: 0, revenue: 0 };
+  const S = SALES_ON_BOARD;
+  switch (extra) {
+    case 'legroom':
+      return mode === 'sold' ? { points: S.legroom.soldPoints(t), cost: 0, revenue: S.legroom.take(cls) * S.legroom.priceUsd(t) } : zero;
+    case 'emptyMiddle':
+      return mode === 'sold' ? { points: 0, cost: 0, revenue: S.emptyMiddle.take(t) * S.emptyMiddle.priceUsd(t) } : zero;
+    case 'preorder': {
+      if (mode !== 'sold') return zero;
+      const sales = S.preorder.take(t) * S.preorder.priceUsd(t);
+      return { points: S.preorder.points, cost: sales * S.preorder.costShare, revenue: sales };
+    }
+    case 'dutyFree':
+      return mode === 'sold' ? { points: S.dutyFree.points, cost: 0, revenue: S.dutyFree.netUsd(t, premium(cls)) } : zero;
+    case 'wifiPlans':
+      if (!paidWifi || mode !== 'tiers') return zero;
+      return { points: S.wifiPlans.points(t), cost: 0, revenue: (S.wifiPlans.takeFactor * S.wifiPlans.priceFactor - 1) * WIFI.takeRate(t) * WIFI.priceUsd(t) };
+  }
+}
+
 /** What a ground extra in one mode gives per passenger: points, cost, money from sales (US$ 2025). */
 function groundValue(extra: GroundExtra, mode: GroundMode, cls: CabinClass, t: number): { points: number; cost: number; revenue: number } {
   const g = GROUND[extra];
@@ -148,6 +192,7 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
     cateringPaid,
     seatsPaid,
     ground: (cls, extra) => s?.ground?.[extra]?.[cls] ?? typicalGround(kind, seatsPaid, cls, extra),
+    extra: (cls, extra) => s?.extras?.[extra]?.[cls] ?? typicalExtra(year(state.time), cls, extra),
     meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
     kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
   };
@@ -251,6 +296,15 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
     if (!groundModes(extra, cls).length) continue;
     const now = groundValue(extra, ctx.ground(cls, extra), cls, t);
     const typ = groundValue(extra, typicalGround(ctx.kind, ctx.seatsPaid, cls, extra), cls, t);
+    pts += below(now.points - typ.points);
+    groundCost += now.cost - typ.cost;
+    groundRevenue += now.revenue - typ.revenue;
+  }
+  // Paid extras on board (2026-12-22) against the typical ones.
+  for (const extra of SALE_EXTRAS) {
+    if (!saleModes(extra, cls, ctx.seatsPaid).length || !extraAvailable(extra, ctx.year)) continue;
+    const now = extraValue(extra, ctx.extra(cls, extra), cls, t, hw.wifi === 'paid');
+    const typ = extraValue(extra, typicalExtra(ctx.year, cls, extra), cls, t, hw.wifi === 'paid');
     pts += below(now.points - typ.points);
     groundCost += now.cost - typ.cost;
     groundRevenue += now.revenue - typ.revenue;
@@ -414,6 +468,19 @@ export function setGround(state: GameState, airlineId: string, p: { extra: Groun
   if (!GROUND_EXTRAS.includes(p.extra) || (p.mode !== null && !groundModes(p.extra, p.cls).includes(p.mode))) return 'invalid';
   const s = (airline.service ??= {});
   const g = ((s.ground ??= {})[p.extra] ??= {});
+  if (p.mode === null) delete g[p.cls];
+  else g[p.cls] = p.mode;
+  return null;
+}
+
+/** A paid extra on board for a class, for the whole airline (2026-12-22); null = back to what is typical. */
+export function setExtra(state: GameState, airlineId: string, p: { extra: SaleExtra; cls: CabinClass; mode: SaleMode | null }): 'airlineUnknown' | 'invalid' | null {
+  const airline = state.airlines[airlineId];
+  if (!airline) return 'airlineUnknown';
+  const seatsPaid = setupOf(airline).levers.seats === 'paid';
+  if (!SALE_EXTRAS.includes(p.extra) || (p.mode !== null && !saleModes(p.extra, p.cls, seatsPaid).includes(p.mode))) return 'invalid';
+  const s = (airline.service ??= {});
+  const g = ((s.extras ??= {})[p.extra] ??= {});
   if (p.mode === null) delete g[p.cls];
   else g[p.cls] = p.mode;
   return null;

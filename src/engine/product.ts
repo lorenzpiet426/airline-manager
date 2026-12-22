@@ -17,8 +17,9 @@ import { postMessage } from './core';
 import { priceLevelAt } from './era';
 import type { Command } from './commands';
 import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
-import { GROUND_EXTRAS, groundModes, type GroundExtra } from '../data/ground';
-import { fitProblem, fitQuote, hardwareOf, typicalMeal, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
+import { GROUND_EXTRAS, groundModes, type GroundExtra, type GroundMode } from '../data/ground';
+import { SALE_EXTRAS, saleModes, type SaleExtra, type SaleMode } from '../data/onboardSales';
+import { extraAvailable, fitProblem, fitQuote, hardwareOf, typicalMeal, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
 import { distanceKm } from './geo';
 import type { EngineWorld } from './world';
 
@@ -447,8 +448,9 @@ export function routeServiceReview(state: GameState, world: EngineWorld, airline
 }
 
 /**
- * Ground and travel extras (2026-12-22): one extra for one class at a time, in turn; every other mode is tried on the
- * busiest routes (up to 12, scaled up to all passengers), the best proposed if it pays.
+ * Ground and travel extras and paid extras on board (2026-12-22): a few extras for one class each, in turn (2 + half
+ * the head's stars); every other mode is tried on the busiest routes (up to 12, scaled up to all passengers), and the
+ * best changes that pay are proposed as a choice.
  */
 export function groundReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const sigma = noiseOf(m);
@@ -459,13 +461,12 @@ export function groundReview(state: GameState, world: EngineWorld, airline: Airl
   if (!last) return;
   const classes = new Set<CabinClass>();
   for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) for (const sec of a.cabin) if (sec.seats > 0) classes.add(sec.cls);
-  const combos: [GroundExtra, CabinClass][] = [];
-  for (const extra of GROUND_EXTRAS) for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && groundModes(extra, cls).length > 1) combos.push([extra, cls]);
+  type Combo = { kind: 'ground'; extra: GroundExtra; cls: CabinClass } | { kind: 'sale'; extra: SaleExtra; cls: CabinClass };
+  const combos: Combo[] = [];
+  for (const extra of GROUND_EXTRAS) for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && groundModes(extra, cls).length > 1) combos.push({ kind: 'ground', extra, cls });
+  for (const extra of SALE_EXTRAS)
+    for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && extraAvailable(extra, ctx.year) && saleModes(extra, cls, ctx.seatsPaid).length > 1) combos.push({ kind: 'sale', extra, cls });
   if (!combos.length) return;
-  const mg = airline.mgmt!;
-  const turn = (mg.groundReviews ?? 0) % combos.length;
-  mg.groundReviews = turn + 1;
-  const [extra, cls] = combos[turn]!;
   const all = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && last.routes[r.id]);
   const busiest = [...all].sort((a, b) => (last.routes[b.id]?.pax ?? 0) - (last.routes[a.id]?.pax ?? 0)).slice(0, 12);
   if (!busiest.length) return;
@@ -473,37 +474,52 @@ export function groundReview(state: GameState, world: EngineWorld, airline: Airl
   const paxSome = busiest.reduce((n, r) => n + (last.routes[r.id]?.pax ?? 0), 0);
   const scale = paxSome > 0 ? paxAll / paxSome : 1;
   const ids = busiest.map((r) => r.id);
-  const now = ctx.ground(cls, extra);
-  const service = (airline.service ??= {});
-  const had = service.ground?.[extra]?.[cls];
+  const mg = airline.mgmt!;
   const base = routesScore(state, world, ids);
+  const service = (airline.service ??= {});
   const ideas: ChoiceIdea[] = [];
-  try {
-    for (const mode of groundModes(extra, cls)) {
-      if (mode === now) continue;
-      ((service.ground ??= {})[extra] ??= {})[cls] = mode;
-      const truth = (routesScore(state, world, ids) - base) * scale;
-      const est = truth + gauss(`ground|${airline.id}|${extra}|${cls}|${mode}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base * scale) * 0.03);
-      if (est < 500) continue;
-      ideas.push({
-        kind: 'groundChange',
-        target: `ground|${extra}|${cls}`,
-        params: { extra, cls, from: now, to: mode },
-        command: { type: 'SetGround', airlineId: airline.id, payload: { extra, cls, mode } },
-        forecastUsd: Math.round(est),
-        actualUsd: Math.round(truth),
-        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { routes: all.length } },
-      });
-    }
-  } finally {
-    if (had) service.ground![extra]![cls] = had;
-    else if (service.ground?.[extra]) {
-      delete service.ground[extra]![cls];
-      if (!Object.keys(service.ground[extra]!).length) delete service.ground[extra];
-      if (!Object.keys(service.ground).length) delete service.ground;
+  const looks = Math.min(combos.length, 2 + Math.floor(m.skill / 2));
+  for (let i = 0; i < looks; i++) {
+    const turn = (mg.groundReviews ?? 0) % combos.length;
+    mg.groundReviews = turn + 1;
+    const c = combos[turn]!;
+    const bag = c.kind === 'ground' ? ((service.ground ??= {})[c.extra] ??= {}) : ((service.extras ??= {})[c.extra] ??= {});
+    const had = bag[c.cls];
+    const now = c.kind === 'ground' ? ctx.ground(c.cls, c.extra) : ctx.extra(c.cls, c.extra);
+    const modes: readonly string[] = c.kind === 'ground' ? groundModes(c.extra, c.cls) : saleModes(c.extra, c.cls, ctx.seatsPaid);
+    let best: ChoiceIdea | null = null;
+    try {
+      for (const mode of modes) {
+        if (mode === now) continue;
+        (bag as Record<string, string>)[c.cls] = mode;
+        const truth = (routesScore(state, world, ids) - base) * scale;
+        const est = truth + gauss(`${c.kind}|${airline.id}|${c.extra}|${c.cls}|${mode}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base * scale) * 0.03);
+        if (est < 500 || (best && est <= (best.forecastUsd ?? 0))) continue;
+        best = {
+          kind: c.kind === 'ground' ? 'groundChange' : 'extraChange',
+          target: `${c.kind}|${c.extra}|${c.cls}`,
+          params: { extra: c.extra, cls: c.cls, from: now, to: mode },
+          command: c.kind === 'ground' ? { type: 'SetGround', airlineId: airline.id, payload: { extra: c.extra, cls: c.cls, mode: mode as GroundMode } } : { type: 'SetExtra', airlineId: airline.id, payload: { extra: c.extra, cls: c.cls, mode: mode as SaleMode } },
+          forecastUsd: Math.round(est),
+          actualUsd: Math.round(truth),
+          memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { routes: all.length } },
+        };
+      }
+    } finally {
+      if (best) ideas.push(best);
+      if (had) (bag as Record<string, string>)[c.cls] = had;
+      else delete bag[c.cls];
     }
   }
-  if (ideas.length) proposeChoice(state, world, airline, 'product', m, ideas, true);
+  for (const key of ['ground', 'extras'] as const) {
+    const g = service[key] as Record<string, Record<string, string>> | undefined;
+    if (!g) continue;
+    for (const e of Object.keys(g)) if (!Object.keys(g[e]!).length) delete g[e];
+    if (!Object.keys(g).length) delete service[key];
+  }
+  if (!Object.keys(service).length) delete airline.service;
+  // Different extras can all be taken (not exclusive); each option is one change.
+  if (ideas.length) proposeChoice(state, world, airline, 'product', m, ideas, false);
 }
 
 /** The onboard part of the head of product's monthly review. */
@@ -518,7 +534,7 @@ export function onboardReview(state: GameState, world: EngineWorld, airline: Air
   }
   // Routes' own products in February, June and October (2026-12-22), the airline's menu in the other months.
   else if (month % 4 === 1) routeServiceReview(state, world, airline, m);
-  // Ground and travel extras in April, August and December (2026-12-22).
+  // Ground and travel extras and paid extras on board in April, August and December (2026-12-22).
   else if (month % 4 === 3) groundReview(state, world, airline, m);
   else serviceReview(state, world, airline, m);
 }

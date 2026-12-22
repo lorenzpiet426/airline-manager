@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import { BANDS, IFE_LEVELS, KIT_LEVELS, MEAL_LEVELS, WIFI_LEVELS, mealCostUsd, type Band, type IfeLevel, type MealLevel, type WifiLevel } from '../../data/onboard';
 import type { CommandError } from '../../engine/commands';
-import { fitProblem, fitQuote, fleetHardware, hardwareOf, onboardOf, productKind, targetHardware, typicalGround } from '../../engine/onboard';
+import { extraAvailable, fitProblem, fitQuote, fleetHardware, hardwareOf, onboardOf, productKind, targetHardware, typicalExtra, typicalGround } from '../../engine/onboard';
+import { SALE_EXTRAS, saleModes, type SaleMode } from '../../data/onboardSales';
 import { GROUND_EXTRAS, groundModes, type GroundMode } from '../../data/ground';
 import type { Aircraft, Airline, CabinClass, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
@@ -99,7 +100,7 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
         <p className="small muted">{t('ground.intro')}</p>
         {shown.length > 0 && (
           <div className="table-scroll">
-            <table className="table">
+            <table className="table extras-table">
               <thead>
                 <tr>
                   <th>{t('ground.extra')}</th>
@@ -140,6 +141,53 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
           </div>
         )}
         <p className="small muted">{t('ground.note')}</p>
+      </Panel>
+      <Panel title={t('sales.title')} code="SALE" className="panel--wide">
+        <p className="small muted">{t('sales.intro')}</p>
+        {shown.length > 0 && (
+          <div className="table-scroll">
+            <table className="table extras-table">
+              <thead>
+                <tr>
+                  <th>{t('sales.extra')}</th>
+                  {shown.map((cls) => (
+                    <th key={cls}>{t(`cabin.class.${cls}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {SALE_EXTRAS.map((extra) => (
+                  <tr key={extra}>
+                    <td>
+                      {t(`sales.name.${extra}`)}
+                      <div className="small muted">{t(`sales.hint.${extra}`)}</div>
+                    </td>
+                    {shown.map((cls) => {
+                      if (!extraAvailable(extra, ctx.year)) return <td key={cls} className="muted small">{t('sales.notYet')}</td>;
+                      const modes = saleModes(extra, cls, ctx.seatsPaid);
+                      if (!modes.length) return <td key={cls} className="muted small">{extra === 'legroom' && ctx.seatsPaid && (cls === 'Y' || cls === 'W') ? t('sales.withSeatFees') : '–'}</td>;
+                      const now = ctx.extra(cls, extra);
+                      const typical = typicalExtra(ctx.year, cls, extra);
+                      return (
+                        <td key={cls}>
+                          <select className="input" value={now} onChange={(e) => run({ type: 'SetExtra', airlineId: airline.id, payload: { extra, cls, mode: e.target.value as SaleMode } })}>
+                            {modes.map((m) => (
+                              <option key={m} value={m}>
+                                {t(`sales.mode.${extra === 'wifiPlans' ? `wifi_${m}` : m}`)}
+                                {m === typical ? ` (${t('ground.usual')})` : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="small muted">{t('sales.note')}</p>
       </Panel>
       <Panel title={t('onboard.fleetTitle')} code="WIFI" className="panel--wide">
         <p className="small muted">{t('onboard.fleetIntro')}</p>

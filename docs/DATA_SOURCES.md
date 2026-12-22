@@ -2513,6 +2513,26 @@ so all values are modelled:
 - **Rivals:** the Skytrax 2025 top 20 get 1–8 points over their kind (more for the top 5 and on long flights) in the
   player's forecasts and bookings; AI airlines' own results are unchanged.
 
+### Ground, travel and paid onboard extras (2026-12-22)
+
+`src/data/ground.ts`, `src/data/onboardSales.ts`, added to the onboard product's sums (`productDelta`). Modelled from
+airlines' published prices and reports (no open dataset exists); only the difference from what is typical counts.
+
+- **Ground extras:** fast-track lanes cost airlines about US$ 3 a passenger where airports sell them, sold for US$ 10–14
+  to 3–6 %; priority boarding sold for US$ 8–16 to 8–12 % (Ryanair, Wizz Air, easyJet); lounge access sold to economy
+  for US$ 40–60 to 2–5 % (contract lounge ≈ US$ 28 a visit); chauffeurs (Emirates, Etihad, Virgin Atlantic) US$ 70–140.
+- **Seats with more legroom** (exit and front rows): US$ 20 short → 100 long haul, bought by 6 % of economy (4 % of
+  premium economy) passengers; sold by network airlines since about 2012 (Lufthansa Group, BA, Air France-KLM), given
+  out at check-in before; selling them costs 0.6–1.2 rating points against giving them out.
+- **Empty middle seat** (Lufthansa Group, Etihad, Air Europa "neighbour-free seat", from about 2010): US$ 30–120,
+  1.2–2 % of economy passengers, offered only when the flight has room (no seats lost).
+- **Meals ordered ahead** (Austrian, Lufthansa, Eurowings, BA, Jet2): US$ 12–22, 4–7 % of passengers, catering 45 % of
+  the price, +0.3 points.
+- **Duty-free and shopping:** the airline keeps US$ 0.4–1.2 a passenger (premium cabins × 2), −0.3 points; sold by
+  every kind of airline as standard.
+- **Wi-Fi plans** (free messaging + browsing + streaming, from 2014: Emirates, Qatar, Lufthansa): 1.8 × the buyers at
+  0.6 × the price (+8 % money), +0.8–1.5 points; only on aircraft selling Wi-Fi.
+
 ## Play-test, two years (2026-12-13)
 
 Five start-ups (Vienna network, Gatwick low-cost, Barcelona leisure, Munich regional, Chicago low-cost) and the

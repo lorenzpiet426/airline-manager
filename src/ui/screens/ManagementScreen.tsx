@@ -97,6 +97,10 @@ export function useProposalText() {
       return t('mgmt.proposal.flightFares', { ...q, changes: parts.join(t('mix.flightFares.and')) });
     }
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
+    if (p.kind === 'extraChange') {
+      const mode = (m: string) => t(`sales.mode.${q.extra === 'wifiPlans' ? `wifi_${m}` : m}`);
+      return t('mgmt.proposal.extraChange', { extra: t(`sales.name.${q.extra}`), cls: t(`cabin.class.${q.cls}`), from: mode(String(q.from)), to: mode(String(q.to)) });
+    }
     if (p.kind === 'groundChange')
       return t('mgmt.proposal.groundChange', { extra: t(`ground.name.${q.extra}`), cls: t(`cabin.class.${q.cls}`), from: t(`ground.mode.${q.from}`), to: t(`ground.mode.${q.to}`) });
     if (p.kind === 'routeService')

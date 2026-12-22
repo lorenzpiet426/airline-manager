@@ -1805,7 +1805,8 @@
       "refurbish_one": "Refurbish the cabin of {{count}} {{type}} (about {{age}} years old) at its next heavy check: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; a new one lifts our brand.",
       "refurbish_other": "Refurbish the cabins of {{count}} {{type}} (on average {{age}} years old) at their next heavy checks: new seats, carpets, panels and lights in the same layout. Passengers rate tired cabins lower; new ones lift our brand.",
       "crewReduce": "We have more crews than the timetable needs now and next season: {{pilots}} pilots and {{cabin}} cabin crew too many for two months. Reduce them — voluntary leave, early retirement and part-time first, as airlines do — for about {{severance}} once (about three months' pay each). The union will take it badly.",
-      "seasonSchedule": "Next season's schedule from {{station}}: fly {{routes}} routes as often as the airline really does then ({{flights}} round trips a week more or fewer), from the season's first day."
+      "seasonSchedule": "Next season's schedule from {{station}}: fly {{routes}} routes as often as the airline really does then ({{flights}} round trips a week more or fewer), from the season's first day.",
+      "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}"
     },
     "effectiveAt": "Takes effect on {{date}} (start of the season).",
     "changeFlight": "Flight",
@@ -6294,5 +6295,34 @@
     "weeksLabel": "At most",
     "weeks_one": "{{count}} week",
     "weeks_other": "{{count}} weeks"
+  },
+  "sales": {
+    "title": "Paid extras on board",
+    "intro": "What passengers can buy on board or with their seat, per class, for the whole airline. Extras bring in money but cost a little rating where passengers used to get something for free or feel sold to. \"(usual)\" is what your kind of airline normally does; until you change something nothing changes.",
+    "extra": "Extra",
+    "name": {
+      "legroom": "Seats with more legroom",
+      "emptyMiddle": "Empty middle seat",
+      "preorder": "Meals ordered ahead",
+      "dutyFree": "Duty-free and shopping",
+      "wifiPlans": "Wi-Fi prices"
+    },
+    "hint": {
+      "legroom": "Exit and front rows: given out free at check-in or sold (about $20 short, $100 long haul; 5–8 % buy one).",
+      "emptyMiddle": "Passengers can buy the seat next to them when the flight has room ($30–120; 1–2 % buy).",
+      "preorder": "Hot meals and snacks ordered online before the flight ($12–22; catering costs about 45 % of the price).",
+      "dutyFree": "Trolley rounds with perfume, drinks and gifts: a little money for the airline, announcements annoy some passengers.",
+      "wifiPlans": "Only on aircraft that sell Wi-Fi: one price, or plans (free messaging, browsing, streaming): more passengers pay, a little less each."
+    },
+    "mode": {
+      "none": "Not offered",
+      "included": "Free to choose",
+      "sold": "Sold",
+      "wifi_sold": "One price",
+      "wifi_tiers": "Plans with free messaging"
+    },
+    "withSeatFees": "Sold with your seat fees",
+    "notYet": "Not yet offered by anyone",
+    "note": "Money from these extras is counted in the extras line of the accounts. The head of product looks at them together with the ground extras in April, August and December."
   }
 }

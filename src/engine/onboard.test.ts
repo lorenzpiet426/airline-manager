@@ -198,6 +198,44 @@ describe('onboard product', () => {
     expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'J', 900, 0)).toEqual({ points: 0, costPerPaxUsd: 0, revenuePerPaxUsd: 0 });
   });
 
+  it('paid extras on board (2026-12-22): typical changes nothing; selling earns money and costs a little rating', () => {
+    const { state, airlineId } = startup();
+    const airline = state.airlines[airlineId]!;
+    const a321 = getAircraftType('A21N');
+    const ctx = () => onboardOf(state, airline).onboard!;
+    const set = (extra: string, cls: string, mode: string | null) => applyCommand(state, world, { type: 'SetExtra', airlineId, payload: { extra, cls, mode } } as never).ok;
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0)).toEqual({ points: 0, costPerPaxUsd: 0, revenuePerPaxUsd: 0 });
+    // A network airline today sells extra-legroom seats; giving them out free costs money and earns a little rating.
+    expect(ctx().extra('Y', 'legroom')).toBe('sold');
+    expect(set('legroom', 'Y', 'included')).toBe(true);
+    const free = productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0);
+    expect(free.points).toBeGreaterThan(0);
+    expect(free.revenuePerPaxUsd).toBeLessThan(0);
+    set('legroom', 'Y', null);
+    // Empty middle seats and meals ordered ahead earn money; meals cost catering.
+    expect(set('emptyMiddle', 'Y', 'sold')).toBe(true);
+    expect(set('preorder', 'Y', 'sold')).toBe(true);
+    const sold = productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0);
+    expect(sold.revenuePerPaxUsd).toBeGreaterThan(0.5);
+    expect(sold.costPerPaxUsd).toBeGreaterThan(0);
+    // No duty-free: less money, a little rating back.
+    expect(set('dutyFree', 'Y', 'none')).toBe(true);
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0).revenuePerPaxUsd).toBeLessThan(sold.revenuePerPaxUsd);
+    // Wi-Fi plans matter only where Wi-Fi is sold.
+    expect(set('wifiPlans', 'Y', 'tiers')).toBe(true);
+    const none = productDelta(ctx(), { typeId: 'A21N', onboard: { wifi: 'none', ife: 'none' } }, a321, 'Y', 900, 0);
+    const paid = productDelta(ctx(), { typeId: 'A21N', onboard: { wifi: 'paid', tech: 'leo', ife: 'none' } }, a321, 'Y', 900, 0);
+    set('wifiPlans', 'Y', null);
+    const single = productDelta(ctx(), { typeId: 'A21N', onboard: { wifi: 'paid', tech: 'leo', ife: 'none' } }, a321, 'Y', 900, 0);
+    expect(paid.points).toBeGreaterThan(single.points);
+    expect(paid.revenuePerPaxUsd).toBeGreaterThan(single.revenuePerPaxUsd);
+    expect(none.points).toBeLessThan(paid.points);
+    // Nonsense refused: an empty middle seat in business, legroom sold at an airline that sells all seats.
+    expect(set('emptyMiddle', 'J', 'sold')).toBe(false);
+    airline.business = { model: 'lowcost', levers: { ...PRESETS.lowcost }, pending: [] };
+    expect(set('legroom', 'Y', 'included')).toBe(false);
+  });
+
   it('bag per fare (2026-12-22): at an airline charging for bags, a fare with the bag included sells more; the head of product looks at the ground extras', () => {
     const { state, airlineId } = startup();
     const airline = state.airlines[airlineId]!;
@@ -224,7 +262,8 @@ describe('onboard product', () => {
     airline.mgmt!.heads.product = head;
     airline.mgmt!.delegation.product = 'approve';
     for (let i = 0; i < 3; i++) groundReview(state, world, airline, head);
-    for (const p of airline.mgmt!.proposals.filter((x) => x.dept === 'product')) expect(p.kind).toBe('groundChange');
+    for (const p of airline.mgmt!.proposals.filter((x) => x.dept === 'product')) expect(['groundChange', 'extraChange']).toContain(p.kind);
     expect(airline.service?.ground).toBeUndefined();
+    expect(airline.service?.extras).toBeUndefined();
   }, slow(60_000));
 });
