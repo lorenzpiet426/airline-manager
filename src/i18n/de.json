@@ -5585,7 +5585,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6371,5 +6371,44 @@
     "noRoutes": "Keine Strecken.",
     "paxWeek": "{{pax}} Passagiere letzte Woche",
     "cabinsMoved": "Die Kabinen-Layouts sind jetzt im Bildschirm Produkt."
+  },
+  "dept": {
+    "decidedBy": "Entscheidet",
+    "noHead": "kein Leiter: du entscheidest",
+    "waiting": "{{count}} warten",
+    "group": "Konzern-Leiter",
+    "onTheDay": "handelt am Tag selbst",
+    "gridTitle": "Abteilungen",
+    "gridIntro": "Tipp auf eine Abteilung: ihr Leiter, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen.",
+    "hitChip": "Prognosen zu {{pct}} % erfüllt",
+    "hitText": "Ihre Entscheidungen brachten bisher {{pct}} % dessen, was prognostiziert war ({{count}} Entscheidungen gemessen). Gute Leiter liegen nahe 100 %; viel weniger heißt, sie versprechen zu viel.",
+    "forecast": "Prognose pro Woche",
+    "actual": "was wirklich geschah",
+    "decidesTitle": "Was diese Abteilung entscheidet",
+    "decidesNote": "„Entscheidet allein“ gilt mit der Stufe „Im Rahmen“; mit „Nach meinem OK“ wartet alles auf dich, mit „Selbst entscheiden“ nichts.",
+    "screens": "Wo ihre Arbeit ist:",
+    "figuresTitle": "Ihre Kennzahlen, Woche für Woche",
+    "noWeeks": "Noch keine volle Woche gespielt.",
+    "vsLastWeek": "zur Vorwoche",
+    "fig": {
+      "result": "Ergebnis pro Woche",
+      "pax": "Passagiere pro Woche",
+      "lf": "Auslastung",
+      "fare": "Durchschnittliches Ticket",
+      "extras": "Verkaufte Extras",
+      "charter": "Charter- und ACMI-Erlöse",
+      "cargo": "Frachterlöse",
+      "cargoLoad": "Frachtraum gefüllt",
+      "utilisation": "Blockstunden pro Flugzeug und Tag",
+      "lease": "Leasingkosten",
+      "brand": "Markenruf",
+      "service": "Servicekosten",
+      "maintenance": "Wartungskosten",
+      "disruption": "Entschädigung und Betreuung",
+      "onTime": "Pünktlich (innerhalb 15 Min.)",
+      "crew": "Crewkosten",
+      "perBlockHour": "Crewkosten pro Blockstunde",
+      "interest": "Zinsen und Absicherung"
+    }
   }
 }

@@ -5585,7 +5585,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6371,5 +6371,44 @@
     "noRoutes": "No routes to show.",
     "paxWeek": "{{pax}} passengers last week",
     "cabinsMoved": "Cabin layouts are now on the Product screen."
+  },
+  "dept": {
+    "decidedBy": "Decided by",
+    "noHead": "no head: you decide",
+    "waiting": "{{count}} waiting",
+    "group": "group head",
+    "onTheDay": "acts on the day",
+    "gridTitle": "Departments",
+    "gridIntro": "Tap a department to see its head, what it may decide alone, its figures week by week and how its forecasts turned out.",
+    "hitChip": "forecasts {{pct}} % met",
+    "hitText": "Its decisions so far earned {{pct}} % of what was forecast ({{count}} decisions measured). Good heads land near 100 %; much lower means they promise too much.",
+    "forecast": "forecast a week",
+    "actual": "what really happened",
+    "decidesTitle": "What this department decides",
+    "decidesNote": "\"Decides alone\" applies with the delegation level \"Within limits\"; with \"After my OK\" everything waits for you, with \"Decide alone\" nothing does.",
+    "screens": "Where its work is:",
+    "figuresTitle": "Its figures, week by week",
+    "noWeeks": "No full week played yet.",
+    "vsLastWeek": "vs the week before",
+    "fig": {
+      "result": "Result a week",
+      "pax": "Passengers a week",
+      "lf": "Load factor",
+      "fare": "Average ticket",
+      "extras": "Extras sold",
+      "charter": "Charter and ACMI revenue",
+      "cargo": "Freight revenue",
+      "cargoLoad": "Belly space filled",
+      "utilisation": "Block hours per aircraft a day",
+      "lease": "Lease costs",
+      "brand": "Brand reputation",
+      "service": "Service costs",
+      "maintenance": "Maintenance costs",
+      "disruption": "Compensation and care",
+      "onTime": "On time (within 15 min)",
+      "crew": "Crew costs",
+      "perBlockHour": "Crew cost per block hour",
+      "interest": "Interest and hedging"
+    }
   }
 }

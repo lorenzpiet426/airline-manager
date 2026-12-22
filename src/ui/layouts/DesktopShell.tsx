@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DecidedBy } from '../management/DecidedBy';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { StatusBar } from '../components/StatusBar';
@@ -47,6 +48,7 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
         <main className="desktop__content">
           <CatchUpBanner />
           <WeekReviewBanner route={route} />
+          <DecidedBy route={route} />
           {children}
         </main>
       </div>

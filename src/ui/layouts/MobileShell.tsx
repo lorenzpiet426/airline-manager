@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { DecidedBy } from '../management/DecidedBy';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Clocks, GameClock } from '../components/StatusBar';
@@ -44,7 +45,8 @@ export function MobileShell({ route, children }: { route: Route; children: React
       <main className="mobile__content">
         <CatchUpBanner />
           <WeekReviewBanner route={route} />
-        {children}
+        <DecidedBy route={route} />
+          {children}
       </main>
       <nav className="tabbar" aria-label={t('nav.main')}>
         {tabs.map((tab) => (

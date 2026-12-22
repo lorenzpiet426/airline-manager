@@ -21,7 +21,10 @@ import { unionName } from '../fleet/Unions';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { clientLabel } from '../game/charterText';
 import { usePlayer } from '../game/usePlayer';
-import { hrefFor, useRouteParam } from '../navigation';
+import { hrefFor, navItem, useRouteParam } from '../navigation';
+import { ForecastBars } from '../charts/Bars';
+import { Sparkline } from '../game/Dashboard';
+import { DEPT_SCREENS, deptFigures, type Figure } from '../management/departments';
 
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
@@ -133,6 +136,7 @@ export function useProposalText() {
 export function ManagementScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
+  const dept = useRouteParam('dept');
   const world = useEngineWorld();
   if (!game || !airline || !world || !airline.mgmt) {
     return (
@@ -147,29 +151,163 @@ export function ManagementScreen() {
       </div>
     );
   }
+  if (dept && (DEPARTMENTS as readonly string[]).includes(dept)) return <DepartmentPage game={game} world={world} airline={airline} dept={dept as Department} />;
   return (
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <Inbox game={game} airline={airline} />
+      <DepartmentGrid game={game} airline={airline} />
       <AskPanel game={game} airline={airline} />
       <MeetingAnchor>
         <MeetingPanel airline={airline} />
       </MeetingAnchor>
-      {DEPARTMENTS.map((dept) => (
-        <DepartmentPanel key={dept} game={game} world={world} airline={airline} dept={dept} />
-      ))}
       <TrackRecord game={game} airline={airline} />
     </div>
   );
 }
 
-function Inbox({ game, airline }: { game: GameState; airline: Airline }) {
+/** One card per department (2026-12-22): head, delegation, proposals waiting, how their forecasts turned out. */
+function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const heads = headsOf(game, airline);
+  const mg = airline.mgmt!;
+  return (
+    <Panel title={t('dept.gridTitle')} code="DEPT" className="panel--wide">
+      <p className="small muted">{t('dept.gridIntro')}</p>
+      <ul className="dept-grid">
+        {DEPARTMENTS.map((dept) => {
+          const head = heads[dept];
+          const own = mg.heads[dept];
+          const waiting = mg.proposals.filter((p) => p.dept === dept).length;
+          const hit = hitRate(game, airline, dept);
+          return (
+            <li key={dept}>
+              <a className="dept-card" href={hrefFor('management', { dept })}>
+                <span className="dept-card__name">{t(`mgmt.dept.${dept}`)}</span>
+                <span className="small">
+                  {head ? (
+                    <>
+                      {head.name} <span className="mono text--caution">{stars(head.skill)}</span>
+                      {!own && <span className="muted"> · {t('dept.group')}</span>}
+                    </>
+                  ) : (
+                    <span className="text--caution">{t('dept.noHead')}</span>
+                  )}
+                </span>
+                <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
+                <span className="small">
+                  {waiting > 0 && <span className="chip chip--caution">{t('dept.waiting', { count: waiting })}</span>}
+                  {hit && <span className={`chip ${hit.share >= 0.8 ? 'chip--normal' : hit.share >= 0.5 ? 'chip--caution' : 'chip--warning'}`}>{t('dept.hitChip', { pct: Math.round(hit.share * 100) })}</span>}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
+
+/** How a department's revealed forecasts turned out: real results as a share of what was forecast (gains only). */
+function hitRate(game: GameState, airline: Airline, dept: Department): { share: number; count: number } | null {
+  let f = 0;
+  let a = 0;
+  let count = 0;
+  for (const d of airline.mgmt!.decisions) {
+    if (d.dept !== dept || d.forecastUsd === null || d.actualUsd === null || game.time < d.revealAt || d.forecastUsd <= 0) continue;
+    f += d.forecastUsd;
+    a += d.actualUsd;
+    count++;
+  }
+  return count >= 2 && f > 0 ? { share: Math.max(0, a / f), count } : null;
+}
+
+/** A department's own page (2026-12-22): its head and delegation, what it decides, its figures, proposals and record. */
+function DepartmentPage({ game, world, airline, dept }: { game: GameState; world: EngineWorld; airline: Airline; dept: Department }) {
+  const { t } = useTranslation();
+  const waiting = airline.mgmt!.proposals.some((p) => p.dept === dept);
+  return (
+    <div className="screen">
+      <div className="screen__head">
+        <h1 className="screen__title">{t(`mgmt.dept.${dept}`)}</h1>
+        <a className="button button--small" href={hrefFor('management')}>
+          ← {t('mgmt.title')}
+        </a>
+      </div>
+      {waiting && <Inbox game={game} airline={airline} dept={dept} />}
+      <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      <Panel title={t('dept.decidesTitle')} code="DOA">
+        <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
+        {dept !== 'operations' && <p className="small">{t(`mgmt.authority.ceo.${dept}`)}</p>}
+        <p className="small muted">{t('dept.decidesNote')}</p>
+        <p className="small">
+          {t('dept.screens')}{' '}
+          {DEPT_SCREENS[dept].map((l, i) => (
+            <Fragment key={l.route + i}>
+              {i > 0 && ' · '}
+              <a href={hrefFor(l.route, l.query)}>{t(navItem(l.route).labelKey)}</a>
+            </Fragment>
+          ))}
+        </p>
+      </Panel>
+      <Figures game={game} airline={airline} dept={dept} />
+      <TrackRecord game={game} airline={airline} dept={dept} />
+    </div>
+  );
+}
+
+/** The department's figures week by week (last 13 weeks), as small trend lines. */
+function Figures({ game, airline, dept }: { game: GameState; airline: Airline; dept: Department }) {
+  const { t } = useTranslation();
+  const figures = deptFigures(game, airline, dept);
+  return (
+    <Panel title={t('dept.figuresTitle')} code="KPI" className="panel--wide">
+      {figures.length === 0 ? <p className="small muted">{t('dept.noWeeks')}</p> : (
+        <div className="dept-figures">
+          {figures.map((f) => (
+            <FigureTile key={f.key} airline={airline} f={f} />
+          ))}
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function FigureTile({ airline, f }: { airline: Airline; f: Figure }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [hover, setHover] = useState<number | null>(null);
+  const i = hover ?? f.values.length - 1;
+  const v = f.values[i] ?? null;
+  const prev = i > 0 ? f.values[i - 1] ?? null : null;
+  const fmt = (x: number) =>
+    f.kind === 'money'
+      ? formatMoney(language, { amount: Math.round(x), currency: airline.currency })
+      : f.kind === 'pct'
+        ? `${formatNumber(language, x * 100, 1)} %`
+        : formatNumber(language, x, f.kind === 'score' || x < 100 ? 1 : 0);
+  const change = v !== null && prev !== null ? v - prev : null;
+  const good = change === null || change === 0 ? null : (change > 0) === f.goodUp;
+  return (
+    <div className="dept-figure">
+      <span className="field__label">{t(`dept.fig.${f.key}`)}</span>
+      <span className="dept-figure__value mono">{v === null ? '—' : fmt(v)}</span>
+      <span className={`small mono ${good === null ? 'muted' : good ? 'text--normal' : 'text--warning'}`}>
+        {change === null ? ' ' : `${change > 0 ? '▲' : change < 0 ? '▼' : '='} ${fmt(Math.abs(change))}`}{' '}
+        <span className="muted">{hover !== null ? formatGameDate(language, toDate(f.weeks[i]!), false) : t('dept.vsLastWeek')}</span>
+      </span>
+      <Sparkline values={f.values} hover={hover} onHover={setHover} />
+    </div>
+  );
+}
+
+function Inbox({ game, airline, dept }: { game: GameState; airline: Airline; dept?: Department }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const { fmt, signed } = useMoney(game, airline);
   const text = useProposalText();
   const [error, setError] = useState<CommandError | null>(null);
-  const proposals = [...airline.mgmt!.proposals].sort((a, b) => b.at - a.at);
+  const proposals = [...airline.mgmt!.proposals].filter((p) => !dept || p.dept === dept).sort((a, b) => b.at - a.at);
   const run = async (command: Parameters<typeof sendCommand>[0]) => {
     const r = await sendCommand(command);
     setError(r.ok ? null : r.error);
@@ -510,15 +648,40 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
   );
 }
 
-function TrackRecord({ game, airline }: { game: GameState; airline: Airline }) {
+function TrackRecord({ game, airline, dept }: { game: GameState; airline: Airline; dept?: Department }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const { fmt, signed } = useMoney(game, airline);
   const text = useProposalText();
-  const decisions = [...airline.mgmt!.decisions].reverse().slice(0, 25);
+  const all = [...airline.mgmt!.decisions].reverse().filter((d) => !dept || d.dept === dept);
+  const decisions = all.slice(0, 25);
+  // The last revealed forecasts against what really happened, as bars.
+  const shown = all.filter((d) => d.forecastUsd !== null && d.actualUsd !== null && game.time >= d.revealAt).slice(0, 10);
+  const hit = dept ? hitRate(game, airline, dept) : null;
   return (
-    <Panel title={t('mgmt.record')} code="LOG">
+    <Panel title={t('mgmt.record')} code="LOG" className="panel--wide">
       <p className="muted small">{t('mgmt.recordIntro')}</p>
+      {hit && <p className="small">{t('dept.hitText', { pct: Math.round(hit.share * 100), count: hit.count })}</p>}
+      {shown.length > 0 && (
+        <ForecastBars
+          label={t('mgmt.record')}
+          forecastLabel={t('dept.forecast')}
+          actualLabel={t('dept.actual')}
+          rows={shown.map((d) => ({
+            key: d.id,
+            label: (
+              <span title={text(d, fmt)}>
+                {formatGameDate(language, toDate(d.decidedAt), false)}
+                {!dept && <span className="muted"> · {t(`mgmt.dept.${d.dept}`)}</span>}
+              </span>
+            ),
+            forecast: d.forecastUsd!,
+            actual: d.actualUsd,
+            forecastText: signed(d.forecastUsd!),
+            actualText: signed(d.actualUsd!),
+          }))}
+        />
+      )}
       {decisions.length === 0 && <p className="muted">{t('mgmt.recordEmpty')}</p>}
       <ul className="plain-list">
         {decisions.map((d) => (
@@ -581,9 +744,7 @@ function AuthorityLimits({ game, airline, dept, run }: { game: GameState; airlin
         options={(['tight', 'standard', 'wide'] as const).map((v) => ({ value: v, label: `${t(`mgmt.authority.${v}`)} · ${amount(v)}` }))}
         onChange={(limit) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level: 'limits', limit } })}
       />
-      <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
       <p className="small">{t('mgmt.authority.upTo', { amount: amount(current) })}</p>
-      <p className="small muted">{t(`mgmt.authority.ceo.${dept}`)}</p>
     </>
   );
 }
