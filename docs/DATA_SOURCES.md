@@ -2756,3 +2756,25 @@ Dash 8 gear in the nacelles, T-tails, tail engines (DC-10, MD-11, TriStar), frei
 "Draw to scale" (a device setting, on the aircraft page and fleet cards) puts all types at one scale with a dashed A320 for
 comparison. Not to the centimetre: positions that the documents show only as drawings are good to about half a metre, and
 the ~85 older types without their own row use a template of their layout.
+
+## Business travellers on holiday routes (2026-12-22)
+The new "Who flies" bar showed that the market's business share depended only on the two places' wealth
+(0.1 + 0.15 × the poorer side's GDP per head ÷ 40,000, between 10 and 40 %), so Vienna–Palma had as many business
+travellers as Vienna–Hamburg. Passenger surveys put business travel on holiday routes at about 3–6 % (UK CAA Passenger
+Survey: Palma, Alicante, Faro) against ≈ 30 % at Heathrow.
+- `src/data/resorts.ts`: 104 holiday airports, each rated 0…1 (1 = pure resort; ≈ 0.5 = a resort city with its own
+  business life, e.g. Málaga, Catania, Honolulu, Las Vegas). Hand-entered from the leisure airlines' destination lists
+  (`HOLIDAY_AIRPORTS` in charter.ts) and well-known resort airports worldwide.
+- A route with a resort at either end has `1 − 0.8 × rating` of the usual business share, at least 3 %.
+
+| From Vienna | Business share before | After |
+|---|---|---|
+| Palma | 24 % | 7 % |
+| Tenerife South | 24 % | 5 % |
+| Málaga | 24 % | 13 % |
+| Larnaca | 26 % | 11 % |
+| Hurghada | 11 % | 3 % |
+| Frankfurt / London / Zurich | 33 / 32 / 34 % | unchanged |
+
+Total travellers are unchanged (measured or modelled as before); holiday routes now carry fewer business-class and
+late, high-fare travellers and react more to price. The Austrian calibration and the world check of 44 airlines still pass.

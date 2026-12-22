@@ -44,6 +44,7 @@ import {
 } from './cabins';
 import type { AiState, CabinClass, CabinLayout, CabinSection, ClassFares, ExperienceSums, TravellerMix } from './state';
 import { emptyMix } from './travellerMix';
+import { MIN_BUSINESS_SHARE, RESORT_BUSINESS_CUT, RESORTS } from '../data/resorts';
 import { fromDate, utcOffsetMin, yearOf, type SimTime } from './time';
 import {
   BLOCK_OVERHEAD_H,
@@ -375,7 +376,11 @@ function computeMarket(world: EngineWorld, a: Airport, b: Airport): Market {
       : trips !== null
         ? trips * TRIPS_DEMAND_FACTOR
         : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
-  const businessShare = Math.min(0.4, Math.max(0.1, 0.1 + 0.15 * Math.min(wealth(world, a), wealth(world, b))));
+  // Fewer business travellers fly to holiday resorts (2026-12-22, src/data/resorts.ts).
+  const businessShare = Math.max(
+    MIN_BUSINESS_SHARE,
+    Math.min(0.4, Math.max(0.1, 0.1 + 0.15 * Math.min(wealth(world, a), wealth(world, b)))) * (1 - RESORT_BUSINESS_CUT * Math.max(RESORTS[a.id] ?? 0, RESORTS[b.id] ?? 0)),
+  );
   // Who serves this market today? Typical aircraft size grows with distance; ~80 % of seats filled.
   const typicalSeats = km < 1500 ? 150 : km < 4000 ? 190 : 280;
   const flights = weeklyPax / (typicalSeats * 0.8);

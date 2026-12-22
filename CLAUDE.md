@@ -706,6 +706,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-21 | **Regulated-era designations**: while fares between two countries are regulated (Europe until 1993–94, elsewhere 1995), each side designates one airline, two from 70 flights a week | Owner chose "back to gameplay": a Vienna 1990 start-up skimmed the flag carrier's best routes (+22 % in year 2); real pre-liberalisation bilaterals protected flag carriers |
 | 2026-12-21 | **New game in steps, hub on a map**: first the kind of game (own airline / sandbox, a real airline, goal scenarios), then the year, then (own airlines only) a **map or globe to pick the home airport** with its market and the airlines based there, aircraft range rings and today's busiest routes, slots/curfew/runway/books/market access, and the **founders' outlook per business model** (their start-up plans worked out on a throwaway game in the worker); then name, livery and model, then money and play settings. Takeovers and rescues skip the map | Owner: "I want to see things, maybe choose a location on the map"; chose map first with steps beside it and all four kinds of hub information |
 | 2026-12-22 | **Business and leisure passengers shown**: every flight and route records its business travellers, leisure travellers (holidays, visiting family; award and tour-operator seats too) and connecting passengers with their ticket revenue; shown as a bar with counts, shares and average fares (+ a one-line hint: business / holiday / connecting / mixed route) on route cards, flight pages, the route planner's forecast and the week in review | Owner: "what about adding business and leisure passenger details?"; the model and booking system always used the three groups but never showed them |
+| 2026-12-22 | **Fewer business travellers on holiday routes**: 104 resort airports rated 0…1 (`src/data/resorts.ts`); a route touching one has 1 − 0.8 × rating of the usual business share (min 3 %): Vienna–Palma 24 → 7 %, Tenerife 24 → 5 %, Málaga 24 → 13 %, business routes unchanged | Owner: "Yes, fix it" after the new bar showed holiday routes with 24–32 % business travellers (real ≈ 3–10 %) |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2065,6 +2066,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-22 — Session 147 (business travellers on holiday routes) ✅
+- `src/data/resorts.ts` (`RESORTS` ICAO → 0…1, `RESORT_BUSINESS_CUT` 0.8, `MIN_BUSINESS_SHARE` 0.03), used in `market()`
+  (economics.ts) for `businessShare`. Table in DATA_SOURCES "Business travellers on holiday routes".
+- Calibration (Austrian) and the world check pass unchanged; `travellerMix.test.ts` now wants Palma < 10 % business.
 
 ### 2026-12-22 — Session 146 (business and leisure passengers shown) ✅
 - `src/engine/travellerMix.ts` (`TravellerMix` = pax + ticket revenue by business / leisure / transfer; `addMix`,

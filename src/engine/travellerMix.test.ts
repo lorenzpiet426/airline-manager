@@ -63,7 +63,8 @@ describe('business and leisure passengers', () => {
       const palma = mixShares(of('LEPA').mix)!;
       const hamburg = mixShares(of('EDDH').mix)!;
       expect(routeCharacter(of('LEPA').mix)).toBe('holiday');
-      expect(hamburg.business).toBeGreaterThan(palma.business);
+      expect(palma.business).toBeLessThan(0.1);
+      expect(hamburg.business).toBeGreaterThan(palma.business + 0.1);
       const h = of('EDDH').mix!;
       expect(h.revenue.business / h.pax.business).toBeGreaterThan(h.revenue.leisure / h.pax.leisure);
       // The airline's week adds up its routes; each flown flight carries its own mix.
