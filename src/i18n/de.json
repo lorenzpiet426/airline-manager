@@ -6442,7 +6442,14 @@
     "routesAll": "Alle {{count}} Strecken zeigen",
     "routesFewer": "Nur die besten und schlechtesten",
     "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen.",
-    "brandParts": "Was die Bewertungen deiner Passagiere letzte Woche hob (grün) und drückte (rot), in Punkten des Markenwerts (0–100), gemessen an dem, was sie von deiner Art Airline erwarten."
+    "brandParts": "Was die Bewertungen deiner Passagiere letzte Woche hob (grün) und drückte (rot), in Punkten des Markenwerts (0–100), gemessen an dem, was sie von deiner Art Airline erwarten.",
+    "routeMoney": "Wohin das Geld auf dieser Strecke geht (eine Woche)",
+    "afterAircraft": "Nach Flugzeugen und Crews",
+    "aircraftCrews": "Flugzeuge und Crews",
+    "routeMoneyNote": "Flugzeuge und Crews sind, was die Flugzeuge in der Woche kosten: das fällt an, ob sie diese Strecke fliegen oder nicht. Verwaltungskosten sind nicht aufgeteilt.",
+    "flightShare": "Flüge pro Woche (je Richtung)",
+    "trendResult": "Ergebnis, letzte 13 Wochen",
+    "trendWeek": "Woche ab {{date}} · über die Linien fahren oder tippen"
   },
   "calendar": {
     "title": "Flottenkalender: die nächsten 12 Monate",

@@ -2098,6 +2098,9 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Map "Results" button (setting `mapResults`): your routes coloured by last week's margin (green ≥ 10 %, amber 0–10 %,
   red loss, grey none) and thicker for more passengers (`tone`/`w` properties from `useNetworkOverlay(…, byResult)`,
   `routeColor`/`routeWidth` in mapStyle.ts).
+- Route detail: each route card has a 13-week trend of result and load factor (`RouteTrend`); the route planner's
+  forecast has the route's waterfall (revenue → cost lines → aircraft and crews) and a "flights a week" share bar of you
+  vs each rival in their colours (`FlightShare`).
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

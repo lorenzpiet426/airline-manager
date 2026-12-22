@@ -1,4 +1,5 @@
 import { SubfleetTable } from '../game/OccPanel';
+import { Waterfall } from '../charts/Bars';
 import { RoutesGlance } from '../network/RoutesGlance';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
@@ -63,7 +64,8 @@ import {
 } from '../../engine/economics';
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
-import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
+import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix, PnlWeek } from '../../engine/state';
+import { Sparkline } from '../game/Dashboard';
 import { addMix, emptyMix, localBusinessShare, routeCharacter, type RouteCharacter } from '../../engine/travellerMix';
 import { RouteService } from '../network/RouteService';
 import { TravellerMixBar } from '../components/TravellerMixBar';
@@ -424,6 +426,7 @@ function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline:
           </>
         )}
       </dl>
+      <RouteTrend history={history} routeId={route.id} currency={airline.currency} />
       <div className="toolbar-row">
         <button type="button" className="button" onClick={onEdit}>
           {t('network.edit')}
@@ -854,6 +857,13 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
               ) : (
                 t('network.noCompetition')
               )}
+              {forecast.competitors && forecast.competitors.length > 0 && w && (
+                <FlightShare
+                  mine={w.flights / 2}
+                  mineLabel={airline.iata}
+                  others={forecast.competitors.map((c) => ({ id: c.airlineId, label: airlineName(t, language, c.name), weekly: c.weekly, color: engineWorld?.realAirlines?.byId.get(c.airlineId)?.colors.primary }))}
+                />
+              )}
               {forecast.nearby.length > 0 && (
                 <>
                   <span className="field__label">{t('network.nearbyTitle')}</span>
@@ -926,6 +936,18 @@ function RoutePlanner({ game, airline, route, onDone }: { game: GameState; airli
               <strong>{fmt(contribution)}</strong>
             </dd>
           </dl>
+          <span className="field__label">{t('charts.routeMoney')}</span>
+          <Waterfall
+            label={t('charts.routeMoney')}
+            totalLabel={t('charts.afterAircraft')}
+            format={fmt}
+            steps={[
+              { key: 'revenue', label: t('network.revenue'), value: w.revenue },
+              ...(Object.keys(w.costs) as (keyof typeof w.costs)[]).map((k) => ({ key: k, label: t(`finance.line.${k}`), value: -w.costs[k] })).filter((x) => Math.round(x.value) !== 0),
+              { key: 'aircraft', label: t('charts.aircraftCrews'), value: -forecast.aircraftWeekUsd },
+            ]}
+          />
+          <p className="muted small">{t('charts.routeMoneyNote')}</p>
 
           <span className="field__label">{t('timetable.perFlight')}</span>
           <div className="table-scroll">
@@ -1046,6 +1068,64 @@ export function SlotShortfallNote({
           {requested ? t('slots.requested', { date: when }) : t('slots.request', { date: when })}
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Who flies how often on a route (2026-12-22): one bar split by flights a week each way, yours first in cyan. */
+function FlightShare({ mine, mineLabel, others }: { mine: number; mineLabel: string; others: { id: string; label: string; weekly: number; color?: string }[] }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const all = [{ id: '_me', label: mineLabel, weekly: mine, color: 'var(--cyan)' }, ...[...others].sort((a, b) => b.weekly - a.weekly)];
+  const total = all.reduce((n, x) => n + x.weekly, 0);
+  if (total <= 0) return null;
+  const pct = (n: number) => `${formatNumber(language, (n / total) * 100)} %`;
+  return (
+    <div className="flightshare">
+      <span className="field__label">{t('charts.flightShare')}</span>
+      <span className="flightshare__bar" role="img" aria-label={all.map((x) => `${x.label} ${pct(x.weekly)}`).join(', ')}>
+        {all.map((x) => (
+          <span key={x.id} style={{ width: `${(x.weekly / total) * 100}%`, background: x.color ?? 'var(--text-faint)' }} title={`${x.label}: ${t('network.perWeek', { count: Math.round(x.weekly) })} (${pct(x.weekly)})`} />
+        ))}
+      </span>
+      <span className="small muted">
+        {all.slice(0, 5).map((x, i) => (
+          <span key={x.id}>
+            {i > 0 && ' · '}
+            <span className={x.id === '_me' ? 'text--selected' : undefined}>{x.label}</span> {pct(x.weekly)}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** A route's last 13 weeks (2026-12-22): its result and load factor as two small trend lines. */
+function RouteTrend({ history, routeId, currency }: { history: PnlWeek[]; routeId: string; currency: string }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [hover, setHover] = useState<number | null>(null);
+  const weeks = history.slice(-13);
+  const results = weeks.map((w) => (w.routes[routeId] ? w.routes[routeId]!.revenue - w.routes[routeId]!.directCosts : null));
+  const lfs = weeks.map((w) => (w.routes[routeId] && w.routes[routeId]!.seats > 0 ? w.routes[routeId]!.pax / w.routes[routeId]!.seats : null));
+  if (results.filter((v) => v !== null).length < 3) return null;
+  const i = hover ?? weeks.length - 1;
+  const week = weeks[i]!;
+  return (
+    <div className="route-trend">
+      <div className="dept-figure">
+        <span className="field__label">{t('charts.trendResult')}</span>
+        <span className={`dept-figure__value mono ${(results[i] ?? 0) >= 0 ? 'text--normal' : 'text--warning'}`}>
+          {results[i] === null ? '—' : formatMoney(language, { amount: Math.round(results[i]!), currency })}
+        </span>
+        <Sparkline values={results} hover={hover} onHover={setHover} />
+      </div>
+      <div className="dept-figure">
+        <span className="field__label">{t('network.lfShort')}</span>
+        <span className={`dept-figure__value mono ${lfs[i] === null ? '' : lfClass(lfs[i]!)}`}>{lfs[i] === null ? '—' : `${formatNumber(language, lfs[i]! * 100)} %`}</span>
+        <Sparkline values={lfs} hover={hover} onHover={setHover} />
+      </div>
+      <span className="small muted route-trend__week">{t('charts.trendWeek', { date: formatGameDate(language, toDate(week.start), false) })}</span>
     </div>
   );
 }

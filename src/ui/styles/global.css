@@ -4035,3 +4035,9 @@ span + .wx-possible { margin-left: 4px; }
 .res-line--good { background: var(--green); }
 .res-line--thin { background: var(--amber); }
 .res-line--loss { background: var(--red); }
+.flightshare { display: grid; gap: 4px; margin-top: 8px; }
+.flightshare__bar { display: flex; height: 10px; gap: 2px; border-radius: 3px; overflow: hidden; }
+.flightshare__bar > span { min-width: 2px; }
+.text--selected { color: var(--cyan); }
+.route-trend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
+.route-trend__week { grid-column: 1 / -1; }

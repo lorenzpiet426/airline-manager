@@ -6442,7 +6442,14 @@
     "routesAll": "Show all {{count}} routes",
     "routesFewer": "Show the best and worst only",
     "routesNote": "Green load factor from 75 %, amber from 55 %. A route that loses a little but brings many connecting passengers can still be worth flying.",
-    "brandParts": "What lifted (green) and pulled down (red) your passengers' ratings last week, in points of the brand score (0–100), against what they expect from your kind of airline."
+    "brandParts": "What lifted (green) and pulled down (red) your passengers' ratings last week, in points of the brand score (0–100), against what they expect from your kind of airline.",
+    "routeMoney": "Where the money goes on this route (a week)",
+    "afterAircraft": "After aircraft and crews",
+    "aircraftCrews": "Aircraft and crews",
+    "routeMoneyNote": "Aircraft and crews are what the aircraft cost for the week: they are paid whether or not they fly this route. Head office costs are not shared out.",
+    "flightShare": "Flights a week (each way)",
+    "trendResult": "Result, last 13 weeks",
+    "trendWeek": "Week from {{date}} · hover or tap the lines"
   },
   "calendar": {
     "title": "Fleet calendar: the next 12 months",
