@@ -224,7 +224,6 @@ describe('onboard product', () => {
     airline.mgmt!.heads.product = head;
     airline.mgmt!.delegation.product = 'approve';
     for (let i = 0; i < 3; i++) groundReview(state, world, airline, head);
-    process.stderr.write('GR ' + JSON.stringify(airline.mgmt!.proposals.filter((x) => x.dept === 'product').map((p) => [p.params, p.forecastUsd])) + '\n');
     for (const p of airline.mgmt!.proposals.filter((x) => x.dept === 'product')) expect(p.kind).toBe('groundChange');
     expect(airline.service?.ground).toBeUndefined();
   }, slow(60_000));
