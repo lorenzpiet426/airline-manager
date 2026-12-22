@@ -1,5 +1,7 @@
 // Week in review (2026-12-13): a newspaper-style page about the last game week — the result and why it changed, what
 // to look at, decisions taken or turning out, rivals' moves and world events. Opens after each week (Settings).
+import { Waterfall } from '../charts/Bars';
+import { GROUP_ORDER, groupCost } from '../charts/money';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { convert, money } from '../../engine/money';
@@ -97,6 +99,24 @@ export function WeekReviewScreen() {
           </a>
         </div>
       </Panel>
+
+      {(() => {
+        const week = game.finance[airline.id]?.history[review.index];
+        if (!week) return null;
+        return (
+          <Panel title={t('charts.whereMoneyWeek')} code="FLOW">
+            <Waterfall
+              label={t('charts.whereMoneyWeek')}
+              totalLabel={t('finance.result')}
+              format={fmt}
+              steps={[
+                { key: 'revenue', label: t('finance.line.revenue'), value: week.lines.revenue },
+                ...GROUP_ORDER.map((g) => ({ key: g, label: t(`charts.group.${g}`), value: -groupCost(week.lines, g) })).filter((x) => Math.round(x.value) !== 0),
+              ]}
+            />
+          </Panel>
+        );
+      })()}
 
       <Panel title={t('week.whyTitle')} code="WHY">
         {review.causes.length === 0 ? <p className="muted">{t('week.whyNone')}</p> : <Causes causes={review.causes.slice(0, 6)} signed={signed} fmt={fmt} />}

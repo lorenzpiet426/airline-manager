@@ -2083,6 +2083,10 @@ education", forbid making the data available to others (§3 iii) and require a w
   "What this department decides", `Figures` with `Sparkline` tiles, Inbox and TrackRecord filtered); overview =
   Inbox, `DepartmentGrid` (hit rate chip from revealed forecasts), Ask, meeting, track record with `ForecastBars`.
   Texts `dept.*` (EN/DE), management help guide.
+- Charts step 2 (money): `src/ui/charts/money.ts` (`COST_GROUPS` eight groups, `groupCost`, `cashWeeks`), `Waterfall` in
+  Bars.tsx; Finance: cash cushion (`HaveNeed`, weeks of cash costs vs 13), "Where the money went" waterfall for the
+  chosen period, "Costs over time" tiles (last 13 completed periods, share of revenue); the week in review has the
+  week's waterfall. Texts `charts.*`.
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

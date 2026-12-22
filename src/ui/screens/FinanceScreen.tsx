@@ -10,9 +10,12 @@ import { Segmented } from '../components/Segmented';
 import { usePlayer } from '../game/usePlayer';
 import { ResultChart, type ChartPeriod } from '../components/ResultChart';
 import { lfClass } from './NetworkScreen';
+import { HaveNeed, Waterfall } from '../charts/Bars';
+import { GROUP_ORDER, cashWeeks, groupCost } from '../charts/money';
+import { Sparkline } from '../game/Dashboard';
 import { useGameWorld } from '../game/useEngineWorld';
 import { sumPeriods, type PnlPeriod } from '../../engine/finance';
-import { pnlCosts, type Airline, type AirlineFinance, type GameState, type PnlLines } from '../../engine/state';
+import { pnlCosts, type Airline, type AirlineFinance, type GameState, type PnlLines, type PnlWeek } from '../../engine/state';
 import { MINUTES_PER_DAY, simTime, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
@@ -123,6 +126,7 @@ export function FinanceScreen() {
           <span className={`bignum mono ${airline.cash.amount < 0 ? 'text--warning' : 'text--normal'}`}>
             {formatMoney(language, airline.cash, false)}
           </span>
+          <CashRunway cash={airline.cash.amount} history={fin.history} />
           <p className="muted small">{t('finance.cashNote')}</p>
         </Panel>
         <CashMovements game={game} airline={airline} />
@@ -151,6 +155,8 @@ export function FinanceScreen() {
       </Panel>
 
       {selected && periodDetail({ period: selected, previous, currency: airline.currency, iata: airline.iata, m })}
+
+      <CostTrends periods={periods} currency={airline.currency} granularity={granularity} />
 
       <BalanceAndLoans game={game} airline={airline} />
       <HedgingPanel game={game} airline={airline} />
@@ -206,6 +212,19 @@ export function FinanceScreen() {
               {t('finance.vsPrevious', { change: `${change >= 0 ? '+' : '−'}${m(Math.abs(change))}`, period: previous.label })}
             </p>
           )}
+        </Panel>
+
+        <Panel title={t('charts.whereMoney')} code="FLOW" className="panel--wide">
+          <p className="muted small">{t('charts.whereMoneyIntro')}</p>
+          <Waterfall
+            label={t('charts.whereMoney')}
+            totalLabel={t('finance.result')}
+            format={m}
+            steps={[
+              { key: 'revenue', label: t('finance.line.revenue'), value: lines.revenue },
+              ...GROUP_ORDER.map((g) => ({ key: g, label: t(`charts.group.${g}`), value: -groupCost(lines, g) })).filter((x) => Math.round(x.value) !== 0),
+            ]}
+          />
         </Panel>
 
         <div className="grid">
@@ -320,5 +339,56 @@ function CashMovements({ game, airline }: { game: GameState; airline: Airline })
       )}
       <p className="muted small">{t('finance.movementsNote')}</p>
     </Panel>
+  );
+}
+
+/** How many weeks of costs the cash would pay for, against the usual cushion of 13 weeks (3 months). */
+function CashRunway({ cash, history }: { cash: number; history: PnlWeek[] }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const weeks = cashWeeks(cash, history);
+  if (weeks === null) return null;
+  const shown = Math.max(0, weeks);
+  return (
+    <div className="cash-runway">
+      <span className="field__label">{t('charts.runway')}</span>
+      <HaveNeed have={Math.min(shown, 52)} need={13} text={t('charts.runwayValue', { weeks: formatNumber(language, Math.min(shown, 999)) })} label={t('charts.runway')} />
+    </div>
+  );
+}
+
+/** Each cost group over the periods shown (the last 13), as small trend lines. */
+function CostTrends({ periods, currency, granularity }: { periods: Period[]; currency: string; granularity: Granularity }) {
+  const { t } = useTranslation();
+  const last = periods.filter((p) => !p.partial).slice(-13);
+  if (last.length < 2) return null;
+  return (
+    <Panel title={t('charts.costTrends')} code={t(`finance.granularity.${granularity}`)} className="panel--wide">
+      <p className="muted small">{t('charts.costTrendsIntro')}</p>
+      <div className="cost-trends">
+        {GROUP_ORDER.map((g) => (
+          <CostTile key={g} label={t(`charts.group.${g}`)} values={last.map((p) => groupCost(p.data.lines, g))} labels={last.map((p) => p.label)} revenue={last.map((p) => p.data.lines.revenue)} currency={currency} />
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function CostTile({ label, values, labels, revenue, currency }: { label: string; values: number[]; labels: string[]; revenue: number[]; currency: string }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [hover, setHover] = useState<number | null>(null);
+  if (values.every((v) => Math.round(v) === 0)) return null;
+  const i = hover ?? values.length - 1;
+  const share = revenue[i]! > 0 ? values[i]! / revenue[i]! : null;
+  return (
+    <div className="dept-figure">
+      <span className="field__label">{label}</span>
+      <span className="dept-figure__value mono">{formatMoney(language, { amount: Math.round(values[i]!), currency })}</span>
+      <span className="small muted">
+        {share !== null ? t('charts.ofRevenue', { pct: formatNumber(language, share * 100, 1) }) : ''} · {labels[i]}
+      </span>
+      <Sparkline values={values} hover={hover} onHover={setHover} />
+    </div>
   );
 }

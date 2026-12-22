@@ -3989,3 +3989,8 @@ span + .wx-possible { margin-left: 4px; }
 .dept-figures { display: grid; gap: 12px 20px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .dept-figure { display: flex; flex-direction: column; gap: 2px; }
 .dept-figure__value { font-size: 1.25rem; }
+.waterfall__bar--revenue { background: var(--cyan); }
+.waterfall__total { border-top: 1px solid var(--line); padding-top: 4px; }
+.cost-trends { display: grid; gap: 12px 20px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.waterfall .dbars__row { grid-template-columns: minmax(8rem, 20rem) 1fr auto; }
+.cash-runway { margin: 8px 0; }

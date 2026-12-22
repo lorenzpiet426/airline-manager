@@ -6410,5 +6410,25 @@
       "perBlockHour": "Crewkosten pro Blockstunde",
       "interest": "Zinsen und Absicherung"
     }
+  },
+  "charts": {
+    "whereMoney": "Wohin das Geld ging",
+    "whereMoneyWeek": "Wohin das Geld diese Woche ging",
+    "whereMoneyIntro": "Vom Umsatz (blau) nimmt sich jede Kostenart ihr Stück (rot), bis das Ergebnis übrig bleibt (grün Gewinn, rot Verlust).",
+    "group": {
+      "fuel": "Treibstoff",
+      "crew": "Crews",
+      "aircraft": "Flugzeuge (Leasing, Abschreibung, Wartung)",
+      "airports": "Flughäfen, Abfertigung, Flugsicherung, Klima",
+      "sales": "Vertrieb, Service und Vielfliegerprogramm",
+      "disruption": "Entschädigung und Betreuung",
+      "overhead": "Verwaltung",
+      "finance": "Zinsen, Absicherung, andere Airlines"
+    },
+    "runway": "Geldpolster",
+    "runwayValue": "≈ {{weeks}} Wochen Kosten · üblich 13",
+    "costTrends": "Kosten im Zeitverlauf",
+    "costTrendsIntro": "Jede Kostenart in den letzten abgeschlossenen Perioden; über eine Linie fahren oder tippen zeigt eine Periode. Der Anteil am Umsatz zeigt, ob eine Kostenart schneller wuchs als dein Geschäft.",
+    "ofRevenue": "{{pct}} % des Umsatzes"
   }
 }

@@ -94,3 +94,52 @@ export function HaveNeed({ have, need, text, label }: { have: number; need: numb
     </span>
   );
 }
+
+export interface WaterStep {
+  key: string;
+  label: string;
+  /** Revenue positive, costs negative; the total row is worked out. */
+  value: number;
+}
+
+/**
+ * From revenue to result, one row per step: revenue as a bar from zero, each cost as a red piece taken off what is
+ * left, the result as a bar from zero (green profit, red loss). Income among the costs (negative costs) shows green.
+ */
+export function Waterfall({ steps, totalLabel, format, label }: { steps: WaterStep[]; totalLabel: string; format: (n: number) => string; label: string }) {
+  let run = 0;
+  const rows = steps.map((s) => {
+    const from = run;
+    run += s.value;
+    return { ...s, from, to: run };
+  });
+  const total = run;
+  const lo = Math.min(0, ...rows.map((r) => Math.min(r.from, r.to)));
+  const hi = Math.max(1e-9, ...rows.map((r) => Math.max(r.from, r.to)));
+  const pos = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  const bar = (a: number, b: number, cls: string) => (
+    <span className={`dbars__bar ${cls}`} style={{ left: `${pos(Math.min(a, b))}%`, width: `${Math.max(0.6, pos(Math.max(a, b)) - pos(Math.min(a, b)))}%` }} />
+  );
+  return (
+    <ul className="dbars waterfall" aria-label={label}>
+      {rows.map((r, i) => (
+        <li key={r.key} className="dbars__row">
+          <span className="dbars__label">{r.label}</span>
+          <span className="dbars__track">
+            {lo < 0 && <span className="dbars__zero" style={{ left: `${pos(0)}%` }} />}
+            {bar(r.from, r.to, i === 0 ? 'waterfall__bar--revenue' : r.value <= 0 ? 'dbars__bar--bad' : 'dbars__bar--good')}
+          </span>
+          <span className={`dbars__value mono ${i === 0 ? '' : r.value <= 0 ? 'muted' : 'text--normal'}`}>{i === 0 ? format(r.value) : `${r.value <= 0 ? '−' : '+'} ${format(Math.abs(r.value))}`}</span>
+        </li>
+      ))}
+      <li className="dbars__row waterfall__total">
+        <strong className="dbars__label">{totalLabel}</strong>
+        <span className="dbars__track">
+          {lo < 0 && <span className="dbars__zero" style={{ left: `${pos(0)}%` }} />}
+          {bar(0, total, total >= 0 ? 'dbars__bar--good' : 'dbars__bar--bad')}
+        </span>
+        <strong className={`dbars__value mono ${total >= 0 ? 'text--normal' : 'text--warning'}`}>{format(total)}</strong>
+      </li>
+    </ul>
+  );
+}

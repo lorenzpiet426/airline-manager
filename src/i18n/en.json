@@ -6410,5 +6410,25 @@
       "perBlockHour": "Crew cost per block hour",
       "interest": "Interest and hedging"
     }
+  },
+  "charts": {
+    "whereMoney": "Where the money went",
+    "whereMoneyWeek": "Where the money went this week",
+    "whereMoneyIntro": "From revenue (blue) each kind of cost takes its piece (red) until the result is left (green profit, red loss).",
+    "group": {
+      "fuel": "Fuel",
+      "crew": "Crews",
+      "aircraft": "Aircraft (leases, write-offs, maintenance)",
+      "airports": "Airports, handling, air traffic control, climate",
+      "sales": "Sales, service and loyalty",
+      "disruption": "Compensation and care",
+      "overhead": "Head office",
+      "finance": "Interest, hedging, other airlines"
+    },
+    "runway": "Cash cushion",
+    "runwayValue": "≈ {{weeks}} weeks of costs · usual 13",
+    "costTrends": "Costs over time",
+    "costTrendsIntro": "Each kind of cost in the last completed periods; hover or tap a line for a period. The share of revenue tells whether a cost grew faster than your business.",
+    "ofRevenue": "{{pct}} % of revenue"
   }
 }
