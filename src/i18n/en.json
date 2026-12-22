@@ -135,7 +135,14 @@
     "legendRoutes": "routes",
     "legendAirborne": "in the air",
     "showing_one": "{{name}}: {{count}} route",
-    "showing_other": "{{name}}: {{count}} routes"
+    "showing_other": "{{name}}: {{count}} routes",
+    "results": "Results",
+    "result": {
+      "good": "10 %+ margin",
+      "thin": "0–10 %",
+      "loss": "loss"
+    },
+    "resultWidth": "last week · thicker = more passengers"
   },
   "airport": {
     "size": {

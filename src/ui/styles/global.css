@@ -4029,3 +4029,9 @@ span + .wx-possible { margin-left: 4px; }
   .calendar__month { font-size: 0; }
   .calendar__month::first-letter { font-size: 0.62rem; }
 }
+/* Routes by result on the map (2026-12-22). */
+.mapview__wxlegend + .mapview__wxlegend, .mapview__reslegend + .mapview__wxlegend { bottom: 88px; }
+.res-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; }
+.res-line--good { background: var(--green); }
+.res-line--thin { background: var(--amber); }
+.res-line--loss { background: var(--red); }

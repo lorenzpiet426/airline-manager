@@ -32,7 +32,7 @@ export default function MapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const game = useGame();
-  const ownOverlay = useNetworkOverlay(game, useEngineWorld());
+  const ownOverlay = useNetworkOverlay(game, useEngineWorld(), settings.mapResults);
   // "Show network on the map" from an airline page: #/map?airline=AUA
   const shownId = useRouteParam('airline');
   const real = useRealAirlines();
@@ -119,6 +119,17 @@ export default function MapScreen() {
             >
               {t('weather.mapLayer')}
             </button>
+            {game && (
+              <button
+                type="button"
+                className="map-button"
+                onClick={() => updateSettings({ mapResults: !settings.mapResults })}
+                aria-pressed={settings.mapResults}
+                title={t('map.results')}
+              >
+                {t('map.results')}
+              </button>
+            )}
           </div>
         )}
 
@@ -129,6 +140,17 @@ export default function MapScreen() {
             <a href={hrefFor('map')} className="muted small">
               {t('common.close')}
             </a>
+          </div>
+        )}
+
+        {settings.mapResults && game && !selected && (
+          <div className="mapview__wxlegend mapview__reslegend small">
+            {(['good', 'thin', 'loss'] as const).map((k) => (
+              <span key={k}>
+                <span className={`res-line res-line--${k}`} /> {t(`map.result.${k}`)}
+              </span>
+            ))}
+            <span className="muted">{t('map.resultWidth')}</span>
           </div>
         )}
 

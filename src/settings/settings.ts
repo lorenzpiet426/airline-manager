@@ -13,6 +13,8 @@ export interface Settings {
   mapProjection: MapProjection;
   /** Today's weather drawn on the map (detailed weather, 2026-12-12). */
   mapWeather: boolean;
+  /** Your routes on the map coloured by last week's result (2026-12-22). */
+  mapResults: boolean;
   /** The week in review opens after each game week (2026-12-13). */
   weekReview: boolean;
   /** Turn-based "play on" (2026-12-19): what stops the game, and the most weeks it runs. */
@@ -31,6 +33,7 @@ function defaultSettings(): Settings {
     theme: 'system',
     mapProjection: 'mercator',
     mapWeather: false,
+    mapResults: false,
     weekReview: true,
     playStops: [...DEFAULT_STOPS],
     playWeeks: DEFAULT_PLAY_WEEKS,

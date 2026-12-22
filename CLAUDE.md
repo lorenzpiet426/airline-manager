@@ -2095,6 +2095,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   grounded / winter, red mark at the lease end; filter by type; texts `calendar.*`); Crews table cells get a thin
   have-vs-need bar (`MiniHaveNeed`). Product overview: what lifts and pulls down the brand as diverging bars
   (`brandDrags`, `charts.brandParts`). Graphics plan finished.
+- Map "Results" button (setting `mapResults`): your routes coloured by last week's margin (green ≥ 10 %, amber 0–10 %,
+  red loss, grey none) and thicker for more passengers (`tone`/`w` properties from `useNetworkOverlay(…, byResult)`,
+  `routeColor`/`routeWidth` in mapStyle.ts).
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

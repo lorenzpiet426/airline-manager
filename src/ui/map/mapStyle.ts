@@ -11,6 +11,18 @@ const LABEL_FONT = ['Noto Sans Regular'];
 /** Reads a colour token from tokens.css (so the map follows the dark/light theme). */
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+/**
+ * Your routes (2026-12-22): cyan, or with "Results" on, by last week's result (property `tone`: good/thin/loss/none)
+ * and thicker for more passengers (property `w`, 0…1).
+ */
+function routeColor(): ExpressionSpecification {
+  return ['match', ['coalesce', ['get', 'tone'], ''], 'good', token('--green'), 'thin', token('--amber'), 'loss', token('--red'), 'none', token('--text-faint'), token('--cyan')];
+}
+function routeWidth(): ExpressionSpecification {
+  const w: ExpressionSpecification = ['coalesce', ['get', 'w'], 0.35];
+  return ['interpolate', ['linear'], ['zoom'], 1, ['+', 0.6, ['*', 1.6, w]], 6, ['+', 1.5, ['*', 4, w]]];
+}
+
 function graticule(stepDeg: number): FeatureCollection {
   const features: FeatureCollection['features'] = [];
   for (let lon = -180; lon <= 180; lon += stepDeg) {
@@ -86,7 +98,7 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
         type: 'line',
         source: 'routes',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': token('--cyan'), 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1, 6, 2.5], 'line-opacity': 0.75 },
+        paint: { 'line-color': routeColor(), 'line-width': routeWidth(), 'line-opacity': 0.75 },
       },
       {
         id: 'airports',
@@ -200,7 +212,7 @@ export function applyThemeColors(map: MapLibreMap) {
   map.setPaintProperty('borders', 'line-color', token('--map-border'));
   map.setPaintProperty('airports', 'circle-color', sizeValue(token('--map-airport-large'), token('--map-airport'), token('--map-airport')));
   map.setPaintProperty('airport-selected', 'circle-stroke-color', token('--cyan'));
-  map.setPaintProperty('routes', 'line-color', token('--cyan'));
+  map.setPaintProperty('routes', 'line-color', routeColor());
   map.setPaintProperty('planes', 'icon-halo-color', token('--map-label-halo'));
   map.setPaintProperty('plane-labels', 'text-color', token('--cyan'));
   map.setPaintProperty('plane-labels', 'text-halo-color', token('--map-label-halo'));

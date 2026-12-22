@@ -25,27 +25,38 @@ export function unwrap(points: { lat: number; lon: number }[]): [number, number]
 }
 
 /** Your routes as great-circle lines plus every aircraft that is airborne right now. */
-export function useNetworkOverlay(game: GameState | null, world: EngineWorld | null): MapOverlay | null {
+export function useNetworkOverlay(game: GameState | null, world: EngineWorld | null, byResult = false): MapOverlay | null {
   const airlineId = game ? playerAirlineId(game) : null;
   const airline = game && airlineId ? game.airlines[airlineId] : undefined;
   // Only rebuild lines and timetables when routes change, not on every clock tick.
   const routeKey = game
     ? JSON.stringify(Object.values(game.routes).map((r) => [r.id, r.destinationId, r.aircraftId, r.frequency, r.flightNumber]))
     : '';
+  const lastWeek = game && airlineId ? game.finance[airlineId]?.history.at(-1) : undefined;
 
   const network = useMemo(() => {
     if (!game || !world || !airlineId) return null;
     const routes = Object.values(game.routes).filter((r) => r.airlineId === airlineId);
+    // With "Results" on: colour by last week's result per passenger-seat (good / thin margin / loss), width by passengers.
+    const stats = byResult ? lastWeek?.routes : undefined;
+    const maxPax = Math.max(1, ...routes.map((r) => stats?.[r.id]?.pax ?? 0));
+    const look = (id: string): Record<string, string | number> => {
+      if (!stats) return {};
+      const st = stats[id];
+      if (!st || st.revenue <= 0) return { tone: 'none', w: 0.1 };
+      const margin = (st.revenue - st.directCosts) / st.revenue;
+      return { tone: margin < 0 ? 'loss' : margin < 0.1 ? 'thin' : 'good', w: Math.sqrt(st.pax / maxPax) };
+    };
     const lines: Feature<LineString>[] = routes.flatMap((r) => {
       const from = world.airportById.get(r.originId);
       const to = world.airportById.get(r.destinationId);
       if (!from || !to) return [];
-      return [{ type: 'Feature', properties: { id: r.id }, geometry: { type: 'LineString', coordinates: unwrap(greatCirclePoints(from, to, 50)) } }];
+      return [{ type: 'Feature', properties: { id: r.id, ...look(r.id) }, geometry: { type: 'LineString', coordinates: unwrap(greatCirclePoints(from, to, 50)) } }];
     });
     const aircraftIds = [...new Set(routes.map((r) => r.aircraftId))];
     return { lines, legs: aircraftIds.map((id) => weeklyLegs(game, world, id)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeKey, world, airlineId]);
+  }, [routeKey, world, airlineId, byResult, lastWeek]);
 
   // Today's and yesterday's flights as they really go (delays, diversions, cancellations; Phase 9.1).
   const ops = game?.ops;
