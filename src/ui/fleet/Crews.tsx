@@ -164,6 +164,7 @@ function StationPanel({
       <span className={needed !== undefined && have < needed ? 'text--caution' : undefined}>{formatNumber(language, have)}</span>
       {needed !== undefined && <span className="muted"> / {formatNumber(language, needed)}</span>}
       {training > 0 && <span className="muted small"> +{training}</span>}
+      {needed !== undefined && needed > 0 && <MiniHaveNeed have={have} need={needed} />}
     </td>
   );
 
@@ -326,5 +327,17 @@ function StationPanel({
         </>
       )}
     </Panel>
+  );
+}
+
+/** A thin bar under a crew count (2026-12-22): what you have, with a line where the timetable's need is. */
+function MiniHaveNeed({ have, need }: { have: number; need: number }) {
+  const max = Math.max(1, have, need) * 1.08;
+  const tone = have >= need ? 'hn__bar--ok' : have >= need * 0.94 ? 'hn__bar--caution' : 'hn__bar--short';
+  return (
+    <span className="hn__track hn__track--mini" aria-hidden="true">
+      <span className={`hn__bar ${tone}`} style={{ width: `${(have / max) * 100}%` }} />
+      <span className="hn__need" style={{ left: `${(need / max) * 100}%` }} />
+    </span>
   );
 }

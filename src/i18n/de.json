@@ -6435,5 +6435,35 @@
     "routesAll": "Alle {{count}} Strecken zeigen",
     "routesFewer": "Nur die besten und schlechtesten",
     "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen."
+  },
+  "calendar": {
+    "title": "Flottenkalender: die nächsten 12 Monate",
+    "intro": "Eine Zeile pro Flugzeug. Über ein Stück fahren oder tippen zeigt seine Daten. Flugzeuge ohne Flüge (gelb gestreift) kosten Miete, ohne zu verdienen; schwere Checks (gelb) und Werftaufenthalte (magenta) nehmen ein Flugzeug weg; eine rote Marke zeigt das Leasingende.",
+    "type": "Flugzeuge",
+    "allTypes": "Alle Typen ({{count}})",
+    "leaseEnds": "Leasingende",
+    "leaseEndsOn": "Leasingende {{date}}",
+    "kind": {
+      "flying": "fliegt",
+      "idle": "keine Flüge",
+      "spare": "Reserve",
+      "coming": "unterwegs zu dir",
+      "check": "Check",
+      "shop": "Umbau, Lackierung, Umrüstung",
+      "down": "am Boden",
+      "winter": "Winter: abgestellt oder untervermietet"
+    },
+    "arrives": "kommt am {{date}}",
+    "check": "{{kind}}-Check bis {{date}}",
+    "plannedCheck": "{{kind}}-Check geplant ab {{from}} (≈ {{days}} Tage)",
+    "aog": "defekt bis {{date}}",
+    "grounded": "von der Behörde gesperrt oder Triebwerksprüfung",
+    "refit": "Kabinenumbau bis {{date}}",
+    "paint": "Lackierung bis {{date}}",
+    "conversion": "Frachterumbau {{from}} – {{date}}",
+    "winter": {
+      "park": "im Winter abgestellt {{from}} – {{date}}",
+      "sublease": "im Winter untervermietet {{from}} – {{date}}"
+    }
   }
 }

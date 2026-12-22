@@ -4001,3 +4001,31 @@ span + .wx-possible { margin-left: 4px; }
   .dbars--extra .dbars__row { grid-template-columns: 4.5rem 1fr auto; }
   .dbars--extra .sharebar { grid-column: 2 / 4; }
 }
+/* Fleet calendar (2026-12-22). */
+.calendar { display: grid; gap: 2px; max-height: 32rem; overflow-y: auto; }
+.calendar__row { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 8px; min-height: 14px; }
+.calendar__row--head { position: sticky; top: 0; z-index: 1; background: var(--panel); min-height: 18px; }
+.calendar__track { position: relative; height: 12px; border-radius: 2px; }
+.calendar__row--head .calendar__track { height: 16px; }
+.calendar__month { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.68rem; color: var(--text-faint); white-space: nowrap; }
+.calendar__line { position: absolute; top: -1px; bottom: -1px; width: 1px; background: var(--line); }
+.calendar__group { margin-top: 6px; }
+.calendar__piece { position: absolute; top: 1px; bottom: 1px; border-radius: 2px; }
+.calendar__piece--flying { background: color-mix(in srgb, var(--green) 45%, transparent); }
+.calendar__piece--idle { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--amber) 55%, transparent) 0 3px, transparent 3px 6px); }
+.calendar__piece--spare { background: color-mix(in srgb, var(--cyan) 35%, transparent); }
+.calendar__piece--coming { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text-faint) 60%, transparent) 0 3px, transparent 3px 6px); }
+.calendar__piece--check { background: var(--amber); }
+.calendar__piece--shop { background: var(--magenta); }
+.calendar__piece--down { background: var(--red); }
+.calendar__piece--winter { background: color-mix(in srgb, var(--cls-j) 70%, transparent); }
+.calendar__lease { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--red); border-radius: 1px; }
+.calendar__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-dim); }
+.calendar__key { display: inline-block; width: 14px; height: 9px; border-radius: 2px; vertical-align: middle; position: relative; }
+.calendar__key--lease { width: 3px; background: var(--red); }
+.hn__track--mini { display: block; height: 4px; margin-top: 3px; min-width: 3rem; margin-left: auto; }
+@media (max-width: 560px) {
+  .calendar__row { grid-template-columns: 4.2rem 1fr; gap: 4px; }
+  .calendar__month { font-size: 0; }
+  .calendar__month::first-letter { font-size: 0.62rem; }
+}

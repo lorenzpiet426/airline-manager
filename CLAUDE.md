@@ -2090,6 +2090,10 @@ education", forbid making the data available to others (§3 iii) and require a w
 - Charts step 3 (routes): `src/ui/network/RoutesGlance.tsx` on the Routes screen (last week's result per route as
   diverging bars, best to worst, the 8 best and 8 worst until "show all", with a load-factor `ShareBar`; follows the
   route-type filter). `DivergingBars` rows take an `extra` column.
+- Charts step 4 (fleet and crews): `src/ui/fleet/FleetCalendar.tsx` on My fleet (one line per aircraft over 12 months:
+  flying / no flights / spare / on its way / checks (planned ones with `checkQuote` days) / refit, paint, conversion /
+  grounded / winter, red mark at the lease end; filter by type; texts `calendar.*`); Crews table cells get a thin
+  have-vs-need bar (`MiniHaveNeed`). Graphics plan finished.
 
 ### 2026-12-22 — Session 154 (Product screen) ✅
 - `src/ui/screens/ProductScreen.tsx` (route `product`, icon `seat`, tabs `?tab=overview|cabins|onboard|ground|routes`);

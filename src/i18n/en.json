@@ -6435,5 +6435,35 @@
     "routesAll": "Show all {{count}} routes",
     "routesFewer": "Show the best and worst only",
     "routesNote": "Green load factor from 75 %, amber from 55 %. A route that loses a little but brings many connecting passengers can still be worth flying."
+  },
+  "calendar": {
+    "title": "Fleet calendar: the next 12 months",
+    "intro": "One line per aircraft. Hover or tap a piece for its dates. Idle aircraft (striped amber) cost rent without earning; heavy checks (amber) and shop visits (magenta) take an aircraft away; a red mark is where its lease ends.",
+    "type": "Aircraft",
+    "allTypes": "All types ({{count}})",
+    "leaseEnds": "lease ends",
+    "leaseEndsOn": "lease ends {{date}}",
+    "kind": {
+      "flying": "flying",
+      "idle": "no flights",
+      "spare": "spare",
+      "coming": "on its way",
+      "check": "check",
+      "shop": "refit, paint, conversion",
+      "down": "grounded",
+      "winter": "winter: parked or sub-leased"
+    },
+    "arrives": "arrives {{date}}",
+    "check": "{{kind}}-check until {{date}}",
+    "plannedCheck": "{{kind}}-check planned from {{from}} (≈ {{days}} days)",
+    "aog": "broken down until {{date}}",
+    "grounded": "grounded by the authorities or for an engine inspection",
+    "refit": "cabin refit until {{date}}",
+    "paint": "paint shop until {{date}}",
+    "conversion": "freighter conversion {{from}} – {{date}}",
+    "winter": {
+      "park": "parked for the winter {{from}} – {{date}}",
+      "sublease": "sub-leased for the winter {{from}} – {{date}}"
+    }
   }
 }
