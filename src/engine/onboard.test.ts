@@ -15,6 +15,9 @@ import { createGame } from './game';
 import { ensureMgmt, routeOutlook } from './managers';
 import { onboardReview, routeServiceReview } from './product';
 import { fitQuote, onboardOf, productDelta, targetHardware, typicalHardware } from './onboard';
+import { trialSales } from './bookings';
+import { PRESETS } from '../data/businessModels';
+import { groundReview } from './product';
 import { buildRealAirlines } from './realAirlines';
 import type { Aircraft, GameState, Manager } from './state';
 import { MINUTES_PER_DAY, simTime } from './time';
@@ -167,5 +170,62 @@ describe('onboard product', () => {
     for (const p of airline.mgmt!.proposals.filter((x) => x.kind === 'routeService')) expect((p.command as { payload: { routeId: string } }).payload.routeId).toBe(jfk.id);
     expect(jfk.service).toBeUndefined();
     expect(airline.mgmt!.reviewed[`rs|${jfk.id}`]).toBe(state.time);
+  }, slow(60_000));
+
+  it('ground and travel extras (2026-12-22): typical changes nothing, more earns points and costs, selling earns money', () => {
+    const { state, airlineId } = startup();
+    const airline = state.airlines[airlineId]!;
+    const a321 = getAircraftType('A21N');
+    const ctx = () => onboardOf(state, airline).onboard!;
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'J', 900, 0)).toEqual({ points: 0, costPerPaxUsd: 0, revenuePerPaxUsd: 0 });
+    // Fast track for economy too: points and a cost; lounge visits sold to economy: money.
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'fastTrack', cls: 'Y', mode: 'included' } } as never).ok).toBe(true);
+    const ft = productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0);
+    expect(ft.points).toBeGreaterThan(0);
+    expect(ft.costPerPaxUsd).toBeGreaterThan(0);
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'lounge', cls: 'Y', mode: 'sold' } } as never).ok).toBe(true);
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'Y', 900, 0).revenuePerPaxUsd).toBeGreaterThan(0);
+    // No fast track in business at a network airline: missed more than it is worth when added.
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'fastTrack', cls: 'J', mode: 'none' } } as never).ok).toBe(true);
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'J', 900, 0).points).toBeLessThan(-2);
+    // A chauffeur for business on a long flight; nonsense refused.
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'chauffeur', cls: 'J', mode: 'included' } } as never).ok).toBe(true);
+    expect(productDelta(ctx(), { typeId: 'B789' }, getAircraftType('B789'), 'J', 9000, 1).costPerPaxUsd).toBeGreaterThan(100);
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'chauffeur', cls: 'Y', mode: 'included' } } as never).ok).toBe(false);
+    expect(applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra: 'lounge', cls: 'J', mode: 'sold' } } as never).ok).toBe(false);
+    // Back to typical.
+    for (const [extra, cls] of [['fastTrack', 'Y'], ['lounge', 'Y'], ['fastTrack', 'J'], ['chauffeur', 'J']] as const) applyCommand(state, world, { type: 'SetGround', airlineId, payload: { extra, cls, mode: null } } as never);
+    expect(productDelta(ctx(), { typeId: 'A21N' }, a321, 'J', 900, 0)).toEqual({ points: 0, costPerPaxUsd: 0, revenuePerPaxUsd: 0 });
+  });
+
+  it('bag per fare (2026-12-22): at an airline charging for bags, a fare with the bag included sells more; the head of product looks at the ground extras', () => {
+    const { state, airlineId } = startup();
+    const airline = state.airlines[airlineId]!;
+    airline.business = { model: 'lowcost', levers: { ...PRESETS.lowcost }, pending: [] };
+    const a = addAircraft(state, airlineId, 'N1', 'A21N', 'twoShort');
+    a.cabin = [{ cls: 'Y', product: 'economy', pitch: 29, seats: 220 }];
+    a.seats = 220;
+    const opened = applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId: 'LEPA', aircraftId: 'N1', frequency: 7, fareFactor: 1 } } as never) as { ok: boolean; id: string };
+    expect(opened.ok).toBe(true);
+    const route = state.routes[opened.id]!;
+    state.time += 7 * DAY;
+    const one = (bag?: 'included' | 'paid') => [{ id: 'basic', name: 'Basic', factor: 1, flexible: false, closeDays: 0, share: null, ...(bag ? { bag } : {}) }];
+    const plain = trialSales(state, world, route, 'Y', { buckets: one() });
+    const withBag = trialSales(state, world, route, 'Y', { buckets: one('included') });
+    expect(withBag.pax).toBeGreaterThan(plain.pax);
+    // The bucket editor's rule is kept; nonsense refused.
+    expect(applyCommand(state, world, { type: 'SetFareBuckets', airlineId, payload: { cls: 'Y', buckets: one('included') } } as never).ok).toBe(true);
+    expect(airline.fares?.Y?.[0]?.bag).toBe('included');
+    expect(applyCommand(state, world, { type: 'SetFareBuckets', airlineId, payload: { cls: 'Y', buckets: [{ ...one()[0]!, bag: 'maybe' }] } } as never).ok).toBe(false);
+    // The head of product: proposals (if any) are ground changes, and trying them left the settings as they were.
+    state.finance[airlineId] = { ...(state.finance[airlineId] as object), history: [{ routes: { [route.id]: { pax: 2500, classes: { Y: { pax: 2500, seats: 3080 } } } } } as never] } as never;
+    ensureMgmt(state, world);
+    const head: Manager = { id: 'P1', dept: 'product', name: 'Test Head', skill: 5, experience: 10, specialty: null, salaryUsd: 150_000, hiredAt: state.time };
+    airline.mgmt!.heads.product = head;
+    airline.mgmt!.delegation.product = 'approve';
+    for (let i = 0; i < 3; i++) groundReview(state, world, airline, head);
+    process.stderr.write('GR ' + JSON.stringify(airline.mgmt!.proposals.filter((x) => x.dept === 'product').map((p) => [p.params, p.forecastUsd])) + '\n');
+    for (const p of airline.mgmt!.proposals.filter((x) => x.dept === 'product')) expect(p.kind).toBe('groundChange');
+    expect(airline.service?.ground).toBeUndefined();
   }, slow(60_000));
 });

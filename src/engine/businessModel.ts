@@ -126,6 +126,26 @@ export function modelContext(state: GameState, world: EngineWorld, airline: Airl
   };
 }
 
+/**
+ * What a passenger's checked bag is worth on average (US$ of the day; 2026-12-22): the bag share of the extras an
+ * average passenger buys (most take none, some pay the fee). A fare bucket with another bag rule than the airline's
+ * moves its passengers' extras by this much, and travellers compare it as part of the price.
+ */
+export function bagValueUsd(state: GameState, airline: Airline | undefined, long: boolean): number {
+  const levers = setupOf(airline).levers;
+  const eurUsd = (state.fx.USD ?? 1) / (state.fx.EUR ?? 1);
+  const level = priceLevelAt(state.time) / priceLevelAt(simTime(ANCILLARY_YEAR, 7, 1));
+  return ANCILLARY_EUR.bag * (levers.fees === 'aggressive' ? AGGRESSIVE_FEES : 1) * eurUsd * level * (long ? LONG_HAUL_ANCILLARY : 1);
+}
+
+/** +1: the bucket's passengers pay for bags the airline otherwise includes; −1: the bucket includes them where the
+ * airline charges; 0: as the airline's rule. */
+export function bagShift(airline: Airline | undefined, bag: 'included' | 'paid' | undefined): number {
+  if (!bag) return 0;
+  const rule = setupOf(airline).levers.bag;
+  return bag === rule ? 0 : bag === 'paid' ? 1 : -1;
+}
+
 // ─── Operations ─────────────────────────────────────────────────────────────────
 
 /** Shortest turnaround the airline plans with. */

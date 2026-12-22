@@ -625,6 +625,31 @@
     "weekly": "Catering against the airline's standard, at last week's passengers: {{amount}} a week.",
     "hint": "A better product costs more catering but earns rating points: business travellers notice it most. Holiday routes can often do with less. Below what passengers expect on long flights hurts the brand."
   },
+  "ground": {
+    "title": "On the ground",
+    "intro": "Extras around the flight, for the whole airline: included in a class's ticket, sold as an extra, or not offered. What is typical for your kind of airline changes nothing; more earns rating points (business travellers notice most) and costs money, selling earns money.",
+    "extra": "Extra",
+    "name": {
+      "fastTrack": "Fast-track security",
+      "priority": "Priority boarding",
+      "lounge": "Lounge access",
+      "chauffeur": "Chauffeur service"
+    },
+    "hint": {
+      "fastTrack": "A faster lane through security at airports that have one (≈ $3 a passenger to the airport; sold for ≈ $10–14).",
+      "priority": "Boarding first, cabin bags near the seat (sold for ≈ $8–16).",
+      "lounge": "Economy and premium economy can buy a lounge visit (≈ $40–60; a contract lounge charges ≈ $28).",
+      "chauffeur": "A car to and from the airport for business and first, as Emirates or Virgin Atlantic offer (≈ $70 short, $140 long haul a passenger)."
+    },
+    "mode": {
+      "none": "Not offered",
+      "included": "Included",
+      "sold": "Sold as an extra"
+    },
+    "loungeSettings": "Lounge settings (Hub & bases)",
+    "note": "“usual” = what your kind of airline typically offers. Below what passengers of your kind of airline expect (e.g. no fast track in business at a network airline) costs more rating than the same step up earns.",
+    "usual": "usual"
+  },
   "errors": {
     "scenarioUnknown": "This airline can’t be taken over yet.",
     "notYet": "The airline wasn't flying yet in that year.",
@@ -1749,6 +1774,7 @@
       "bucketPrice": "{{cls}}, all routes: price the {{bucket}} bucket at {{to}} % of the class fare (now {{from}} %), tried on your {{routes}} busiest routes.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
       "routeService": "{{route}}'s own product: {{cls}} {{from}} → {{to}}.",
+      "groundChange": "{{extra}} in {{cls}}: {{from}} → {{to}}.",
       "financeLoan": "Borrow {{amount}}: {{loanName}} over {{years}} years at {{rate}} %{{onAircraft}}, to keep 3 months of costs in the bank.",
       "financeSaleLeaseback": "Sell {{registration}} to a lessor for about {{amount}} and lease it back, to keep 3 months of costs in the bank.",
       "financeRepay": "Repay {{loanName}} early ({{amount}} at {{rate}} %): cash only earns {{earns}} %.",
@@ -2146,7 +2172,14 @@
     "resetFlights": "All at the route fare",
     "flightsSaved": "Saved: new sales use these fares.",
     "flightNote": "Passengers compare each flight's price with the other flights that day (yours and your competitors'): a dearer peak flight loses some holidaymakers to cheaper times, business travellers mostly stay. Seats already sold keep their price.",
-    "noFlights": "This route has no flights yet."
+    "noFlights": "This route has no flights yet.",
+    "bag": "Checked bag",
+    "bagRule": "Airline's rule ({{rule}})",
+    "bagValue": {
+      "included": "Included",
+      "paid": "For a fee"
+    },
+    "bagNote": "Checked bag: a fare can include the bag or not, whatever your airline's rule (Business model). Passengers in a fare without the bag buy it as an extra (an average passenger's bag spending); holidaymakers notice half of that when comparing prices, business travellers all of it and dislike the fee."
   },
   "loyalty": {
     "title": "Loyalty programme",

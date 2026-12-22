@@ -1,3 +1,4 @@
+import { setupOf } from '../../engine/businessModel';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FLIGHT_FARE_RANGE, MAX_BUCKETS, type FareBucket } from '../../data/fares';
@@ -76,6 +77,7 @@ function BucketEditor({ airline, cls }: { airline: Airline; cls: CabinClass }) {
   const [rows, setRows] = useState<FareBucket[]>(() => bucketsOf(airline, cls).map((b) => ({ ...b })));
   const [error, setError] = useState<CommandError | null>(null);
   const [saved, setSaved] = useState(false);
+  const airlineBag = setupOf(airline).levers.bag;
   const update = (i: number, change: Partial<FareBucket>) => {
     setSaved(false);
     setRows(rows.map((r, j) => (j === i ? { ...r, ...change } : r)));
@@ -99,6 +101,7 @@ function BucketEditor({ airline, cls }: { airline: Airline; cls: CabinClass }) {
               <th>{t('fares.name')}</th>
               <th className="num">{t('fares.price')}</th>
               <th>{t('fares.flexible')}</th>
+              <th>{t('fares.bag')}</th>
               <th className="num">{t('fares.closes')}</th>
               <th className="num">{t('fares.share')}</th>
               <th />
@@ -124,6 +127,24 @@ function BucketEditor({ airline, cls }: { airline: Airline; cls: CabinClass }) {
                 </td>
                 <td>
                   <input type="checkbox" checked={b.flexible} aria-label={t('fares.flexible')} onChange={(e) => update(i, { flexible: e.target.checked })} />
+                </td>
+                <td>
+                  <select
+                    className="input"
+                    value={b.bag ?? ''}
+                    aria-label={t('fares.bag')}
+                    onChange={(e) => {
+                      const v = e.target.value as '' | 'included' | 'paid';
+                      const { bag: _bag, ...rest } = b;
+                      void _bag;
+                      setSaved(false);
+                      setRows(rows.map((r, j) => (j === i ? (v ? { ...rest, bag: v } : rest) : r)));
+                    }}
+                  >
+                    <option value="">{t('fares.bagRule', { rule: t(`fares.bagValue.${airlineBag}`) })}</option>
+                    <option value="included">{t('fares.bagValue.included')}</option>
+                    <option value="paid">{t('fares.bagValue.paid')}</option>
+                  </select>
                 </td>
                 <td className="num">
                   <input className="input mono" type="number" min={0} max={90} value={b.closeDays} aria-label={t('fares.closes')} onChange={(e) => update(i, { closeDays: Math.max(0, Math.round(Number(e.target.value))) })} />
@@ -153,6 +174,7 @@ function BucketEditor({ airline, cls }: { airline: Airline; cls: CabinClass }) {
         </table>
       </div>
       <p className="small muted">{t('fares.columnsNote')}</p>
+      <p className="small muted">{t('fares.bagNote')}</p>
       <div className="toolbar-row">
         {rows.length < MAX_BUCKETS && (
           <button type="button" className="button" onClick={add}>

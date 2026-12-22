@@ -29,6 +29,7 @@ import {
   type WifiTech,
 } from '../data/onboard';
 import { SERVICE_LEADERS } from '../data/rankings';
+import { GROUND, GROUND_EXTRAS, groundModes, type GroundExtra, type GroundMode } from '../data/ground';
 import { cpiOf } from '../data/inflation';
 import { effectiveModel, setupOf } from './businessModel';
 import { book, postMessage } from './core';
@@ -52,6 +53,8 @@ export interface Hardware {
 export interface ServiceSettings {
   meals?: Partial<Record<CabinClass, Partial<Record<Band, MealLevel>>>>;
   kits?: Partial<Record<'J' | 'F', KitLevel>>;
+  /** Ground and travel extras per class (2026-12-22). */
+  ground?: Partial<Record<GroundExtra, Partial<Record<CabinClass, GroundMode>>>>;
 }
 
 /** For the route model: what the airline's flights offer compared with what is typical. */
@@ -61,6 +64,9 @@ export interface OnboardContext {
   cateringPaid: boolean;
   meal: (cls: CabinClass, band: Band) => MealLevel;
   kit: (cls: 'J' | 'F') => KitLevel;
+  /** Ground and travel extras per class (2026-12-22); `seatsPaid`: the airline sells seats with priority boarding. */
+  ground: (cls: CabinClass, extra: GroundExtra) => GroundMode;
+  seatsPaid: boolean;
   /** The product on one route: its own meals and kits where set (2026-12-22), else the airline's. */
   forRoute?: (a: string, b: string) => OnboardContext;
 }
@@ -105,16 +111,43 @@ export function typicalMeal(kind: ProductKind, cateringPaid: boolean, cls: Cabin
 }
 export const typicalKit = (kind: ProductKind, cls: 'J' | 'F'): KitLevel => (cls === 'F' ? 'premium' : kind === 'network' ? 'standard' : 'none');
 
+/** Typical ground extras (2026-12-22): network and regional airlines give business and first fast track and priority
+ * boarding (premium economy priority too); airlines selling seats sell priority boarding with them; nobody includes a
+ * chauffeur or sells lounge access as standard. */
+export function typicalGround(kind: ProductKind, seatsPaid: boolean, cls: CabinClass, extra: GroundExtra): GroundMode {
+  const premium = cls === 'J' || cls === 'F';
+  const full = kind === 'network' || kind === 'regional';
+  if (extra === 'fastTrack') return full && premium ? 'included' : 'none';
+  if (extra === 'priority') return full && (premium || cls === 'W') ? 'included' : seatsPaid && (cls === 'Y' || cls === 'W') ? 'sold' : premium ? 'included' : 'none';
+  return 'none';
+}
+
+/** What a ground extra in one mode gives per passenger: points, cost, money from sales (US$ 2025). */
+function groundValue(extra: GroundExtra, mode: GroundMode, cls: CabinClass, t: number): { points: number; cost: number; revenue: number } {
+  const g = GROUND[extra];
+  const premium = cls === 'J' || cls === 'F';
+  if (mode === 'none') return { points: 0, cost: 0, revenue: 0 };
+  const unit = extra === 'chauffeur' ? GROUND.chauffeur.costUsd + (GROUND.chauffeur.costLongUsd - GROUND.chauffeur.costUsd) * t : g.costUsd;
+  // An own lounge where passengers leave costs about half a contract lounge's fee: on average a little under the fee.
+  const lounge = extra === 'lounge' ? 0.8 : 1;
+  if (mode === 'included') return { points: extra === 'chauffeur' ? GROUND.chauffeur.points(t, premium, cls === 'F') : g.points(t, premium), cost: unit, revenue: 0 };
+  const take = g.sold.take(cls);
+  return { points: 0, cost: take * unit * lounge, revenue: take * g.sold.priceUsd(t) };
+}
+
 /** The context for the route model (the player's airlines). */
 export function onboardOf(state: GameState, airline: Airline | undefined): { onboard?: OnboardContext } {
   if (!airline || airline.controller !== 'human') return {};
   const kind = productKind(airline);
   const cateringPaid = setupOf(airline).levers.catering === 'paid';
   const s = airline.service;
+  const seatsPaid = setupOf(airline).levers.seats === 'paid';
   const base: OnboardContext = {
     kind,
     year: year(state.time),
     cateringPaid,
+    seatsPaid,
+    ground: (cls, extra) => s?.ground?.[extra]?.[cls] ?? typicalGround(kind, seatsPaid, cls, extra),
     meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
     kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
   };
@@ -211,12 +244,24 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   // Nobody expects to go without a hot meal on a long flight in a full-service cabin (sold on board is accepted only
   // where the business model sells food).
   if (band === 'long' && !ctx.cateringPaid && MEAL_LEVELS.indexOf(meal) < MEAL_LEVELS.indexOf('meal') && MEAL_LEVELS.indexOf(typMeal) >= MEAL_LEVELS.indexOf('meal')) pts -= POINTS.noMealLong;
+  // Ground and travel extras (2026-12-22) against the typical ones.
+  let groundCost = 0;
+  let groundRevenue = 0;
+  for (const extra of GROUND_EXTRAS) {
+    if (!groundModes(extra, cls).length) continue;
+    const now = groundValue(extra, ctx.ground(cls, extra), cls, t);
+    const typ = groundValue(extra, typicalGround(ctx.kind, ctx.seatsPaid, cls, extra), cls, t);
+    pts += below(now.points - typ.points);
+    groundCost += now.cost - typ.cost;
+    groundRevenue += now.revenue - typ.revenue;
+  }
   const lv = priceLevel(ctx.year);
   const c4 = (cls === 'F' || cls === 'J' || cls === 'W' || cls === 'Y' ? cls : 'Y') as 'Y' | 'W' | 'J' | 'F';
   let cost = (mealCostUsd(c4, meal, t) - mealCostUsd(c4, typMeal, t)) * lv;
   if (kitCls && kit && typKit) cost += (KIT_COST_USD[kitCls][kit] - KIT_COST_USD[kitCls][typKit]) * lv;
   const paid = (w: WifiLevel) => (w === 'paid' ? 1 : 0);
-  const revenue = (paid(hw.wifi) - paid(typ.wifi)) * WIFI.takeRate(t) * WIFI.priceUsd(t) * lv;
+  const revenue = (paid(hw.wifi) - paid(typ.wifi)) * WIFI.takeRate(t) * WIFI.priceUsd(t) * lv + groundRevenue * lv;
+  cost += groundCost * lv;
   return { points: pts, costPerPaxUsd: cost, revenuePerPaxUsd: revenue };
 }
 
@@ -359,6 +404,18 @@ export function setService(state: GameState, airlineId: string, p: { cls: CabinC
     if ((p.cls !== 'J' && p.cls !== 'F') || !KIT_LEVELS.includes(p.kit)) return 'invalid';
     (s.kits ??= {})[p.cls] = p.kit;
   }
+  return null;
+}
+
+/** A ground extra for a class, for the whole airline (2026-12-22); null = back to what is typical. */
+export function setGround(state: GameState, airlineId: string, p: { extra: GroundExtra; cls: CabinClass; mode: GroundMode | null }): 'airlineUnknown' | 'invalid' | null {
+  const airline = state.airlines[airlineId];
+  if (!airline) return 'airlineUnknown';
+  if (!GROUND_EXTRAS.includes(p.extra) || (p.mode !== null && !groundModes(p.extra, p.cls).includes(p.mode))) return 'invalid';
+  const s = (airline.service ??= {});
+  const g = ((s.ground ??= {})[p.extra] ??= {});
+  if (p.mode === null) delete g[p.cls];
+  else g[p.cls] = p.mode;
   return null;
 }
 

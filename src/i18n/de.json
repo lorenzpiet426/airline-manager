@@ -625,6 +625,31 @@
     "weekly": "Catering gegenüber dem Airline-Standard, bei den Fluggästen der letzten Woche: {{amount}} pro Woche.",
     "hint": "Ein besseres Produkt kostet mehr Catering, bringt aber Bewertungspunkte: Geschäftsreisende merken es am meisten. Urlaubsstrecken kommen oft mit weniger aus. Weniger als erwartet auf Langstrecken schadet der Marke."
   },
+  "ground": {
+    "title": "Am Boden",
+    "intro": "Extras rund um den Flug, für die ganze Airline: im Ticket einer Klasse enthalten, als Extra verkauft oder nicht angeboten. Was für deine Art von Airline üblich ist, ändert nichts; mehr bringt Bewertungspunkte (Geschäftsreisende merken es am meisten) und kostet Geld, Verkaufen bringt Geld.",
+    "extra": "Extra",
+    "name": {
+      "fastTrack": "Fast Track bei der Sicherheitskontrolle",
+      "priority": "Priority Boarding",
+      "lounge": "Lounge-Zugang",
+      "chauffeur": "Chauffeur-Service"
+    },
+    "hint": {
+      "fastTrack": "Eine schnellere Spur bei der Sicherheitskontrolle, wo es sie gibt (≈ 3 $ pro Fluggast an den Flughafen; verkauft für ≈ 10–14 $).",
+      "priority": "Zuerst einsteigen, Handgepäck nahe am Sitz (verkauft für ≈ 8–16 $).",
+      "lounge": "Economy und Premium Economy können einen Lounge-Besuch kaufen (≈ 40–60 $; eine Vertragslounge verlangt ≈ 28 $).",
+      "chauffeur": "Ein Auto zum und vom Flughafen für Business und First, wie bei Emirates oder Virgin Atlantic (≈ 70 $ Kurz-, 140 $ Langstrecke pro Fluggast)."
+    },
+    "mode": {
+      "none": "Nicht angeboten",
+      "included": "Inklusive",
+      "sold": "Als Extra verkauft"
+    },
+    "loungeSettings": "Lounge-Einstellungen (Hub & Basen)",
+    "note": "„üblich“ = was deine Art von Airline normalerweise anbietet. Weniger als Fluggäste deiner Art von Airline erwarten (z. B. kein Fast Track in der Business einer Netzwerk-Airline) kostet mehr Bewertung, als der gleiche Schritt nach oben bringt.",
+    "usual": "üblich"
+  },
   "errors": {
     "scenarioUnknown": "Diese Airline kann noch nicht übernommen werden.",
     "notYet": "Die Airline flog in diesem Jahr noch nicht.",
@@ -1749,6 +1774,7 @@
       "bucketPrice": "{{cls}}, alle Strecken: Buchungsklasse {{bucket}} zu {{to}} % des Klassentarifs (jetzt {{from}} %), getestet auf deinen {{routes}} stärksten Strecken.",
       "serviceChange": "{{cls}}, {{band}}: {{from}} → {{to}}.",
       "routeService": "Eigenes Produkt auf {{route}}: {{cls}} {{from}} → {{to}}.",
+      "groundChange": "{{extra}} in {{cls}}: {{from}} → {{to}}.",
       "financeLoan": "{{amount}} leihen: {{loanName}} über {{years}} Jahre zu {{rate}} %{{onAircraft}}, damit 3 Monate Kosten auf dem Konto bleiben.",
       "financeSaleLeaseback": "{{registration}} für etwa {{amount}} an einen Leasinggeber verkaufen und zurückleasen, damit 3 Monate Kosten auf dem Konto bleiben.",
       "financeRepay": "{{loanName}} vorzeitig zurückzahlen ({{amount}} zu {{rate}} %): Guthaben bringt nur {{earns}} %.",
@@ -2146,7 +2172,14 @@
     "resetFlights": "Alle zum Streckenpreis",
     "flightsSaved": "Gespeichert: neue Verkäufe nutzen diese Preise.",
     "flightNote": "Passagiere vergleichen den Preis jedes Flugs mit den anderen Flügen des Tages (deinen und denen der Konkurrenz): Ein teurerer Spitzenflug verliert einige Urlauber an günstigere Zeiten, Geschäftsreisende bleiben meistens. Bereits verkaufte Sitze behalten ihren Preis.",
-    "noFlights": "Diese Strecke hat noch keine Flüge."
+    "noFlights": "Diese Strecke hat noch keine Flüge.",
+    "bag": "Aufgabegepäck",
+    "bagRule": "Regel der Airline ({{rule}})",
+    "bagValue": {
+      "included": "Inklusive",
+      "paid": "Gegen Gebühr"
+    },
+    "bagNote": "Aufgabegepäck: Ein Tarif kann den Koffer enthalten oder nicht, egal welche Regel deine Airline hat (Geschäftsmodell). Fluggäste in einem Tarif ohne Koffer kaufen ihn als Extra (die durchschnittlichen Gepäckausgaben eines Fluggasts); Urlauber bemerken beim Preisvergleich die Hälfte davon, Geschäftsreisende alles, und sie mögen die Gebühr nicht."
   },
   "loyalty": {
     "title": "Vielfliegerprogramm",

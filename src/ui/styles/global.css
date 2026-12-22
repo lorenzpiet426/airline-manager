@@ -3943,3 +3943,4 @@ span + .wx-possible { margin-left: 4px; }
 .seatmap__legrest { opacity: 0.55; }
 .route-service { display: grid; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .route-service__grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.fares-table select { min-width: 11rem; }

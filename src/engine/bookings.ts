@@ -10,8 +10,8 @@ import { climateOf } from './climate';
 import { outOfSeason } from './seasons';
 import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
-import { SALES } from '../data/businessModels';
-import { modelContext, setupOf } from './businessModel';
+import { FEE_DISLIKE_BUSINESS, SALES, UNNOTICED_LEISURE } from '../data/businessModels';
+import { bagShift, bagValueUsd, modelContext, setupOf } from './businessModel';
 import { emptyMix } from './travellerMix';
 import {
   BOOKING_DAYS,
@@ -168,7 +168,7 @@ function capacity(state: GameState, aircraftId: string, demand: FlightDemand, aw
 }
 
 /** Travellers of one segment arriving for a class today buy the cheapest open bucket they accept (seats permitting). */
-function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number): void {
+function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number, bagRel = 0): void {
   if (arrivals <= 0) return;
   const cap = rec.cap[CLASS_INDEX[cls]] ?? 0;
   if (cap <= 0) return;
@@ -176,13 +176,17 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
   const sellCap = sellable(rec, route, airline, cls);
   const sold = (rec.sold[cls] ??= {});
   const buckets = bucketsOf(airline, cls).filter((b) => daysLeft >= b.closeDays);
+  // A bucket with another bag rule than the airline's (2026-12-22) looks dearer or cheaper by the bag's value (relative
+  // to the class fare): business travellers count it all and dislike fees, holidaymakers notice half.
+  const counted = segment === 'business' ? 1 + FEE_DISLIKE_BUSINESS : 1 - UNNOTICED_LEISURE;
+  const bag = (b: FareBucket) => (bagRel ? bagShift(airline, b.bag) * bagRel * counted : 0);
   const groups: [number, (b: FareBucket) => number][] =
     segment === 'business'
       ? [
-          [arrivals * BUSINESS_NEEDS_FLEX, (b) => b.factor * (b.flexible ? 1 : FIXED_TICKET_PENALTY)],
-          [arrivals * (1 - BUSINESS_NEEDS_FLEX), (b) => b.factor],
+          [arrivals * BUSINESS_NEEDS_FLEX, (b) => b.factor * (b.flexible ? 1 : FIXED_TICKET_PENALTY) + bag(b)],
+          [arrivals * (1 - BUSINESS_NEEDS_FLEX), (b) => b.factor + bag(b)],
         ]
-      : [[arrivals, (b) => b.factor]];
+      : [[arrivals, (b) => b.factor + bag(b)]];
   let total = Object.values(sold).reduce((n, x) => n + x, 0);
   for (const [mass, price] of groups) {
     if (total >= sellCap) return;
@@ -322,6 +326,12 @@ export function boardFlight(state: GameState, rec: BookingRecord, route: Route, 
   return { carried, refund, noShows, upgrades, volunteers, denied, costEur };
 }
 
+/** The bag's value relative to a class fare (0 when no bucket of the airline has its own bag rule). */
+function bagRelOf(state: GameState, airline: Airline | undefined, long: boolean, fareUsd: number): number {
+  if (!airline?.fares || !Object.values(airline.fares).some((list) => list?.some((b) => b.bag))) return 0;
+  return fareUsd > 0 ? bagValueUsd(state, airline, long) / fareUsd : 0;
+}
+
 const totalSold = (rec: BookingRecord) => Object.values(rec.sold).reduce((n, c) => n + Object.values(c ?? {}).reduce((m, x) => m + x, 0), 0);
 
 /** One day of sales for one flight: the travellers who decided since the last day processed. */
@@ -341,7 +351,7 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
       // The model's travellers are those who buy at the class's fare; all who consider the flight are more.
       const atFare = segment === 'business' ? d.business : segment === 'transfer' ? d.transfer : d.leisure;
       const potential = atFare / Math.max(0.05, willingToPay(segment, 1));
-      sell(rec, route, airline, cls, segment, potential * share * season * ramp, daysLeft);
+      sell(rec, route, airline, cls, segment, potential * share * season * ramp, daysLeft, bagRelOf(state, airline, long, d.fareUsd));
     }
   }
   const total = totalSold(rec);
@@ -494,8 +504,23 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     r.costs.service *= scale;
     week.pax += pax - r.pax;
     week.transferPax += transfer - r.transferPax;
+    // Bags in or out of a fare against the airline's rule (2026-12-22): the bucket's passengers' extras move by the bag's
+    // value.
+    let bagExtras = 0;
+    const airlineHere = state.airlines[route.airlineId];
+    if (airlineHere?.fares) {
+      const bagUsd = bagValueUsd(state, airlineHere, route.distanceKm > 4000);
+      for (const cls of CLASSES) {
+        const soldCls = rec.sold[cls];
+        if (!soldCls || !r.classes[cls]) continue;
+        const soldN = Object.values(soldCls).reduce((a, x) => a + x, 0);
+        if (soldN <= 0) continue;
+        const carried = (board.carried[cls] ?? 0) * fit;
+        for (const b of bucketsOf(airlineHere, cls)) if (b.bag && soldCls[b.id]) bagExtras += (soldCls[b.id]! / soldN) * carried * bagShift(airlineHere, b.bag) * bagUsd;
+      }
+    }
     // Extras bought by the booked passengers, and the sales channels' cost (Phase 11.2).
-    const extras = pax * (r.ancillaryPerPax ?? 0);
+    const extras = pax * (r.ancillaryPerPax ?? 0) + bagExtras;
     if (extras) {
       revenue += extras;
       week.ancillary = (week.ancillary ?? 0) + extras - (r.ancillaryPerPax ?? 0) * r.pax;
@@ -552,11 +577,15 @@ export function setFareBuckets(state: GameState, airlineId: string, cls: CabinCl
         Number.isInteger(b.closeDays) &&
         b.closeDays >= 0 &&
         b.closeDays <= 90 &&
-        (b.share === null || (Number.isFinite(b.share) && b.share >= 0 && b.share <= 1)),
+        (b.share === null || (Number.isFinite(b.share) && b.share >= 0 && b.share <= 1)) &&
+        (b.bag === undefined || b.bag === 'included' || b.bag === 'paid'),
     );
   if (!ok) return 'bucketsInvalid';
   if (!buckets.some((b) => b.closeDays === 0 && b.share === null)) return 'bucketsNeedOpen';
-  (airline.fares ??= {})[cls] = buckets.map((b) => ({ ...b, name: b.name.trim(), factor: Math.round(b.factor * 100) / 100 }));
+  (airline.fares ??= {})[cls] = buckets.map((b) => {
+    const { bag, ...rest } = b;
+    return { ...rest, name: b.name.trim(), factor: Math.round(b.factor * 100) / 100, ...(bag ? { bag } : {}) };
+  });
   return null;
 }
 
@@ -645,7 +674,7 @@ export function trialSales(
           for (const segment of ['transfer', 'leisure', 'business'] as const) {
             const share = (before === Infinity ? 1 : bookedWithin(segment, long, before)) - bookedWithin(segment, long, left);
             const atFare = segment === 'business' ? d.business : segment === 'transfer' ? d.transfer : d.leisure;
-            sell(rec, route, airline, cls, segment, (atFare / Math.max(0.05, willingToPay(segment, 1))) * share, left);
+            sell(rec, route, airline, cls, segment, (atFare / Math.max(0.05, willingToPay(segment, 1))) * share, left, bagRelOf(state, airline, long, d.fareUsd));
           }
           before = left;
         }

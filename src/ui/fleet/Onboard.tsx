@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import { BANDS, IFE_LEVELS, KIT_LEVELS, MEAL_LEVELS, WIFI_LEVELS, mealCostUsd, type Band, type IfeLevel, type MealLevel, type WifiLevel } from '../../data/onboard';
 import type { CommandError } from '../../engine/commands';
-import { fitProblem, fitQuote, fleetHardware, hardwareOf, onboardOf, productKind, targetHardware } from '../../engine/onboard';
+import { fitProblem, fitQuote, fleetHardware, hardwareOf, onboardOf, productKind, targetHardware, typicalGround } from '../../engine/onboard';
+import { GROUND_EXTRAS, groundModes, type GroundMode } from '../../data/ground';
 import type { Aircraft, Airline, CabinClass, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import { cpiOf } from '../../data/inflation';
@@ -93,6 +94,52 @@ export function OnboardService({ game, airline }: { game: GameState; airline: Ai
               </select>
             </label>
           ))}
+      </Panel>
+      <Panel title={t('ground.title')} code="GND" className="panel--wide">
+        <p className="small muted">{t('ground.intro')}</p>
+        {shown.length > 0 && (
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>{t('ground.extra')}</th>
+                  {shown.map((cls) => (
+                    <th key={cls}>{t(`cabin.class.${cls}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {GROUND_EXTRAS.map((extra) => (
+                  <tr key={extra}>
+                    <td>
+                      {t(`ground.name.${extra}`)}
+                      <div className="small muted">{t(`ground.hint.${extra}`)}</div>
+                    </td>
+                    {shown.map((cls) => {
+                      const modes = groundModes(extra, cls);
+                      if (!modes.length) return <td key={cls} className="muted small">{extra === 'lounge' ? t('ground.loungeSettings') : '–'}</td>;
+                      const now = ctx.ground(cls, extra);
+                      const typical = typicalGround(ctx.kind, ctx.seatsPaid, cls, extra);
+                      return (
+                        <td key={cls}>
+                          <select className="input" value={now} onChange={(e) => run({ type: 'SetGround', airlineId: airline.id, payload: { extra, cls, mode: e.target.value as GroundMode } })}>
+                            {modes.map((m) => (
+                              <option key={m} value={m}>
+                                {t(`ground.mode.${m}`)}
+                                {m === typical ? ` (${t('ground.usual')})` : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="small muted">{t('ground.note')}</p>
       </Panel>
       <Panel title={t('onboard.fleetTitle')} code="WIFI" className="panel--wide">
         <p className="small muted">{t('onboard.fleetIntro')}</p>

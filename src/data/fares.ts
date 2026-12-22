@@ -19,6 +19,8 @@ export interface FareBucket {
   closeDays: number;
   /** Default share of the cabin's seats this bucket may sell (null = no limit); routes can set their own. */
   share: number | null;
+  /** Checked bag in this fare or for a fee (2026-12-22); absent = the airline's rule (business model). */
+  bag?: import('./ground').BagRule;
 }
 
 /** The buckets new airlines start with (every class the same steps around its own fare). Raised on 2026-12-10 (was

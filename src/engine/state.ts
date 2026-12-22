@@ -560,6 +560,8 @@ export interface Decision extends Proposal {
 export interface Management {
   /** The head of product's service reviews so far (2026-12-13: one class and flight length each time). */
   serviceReviews?: number;
+  /** Ground extras reviewed so far (2026-12-22), to take them in turn. */
+  groundReviews?: number;
   /** Mondays in a row each crew group ("station|family|role") has been more than needed (2026-12-19). */
   crewSurplus?: Record<string, number>;
   heads: Partial<Record<Department, Manager>>;

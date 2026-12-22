@@ -97,6 +97,8 @@ export function useProposalText() {
       return t('mgmt.proposal.flightFares', { ...q, changes: parts.join(t('mix.flightFares.and')) });
     }
     if (p.kind === 'bucketLimits' || p.kind === 'bucketPrice') return t(`mgmt.proposal.${p.kind}`, { ...q, cls: t(`cabin.class.${q.cls}`) });
+    if (p.kind === 'groundChange')
+      return t('mgmt.proposal.groundChange', { extra: t(`ground.name.${q.extra}`), cls: t(`cabin.class.${q.cls}`), from: t(`ground.mode.${q.from}`), to: t(`ground.mode.${q.to}`) });
     if (p.kind === 'routeService')
       return t('mgmt.proposal.routeService', { route: q.route, cls: t(`cabin.class.${q.cls}`), from: t(`onboard.meal.${q.from}`), to: t(`onboard.meal.${q.to}`) });
     if (p.kind === 'serviceChange')

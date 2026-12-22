@@ -17,6 +17,7 @@ import { postMessage } from './core';
 import { priceLevelAt } from './era';
 import type { Command } from './commands';
 import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
+import { GROUND_EXTRAS, groundModes, type GroundExtra } from '../data/ground';
 import { fitProblem, fitQuote, hardwareOf, typicalMeal, onboardFeesPerDayUsd, onboardOf, productKind, targetHardware, type Hardware } from './onboard';
 import { distanceKm } from './geo';
 import type { EngineWorld } from './world';
@@ -445,6 +446,66 @@ export function routeServiceReview(state: GameState, world: EngineWorld, airline
   }
 }
 
+/**
+ * Ground and travel extras (2026-12-22): one extra for one class at a time, in turn; every other mode is tried on the
+ * busiest routes (up to 12, scaled up to all passengers), the best proposed if it pays.
+ */
+export function groundReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const sigma = noiseOf(m);
+  const ctx = onboardOf(state, airline).onboard;
+  if (!ctx) return;
+  const history = state.finance[airline.id]?.history ?? [];
+  const last = history[history.length - 1];
+  if (!last) return;
+  const classes = new Set<CabinClass>();
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) for (const sec of a.cabin) if (sec.seats > 0) classes.add(sec.cls);
+  const combos: [GroundExtra, CabinClass][] = [];
+  for (const extra of GROUND_EXTRAS) for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && groundModes(extra, cls).length > 1) combos.push([extra, cls]);
+  if (!combos.length) return;
+  const mg = airline.mgmt!;
+  const turn = (mg.groundReviews ?? 0) % combos.length;
+  mg.groundReviews = turn + 1;
+  const [extra, cls] = combos[turn]!;
+  const all = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && last.routes[r.id]);
+  const busiest = [...all].sort((a, b) => (last.routes[b.id]?.pax ?? 0) - (last.routes[a.id]?.pax ?? 0)).slice(0, 12);
+  if (!busiest.length) return;
+  const paxAll = all.reduce((n, r) => n + (last.routes[r.id]?.pax ?? 0), 0);
+  const paxSome = busiest.reduce((n, r) => n + (last.routes[r.id]?.pax ?? 0), 0);
+  const scale = paxSome > 0 ? paxAll / paxSome : 1;
+  const ids = busiest.map((r) => r.id);
+  const now = ctx.ground(cls, extra);
+  const service = (airline.service ??= {});
+  const had = service.ground?.[extra]?.[cls];
+  const base = routesScore(state, world, ids);
+  const ideas: ChoiceIdea[] = [];
+  try {
+    for (const mode of groundModes(extra, cls)) {
+      if (mode === now) continue;
+      ((service.ground ??= {})[extra] ??= {})[cls] = mode;
+      const truth = (routesScore(state, world, ids) - base) * scale;
+      const est = truth + gauss(`ground|${airline.id}|${extra}|${cls}|${mode}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base * scale) * 0.03);
+      if (est < 500) continue;
+      ideas.push({
+        kind: 'groundChange',
+        target: `ground|${extra}|${cls}`,
+        params: { extra, cls, from: now, to: mode },
+        command: { type: 'SetGround', airlineId: airline.id, payload: { extra, cls, mode } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { routes: all.length } },
+      });
+    }
+  } finally {
+    if (had) service.ground![extra]![cls] = had;
+    else if (service.ground?.[extra]) {
+      delete service.ground[extra]![cls];
+      if (!Object.keys(service.ground[extra]!).length) delete service.ground[extra];
+      if (!Object.keys(service.ground).length) delete service.ground;
+    }
+  }
+  if (ideas.length) proposeChoice(state, world, airline, 'product', m, ideas, true);
+}
+
 /** The onboard part of the head of product's monthly review. */
 export function onboardReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const month = toDate(state.time).getUTCMonth();
@@ -457,5 +518,7 @@ export function onboardReview(state: GameState, world: EngineWorld, airline: Air
   }
   // Routes' own products in February, June and October (2026-12-22), the airline's menu in the other months.
   else if (month % 4 === 1) routeServiceReview(state, world, airline, m);
+  // Ground and travel extras in April, August and December (2026-12-22).
+  else if (month % 4 === 3) groundReview(state, world, airline, m);
   else serviceReview(state, world, airline, m);
 }
