@@ -2944,5 +2944,19 @@ Result (same random world, margins per year): Munich −22, −3, 5, 7, 9, 12 % 
 Lisbon (another world) −8, −8, 8, 11, 14 %; Singapore −15, 19, 25, 20 % (was −18, 18, 31, 30, 37 %); Frankfurt −2, 7, 7, 11 %. Lisbon's
 and Munich's games were played before the newcomers' and airport fixes.
 
-Known gaps: Singapore (20–25 %) still earns well above Scoot's ≈ 1–4 % (fares between rich and poorer places follow the average wealth of both);
-Hanoi and Saigon have ≈ 1.3× their real travellers, Sharjah 1.6×, Lagos 2.3×; Latin America's airports only 0.3–0.6×.
+Known gaps: Hanoi and Saigon have ≈ 1.3× their real travellers, Sharjah 1.6×, Lagos 2.3×; Latin America's airports only 0.3–0.6×.
+
+## Fares within South-East Asia (2026-12-23)
+
+A Singapore start-up earned 20–25 % a year. Market fares follow the plain average of both countries' wealth, so rich Singapore
+put Singapore–Vietnam at Europe's level. Scoot FY 2024/25: 12.9 m passengers, 32.9 bn passenger-km (2,560 km each), 6.7 S¢ per
+passenger-km, 5.9 S¢ per seat-km, 88 % full (figures read from a secondary site quoting SIA's statistics, not from the annual report itself).
+Scaled to the model's shorter average flight (1,790 km) that is ≈ $100 a passenger with extras; the model gave $108 without extras,
+hidden behind a cost factor of 1.23 that the player's airline doesn't have.
+
+Between two South-East Asian countries fares now follow the geometric mean of the wealth: Scoot $97 a passenger. Cost factors
+refitted: Scoot 1.23 → 1.11, Vietnam Airlines 1.10 → 1.00, Cebu Pacific 1.07 → 0.98; the three joined the world check.
+
+Replays, margin per year of play: Singapore network −19, 2, 7, 17 % (before −15, 19, 25, 20 %), Singapore low-cost (another random
+world) −4, 4, 9, 13 %. Founders' plans at Bangkok, Saigon, Manila and Jakarta stay about as big. Kuala Lumpur start-ups get no plan, before
+and after this change (known gap; what the managers flew there later lost 25 % and 9 % in its first two years).

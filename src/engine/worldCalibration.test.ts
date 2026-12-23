@@ -1,4 +1,4 @@
-// The automatic world check (2026-12-11): 38 big airlines on every continent, each flying its real network for a model
+// The automatic world check (2026-12-11): 47 big airlines on every continent, each flying its real network for a model
 // year (the AI's view: four sample months, margin before overheads, ≈ 3 % of revenue). Each was fitted to its reports in
 // the realism sessions (docs/DATA_SOURCES.md, "World check"). The ranges are today's model values with wide room
 // (passengers × 0.8 … 1.25, load factor ± 0.08, margin ± 6 points), so a later change that quietly breaks an airline,
@@ -75,6 +75,9 @@ const BASELINE: [string, number, number, number, string][] = [
   ['SAA', 1.8, 0.6, 0.077, 'South African Airways FY 2024/25: +3.8 % operating, load factor ≈ 65 %'],
   // Asia
   ['SIA', 25.6, 0.81, 0.134, 'Singapore Airlines: ≈ 24 m without Scoot'],
+  ['TGW', 18.2, 0.93, 0.038, 'Scoot FY 2024/25: 12.9 m, LF 0.88, ≈ +1 % (South-East Asian fares, 2026-12-23; known gap: too many passengers)'],
+  ['HVN', 22.8, 0.76, 0.096, 'Vietnam Airlines 2024: ≈ +7 %'],
+  ['CEB', 19.3, 0.91, 0.115, 'Cebu Pacific 2024: ≈ +9 %'],
   ['CPA', 24.6, 0.71, 0.113, 'Cathay Pacific 2024: 22.8 m, LF 0.83, ≈ +10 % (2026-12-23: Hong Kong fitted to its airport; known gap: load factor)'],
   ['ANA', 39.2, 0.85, 0.151, 'ANA brand: ≈ 42 m'],
   ['JAL', 33.4, 0.83, 0.134, 'Japan Airlines'],
@@ -110,7 +113,7 @@ const BASELINE: [string, number, number, number, string][] = [
   ['ACA', 33.5, 0.76, 0.228, 'Air Canada: ≈ 47 m incl. regional partners (known gap: too profitable)'],
 ];
 
-describe('world check: 38 big airlines stay near their fitted results', () => {
+describe('world check: big airlines stay near their fitted results', () => {
   it.each(BASELINE)('%s', (id, paxM, loadFactor, margin) => {
     const y = year(id);
     expect(y.paxM, 'passengers (m a year)').toBeGreaterThan(paxM * 0.8);

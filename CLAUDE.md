@@ -722,6 +722,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-22 | **Rivals renew their fleets**: real fleets and order books (Oct 2026) as the start, then modelled deliveries, retirements, used aircraft and own orders incl. new programmes; affects their costs, appeal, range, groundings, rankings and the queue for new types, **not** the flights on their real routes (these already grow with world traffic) | Owner choice (step 3 of future aircraft); details chosen by Claude |
 | 2026-12-22 | **Long play-test fixes**: airlines come back when flight bans end (Russia, India–Pakistan); an idle aircraft is offered a move to another base where a route pays; old leased aircraft (18+) are replaced, their leases only extended year by year; a head who leaves stops "Play on" and stays on Ops until replaced; airports found by their new ICAO codes too (1,593 airline routes added); one missing slot no longer blocks every other change | Owner chose the long play-test into the 2040s; details in DATA_SOURCES |
 | 2026-12-23 | **Profits of established airlines**: airlines of the home rival's group or alliance refuse codeshares (old ones end), a plain codeshare fills 5 % of the partner's seats (alliance/group 20 %), forecasts use the same limit; AI newcomers fly on top of the flights already there; travel to Hong Kong, Macau, Lebanon, Jordan, Kuwait, Bahrain, Egypt, Myanmar, Iraq, Zhuhai and Thailand fitted to real airport totals; Cathay's fare level × 1.2, costs × 0.92; CMI contracts capped by fleet size | Owner: "Yes, check profits". Munich earned 21 % in year six (real network airlines ≈ 5–8 %), mostly from Lufthansa's own companies feeding its competitor |
+| 2026-12-23 | **Fares within South-East Asia follow the geometric mean** of both countries' wealth (elsewhere the plain mean); Scoot, Vietnam Airlines and Cebu Pacific cost factors refitted | Owner: "Yes, fix Singapore"; Singapore start-ups earned 20–25 %, now 7–17 % once established |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2082,6 +2083,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
 
+### 2026-12-23 — Session 161 (Singapore's profits) ✅
+- `economics.ts` `marketFareUsd` (geometric mean when both ends are in demand region SEA); `ai.ts` cost factors TGW 1.11,
+  HVN 1, CEB 0.98; world check rows TGW, HVN, CEB. DATA_SOURCES "Fares within South-East Asia".
+- Open: Kuala Lumpur start-ups find no plan (also before this change).
+
 ### 2026-12-23 — Session 160 (profits of established airlines) ✅
 - Probes (not committed): `profit` (margins per seat-km and per route with rivals), `partners` (connecting passengers per
   partner), `totals` (modelled vs real airport totals), `fitc` (solver for country factors), `world` (world check values).
@@ -2090,7 +2096,7 @@ education", forbid making the data available to others (§3 iii) and require a w
   `CODESHARE_CONNECT_SHARE`, `HOME_RIVAL_ROUTES` (allianceRules.ts).
 - `economics.ts` `competitorsOn`: only the airlines already there share the modelled flights; `CountryDemand.abroadOther`,
   `FITTED_ABROAD` (countryDemand.ts); `AIRLINE_FARE`/`AIRLINE_COSTS` CPA; `CARGO_CONTRACTS.cmiPerFleet`.
-- Results and known gaps (Singapore still 20–25 %) in DATA_SOURCES "Profits of established airlines".
+- Results and known gaps in DATA_SOURCES "Profits of established airlines".
 
 ### 2026-12-22 — Session 159 (long play-test into the 2040s) ✅
 - Probe `src/probe/playtest3.probe.test.ts` (not committed): any start date, `FROM` a dumped save, `DUMP`; it rehires heads

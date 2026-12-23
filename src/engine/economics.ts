@@ -1089,7 +1089,11 @@ const FARE_FUEL_REFERENCE = 2.2;
 /** Average one-way fare in USD on this market (all passengers, economy and business mixed). */
 export function marketFareUsd(world: EngineWorld, a: Airport, b: Airport, date: Date, fuelSpot = jetFuelSpot(date)): number {
   const km = Math.max(distanceKm(a, b), 50);
-  const meanWealth = (wealth(world, a) + wealth(world, b)) / 2;
+  // Within South-East Asia the geometric mean (2026-12-23): low-cost airlines from the poorer end set the prices there. The
+  // plain mean put Singapore–Vietnam at Europe's level, a quarter above what Scoot earns per passenger-km.
+  const [wa, wb] = [wealth(world, a), wealth(world, b)];
+  const sea = (x: Airport) => demandRegion(x.country, world.countries[x.country]?.continent) === 'SEA';
+  const meanWealth = sea(a) && sea(b) ? Math.sqrt(wa * wb) : (wa + wb) / 2;
   const fuelIndex = 1 + 0.35 * (fuelSpot / FARE_FUEL_REFERENCE - 1);
   // US domestic routes: the fares travellers really paid (DB1B 2024), without the US ticket taxes and fees, at the
   // 2024 fuel price (2026-12-08). Elsewhere the formula fitted to European routes.
