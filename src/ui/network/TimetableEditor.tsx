@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 import { stationOf } from '../../engine/bases';
 import { getAircraftType, isFreighter } from '../../data/aircraft';
 import { minTurn } from '../../engine/businessModel';
-import { MAX_GROUND_MIN, pairTimes, type FlightSpec } from '../../engine/schedule';
+import { MAX_GROUND_MIN, pairTimes, validateSpecs, type FlightSpec } from '../../engine/schedule';
 import type { GameState, Route } from '../../engine/state';
-import { DAYS_ALL } from '../../engine/timetable';
+import { DAYS_ALL, dayCount } from '../../engine/timetable';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
 import { AircraftTimeline } from '../components/AircraftTimeline';
@@ -22,7 +22,18 @@ export function nextSpec(game: GameState, world: EngineWorld, route: Route, spec
     const dep = Math.ceil(back / 5) * 5;
     if (dep <= 21 * 60) return { aircraftId, dep, days: last.days, groundMin: turn };
   }
-  return { aircraftId, dep: 7 * 60, days: DAYS_ALL, groundMin: turn };
+  const at = (dep: number, days = DAYS_ALL): FlightSpec => ({ aircraftId, dep, days, groundMin: turn });
+  if (!specs.length && validateSpecs(game, world, route, [at(7 * 60)])?.error === 'overlap') {
+    // Something already keeps part of its week (other routes, a signed charter): the earliest time free on the most days.
+    let best: FlightSpec | null = null;
+    for (let dep = 6 * 60; dep <= 21 * 60; dep += 30) {
+      let days = 0;
+      for (let d = 0; d < 7; d++) if (!validateSpecs(game, world, route, [at(dep, 1 << d)])) days |= 1 << d;
+      if (days && !validateSpecs(game, world, route, [at(dep, days)]) && (!best || dayCount(days) > dayCount(best.days))) best = at(dep, days);
+    }
+    if (best) return best;
+  }
+  return at(7 * 60);
 }
 
 /** Detailed scheduling: the route's flight pairs with aircraft, departure time, weekdays and ground time. */

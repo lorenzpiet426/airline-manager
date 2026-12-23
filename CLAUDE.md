@@ -724,6 +724,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-23 | **Profits of established airlines**: airlines of the home rival's group or alliance refuse codeshares (old ones end), a plain codeshare fills 5 % of the partner's seats (alliance/group 20 %), forecasts use the same limit; AI newcomers fly on top of the flights already there; travel to Hong Kong, Macau, Lebanon, Jordan, Kuwait, Bahrain, Egypt, Myanmar, Iraq, Zhuhai and Thailand fitted to real airport totals; Cathay's fare level × 1.2, costs × 0.92; CMI contracts capped by fleet size | Owner: "Yes, check profits". Munich earned 21 % in year six (real network airlines ≈ 5–8 %), mostly from Lufthansa's own companies feeding its competitor |
 | 2026-12-23 | **Fares within South-East Asia follow the geometric mean** of both countries' wealth (elsewhere the plain mean); Scoot, Vietnam Airlines and Cebu Pacific cost factors refitted | Owner: "Yes, fix Singapore"; Singapore start-ups earned 20–25 %, now 7–17 % once established |
 | 2026-12-23 | **One to-do list on Ops** replaces the weekly routine, "Action needed" and the week-in-review banner: urgent → to decide → to check, managers' proposals decided right there, "Later" sets a matter aside until next week (slow ones 4 weeks; back sooner when it grows), a counter on Ops in the menu. Next organization steps: **2** short lists (one line per route/aircraft, filters), **3** one page per route and aircraft, **4** quick search | Owner: "I want more organization to make the game more playable"; to-dos were spread over four places, main lists 7–9 screens long |
+| 2026-12-23 | **Short lists** (organization step 2): routes, my fleet, lease market, used aircraft and factory orders are one line each (tap to open the details), with filter chips and counts (losing money, over 85 % full, idle, out of service …), search and sorting; the to-do list links straight to the filtered list; an idle aircraft has "Plan a route with it" | Owner: "Yes, short lists"; the lists were 7–9 screens long, now ≈ 1.5 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2083,6 +2084,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-23 — Session 163 (better organization, step 2: short lists) ✅
+- `src/ui/components/ShortList.tsx` (`ShortList`: first 25, then "Show all"; `ShortRow`: details drawn only while open; `FilterChips`,
+  `SearchBox`, `matches`; `useKept` keeps filters while the app is open). **New long lists should use it.**
+- `src/ui/network/RouteList.tsx` + `routeFilters.ts` (RoutesGlance is gone, its bars are in the rows), `src/ui/fleet/FleetList.tsx`
+  + `fleetFilters.ts` (list / calendar), lease offers, used aircraft and orders in FleetScreen/BuyAndOrder.
+- Links: `#/network?show=losing|full|empty|new|resting`, `#/fleet?show=idle|out|coming|lease`, `#/network?plan=<aircraft>`.
+- `nextSpec` (TimetableEditor): when 07:00 daily clashes (e.g. a signed charter), the time free on the most days; idle aircraft
+  with a signed charter show "Charter from …". Lessor aircraft not built yet show "new" (was a negative age).
+- Screen heights at 1440×900: Routes 8.7 → 1.5, My fleet 9.1 → 1.6, Get aircraft 7.3 → 1.5. Test `shortList.test.ts`.
+- Next steps when the owner says so: one page per route and aircraft, then quick search.
 
 ### 2026-12-23 — Session 162 (better organization, step 1: one to-do list) ✅
 - `src/ui/game/todo.ts` (pure: `todoItems` = `actionItems` + each proposal + week's loss, full routes without a head of

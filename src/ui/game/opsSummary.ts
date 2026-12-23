@@ -84,20 +84,20 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Fleet.
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < 90 * DAY && a.lease.endAt > game.time).length;
-  if (leases) add('caution', 'leasesEnding', { count: leases }, 'fleet');
+  if (leases) add('caution', 'leasesEnding', { count: leases }, 'fleet', { show: 'lease' });
   // Fleet groundings and engine inspections (2026-12-13).
   const groundedNow = fleet.filter((a) => a.status === 'active' && a.grounding).length;
-  if (groundedNow) add('warning', 'fleetGrounded', { count: groundedNow }, 'fleet');
+  if (groundedNow) add('warning', 'fleetGrounded', { count: groundedNow }, 'fleet', { show: 'out' });
   const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length;
-  if (idle) add('caution', 'idle', { count: idle }, 'network');
+  if (idle) add('caution', 'idle', { count: idle }, 'fleet', { show: 'idle' });
   const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !pairsOfAircraft(game, a.id).length).length;
-  if (arriving) add('info', 'arriving', { count: arriving }, 'network');
+  if (arriving) add('info', 'arriving', { count: arriving }, 'fleet', { show: 'coming' });
   // Network: routes that lost money last week.
   if (week) {
     // Charter flights are paid by contract and freighters have their own screen, so the count fits the Routes screen.
     const lost = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.revenue - r.directCosts < 0);
     const freight = lost.filter(([id]) => game.routes[id]!.freight).length;
-    if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight }, 'network');
+    if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight }, 'network', { show: 'losing' });
     if (freight) add('caution', 'freightLosing', { count: freight }, 'cargo');
   }
   const order = { warning: 0, caution: 1, info: 2 };

@@ -46,6 +46,17 @@ export function DivergingBars({ rows, label }: { rows: BarRow[]; label: string }
   );
 }
 
+/** One bar around a zero line in the middle, on a scale shared with the other rows of a list. */
+export function ZeroBar({ value, max }: { value: number; max: number }) {
+  const w = Math.min(50, (Math.abs(value) / Math.max(max, 1e-9)) * 50);
+  return (
+    <span className="dbars__track zerobar" aria-hidden="true">
+      <span className="dbars__zero" style={{ left: '50%' }} />
+      <span className={`dbars__bar ${value >= 0 ? 'dbars__bar--good' : 'dbars__bar--bad'}`} style={{ left: `${value >= 0 ? 50 : 50 - w}%`, width: `${Math.max(w, value ? 0.8 : 0)}%` }} />
+    </span>
+  );
+}
+
 /** A forecast (magenta outline) against what really happened (green or red) on one shared scale. */
 export function ForecastBars({ rows, label, forecastLabel, actualLabel }: { rows: { key: string; label: ReactNode; forecast: number; actual: number | null; forecastText: string; actualText: string }[]; label: string; forecastLabel: string; actualLabel: string }) {
   const max = Math.max(1e-9, ...rows.flatMap((r) => [Math.abs(r.forecast), Math.abs(r.actual ?? 0)]));
@@ -147,9 +158,9 @@ export function Waterfall({ steps, totalLabel, format, label }: { steps: WaterSt
   );
 }
 
-/** A small bar 0–100 % (load factors): green from 75 %, amber from 55 %, red below. */
-export function ShareBar({ share, text }: { share: number; text: string }) {
-  const tone = share >= 0.75 ? 'hn__bar--ok' : share >= 0.55 ? 'hn__bar--caution' : 'hn__bar--short';
+/** A small bar 0–100 % (load factors): green from 75 %, amber from 55 %, red below; `plain` = no judgement (hours). */
+export function ShareBar({ share, text, plain }: { share: number; text: string; plain?: boolean }) {
+  const tone = plain ? 'hn__bar--plain' : share >= 0.75 ? 'hn__bar--ok' : share >= 0.55 ? 'hn__bar--caution' : 'hn__bar--short';
   return (
     <span className="sharebar">
       <span className="hn__track">

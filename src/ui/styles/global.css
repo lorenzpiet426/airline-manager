@@ -3949,6 +3949,7 @@ span + .wx-possible { margin-left: 4px; }
 .hn { display: inline-flex; align-items: center; gap: 8px; min-width: 10rem; width: 100%; }
 .hn__track { position: relative; flex: 1; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .hn__bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.hn__bar--plain { background: var(--cyan); }
 .hn__bar--ok { background: var(--green); }
 .hn__bar--caution { background: var(--amber); }
 .hn__bar--short { background: var(--red); }
@@ -4151,5 +4152,175 @@ span + .wx-possible { margin-left: 4px; }
   .todo__item > .action-list__text,
   .todo__line > .action-list__text {
     flex-basis: 100%;
+  }
+}
+
+/* ---------- Short lists (2026-12-23) ---------- */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.filter-chip[aria-checked='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.short-search {
+  flex: 1 1 14rem;
+  max-width: 20rem;
+}
+.short-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.short-list__rows {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  list-style: none;
+}
+.short-row + .short-row {
+  border-top: 1px solid var(--line);
+}
+.short-row__line {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 2.6fr) repeat(var(--cells), minmax(0, 1fr)) 7.5rem;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.short-row__line {
+  cursor: pointer;
+}
+button.short-row__line:hover {
+  background: var(--bg-raised);
+}
+.short-list__head {
+  min-height: 0;
+  padding-block: 0;
+  color: var(--text-dim);
+  font-size: 0.8125rem;
+}
+.short-row__caret {
+  color: var(--text-faint);
+  transition: transform 0.12s;
+}
+.short-row--open .short-row__caret {
+  transform: rotate(90deg);
+}
+.short-row__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.short-row__title {
+  flex: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.short-row__tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.short-row__sub {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.short-row__cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.short-row__cell .sharebar {
+  width: 100%;
+}
+.short-row__value {
+  text-align: right;
+  white-space: nowrap;
+}
+.short-row__details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 46rem;
+  padding: 6px 12px 16px 38px;
+}
+.zerobar {
+  display: block;
+}
+@media (max-width: 767px) {
+  .short-list__head {
+    display: none;
+  }
+  /* Search on its own line, the two choices side by side without their labels (the choice says what it is). */
+  .routes__tools {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .routes__tools .short-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .routes__tools .field {
+    flex: 1;
+    min-width: 0;
+  }
+  .routes__tools .field__label {
+    display: none;
+  }
+  .routes__tools select {
+    width: 100%;
+    min-width: 0;
+  }
+  .short-row__line {
+    grid-template-columns: 0.75rem repeat(var(--cells), minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 8px 10px;
+  }
+  .short-row__main {
+    grid-column: 2 / -2;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .short-row__sub {
+    flex: 1 1 5rem;
+  }
+  .short-row__value {
+    grid-row: 1;
+    grid-column: -2 / -1;
+  }
+  .short-row__cell:nth-child(3) {
+    grid-column-start: 2;
+  }
+  .short-row__details {
+    padding-inline: 12px;
   }
 }

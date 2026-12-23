@@ -617,11 +617,11 @@
     "sort": {
       "number": "Flight number",
       "business": "Business share (local passengers)",
-      "result": "Last week's result"
+      "result": "Last week's result",
+      "load": "Load factor"
     },
     "show": "Show",
     "kindAll": "All routes ({{count}})",
-    "noneOfKind": "No route of this kind last week.",
     "character": {
       "business": "Business route",
       "holiday": "Holiday route",
@@ -5627,13 +5627,13 @@
       },
       "network": {
         "what": "Your routes: where you fly, how full the flights were and what each route earned last week. Open new routes here.",
-        "read": "Each card shows a route's passengers, [[loadFactor|load factor]] and result last week (red = loss), its aircraft and departures. \"Edit\" opens the planner with the forecast.",
+        "read": "One line per route: round trips a week, [[loadFactor|load factor]] and last week's result (red = loss). Tap a line for the passengers, aircraft, departures and trend; \"Edit\" opens the planner with the forecast. The buttons above the list show only the losing, full or half-empty routes.",
         "good": "Most routes above about 75 % full and in the black; a few new routes may lose money while they ramp up (about 8 weeks).",
         "next": "Close or reduce routes that lose money for months; add flights or raise fares (Fares) where flights are always full."
       },
       "fleet": {
         "what": "Your aircraft: where each one flies, how busy it is, what it costs and when its next check is due.",
-        "read": "Each aircraft card shows where it flies, its weekly hours ([[utilisation]]), [[lease]] or value, and its next [[heavyCheck|check]]. \"Show week\" draws its rotation. Winter: aircraft whose routes all rest in winter can be parked or sub-leased from their card; in August the head of fleet proposes a winter plan.",
+        "read": "One line per aircraft: where it flies, its weekly hours ([[utilisation]]), when its [[lease]] ends and its age. Tap a line for everything else, such as the next [[heavyCheck|check]] and the cabin; \"Show week\" draws its rotation. The buttons above the list show only idle aircraft, those out of service, on the way or with a lease ending. Calendar shows the next 12 months. Winter: aircraft whose routes all rest in winter can be parked or sub-leased from their details; in August the head of fleet proposes a winter plan.",
         "good": "No idle aircraft, high weekly hours, leases ending only when you plan to.",
         "next": "Give idle aircraft routes (Routes) or return/sell them; get more aircraft under Get aircraft."
       },
@@ -6464,10 +6464,6 @@
     "costTrends": "Costs over time",
     "costTrendsIntro": "Each kind of cost in the last completed periods; hover or tap a line for a period. The share of revenue tells whether a cost grew faster than your business.",
     "ofRevenue": "{{pct}} % of revenue",
-    "routesTitle": "Routes at a glance",
-    "routesIntro": "Last week, best to worst: each route's revenue minus its flying costs (before crews, leases and head office), and how full its flights were. {{losing}} of {{count}} routes lost money.",
-    "routesAll": "Show all {{count}} routes",
-    "routesFewer": "Show the best and worst only",
     "routesNote": "Green load factor from 75 %, amber from 55 %. A route that loses a little but brings many connecting passengers can still be worth flying.",
     "brandParts": "What lifted (green) and pulled down (red) your passengers' ratings last week, in points of the brand score (0–100), against what they expect from your kind of airline.",
     "routeMoney": "Where the money goes on this route (a week)",
@@ -6624,5 +6620,61 @@
     "perWeek": "{{value}} a week",
     "badge_one": "{{count}} thing to do",
     "badge_other": "{{count}} things to do"
+  },
+  "lists": {
+    "filter": "Filter",
+    "none": "Nothing matches. Choose \"All\" or clear the search.",
+    "showAll": "Show all {{count}}",
+    "searchRoute": "Search city, code or flight",
+    "searchAircraft": "Search registration, type or destination",
+    "noData": "no data yet",
+    "perWeek": "{{count}}/week",
+    "view": "View",
+    "viewList": "List",
+    "viewCalendar": "Calendar",
+    "planRoute": "Plan a route with it",
+    "allTypes": "All types ({{count}})",
+    "leaseUntil": "until {{date}}",
+    "owned": "Owned",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "seats": "{{count}} seats",
+    "route": {
+      "all": "All",
+      "losing": "Losing money",
+      "full": "Over 85 % full",
+      "empty": "Under 60 % full",
+      "new": "No data yet",
+      "resting": "Resting"
+    },
+    "fleet": {
+      "all": "All",
+      "idle": "Idle",
+      "out": "Out of service",
+      "coming": "On the way",
+      "lease": "Lease ends within 3 months",
+      "charterFrom": "Charter from {{date}}"
+    },
+    "sort": {
+      "type": "Type",
+      "hours": "Hours (least flown first)",
+      "age": "Age (oldest first)"
+    },
+    "head": {
+      "route": "Route",
+      "perWeek": "Round trips",
+      "load": "Load factor",
+      "balance": "Loss / profit",
+      "result": "Last week",
+      "aircraft": "Aircraft",
+      "flies": "Flies to",
+      "hours": "Hours a week",
+      "lease": "Lease",
+      "age": "Age",
+      "type": "Type",
+      "rent": "Rent a month",
+      "price": "Price"
+    },
+    "brandNew": "new"
   }
 }

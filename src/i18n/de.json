@@ -617,11 +617,11 @@
     "sort": {
       "number": "Flugnummer",
       "business": "Anteil Geschäftsreisende (ohne Umsteiger)",
-      "result": "Ergebnis letzte Woche"
+      "result": "Ergebnis letzte Woche",
+      "load": "Auslastung"
     },
     "show": "Zeigen",
     "kindAll": "Alle Strecken ({{count}})",
-    "noneOfKind": "Letzte Woche keine Strecke dieser Art.",
     "character": {
       "business": "Geschäftsstrecke",
       "holiday": "Urlaubsstrecke",
@@ -5627,13 +5627,13 @@
       },
       "network": {
         "what": "Deine Strecken: wohin du fliegst, wie voll die Flüge waren und was jede Strecke letzte Woche verdient hat. Hier eröffnest du neue Strecken.",
-        "read": "Jede Karte zeigt Passagiere, [[loadFactor|Auslastung]] und Ergebnis der letzten Woche (rot = Verlust), Flugzeuge und Abflüge. „Bearbeiten“ öffnet die Planung mit der Prognose.",
+        "read": "Eine Zeile pro Strecke: Umläufe pro Woche, [[loadFactor|Auslastung]] und Ergebnis der letzten Woche (rot = Verlust). Tippe auf eine Zeile für Passagiere, Flugzeuge, Abflüge und Verlauf; „Bearbeiten“ öffnet die Planung mit der Prognose. Die Knöpfe über der Liste zeigen nur Strecken mit Verlust, volle oder halb leere.",
         "good": "Die meisten Strecken über etwa 75 % voll und im Plus; neue Strecken dürfen in der Anlaufzeit (etwa 8 Wochen) verlieren.",
         "next": "Strecken, die monatelang verlieren, kürzen oder schließen; wo Flüge immer voll sind, Flüge dazu oder Preise rauf (Preise)."
       },
       "fleet": {
         "what": "Deine Flugzeuge: wo jedes fliegt, wie ausgelastet es ist, was es kostet und wann der nächste Check fällig ist.",
-        "read": "Jede Flugzeugkarte zeigt, wo es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), [[lease|Leasing]] oder Wert und den nächsten [[heavyCheck|Check]]. „Woche zeigen“ zeichnet seinen Umlauf. Winter: Flugzeuge, deren Strecken alle im Winter pausieren, können auf ihrer Karte abgestellt oder untervermietet werden; im August schlägt der Flottenchef einen Winterplan vor.",
+        "read": "Eine Zeile pro Flugzeug: wohin es fliegt, seine Wochenstunden ([[utilisation|Nutzung]]), wann das [[lease|Leasing]] endet und sein Alter. Tippe auf eine Zeile für alles Weitere, etwa den nächsten [[heavyCheck|Check]] und die Kabine; „Woche zeigen“ zeichnet seinen Umlauf. Die Knöpfe über der Liste zeigen nur Flugzeuge ohne Flüge, außer Betrieb, unterwegs oder mit endendem Leasing. Der Kalender zeigt die nächsten 12 Monate. Winter: Flugzeuge, deren Strecken alle im Winter pausieren, können in ihren Details abgestellt oder untervermietet werden; im August schlägt der Flottenchef einen Winterplan vor.",
         "good": "Keine Flugzeuge ohne Flüge, hohe Wochenstunden, Leasings enden nur, wenn du es planst.",
         "next": "Flugzeugen ohne Flüge Strecken geben (Strecken) oder sie zurückgeben/verkaufen; weitere Flugzeuge unter Flugzeuge holen."
       },
@@ -6464,10 +6464,6 @@
     "costTrends": "Kosten im Zeitverlauf",
     "costTrendsIntro": "Jede Kostenart in den letzten abgeschlossenen Perioden; über eine Linie fahren oder tippen zeigt eine Periode. Der Anteil am Umsatz zeigt, ob eine Kostenart schneller wuchs als dein Geschäft.",
     "ofRevenue": "{{pct}} % des Umsatzes",
-    "routesTitle": "Strecken auf einen Blick",
-    "routesIntro": "Letzte Woche, von der besten zur schlechtesten: Umsatz jeder Strecke minus ihre Flugkosten (vor Crews, Leasing und Verwaltung), und wie voll ihre Flüge waren. {{losing}} von {{count}} Strecken verloren Geld.",
-    "routesAll": "Alle {{count}} Strecken zeigen",
-    "routesFewer": "Nur die besten und schlechtesten",
     "routesNote": "Auslastung grün ab 75 %, gelb ab 55 %. Eine Strecke mit kleinem Verlust, die viele Umsteiger bringt, kann sich trotzdem lohnen.",
     "brandParts": "Was die Bewertungen deiner Passagiere letzte Woche hob (grün) und drückte (rot), in Punkten des Markenwerts (0–100), gemessen an dem, was sie von deiner Art Airline erwarten.",
     "routeMoney": "Wohin das Geld auf dieser Strecke geht (eine Woche)",
@@ -6624,5 +6620,61 @@
     "perWeek": "{{value}} pro Woche",
     "badge_one": "{{count}} Aufgabe",
     "badge_other": "{{count}} Aufgaben"
+  },
+  "lists": {
+    "filter": "Filter",
+    "none": "Nichts passt. Wähle „Alle“ oder leere die Suche.",
+    "showAll": "Alle {{count}} zeigen",
+    "searchRoute": "Stadt, Code oder Flug suchen",
+    "searchAircraft": "Kennzeichen, Typ oder Ziel suchen",
+    "noData": "noch keine Daten",
+    "perWeek": "{{count}}/Woche",
+    "view": "Ansicht",
+    "viewList": "Liste",
+    "viewCalendar": "Kalender",
+    "planRoute": "Strecke damit planen",
+    "allTypes": "Alle Typen ({{count}})",
+    "leaseUntil": "bis {{date}}",
+    "owned": "Eigentum",
+    "years_one": "{{count}} Jahr",
+    "years_other": "{{count}} Jahre",
+    "seats": "{{count}} Sitze",
+    "route": {
+      "all": "Alle",
+      "losing": "Verlust",
+      "full": "Über 85 % voll",
+      "empty": "Unter 60 % voll",
+      "new": "Noch keine Daten",
+      "resting": "Pausiert"
+    },
+    "fleet": {
+      "all": "Alle",
+      "idle": "Ohne Flüge",
+      "out": "Außer Betrieb",
+      "coming": "Unterwegs",
+      "lease": "Leasing endet in 3 Monaten",
+      "charterFrom": "Charter ab {{date}}"
+    },
+    "sort": {
+      "type": "Typ",
+      "hours": "Stunden (wenigste zuerst)",
+      "age": "Alter (älteste zuerst)"
+    },
+    "head": {
+      "route": "Strecke",
+      "perWeek": "Umläufe",
+      "load": "Auslastung",
+      "balance": "Verlust / Gewinn",
+      "result": "Letzte Woche",
+      "aircraft": "Flugzeug",
+      "flies": "Fliegt nach",
+      "hours": "Stunden pro Woche",
+      "lease": "Leasing",
+      "age": "Alter",
+      "type": "Typ",
+      "rent": "Miete pro Monat",
+      "price": "Preis"
+    },
+    "brandNew": "neu"
   }
 }

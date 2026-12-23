@@ -1,6 +1,6 @@
 import { SubfleetTable } from '../game/OccPanel';
 import { Waterfall } from '../charts/Bars';
-import { RoutesGlance } from '../network/RoutesGlance';
+import { RouteList, signedPercent as signed } from '../network/RouteList';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
 import { airlineName } from '../game/airlineName';
@@ -21,8 +21,8 @@ import { paybackUsd } from '../../engine/incentives';
 import { climateOf } from '../../engine/climate';
 import { HubView } from '../network/HubView';
 import { BasesView } from '../network/BasesView';
-import { SeasonPicker, seasonText } from '../network/SeasonPicker';
-import { nextPeriod, outOfSeason } from '../../engine/seasons';
+import { SeasonPicker, } from '../network/SeasonPicker';
+import { nextPeriod, } from '../../engine/seasons';
 import { daysText, hhmmText, weekdayNames } from '../game/timetableText';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
@@ -65,9 +65,7 @@ import {
 import { distanceKm } from '../../engine/geo';
 import { convert, money } from '../../engine/money';
 import type { Airline, CabinClass, ClassFares, GameState, Route, RouteSeason, TravellerMix } from '../../engine/state';
-import { RouteTrend } from '../network/RouteTrend';
-import { addMix, emptyMix, localBusinessShare, routeCharacter, type RouteCharacter } from '../../engine/travellerMix';
-import { RouteService } from '../network/RouteService';
+import { addMix, emptyMix, } from '../../engine/travellerMix';
 import { TravellerMixBar } from '../components/TravellerMixBar';
 import { RichText } from '../help/Term';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
@@ -85,13 +83,7 @@ import { nextSeasonStart, slotPriceUsd, type SlotShortfall } from '../../engine/
 export { lfClass } from '../network/lfClass';
 import { lfClass } from '../network/lfClass';
 
-/** Fare factor as a signed percentage: 0.85 → "−15", 1.1 → "+10". */
-const signed = (factor: number) => {
-  const pct = Math.round((factor - 1) * 100);
-  return pct > 0 ? `+${pct}` : pct < 0 ? `−${-pct}` : '±0';
-};
-
-type Editing = { mode: 'new'; destinationId?: string; originId?: string } | { mode: 'edit'; routeId: string } | null;
+type Editing = { mode: 'new'; destinationId?: string; originId?: string; aircraftId?: string } | { mode: 'edit'; routeId: string } | null;
 
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
 const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
@@ -135,16 +127,20 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const openTo = useRouteParam('open');
   const openFrom = useRouteParam('from');
   const editId = useRouteParam('edit');
+  // From an aircraft without flights (2026-12-23): #/network?plan=<aircraft> plans a route with it.
+  const planWith = useRouteParam('plan');
   useEffect(() => {
-    if (page !== 'network' || (!openTo && !editId)) return;
-    setEditing(editId ? { mode: 'edit', routeId: editId } : { mode: 'new', destinationId: openTo!, ...(openFrom ? { originId: openFrom } : {}) });
+    if (page !== 'network' || (!openTo && !editId && !planWith)) return;
+    setEditing(editId ? { mode: 'edit', routeId: editId } : { mode: 'new', ...(openTo ? { destinationId: openTo } : {}), ...(planWith ? { aircraftId: planWith } : {}), ...(openFrom ? { originId: openFrom } : {}) });
     window.history.replaceState(null, '', hrefFor('network'));
-  }, [page, openTo, openFrom, editId]);
+  }, [page, openTo, openFrom, editId, planWith]);
+  // A link to a filtered list (#/network?show=losing) leaves the planner.
+  const wantedList = useRouteParam('show');
+  useEffect(() => {
+    if (wantedList) setEditing(null);
+  }, [wantedList]);
   // Hub & bases: the hub or one of the bases (Phase 7.4).
   const [station, setStation] = useState(airline?.hubId ?? '');
-  // Routes list (2026-12-22): sort and filter by who flies.
-  const [routeSort, setRouteSort] = useState<'number' | 'business' | 'result'>('number');
-  const [routeKind, setRouteKind] = useState<'all' | RouteCharacter>('all');
   const title = t(`nav.${page === 'network' ? 'routes' : page}`);
 
   if (!game || !airline) {
@@ -162,20 +158,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   }
 
   // Charter flights (Phase 11.4) are on the Charter screen.
-  const lastWeek = game.finance[airline.id]?.history.at(-1);
   const allRoutes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
-  const bizOf = (r: Route) => {
-    // Routes with few local passengers (nearly all connecting) say little about business travel: last.
-    const m = lastWeek?.routes[r.id]?.mix;
-    return m && m.pax.business + m.pax.leisure >= 100 ? (localBusinessShare(m) ?? -1) : -1;
-  };
-  const resultOf = (r: Route) => {
-    const s = lastWeek?.routes[r.id];
-    return s ? s.revenue - s.directCosts : -Infinity;
-  };
-  const routes = allRoutes
-    .filter((r) => routeKind === 'all' || routeCharacter(lastWeek?.routes[r.id]?.mix) === routeKind)
-    .sort((a, b) => (routeSort === 'business' ? bizOf(b) - bizOf(a) : routeSort === 'result' ? resultOf(b) - resultOf(a) : 0) || a.flightNumber - b.flightNumber);
   const hasAircraft = Object.values(game.aircraft).some((a) => a.airlineId === airline.id);
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
   const detailed = game.options.scheduling === 'detailed';
@@ -196,6 +179,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           route={editing.mode === 'edit' ? game.routes[editing.routeId] : undefined}
           initialDestination={editing.mode === 'new' ? editing.destinationId : undefined}
           initialOrigin={editing.mode === 'new' ? editing.originId : undefined}
+          initialAircraft={editing.mode === 'new' ? editing.aircraftId : undefined}
           onDone={() => setEditing(null)}
         />
       ) : page === 'network' ? (
@@ -212,42 +196,12 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               </a>
             )}
           </div>
-          {allRoutes.length > 1 && (
-            <div className="toolbar-row routes__tools">
-              <label className="field field--inline">
-                <span className="field__label">{t('mix.sortBy')}</span>
-                <select className="input" value={routeSort} onChange={(e) => setRouteSort(e.target.value as typeof routeSort)}>
-                  <option value="number">{t('mix.sort.number')}</option>
-                  <option value="business">{t('mix.sort.business')}</option>
-                  <option value="result">{t('mix.sort.result')}</option>
-                </select>
-              </label>
-              <label className="field field--inline">
-                <span className="field__label">{t('mix.show')}</span>
-                <select className="input" value={routeKind} onChange={(e) => setRouteKind(e.target.value as typeof routeKind)}>
-                  <option value="all">{t('mix.kindAll', { count: allRoutes.length })}</option>
-                  {(['business', 'holiday', 'connecting', 'mixed'] as const).map((k) => (
-                    <option key={k} value={k}>
-                      {t(`mix.character.${k}`)} ({allRoutes.filter((r) => routeCharacter(lastWeek?.routes[r.id]?.mix) === k).length})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-          <RoutesGlance game={game} airline={airline} routes={routes} code={code} />
-          {routes.length === 0 && allRoutes.length > 0 ? (
-            <p className="muted">{t('mix.noneOfKind')}</p>
-          ) : routes.length === 0 ? (
+          {allRoutes.length === 0 ? (
             <Panel title={t('network.routes')}>
               <p className="muted">{t('network.empty')}</p>
             </Panel>
           ) : (
-            <ul className="cards">
-              {routes.map((route) => (
-                <RouteCard key={route.id} game={game} airline={airline} route={route} onEdit={() => setEditing({ mode: 'edit', routeId: route.id })} />
-              ))}
-            </ul>
+            <RouteList game={game} airline={airline} routes={allRoutes} onEdit={(routeId) => setEditing({ mode: 'edit', routeId })} />
           )}
         </>
       ) : !engineWorld ? null : page === 'timetable' ? (
@@ -327,144 +281,16 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   );
 }
 
-function RouteCard({ game, airline, route, onEdit }: { game: GameState; airline: Airline; route: Route; onEdit: () => void }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const world = useGameWorld();
-  const to = world?.airportById.get(route.destinationId);
-  const from = world?.airportById.get(route.originId);
-  const pairs = pairsOfRoute(game, route.id);
-  const fleet = [...new Set(pairs.map((p) => p.aircraftId))].map((id) => game.aircraft[id]).filter((a) => a !== undefined);
-  const departures = [...new Set(pairs.map((p) => p.dep))].sort((a, b) => a - b);
-  const numbers = [...new Set(pairs.map((p) => p.flightNumber))].sort((a, b) => a - b);
-  const history = game.finance[airline.id]?.history ?? [];
-  const stats = history[history.length - 1]?.routes[route.id];
-  const result = stats ? stats.revenue - stats.directCosts : null;
-  const character = routeCharacter(stats?.mix);
-  const [onboard, setOnboard] = useState(false);
-
-  return (
-    <li className="card">
-      <div className="card__head">
-        <div className="card__title">
-          <span className="card__reg mono">
-            {from?.iata ?? route.originId} ⇄ {to?.iata ?? route.destinationId}
-          </span>
-          <span className="muted">
-            <span className="mono">
-              {airline.iata} {numbers.length > 1 ? numbers.join(', ') : `${route.flightNumber}/${route.flightNumber + 1}`}
-            </span>{' '}
-            · {to?.city ?? ''}
-          </span>
-        </div>
-        <span className="chip chip--normal">{t('network.perWeek', { count: route.frequency })}</span>
-        {character && <span className={`chip tmix__chip tmix__chip--${character}`}>{t(`mix.character.${character}`)}</span>}
-        {route.service && <span className="chip chip--planned">{t('routeService.chip')}</span>}
-        {route.season && (
-          <span className={`chip ${outOfSeason(route, game.time) ? 'chip--caution' : 'chip--normal'}`}>
-            {outOfSeason(route, game.time)
-              ? t('season.restingUntil', { date: formatGameDate(language, toDate(nextPeriod(route.season, game.time)?.[0] ?? game.time), false) })
-              : seasonText(t, language, route.season)}
-          </span>
-        )}
-      </div>
-      <dl className="facts facts--compact">
-        <dt>{t('network.aircraft')}</dt>
-        <dd className="mono">
-          {fleet.map((aircraft) => (
-            <span key={aircraft.id} className="block">
-              {aircraft.registration} · {getAircraftType(aircraft.typeId).name}
-              {aircraft.status === 'delivering' && <span className="text--caution"> · {t('network.waitingDelivery')}</span>}
-            </span>
-          ))}
-        </dd>
-        <dt>{t('timetable.departuresFrom', { airport: from?.iata ?? route.originId })}</dt>
-        <dd className="mono">{departures.map(hhmmText).join(' · ') || '—'}</dd>
-        <dt>{t('network.distance')}</dt>
-        <dd className="mono">{formatNumber(language, route.distanceKm)} km</dd>
-        <dt>{t('season.label')}</dt>
-        <dd>{seasonText(t, language, route.season)}</dd>
-        <dt>{t('network.fare')}</dt>
-        <dd className="mono">{t('network.farePercent', { value: signed(route.fareFactor) })}</dd>
-        {stats ? (
-          <>
-            <dt>{t('network.lastWeekPax')}</dt>
-            <dd className="mono">
-              {formatNumber(language, Math.round(stats.pax))} ·{' '}
-              <span className={lfClass(stats.pax / Math.max(1, stats.seats))}>
-                {formatNumber(language, (stats.pax / Math.max(1, stats.seats)) * 100)} % {t('network.lfShort')}
-              </span>
-            </dd>
-            {stats.transfer !== undefined && stats.pax > 0 && (
-              <>
-                <dt>{t('network.transferPax')}</dt>
-                <dd className="mono">
-                  {formatNumber(language, Math.round(stats.transfer))} · {formatNumber(language, (stats.transfer / stats.pax) * 100)} %
-                </dd>
-              </>
-            )}
-            {stats.mix && (
-              <>
-                <dt>
-                  <RichText text={`[[travellerMix|${t('mix.title')}]]`} />
-                </dt>
-                <dd>
-                  <TravellerMixBar mix={stats.mix} money={(v) => formatMoney(language, { amount: v, currency: airline.currency }, false)} />
-                </dd>
-              </>
-            )}
-            {stats.classes && Object.keys(stats.classes).length > 1 && (
-              <>
-                <dt>{t('network.classLf')}</dt>
-                <dd className="mono">
-                  {CLASSES.filter((cls) => stats.classes?.[cls])
-                    .map((cls) => {
-                      const c = stats.classes![cls]!;
-                      return `${cls} ${formatNumber(language, (c.pax / Math.max(1, c.seats)) * 100)} %`;
-                    })
-                    .join(' · ')}
-                </dd>
-              </>
-            )}
-            <dt>{t('network.lastWeekResult')}</dt>
-            <dd className={`mono ${result! >= 0 ? 'text--normal' : 'text--warning'}`}>
-              {formatMoney(language, { amount: result!, currency: airline.currency })}
-            </dd>
-          </>
-        ) : (
-          <>
-            <dt>{t('network.lastWeekPax')}</dt>
-            <dd className="muted">{t('network.noDataYet')}</dd>
-          </>
-        )}
-      </dl>
-      <RouteTrend history={history} routeId={route.id} currency={airline.currency} />
-      <div className="toolbar-row">
-        <button type="button" className="button" onClick={onEdit}>
-          {t('network.edit')}
-        </button>
-        <a className="button" href={hrefFor('flights', { route: route.id })}>
-          {t('flight.lastFlights')}
-        </a>
-        {!route.freight && !route.charter && (
-          <button type="button" className="button" aria-expanded={onboard} onClick={() => setOnboard(!onboard)}>
-            {t('routeService.button')}
-          </button>
-        )}
-      </div>
-      {onboard && <RouteService game={game} airline={airline} route={route} />}
-    </li>
-  );
-}
-
-function RoutePlanner({ game, airline, route, onDone, initialDestination, initialOrigin }: { game: GameState; airline: Airline; route?: Route; onDone: () => void; initialDestination?: string; initialOrigin?: string }) {
+function RoutePlanner({ game, airline, route, onDone, initialDestination, initialOrigin, initialAircraft }: { game: GameState; airline: Airline; route?: Route; onDone: () => void; initialDestination?: string; initialOrigin?: string; initialAircraft?: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const world = useGameWorld();
   const engineWorld = useEngineWorld();
   // Where the route starts (Phase 7.4): the hub or a base; only aircraft stationed there can fly it.
-  const [originId, setOriginId] = useState(route?.originId ?? (initialOrigin && stationsOf(airline).includes(initialOrigin) ? initialOrigin : airline.hubId));
-  const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && stationOf(airline, a) === originId);
+  const planned = initialAircraft ? game.aircraft[initialAircraft] : undefined;
+  const [originId, setOriginId] = useState(route?.originId ?? (planned ? stationOf(airline, planned) : undefined) ?? (initialOrigin && stationsOf(airline).includes(initialOrigin) ? initialOrigin : airline.hubId));
+  const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && stationOf(airline, a) === originId)
+    .sort((a, b) => Number(b.id === initialAircraft) - Number(a.id === initialAircraft));
   const detailed = game.options.scheduling === 'detailed';
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
 

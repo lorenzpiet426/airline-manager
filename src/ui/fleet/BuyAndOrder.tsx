@@ -16,6 +16,7 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Segmented } from '../components/Segmented';
+import { ShortList, ShortRow } from '../components/ShortList';
 import { CabinBar } from './CabinBar';
 import { cabinText } from './cabinText';
 import { MarketCycleNote } from './MarketCycle';
@@ -54,11 +55,14 @@ export function BuyUsed({ game, airline, hubRunwayM }: { game: GameState; airlin
       <MarketCycleNote game={game} />
       <CategoryFilter value={filter} onChange={setFilter} />
       {notice && <p className={`notice notice--${notice.ok ? 'ok' : 'error'}`}>{notice.text}</p>}
-      <ul className="cards">
-        {offers.map((offer) => (
+      <ShortList
+        items={offers}
+        empty={t('lists.none')}
+        head={[t('lists.head.type'), t('fleet.cabin'), t('lists.head.age'), t('fleet.delivery'), t('lists.head.price')]}
+        row={(offer) => (
           <SaleCard key={offer.id} offer={offer} game={game} airline={airline} hubRunwayM={hubRunwayM} asking={asking === offer.id} onAsk={() => (setAsking(offer.id), setNotice(null))} onCancel={() => setAsking(null)} onConfirm={() => void buy(offer)} />
-        ))}
-      </ul>
+        )}
+      />
     </>
   );
 }
@@ -73,21 +77,23 @@ function SaleCard({
   const cannotPay = airline.cash.amount < price.amount;
   const delivery = toDate(startOfDay(game.time) + offer.deliveryDays * MINUTES_PER_DAY);
   return (
-    <li className="card">
-      <div className="card__head">
-        <div className="card__title">
-          <span className="card__type">{type.name}</span>
-          <span className="muted">
-            {type.manufacturer} · <span className="mono">{type.icao}</span> · {t(`fleet.category.${type.category}`)}
-          </span>
-        </div>
-        <span className="card__price mono">
-          <span>{formatMoney(language, money(offer.priceUsd, 'USD'))}</span>
-          {airline.currency !== 'USD' && <span className="card__local muted small">≈ {formatMoney(language, price)}</span>}
-        </span>
-      </div>
+    <ShortRow
+      title={type.name}
+      sub={type.manufacturer}
+      cells={[
+        <span className="mono small">{cabinText(offer.cabin) || t('fleet.category.freighter')}</span>,
+        <span className="small">{yearOf(game.time) > offer.builtYear ? t('lists.years', { count: yearOf(game.time) - offer.builtYear }) : t('lists.brandNew')}</span>,
+        <span className="small">{formatGameDate(language, delivery, false)}</span>,
+      ]}
+      value={formatMoney(language, price)}
+    >
       <CabinBar type={type} cabin={offer.cabin} compact />
       <dl className="facts facts--compact">
+        <dt>{t('lists.head.price')}</dt>
+        <dd className="mono">
+          {formatMoney(language, money(offer.priceUsd, 'USD'))}
+          {airline.currency !== 'USD' && <span className="muted"> ≈ {formatMoney(language, price)}</span>}
+        </dd>
         <dt>{t('fleet.built')}</dt>
         <dd className="mono">
           {offer.builtYear} ({t('fleet.age', { count: yearOf(game.time) - offer.builtYear })})
@@ -125,7 +131,7 @@ function SaleCard({
           {cannotPay ? t('errors.insufficientCash') : t('fleet.action.buy')}
         </button>
       )}
-    </li>
+    </ShortRow>
   );
 }
 
@@ -146,11 +152,14 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
       <PurchaseOptions game={game} airline={airline} />
       <p className="muted">{t('fleet.orderIntro')}</p>
       <CategoryFilter value={filter} onChange={setFilter} />
-      <ul className="cards">
-        {orderable.map((type) => (
+      <ShortList
+        items={orderable}
+        empty={t('lists.none')}
+        head={[t('lists.head.type'), t('fleet.cabin'), t('fleet.range'), t('fleet.firstDelivery'), t('lists.head.price')]}
+        row={(type) => (
           <OrderCard key={type.id} type={type} game={game} airline={airline} />
-        ))}
-      </ul>
+        )}
+      />
       {blocked.length > 0 && (
         <p className="muted small">
           {t('fleet.notOrderable')}{' '}
@@ -237,22 +246,23 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   };
 
   return (
-    <li className="card">
-      <div className="card__head">
-        <div className="card__title">
-          <span className="card__type">{type.name}</span>
-          <span className="muted">
-            {type.manufacturer} · <span className="mono">{type.icao}</span> · {t(`fleet.category.${type.category}`)}
-          </span>
-        </div>
-        <span className="card__price mono">
-          <span>{formatMoney(language, money(price, 'USD'))}</span>
-          <span className="card__local muted small">{t('fleet.perAircraft')}</span>
-        </span>
-      </div>
+    <ShortRow
+      title={type.name}
+      sub={type.manufacturer}
+      cells={[
+        <span className="mono small">{type.payloadT === undefined ? t('lists.seats', { count: totalSeats(cabin) }) : t('fleet.category.freighter')}</span>,
+        <span className="small">{formatNumber(language, type.rangeKm)} km</span>,
+        <span className="small">{date(slots[0]!)}</span>,
+      ]}
+      value={formatMoney(language, convert(money(price, 'USD'), airline.currency, game.fx))}
+    >
       <CabinBar type={type} cabin={cabin} compact />
       <ProgrammeNote game={game} typeId={type.id} />
       <dl className="facts facts--compact">
+        <dt>{t('lists.head.price')}</dt>
+        <dd className="mono">
+          {formatMoney(language, money(price, 'USD'))} {t('fleet.perAircraft')}
+        </dd>
         <dt>{t('fleet.firstDelivery')}</dt>
         <dd className="mono">
           {date(slots[0]!)}
@@ -325,6 +335,6 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
           {airline.cash.amount < dueNow ? t('errors.insufficientCash') : t('fleet.action.order')}
         </button>
       )}
-    </li>
+    </ShortRow>
   );
 }
