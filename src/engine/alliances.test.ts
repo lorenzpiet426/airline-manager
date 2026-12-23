@@ -16,6 +16,8 @@ import { applyCommand } from './commands';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { addMonths, simTime } from './time';
+import { partnerRoom } from './transfers';
+import { competitorsOn } from './economics';
 import { buildEngineWorld } from './world';
 
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
@@ -116,6 +118,40 @@ describe('alliances and codeshares (11.1)', () => {
     expect(a().partners).toContain(candidate.id);
     expect(applyCommand(state, world, { type: 'EndCodeshare', airlineId, payload: { partnerId: candidate.id } }).ok).toBe(true);
     expect(a().partners).not.toContain(candidate.id);
+  });
+
+  it('the home rival\'s group and alliance stay on its side (2026-12-23)', () => {
+    const { state, airlineId, a } = startup('EDDM');
+    state.reputation[airlineId]!.score = 60;
+    // Lufthansa's own companies and its Star Alliance partner at Munich.
+    for (const id of ['DLA', 'OCN', 'UAL']) expect(codeshareRefusal(state, world, a(), id), id).toBe('competitor');
+    // British Airways has nothing to do with Lufthansa.
+    expect(codeshareRefusal(state, world, a(), 'BAW')).toBeNull();
+    // Codeshares signed before the rule end on the first of the month, with a message.
+    a().codeshares = [{ partnerId: 'DLA', since: state.time }, { partnerId: 'BAW', since: state.time }];
+    state.time = simTime(2026, 4, 1);
+    alliancesDailyStep(state, world);
+    expect(a().codeshares!.map((c) => c.partnerId)).toEqual(['BAW']);
+    expect(a().partners).toEqual(['BAW']);
+    expect(state.messages.some((m) => m.kind === 'codeshareEnded')).toBe(true);
+    // A plain codeshare brings a quarter of what a group or alliance partner's flights bring.
+    const codeshare = partnerRoom(world, state, airlineId, 'EDDM').get('EGLL')!;
+    a().codeshares = [];
+    expect(partnerRoom(world, state, airlineId, 'EDDM').get('EGLL')! / codeshare).toBeCloseTo(4, 5);
+  });
+
+  it('a newcomer does not push the home airlines off a reopened route (2026-12-23)', () => {
+    const { state } = startup('EDDB');
+    const [ber, vko] = [world.airportById.get('EDDB')!, world.airportById.get('UUWW')!];
+    const before = competitorsOn(world, ber, vko, undefined, state.ai)!;
+    expect(before.length).toBeGreaterThan(0);
+    const key = 'EDDB|UUWW';
+    state.ai.added[key] = ['EZY'];
+    state.ai.routes[`EZY|${key}`] = { weeklyAB: 7, weeklyBA: 7, fare: 0.6, added: true } as never;
+    const after = competitorsOn(world, ber, vko, undefined, state.ai)!;
+    expect(after.map((c) => c.airlineId)).toEqual(expect.arrayContaining(['EZY', ...before.map((c) => c.airlineId)]));
+    // Its flights come on top: the others keep theirs.
+    for (const c of before) if (c.airlineId !== 'EZY') expect(after.find((x) => x.airlineId === c.airlineId)!.weekly, c.airlineId).toBeCloseTo(c.weekly, 5);
   });
 
   it('an own alliance takes airlines that belong to none, not those of the big three', () => {

@@ -75,7 +75,7 @@ const BASELINE: [string, number, number, number, string][] = [
   ['SAA', 1.8, 0.6, 0.077, 'South African Airways FY 2024/25: +3.8 % operating, load factor ≈ 65 %'],
   // Asia
   ['SIA', 25.6, 0.81, 0.134, 'Singapore Airlines: ≈ 24 m without Scoot'],
-  ['CPA', 33.0, 0.9, 0.093, 'Cathay Pacific: ≈ +10 %'],
+  ['CPA', 24.6, 0.71, 0.113, 'Cathay Pacific 2024: 22.8 m, LF 0.83, ≈ +10 % (2026-12-23: Hong Kong fitted to its airport; known gap: load factor)'],
   ['ANA', 39.2, 0.85, 0.151, 'ANA brand: ≈ 42 m'],
   ['JAL', 33.4, 0.83, 0.134, 'Japan Airlines'],
   ['KAL', 28.5, 0.8, 0.154, 'Korean Air'],
@@ -85,7 +85,7 @@ const BASELINE: [string, number, number, number, string][] = [
   ['CQH', 44.8, 0.96, 0.147, 'Spring Airlines: ≈ 12 %'],
   ['IGO', 115.8, 0.85, 0.102, 'IndiGo FY25: ≈ 118 m, LF 0.86'],
   ['AIC', 41.4, 0.79, -0.039, 'Air India incl. Vistara FY25: −6.5 %'],
-  ['THA', 15.5, 0.68, 0.235, 'Thai Airways: 16.1 m, LF 0.79, EBIT 22.1 %'],
+  ['THA', 14.0, 0.62, 0.193, 'Thai Airways: 16.1 m, LF 0.79, EBIT 22.1 %'],
   ['AIQ', 20.9, 0.96, 0.132, 'Thai AirAsia'],
   ['VJC', 30.6, 0.87, 0.033, 'VietJet: 25.9 m'],
   ['GIA', 13.3, 0.64, -0.064, 'Garuda Indonesia (real 11.4 m; 2026-12-22: Semarang, Padang, Solo … connected again; known gap: loses money)'],

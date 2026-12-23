@@ -223,6 +223,7 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
       case 'ownAllianceFounded':
       case 'ownAllianceJoined':
       case 'codeshareSigned':
+      case 'codeshareEnded':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.weeks ?? p.months ?? p.count ?? p.members ?? 0) });
       // Other airlines' shares and takeovers (Phase 10.5).
       case 'stakeNews':

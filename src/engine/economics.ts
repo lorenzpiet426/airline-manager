@@ -188,7 +188,7 @@ function countryFactor(world: EngineWorld, a: Airport, b: Airport): number {
   const db = countryDemand(b.country);
   if (!da && !db) return 1;
   if (a.country === b.country) return homeAirportFactor(da!, a) * homeAirportFactor(da!, b);
-  const abroad = (d: CountryDemand | undefined, o: Airport) => (d ? d.abroad[o.country] ?? d.abroad[demandRegion(o.country, world.countries[o.country]?.continent)] ?? 1 : 1);
+  const abroad = (d: CountryDemand | undefined, o: Airport) => (d ? d.abroad[o.country] ?? d.abroad[demandRegion(o.country, world.countries[o.country]?.continent)] ?? d.abroadOther ?? 1 : 1);
   return abroad(da, b) * abroad(db, a);
 }
 
@@ -528,6 +528,9 @@ const BR_LOWCOST_FARE = 0.65;
  */
 const AIRLINE_FARE: Readonly<Record<string, number>> = {
   THA: 1.3,
+  // Cathay Pacific 2024: 56.0 HK cents of passenger revenue per seat-km (≈ 7.2 US cents), 22.8 m passengers, 83 % full;
+  // with Hong Kong's travel fitted to its airport (2026-12-23) the model gave 5.3 US cents.
+  CPA: 1.2,
 };
 export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
   if (usLowcost(airline)) return US_LOWCOST_FARE;
@@ -893,10 +896,15 @@ export function competitorsOn(
       const airline = real.byId.get(id);
       return airline ? [{ airline, weekly: null as number | null, seasonal: false, charter: false }] : [];
     });
-  const unlisted = base.length || added.length ? [] : unlistedFlyers(world, from, to);
+  // An airline that came later doesn't replace those that fly there in reality (2026-12-23: after the Russia ban, the first
+  // newcomer on Berlin–Moscow made the home airlines vanish and left twice as many travellers as seats).
+  const unlisted = base.length ? [] : unlistedFlyers(world, from, to).filter((u) => !added.some((x) => x.airline.id === u.airline.id));
   const list = [...base, ...added, ...unlisted];
   if (!list.length) return [];
-  const airlines = list.map((c) => c.airline);
+  // The airlines that share the market's flights: those already there. A newcomer (the AI's own routes, with their own
+  // frequency) flies on top (2026-12-23: counted here too, every new route took modelled flights away from the others and
+  // mostly put fewer back, so seats went missing on thousands of routes in long games).
+  const airlines = [...base, ...unlisted].map((c) => c.airline);
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   // (Not for unlisted airlines on a measured route: the measurement shows the flights are there.)
@@ -907,7 +915,7 @@ export function competitorsOn(
   const raw = new Map<string, number>();
   let lost = 0;
   let spareSeats = 0;
-  for (const c of list) {
+  for (const c of [...base, ...unlisted]) {
     if (c.weekly !== null) continue;
     const w = modelledWeekly(world, c.airline, from, to, m, routeShare(world, c.airline, airlines), c.seasonal, c.charter);
     raw.set(c.airline.id, w);

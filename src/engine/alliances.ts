@@ -11,6 +11,7 @@ import {
   CODESHARE_MAX_OVERLAP,
   CODESHARE_MIN_REPUTATION,
   CODESHARE_SETUP_USD,
+  HOME_RIVAL_ROUTES,
   INVITATION_MONTHS,
   JOIN_FEE_USD,
   JOINING_MONTHS,
@@ -203,6 +204,24 @@ export function foundAlliance(state: GameState, world: EngineWorld, airlineId: s
   return null;
 }
 
+/** Does the airline belong to the home rival at the player's hub: the rival itself, its group (Air Dolomiti and Discover
+ * at Munich) or its alliance (United there)? Its passengers connect to the rival, not to the player (2026-12-23). */
+function sideOfHomeRival(state: GameState, world: EngineWorld, airline: Airline, partner: RealAirline): boolean {
+  if (partner.hubs.includes(airline.hubId)) return true;
+  const real = world.realAirlines!;
+  const theirs = realAllianceOf(state, world, partner.id);
+  const atHub = new Map<string, number>();
+  for (const r of real.routesAt(airline.hubId)) atHub.set(r.airline, (atHub.get(r.airline) ?? 0) + 1);
+  for (const [id, routes] of atHub) {
+    const rival = real.byId.get(id);
+    if (!rival || rival.model !== 'legacy' || routes < HOME_RIVAL_ROUTES || !rival.hubs.includes(airline.hubId)) continue;
+    if (id === airline.realId || airline.subsidiaryPartners?.includes(id) || !flying(state, world, id)) continue;
+    if (rival.parent && rival.parent === partner.parent) return true;
+    if (theirs && realAllianceOf(state, world, id) === theirs) return true;
+  }
+  return false;
+}
+
 /** Why a real airline would refuse a codeshare (null = it agrees). */
 export function codeshareRefusal(state: GameState, world: EngineWorld, airline: Airline, partnerId: string): AllianceError | null {
   const partner = world.realAirlines?.byId.get(partnerId);
@@ -216,7 +235,7 @@ export function codeshareRefusal(state: GameState, world: EngineWorld, airline: 
   // Airlines of a rival alliance don't codeshare with the player's alliance.
   if (theirs && m && m.status === 'member' && m.alliance !== theirs) return 'rivalAlliance';
   // The big airline at the player's hub sees a competitor, not a partner (unless they are in the same alliance).
-  if (partner.hubs.includes(airline.hubId) && !(m?.status === 'member' && m.alliance === theirs)) return 'competitor';
+  if (!(m?.status === 'member' && m.alliance === theirs) && sideOfHomeRival(state, world, airline, partner)) return 'competitor';
   if (!connects(state, world, airline, partner)) return 'noConnection';
   if (reputationOf(state, airline) < CODESHARE_MIN_REPUTATION) return 'reputationLow';
   const mine = Object.values(state.routes).filter((r) => r.airlineId === airline.id);
@@ -234,7 +253,7 @@ export function ownAllianceRefusal(state: GameState, world: EngineWorld, airline
   if (airline.ownAlliance.members.some((x) => x.id === partnerId)) return 'alreadyPartner';
   if (partner.model === 'lowcost') return 'lowCost';
   if (realAllianceOf(state, world, partnerId)) return 'inAlliance';
-  if (partner.hubs.includes(airline.hubId)) return 'competitor';
+  if (sideOfHomeRival(state, world, airline, partner)) return 'competitor';
   if (!connects(state, world, airline, partner)) return 'noConnection';
   if (reputationOf(state, airline) < OWN_ALLIANCE_MIN_REPUTATION) return 'reputationLow';
   if (fleetOf(partner) > OWN_ALLIANCE_MAX_SIZE * Math.max(1, sizeOf(state, airline).aircraft)) return 'tooBig';
@@ -299,6 +318,8 @@ export function composePartners(state: GameState, world: EngineWorld, airline: A
   const m = airline.allianceMembership;
   if (m?.status === 'member' && m.alliance !== 'own') for (const id of allianceMembers(state, world, allianceById(m.alliance)!)) ids.add(id);
   for (const x of airline.ownAlliance?.members ?? []) ids.add(x.id);
+  // A codeshare with an airline that is now a closer partner (group, alliance) is part of that partnership.
+  if (airline.codeshares?.some((c) => ids.has(c.partnerId))) airline.codeshares = airline.codeshares.filter((c) => !ids.has(c.partnerId));
   for (const c of airline.codeshares ?? []) ids.add(c.partnerId);
   if (airline.realId) ids.delete(airline.realId);
   airline.partners = [...ids].filter((id) => flying(state, world, id)).sort();
@@ -349,6 +370,21 @@ export function alliancesDailyStep(state: GameState, world: EngineWorld): void {
       const cost = -book(state, airline.id, 'alliance', money(-Math.round(usd), 'USD')).amount;
       bookPnl(state, airline.id, 'overhead', cost);
     }
+    endRivalCodeshares(state, world, airline);
     composePartners(state, world, airline);
   }
+}
+
+/** Partners that belong to the home rival's side (signed before 2026-12-23, or the rival came later) end the codeshare. */
+function endRivalCodeshares(state: GameState, world: EngineWorld, airline: Airline): void {
+  const m = membershipOf(state, world, airline);
+  const leaving = (airline.codeshares ?? []).filter((c) => {
+    const partner = world.realAirlines?.byId.get(c.partnerId);
+    if (!partner || (m?.status === 'member' && m.alliance === realAllianceOf(state, world, partner.id))) return false;
+    return sideOfHomeRival(state, world, airline, partner);
+  });
+  if (!leaving.length) return;
+  airline.codeshares = airline.codeshares!.filter((c) => !leaving.includes(c));
+  const names = leaving.map((c) => world.realAirlines!.byId.get(c.partnerId)!.name).join(', ');
+  postMessage(state, { airlineId: airline.id, kind: 'codeshareEnded', level: 'caution', params: { airline: names } });
 }

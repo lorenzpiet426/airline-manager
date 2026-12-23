@@ -35,7 +35,7 @@ function airline(typeId: string, seats: number, builtYear: number, deps: number[
     payload: { name: 'Test Air', iata: 'T7', icao: 'TST', primary: '#c8102e', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 200_000_000, controller: 'human' },
   });
   const airlineId = (r as { id: string }).id;
-  // A codeshare with Austrian: Vienna's home rival doesn't fight the test airline (with it, few new routes from Vienna pay
+  // Austrian as a partner: Vienna's home rival doesn't fight the test airline (with it, few new routes from Vienna pay
   // for another aircraft — realistic, but these tests are about how fleet planning works).
   partnerWithAustrian(state, airlineId);
   const type = getAircraftType(typeId);
@@ -57,10 +57,11 @@ function airline(typeId: string, seats: number, builtYear: number, deps: number[
   return { state, airlineId, mg: () => state.airlines[airlineId]!.mgmt! };
 }
 
-/** A codeshare with Austrian Airlines (a partner: it neither follows the test airline's fares nor adds flights). */
+/** An own alliance with Austrian Airlines (a codeshare with the home rival would end, 2026-12-23): a partner
+ * neither follows the test airline's fares nor adds flights. */
 function partnerWithAustrian(state: GameState, airlineId: string) {
   const a = state.airlines[airlineId]!;
-  a.codeshares = [{ partnerId: 'AUA', since: state.time }];
+  a.ownAlliance = { name: 'Test Alliance', founded: state.time, members: [{ id: 'AUA', since: state.time }] };
   a.partners = ['AUA'];
 }
 

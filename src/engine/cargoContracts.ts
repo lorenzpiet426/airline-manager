@@ -234,7 +234,9 @@ function integratorTenders(state: GameState, world: EngineWorld, airline: Airlin
       return typeId && families.has(ratingFamily(typeId)) ? [{ item: { it, typeId }, w: it.size }] : [];
     }),
   );
-  if (options.length) {
+  const crewed = Object.values(ch.contracts).filter((c) => c.kind === 'cmi' && c.airlineId === airline.id && (c.status === 'live' || c.status === 'upcoming')).length;
+  const active = fleet.filter((a) => a.status === 'active').length;
+  if (options.length && crewed < 1 + Math.floor(active / C.cmiPerFleet)) {
     const n = Math.floor(C.cmiPerMonth + h01(state, `${key}|cmi`));
     for (let i = 0; i < n; i++) {
       const k = `${key}|c${i}`;

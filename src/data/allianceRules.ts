@@ -56,6 +56,12 @@ export const OWN_ALLIANCE_FULL_MEMBERS = 5;
 
 /** Connecting passengers from a codeshare partner count more (shown as one airline's connection in booking systems). */
 export const CODESHARE_FEED = 1.25;
+/** …but a plain codeshare fills only a few seats of each partner flight with passengers changing to the player
+ * (2026-12-23, modelled; group and alliance partners, whose schedules and sales are built around the hub: 20 %). */
+export const CODESHARE_CONNECT_SHARE = 0.05;
+/** The home rival: a network airline with a hub at the player's hub and at least this many routes there. Airlines of its
+ * group, and of its alliance, feed the rival and refuse the player. */
+export const HOME_RIVAL_ROUTES = 20;
 
 /** Who agrees to a codeshare or to joining an own alliance: a minimum reputation, and an own alliance's members not much
  * bigger than the founder (fleet). */

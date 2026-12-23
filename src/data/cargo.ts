@@ -824,6 +824,9 @@ export const CARGO_CONTRACTS = {
   cmiPerMonth: 0.3,
   cmiHours: [250, 380] as [number, number],
   cmiMonths: [12, 36] as [number, number],
+  /** CMI freighters crewed at once: one, plus one per this many own aircraft (2026-12-23: a 13-aircraft airline crewed nine
+   * of the integrators' freighters; none would rest its network on such a small operator). */
+  cmiPerFleet: 5,
   /** The operator's share of maintenance in CMI (line maintenance; heavy checks are the owner's). */
   cmiMaintShare: 0.5,
   openDays: [14, 30] as [number, number],

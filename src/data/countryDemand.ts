@@ -9,6 +9,8 @@ export interface CountryDemand {
   other: number;
   /** Travel between this country and another (× the gravity model), by the other country or its demand region. */
   abroad: Readonly<Record<string, number>>;
+  /** Travel to every country not listed in `abroad` (default 1). */
+  abroadOther?: number;
 }
 
 // ─── India ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -157,6 +159,9 @@ export const THAILAND_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
   VTSE: 3.44, // CJM
 };
 export const THAILAND_OTHER_AIRPORTS = 0.67;
+/** Travel to and from Thailand (2026-12-23): Suvarnabhumi had 62.2 m passengers in 2024, the model 41 m local ones once
+ * Hong Kong, Macau and Myanmar were fitted; × 1.3 gives 50 m (the rest change planes). */
+export const THAILAND_ABROAD = 1.3;
 
 /**
  * China (2026-12-11): the gravity model (East Asia × 1.6) gave China's airports far more travel than they have since
@@ -168,7 +173,8 @@ export const THAILAND_OTHER_AIRPORTS = 0.67;
  */
 export const CHINA_OTHER_AIRPORTS = 0.855;
 export const CHINA_ABROAD: Readonly<Record<string, number>> = {
-  HK: 0.17, MO: 0.17, TW: 0.17,
+  // Hong Kong and Macau apart (2026-12-23): as one lump Macau got two thirds of these travellers. ≈ 12 m and 2.5 m a year.
+  HK: 0.082, MO: 0.031, TW: 0.17,
   EAS: 0.3, SEA: 0.3, SAS: 0.3, ME: 0.3, EU: 0.3, US: 0.3, CA: 0.3, LA: 0.3, OC: 0.3, AF: 0.3,
 };
 
@@ -200,11 +206,35 @@ export const SOUTH_AFRICA_AIRPORT_DEMAND: Readonly<Record<string, number>> = {
  * well under 0.15 m passengers a year in 2019; the model gave them 0.5–2.4 m. */
 export const SOUTH_AFRICA_OTHER_AIRPORTS = 0.15;
 
+/**
+ * Places the gravity model made several times too busy (2026-12-23). It sizes travel by wealth, tourist arrivals and
+ * people, which overrates Macau (casino visitors who come by road and ferry), Hong Kong, and countries whose travel is held back
+ * by war, sanctions or visas. Modelled travellers on the real airlines' routes against the airports' real totals: Macau
+ * 47 m (7.64 m in 2024), Hong Kong 118 m (53.1 m, about a quarter changing planes), Beirut 19 m (7.13 m in 2023), Amman 21 m
+ * (8.80 m), Kuwait 30 m (15.4 m), Bahrain 18 m (8.7 m in 2023), Cairo 50 m (28.97 m), Yangon 13 m (3.25 m in 2023),
+ * Baghdad 33 m (≈ 3.4 m in 2023, government figure). Fitted together to those totals without connecting passengers
+ * (Hong Kong and Macau–mainland split and the domestic parts of Iraq and Myanmar are estimates).
+ */
+const FITTED_ABROAD: Readonly<Record<string, CountryDemand>> = {
+  HK: { airports: {}, other: 1, abroad: { CN: 1 }, abroadOther: 0.29 },
+  MO: { airports: {}, other: 1, abroad: { CN: 1 }, abroadOther: 0.15 },
+  LB: { airports: {}, other: 1, abroad: {}, abroadOther: 0.39 },
+  JO: { airports: {}, other: 1, abroad: {}, abroadOther: 0.415 },
+  KW: { airports: {}, other: 1, abroad: {}, abroadOther: 0.55 },
+  BH: { airports: {}, other: 1, abroad: {}, abroadOther: 0.51 },
+  EG: { airports: {}, other: 1, abroad: {}, abroadOther: 0.54 },
+  MM: { airports: {}, other: 0.7, abroad: {}, abroadOther: 0.225 },
+  IQ: { airports: {}, other: 0.5, abroad: {}, abroadOther: 0.09 },
+};
+/** Zhuhai shares its people with Macau, Hong Kong and Guangzhou: 39 m modelled, ≈ 12.7 m real (approximate). */
+const CHINA_AIRPORT_DEMAND: Readonly<Record<string, number>> = { ZGSD: 0.28 };
+
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
   IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
-  TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {} },
-  CN: { airports: {}, other: CHINA_OTHER_AIRPORTS, abroad: CHINA_ABROAD },
+  TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {}, abroadOther: THAILAND_ABROAD },
+  CN: { airports: CHINA_AIRPORT_DEMAND, other: CHINA_OTHER_AIRPORTS, abroad: CHINA_ABROAD },
   ZA: { airports: SOUTH_AFRICA_AIRPORT_DEMAND, other: SOUTH_AFRICA_OTHER_AIRPORTS, abroad: {} },
+  ...FITTED_ABROAD,
 };

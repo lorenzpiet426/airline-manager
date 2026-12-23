@@ -2901,3 +2901,48 @@ run showed idle aircraft for years because its head of network had been hired aw
   routes every newcomer has left aren't reviewed at all. A day in a Munich game's fourth year: 330 → ≈ 245 ms.
 
 Open: new airlines at Lima and Tashkent find no start-up plan that pays (like São Paulo): the founders say so.
+
+## Profits of established airlines (2026-12-23)
+
+Question: do established airlines earn too much? A Munich network start-up made 21 % in its sixth year (38 aircraft, 86 % full);
+real network airlines earn ≈ 5–8 %, Ryanair ≈ 11–20 %. A Madrid low-cost start-up made ≈ 14 % and was left alone. The profit
+came from four places, all fixed:
+
+- **Partners' feed.** 19,200 connecting passengers a week changed planes at Munich, 1,500 of them from the airline's own
+  network. Air Dolomiti, Discover and SunExpress (Lufthansa's own companies) and United (its alliance partner) fed
+  Lufthansa's competitor; the managers' forecasts didn't limit partners' passengers to the partners' seats. Now airlines of the
+  home rival's group or alliance refuse a codeshare (old ones end), a plain codeshare fills 5 % of the partner's seats
+  (modelled, no published figure found; group and alliance partners 20 % as before), and forecasts use the same limit.
+  Other airports of the same city count as the same place for non-stop flights and competing hubs (Istanbul's two).
+- **Newcomers took flights away.** When an AI airline opened a route, the modelled flights of those already there were
+  divided by one more airline, while the newcomer flew its own (mostly smaller) schedule. On routes reopened after a
+  flight ban the home airlines vanished altogether. Newcomers now fly on top (Berlin–Moscow 29 → 44 rival flights a week in the same save).
+- **Places far too busy.** Modelled local travellers on the real airlines' routes against the airports' totals:
+
+| Airport | Real (m a year) | Model before | Model now |
+|---|---|---|---|
+| Macau | 7.64 (2024) | 47.2 | 7.5 |
+| Hong Kong | 53.1 (2024, ≈ ¼ changing planes) | 118.1 | 39.8 |
+| Beirut | 7.13 (2023) | 18.8 | 7.0 |
+| Amman | 8.80 (2024) | 21.2 | 8.0 |
+| Kuwait | 15.4 (2024) | 30.0 | 14.5 |
+| Bahrain | 8.7 (2023) | 17.6 | 8.0 |
+| Cairo | 28.97 (2024) | 49.8 | 26.1 |
+| Yangon | 3.25 (2023) | 13.4 | 3.3 |
+| Baghdad | ≈ 3.4 (2023, government statement) | 32.8 | 3.6 |
+| Zhuhai | ≈ 12.7 (approximate) | 39.4 | 12.7 |
+| Bangkok Suvarnabhumi | 62.2 (2024) | 45.8 | 50.4 |
+
+  Sources: Airport Authority Hong Kong, Macau airport (asgam.com), Egypt's civil aviation ministry via Ahram, AIG (Amman),
+  Kuwait DGCA, Beirut airport via AACO, yangonairport.aero, 964media (Baghdad). Factors in `COUNTRY_DEMAND`. Cathay Pacific then
+  needed its real fare level (2024 report: 56.0 HK cents of passenger revenue per seat-km, 22.8 m passengers; × 1.2) and a
+  cost factor (0.92); it carries 24.6 m passengers now (33.0 m before).
+- **Crew contracts for integrators** (CMI): at most one freighter plus one per five own aircraft (a 13-aircraft airline had
+  nine). They earn little, but made a small airline look like a crewing company.
+
+Result (same random world, margins per year): Munich −22, −3, 5, 7, 9, 12 % (was 5, 18, 14, 11, 13, 21 % and more than twice the fleet);
+Lisbon (another world) −8, −8, 8, 11, 14 %; Singapore −15, 19, 25, 20 % (was −18, 18, 31, 30, 37 %); Frankfurt −2, 7, 7, 11 %. Lisbon's
+and Munich's games were played before the newcomers' and airport fixes.
+
+Known gaps: Singapore (20–25 %) still earns well above Scoot's ≈ 1–4 % (fares between rich and poorer places follow the average wealth of both);
+Hanoi and Saigon have ≈ 1.3× their real travellers, Sharjah 1.6×, Lagos 2.3×; Latin America's airports only 0.3–0.6×.

@@ -7,7 +7,7 @@
 // connecting time apart and not too long, and the passengers sit on exactly those flights.
 import { outOfSeason } from './seasons';
 import { groupIds } from './group';
-import { CODESHARE_FEED } from '../data/allianceRules';
+import { CODESHARE_CONNECT_SHARE, CODESHARE_FEED } from '../data/allianceRules';
 import type { Airport } from '../data/types';
 import { gravityAnnualPax, marketFareUsd, modelledLegSeats } from './economics';
 import { distanceKm } from './geo';
@@ -57,7 +57,8 @@ const CONNECTING_MODELS = new Set<RealAirline['model']>(['legacy']);
  * destination wins only its share of the feeder flights, not seats that are already taken.
  */
 const TRANSFER_SEAT_SHARE = 0.8;
-/** Partners' feed (2026-12-13): seats per partner flight into the hub, and the share of them connecting to the player. */
+/** Partners' feed (2026-12-13): seats per partner flight into the hub, and the share of them connecting to the player
+ * (group and alliance partners; a plain codeshare brings far fewer: CODESHARE_CONNECT_SHARE). */
 const PARTNER_SEATS = 150;
 const PARTNER_CONNECT_SHARE = 0.2;
 /** Seats per flight assumed on a leg whose aircraft isn't known (as the market model's typical aircraft). */
@@ -186,7 +187,8 @@ function hubsAt(world: EngineWorld, index: Map<string, string[]>, e: Airport, ga
     for (const n of world.airportById.values()) {
       if (n.id === e.id || n.country !== e.country || n.size === 'small' || Math.abs(n.lat - e.lat) > 4 || Math.abs(n.lon - e.lon) > 6) continue;
       const km = distanceKm(e, n);
-      if (km > GATEWAY_KM || real.routesAt(n.id).length < GATEWAY_RATIO * Math.max(1, mine)) continue;
+      // Another airport of the same city always counts (Istanbul's two), one further away only when much bigger.
+      if (km > GATEWAY_KM || (km >= SAME_CITY_KM && real.routesAt(n.id).length < GATEWAY_RATIO * Math.max(1, mine))) continue;
       for (const tag of index.get(n.id) ?? []) {
         const G = world.airportById.get(tag.slice(tag.indexOf('@') + 1));
         // Another airport of the same city costs little extra; a gateway further away a trip there first.
@@ -224,6 +226,26 @@ function nonstopExists(world: EngineWorld, a: string, b: string): boolean {
   const real = world.realAirlines;
   return !!real && (real.on(a, b).length > 0 || real.on(b, a).length > 0);
 }
+
+/** An airport and the other sizeable airports of its city. */
+const cityCache = new WeakMap<EngineWorld, Map<string, string[]>>();
+function cityAirports(world: EngineWorld, e: Airport): string[] {
+  let cache = cityCache.get(world);
+  if (!cache) cityCache.set(world, (cache = new Map()));
+  let list = cache.get(e.id);
+  if (!list) {
+    list = [e.id];
+    for (const n of world.airportById.values()) {
+      if (n.id === e.id || n.country !== e.country || n.size === 'small' || Math.abs(n.lat - e.lat) > 1) continue;
+      if (distanceKm(e, n) < SAME_CITY_KM) list.push(n.id);
+    }
+    cache.set(e.id, list);
+  }
+  return list;
+}
+/** Somebody flies non-stop between the two cities, from any of their airports (2026-12-23). */
+const cityNonstop = (world: EngineWorld, E: Airport, D: Airport) =>
+  cityAirports(world, E).some((a) => cityAirports(world, D).some((b) => nonstopExists(world, a, b)));
 
 interface PairData {
   /** Travellers per week in each direction who would connect at this hub if it were the only one. */
@@ -267,7 +289,7 @@ function pairData(world: EngineWorld, selfTag: string, E: Airport, D: Airport, d
       others += detourFactorOf(eg + gd, direct) * (strict && G && (G.country === E.country || G.country === D.country) ? HOME_HUB_WEIGHT : 1);
     }
     // Long journeys are made via hubs much more often than the gravity model (fitted to short routes) suggests.
-    const share = nonstopExists(world, E.id, D.id) ? SHARE_WITH_NONSTOP : SHARE_NO_NONSTOP;
+    const share = (strict ? cityNonstop(world, E, D) : nonstopExists(world, E.id, D.id)) ? SHARE_WITH_NONSTOP : SHARE_NO_NONSTOP;
     const reach = !strict || E.country === D.country ? 1 : intlReach(world, E) * intlReach(world, D) * (direct >= CONCENTRATE_KM ? concentration(world, E) * concentration(world, D) : 1);
     const flow = (gravityAnnualPax(world, E, D, direct) / 104) * share * TRANSFER_K * longJourney(direct) * reach;
     // The airline's own hub weighs the same way when it is in the country at either end.
@@ -527,7 +549,13 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
     const mine = pair.detour * connectivity(Math.min(theirs, weekly));
     const wanted = (pair.flow * mine) / (mine + pair.others);
     const fit = feederFit.get(E.id);
-    const flow = fit ? wanted * fitShare(fit[0] + wanted, fit[1]) : wanted;
+    // A partner's flights bring only so many connecting passengers (2026-12-23: forecasts counted them without limit).
+    const partner = fit ? undefined : now.partnerRoom?.get(E.id);
+    const flow = fit
+      ? wanted * fitShare(fit[0] + wanted, fit[1])
+      : partner !== undefined && !legs.has(id)
+        ? wanted * fitShare((now.partnerWanted?.get(E.id) ?? 0) + wanted, partner)
+        : wanted;
     pax += flow;
     revenue += (flow * pair.through * (dD / (dE + dD))) / fare;
   };
@@ -557,16 +585,32 @@ export function partnerFeed(world: EngineWorld, state: GameState, airlineId: str
   return feed;
 }
 
-const feedCache = new WeakMap<GameState, { key: string; feed: Map<string, number> }>();
+/** Connecting passengers a week (each way) the partners' flights can bring per airport they fly to from the hub. */
+export function partnerRoom(world: EngineWorld, state: GameState, airlineId: string, hubId: string): Map<string, number> {
+  const room = new Map<string, number>();
+  const airline = state.airlines[airlineId];
+  const codeshare = new Set((airline?.codeshares ?? []).map((c) => c.partnerId));
+  for (const id of airline?.partners ?? []) {
+    const partner = world.realAirlines?.byId.get(id);
+    if (!partner) continue;
+    const share = codeshare.has(id) ? CODESHARE_CONNECT_SHARE : PARTNER_CONNECT_SHARE;
+    for (const [dest, weekly] of realHubLegs(world, partner, hubId, state.ai)) room.set(dest, (room.get(dest) ?? 0) + share * weekly * PARTNER_SEATS);
+  }
+  return room;
+}
+
+interface Feed { feed: Map<string, number>; room: Map<string, number> }
+const feedCache = new WeakMap<GameState, { key: string } & Feed>();
 /** The partners' feed changes at most once a day (their monthly reviews): worked out once per day and hub. */
-function dailyFeed(world: EngineWorld, state: GameState, airlineId: string, hubId: string): Map<string, number> {
+function dailyFeed(world: EngineWorld, state: GameState, airlineId: string, hubId: string): Feed {
   const a = state.airlines[airlineId];
   const key = `${airlineId}@${hubId}#${Math.floor(state.time / 1440)}|${a?.partners?.join(',')}|${a?.codeshares?.length ?? 0}`;
   const hit = feedCache.get(state);
-  if (hit?.key === key) return hit.feed;
+  if (hit?.key === key) return hit;
   const feed = partnerFeed(world, state, airlineId, hubId);
-  feedCache.set(state, { key, feed });
-  return feed;
+  const entry = { key, feed, room: partnerRoom(world, state, airlineId, hubId) };
+  feedCache.set(state, entry);
+  return entry;
 }
 
 // ─── The player's hub, flight by flight (Phase 7.1) ────────────────────────────────
@@ -664,6 +708,9 @@ export interface PlayerConnections {
   /** Per route [outbound, inbound]: connecting passengers who would like to fly it, and the seats they can have. */
   wanted?: Map<string, [number, number]>;
   room?: Map<string, [number, number]>;
+  /** Partners' airports: connecting passengers who would come (each way), and how many the partners' flights can bring. */
+  partnerWanted?: Map<string, number>;
+  partnerRoom?: Map<string, number>;
 }
 
 const playerCache = new WeakMap<GameState, { key: string; result: PlayerConnections }>();
@@ -702,9 +749,12 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   const self = parent?.realId ?? group[0]!;
   // Partners' feed: every group airline's partners (the larger number where two have the same partner).
   const feed = new Map<string, number>();
+  const feedRoom = new Map<string, number>();
   for (const id of group) {
     if (!state.airlines[id]?.partners?.length) continue;
-    for (const [dest, weekly] of dailyFeed(world, state, id, hubId)) feed.set(dest, Math.max(feed.get(dest) ?? 0, weekly));
+    const theirs = dailyFeed(world, state, id, hubId);
+    for (const [dest, weekly] of theirs.feed) feed.set(dest, Math.max(feed.get(dest) ?? 0, weekly));
+    for (const [dest, n] of theirs.room) feedRoom.set(dest, Math.max(feedRoom.get(dest) ?? 0, n));
   }
   const H = world.airportById.get(hubId);
   const flights = hubFlights(world, state, airlineId, hubId);
@@ -816,9 +866,9 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
       }
     }
     // Partners' passengers come on the partners' own flights (2026-12-13): at most a fifth of their seats into the hub
-    // (each way) connect onto the player's flights, however many destinations the player offers.
+    // (each way; a twentieth for a plain codeshare) connect onto the player's flights, however many destinations the player offers.
     for (const [F, items] of feedOf) {
-      const cap = PARTNER_CONNECT_SHARE * (feed.get(F) ?? 0) * PARTNER_SEATS;
+      const cap = feedRoom.get(F) ?? 0;
       const k = Math.min(1, cap / Math.max(1e-9, feedFlow.get(F) ?? 0));
       for (const j of items) pending.push({ ...j, n: j.n * k });
     }
@@ -857,7 +907,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     });
     legs.set(route.id, [leg(0), leg(1)]);
   }
-  const result = { legs, connections, missed: missed.sort((x, y) => y.pax - x.pax), wanted: legWanted, room: legRoomOf };
+  const result = { legs, connections, missed: missed.sort((x, y) => y.pax - x.pax), wanted: legWanted, room: legRoomOf, partnerWanted: feedFlow, partnerRoom: feedRoom };
   playerCache.set(state, { key, result });
   return result;
 }
