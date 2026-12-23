@@ -91,6 +91,7 @@ const REASON_LINK: Partial<Record<StopKind, { route: Route; query?: Record<strin
   fleet: { route: 'fleet' },
   deadline: { route: 'charter' },
   meeting: { route: 'management', query: { show: 'meeting' } },
+  report: { route: 'report' },
 };
 
 /** Why "play on" stopped: each reason the player chose, or the weeks ran out, or the player pressed Stop. */

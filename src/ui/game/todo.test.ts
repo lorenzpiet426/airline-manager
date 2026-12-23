@@ -61,6 +61,12 @@ describe('to-do list', () => {
     expect(isAside(idle, aside, state.time - WEEK)).toBe(false);
   });
 
+  it('offers a new quarterly report to read', () => {
+    const { state, airline } = start();
+    const report = { year: 2026, quarter: 4, closedAt: state.time, readyAt: state.time, ready: true, facts: { cash: 0, debt: 0, equity: 0, aircraft: 0, idle: 0, staff: 0 }, notes: [], decisions: [] };
+    expect(todoItems(state, world, airline, {}, undefined, report).open.find((i) => i.report)).toMatchObject({ group: 'check', report: { year: 2026, quarter: 4 } });
+  });
+
   it('names nothing as fine before the first week is over', () => {
     const { state, airline } = start();
     expect(fineChecks(state, world, airline)).toEqual([]);

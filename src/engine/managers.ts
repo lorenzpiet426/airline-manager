@@ -366,6 +366,14 @@ type Idea = Pick<Proposal, 'kind' | 'params' | 'target' | 'command' | 'forecastU
 function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | 'player'): void {
   mg.decisions.push({ ...p, by, decidedAt: state.time, revealAt: state.time + REVEAL_DAYS * DAY });
   if (mg.decisions.length > 60) mg.decisions.splice(0, mg.decisions.length - 60);
+  // The quarterly report names the biggest ones: the three with the largest effect of each of the last two quarters.
+  if (!p.forecastUsd) return;
+  const quarter = (at: number) => toDate(at).getUTCFullYear() * 4 + Math.floor(toDate(at).getUTCMonth() / 3);
+  const now = quarter(state.time);
+  const size = (d: { forecastUsd: number | null }) => Math.abs(d.forecastUsd ?? 0);
+  const mine = { id: p.id, dept: p.dept, kind: p.kind, params: p.params, by, decidedAt: state.time, forecastUsd: p.forecastUsd, actualUsd: p.actualUsd, revealAt: state.time + REVEAL_DAYS * DAY };
+  const same = [...(mg.biggest ?? []).filter((d) => quarter(d.decidedAt) === now), mine].sort((a, b) => size(b) - size(a)).slice(0, 3);
+  mg.biggest = [...(mg.biggest ?? []).filter((d) => quarter(d.decidedAt) === now - 1), ...same];
 }
 
 /** A manager's idea: done at once if the department decides alone, else waiting in the inbox (or as advice). */

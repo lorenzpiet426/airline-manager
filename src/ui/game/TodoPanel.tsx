@@ -49,7 +49,9 @@ export function TodoPanel({ game, world, airline }: { game: GameState; world: En
       ? actionText(it.action, airline.currency)
       : it.review !== undefined
         ? t('todo.review', { date: formatGameDate(language, toDate(it.review), false) })
-        : t('todo.airline', { name: game.airlines[it.airlineId!]!.name, count: it.amount });
+        : it.report
+          ? t('todo.report', { period: t('report.quarter', { quarter: it.report.quarter, year: it.report.year }) })
+          : t('todo.airline', { name: game.airlines[it.airlineId!]!.name, count: it.amount });
     return (
       <li key={it.id} className={`action-list__item todo__item action-list__item--${it.level}`}>
         <div className="action-list__text">
@@ -66,7 +68,7 @@ export function TodoPanel({ game, world, airline }: { game: GameState; world: En
               {t('todo.switch')}
             </button>
           ) : (
-            <a className="button button--small" href={it.action ? hrefFor(it.action.route, it.action.query) : hrefFor('week')}>
+            <a className="button button--small" href={it.action ? hrefFor(it.action.route, it.action.query) : hrefFor(it.report ? 'report' : 'week')}>
               {t('overview.open')}
             </a>
           )}

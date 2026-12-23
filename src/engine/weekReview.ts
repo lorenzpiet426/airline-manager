@@ -83,7 +83,10 @@ const ONE_OFF: (keyof PnlLines)[] = ['disposals', 'investments', 'manufacturer']
 const line = (l: PnlLines, k: keyof PnlLines) => (l[k] as number | undefined) ?? 0;
 
 /** The result against the week before, split into causes (largest first). Their sum is the change of the result. */
-export function weekCauses(state: GameState, w: PnlWeek, p: PnlWeek): ReviewCause[] {
+export const weekCauses = (state: GameState, w: PnlWeek, p: PnlWeek): ReviewCause[] => causesBetween(w, p, fuelAt(state, w.start), fuelAt(state, p.start));
+
+/** The same between any two periods, with the fuel price (USD a gallon) of each. */
+export function causesBetween(w: PnlWeek, p: PnlWeek, priceW: number | null, priceP: number | null): ReviewCause[] {
   const a = w.lines;
   const b = p.lines;
   const paxW = sum(w.routes, (r) => r.pax);
@@ -98,8 +101,6 @@ export function weekCauses(state: GameState, w: PnlWeek, p: PnlWeek): ReviewCaus
   const passengers = paxP > 0 ? (paxW - paxP) * yieldP : ticketsW - ticketsP;
   const fares = ticketsW - ticketsP - passengers;
   // Fuel: what this week's litres would have cost at last week's price, against what they cost.
-  const priceW = fuelAt(state, w.start);
-  const priceP = fuelAt(state, p.start);
   const fuelPrice = priceW && priceP ? -a.fuel * (1 - priceP / priceW) : 0;
   const flying = -(a.fuel - b.fuel - -fuelPrice) - FLYING.reduce((n, k) => n + line(a, k) - line(b, k), 0);
   const disruption = -(line(a, 'disruption') - line(b, 'disruption'));

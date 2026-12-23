@@ -4,7 +4,7 @@
 import { crewShortages } from '../../engine/crews';
 import { groupIds } from '../../engine/group';
 import { headsOf } from '../../engine/managers';
-import { pnlCosts, type Airline, type GameState, type Proposal } from '../../engine/state';
+import { pnlCosts, type Airline, type GameState, type Proposal, type QuarterReport } from '../../engine/state';
 import { MINUTES_PER_DAY } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { actionItems, fleetSummary, lastWeek, type ActionItem } from './opsSummary';
@@ -25,6 +25,8 @@ export interface TodoItem {
   airlineId?: string;
   /** Last week's review (the week's start). */
   review?: number;
+  /** A quarterly report not read yet. */
+  report?: QuarterReport;
 }
 
 const WEEK = 7 * MINUTES_PER_DAY;
@@ -35,7 +37,7 @@ export const weekOf = (time: number): number => Math.floor(time / WEEK);
 const DECIDE = new Set(['bid', 'talks', 'allianceInvited', 'charterRequests', 'cargoRequests']);
 /** Slow matters rest four weeks when set aside, the others until next week. */
 const REST_WEEKS: Record<string, number> = { leasesEnding: 4, boardDoubts: 4, boardWarning: 4, routesFull: 4, takeoverRunning: 4 };
-export const restWeeks = (item: TodoItem): number => (item.action ? (REST_WEEKS[item.action.key] ?? 1) : 1);
+export const restWeeks = (item: TodoItem): number => (item.report ? 4 : item.action ? (REST_WEEKS[item.action.key] ?? 1) : 1);
 
 /** What was set aside: in which game week, for how many weeks, and how much of it there was. */
 export type Aside = Record<string, { week: number; rest: number; amount: number }>;
@@ -80,9 +82,10 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
 }
 
 /** Everything waiting for the player: urgent first, then decisions (the soonest to expire first), then what to check. */
-export function todoItems(game: GameState, world: EngineWorld | null, airline: Airline, aside: Aside = {}, unseenReview?: number): { open: TodoItem[]; aside: TodoItem[] } {
+export function todoItems(game: GameState, world: EngineWorld | null, airline: Airline, aside: Aside = {}, unseenReview?: number, unseenReport?: QuarterReport): { open: TodoItem[]; aside: TodoItem[] } {
   const items = ownItems(game, world, airline);
   if (unseenReview !== undefined) items.push({ id: `${airline.id}|review|${unseenReview}`, group: 'check', level: 'info', amount: 0, review: unseenReview });
+  if (unseenReport) items.push({ id: `${airline.id}|report|${unseenReport.closedAt}`, group: 'check', level: 'info', amount: 0, report: unseenReport });
   for (const id of groupIds(game, airline.id)) {
     const other = game.airlines[id];
     if (!other || id === airline.id) continue;

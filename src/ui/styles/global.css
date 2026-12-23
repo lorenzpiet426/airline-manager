@@ -4536,3 +4536,12 @@ button.short-row__line:hover {
     display: none;
   }
 }
+
+/* ─── Quarterly reports (2026-12-23) ─────────────────────────────────────── */
+.report__notes { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 14px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.report__note { border-left: 3px solid var(--line, currentColor); padding-left: 10px; }
+.report__note--good { border-left-color: var(--green); }
+.report__note--bad { border-left-color: var(--amber); }
+.report__who { margin: 0 0 2px; }
+.report__text { margin: 0; }
+.report .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }

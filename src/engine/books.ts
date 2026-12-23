@@ -6,6 +6,9 @@ import { postMessage } from './core';
 import type { GameState, PnlWeek } from './state';
 import { toDate } from './time';
 
+/** The amounts of money in the comments of the quarterly reports. */
+export const MONEY_PARAMS = ['result', 'revenue', 'fare', 'fareBefore', 'per', 'amount'] as const;
+
 /** Daily: switches airlines whose currency ends today to the new one. */
 export function currencyChangeStep(state: GameState): void {
   const today = toDate(state.time).toISOString().slice(0, 10);
@@ -33,6 +36,14 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
   }
   for (const entry of state.ledger) {
     if (entry.airlineId === airlineId && entry.amount.currency === from) entry.amount = { amount: Math.round(scale(entry.amount.amount)), currency: to };
+  }
+  for (const r of airline.reports ?? []) {
+    r.facts.cash = scale(r.facts.cash);
+    r.facts.debt = scale(r.facts.debt);
+    r.facts.equity = scale(r.facts.equity);
+    for (const n of [...r.notes, ...(r.annualNotes ?? [])]) {
+      for (const x of [n.params, n.cause?.params, n.next?.params]) for (const k of MONEY_PARAMS) if (typeof x?.[k] === 'number') x[k] = Math.round(scale(x[k] as number));
+    }
   }
   const fin = state.finance[airlineId];
   if (fin) for (const p of [fin.week, fin.month, ...fin.history, ...fin.months]) restatePeriod(p, factor);

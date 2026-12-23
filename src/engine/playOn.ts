@@ -6,10 +6,10 @@ import { groupIds } from './group';
 import type { GameState } from './state';
 import { MINUTES_PER_DAY } from './time';
 
-export const STOP_KINDS = ['warning', 'proposal', 'board', 'union', 'fleet', 'deadline', 'meeting'] as const;
+export const STOP_KINDS = ['warning', 'proposal', 'board', 'union', 'fleet', 'deadline', 'meeting', 'report'] as const;
 export type StopKind = (typeof STOP_KINDS)[number];
 /** What stops the game unless the player changes it (tenders and the meeting would stop it almost every week). */
-export const DEFAULT_STOPS: StopKind[] = ['warning', 'proposal', 'board', 'union', 'fleet'];
+export const DEFAULT_STOPS: StopKind[] = ['warning', 'proposal', 'board', 'union', 'fleet', 'report'];
 export const PLAY_WEEKS = [4, 8, 13, 26] as const;
 export const DEFAULT_PLAY_WEEKS = 13;
 
@@ -20,6 +20,7 @@ const KINDS: Partial<Record<StopKind, string[]>> = {
   union: ['talksOpened', 'mediationProposal', 'unionAnswer'],
   fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded', 'ordersDelayed', 'ordersCancelledByMaker'],
   meeting: ['managementMeeting'],
+  report: ['quarterReport'],
 };
 /** Warnings that are part of daily operations: ops control covers technical failures, and a strike's cancellations
  * follow its announcement (which stops the game itself); the meeting is its own stop. */

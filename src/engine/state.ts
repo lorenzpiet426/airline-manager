@@ -126,6 +126,8 @@ export interface Airline {
   labour?: Record<string, Agreement>;
   /** Heads of department, what they may decide, their proposals and decisions (Phase 8.3). */
   mgmt?: Management;
+  /** Quarterly reports, oldest first (2026-12-23). */
+  reports?: QuarterReport[];
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
   fares?: Partial<Record<CabinClass, FareBucket[]>>;
   /** How much each cabin overbooks (2026-12-12; absent = normal). */
@@ -484,6 +486,45 @@ export interface Opinion {
 }
 
 /** One department's matter in the monthly management meeting. */
+/** An airline on the day a quarter closed (2026-12-23), in its book currency; the parent with its subsidiaries. */
+export interface QuarterFacts {
+  cash: number;
+  /** Loans and future lease payments. */
+  debt: number;
+  equity: number;
+  aircraft: number;
+  idle: number;
+  staff: number;
+  brand?: number;
+}
+/** What a head of department says about the quarter: the figure, what is behind it, where to look next. */
+export interface QuarterNote {
+  dept: Department;
+  name: string;
+  skill: number;
+  key: string;
+  tone: 'good' | 'bad' | 'flat';
+  params: Record<string, string | number>;
+  cause?: { key: string; params: Record<string, string | number> };
+  next?: { key: string; params: Record<string, string | number>; routeId?: string };
+}
+/** A decision as the quarterly report keeps it. */
+export type ReportDecision = Pick<Decision, 'id' | 'dept' | 'kind' | 'params' | 'by' | 'decidedAt' | 'forecastUsd' | 'actualUsd' | 'revealAt'>;
+export interface QuarterReport {
+  year: number;
+  quarter: number;
+  closedAt: SimTime;
+  readyAt: SimTime;
+  ready?: boolean;
+  /** The head of finance who prepared it (absent: an outside accountant). */
+  by?: string;
+  facts: QuarterFacts;
+  notes: QuarterNote[];
+  /** The fourth quarter's: about the whole year. */
+  annualNotes?: QuarterNote[];
+  decisions: ReportDecision[];
+}
+
 export interface MeetingItem {
   dept: Department;
   name?: string;
@@ -558,6 +599,8 @@ export interface Decision extends Proposal {
 }
 
 export interface Management {
+  /** The biggest decisions of the last quarters, for the quarterly report (`decisions` only holds the last 60). */
+  biggest?: ReportDecision[];
   /** The head of product's service reviews so far (2026-12-13: one class and flight length each time). */
   serviceReviews?: number;
   /** Ground extras reviewed so far (2026-12-22), to take them in turn. */
@@ -1480,7 +1523,7 @@ export interface GameMessage {
     // Traffic rights (Phase 12.1).
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
-    | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting'
+    | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting' | 'quarterReport'
     | 'planArrived' | 'planPartMissing' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'

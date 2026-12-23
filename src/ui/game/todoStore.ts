@@ -4,7 +4,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
-import { useWeekSeen, weekKey } from '../week/weekSeen';
+import { reportSeenKey, useWeekSeen, weekKey } from '../week/weekSeen';
 import { restWeeks, todoItems, weekOf, type Aside, type TodoItem } from './todo';
 
 const KEY = 'am.todo.v1';
@@ -58,10 +58,12 @@ export function useTodo(game: GameState | null, world: EngineWorld | null, airli
     () => (game ? (store[String(game.seed)] ?? NONE) : NONE),
   );
   const seen = useWeekSeen(game && airline ? weekKey(game.seed, airline.id) : null);
+  const seenReport = useWeekSeen(game && airline ? reportSeenKey(game.seed, airline.id) : null);
   return useMemo(() => {
     if (!game || !airline) return { open: [], aside: [] };
     const last = game.finance[airline.id]?.history.at(-1)?.start;
     const unseen = weekReview && last !== undefined && (seen === null || seen < last) ? last : undefined;
-    return todoItems(game, world, airline, aside, unseen);
-  }, [game, world, airline, aside, seen, weekReview]);
+    const report = airline.reports?.filter((r) => r.ready).at(-1);
+    return todoItems(game, world, airline, aside, unseen, report && (seenReport === null || seenReport < report.closedAt) ? report : undefined);
+  }, [game, world, airline, aside, seen, seenReport, weekReview]);
 }

@@ -2960,3 +2960,9 @@ refitted: Scoot 1.23 → 1.11, Vietnam Airlines 1.10 → 1.00, Cebu Pacific 1.07
 Replays, margin per year of play: Singapore network −19, 2, 7, 17 % (before −15, 19, 25, 20 %), Singapore low-cost (another random
 world) −4, 4, 9, 13 %. Founders' plans at Bangkok, Saigon, Manila and Jakarta stay about as big. Kuala Lumpur start-ups get no plan, before
 and after this change (known gap; what the managers flew there later lost 25 % and 9 % in its first two years).
+
+## Quarterly reports (2026-12-23)
+No outside data: every figure comes from the game's own monthly accounts. **Modelled:** the days until a report is ready
+(32 − 2 × the head of finance's stars; 45 with an outside accountant; 25 more for the annual report, as annual accounts
+are audited) and which head explains how much. Quarters are compared with the same quarter of the year before, the usual
+practice in airlines' reports because of the seasons.

@@ -18,6 +18,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
+import { NoteText } from '../report/ReportScreen';
 import { hrefFor, navItem, useRouteParam } from '../navigation';
 import { ForecastBars } from '../charts/Bars';
 import { Sparkline } from '../game/Dashboard';
@@ -143,9 +144,27 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
           ))}
         </p>
       </Panel>
+      <LastSaid game={game} world={world} airline={airline} dept={dept} />
       <Figures game={game} airline={airline} dept={dept} />
       <TrackRecord game={game} airline={airline} dept={dept} />
     </div>
+  );
+}
+
+/** What the head said in the last quarterly report (2026-12-23). */
+function LastSaid({ game, world, airline, dept }: { game: GameState; world: EngineWorld; airline: Airline; dept: Department }) {
+  const { t } = useTranslation();
+  const r = airline.reports?.filter((x) => x.ready).at(-1);
+  const n = r?.notes.find((x) => x.dept === dept);
+  if (!r || !n) return null;
+  const code = (id: string | undefined) => (id ? (world.airportById.get(id)?.iata ?? id) : '');
+  return (
+    <Panel title={t('report.lastSaid', { period: t('report.quarter', { quarter: r.quarter, year: r.year }) })} code="Q">
+      <NoteText n={n} currency={airline.currency} routeName={(id) => `${code(game.routes[id]?.originId)}–${code(game.routes[id]?.destinationId)}`} />
+      <a className="button button--small" href={hrefFor('report', { p: `${r.year}-Q${r.quarter}` })}>
+        {t('overview.open')}
+      </a>
+    </Panel>
   );
 }
 

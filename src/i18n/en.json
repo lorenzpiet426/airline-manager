@@ -47,7 +47,8 @@
     "crews": "Crews",
     "week": "Week in review",
     "route": "Route",
-    "plane": "Aircraft"
+    "plane": "Aircraft",
+    "report": "Quarterly reports"
   },
   "status": {
     "sim": "SIM",
@@ -449,7 +450,9 @@
     "rivalOrder_one": "{{airline}} orders {{count}} {{type}}, deliveries from {{year}}.",
     "rivalOrder_other": "{{airline}} orders {{count}} {{type}}, deliveries from {{year}}.",
     "rivalNewType": "{{airline}} puts its first {{type}} into service.",
-    "rivalLastOf": "{{airline}} retires its last {{type}}."
+    "rivalLastOf": "{{airline}} retires its last {{type}}.",
+    "quarterReport": "The quarterly report for {{period}} is ready: result {{result}} (Company → Quarterly reports).",
+    "annualReport": "The report for {{period}} and the annual report are ready: quarter’s result {{result}} (Company → Quarterly reports)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -5107,6 +5110,11 @@
           "title": "Other airlines",
           "what": "Buy shares of listed airlines, take them over or merge them.",
           "check": "when you have cash to spare and want to grow by buying."
+        },
+        "report": {
+          "title": "Quarterly reports",
+          "what": "Each quarter and year against the one before, explained by your managers.",
+          "check": "four times a year, when a new report is ready."
         }
       }
     },
@@ -5809,6 +5817,12 @@
         "read": "\"Result after its cost\" is what its flights earned in seven days minus its own cost for the week, before crews and head office. The rotation chart shows free hours; Technical shows the next [[heavyCheck|check]].",
         "good": "A clearly positive result after its cost and many hours a week ([[utilisation]]).",
         "next": "Give it more flights if it has free hours, or think about returning or selling it if it never pays for itself."
+      },
+      "report": {
+        "what": "Your airline’s report for each quarter and year, as real airlines publish them. The head of finance prepares it some weeks after the quarter ends; each head of department explains their own figures.",
+        "read": "A quarter is compared with the same quarter last year, because summer and winter are too different to compare. “Why the result changed” adds up to the whole change; green helped, red hurt.",
+        "good": "For a network airline, spring and summer quarters earn the money and winter often loses some. What counts is a better quarter than a year ago and a profit over the whole year.",
+        "next": "Read the managers’ comments marked “weaker” first and open their department or the weakest routes."
       }
     }
   },
@@ -6307,7 +6321,8 @@
       "agreementEnds": "wage agreement with the {{group}} ({{country}}) ends: talks follow",
       "strike": "strike by the {{group}} ({{country}})",
       "meeting": "monthly management meeting",
-      "boardReview": "the board's quarterly review"
+      "boardReview": "the board's quarterly review",
+      "report": "quarterly report ready"
     }
   },
   "playOn": {
@@ -6335,7 +6350,9 @@
       "deadline_one": "{{count}} charter or cargo request is decided within 3 days and has no bid yet.",
       "deadline_other": "{{count}} charter or cargo requests are decided within 3 days and have no bid yet.",
       "meeting_one": "The monthly management meeting was held.",
-      "meeting_other": "The monthly management meeting was held."
+      "meeting_other": "The monthly management meeting was held.",
+      "report_one": "A quarterly report is ready.",
+      "report_other": "Quarterly reports are ready."
     },
     "settingLabel": "\"Play on\" stops for",
     "settingHint": "The Play on button runs the game day by day and stops on the first day one of these happens. Proposals stop it only for departments set to wait for your OK.",
@@ -6346,7 +6363,8 @@
       "union": "Wage talks and unions waiting for an answer",
       "fleet": "Aircraft arriving, leases ending, fleet plans that didn't work",
       "deadline": "Charter and cargo requests closing without a bid",
-      "meeting": "The monthly management meeting"
+      "meeting": "The monthly management meeting",
+      "report": "A quarterly or annual report is ready"
     },
     "weeksLabel": "At most",
     "weeks_one": "{{count}} week",
@@ -6633,7 +6651,8 @@
     "until": "answer by {{date}}",
     "perWeek": "{{value}} a week",
     "badge_one": "{{count}} thing to do",
-    "badge_other": "{{count}} things to do"
+    "badge_other": "{{count}} things to do",
+    "report": "Read the quarterly report for {{period}}."
   },
   "lists": {
     "filter": "Filter",
@@ -6824,7 +6843,169 @@
       "settings": "language german theme dark light options real clock hardcore",
       "help": "glossary explain terms meaning",
       "sources": "credits data licences",
-      "new": "start new airline scenario takeover sandbox"
+      "new": "start new airline scenario takeover sandbox",
+      "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings"
+    }
+  },
+  "report": {
+    "title": "Quarterly reports",
+    "quarter": "Q{{quarter}} {{year}}",
+    "year": "Year {{year}}",
+    "none": "The first quarter isn’t over yet. Reports appear a few weeks after the end of March, June, September and December.",
+    "pick": "Result per quarter",
+    "partShort": "not flown in full",
+    "preparing": "{{period}} is over; the report is ready on {{date}}.",
+    "preparingYear": "{{period}} is over; its report and the annual report are ready on {{date}} (the year’s accounts take longer).",
+    "missing": "There are no accounts for {{period}}.",
+    "quarterly": "Quarterly report",
+    "annual": "Annual report",
+    "by": "prepared by {{name}}, head of finance",
+    "byOutside": "prepared by an outside accountant (no head of finance)",
+    "fromAccounts": "from the monthly accounts",
+    "group": "whole group",
+    "headFirst": "Result {{result}}",
+    "headBetter": "Better than {{base}}: result {{result}} ({{change}})",
+    "headWorse": "Weaker than {{base}}: result {{result}} ({{change}})",
+    "headSame": "Much like {{base}}: result {{result}} ({{change}})",
+    "part_one": "Only {{count}} month of this period has accounts.",
+    "part_other": "Only {{count}} months of this period have accounts.",
+    "versusBefore": "Compared with the quarter before, because there is no full quarter from last year yet. The season explains part of the change: summer is busier than winter.",
+    "figure": "Figure",
+    "change": "Change",
+    "points": "pts",
+    "row": {
+      "revenue": "Revenue",
+      "result": "Result",
+      "margin": "[[margin|Margin]]",
+      "pax": "Passengers",
+      "loadFactor": "[[loadFactor|Load factor]]",
+      "onTime": "On time",
+      "rask": "[[rask|RASK]] (cents)",
+      "cask": "[[cask|CASK]] (cents)",
+      "cash": "Cash at the end",
+      "debt": "Loans and leases at the end",
+      "aircraft": "Aircraft at the end",
+      "staff": "Pilots and cabin crew at the end"
+    },
+    "notesTitle": "What your managers say",
+    "notesNone": "No head of department was there to explain the figures. Hire managers and they comment on their part of the next report.",
+    "notesOld": "The managers’ comments start with the next report.",
+    "notesHint": "Better managers explain more: from 3 stars also the reason, from 4 stars where to look next.",
+    "tone": {
+      "good": "better",
+      "bad": "weaker",
+      "flat": "steady"
+    },
+    "whyNone": "Nothing to compare yet.",
+    "routesTitle": "Best and weakest routes",
+    "routesNone": "No routes flown.",
+    "routesNote": "Before crews, aircraft and head office. Routes closed since then are left out.",
+    "decisionsTitle": "Biggest decisions",
+    "decisionsNone": "No managers’ proposals with a money effect were decided, or they weren’t noted yet.",
+    "expected": "Expected {{forecast}} a week.",
+    "openLatest": "Quarterly report {{period}}",
+    "lastSaid": "In the last quarterly report ({{period}})",
+    "causeName": {
+      "passengers": "the number of travellers",
+      "fares": "the average fare",
+      "freight": "freight",
+      "fuelPrice": "the fuel price",
+      "flying": "flying costs",
+      "disruption": "compensation and care for passengers",
+      "company": "crew, lease and head-office costs",
+      "oneOff": "one-off items"
+    },
+    "note": {
+      "finance": {
+        "first": "We made a margin of {{margin}} %. Our cash covers {{cash}} months of costs.",
+        "better": "The margin was {{margin}} % (before {{before}} %). Our cash covers {{cash}} months of costs.",
+        "worse": "The margin was only {{margin}} % (before {{before}} %). Our cash covers {{cash}} months of costs.",
+        "cause": {
+          "helped": "What helped most: {{kind}} (+{{amount}}).",
+          "hurt": "What hurt most: {{kind}} (−{{amount}})."
+        }
+      },
+      "network": {
+        "first": "We flew {{routes}} routes, {{lf}} % full.",
+        "same": "We offered about the same seats on {{routes}} routes, {{lf}} % full (before {{before}} %).",
+        "grew": "We offered {{seats}} % more seat-kilometres on {{routes}} routes, {{lf}} % full (before {{before}} %).",
+        "shrank": "We offered {{seats}} % fewer seat-kilometres on {{routes}} routes, {{lf}} % full (before {{before}} %).",
+        "cause": {
+          "routes": "New routes: {{opened}}, routes given up: {{closed}}."
+        },
+        "next": {
+          "worst": "{{route}} was the weakest route ({{result}}, {{lf}} % full)."
+        }
+      },
+      "revenue": {
+        "first": "A passenger paid {{fare}} on average.",
+        "moreDearer": "{{pax}} % more passengers, who also paid more: {{fare}} each (before {{fareBefore}}).",
+        "moreCheaper": "{{pax}} % more passengers at a lower average fare: {{fare}} (before {{fareBefore}}).",
+        "fewerDearer": "{{pax}} % fewer passengers, but they paid more: {{fare}} each (before {{fareBefore}}).",
+        "fewerCheaper": "{{pax}} % fewer passengers, who also paid less: {{fare}} each (before {{fareBefore}}).",
+        "cause": {
+          "business": "Business travellers made up {{share}} % (before {{before}} %)."
+        },
+        "next": {
+          "loads": "Very full routes (room for higher fares): {{full}}, routes under 60 % full: {{empty}}."
+        }
+      },
+      "fleet": {
+        "first": "{{aircraft}} aircraft, each flying {{hours}} hours a day.",
+        "use": "{{aircraft}} aircraft, each flying {{hours}} hours a day (before {{before}}).",
+        "cause": {
+          "dearer": "Leases and write-offs cost {{change}} % more per seat-kilometre.",
+          "cheaper": "Leases and write-offs cost {{change}} % less per seat-kilometre."
+        },
+        "next": {
+          "idle": "Aircraft without flights when the quarter closed: {{count}}."
+        }
+      },
+      "product": {
+        "first": "Our brand stands at {{score}} of 100.",
+        "up": "Our brand rose to {{score}} of 100 (before {{before}}).",
+        "down": "Our brand fell to {{score}} of 100 (before {{before}}).",
+        "same": "Our brand held steady at {{score}} of 100."
+      },
+      "operations": {
+        "first": "{{onTime}} % of flights were on time.",
+        "same": "{{onTime}} % of flights were on time, about as before.",
+        "up": "{{onTime}} % of flights were on time, better than before ({{before}} %).",
+        "down": "Only {{onTime}} % of flights were on time (before {{before}} %).",
+        "cause": {
+          "main": "The biggest cause of delay was “{{delay}}” ({{share}} % of the minutes)."
+        }
+      },
+      "maintenance": {
+        "first": "Maintenance cost {{per}} per flight hour.",
+        "same": "Maintenance cost {{per}} per flight hour, about as before.",
+        "up": "Maintenance cost {{per}} per flight hour, {{change}} % more than before.",
+        "down": "Maintenance cost {{per}} per flight hour, {{change}} % less than before.",
+        "cause": {
+          "moreHours": "We flew {{hours}} % more hours, so fixed costs are spread more thinly.",
+          "fewerHours": "We flew {{hours}} % fewer hours, but much of the cost stays the same."
+        }
+      },
+      "hr": {
+        "first": "Crews cost {{per}} per flight hour. We employ {{staff}} pilots and cabin crew.",
+        "same": "Crews cost {{per}} per flight hour, about as before. We employ {{staff}} pilots and cabin crew.",
+        "up": "Crews cost {{per}} per flight hour, {{change}} % more than before. We employ {{staff}} pilots and cabin crew.",
+        "down": "Crews cost {{per}} per flight hour, {{change}} % less than before. We employ {{staff}} pilots and cabin crew.",
+        "cause": {
+          "moreHours": "We flew {{hours}} % more hours, so fixed costs are spread more thinly.",
+          "fewerHours": "We flew {{hours}} % fewer hours, but much of the cost stays the same."
+        }
+      },
+      "cargo": {
+        "first": "Freight brought in {{revenue}} ({{share}} % of revenue).",
+        "up": "Freight brought in {{revenue}}, {{change}} % more than before ({{share}} % of revenue).",
+        "down": "Freight brought in {{revenue}}, {{change}} % less than before ({{share}} % of revenue)."
+      },
+      "charter": {
+        "first": "Charter and wet leases brought in {{revenue}} ({{share}} % of revenue).",
+        "up": "Charter and wet leases brought in {{revenue}}, {{change}} % more than before ({{share}} % of revenue).",
+        "down": "Charter and wet leases brought in {{revenue}}, {{change}} % less than before ({{share}} % of revenue)."
+      }
     }
   }
 }

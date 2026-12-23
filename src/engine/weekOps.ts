@@ -140,6 +140,7 @@ export function weekAhead(state: GameState, airlineId: string, days = 7): AheadI
   const meeting = nextMeetingAt(state.time);
   const heads = airline.mgmt && Object.values(airline.mgmt.heads ?? {}).some(Boolean);
   if (heads && meeting < until) out.push({ at: meeting, key: 'meeting', params: {} });
+  for (const r of airline.reports ?? []) if (!r.ready && r.readyAt >= state.time && r.readyAt < until) out.push({ at: r.readyAt, key: 'report', params: {} });
   // The board reviews on the first day of each quarter (no board in the sandbox).
   if (airline.board && !state.options.sandbox) {
     const d = toDate(state.time);

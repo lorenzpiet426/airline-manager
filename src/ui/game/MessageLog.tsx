@@ -160,6 +160,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.occDay', { moved: Number(p.moved), wet: Number(p.wet), cancelled: Number(p.cancelled), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       case 'occCover':
         return t('msg.occCover', p);
+      case 'quarterReport':
+        return t(Number(p.quarter) === 4 ? 'msg.annualReport' : 'msg.quarterReport', { period: t('report.quarter', { quarter: p.quarter, year: p.year }), result: formatMoney(language, { amount: Number(p.result), currency: String(p.currency) }) });
       case 'managementMeeting':
         return t('msg.managementMeeting', { issues: Number(p.issues), waiting: Number(p.waiting) });
       case 'cabinRefurbished':

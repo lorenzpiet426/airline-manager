@@ -157,7 +157,7 @@ export function WeekReviewScreen() {
   );
 }
 
-function Causes({ causes, signed, fmt }: { causes: ReviewCause[]; signed: (n: number) => string; fmt: (n: number) => string }) {
+export function Causes({ causes, signed, fmt }: { causes: ReviewCause[]; signed: (n: number) => string; fmt: (n: number) => string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const max = Math.max(...causes.map((c) => Math.abs(c.amount)), 1);

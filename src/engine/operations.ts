@@ -31,6 +31,7 @@ import { investmentsDailyStep } from './investments';
 import { alliancesDailyStep } from './alliances';
 import { plannedTimetablesDailyStep } from './networkPlanning';
 import { boardDailyStep } from './board';
+import { quarterDailyStep } from './quarterReport';
 import { charterDailyStep } from './charter';
 import { addCargo, freighterWeek } from './cargo';
 import { conversionDailyStep } from './conversion';
@@ -196,6 +197,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   }
   // The board: targets, confidence, quarterly reviews with last month filed, dismissal (Phase 10.4).
   boardDailyStep(state, world);
+  // Quarterly and annual reports (2026-12-23).
+  quarterDailyStep(state);
   // Goal scenarios: medals at the deadline, the sandbox's money (Phase 13.1).
   goalDailyStep(state, world);
   // Industry awards each June (Phase 13.2).

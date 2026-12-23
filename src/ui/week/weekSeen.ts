@@ -17,6 +17,9 @@ const listeners = new Set<() => void>();
 
 export const weekKey = (seed: number, airlineId: string): string => `${seed}:${airlineId}`;
 
+/** The quarterly reports read, by the day the quarter closed. */
+export const reportSeenKey = (seed: number, airlineId: string): string => `${weekKey(seed, airlineId)}:report`;
+
 export function markWeekSeen(key: string, start: number): void {
   if ((store[key] ?? -Infinity) >= start) return;
   store = { ...store, [key]: start };

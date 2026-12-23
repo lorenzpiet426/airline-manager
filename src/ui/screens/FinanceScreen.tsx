@@ -151,7 +151,9 @@ export function FinanceScreen() {
           ariaLabel={t('finance.history')}
           soFar={t('finance.soFar')}
         />
-        <p className="muted small">{t('finance.chartHint')}</p>
+        <p className="muted small">
+          {t('finance.chartHint')} <a href={hrefFor('report')}>{t('report.title')} →</a>
+        </p>
       </Panel>
 
       {selected && periodDetail({ period: selected, previous, currency: airline.currency, iata: airline.iata, m })}

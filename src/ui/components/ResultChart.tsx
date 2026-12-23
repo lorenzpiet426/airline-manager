@@ -15,7 +15,7 @@ const BAR_W = 22;
 const GAP = 6;
 const H = 160;
 const AXIS_H = 18;
-const LEFT = 64;
+const LEFT = 84;
 
 /**
  * Result per period as bars around a zero line: green = profit, red = loss (sign also in the

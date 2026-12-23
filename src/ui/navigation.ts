@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report';
 
 export interface NavItem {
   route: Route;
@@ -61,6 +61,8 @@ const NAV: Record<Route, NavItem> = {
   route: { route: 'route', icon: 'network', labelKey: 'nav.route' },
   plane: { route: 'plane', icon: 'fleet', labelKey: 'nav.plane' },
   // The week in review (2026-12-13): opens after each game week, reached from Ops.
+  // Quarterly and annual reports (2026-12-23).
+  report: { route: 'report', icon: 'history', labelKey: 'nav.report' },
   week: { route: 'week', icon: 'history', labelKey: 'nav.week' },
 };
 
@@ -84,7 +86,7 @@ export const AREAS: Area[] = [
   { id: 'network', icon: 'network', labelKey: 'nav.network', screens: ['network', 'timetable', 'fares', 'hub', 'rules'] },
   { id: 'fleet', icon: 'fleet', labelKey: 'areas.fleet.name', screens: ['fleet', 'acquire', 'maintenance', 'crews', 'management', 'livery'] },
   { id: 'commercial', icon: 'charter', labelKey: 'areas.commercial.name', screens: ['business', 'product', 'loyalty', 'alliances', 'charter', 'cargo'] },
-  { id: 'company', icon: 'finance', labelKey: 'areas.company.name', screens: ['finance', 'shares', 'board', 'group', 'investments'] },
+  { id: 'company', icon: 'finance', labelKey: 'areas.company.name', screens: ['finance', 'report', 'shares', 'board', 'group', 'investments'] },
   { id: 'world', icon: 'airlines', labelKey: 'areas.world.name', screens: ['airlines', 'aircraft', 'rankings', 'achievements', 'history'] },
 ];
 

@@ -727,6 +727,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-23 | **Short lists** (organization step 2): routes, my fleet, lease market, used aircraft and factory orders are one line each (tap to open the details), with filter chips and counts (losing money, over 85 % full, idle, out of service …), search and sorting; the to-do list links straight to the filtered list; an idle aircraft has "Plan a route with it" | Owner: "Yes, short lists"; the lists were 7–9 screens long, now ≈ 1.5 |
 | 2026-12-23 | **A page per route and per aircraft** (organization step 3): results, flights, who flies, seats sold ahead, money, rivals, proposals, decisions and history in one place with the buttons to act; the lists' opened row is only a quick look with "Open …"; every route and registration named elsewhere links there | Owner: "Yes, build it"; the details were spread over the row, Fares, Timetable, Flights, Management and Maintenance |
 | 2026-12-23 | **Quick search** (organization step 4, the last): a search button in the top bar, ⌘K / Ctrl+K or "/": own routes, aircraft (registration), flight numbers, airports, airlines, aircraft types, screens by plain words ("loan" → Finance), glossary; own things first, explanations last | Owner: "Yes, quick search" |
+| 2026-12-23 | **Quarterly and annual reports, handled like in real life**: each quarter against the same quarter last year (first year: the quarter before); the head of finance prepares it (ready 22–30 days after the quarter by skill, 45 with an outside accountant, + 25 for the annual report) and **every head explains their own figures** (from 3 stars the reason, from 4 stars where to look next). Next (planned): finance suggests a forecast and the CEO decides it, share price / board react, rivals' figures, autumn budgets per department with heads judged on them, board review on the report day | Owner: "Would this affect managers? I want it handled like in real life" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2086,6 +2087,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-23 — Session 166 (quarterly and annual reports) ✅
+- `src/engine/quarterReport.ts`: figures from the monthly accounts (`figuresOf`, `reportView`; old quarters readable too; parent = whole group),
+  `quarterDailyStep` (after `boardDailyStep`: on the 1st of each quarter `Airline.reports` gets a `QuarterReport` with cash, debt, fleet, staff,
+  brand of the day; when ready: the heads' `notes` (figure, `cause`, `next`), `annualNotes` with Q4, message `quarterReport`). Quarters with
+  < 45 days of accounts get none. `Management.biggest` = the three biggest decisions per quarter (`decisions` holds only 60). No save version change.
+- `causesBetween` (weekReview.ts) splits the change between any two periods; `restate` (books.ts) converts the reports (`MONEY_PARAMS`:
+  **a new money figure in a comment must be added there and to `NoteText`**).
+- UI `src/ui/report/ReportScreen.tsx` (`#/report?p=2027-Q2` or `?p=2027`; Company area): chart of quarters, key figures, comments, causes,
+  waterfall, best/weakest routes, decisions. Department pages show the head's last comment; to-do "Read the quarterly report", Play on stop
+  `report`, "this week" list, search, help. Texts `report.*` (EN/DE). Test `quarterReport.test.ts` (long tests).
 
 ### 2026-12-23 — Session 165 (better organization, step 4: quick search) ✅ — organization plan complete
 - `src/ui/search/`: `searchIndex.ts` (pure: `prepare`, `search`; ranking by code / name / word, ≤ 6 per kind, 20 in all),

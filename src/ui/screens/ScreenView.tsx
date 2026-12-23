@@ -1,5 +1,6 @@
 import { RouteScreen } from './RouteScreen';
 import { PlaneScreen } from './PlaneScreen';
+import { ReportScreen } from '../report/ReportScreen';
 import { WeekReviewScreen } from '../week/WeekReview';
 import { Suspense, lazy } from 'react';
 import type { Route } from '../navigation';
@@ -98,6 +99,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <RankingsScreen />;
     case 'achievements':
       return <AchievementsScreen />;
+    case 'report':
+      return <ReportScreen />;
     case 'week':
       return <WeekReviewScreen />;
     case 'saves':
