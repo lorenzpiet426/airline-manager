@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScreenHelpButton } from '../help/ScreenHelp';
+import { SearchButton } from '../search/SearchDialog';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../game/store';
 import { toDate } from '../../engine/time';
@@ -51,7 +52,8 @@ export function GameClock({ compact = false }: { compact?: boolean }) {
   return (
     <span className="gameclock">
       <span className="gameclock__date">{formatGameDate(language, date, !compact)}</span>
-      <span className="gameclock__time">{formatZulu(date)}</span>
+      {/* A turn-based game always stands at midnight: the phone's narrow header leaves the time out. */}
+      {!(compact && game.options.timeMode === 'weekly') && <span className="gameclock__time">{formatZulu(date)}</span>}
     </span>
   );
 }
@@ -68,6 +70,7 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
         <AirlineSwitcher compact={compact} />
       </div>
       <div className="statusbar__right">
+        <SearchButton />
         <Clocks compact={compact} />
         <ScreenHelpButton />
       </div>

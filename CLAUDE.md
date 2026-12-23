@@ -726,6 +726,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-23 | **One to-do list on Ops** replaces the weekly routine, "Action needed" and the week-in-review banner: urgent → to decide → to check, managers' proposals decided right there, "Later" sets a matter aside until next week (slow ones 4 weeks; back sooner when it grows), a counter on Ops in the menu. Next organization steps: **2** short lists (one line per route/aircraft, filters), **3** one page per route and aircraft, **4** quick search | Owner: "I want more organization to make the game more playable"; to-dos were spread over four places, main lists 7–9 screens long |
 | 2026-12-23 | **Short lists** (organization step 2): routes, my fleet, lease market, used aircraft and factory orders are one line each (tap to open the details), with filter chips and counts (losing money, over 85 % full, idle, out of service …), search and sorting; the to-do list links straight to the filtered list; an idle aircraft has "Plan a route with it" | Owner: "Yes, short lists"; the lists were 7–9 screens long, now ≈ 1.5 |
 | 2026-12-23 | **A page per route and per aircraft** (organization step 3): results, flights, who flies, seats sold ahead, money, rivals, proposals, decisions and history in one place with the buttons to act; the lists' opened row is only a quick look with "Open …"; every route and registration named elsewhere links there | Owner: "Yes, build it"; the details were spread over the row, Fares, Timetable, Flights, Management and Maintenance |
+| 2026-12-23 | **Quick search** (organization step 4, the last): a search button in the top bar, ⌘K / Ctrl+K or "/": own routes, aircraft (registration), flight numbers, airports, airlines, aircraft types, screens by plain words ("loan" → Finance), glossary; own things first, explanations last | Owner: "Yes, quick search" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2085,6 +2086,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-23 — Session 165 (better organization, step 4: quick search) ✅ — organization plan complete
+- `src/ui/search/`: `searchIndex.ts` (pure: `prepare`, `search`; ranking by code / name / word, ≤ 6 per kind, 20 in all),
+  `entries.ts` (`PLACES` = every screen and important tab, `buildEntries`), `aliases.ts` (German city names, cities of
+  suburb airports), `SearchDialog.tsx` (`SearchButton` in both shells). **A new screen needs an entry in `PLACES` and
+  `search.words.<key>` in both languages** (a test checks that every menu screen is found).
+- `#/map?airport=<id>` opens an airport on the map. Picking something of another group airline switches to that airline.
+- Top bar: grows to a second line instead of cutting buttons off (it clipped "End week" on tablet widths); clock and search
+  label left out on narrow windows; phone header without the logo, and without the time in turn-based games (always 0000Z).
+- Test `search.test.ts` (quick tests).
 
 ### 2026-12-23 — Session 164 (better organization, step 3: route and aircraft pages) ✅
 - `src/ui/screens/RouteScreen.tsx` (`#/route?id=`), `PlaneScreen.tsx` (`#/plane?id=`); `src/ui/details/`: `about.ts` (pure:

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Feature, FeatureCollection, LineString } from 'geojson';
 import { greatCirclePoints } from '../../engine/geo';
 import { hrefFor, useRouteParam } from '../navigation';
@@ -82,6 +82,18 @@ export default function MapScreen() {
     setRouteId(null);
     setSelectedId(id);
   };
+  // From the quick search: #/map?airport=LEMD
+  const wantedAirport = useRouteParam('airport');
+  useEffect(() => {
+    const a = wantedAirport ? world?.airportById.get(wantedAirport) : undefined;
+    if (!a) return;
+    setRouteId(null);
+    setSelectedId(a.id);
+    setFocus((f) => ({ lon: a.lon, lat: a.lat, seq: (f?.seq ?? 0) + 1 }));
+    // Done: searching for the same airport again must open it again.
+    window.history.replaceState(null, '', hrefFor('map'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantedAirport, !world]);
   const pickRoute = (id: string) => {
     setSelectedId(null);
     setRouteId(id);
