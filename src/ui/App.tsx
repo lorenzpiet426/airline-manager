@@ -1,6 +1,7 @@
 import { useMediaQuery } from './hooks/useMediaQuery';
 import { useApplyTheme } from './hooks/useApplyTheme';
-import { useRoute } from './navigation';
+import { useScrollMemory } from './hooks/useScrollMemory';
+import { useRoute, useRouteParam } from './navigation';
 import { DesktopShell } from './layouts/DesktopShell';
 import { MobileShell } from './layouts/MobileShell';
 import { ScreenView } from './screens/ScreenView';
@@ -12,6 +13,7 @@ export function App() {
   useApplyTheme();
   const isWide = useMediaQuery('(min-width: 768px)');
   const route = useRoute();
+  useScrollMemory(route, useRouteParam('id'));
   const screen = (
     <>
       <GuideTracker />

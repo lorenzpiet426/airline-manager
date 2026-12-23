@@ -45,7 +45,9 @@
     "acquire": "Get aircraft",
     "maintenance": "Maintenance",
     "crews": "Crews",
-    "week": "Week in review"
+    "week": "Week in review",
+    "route": "Route",
+    "plane": "Aircraft"
   },
   "status": {
     "sim": "SIM",
@@ -5627,13 +5629,13 @@
       },
       "network": {
         "what": "Your routes: where you fly, how full the flights were and what each route earned last week. Open new routes here.",
-        "read": "One line per route: round trips a week, [[loadFactor|load factor]] and last week's result (red = loss). Tap a line for the passengers, aircraft, departures and trend; \"Edit\" opens the planner with the forecast. The buttons above the list show only the losing, full or half-empty routes.",
+        "read": "One line per route: round trips a week, [[loadFactor|load factor]] and last week's result (red = loss). Tap a line for a quick look; the route's page has everything else: each flight's result, rivals, seats sold ahead. \"Edit route\" opens the planner with the forecast. The buttons above the list show only the losing, full or half-empty routes.",
         "good": "Most routes above about 75 % full and in the black; a few new routes may lose money while they ramp up (about 8 weeks).",
         "next": "Close or reduce routes that lose money for months; add flights or raise fares (Fares) where flights are always full."
       },
       "fleet": {
         "what": "Your aircraft: where each one flies, how busy it is, what it costs and when its next check is due.",
-        "read": "One line per aircraft: where it flies, its weekly hours ([[utilisation]]), when its [[lease]] ends and its age. Tap a line for everything else, such as the next [[heavyCheck|check]] and the cabin; \"Show week\" draws its rotation. The buttons above the list show only idle aircraft, those out of service, on the way or with a lease ending. Calendar shows the next 12 months. Winter: aircraft whose routes all rest in winter can be parked or sub-leased from their details; in August the head of fleet proposes a winter plan.",
+        "read": "One line per aircraft: where it flies, its weekly hours ([[utilisation]]), when its [[lease]] ends and its age. Tap a line for a quick look; its page has everything else: what it earns, its rotation, cabin, ownership and the next [[heavyCheck|check]]. The buttons above the list show only idle aircraft, those out of service, on the way or with a lease ending. Calendar shows the next 12 months. Winter: aircraft whose routes all rest in winter can be parked or sub-leased from their page; in August the head of fleet proposes a winter plan.",
         "good": "No idle aircraft, high weekly hours, leases ending only when you plan to.",
         "next": "Give idle aircraft routes (Routes) or return/sell them; get more aircraft under Get aircraft."
       },
@@ -5795,6 +5797,18 @@
         "what": "A short report on the last game week: the result and why it changed, what to look at, decisions and how they turned out, rivals' moves and world events.",
         "read": "Causes are sorted by size; together they add up to the change of the result. Green helped, red hurt. Use the arrows to read earlier weeks.",
         "next": "Open the things worth a look, then play the next week."
+      },
+      "route": {
+        "what": "Everything about one of your routes in one place: how it did last week, each of its flights, who travels on it, the rivals and what was decided about it.",
+        "read": "Start at the top: last week's numbers with the week before beneath them, and a sentence on anything that stands out. \"Its flights\" shows which departure earns and which loses. \"Seats sold ahead\" tells you early whether the coming weeks fill up.",
+        "good": "A positive result, a [[loadFactor|load factor]] above about 75 % and no single flight that loses week after week.",
+        "next": "\"Edit route\" changes fares, times and aircraft. The arrows at the top take you to the next route of the list you came from."
+      },
+      "plane": {
+        "what": "Everything about one of your aircraft: where it flies, what it earns against its rent or write-off, its cabin, its technical condition and its last flights.",
+        "read": "\"Result after its cost\" is what its flights earned in seven days minus its own cost for the week, before crews and head office. The rotation chart shows free hours; Technical shows the next [[heavyCheck|check]].",
+        "good": "A clearly positive result after its cost and many hours a week ([[utilisation]]).",
+        "next": "Give it more flights if it has free hours, or think about returning or selling it if it never pays for itself."
       }
     }
   },
@@ -6676,5 +6690,57 @@
       "price": "Price"
     },
     "brandNew": "new"
+  },
+  "detail": {
+    "nav": "Steps through the list",
+    "previous": "Previous: {{name}}",
+    "next": "Next: {{name}}",
+    "openPage": "Open {{name}}",
+    "routeGone": "This route isn't in your network (any more).",
+    "planeGone": "This aircraft isn't in your fleet (any more).",
+    "waiting_one": "Waiting for you ({{count}})",
+    "waiting_other": "Waiting for you ({{count}})",
+    "decisions": "Decisions",
+    "result": "Result",
+    "lastWeek": "Last week",
+    "sevenDays": "The last seven days",
+    "weekBefore": "week before: {{value}}",
+    "perPax": "Revenue per passenger",
+    "onTime": "On time",
+    "timetable": "Its flights",
+    "days": "Days",
+    "out": "Out",
+    "backLeg": "Back",
+    "result7": "Result, 7 days",
+    "timetableNote": "Local times; days 1 = Monday … 7 = Sunday. Load factor and result are the last seven days' flights, before crews, aircraft and head office.",
+    "avgFare": "{{value}} each",
+    "ahead": "Seats sold ahead",
+    "fromDate": "from {{date}}",
+    "soldOf": "{{sold}} of {{seats}}",
+    "aheadNote": "The nearest week should be nearly as full as you want it to fly; most holidaymakers book weeks ahead, business travellers in the last days.",
+    "aheadNone": "No flights on sale yet.",
+    "money": "Money, last seven days",
+    "noFlights": "No flights in the last seven days.",
+    "allFlights_one": "All {{count}} flight",
+    "allFlights_other": "All {{count}} flights",
+    "story": "What happened so far",
+    "opened": "Opened on {{date}}.",
+    "messages": "Messages",
+    "noStory": "Nothing noted yet.",
+    "ofHours": "of {{max}} h possible",
+    "flightsFlown": "Flights flown",
+    "cancelled_one": "{{count}} cancelled",
+    "cancelled_other": "{{count}} cancelled",
+    "afterAircraft": "Result after its cost",
+    "beforeCrews": "before crews and head office",
+    "itsRoutes": "Where it flew",
+    "itsRoutesNote": "Ops control changes aircraft from day to day, so it may have flown other routes than its own rotation.",
+    "rent": "Lease rent",
+    "writeOff": "Write-off",
+    "planeMoneyNote": "The aircraft's own cost (rent or write-off) is for a whole week. Crews and head office aren't included.",
+    "cabinLivery": "Cabin and livery",
+    "owning": "Ownership",
+    "technical": "Technical",
+    "revenue": "Revenue"
   }
 }

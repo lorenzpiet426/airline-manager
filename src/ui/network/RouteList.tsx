@@ -1,9 +1,8 @@
 // The routes list (2026-12-23): one line per route — flights a week, load factor, last week's result with its bar — with
 // filters, search and sorting; a tap opens the route's details in place.
-import { useEffect, useState } from 'react';
+import { useEffect, } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
-import { CLASSES } from '../../engine/cabins';
 import { pairsOfRoute } from '../../engine/schedule';
 import { nextPeriod, outOfSeason } from '../../engine/seasons';
 import type { Airline, GameState, Route } from '../../engine/state';
@@ -17,10 +16,10 @@ import { TravellerMixBar } from '../components/TravellerMixBar';
 import { useGameWorld } from '../game/useEngineWorld';
 import { hhmmText } from '../game/timetableText';
 import { RichText } from '../help/Term';
+import { rememberOrder } from '../details/listOrder';
 import { hrefFor, useRouteParam } from '../navigation';
 import { lfClass } from './lfClass';
 import { passesRoute, ROUTE_FILTERS, routeLoad, routeResult, type RouteFilter } from './routeFilters';
-import { RouteService } from './RouteService';
 import { RouteTrend } from './RouteTrend';
 import { seasonText } from './SeasonPicker';
 
@@ -73,6 +72,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
     .map((r) => ({ r, k: rank(r) }))
     .sort((a, b) => (a.k === b.k ? a.r.flightNumber - b.r.flightNumber : turn * (b.k - a.k)))
     .map((x) => x.r);
+  rememberOrder('network', shown.map((r) => r.id));
   const max = Math.max(1, ...routes.map((r) => Math.abs(routeResult(stats(r)) ?? 0)));
 
   return (
@@ -112,6 +112,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
         </>
       )}
       <ShortList
+        id="routes"
         items={shown}
         empty={t('lists.none')}
         head={[t('lists.head.route'), t('lists.head.perWeek'), t('lists.head.load'), t('lists.head.balance'), t('lists.head.result')]}
@@ -150,7 +151,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
   );
 }
 
-/** Everything about a route, shown when its line is open. */
+/** A quick look when the line is open; everything else is on the route's page. */
 function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airline: Airline; route: Route; onEdit: () => void }) {
   const { t } = useTranslation();
   const { language } = useSettings();
@@ -161,9 +162,7 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
   const departures = [...new Set(pairs.map((p) => p.dep))].sort((a, b) => a - b);
   const history = game.finance[airline.id]?.history ?? [];
   const stats = history[history.length - 1]?.routes[route.id];
-  const result = stats ? stats.revenue - stats.directCosts : null;
   const character = routeCharacter(stats?.mix);
-  const [onboard, setOnboard] = useState(false);
 
   return (
     <>
@@ -176,17 +175,13 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
         <dd className="mono">
           {fleet.map((aircraft) => (
             <span key={aircraft.id} className="block">
-              {aircraft.registration} · {getAircraftType(aircraft.typeId).name}
+              <a href={hrefFor('plane', { id: aircraft.id })}>{aircraft.registration}</a> · {getAircraftType(aircraft.typeId).name}
               {aircraft.status === 'delivering' && <span className="text--caution"> · {t('network.waitingDelivery')}</span>}
             </span>
           ))}
         </dd>
         <dt>{t('timetable.departuresFrom', { airport: from?.iata ?? route.originId })}</dt>
         <dd className="mono">{departures.map(hhmmText).join(' · ') || '—'}</dd>
-        <dt>{t('network.distance')}</dt>
-        <dd className="mono">{formatNumber(language, route.distanceKm)} km</dd>
-        <dt>{t('season.label')}</dt>
-        <dd>{seasonText(t, language, route.season)}</dd>
         <dt>{t('network.fare')}</dt>
         <dd className="mono">{t('network.farePercent', { value: signedPercent(route.fareFactor) })}</dd>
         {stats ? (
@@ -198,14 +193,6 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
                 {formatNumber(language, (stats.pax / Math.max(1, stats.seats)) * 100)} % {t('network.lfShort')}
               </span>
             </dd>
-            {stats.transfer !== undefined && stats.pax > 0 && (
-              <>
-                <dt>{t('network.transferPax')}</dt>
-                <dd className="mono">
-                  {formatNumber(language, Math.round(stats.transfer))} · {formatNumber(language, (stats.transfer / stats.pax) * 100)} %
-                </dd>
-              </>
-            )}
             {stats.mix && (
               <>
                 <dt>
@@ -216,23 +203,6 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
                 </dd>
               </>
             )}
-            {stats.classes && Object.keys(stats.classes).length > 1 && (
-              <>
-                <dt>{t('network.classLf')}</dt>
-                <dd className="mono">
-                  {CLASSES.filter((cls) => stats.classes?.[cls])
-                    .map((cls) => {
-                      const c = stats.classes![cls]!;
-                      return `${cls} ${formatNumber(language, (c.pax / Math.max(1, c.seats)) * 100)} %`;
-                    })
-                    .join(' · ')}
-                </dd>
-              </>
-            )}
-            <dt>{t('network.lastWeekResult')}</dt>
-            <dd className={`mono ${result! >= 0 ? 'text--normal' : 'text--warning'}`}>
-              {formatMoney(language, { amount: result!, currency: airline.currency })}
-            </dd>
           </>
         ) : (
           <>
@@ -243,19 +213,13 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
       </dl>
       <RouteTrend history={history} routeId={route.id} currency={airline.currency} />
       <div className="toolbar-row">
-        <button type="button" className="button" onClick={onEdit}>
+        <a className="button button--small button--primary" href={hrefFor('route', { id: route.id })}>
+          {t('detail.openPage', { name: `${from?.iata ?? route.originId}–${world?.airportById.get(route.destinationId)?.iata ?? route.destinationId}` })}
+        </a>
+        <button type="button" className="button button--small" onClick={onEdit}>
           {t('network.edit')}
         </button>
-        <a className="button" href={hrefFor('flights', { route: route.id })}>
-          {t('flight.lastFlights')}
-        </a>
-        {!route.freight && !route.charter && (
-          <button type="button" className="button" aria-expanded={onboard} onClick={() => setOnboard(!onboard)}>
-            {t('routeService.button')}
-          </button>
-        )}
       </div>
-      {onboard && <RouteService game={game} airline={airline} route={route} />}
     </>
   );
 }

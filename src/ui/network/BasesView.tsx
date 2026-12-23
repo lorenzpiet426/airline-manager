@@ -1,3 +1,4 @@
+import { hrefFor } from '../navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
@@ -118,7 +119,9 @@ export function BasesView({ game, world, airline, code }: { game: GameState; wor
               const flying = pairsOfAircraft(game, a.id).length > 0;
               return (
                 <tr key={a.id}>
-                  <td className="mono">{a.registration}</td>
+                  <td className="mono">
+                    <a href={hrefFor('plane', { id: a.id })}>{a.registration}</a>
+                  </td>
                   <td>{getAircraftType(a.typeId).name}</td>
                   <td>
                     {flying || stations.length < 2 ? (

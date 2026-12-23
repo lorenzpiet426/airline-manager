@@ -1,3 +1,4 @@
+import { hrefFor } from '../navigation';
 import { Fragment, useState } from 'react';
 import { priceLevelAt } from '../../engine/era';
 import { useTranslation } from 'react-i18next';
@@ -210,7 +211,7 @@ function PlanRow({ game, aircraft, due, f }: { game: GameState; aircraft: Aircra
   return (
     <tr>
       <td className="mono">
-        {aircraft.registration} <span className="muted">{getAircraftType(aircraft.typeId).icao}</span>
+        <a href={hrefFor('plane', { id: aircraft.id })}>{aircraft.registration}</a> <span className="muted">{getAircraftType(aircraft.typeId).icao}</span>
       </td>
       <td>{t(`maint.check.${inCheck ? m.inCheck!.kind : due.next.kind}`)}</td>
       <td className="mono">

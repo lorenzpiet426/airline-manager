@@ -278,7 +278,7 @@ export function FinanceScreen() {
                       return (
                         <tr key={id}>
                           <td className="mono">
-                            {route ? `${iata} ${route.flightNumber} ${dest?.iata ?? ''}` : t('finance.closedRoute')}
+                            {route ? <a href={hrefFor('route', { id })}>{`${iata} ${route.flightNumber} ${dest?.iata ?? ''}`}</a> : t('finance.closedRoute')}
                           </td>
                           <td className="num mono">{formatNumber(language, Math.round(s.pax))}</td>
                           <td className={`num mono ${lfClass(lf)}`}>{formatNumber(language, lf * 100)} %</td>

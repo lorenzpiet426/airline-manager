@@ -204,8 +204,9 @@ function FlightView({
           <dl className="facts">
             <dt>{t("flight.route")}</dt>
             <dd>
-              {x.name(f.fromId)} ({x.code(f.fromId)}) → {x.name(f.toId)} (
-              {x.code(f.toId)})
+              <a href={hrefFor("route", { id: f.routeId })}>
+                {x.name(f.fromId)} ({x.code(f.fromId)}) → {x.name(f.toId)} ({x.code(f.toId)})
+              </a>
             </dd>
             <dt>{t("flight.date")}</dt>
             <dd>{x.date(f.fromId, f.dep)}</dd>
@@ -214,7 +215,7 @@ function FlightView({
               {f.wet ? (
                 t("occ.wetLeased")
               ) : aircraft ? (
-                <a href={hrefFor("flights", { aircraft: aircraft.id })}>
+                <a href={hrefFor("plane", { id: aircraft.id })}>
                   {aircraft.registration} · {type?.name}
                 </a>
               ) : (
@@ -589,7 +590,7 @@ function FactCost({ label, value }: { label: string; value: string }) {
 }
 
 /** A table of flights with links (rotation, a route's or an aircraft's last days). */
-function FlightTable({
+export function FlightTable({
   game,
   world,
   airline,

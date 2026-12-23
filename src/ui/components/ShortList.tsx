@@ -12,7 +12,7 @@ export function useKept<T>(key: string, initial: T): [T, (v: T) => void] {
   return [
     value,
     (v) => {
-      kept.set(key, v);
+      if (key) kept.set(key, v);
       setValue(v);
     },
   ];
@@ -53,9 +53,9 @@ export function matches(search: string, text: string): boolean {
 }
 
 /** The list: column names on top (computer only), then the rows; long lists start with the first 25. */
-export function ShortList<T>({ items, row, head, empty }: { items: T[]; row: (item: T) => ReactNode; head: string[]; empty: string }) {
+export function ShortList<T>({ id, items, row, head, empty }: { /** Keeps "show all" when you come back to the list. */ id?: string; items: T[]; row: (item: T) => ReactNode; head: string[]; empty: string }) {
   const { t } = useTranslation();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useKept(id ? `${id}.all` : '', false);
   if (!items.length) return <p className="muted">{empty}</p>;
   const cut = !all && items.length > FIRST + 5;
   return (

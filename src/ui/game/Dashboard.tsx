@@ -247,9 +247,9 @@ function RouteList({ title, items, code, currency }: { title: string; items: { i
       <ul className="kpi-route-list">
         {items.map((r) => (
           <li key={r.id}>
-            <span className="mono">
+            <a className="mono" href={hrefFor('route', { id: r.id })}>
               {code(r.route!.originId)}–{code(r.route!.destinationId)}
-            </span>
+            </a>
             <span className="muted small mono">
               {formatNumber(language, r.lf * 100)} % {t('network.lfShort')}
             </span>

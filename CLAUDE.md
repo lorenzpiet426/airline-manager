@@ -725,6 +725,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-23 | **Fares within South-East Asia follow the geometric mean** of both countries' wealth (elsewhere the plain mean); Scoot, Vietnam Airlines and Cebu Pacific cost factors refitted | Owner: "Yes, fix Singapore"; Singapore start-ups earned 20–25 %, now 7–17 % once established |
 | 2026-12-23 | **One to-do list on Ops** replaces the weekly routine, "Action needed" and the week-in-review banner: urgent → to decide → to check, managers' proposals decided right there, "Later" sets a matter aside until next week (slow ones 4 weeks; back sooner when it grows), a counter on Ops in the menu. Next organization steps: **2** short lists (one line per route/aircraft, filters), **3** one page per route and aircraft, **4** quick search | Owner: "I want more organization to make the game more playable"; to-dos were spread over four places, main lists 7–9 screens long |
 | 2026-12-23 | **Short lists** (organization step 2): routes, my fleet, lease market, used aircraft and factory orders are one line each (tap to open the details), with filter chips and counts (losing money, over 85 % full, idle, out of service …), search and sorting; the to-do list links straight to the filtered list; an idle aircraft has "Plan a route with it" | Owner: "Yes, short lists"; the lists were 7–9 screens long, now ≈ 1.5 |
+| 2026-12-23 | **A page per route and per aircraft** (organization step 3): results, flights, who flies, seats sold ahead, money, rivals, proposals, decisions and history in one place with the buttons to act; the lists' opened row is only a quick look with "Open …"; every route and registration named elsewhere links there | Owner: "Yes, build it"; the details were spread over the row, Fares, Timetable, Flights, Management and Maintenance |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2084,6 +2085,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-23 — Session 164 (better organization, step 3: route and aircraft pages) ✅
+- `src/ui/screens/RouteScreen.tsx` (`#/route?id=`), `PlaneScreen.tsx` (`#/plane?id=`); `src/ui/details/`: `about.ts` (pure:
+  flights added up, seats sold ahead, whose proposals/decisions/messages concern it; plans naming more than 4 routes or
+  aircraft are left out), `DetailParts.tsx`, `listOrder.ts` (‹ › steps through the list as it was last filtered and sorted).
+- Links from: to-do lists, weekly view, week in review, departures, map route panel, flight page, Finance, dashboard,
+  calendar, checks, bases. **New screens that name a route or aircraft should link with `hrefFor('route' | 'plane', { id })`.**
+- `useScrollMemory`: new screens open at the top; the routes and fleet lists reopen where they were left. `#/network?edit=`
+  returns to the route's page.
+- Fix: business could show over 100 % full (the movable curtain stood where the day's forecast put it, not where seats were
+  sold); only the seats per class changed, not money (`applyBookings`). Weeks recorded before keep the old figure.
+- Tests `about.test.ts`, bookings.test (seats per class). Next step when the owner says so: quick search.
 
 ### 2026-12-23 — Session 163 (better organization, step 2: short lists) ✅
 - `src/ui/components/ShortList.tsx` (`ShortList`: first 25, then "Show all"; `ShortRow`: details drawn only while open; `FilterChips`,

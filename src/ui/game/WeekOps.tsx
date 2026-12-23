@@ -87,7 +87,7 @@ export function WeekOpsPanel({ game, world, airline }: { game: GameState; world:
               {w.lateRoutes.map((r, i) => (
                 <span key={r.routeId}>
                   {i > 0 && ' · '}
-                  <a href={hrefFor('flights', { route: r.routeId })}>{route(r.routeId)}</a> {pct(r.onTime / r.flights)}
+                  <a href={hrefFor('route', { id: r.routeId })}>{route(r.routeId)}</a> {pct(r.onTime / r.flights)}
                 </span>
               ))}
             </dd>
@@ -100,7 +100,7 @@ export function WeekOpsPanel({ game, world, airline }: { game: GameState; world:
               {w.cancelRoutes.map((r, i) => (
                 <span key={r.routeId}>
                   {i > 0 && ' · '}
-                  <a href={hrefFor('flights', { route: r.routeId })}>{route(r.routeId)}</a> {num(r.cancelled)}
+                  <a href={hrefFor('route', { id: r.routeId })}>{route(r.routeId)}</a> {num(r.cancelled)}
                 </span>
               ))}
             </dd>

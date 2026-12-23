@@ -102,11 +102,11 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
         </ul>
       )}
       <div className="toolbar-row">
-        <a className="button button--primary" href={hrefFor('network', { edit: route.id })}>
-          {t('network.edit')}
+        <a className="button button--primary" href={hrefFor('route', { id: route.id })}>
+          {t('detail.openPage', { name: `${code(route.originId)}–${code(route.destinationId)}` })}
         </a>
-        <a className="button" href={hrefFor('flights', { route: route.id })}>
-          {t('flight.lastFlights')}
+        <a className="button" href={hrefFor('network', { edit: route.id })}>
+          {t('network.edit')}
         </a>
         <button type="button" className="button" onClick={() => onAirport(route.destinationId)}>
           {t('mapRoute.airport', { code: code(route.destinationId) })}

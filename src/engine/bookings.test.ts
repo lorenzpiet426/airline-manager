@@ -112,6 +112,8 @@ describe('booking classes and live bookings (9.3)', () => {
     advance(state, world, simTime(2026, 7, 20));
     const weeks = state.finance[Object.values(state.routes)[0]!.airlineId]!.history.slice(-6);
     for (const w of weeks) for (const r of Object.values(w.routes)) expect(r.pax).toBeLessThanOrEqual(r.seats * 1.0001);
+    // Per class too: the curtain stands where the seats were sold (business showed 116 % full).
+    for (const w of weeks) for (const r of Object.values(w.routes)) for (const c of Object.values(r.classes ?? {})) expect(c.pax).toBeLessThanOrEqual(c.seats * 1.001 + 0.1);
     // Every booking: business and economy together never more than the cabin (economy may use the curtain rows).
     for (const rec of Object.values(state.bookings ?? {})) {
       const j = rec.cap[1]!;

@@ -19,7 +19,7 @@ import { MessageLog } from '../game/MessageLog';
 import { actionItems } from '../game/opsSummary';
 import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
-import { hrefFor, useRouteParam, type Route } from '../navigation';
+import { hrefFor, useRouteParam } from '../navigation';
 import { useProposalText } from '../management/ProposalCard';
 import { markWeekSeen, weekKey } from './weekSeen';
 
@@ -30,7 +30,6 @@ const routeCode = (world: EngineWorld | null, game: GameState, routeId: string) 
   return `${code(r.originId)}–${code(r.destinationId)}`;
 };
 
-const ROUTE_LINK: Record<ReviewRoute['signal'], Route> = { losing: 'network', empty: 'network', full: 'fares', late: 'flights', businessLost: 'network' };
 
 export function WeekReviewScreen() {
   const { t } = useTranslation();
@@ -197,7 +196,7 @@ function LookAt({ game, world, airline, routes, latest, fmt }: { game: GameState
     ...routes.map((r) => ({
       key: `r${r.routeId}${r.signal}`,
       text: t(`week.route.${r.signal}`, { ...r.params, route: routeCode(world, game, r.routeId), lf: r.params.lf ?? 0, onTime: r.params.onTime ?? 0, result: fmt(r.params.result ?? 0) }),
-      href: r.signal === 'late' ? hrefFor('flights', { route: r.routeId }) : hrefFor(ROUTE_LINK[r.signal]),
+      href: hrefFor('route', { id: r.routeId }),
       level: r.signal === 'losing' ? 'caution' : 'info',
     })),
   ].slice(0, 3);

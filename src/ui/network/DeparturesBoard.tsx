@@ -18,6 +18,8 @@ interface Row {
   arr: number;
   days: number;
   registration: string;
+  aircraftId: string;
+  routeId: string;
   type: string;
   out: boolean;
   /** The flight's most recent operation (Phase 9.2), for a link to its page. */
@@ -39,7 +41,7 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
     if (!route || !aircraft || route.airlineId !== airline.id) continue;
     const times = pairTimes(world, aircraft.typeId, route, pair, game.time);
     const back = wrapDay(times.backDep);
-    const common = { registration: aircraft.registration, type: getAircraftType(aircraft.typeId).name };
+    const common = { aircraftId: aircraft.id, routeId: route.id, registration: aircraft.registration, type: getAircraftType(aircraft.typeId).name };
     const lastOf = (dir: 0 | 1) => {
       const f = known.filter((x) => x.pairId === pair.id && x.dir === dir && x.dep <= game.time).at(-1);
       return f ? flightId(f) : undefined;
@@ -95,7 +97,9 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
                   <tr key={i} className={r.out ? '' : 'board__return'}>
                     <td className="mono">{r.last ? <a href={hrefFor('flight', { id: r.last })}>{r.flight}</a> : r.flight}</td>
                     <td className="mono">{code(r.from)}</td>
-                    <td className="mono">{code(r.to)}</td>
+                    <td className="mono">
+                      <a href={hrefFor('route', { id: r.routeId })}>{code(r.to)}</a>
+                    </td>
                     <td className="num mono board__time">{hhmm(r.dep).time}</td>
                     <td className="num mono">
                       {arr.time}
@@ -103,7 +107,7 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
                     </td>
                     <td className="mono">{daysText(r.days)}</td>
                     <td className="mono small">
-                      {r.registration} <span className="muted">{r.type}</span>
+                      <a href={hrefFor('plane', { id: r.aircraftId })}>{r.registration}</a> <span className="muted">{r.type}</span>
                     </td>
                   </tr>
                 );

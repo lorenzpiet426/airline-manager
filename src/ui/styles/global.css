@@ -4324,3 +4324,60 @@ button.short-row__line:hover {
     padding-inline: 12px;
   }
 }
+
+/* Pages of one route and one aircraft (2026-12-23) */
+.detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.detail-nav__steps {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.detail-head__title {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.detail-class {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(7rem, 10rem) minmax(6rem, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.detail-log li {
+  padding-block: 3px;
+}
+.detail-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+}
+.detail-grid .dept-figures {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.detail-table td {
+  white-space: nowrap;
+}
+.detail-money .dbars__row {
+  grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr) auto;
+}
+.detail-money .dbars__label {
+  white-space: normal;
+}
+/* Names that lead to a page look like links. */
+.table td a,
+.facts dd a,
+.detail-nav a,
+.detail-head p a,
+.detail-grid .plain-list a {
+  color: var(--cyan);
+}

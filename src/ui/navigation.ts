@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane';
 
 export interface NavItem {
   route: Route;
@@ -57,6 +57,9 @@ const NAV: Record<Route, NavItem> = {
   // One flight and lists of flights (Phase 9.2): reached from the board, map, timetable, routes and aircraft.
   flight: { route: 'flight', icon: 'ops', labelKey: 'nav.flight' },
   flights: { route: 'flights', icon: 'ops', labelKey: 'nav.flights' },
+  // The page of one route and of one aircraft (2026-12-23): reached from the lists and wherever they are named.
+  route: { route: 'route', icon: 'network', labelKey: 'nav.route' },
+  plane: { route: 'plane', icon: 'fleet', labelKey: 'nav.plane' },
   // The week in review (2026-12-13): opens after each game week, reached from Ops.
   week: { route: 'week', icon: 'history', labelKey: 'nav.week' },
 };
@@ -85,12 +88,16 @@ export const AREAS: Area[] = [
   { id: 'world', icon: 'airlines', labelKey: 'areas.world.name', screens: ['airlines', 'aircraft', 'rankings', 'achievements', 'history'] },
 ];
 
+/** Pages of one item belong to their list's place in the menu. */
+const LIST_OF: Partial<Record<Route, Route>> = { route: 'network', plane: 'fleet' };
+export const listOf = (route: Route): Route => LIST_OF[route] ?? route;
+
 export const areaById = (id: string | null): Area | undefined => AREAS.find((a) => a.id === id);
 
 /** The area a screen belongs to (none for the map, saves, settings, data sources and the new-game wizard). */
 export function areaOf(route: Route, areaParam?: string | null): Area | undefined {
   if (route === 'area') return areaById(areaParam ?? null);
-  return AREAS.find((a) => a.screens.includes(route));
+  return AREAS.find((a) => a.screens.includes(listOf(route)));
 }
 
 /** Where an area's entry in the menu leads: its overview, or the Ops screen. */

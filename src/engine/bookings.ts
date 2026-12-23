@@ -446,6 +446,17 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     const board = boardFlight(state, rec, route, `${state.seed}|${rec.key}|${rec.dep}`);
     const booked = CLASSES.reduce((sum, cls) => sum + (r.classes[cls] ? (board.carried[cls] ?? 0) + (cls === 'Y' ? (rec.awards ?? 0) + blockPax : 0) : 0), 0);
     const fit = booked > r.seats && booked > 0 ? r.seats / booked : 1;
+    // The movable curtain stands where the seats were sold, not where today's forecast would put it (2026-12-23: business
+    // could show more passengers than seats). Only the classes' seats move; the flight's total stays.
+    const [business, economy] = [r.classes.J, r.classes.Y];
+    if (business && economy && f.cabin.some((c) => c.product === 'euro') && (rec.cap[CLASS_INDEX.J] ?? 0) > 0) {
+      const shift = rec.cap[CLASS_INDEX.J]! - business.seats;
+      const less = Math.min(economy.seats, shift * CURTAIN_ECONOMY_PER_SEAT);
+      business.seats += shift;
+      economy.seats -= less;
+      if (week.byClass.J) week.byClass.J.seats += shift;
+      if (week.byClass.Y) week.byClass.Y.seats -= less;
+    }
     for (const cls of CLASSES) {
       const c = r.classes[cls];
       if (!c) continue;

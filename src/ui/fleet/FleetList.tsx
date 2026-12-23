@@ -1,40 +1,30 @@
 // The aircraft list (2026-12-23): one line per aircraft — where it flies, weekly hours, lease end, age — with filters,
 // search and sorting; a tap opens everything about the aircraft in place. The fleet calendar is the other view.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, } from "react";
 import { useTranslation } from "react-i18next";
 import { getAircraftType } from "../../data/aircraft";
 import { aircraftHours } from "../../engine/commands";
 import { WEEKLY_AVAILABLE_HOURS } from "../../engine/economics";
-import { convert, money } from "../../engine/money";
-import { awayTails, lineNumber, linesOf, unavailable } from "../../engine/occ";
-import { grounded, inRefit, pairDepartureUtc, pairsOfAircraft } from "../../engine/schedule";
+import { awayTails, } from "../../engine/occ";
+import { inRefit, pairsOfAircraft } from "../../engine/schedule";
 import type { Aircraft, Airline, GameState } from "../../engine/state";
 import { startOfDay, toDate, yearOf } from "../../engine/time";
-import { parkUsdMonth, subleaseTerms, winterProblem } from "../../engine/winter";
-import { sendCommand } from "../../game/store";
-import { formatGameDate, formatMoney } from "../../i18n/format";
+import { formatGameDate, } from "../../i18n/format";
 import { useSettings } from "../../settings/settings";
 import { ShareBar } from "../charts/Bars";
-import { AircraftTimeline } from "../components/AircraftTimeline";
 import { Panel } from "../components/Panel";
 import { Segmented } from "../components/Segmented";
 import { FilterChips, matches, SearchBox, ShortList, ShortRow, useKept } from "../components/ShortList";
 import { useEngineWorld, useGameWorld } from "../game/useEngineWorld";
-import { AircraftPaint, AircraftTail } from "../livery/AircraftPaint";
+import { AircraftTail } from "../livery/AircraftPaint";
+import { rememberOrder } from "../details/listOrder";
 import { hrefFor, useRouteParam } from "../navigation";
-import { CabinBar } from "./CabinBar";
-import { CabinEditor } from "./CabinEditor";
+import { TodayFacts } from "./TodayFacts";
 import { cabinText } from "./cabinText";
-import { EngineFacts } from "./EngineFacts";
 import { FLEET_FILTERS, isIdle, passesFleet, type FleetFilter } from "./fleetFilters";
 import { FleetCalendar } from "./FleetCalendar";
 import { FleetFamilies, FleetSummary } from "./FleetSummary";
-import { AircraftLayout } from "./Layouts";
 import { CheckFacts, MaintenanceChip } from "./Maintenance";
-import { NoiseFacts } from "./NoiseFacts";
-import { AircraftOnboard } from "./Onboard";
-import { Ownership } from "./Ownership";
-import { UpgradeFacts } from "./Upgrades";
 
 type Sort = "type" | "hours" | "age";
 
@@ -47,7 +37,7 @@ const maintenanceChip = (game: GameState, a: Aircraft) =>
     game.time < a.maint.aog.until);
 
 /** What is special about an aircraft now: in a check, shop or grounded, on its way, spare, without flights. */
-function StatusChip({ game, aircraft }: { game: GameState; aircraft: Aircraft }) {
+export function StatusChip({ game, aircraft }: { game: GameState; aircraft: Aircraft }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const date = (time: number) => formatGameDate(language, toDate(time), false);
@@ -124,6 +114,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
     age: (a, b) => a.builtYear - b.builtYear,
   };
   const shown = pool.filter((a) => passesFleet(game, a, filter)).sort((a, b) => order[sort](a, b) || a.registration.localeCompare(b.registration));
+  rememberOrder("fleet", shown.map((a) => a.id));
 
   return (
     <>
@@ -179,6 +170,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
             </>
           )}
           <ShortList
+            id="fleet"
             items={shown}
             empty={t("lists.none")}
             head={[t("lists.head.aircraft"), t("lists.head.flies"), t("lists.head.hours"), t("lists.head.lease"), t("lists.head.age")]}
@@ -208,7 +200,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
                   ]}
                   value={age > 0 ? t("lists.years", { count: age }) : t("lists.brandNew")}
                 >
-                  <AircraftDetails game={game} airline={airline} aircraft={a} awayLine={awayLines.get(a.id)} />
+                  <AircraftQuick game={game} airline={airline} aircraft={a} awayLine={awayLines.get(a.id)} />
                 </ShortRow>
               );
             }}
@@ -219,44 +211,12 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
   );
 }
 
-/** Everything about an aircraft, shown when its line is open. */
-function AircraftDetails({ game, airline, aircraft, awayLine }: { game: GameState; airline: Airline; aircraft: Aircraft; awayLine: string | undefined }) {
+/** A quick look when the line is open; everything else is on the aircraft's page. */
+function AircraftQuick({ game, airline, aircraft, awayLine }: { game: GameState; airline: Airline; aircraft: Aircraft; awayLine: string | undefined }) {
   const { t } = useTranslation();
-  const world = useGameWorld();
-  const engineWorld = useEngineWorld();
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
   const type = getAircraftType(aircraft.typeId);
   return (
     <>
-      {isIdle(game, aircraft) && type.payloadT === undefined && (
-        <p>
-          <a className="button button--small button--primary" href={hrefFor("network", { plan: aircraft.id })}>
-            {t("lists.planRoute")}
-          </a>
-        </p>
-      )}
-      <AircraftPaint
-        game={game}
-        airline={airline}
-        aircraft={aircraft}
-      />
-      <CabinBar type={type} cabin={aircraft.cabin} compact />
-      {type.payloadT === undefined && (
-        <>
-          <AircraftLayout
-            game={game}
-            airline={airline}
-            aircraft={aircraft}
-          />
-          <AircraftOnboard
-            game={game}
-            airline={airline}
-            aircraft={aircraft}
-          />
-        </>
-      )}
       <dl className="facts facts--compact">
         {type.payloadT === undefined && (
           <>
@@ -264,210 +224,21 @@ function AircraftDetails({ game, airline, aircraft, awayLine }: { game: GameStat
             <dd className="mono">{cabinText(aircraft.cabin)}</dd>
           </>
         )}
-        <dt>{t("fleet.built")}</dt>
-        <dd className="mono">
-          {aircraft.builtYear}
-          {aircraft.builtYear <= yearOf(game.time) &&
-            ` (${t("fleet.age", { count: yearOf(game.time) - aircraft.builtYear })})`}
-        </dd>
         <dt>{t("fleet.hours")}</dt>
-        <dd className="mono">
-          {t("fleet.hoursValue", {
-            used: Math.round(aircraftHours(game, aircraft.id)),
-            max: WEEKLY_AVAILABLE_HOURS[type.category],
-          })}
-        </dd>
-        <dt>{t("fleet.routesOf")}</dt>
-        <dd className="mono">
-          {aircraft.spare
-            ? t("occ.spareShort")
-            : [
-                ...new Set(
-                  pairsOfAircraft(game, aircraft.id).map(
-                    (p) => game.routes[p.routeId]?.destinationId ?? "",
-                  ),
-                ),
-              ]
-                .filter(Boolean)
-                .map(code)
-                .join(" · ") || t("fleet.noRoutes")}
-        </dd>
-        {(() => {
-          // Ops control today (tail assignment, 2026-12-10): which line this aircraft flies.
-          if (
-            !engineWorld ||
-            !game.ops?.lines?.[String(startOfDay(game.time))] ||
-            aircraft.status !== "active"
-          )
-            return null;
-          const lines = linesOf(game, aircraft.id, game.time);
-          const why = unavailable(
-            game,
-            aircraft,
-            startOfDay(game.time),
-          );
-          const text = lines.length
-            ? lines
-                .map((id) => {
-                  const flights = pairsOfAircraft(game, id)
-                    .filter(
-                      (p) =>
-                        game.routes[p.routeId] &&
-                        pairDepartureUtc(
-                          engineWorld,
-                          game.routes[p.routeId]!,
-                          p,
-                          startOfDay(game.time),
-                        ) !== null,
-                    )
-                    .map((p) => `${airline.iata} ${p.flightNumber}`);
-                  return t("occ.fliesLine", {
-                    number: lineNumber(game, airline, id),
-                    flights: flights.join(", "),
-                  });
-                })
-                .join(" · ")
-            : awayLine
-              ? t("occ.awayLine", {
-                  number: lineNumber(game, airline, awayLine),
-                })
-              : why
-                ? t("occ.outToday", {
-                    reason: t(`board.reason.${why}`),
-                  })
-                : aircraft.spare
-                  ? t("occ.spareToday")
-                  : t("occ.noLineToday");
-          return (
-            <>
-              <dt>{t("occ.today")}</dt>
-              <dd className="small">{text}</dd>
-            </>
-          );
-        })()}
+        <dd className="mono">{t("fleet.hoursValue", { used: Math.round(aircraftHours(game, aircraft.id)), max: WEEKLY_AVAILABLE_HOURS[type.category] })}</dd>
+        <TodayFacts game={game} airline={airline} aircraft={aircraft} awayLine={awayLine} />
       </dl>
-      <Ownership game={game} airline={airline} aircraft={aircraft} />
-      <EngineFacts game={game} aircraft={aircraft} />
-      <UpgradeFacts game={game} airline={airline} aircraft={aircraft} />
-      <NoiseFacts game={game} airline={airline} aircraft={aircraft} />
       <CheckFacts game={game} airline={airline} aircraft={aircraft} />
       <div className="button-row">
-        {type.payloadT === undefined && <button
-          type="button"
-          className="button button--small"
-          aria-expanded={editing}
-          disabled={grounded(aircraft, game.time)}
-          onClick={() =>
-            setEditing(!editing)
-          }
-        >
-          {t("cabin.edit")}
-        </button>}
-        {engineWorld &&
-          pairsOfAircraft(game, aircraft.id).length > 0 && (
-            <button
-              type="button"
-              className="button button--small"
-              aria-expanded={open}
-              onClick={() =>
-                setOpen(!open)
-              }
-            >
-              {open
-                ? t("timeline.hide")
-                : t("timeline.show")}
-            </button>
-          )}
-        {pairsOfAircraft(game, aircraft.id).length > 0 && (
-          <a
-            className="button button--small"
-            href={hrefFor("flights", { aircraft: aircraft.id })}
-          >
-            {t("flight.lastFlights")}
+        <a className="button button--small button--primary" href={hrefFor("plane", { id: aircraft.id })}>
+          {t("detail.openPage", { name: aircraft.registration || type.name })}
+        </a>
+        {isIdle(game, aircraft) && type.payloadT === undefined && (
+          <a className="button button--small" href={hrefFor("network", { plan: aircraft.id })}>
+            {t("lists.planRoute")}
           </a>
         )}
-        {aircraft.status === "active" &&
-          (aircraft.spare ||
-            pairsOfAircraft(game, aircraft.id).length === 0) && (
-            <button
-              type="button"
-              className="button button--small"
-              title={t("occ.spareHint")}
-              onClick={() =>
-                void sendCommand({
-                  type: "SetSpare",
-                  airlineId: airline.id,
-                  payload: {
-                    aircraftId: aircraft.id,
-                    spare: !aircraft.spare,
-                  },
-                })
-              }
-            >
-              {aircraft.spare ? t("occ.unsetSpare") : t("occ.setSpare")}
-            </button>
-          )}
-        <WinterActions game={game} airline={airline} aircraft={aircraft} />
       </div>
-      {editing && (
-        <CabinEditor
-          game={game}
-          airline={airline}
-          aircraft={aircraft}
-          onDone={() => setEditing(false)}
-        />
-      )}
-      {engineWorld && open && (
-        <AircraftTimeline
-          game={game}
-          world={engineWorld}
-          aircraftId={aircraft.id}
-          code={code}
-        />
-      )}
-    </>
-  );
-}
-
-/** Winter work on a fleet card (2026-12-12): park or sub-lease an aircraft with nothing to fly in the coming winter. */
-function WinterActions({ game, airline, aircraft }: { game: GameState; airline: Airline; aircraft: Aircraft }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const [error, setError] = useState<string | null>(null);
-  const send = async (action: "park" | "sublease" | "end") => {
-    const r = await sendCommand({ type: "WinterAircraft", airlineId: airline.id, payload: { aircraftId: aircraft.id, action } });
-    setError(r.ok ? null : r.error);
-  };
-  const w = aircraft.winter;
-  if (w && w.until > game.time) {
-    return (
-      <>
-        <span className="chip">
-          {w.kind === "park"
-            ? t("winter.parked", { from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })
-            : t("winter.subleased", { lessee: w.lessee ?? "", from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })}
-        </span>
-        {w.kind === "park" && (
-          <button type="button" className="button button--small" onClick={() => void send("end")}>
-            {t("winter.endPark")}
-          </button>
-        )}
-      </>
-    );
-  }
-  if (winterProblem(game, aircraft, airline.id)) return null;
-  const terms = subleaseTerms(game, aircraft);
-  const rent = formatMoney(language, convert(money(terms.rentUsd, "USD"), airline.currency, game.fx), false);
-  const storage = formatMoney(language, convert(money(parkUsdMonth(aircraft), "USD"), airline.currency, game.fx), false);
-  return (
-    <>
-      <button type="button" className="button button--small" title={t("winter.parkHint", { storage })} onClick={() => void send("park")}>
-        {t("winter.park")}
-      </button>
-      <button type="button" className="button button--small" title={t("winter.subleaseHint", { rent })} onClick={() => void send("sublease")}>
-        {t("winter.sublease", { rent })}
-      </button>
-      {error && <span className="small notice--error">{t(`errors.${error}`)}</span>}
     </>
   );
 }

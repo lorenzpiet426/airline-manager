@@ -7,6 +7,8 @@ import type { Route } from '../navigation';
 /** Which departments decide what a screen shows. */
 export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
   network: ['network'],
+  route: ['network', 'revenue'],
+  plane: ['fleet', 'maintenance'],
   timetable: ['network', 'operations'],
   fares: ['revenue'],
   hub: ['network'],

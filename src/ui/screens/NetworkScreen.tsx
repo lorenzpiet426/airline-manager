@@ -1,5 +1,6 @@
 import { SubfleetTable } from '../game/OccPanel';
 import { Waterfall } from '../charts/Bars';
+import { FlightShare } from '../network/FlightShare';
 import { RouteList, signedPercent as signed } from '../network/RouteList';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
@@ -83,7 +84,7 @@ import { nextSeasonStart, slotPriceUsd, type SlotShortfall } from '../../engine/
 export { lfClass } from '../network/lfClass';
 import { lfClass } from '../network/lfClass';
 
-type Editing = { mode: 'new'; destinationId?: string; originId?: string; aircraftId?: string } | { mode: 'edit'; routeId: string } | null;
+type Editing = { mode: 'new'; destinationId?: string; originId?: string; aircraftId?: string } | { mode: 'edit'; routeId: string; page?: boolean } | null;
 
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
 const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
@@ -131,7 +132,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const planWith = useRouteParam('plan');
   useEffect(() => {
     if (page !== 'network' || (!openTo && !editId && !planWith)) return;
-    setEditing(editId ? { mode: 'edit', routeId: editId } : { mode: 'new', ...(openTo ? { destinationId: openTo } : {}), ...(planWith ? { aircraftId: planWith } : {}), ...(openFrom ? { originId: openFrom } : {}) });
+    setEditing(editId ? { mode: 'edit', routeId: editId, page: true } : { mode: 'new', ...(openTo ? { destinationId: openTo } : {}), ...(planWith ? { aircraftId: planWith } : {}), ...(openFrom ? { originId: openFrom } : {}) });
     window.history.replaceState(null, '', hrefFor('network'));
   }, [page, openTo, openFrom, editId, planWith]);
   // A link to a filtered list (#/network?show=losing) leaves the planner.
@@ -180,7 +181,11 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           initialDestination={editing.mode === 'new' ? editing.destinationId : undefined}
           initialOrigin={editing.mode === 'new' ? editing.originId : undefined}
           initialAircraft={editing.mode === 'new' ? editing.aircraftId : undefined}
-          onDone={() => setEditing(null)}
+          onDone={(closed) => {
+            // Opened from the route's page (or the map): back to its page, unless the route was closed there.
+            if (editing.mode === 'edit' && editing.page && !closed) window.location.hash = hrefFor('route', { id: editing.routeId });
+            else setEditing(null);
+          }}
         />
       ) : page === 'network' ? (
         <>
@@ -281,7 +286,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   );
 }
 
-function RoutePlanner({ game, airline, route, onDone, initialDestination, initialOrigin, initialAircraft }: { game: GameState; airline: Airline; route?: Route; onDone: () => void; initialDestination?: string; initialOrigin?: string; initialAircraft?: string }) {
+function RoutePlanner({ game, airline, route, onDone, initialDestination, initialOrigin, initialAircraft }: { game: GameState; airline: Airline; route?: Route; onDone: (closed?: boolean) => void; initialDestination?: string; initialOrigin?: string; initialAircraft?: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const world = useGameWorld();
@@ -476,7 +481,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     const text = owed > 0 ? `${t('network.closeConfirm')} ${t('incentives.closeWarning', { amount: formatMoney(language, convert(money(owed, 'USD'), airline.currency, game.fx), false) })}` : t('network.closeConfirm');
     if (!window.confirm(text)) return;
     await sendCommand({ type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id } });
-    onDone();
+    onDone(true);
   };
 
   const w = forecast?.week;
@@ -842,7 +847,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
             {t('network.close')}
           </button>
         )}
-        <button type="button" className="button" onClick={onDone}>
+        <button type="button" className="button" onClick={() => onDone()}>
           {t('common.cancel')}
         </button>
         <button type="button" className="button button--primary" disabled={busy || !dest || !!problem || !!duplicate} onClick={() => void submit()}>
@@ -906,34 +911,6 @@ export function SlotShortfallNote({
           {requested ? t('slots.requested', { date: when }) : t('slots.request', { date: when })}
         </button>
       </div>
-    </div>
-  );
-}
-
-/** Who flies how often on a route (2026-12-22): one bar split by flights a week each way, yours first in cyan. */
-function FlightShare({ mine, mineLabel, others }: { mine: number; mineLabel: string; others: { id: string; label: string; weekly: number; color?: string }[] }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const all = [{ id: '_me', label: mineLabel, weekly: mine, color: 'var(--cyan)' }, ...[...others].sort((a, b) => b.weekly - a.weekly)];
-  const total = all.reduce((n, x) => n + x.weekly, 0);
-  if (total <= 0) return null;
-  const pct = (n: number) => `${formatNumber(language, (n / total) * 100)} %`;
-  return (
-    <div className="flightshare">
-      <span className="field__label">{t('charts.flightShare')}</span>
-      <span className="flightshare__bar" role="img" aria-label={all.map((x) => `${x.label} ${pct(x.weekly)}`).join(', ')}>
-        {all.map((x) => (
-          <span key={x.id} style={{ width: `${(x.weekly / total) * 100}%`, background: x.color ?? 'var(--text-faint)' }} title={`${x.label}: ${t('network.perWeek', { count: Math.round(x.weekly) })} (${pct(x.weekly)})`} />
-        ))}
-      </span>
-      <span className="small muted">
-        {all.slice(0, 5).map((x, i) => (
-          <span key={x.id}>
-            {i > 0 && ' · '}
-            <span className={x.id === '_me' ? 'text--selected' : undefined}>{x.label}</span> {pct(x.weekly)}
-          </span>
-        ))}
-      </span>
     </div>
   );
 }

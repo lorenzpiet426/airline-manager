@@ -1,6 +1,7 @@
 // The fleet calendar (2026-12-22): one line per aircraft over the next twelve months, showing when it flies, sits idle,
 // is in a heavy check, refit or paint shop, grounded, parked or sub-leased for the winter, being converted, still on its
 // way to you, and when its lease ends — the things a fleet planner keeps on a wall chart.
+import { hrefFor } from '../navigation';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
@@ -115,7 +116,9 @@ export function FleetCalendar({ game, airline }: { game: GameState; airline: Air
           <Fragment key={a.id}>
             {(i === 0 || shown[i - 1]!.typeId !== a.typeId) && type === 'all' && <div className="calendar__group small muted">{getAircraftType(a.typeId).name}</div>}
             <div className="calendar__row">
-              <span className="calendar__reg mono small">{a.registration || '—'}</span>
+              <a className="calendar__reg mono small" href={hrefFor('plane', { id: a.id })}>
+                {a.registration || '—'}
+              </a>
               <span className="calendar__track">
                 {months.map((mo) => (
                   <span key={mo.at} className="calendar__line" style={{ left: `${mo.at * 100}%` }} />

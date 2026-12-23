@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { areaOf, hrefFor, navItem, useRouteParam, type Route } from '../navigation';
+import { areaOf, hrefFor, listOf, navItem, useRouteParam, type Route } from '../navigation';
 
 /**
  * The screens of the area you are in, as a strip at the top: the area's overview first, then each screen.
@@ -20,7 +20,7 @@ export function AreaStrip({ route }: { route: Route }) {
   if (!area || area.id === 'ops') return null;
   const links: { key: string; href: string; label: string; current: boolean }[] = [
     { key: 'overview', href: hrefFor('area', { id: area.id }), label: t('nav.overview'), current: route === 'area' },
-    ...area.screens.map((r) => ({ key: r, href: hrefFor(r), label: t(navItem(r).labelKey), current: r === route })),
+    ...area.screens.map((r) => ({ key: r, href: hrefFor(r), label: t(navItem(r).labelKey), current: r === listOf(route) })),
   ];
   return (
     <nav ref={ref} className="areastrip" aria-label={t(area.labelKey)}>
