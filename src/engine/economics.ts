@@ -47,6 +47,7 @@ import {
 } from './cabins';
 import type { AiState, CabinClass, CabinLayout, CabinSection, ClassFares, ExperienceSums, TravellerMix } from './state';
 import { emptyMix } from './travellerMix';
+import { longDepartures } from './flightTimes';
 import { MIN_BUSINESS_SHARE, RESORT_BUSINESS_CUT, RESORTS } from '../data/resorts';
 import { fromDate, utcOffsetMin, yearOf, type SimTime } from './time';
 import {
@@ -57,7 +58,6 @@ import {
   dayShares,
   hasDay,
   homeDepartures,
-  isEastbound,
   LONG_HAUL_MIN,
   ROUTING_FACTOR,
   seedOf,
@@ -1436,12 +1436,14 @@ export function competitorDepartures(world: EngineWorld, airlineId: string, A: A
   const offB = utcOffsetMin(B.tz, time);
   let deps: number[];
   if (homeAt(world, airlineId, A, B)) {
-    deps = homeDepartures(weights.length, seedOf(airlineId + B.id), long, isEastbound(A, B));
+    deps = long
+      ? longTrips(blockAB, blockMinutes(GENERIC_CRUISE_KMH, B, A, km), offB - offA, weights.length, genericTurnMin(true), seedOf(airlineId + B.id)).map((x) => x.dep)
+      : homeDepartures(weights.length, seedOf(airlineId + B.id));
   } else {
     const blockBA = blockMinutes(GENERIC_CRUISE_KMH, B, A, km);
-    deps = homeDepartures(weights.length, seedOf(airlineId + A.id), long, isEastbound(B, A)).map(
-      (d) => wrapDay(d - offB + blockBA + genericTurnMin(long) + offA).min,
-    );
+    const seed = seedOf(airlineId + A.id);
+    const home = blockBA > LONG_HAUL_MIN ? longTrips(blockBA, blockAB, offA - offB, weights.length, genericTurnMin(true), seed) : homeDepartures(weights.length, seed).map((dep) => ({ dep, ground: genericTurnMin(long) }));
+    deps = home.map((x) => wrapDay(x.dep - offB + blockBA + x.ground + offA).min);
   }
   // Night curfews (Phase 7.2): flights leave when the airport opens, or early enough to land before the other one closes.
   const year = yearOf(time);
@@ -1454,21 +1456,31 @@ export function competitorDepartures(world: EngineWorld, airlineId: string, A: A
   });
 }
 
+const longTripCache = new Map<string, { dep: number; ground: number }[]>();
+/** Usual departures of long round trips (2026-12-23), kept: they depend only on block times, clocks and the seed. */
+function longTrips(out: number, back: number, shift: number, count: number, turn: number, seed: number): { dep: number; ground: number }[] {
+  const key = `${out}|${back}|${shift}|${count}|${turn}|${seed % 60}`;
+  let v = longTripCache.get(key);
+  if (!v) longTripCache.set(key, (v = longDepartures({ out, back, shift }, count, turn, seed % 60)));
+  return v;
+}
+
 /** A typical timetable for `frequency` round trips (used when a plan has none, e.g. for the AI's own sums). */
 export function typicalTimetable(plan: RoutePlan, from: Airport, to: Airport, time: SimTime): PlannedFlight[] {
   const km = Math.max(distanceKm(from, to), 50);
   const out = blockMinutes(plan.type.cruiseKmh, from, to, km);
   const long = out > LONG_HAUL_MIN;
   const slots = Math.ceil(plan.frequency / 7);
-  const deps = homeDepartures(slots, seedOf(from.id + to.id), long, isEastbound(from, to));
   const offFrom = utcOffsetMin(from.tz, time);
   const offTo = utcOffsetMin(to.tz, time);
   const turn = Math.max(TURNAROUND_MIN[plan.type.category], genericTurnMin(long));
+  const seed = seedOf(from.id + to.id);
+  const deps = long ? longTrips(out, blockMinutes(plan.type.cruiseKmh, to, from, km), offTo - offFrom, slots, turn, seed) : homeDepartures(slots, seed).map((dep) => ({ dep, ground: turn }));
   const cabin = plan.cabin ?? economyCabin(plan.type, plan.seats);
   const flights: PlannedFlight[] = [];
-  deps.forEach((dep, i) => {
+  deps.forEach(({ dep, ground }, i) => {
     const days = i < slots - 1 ? DAYS_ALL : spreadDays(plan.frequency - 7 * (slots - 1));
-    const back = wrapDay(dep - offFrom + out + turn + offTo);
+    const back = wrapDay(dep - offFrom + out + ground + offTo);
     const common = { type: plan.type, seats: plan.seats, cabin, ageYears: plan.ageYears };
     flights.push({ dir: 0, days, dep, ...common }, { dir: 1, days: shiftDays(days, back.shift), dep: back.min, ...common });
   });

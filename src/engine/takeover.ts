@@ -14,7 +14,7 @@ import type { Airport } from '../data/types';
 import { airlineCabin } from './ai';
 import { totalSeats } from './cabins';
 import { book, nextId, postMessage, schedule } from './core';
-import { checkRoute, competitorsOn, MODEL_FARE, roundTripHours, seasonCapacity, WEEKLY_AVAILABLE_HOURS } from './economics';
+import { checkRoute, competitorsOn, market, MODEL_FARE, roundTripHours, seasonCapacity, WEEKLY_AVAILABLE_HOURS } from './economics';
 import { aircraftMarketValueUsd, newOwnership } from './fleet';
 import { defaultLivery } from './livery';
 import { ensureMaint } from './maintenance';
@@ -24,7 +24,7 @@ import type { RealAirline } from './realAirlines';
 import { newReputation } from './reputation';
 import { MODEL_REPUTATION } from './cabins';
 import { dutyProblem } from './duty';
-import { busyIntervals, curfewProblem, freeFlightNumber, pairBlocks, pairsOfRoute, setRoutePairs, type FlightSpec } from './schedule';
+import { busyIntervals, curfewProblem, freeFlightNumber, pairsOfRoute, setRoutePairs, tripShape, type FlightSpec } from './schedule';
 import { grantHistoricSlots } from './slots';
 import { grantHistoricGates, hubGates, LOUNGE_SEATS } from './hub';
 import { ensureCrew, grantCrewForNeeds } from './crews';
@@ -36,7 +36,9 @@ import { startHedging } from './hedging';
 import { GROUP_POLICY } from '../data/hedging';
 import type { Aircraft, GameState, Route } from './state';
 import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
-import { DAYS_ALL, hasDay, homeDepartures, isEastbound, seedOf, spreadDays } from './timetable';
+import { LONG_FLIGHT_MIN, PLANNED_BUFFER_MIN } from '../data/flightTimes';
+import { businessMisfit, goodGround, tripMisfit } from './flightTimes';
+import { DAYS_ALL, hasDay, spreadDays } from './timetable';
 import { bookCurrencyAt, startingCapital } from './commands';
 import { distanceKm } from './geo';
 import { newFinance } from './operations';
@@ -435,6 +437,9 @@ const isWarmInWinter = (a: Airport) => Math.abs(a.lat) < 30;
 /** How long the airline has flown its routes already (for the ramp-up of new routes). */
 export const ESTABLISHED_DAYS = 365;
 
+/** The same number of weekdays, `k` days later. */
+const rotate = (days: number, k: number) => [0, 1, 2, 3, 4, 5, 6].reduce((m, d) => (hasDay(days, d) ? m | (1 << ((d + k) % 7)) : m), 0);
+
 interface Unit {
   route: Route;
   dest: Airport;
@@ -442,6 +447,8 @@ interface Unit {
   /** k-th unit of its route (first daily flights are placed before second ones, spreading routes over the day). */
   rank: number;
   long: boolean;
+  /** Share of business travellers on the route: business routes get the morning and evening departures. */
+  business: number;
 }
 
 interface Line {
@@ -454,6 +461,11 @@ interface Line {
 /** Earliest and latest outbound departure from the hub (local). */
 const FIRST_DEP = 6 * 60;
 const LAST_DEP = 21 * 60 + 30;
+const LAST_LONG_DEP = 23 * 60 + 30;
+const DEEP_NIGHT_MIN = 120;
+/** Business share from which a route is planned for business travellers, and below which it is a holiday route. */
+const BUSINESS_ROUTE = 0.18;
+const HOLIDAY_ROUTE = 0.12;
 /** Flights of one route closer together than this share their passengers: spread them out. */
 const ROUTE_SPACING_MIN = 150;
 /**
@@ -462,6 +474,7 @@ const ROUTE_SPACING_MIN = 150;
  * ARRIVE_BEFORE_WAVE[0] and [1] minutes before a wave.
  */
 const WAVES = [7 * 60, 10 * 60 + 30, 13 * 60 + 30, 17 * 60, 20 * 60 + 30];
+const LAST_WAVE = WAVES[WAVES.length - 1]!;
 const ARRIVE_BEFORE_WAVE = [90, 30] as const;
 const range = (from: number, to: number, step: number) => Array.from({ length: Math.max(0, Math.floor((to - from) / step) + 1) }, (_, i) => from + i * step);
 
@@ -506,6 +519,7 @@ export function addNetwork(
   const nowDate = toDate(Math.max(state.time, nowSeason.start + 60 * MINUTES_PER_DAY));
   const later: { dest: Airport }[] = [];
   const units: Unit[] = [];
+  const businessOf = (dest: Airport) => market(world, hub, dest).businessShare;
   const listed = new Set<string>();
   const extra = extraDestinations
     .filter((id) => id !== hub.id && !world.realAirlines!.routesOf(real.id).some((r) => (r.a === hub.id && r.b === id) || (r.b === hub.id && r.a === id)))
@@ -552,8 +566,8 @@ export function addNetwork(
       ...(onlyNow ? { season: { kind: nowSeason.kind } } : {}),
     };
     const daily = Math.floor(weekly / 7);
-    for (let k = 0; k < daily; k++) units.push({ route, dest, days: DAYS_ALL, rank: k, long: false });
-    if (weekly % 7) units.push({ route, dest, days: spreadDays(weekly % 7), rank: daily, long: false });
+    for (let k = 0; k < daily; k++) units.push({ route, dest, days: DAYS_ALL, rank: k, long: false, business: businessOf(dest) });
+    if (weekly % 7) units.push({ route, dest, days: spreadDays(weekly % 7), rank: daily, long: false, business: businessOf(dest) });
   }
 
   const lines: Line[] = fleet.map((a) => ({ aircraft: a, type: getAircraftType(a.typeId), busy: [], hours: 0 }));
@@ -568,11 +582,15 @@ export function addNetwork(
   let unplannedFlights = 0;
   // Long routes first (they need the big aircraft), then each route's first flights, then shorter rotations.
   const seats = (id: string) => world.realAirlines!.observedSeatsPerFlight(hub.id, id);
-  // Long-haul = flown with widebodies: measured aircraft size where known (Gran Canaria is far but flown by A320s).
-  for (const u of units) u.long = u.route.distanceKm > 4500 || (seats(u.dest.id) ?? 0) > 230;
-  units.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || y.route.distanceKm - x.route.distanceKm);
+  // Long-haul = flown with widebodies: measured aircraft size where known (Gran Canaria is far but flown by A320s; a
+  // few big charter aircraft don't make Ohrid one).
+  const isLong = (u: Unit) => u.route.distanceKm > 4500 || (u.route.distanceKm > 3000 && (seats(u.dest.id) ?? 0) > 230);
+  for (const u of units) u.long = isLong(u);
+  units.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || Number(y.business >= BUSINESS_ROUTE) - Number(x.business >= BUSINESS_ROUTE) || y.route.distanceKm - x.route.distanceKm);
   for (const u of units) {
-    const placed = placeUnit(world, u, lines, specs, seats(u.dest.id), state.time);
+    // Routes flying only some days may take other weekdays where the aircraft are free then.
+    let placed = false;
+    for (let k = 0; k < (u.days === DAYS_ALL ? 1 : 7) && !placed; k++) placed = placeUnit(world, { ...u, days: rotate(u.days, k) }, lines, specs, seats(u.dest.id), state.time);
     if (!placed) unplannedFlights += countDays(u.days);
   }
 
@@ -597,8 +615,8 @@ export function addNetwork(
     };
     const weekly = weeklyNow(world, real, hub, dest, otherDate, conditions.growth(hub, dest));
     const daily = Math.floor(weekly / 7);
-    for (let k = 0; k < daily; k++) laterUnits.push({ route, dest, days: DAYS_ALL, rank: k, long: false });
-    if (weekly % 7) laterUnits.push({ route, dest, days: spreadDays(weekly % 7), rank: daily, long: false });
+    for (let k = 0; k < daily; k++) laterUnits.push({ route, dest, days: DAYS_ALL, rank: k, long: false, business: businessOf(dest) });
+    if (weekly % 7) laterUnits.push({ route, dest, days: spreadDays(weekly % 7), rank: daily, long: false, business: businessOf(dest) });
   }
   const allYear = new Map<string, Route>();
   for (const u of units) if (!u.route.season) allYear.set(u.route.id, u.route);
@@ -616,10 +634,8 @@ export function addNetwork(
         line.hours += roundTripHours(line.type, route.distanceKm) * countDays(x.days);
       }
     }
-    for (const u of laterUnits) u.long = u.route.distanceKm > 4500 || (seats(u.dest.id) ?? 0) > 230;
-    laterUnits.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || y.route.distanceKm - x.route.distanceKm);
-    // Routes flying only some days may take other weekdays where the aircraft are free then.
-    const rotate = (days: number, k: number) => [0, 1, 2, 3, 4, 5, 6].reduce((m, d) => (hasDay(days, d) ? m | (1 << ((d + k) % 7)) : m), 0);
+    for (const u of laterUnits) u.long = isLong(u);
+    laterUnits.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || Number(y.business >= BUSINESS_ROUTE) - Number(x.business >= BUSINESS_ROUTE) || y.route.distanceKm - x.route.distanceKm);
     for (const u of laterUnits) {
       for (let k = 0; k < (u.days === DAYS_ALL ? 1 : 7); k++) if (placeUnit(world, { ...u, days: rotate(u.days, k) }, otherLines, specs, seats(u.dest.id), otherStart)) break;
     }
@@ -709,11 +725,13 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
     const rt = roundTripHours(type, u.route.distanceKm) * countDays(u.days);
     if (line.hours + rt > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) continue;
     const ground = TURNAROUND_MIN[type.category];
-    // Long-haul: the usual departure bank (Asia in the afternoon, America late morning); short-haul from 06:00.
-    const preferred = u.long ? homeDepartures(1, seedOf(u.dest.id), true, isEastbound(hub, u.dest))[0]! : FIRST_DEP;
-    const { out, back } = pairBlocks(world, type.id, u.route);
+    // Usual times at both ends (2026-12-23): long flights any half hour, short ones from 06:00.
+    const trip = tripShape(world, type.id, u.route, time);
+    const { out, back } = trip;
+    const long = out >= LONG_FLIGHT_MIN;
+    const preferred = FIRST_DEP;
     // Candidates: around each departure wave (Phase 7.1), and the earliest free time from the preferred one.
-    const candidates = [...WAVES.flatMap((w) => [w - 30, w - 20, w - 10, w, w + 10, w + 20, w + 30]), ...range(preferred, LAST_DEP, 5)].filter((d) => d >= FIRST_DEP && d <= LAST_DEP);
+    const candidates = long ? range(FIRST_DEP, LAST_LONG_DEP, 30) : [LAST_WAVE - 90, LAST_WAVE - 60, LAST_WAVE - 45, ...WAVES.flatMap((w) => [w - 30, w - 20, w - 10, w, w + 10, w + 20, w + 30]), ...range(preferred, LAST_DEP, 5)].filter((d) => d >= FIRST_DEP && d <= LAST_DEP);
     let earliestTaken = false;
     // The evening wave's short-haul flights may also stay the night at the destination and come back for the
     // morning (a night stop), landing before the second wave.
@@ -721,9 +739,9 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
       const groundMin = Math.round((1440 + WAVES[1]! - ARRIVE_BEFORE_WAVE[0] / 2 - (dep + out + back)) / 5) * 5;
       return !u.long && dep >= WAVES[WAVES.length - 1]! - 20 && groundMin > ground && groundMin < 20 * 60 ? groundMin : null;
     };
-    const options = candidates.flatMap((dep) => [{ dep, groundMin: ground }, ...(nightStop(dep) ? [{ dep, groundMin: nightStop(dep)! }] : [])]);
+    const options = candidates.flatMap((dep) => [{ dep, groundMin: goodGround(trip, dep, ground) }, ...(nightStop(dep) ? [{ dep, groundMin: nightStop(dep)! }] : [])]);
     for (const { dep, groundMin } of options) {
-      const isWave = WAVES.some((w) => Math.abs(w - dep) <= 30);
+      const isWave = long || WAVES.some((w) => Math.abs(w - dep) <= 30) || (dep >= LAST_WAVE - 90 && dep < LAST_WAVE);
       if (!isWave && earliestTaken) break;
       const spec: FlightSpec = { aircraftId: line.aircraft.id, dep, days: u.days, groundMin };
       // Night curfews at either end (Phase 7.2).
@@ -731,12 +749,20 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
       if (dutyProblem(world, type.id, u.route, spec, time)) continue;
       const busy = busyIntervals(world, type.id, u.route, spec);
       if (busy.some((a) => line.busy.some((b) => overlaps(a, b)))) continue;
+      // A few spare minutes before and after, so a small delay doesn't make the next flight late.
+      const tight = busy.some(([x, y]) => line.busy.some((b) => overlaps([x - PLANNED_BUFFER_MIN, y + PLANNED_BUFFER_MIN], b)));
       if (!isWave) earliestTaken = true;
       // Size fit (log distance to the measured seats), lateness, spacing from the route's other flights, and the hub's
       // waves: leaving with a departure bank and landing back before the next one, so passengers can connect.
       const fit = seatsWanted ? Math.abs(Math.log(line.aircraft.seats / seatsWanted)) * 300 : 0;
       const gap = own.length ? Math.min(...own.map((o) => Math.min(Math.abs(o.dep - dep), 1440 - Math.abs(o.dep - dep)))) : 1440;
-      const score = fit + Math.max(0, dep - preferred) * 0.1 + Math.max(0, ROUTE_SPACING_MIN - gap) * 3 + waveMisfit(dep, dep + out + groundMin + back);
+      const [outOff, backOff] = tripMisfit(trip, dep, groundMin);
+      // No short flight lands in the small hours: the aircraft flies elsewhere or stays the night there.
+      if (!long && outOff + backOff > DEEP_NIGHT_MIN) continue;
+      const peak = Math.min(businessMisfit(dep, 0), businessMisfit(dep, 1)) === 0;
+      const travellers = long ? 0 : u.business >= BUSINESS_ROUTE ? Math.min(businessMisfit(dep, u.rank), 240) * 0.6 : u.business < HOLIDAY_ROUTE && peak ? 40 : 0;
+      const quality = outOff + backOff + travellers + (tight ? 30 : 0) + (long ? (groundMin - ground) / 6 : 0);
+      const score = fit + quality + (long ? 0 : Math.max(0, dep - preferred) * 0.1) + Math.max(0, ROUTE_SPACING_MIN - gap) * 3 + waveMisfit(dep, dep + out + groundMin + back);
       if (!best || score < best.score) best = { line, spec, score };
     }
   }

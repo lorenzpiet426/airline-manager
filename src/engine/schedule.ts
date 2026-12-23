@@ -14,12 +14,14 @@ import { tailOn } from './occ';
 import { dutyProblem } from './duty';
 import { curfewAtTime, hasCurfews } from '../data/curfews';
 import { getAircraftType, isFreighter, TURNAROUND_MIN, type AircraftType } from '../data/aircraft';
+import { LONG_FLIGHT_MIN, ODD_MIN, PLANNED_BUFFER_MIN } from '../data/flightTimes';
+import { goodGround, tripMisfit, type TripShape } from './flightTimes';
 import { distanceKm } from './geo';
 import type { Airport } from '../data/types';
 import { nextId } from './core';
 import { checkRoute, roundTripHours, type RouteProblem, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
 import type { Aircraft, FlightPair, GameState, Route, RouteSeason } from './state';
-import { MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
+import { MINUTES_PER_DAY, MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
 import { blockMinutes, dayBit, dayCount, DAYS_ALL, hasDay, shiftDays, wrapDay } from './timetable';
 import type { EngineWorld } from './world';
 
@@ -88,6 +90,12 @@ export interface PairTimes {
   backArr: number;
   /** Minutes from outbound departure to return arrival. */
   span: number;
+}
+
+/** Block times and clock change of a route's round trip (for judging its times, flightTimes.ts). */
+export function tripShape(world: EngineWorld, typeId: string, route: Pick<Route, 'originId' | 'destinationId' | 'distanceKm' | 'freight'>, time: SimTime): TripShape {
+  const clock = (id: string) => utcOffsetMin(world.airportById.get(id)!.tz, time);
+  return { ...pairBlocks(world, typeId, route), shift: clock(route.destinationId) - clock(route.originId) };
 }
 
 export function pairTimes(world: EngineWorld, typeId: string, route: Route, spec: Pick<FlightSpec, 'dep' | 'groundMin'>, time: SimTime): PairTimes {
@@ -371,27 +379,54 @@ export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftI
     }
   }
 
-  // Same route, departure time and ground time on several days = one pair with several weekdays.
-  const pairs = new Map<string, { route: Route; dep: number; ground: number; days: number }>();
-  let cursor = FIRST_DEPARTURE; // hub local minutes since Monday 00:00
-  for (const route of queue) {
-    const tod = cursor % 1440;
-    if (tod > LAST_DEPARTURE || tod < FIRST_DEPARTURE) {
-      // Night stop at the hub: wait for 06:00.
-      cursor = (Math.floor(cursor / 1440) + (tod > LAST_DEPARTURE ? 1 : 0)) * 1440 + FIRST_DEPARTURE;
+  // Same route, departure time and ground time on several days = one pair with several weekdays. First with good times
+  // for long flights and a few spare minutes after each trip (2026-12-23); the fuller the week, the tighter.
+  // `patience`: how long an aircraft waits at the base for a good departure (minutes); 0 = back to back.
+  const plan = (patience: number) => {
+    const good = patience > 0;
+    const pairs = new Map<string, { route: Route; dep: number; ground: number; days: number }>();
+    let cursor = FIRST_DEPARTURE; // hub local minutes since Monday 00:00
+    for (const route of queue) {
+      const shape = tripShape(world, aircraft.typeId, route, state.time);
+      const { out, back } = shape;
+      const long = good && !route.freight && out >= LONG_FLIGHT_MIN;
+      const last = long ? 23 * 60 + 30 : LAST_DEPARTURE;
+      const tod = cursor % 1440;
+      if (tod > last || tod < FIRST_DEPARTURE) {
+        // Night stop at the hub: wait for 06:00.
+        cursor = (Math.floor(cursor / 1440) + (tod > last ? 1 : 0)) * 1440 + FIRST_DEPARTURE;
+      }
+      const ground = () => (long ? goodGround(shape, cursor % 1440, turn) : turn);
+      const refused = (odd: boolean) => {
+        const spec = { dep: cursor % 1440, groundMin: ground() };
+        return curfewProblem(world, aircraft.typeId, route, spec, state.time) || dutyProblem(world, aircraft.typeId, route, spec, state.time) || (odd && Math.max(...tripMisfit(shape, spec.dep, spec.groundMin)) > ODD_MIN);
+      };
+      // Night curfews (Phase 7.2) and crew duty limits (2026-12-12): wait until the trip fits, in half-hour steps (at
+      // most a day).
+      const from = cursor;
+      for (let tries = 0; tries < patience / 30 && refused(long); tries++) cursor += 30;
+      if (refused(long)) {
+        // No usual time in reach: the first that is allowed.
+        cursor = from;
+        for (let tries = 0; tries < 48 && refused(false); tries++) cursor += 30;
+      }
+      const dep = cursor % 1440;
+      const stay = ground();
+      const day = Math.floor(cursor / 1440) % 7;
+      const key = `${route.id}|${dep}`;
+      const entry = pairs.get(key) ?? { route, dep, ground: stay, days: 0 };
+      entry.days |= dayBit(day);
+      pairs.set(key, entry);
+      cursor += out + stay + back + turn + (good ? PLANNED_BUFFER_MIN : 0);
     }
-    const { out, back } = pairBlocks(world, aircraft.typeId, route);
-    // Night curfews (Phase 7.2): wait until the trip fits, in half-hour steps (at most a day).
-    // Crew duty limits (2026-12-12) too.
-    for (let tries = 0; tries < 48 && (curfewProblem(world, aircraft.typeId, route, { dep: cursor % 1440, groundMin: turn }, state.time) || dutyProblem(world, aircraft.typeId, route, { dep: cursor % 1440, groundMin: turn }, state.time)); tries++) cursor += 30;
-    const dep = cursor % 1440;
-    const day = Math.floor(cursor / 1440) % 7;
-    const key = `${route.id}|${dep}`;
-    const entry = pairs.get(key) ?? { route, dep, ground: turn, days: 0 };
-    entry.days |= dayBit(day);
-    pairs.set(key, entry);
-    cursor += out + turn + back + turn;
+    return { pairs, end: cursor };
+  };
+  let chosen = plan(MINUTES_PER_DAY);
+  for (const patience of [480, 240, 120, 0]) {
+    if (chosen.end <= FIRST_DEPARTURE + MINUTES_PER_WEEK) break;
+    chosen = plan(patience);
   }
+  const { pairs } = chosen;
   for (const { route, dep, ground, days } of pairs.values()) {
     const id = nextId(state, 'F');
     state.flights[id] = { id, airlineId: route.airlineId, routeId: route.id, aircraftId, flightNumber: route.flightNumber, dep, days, groundMin: ground };

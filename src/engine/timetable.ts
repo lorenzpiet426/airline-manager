@@ -145,15 +145,10 @@ export function dayShares(options: readonly DayOption[], segment: Segment, longH
 
 // ─── Generated timetables (competitors, forecasts without a timetable) ────────────
 
-/** Typical local departure times from an airline's home airport for `count` daily flights (minutes after midnight). */
-export function homeDepartures(count: number, seed: number, longHaul: boolean, eastbound: boolean): number[] {
+/** Typical local short- and medium-haul departure times from an airline's home airport for `count` daily flights (minutes after midnight). */
+export function homeDepartures(count: number, seed: number): number[] {
   const jitter = ((seed % 7) - 3) * 5;
   const round5 = (m: number) => Math.round(m / 5) * 5;
-  if (longHaul) {
-    // Europe → Asia leaves in the afternoon/evening (arrives next morning), westbound late morning.
-    const first = eastbound ? 13 * 60 + 30 : 10 * 60 + 45;
-    return Array.from({ length: count }, (_, i) => round5((first + i * 240 + jitter) % 1440));
-  }
   if (count === 1) return [round5(7 * 60 + jitter)];
   if (count === 2) return [round5(7 * 60 + jitter), round5(17 * 60 + 30 + jitter)];
   const first = 6 * 60 + 30;
@@ -167,12 +162,6 @@ export function dailyWeights(weekly: number): number[] {
   if (perDay <= 0) return [];
   const n = Math.ceil(perDay - 1e-9);
   return Array.from({ length: n }, (_, i) => (i < n - 1 ? 1 : perDay - (n - 1)));
-}
-
-/** True when the route heads east (longitude difference taken the short way round). */
-export function isEastbound(from: Airport, to: Airport): boolean {
-  const d = ((to.lon - from.lon + 540) % 360) - 180;
-  return d > 0;
 }
 
 /** A stable small number from a text (for jitter in generated timetables). */

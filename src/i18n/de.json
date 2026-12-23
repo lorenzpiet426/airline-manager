@@ -7036,7 +7036,7 @@
     "noSlots": "In {{airport}} ist zu dieser Zeit kein Slot frei.",
     "crew_one": "Dafür würde {{count}} Crewmitglied fehlen.",
     "crew_other": "Dafür würden {{count}} Crewmitglieder fehlen.",
-    "legend": "Blau: Hin- oder Rückflug, blass: am Boden am Ziel, magenta: geändert, aber nicht gespeichert, rot: überschneidet sich mit einem anderen Flug (die Bodenzeit an der Basis zählt mit). Die Stunden neben dem Flugzeug sind seine Flugzeit.",
+    "legend": "Blau: Hin- oder Rückflug, blass: am Boden am Ziel, magenta: geändert, aber nicht gespeichert, rot: überschneidet sich mit einem anderen Flug (die Bodenzeit an der Basis zählt mit). Die Stunden neben dem Flugzeug sind seine Flugzeit. Ein gelber Punkt markiert einen Flug zu ungewöhnlicher Zeit.",
     "tripLabel": "{{flight}} {{from}}–{{to}}, Abflug {{time}}",
     "close": "Schließen",
     "charterFixed": "Ein Chartervertrag legt diesen Flug fest.",
@@ -7045,6 +7045,15 @@
     "onlyDay": "nur {{day}}",
     "tabTimeline": "Zeitleiste",
     "tabBoard": "Abflüge",
-    "view": "Ansicht"
+    "view": "Ansicht",
+    "odd": "Ungewöhnliche Zeiten",
+    "oddArrival": "Landet in {{airport}} um {{time}}: Das mögen wenige Passagiere.",
+    "oddDeparture": "Startet in {{airport}} um {{time}}: Das vermeiden Airlines bei diesem Flug.",
+    "tight_one": "Nur {{count}} Minute Puffer zum anderen Flug des Flugzeugs: Eine kleine Verspätung trifft beide.",
+    "tight_other": "Nur {{count}} Minuten Puffer zum anderen Flug des Flugzeugs: Eine kleine Verspätung trifft beide.",
+    "better": "Bessere Zeiten finden",
+    "looking": "Suche …",
+    "noBetter": "Keine bessere Zeit, die in den Tag dieses Flugzeugs passt.",
+    "betterNote": "Abflug und Wirkung pro Woche. Tippe auf eine, um sie in deinen Entwurf zu übernehmen."
   }
 }

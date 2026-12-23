@@ -15,7 +15,10 @@ import { routeOutlook } from './managers';
 import { weeklyNow } from './takeover';
 import { conditionsOf } from './worldEvents';
 import { crewShortWithin } from './crews';
-import { aircraftHours, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec } from './schedule';
+import { aircraftHours, pairsOfAircraft, pairsOfRoute, setRoutePairs, tripShape, validateSpecs, type FlightSpec } from './schedule';
+import { LONG_FLIGHT_MIN, ODD_MIN } from '../data/flightTimes';
+import { goodGround, longDepartures, tripMisfit } from './flightTimes';
+import { minTurn } from './businessModel';
 import { nextSeasonStart, slotNeeds, slotsFit, type SlotNeeds } from './slots';
 import { freeGates, gatesOf, hubGates } from './hub';
 import type { Airline, FlightPair, GameState, Route, TimetableChangeView } from './state';
@@ -163,6 +166,50 @@ export function tryPackage(state: GameState, world: EngineWorld, airline: Airlin
 }
 
 /** What stands in the way of the player's changes on the timeline (2026-12-23), and what they are worth. */
+export interface BetterTime {
+  dep: number;
+  groundMin: number;
+  /** Effect a week against the timetable as drafted, USD. */
+  gain: number;
+}
+
+/**
+ * Better times for one round trip on its own aircraft (the timeline's "Find better times", 2026-12-23): every hour of
+ * the day with a stay that suits the return, tried on the timetable as drafted. The best three that earn more (at
+ * least an hour apart), without times passengers avoid.
+ */
+export function betterTimes(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, routeId: string, index: number): BetterTime[] {
+  const undo = put(state, pkg);
+  try {
+    const route = state.routes[routeId]!;
+    const wanted = pkg.get(routeId)?.[index];
+    const specs = specsOf(state, routeId);
+    const at = specs.findIndex((s) => wanted && s.aircraftId === wanted.aircraftId && s.dep === wanted.dep && s.days === wanted.days);
+    const spec = specs[at];
+    const aircraft = spec && state.aircraft[spec.aircraftId];
+    if (!aircraft) return [];
+    const trip = tripShape(world, aircraft.typeId, route, state.time);
+    const turn = minTurn(state, airline.id, getAircraftType(aircraft.typeId).category);
+    const now = Math.max(...tripMisfit(trip, spec.dep, spec.groundMin));
+    const base = new Map<string, number>();
+    const found: BetterTime[] = [];
+    for (let dep = 5 * 60 + 30; dep <= 23 * 60 + 30; dep += 30) {
+      const stays = new Set([goodGround(trip, dep, turn), Math.max(turn, spec.groundMin)]);
+      for (const groundMin of stays) {
+        if (Math.max(...tripMisfit(trip, dep, groundMin)) > Math.max(ODD_MIN, now)) continue;
+        const gain = tryPackage(state, world, airline, new Map([[routeId, specs.map((s, i) => (i === at ? { ...s, dep, groundMin } : s))]]), base);
+        if (gain !== null && gain > 0) found.push({ dep, groundMin, gain });
+      }
+    }
+    found.sort((a, b) => b.gain - a.gain);
+    const best: BetterTime[] = [];
+    for (const f of found) if (best.length < 3 && best.every((b) => Math.abs(b.dep - f.dep) >= 60)) best.push(f);
+    return best;
+  } finally {
+    undo();
+  }
+}
+
 export interface DraftCheck {
   /** The first problem of each route (`index` = its flight in the package). */
   problems: { routeId: string; index: number; error: string }[];
@@ -337,6 +384,18 @@ export function routeOptions(state: GameState, world: EngineWorld, airline: Airl
           pkg.set(q.routeId, list.map((s) => (s.id === q.id ? { ...s, dep: s.dep + shift } : s)));
         }
         add('chainShift', pkg, { flight, from: hhmm(p.dep), to: hhmm(dep), count: chain.length });
+      }
+    }
+    // A long flight at an odd time (2026-12-23): the hours airlines use for it, with a stay that suits the return.
+    const typeId = state.aircraft[p.aircraftId]!.typeId;
+    const trip = tripShape(world, typeId, route, state.time);
+    if (trip.out >= LONG_FLIGHT_MIN && Math.max(...tripMisfit(trip, p.dep, p.groundMin)) >= ODD_MIN) {
+      for (const { dep, ground } of longDepartures(trip, 3, minTurn(state, airline.id, getAircraftType(typeId).category))) {
+        for (const aircraftId of [p.aircraftId, ...others.slice(0, 3)]) {
+          const n = options.length;
+          add('retime', new Map([[route.id, withPair(p.id, { dep, groundMin: ground, aircraftId })]]), { flight, from: hhmm(p.dep), to: hhmm(dep) });
+          if (options.length > n) break;
+        }
       }
     }
     // b) Other times on some days: the weekend (or the weekdays) at another time (same aircraft).

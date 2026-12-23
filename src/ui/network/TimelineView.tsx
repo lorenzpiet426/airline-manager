@@ -7,8 +7,10 @@ import { stationOf } from '../../engine/bases';
 import { contractBusy } from '../../engine/charter';
 import { crewPlan } from '../../engine/duty';
 import { convert, money } from '../../engine/money';
-import { checkDraft } from '../../engine/networkPlanning';
-import { MAX_GROUND_MIN, pairBlocks, pairTimes } from '../../engine/schedule';
+import { betterTimes, checkDraft, type BetterTime } from '../../engine/networkPlanning';
+import { ODD_MIN, PLANNED_BUFFER_MIN } from '../../data/flightTimes';
+import { timeNotes, tripMisfit } from '../../engine/flightTimes';
+import { MAX_GROUND_MIN, pairBlocks, pairTimes, tripShape } from '../../engine/schedule';
 import { iataSeasonAt } from '../../engine/seasons';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { hasDay } from '../../engine/timetable';
@@ -22,7 +24,7 @@ import { Segmented } from '../components/Segmented';
 import { FilterChips, matches, SearchBox, useKept } from '../components/ShortList';
 import { hhmmText, weekdayNames } from '../game/timetableText';
 import { hrefFor } from '../navigation';
-import { changePair, collisions, packageOf, pairsWith, toSpecs, type Draft, type DraftPair, type PairChange } from './timelineDraft';
+import { changePair, collisions, packageOf, pairsWith, spareMinutes, toSpecs, type Draft, type DraftPair, type PairChange } from './timelineDraft';
 import { CrewLine } from './TimetableEditor';
 
 const DAY = 1440;
@@ -63,12 +65,29 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
   // What the draft would do, worked out on a copy of the game (only when it changes, not on every clock tick).
   const check = useMemo(() => {
     if (!changes) return null;
-    const { bookings: _b, messages: _m, ledger: _l, ops: _o, ...rest } = game;
-    void _b, _m, _l, _o;
-    const copy = structuredClone({ ...rest, messages: [], ledger: [] }) as GameState;
+    const copy = copyOf(game);
     const pkg = new Map([...packageOf(game, airline.id, draft)].map(([id, list]) => [id, toSpecs(list)]));
     return checkDraft(copy, world, copy.airlines[airline.id]!, pkg);
   }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Times that would earn more for one round trip, given the draft. */
+  const findBetter = (pair: DraftPair): BetterTime[] => {
+    const copy = copyOf(game);
+    const lists = packageOf(game, airline.id, { ...draft, [pair.key]: pair });
+    const index = lists.get(pair.routeId)!.findIndex((x) => x.key === pair.key);
+    return betterTimes(copy, world, copy.airlines[airline.id]!, new Map([...lists].map(([id, list]) => [id, toSpecs(list)])), pair.routeId, index);
+  };
+  const odd = useMemo(
+    () =>
+      new Set(
+        pairs
+          .filter((p) => !game.routes[p.routeId]!.freight && game.aircraft[p.aircraftId])
+          .filter((p) => Math.max(...tripMisfit(tripShape(world, game.aircraft[p.aircraftId]!.typeId, game.routes[p.routeId]!, game.time), p.dep, p.groundMin)) >= ODD_MIN)
+          .filter((p) => timeNotes(tripShape(world, game.aircraft[p.aircraftId]!.typeId, game.routes[p.routeId]!, game.time), p.dep, p.groundMin).length > 0)
+          .map((p) => p.key),
+      ),
+    [pairs, world], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const fleet = useMemo(
     () =>
@@ -82,7 +101,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
   for (const p of shown) (byAircraft.get(p.aircraftId) ?? byAircraft.set(p.aircraftId, []).get(p.aircraftId)!).push(p);
   const label = (p: DraftPair) => `${airline.iata} ${p.flightNumber}`;
   const text = (a: Aircraft) => `${a.registration} ${getAircraftType(a.typeId).name} ${(byAircraft.get(a.id) ?? []).map((p) => `${label(p)} ${p.flightNumber} ${code(game.routes[p.routeId]!.destinationId)}`).join(' ')}`;
-  const rows = fleet.filter((a) => (type === 'all' || (type === 'free' ? !byAircraft.has(a.id) && !a.spare : a.typeId === type)) && (!search || matches(search, text(a))));
+  const rows = fleet.filter((a) => (type === 'all' || (type === 'free' ? !byAircraft.has(a.id) && !a.spare : type === 'odd' ? (byAircraft.get(a.id) ?? []).some((p) => odd.has(p.key)) : a.typeId === type)) && (!search || matches(search, text(a))));
 
   const apply = (pair: DraftPair, change: PairChange, onDay: number) => {
     const r = changePair(game, draft, pair, change, oneDay ? onDay : null);
@@ -146,6 +165,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
         options={[
           { value: 'all', label: t('schedule.all'), count: fleet.length },
           { value: 'free', label: t('schedule.free'), count: fleet.filter((a) => !byAircraft.has(a.id) && !a.spare).length },
+          { value: 'odd', label: t('schedule.odd'), count: fleet.filter((a) => (byAircraft.get(a.id) ?? []).some((p) => odd.has(p.key))).length },
           ...types.map((id) => ({ value: id, label: getAircraftType(id).name, count: fleet.filter((a) => a.typeId === id).length })),
         ]}
         onChange={setType}
@@ -182,6 +202,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
                 label={label}
                 clash={clash}
                 changed={draft}
+                odd={odd}
                 selected={chosen ? selected : null}
                 editable={editable}
                 onSelect={(key, d) => setSelected({ key, day: d })}
@@ -209,6 +230,9 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
           dayName={names[selected.day]!}
           onChange={(change) => apply(chosen, change, selected.day)}
           onClose={() => setSelected(null)}
+          spare={spareMinutes(game, world, pairs, chosen)}
+          findBetter={() => findBetter(chosen)}
+          cash={cash}
         />
       )}
       {(changes > 0 || error || saved) && (
@@ -257,11 +281,18 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
   );
 }
 
+/** The game without its long lists, to try changes on. */
+function copyOf(game: GameState): GameState {
+  const { bookings: _b, messages: _m, ledger: _l, ops: _o, ...rest } = game;
+  void _b, _m, _l, _o;
+  return structuredClone({ ...rest, messages: [], ledger: [] }) as GameState;
+}
+
 function Row({
-  game, world, airline, aircraft, pairs, heading, from, span, step, code, label, clash, changed, selected, editable, onSelect, onDrop,
+  game, world, airline, aircraft, pairs, heading, from, span, step, code, label, clash, changed, odd, selected, editable, onSelect, onDrop,
 }: {
   game: GameState; world: EngineWorld; airline: Airline; aircraft: Aircraft; pairs: DraftPair[]; heading: string | null; from: number; span: number; step: number;
-  code: (id: string) => string; label: (p: DraftPair) => string; clash: Set<string>; changed: Draft; selected: { key: string; day: number } | null; editable: boolean;
+  code: (id: string) => string; label: (p: DraftPair) => string; clash: Set<string>; changed: Draft; odd: Set<string>; selected: { key: string; day: number } | null; editable: boolean;
   onSelect: (key: string, day: number) => void; onDrop: (pair: DraftPair, change: PairChange, day: number) => void;
 }) {
   const { t } = useTranslation();
@@ -306,6 +337,7 @@ function Row({
               origin={code(x.route.originId)}
               dest={code(x.route.destinationId)}
               bad={clash.has(x.p.key)}
+              odd={odd.has(x.p.key)}
               changed={!!changed[x.p.key]}
               selected={selected?.key === x.p.key}
               fixed={!editable || !!x.route.charter}
@@ -325,10 +357,10 @@ function Row({
 
 /** One round trip: flight out, time at the destination, flight back. Dragged with a mouse or pen; on a phone a tap selects it. */
 function Trip({
-  p, start, out, back, total, from, span, step, name, origin, dest, bad, changed, selected, fixed, onSelect, onDrop, canTake,
+  p, start, out, back, total, from, span, step, name, origin, dest, bad, odd, changed, selected, fixed, onSelect, onDrop, canTake,
 }: {
   p: DraftPair; start: number; out: number; back: number; total: number; from: number; span: number; step: number; name: string; origin: string; dest: string;
-  bad: boolean; changed: boolean; selected: boolean; fixed: boolean; onSelect: () => void; onDrop: (change: PairChange) => void; canTake: (aircraftId: string) => boolean;
+  bad: boolean; odd: boolean; changed: boolean; selected: boolean; fixed: boolean; onSelect: () => void; onDrop: (change: PairChange) => void; canTake: (aircraftId: string) => boolean;
 }) {
   const { t } = useTranslation();
   const tip = useRef<HTMLSpanElement>(null);
@@ -357,7 +389,7 @@ function Trip({
       aria-pressed={selected}
       aria-label={t('schedule.tripLabel', { flight: name, from: origin, to: dest, time: hhmmText(p.dep) })}
       title={`${name}/${p.flightNumber + 1} ${origin}–${dest}–${origin} ${hhmmText(p.dep)}`}
-      className={`gantt__trip${bad ? ' gantt__trip--bad' : changed ? ' gantt__trip--changed' : ''}${selected ? ' gantt__trip--selected' : ''}${fixed ? ' gantt__trip--fixed' : ''}`}
+      className={`gantt__trip${bad ? ' gantt__trip--bad' : changed ? ' gantt__trip--changed' : ''}${odd ? ' gantt__trip--odd' : ''}${selected ? ' gantt__trip--selected' : ''}${fixed ? ' gantt__trip--fixed' : ''}`}
       style={{ left: `${((start - from) / span) * 100}%`, width: `${(total / span) * 100}%` }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -417,10 +449,11 @@ function Trip({
 
 /** The chosen round trip: its times at both ends, and the same changes with buttons (phones, keyboards). */
 function PairPanel({
-  game, world, airline, pair, day, name, editable, oneDay, setOneDay, code, dayName, onChange, onClose,
+  game, world, airline, pair, day, name, editable, oneDay, setOneDay, code, dayName, onChange, onClose, spare, findBetter, cash,
 }: {
   game: GameState; world: EngineWorld; airline: Airline; pair: DraftPair; day: number; name: string; editable: boolean; oneDay: boolean; setOneDay: (v: boolean) => void;
   code: (id: string) => string; dayName: string; onChange: (change: PairChange) => void; onClose: () => void;
+  spare: number | null; findBetter: () => BetterTime[]; cash: (usd: number) => string;
 }) {
   const { t } = useTranslation();
   const { language } = useSettings();
@@ -428,6 +461,16 @@ function PairPanel({
   const aircraft = game.aircraft[pair.aircraftId]!;
   const [hub, dest] = [code(route.originId), code(route.destinationId)];
   const times = pairTimes(world, aircraft.typeId, route, pair, game.time);
+  const notes = route.freight ? [] : timeNotes(tripShape(world, aircraft.typeId, route, game.time), pair.dep, pair.groundMin);
+  // Suggestions belong to the times they were worked out for.
+  const now = `${pair.dep}|${pair.groundMin}|${pair.days}|${pair.aircraftId}`;
+  const [better, setBetter] = useState<{ for: string; list: BetterTime[] | null } | null>(null);
+  const shownBetter = better?.for === now ? better : null;
+  const search = () => {
+    setBetter({ for: now, list: null });
+    // Let the "looking" text appear before the sums start.
+    setTimeout(() => setBetter({ for: now, list: findBetter() }), 30);
+  };
   const narrow = weekdayNames(language, 'narrow');
   const several = pair.days !== 1 << day;
   const fleet = Object.values(game.aircraft)
@@ -518,6 +561,26 @@ function PairPanel({
             </div>
           )}
           </div>
+          {notes.map((n) => (
+            <p key={`${n.leg}${n.end}`} className="small text--caution">
+              {t(n.end === 'arr' ? 'schedule.oddArrival' : 'schedule.oddDeparture', { airport: (n.leg === 0) === (n.end === 'arr') ? dest : hub, time: hhmmText(n.time) })}
+            </p>
+          ))}
+          {spare !== null && spare < PLANNED_BUFFER_MIN && spare >= 0 && <p className="small text--caution">{t('schedule.tight', { count: spare })}</p>}
+          {!route.freight && !(oneDay && several) && (
+            <div className="schedule__better">
+              <button type="button" className="button button--small" onClick={search} disabled={!!shownBetter && !shownBetter.list}>
+                {t(shownBetter && !shownBetter.list ? 'schedule.looking' : 'schedule.better')}
+              </button>
+              {shownBetter?.list?.map((b) => (
+                <button key={b.dep} type="button" className="button button--small schedule__option" onClick={() => onChange({ dep: b.dep, groundMin: b.groundMin })}>
+                  <span className="mono">{hhmmText(b.dep)}</span> <span className="mono text--normal">{cash(b.gain)}</span>
+                </button>
+              ))}
+              {shownBetter?.list?.length === 0 && <span className="small muted">{t('schedule.noBetter')}</span>}
+              {!!shownBetter?.list?.length && <span className="small muted">{t('schedule.betterNote')}</span>}
+            </div>
+          )}
           <CrewLine plan={crewPlan(world, aircraft.typeId, route, pair, game.time)} dest={dest} />
         </>
       )}

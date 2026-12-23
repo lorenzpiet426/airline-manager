@@ -4609,3 +4609,6 @@ button.short-row__line:hover {
   .schedule__fields { gap: 6px 12px; }
   .schedule__fields .button--small { padding-inline: 8px; }
 }
+.gantt__trip--odd::after { content: ''; position: absolute; top: 2px; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 1.5px var(--bg); pointer-events: none; }
+.schedule__better { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.schedule__option { border-color: var(--green); gap: 6px; }

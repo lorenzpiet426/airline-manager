@@ -90,3 +90,25 @@ export function collisions(game: GameState, world: EngineWorld, pairs: readonly 
   }
   return out;
 }
+
+/** Spare minutes between a round trip (with its turnarounds) and the aircraft's trips next to it; null = none within
+ * half a day. A few are needed so that a small delay doesn't make the next flight late. */
+export function spareMinutes(game: GameState, world: EngineWorld, pairs: readonly DraftPair[], pair: DraftPair): number | null {
+  const typeId = game.aircraft[pair.aircraftId]?.typeId;
+  if (!typeId) return null;
+  const route = game.routes[pair.routeId]!;
+  const turn = minTurn(game, route.airlineId, getAircraftType(typeId).category);
+  const own = busyIntervals(world, typeId, route, pair, turn);
+  let least = Infinity;
+  for (const p of pairs) {
+    const other = game.routes[p.routeId]!;
+    if (p.aircraftId !== pair.aircraftId || p.key === pair.key || !periodsOverlap(route.season, other.season)) continue;
+    for (const [a, b] of busyIntervals(world, typeId, other, p, turn)) {
+      for (const [x, y] of own) for (const s of [-WEEK, 0, WEEK]) {
+        if (a + s >= y) least = Math.min(least, a + s - y);
+        if (b + s <= x) least = Math.min(least, x - b - s);
+      }
+    }
+  }
+  return least < 720 ? least : null;
+}

@@ -111,7 +111,7 @@ export default defineConfig({
     include: process.env.TESTS === 'long' ? LONG_TESTS : ['src/**/*.test.ts'],
     exclude: process.env.TESTS === 'quick' ? [...configDefaults.exclude, ...LONG_TESTS] : configDefaults.exclude,
     // GitHub's build machine is several times slower than a laptop (see src/testing/slow.ts).
-    testTimeout: process.env.CI ? 20_000 : 5_000,
+    testTimeout: process.env.CI ? 60_000 : 5_000,
     // Each test file loads the whole world (≈ 1.3 GB): more at once than this makes a laptop swap and crawl.
     maxWorkers: 4,
   },

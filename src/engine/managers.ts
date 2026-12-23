@@ -70,7 +70,8 @@ import { groundContext } from './hub';
 import { checkOffer } from './maintenance';
 import { convert, money } from './money';
 import { planFor } from './operations';
-import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, validateSpecs, type FlightSpec } from './schedule';
+import { aircraftHours, pairsOfAircraft, pairsOfRoute, specFlights, tripShape, validateSpecs, type FlightSpec } from './schedule';
+import { goodGround, tripMisfit } from './flightTimes';
 import { pnlCosts, type Aircraft, type Airline, type ClassFares, type GameState, type Management, type Manager, type OptionMemo, type Proposal, type ProposalOption, type Route, type WageTalks } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type SimTime } from './time';
 import { availability } from './marketCycle';
@@ -865,6 +866,10 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
   // (the first wave leaves at dawn so an aircraft flies four to six sectors), leisure flies weekends, regional and network
   // airlines fly business times (early morning out, evening back).
   const timetable = planOf(state.airlines[route.airlineId]!).timetable;
+  // Usual times at both ends (2026-12-23): long flights wait at the destination for a good return time.
+  const trip = tripShape(world, a.typeId, route, at);
+  const ground = (dep: number) => goodGround(trip, dep, turn);
+  const off = (specs: FlightSpec[]) => Math.max(...specs.map((sp) => Math.max(...tripMisfit(trip, sp.dep, sp.groundMin))));
   const style = (specs: FlightSpec[]) => {
     if (timetable === 'early') return specs.some((sp) => sp.dep <= 7 * 60) ? 1 : 0;
     if (timetable === 'weekend') return specs.every((sp) => (sp.days & WEEKEND) === WEEKEND || (sp.days & ~WEEKEND) === 0) ? 1 : 0;
@@ -882,18 +887,18 @@ export function newRouteSpecs(state: GameState, world: EngineWorld, route: Route
     const w = routeWeek(world, from, to, { type, seats: a.seats, cabin: a.cabin, frequency: weekly, fareFactor, ageYears: age, rampUp: 1, flights }, date, { ai: state.ai, conditions, ...(model ? { model } : {}), ...climateOf(state, state.airlines[route.airlineId], world), ...groupExtra(state, world, route.airlineId, from.id, to.id), anticipate, anticipateWeekly, ...(connecting(weekly) ? { transfer: connecting(weekly)! } : {}) });
     const result = w.revenue - totalCosts(w.costs) - crewPerHour * rotation * weekly;
     const key = specs.map((sp) => `${sp.dep}/${sp.days}`).join('+');
-    candidates.push({ specs, score: result + style(specs) * 0.02 * Math.max(1, w.revenue) + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
+    candidates.push({ specs, score: result + (style(specs) * 0.02 - Math.min(off(specs), 240) * 0.001) * Math.max(1, w.revenue) + gauss(`time|${route.destinationId}|${key}|${state.time}`) * sigma * 0.05 * Math.max(1, w.revenue) });
   };
   for (const days of NEW_ROUTE_DAYS) {
-    for (let dep = 5 * 60 + 30; dep <= 22 * 60; dep += 60) consider([{ aircraftId: a.id, dep, days, groundMin: turn }]);
+    for (let dep = 5 * 60 + 30; dep <= 22 * 60; dep += 60) consider([{ aircraftId: a.id, dep, days, groundMin: ground(dep) }]);
   }
   // Twice a day: a morning and an evening flight (daily or on weekdays).
   for (const days of [NEW_ROUTE_DAYS[0]!, NEW_ROUTE_DAYS[1]!]) {
     for (let am = 6 * 60; am <= 10 * 60; am += 60) {
       for (let pm = 15 * 60; pm <= 20 * 60; pm += 60) {
         consider([
-          { aircraftId: a.id, dep: am, days, groundMin: turn },
-          { aircraftId: a.id, dep: pm, days, groundMin: turn },
+          { aircraftId: a.id, dep: am, days, groundMin: ground(am) },
+          { aircraftId: a.id, dep: pm, days, groundMin: ground(pm) },
         ]);
       }
     }

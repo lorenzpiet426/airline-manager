@@ -7036,7 +7036,7 @@
     "noSlots": "No free slots in {{airport}} at that time.",
     "crew_one": "{{count}} crew member would be missing for this.",
     "crew_other": "{{count}} crew members would be missing for this.",
-    "legend": "Blue: a flight out or back, pale: on the ground at the destination, magenta: changed but not saved, red: overlaps another flight (the turnaround at the base counts too). The hours next to an aircraft are its flying time.",
+    "legend": "Blue: a flight out or back, pale: on the ground at the destination, magenta: changed but not saved, red: overlaps another flight (the turnaround at the base counts too). The hours next to an aircraft are its flying time. An amber dot marks a flight at an odd time.",
     "tripLabel": "{{flight}} {{from}}–{{to}}, departure {{time}}",
     "close": "Close",
     "charterFixed": "A charter contract sets this flight.",
@@ -7045,6 +7045,15 @@
     "onlyDay": "only {{day}}",
     "tabTimeline": "Timeline",
     "tabBoard": "Departures",
-    "view": "View"
+    "view": "View",
+    "odd": "Odd times",
+    "oddArrival": "Lands in {{airport}} at {{time}}: few passengers like that.",
+    "oddDeparture": "Leaves {{airport}} at {{time}}: airlines avoid that for this flight.",
+    "tight_one": "Only {{count}} spare minute next to the aircraft's other flight: a small delay makes both late.",
+    "tight_other": "Only {{count}} spare minutes next to the aircraft's other flight: a small delay makes both late.",
+    "better": "Find better times",
+    "looking": "Looking …",
+    "noBetter": "No better time that fits this aircraft's day.",
+    "betterNote": "Departure and effect a week. Tap one to put it in your draft."
   }
 }

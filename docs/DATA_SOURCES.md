@@ -2966,3 +2966,10 @@ No outside data: every figure comes from the game's own monthly accounts. **Mode
 (32 − 2 × the head of finance's stars; 45 with an outside accountant; 25 more for the annual report, as annual accounts
 are audited) and which head explains how much. Quarters are compared with the same quarter of the year before, the usual
 practice in airlines' reports because of the seasons.
+
+## Flight times (2026-12-23)
+Rules of thumb from general airline schedule planning, **modelled** (real departure times are only in sources we may not copy).
+Austrian takeover, 3 May 2027, before → after, first three weeks of the same game (seed 3): on time 77.8 → 79.0 %, passengers
+704,000 → 738,000, connecting passengers 248,000 → 261,000, seat load factor 58.4 → 60.3 %, result about €4.4 m → €6.3 m a week
+(May is a strong month). Turnarounds with less than 10 spare minutes 73 → 33 %; business flights leaving 06:00–08:00 15 of 105 → 46 of 120.
+The world check (44 airlines) and the calibration tests hold unchanged with rivals on the new times.
