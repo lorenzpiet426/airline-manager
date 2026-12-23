@@ -5760,10 +5760,10 @@
         "next": "Neu im Spiel? Eine Gründung in Wien mit Standard-Kapital und rundenbasierter Zeit ist ein gutes erstes Spiel."
       },
       "timetable": {
-        "what": "Jeder Abflug der Woche nach Flugzeug und die Umläufe („Linien“), die jeder Flugzeugtyp fliegt.",
-        "read": "Die Umlauf-Tabelle zeigt, wie viele Flugzeuge jede Unterflotte braucht und wie viele sie hat. Die Tafel listet jeden Flug mit Tagen und Zeiten (Ortszeit).",
+        "what": "Die Woche jedes Flugzeugs auf einer Zeitleiste, die Abflugtafel und die Umläufe, die jeder Flugzeugtyp fliegt.",
+        "read": "Zeitleiste: eine Zeile pro Flugzeug, jeder Balken ein Umlauf. In Lücken verdient das Flugzeug nichts; rote Balken überschneiden sich. Die Umlauftabelle zeigt, wie viele Flugzeuge jede Teilflotte braucht und wie viele sie hat.",
         "good": "Jedes Flugzeug den Großteil des Tages im Einsatz, keiner Unterflotte fehlen Flugzeuge, erste Abflüge früh, letzte Ankünfte vor der Nacht.",
-        "next": "Zeiten oder Tage in der Planung einer Strecke ändern (Strecken → Bearbeiten)."
+        "next": "Zieh einen Flug in eine Lücke oder tippe ihn an, schau auf die Wirkung pro Woche und speichere. Neue Flüge fügst du in der Streckenplanung hinzu."
       },
       "fares": {
         "what": "Deine Preise: die [[fareBuckets|Buchungsklassen]] je Kabine, Sitzgrenzen je Strecke, ein Preis je Flug und wie sich die nächsten zwei Wochen verkaufen.",
@@ -7007,5 +7007,44 @@
         "down": "Charter und Wet-Lease brachten {{revenue}} ein, {{change}} % weniger als zuvor ({{share}} % des Umsatzes)."
       }
     }
+  },
+  "schedule": {
+    "title": "Flugzeug-Zeitleiste",
+    "intro": "Eine Zeile pro Flugzeug, in der Ortszeit seiner Basis. Jeder Balken ist ein Umlauf: hin, Zeit am Boden, zurück. Mit der Maus ziehst du einen Balken seitlich auf eine andere Zeit oder in eine andere Zeile für ein anderes Flugzeug. Am Handy tippst du den Balken an und nimmst die Knöpfe. Erst beim Speichern ändert sich etwas.",
+    "introSimple": "Bei einfacher Planung legt das Spiel die Zeiten fest. Wechsle auf Detailliert, um Flüge selbst zu verschieben.",
+    "zoom": "Gezeigte Zeit",
+    "day": "Tag",
+    "week": "Woche",
+    "season": "Saison",
+    "summer": "Sommer",
+    "winter": "Winter",
+    "search": "Flugzeug, Flug oder Ziel",
+    "filter": "Flugzeuge zeigen",
+    "all": "Alle",
+    "free": "Ohne Flüge",
+    "none": "Kein Flugzeug passt.",
+    "spare": "Reserve",
+    "contract": "Für einen unterschriebenen Chartervertrag gebucht",
+    "changes_one": "{{count}} Änderung nicht gespeichert",
+    "changes_other": "{{count}} Änderungen nicht gespeichert",
+    "effect": "etwa {{value}} pro Woche",
+    "undo": "Rückgängig",
+    "discard": "Verwerfen",
+    "save": "Speichern",
+    "saved": "Gespeichert. Die neuen Zeiten gelten ab sofort.",
+    "airports": "An einem Flughafen fehlen für diese Zeiten Slots oder Abstellplätze. Versuch eine andere Stunde.",
+    "noSlots": "In {{airport}} ist zu dieser Zeit kein Slot frei.",
+    "crew_one": "Dafür würde {{count}} Crewmitglied fehlen.",
+    "crew_other": "Dafür würden {{count}} Crewmitglieder fehlen.",
+    "legend": "Blau: Hin- oder Rückflug, blass: am Boden am Ziel, magenta: geändert, aber nicht gespeichert, rot: überschneidet sich mit einem anderen Flug (die Bodenzeit an der Basis zählt mit). Die Stunden neben dem Flugzeug sind seine Flugzeit.",
+    "tripLabel": "{{flight}} {{from}}–{{to}}, Abflug {{time}}",
+    "close": "Schließen",
+    "charterFixed": "Ein Chartervertrag legt diesen Flug fest.",
+    "scope": "Ändern",
+    "allDays": "alle seine Tage",
+    "onlyDay": "nur {{day}}",
+    "tabTimeline": "Zeitleiste",
+    "tabBoard": "Abflüge",
+    "view": "Ansicht"
   }
 }

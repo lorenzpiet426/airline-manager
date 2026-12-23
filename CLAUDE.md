@@ -728,6 +728,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-23 | **A page per route and per aircraft** (organization step 3): results, flights, who flies, seats sold ahead, money, rivals, proposals, decisions and history in one place with the buttons to act; the lists' opened row is only a quick look with "Open …"; every route and registration named elsewhere links there | Owner: "Yes, build it"; the details were spread over the row, Fares, Timetable, Flights, Management and Maintenance |
 | 2026-12-23 | **Quick search** (organization step 4, the last): a search button in the top bar, ⌘K / Ctrl+K or "/": own routes, aircraft (registration), flight numbers, airports, airlines, aircraft types, screens by plain words ("loan" → Finance), glossary; own things first, explanations last | Owner: "Yes, quick search" |
 | 2026-12-23 | **Quarterly and annual reports, handled like in real life**: each quarter against the same quarter last year (first year: the quarter before); the head of finance prepares it (ready 22–30 days after the quarter by skill, 45 with an outside accountant, + 25 for the annual report) and **every head explains their own figures** (from 3 stars the reason, from 4 stars where to look next). Next (planned): finance suggests a forecast and the CEO decides it, share price / board react, rivals' figures, autumn budgets per department with heads judged on them, board review on the report day | Owner: "Would this affect managers? I want it handled like in real life" |
+| 2026-12-23 | **Real flight schedules and real managers** (owner chose everything), schedules first, in steps: **1 aircraft timeline** ✅ → **2 better flight times** (business peaks, hub waves, night long-haul, buffers) → **3 flights vary by day** (times and aircraft per weekday, holidays and events, fewer on quiet days) → **4 season planning** (draft months ahead, slot requests, approval, tickets on sale, late changes cost money and annoy booked passengers) → managers: **5 goals and budgets** each autumn (bonus, warning, replacement), **6 directions you give each head** (they push back), **7 personality and careers**, **8 teams under them** | Owner: "I want the managers to be more like real, and also like flight schedules" |
+| 2026-12-23 | **Aircraft timeline**: one line per aircraft, round trips as bars (day 04:00–04:00 or week), dragged to another time or aircraft with a mouse, tapped and changed with buttons on a phone; changes are a **draft** with its effect a week and every problem named, saved all at once; a change can apply to one weekday only | Owner choice; how airlines' schedulers work |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2087,6 +2089,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-23 — Session 167 (aircraft timeline) ✅
+- `src/ui/network/timelineDraft.ts` (pure: `pairsWith`, `changePair` (all days or one: splits a pair), `packageOf`, `toSpecs`, `collisions`),
+  `TimelineView.tsx` (Timetable screen, tabs Timeline / Departures; `Trip` drags with pointer events, touch only selects), engine
+  `checkDraft` (networkPlanning.ts: first problem per route, slots/stands, crews missing, gain) worked out on a copy of the game; saved
+  with `UpdateTimetable`. No engine rule or save change. Charter flights are fixed; Simple scheduling can only look.
+- Texts `schedule.*` (EN/DE), CSS `.schedule`, `.gantt`. Test `timelineDraft.test.ts`. Next: step 2, better flight times.
 
 ### 2026-12-23 — Session 166 (quarterly and annual reports) ✅
 - `src/engine/quarterReport.ts`: figures from the monthly accounts (`figuresOf`, `reportView`; old quarters readable too; parent = whole group),

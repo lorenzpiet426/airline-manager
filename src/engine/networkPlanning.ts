@@ -162,6 +162,45 @@ export function tryPackage(state: GameState, world: EngineWorld, airline: Airlin
   }
 }
 
+/** What stands in the way of the player's changes on the timeline (2026-12-23), and what they are worth. */
+export interface DraftCheck {
+  /** The first problem of each route (`index` = its flight in the package). */
+  problems: { routeId: string; index: number; error: string }[];
+  /** Slots and stands allow it. */
+  airports: boolean;
+  /** Crews missing that weren't missing before. */
+  crewShort: number;
+  /** Effect on the routes and the connecting passengers (USD a week); null while something is impossible. */
+  gain: number | null;
+}
+
+/** Tries a package on the game (put back afterwards; the screen passes a copy). */
+export function checkDraft(state: GameState, world: EngineWorld, airline: Airline, pkg: Package): DraftCheck {
+  const before = score(state, world, airline, pkg.keys());
+  const crewBefore = crewShortWithin(state, world, airline.id, CREW_READY);
+  const needed = slotNeeds(state, world, airline.id);
+  const undo = put(state, pkg);
+  try {
+    const problems: DraftCheck['problems'] = [];
+    for (const routeId of pkg.keys()) {
+      const flights = pkg.get(routeId)!;
+      const found = validateSpecs(state, world, state.routes[routeId]!, specsOf(state, routeId));
+      if (!found) continue;
+      // The game lists the flights in its own order: find the one meant in the package.
+      const bad = specsOf(state, routeId)[found.index];
+      problems.push({ routeId, index: flights.findIndex((f) => bad && f.aircraftId === bad.aircraftId && f.dep === bad.dep && f.days === bad.days), error: found.error });
+    }
+    return {
+      problems,
+      airports: fitsAirports(state, world, airline, pkg, needed),
+      crewShort: Math.max(0, crewShortWithin(state, world, airline.id, CREW_READY) - crewBefore),
+      gain: problems.length ? null : score(state, world, airline, pkg.keys()) - before,
+    };
+  } finally {
+    undo();
+  }
+}
+
 // ─── Applying a package (command UpdateTimetable) ───────────────────────────────
 
 /** Applies a package all at once: if any route's timetable isn't possible, nothing changes. */

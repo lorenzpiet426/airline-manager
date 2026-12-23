@@ -185,7 +185,7 @@ export function TimetableEditor({
 const hm = (min: number) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')}`;
 
 /** How the pair is crewed under the duty limits (2026-12-12): pattern, each duty against its limit, relief pilots. */
-function CrewLine({ plan, dest }: { plan: ReturnType<typeof crewPlan>; dest: string }) {
+export function CrewLine({ plan, dest }: { plan: ReturnType<typeof crewPlan>; dest: string }) {
   const { t } = useTranslation();
   if (plan.illegal) return <p className="small text--warning">{t('duty.illegal')}</p>;
   const tight = plan.duties.some((d) => d.limit - d.fdp < 30);

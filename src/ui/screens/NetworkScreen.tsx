@@ -9,6 +9,7 @@ import { conditionsOf } from '../../engine/worldEvents';
 import { faresFreeFrom } from '../../data/eras';
 import { Segmented } from '../components/Segmented';
 import { DeparturesBoard } from '../network/DeparturesBoard';
+import { TimelineView } from '../network/TimelineView';
 import { nextSpec, TimetableEditor } from '../network/TimetableEditor';
 import { FaresView } from '../network/FaresView';
 import { loyaltyPull } from '../../engine/loyalty';
@@ -101,6 +102,7 @@ const OLD_TABS: Record<string, [NetworkPage, string?]> = {
   slots: ['rules', 'slots'],
   rights: ['rules', 'rights'],
 };
+type TimetableTab = 'timeline' | 'board';
 type HubTab = 'connections' | 'gates' | 'bases';
 type RulesTab = 'slots' | 'rights' | 'incentives';
 
@@ -117,6 +119,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
     const [to, sub] = OLD_TABS[wanted]!;
     window.location.replace(hrefFor(to, sub ? { tab: sub } : undefined));
   }, [page, wanted]);
+  const [timetableTab, setTimetableTab] = useState<TimetableTab>('timeline');
   const [hubTab, setHubTab] = useState<HubTab>('connections');
   const [rulesTab, setRulesTab] = useState<RulesTab>('slots');
   useEffect(() => {
@@ -224,12 +227,27 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               )}
             </span>
           </div>
+          <div className="schedule__view">
+          <Segmented<TimetableTab>
+            label={t('schedule.view')}
+            value={timetableTab}
+            options={[
+              { value: 'timeline', label: t('schedule.tabTimeline') },
+              { value: 'board', label: t('schedule.tabBoard') },
+            ]}
+            onChange={setTimetableTab}
+          />
+          </div>
+          {timetableTab === 'timeline' ? (
+            <TimelineView key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
+          ) : (
+            <Panel title={t('timetable.board')} code="FIDS">
+              <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
+            </Panel>
+          )}
           <Panel title={t('occ.subfleetsTitle')} code="ROT">
             <p className="small muted">{t('occ.rotationsIntro')}</p>
             <SubfleetTable game={game} world={engineWorld} airline={airline} />
-          </Panel>
-          <Panel title={t('timetable.board')} code="FIDS">
-            <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
           </Panel>
         </>
       ) : page === 'fares' ? (

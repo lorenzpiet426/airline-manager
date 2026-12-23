@@ -5760,10 +5760,10 @@
         "next": "New to the game? A start-up at Vienna with standard money and turn-based time is a good first game."
       },
       "timetable": {
-        "what": "Every departure of the week, by aircraft, and the rotations (\"lines\") each type of aircraft flies.",
-        "read": "The rotations table shows how many aircraft each subfleet needs against how many it has. The board lists every flight with its days and times (local time).",
+        "what": "The week of every aircraft on a timeline, the departures board, and the rotations (\"lines\") each type of aircraft flies.",
+        "read": "Timeline: one line per aircraft, each bar a round trip. Gaps are time the aircraft earns nothing; red bars overlap. The rotations table shows how many aircraft each subfleet needs against how many it has.",
         "good": "Every aircraft busy most of the day, no subfleet short of aircraft, first departures early and last arrivals before the night.",
-        "next": "Change times or days in a route's planner (Routes → Edit)."
+        "next": "Drag a flight into a gap or tap it to change it, look at the effect a week, then save. New flights are added in a route's planner."
       },
       "fares": {
         "what": "Your prices: the [[fareBuckets|booking classes]] per cabin, seat limits per route, a fare per flight, and how the next two weeks are selling.",
@@ -7007,5 +7007,44 @@
         "down": "Charter and wet leases brought in {{revenue}}, {{change}} % less than before ({{share}} % of revenue)."
       }
     }
+  },
+  "schedule": {
+    "title": "Aircraft timeline",
+    "intro": "One line per aircraft, in the local time of its base. Each bar is a round trip: out, time on the ground, back. With a mouse, drag a bar sideways for another time or onto another line for another aircraft. On a phone, tap a bar and use the buttons. Nothing changes until you save.",
+    "introSimple": "With Simple scheduling the game sets the times. Switch to Detailed to move flights yourself.",
+    "zoom": "Time shown",
+    "day": "Day",
+    "week": "Week",
+    "season": "Season",
+    "summer": "Summer",
+    "winter": "Winter",
+    "search": "Aircraft, flight or destination",
+    "filter": "Show aircraft",
+    "all": "All",
+    "free": "Without flights",
+    "none": "No aircraft fits.",
+    "spare": "spare",
+    "contract": "Booked for a signed charter contract",
+    "changes_one": "{{count}} change not saved",
+    "changes_other": "{{count}} changes not saved",
+    "effect": "about {{value}} a week",
+    "undo": "Undo",
+    "discard": "Discard",
+    "save": "Save",
+    "saved": "Saved. The new times apply from now on.",
+    "airports": "Not enough free slots or stands at an airport for these times. Try another hour.",
+    "noSlots": "No free slots in {{airport}} at that time.",
+    "crew_one": "{{count}} crew member would be missing for this.",
+    "crew_other": "{{count}} crew members would be missing for this.",
+    "legend": "Blue: a flight out or back, pale: on the ground at the destination, magenta: changed but not saved, red: overlaps another flight (the turnaround at the base counts too). The hours next to an aircraft are its flying time.",
+    "tripLabel": "{{flight}} {{from}}–{{to}}, departure {{time}}",
+    "close": "Close",
+    "charterFixed": "A charter contract sets this flight.",
+    "scope": "Change",
+    "allDays": "all its days",
+    "onlyDay": "only {{day}}",
+    "tabTimeline": "Timeline",
+    "tabBoard": "Departures",
+    "view": "View"
   }
 }

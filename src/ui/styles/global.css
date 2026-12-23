@@ -4545,3 +4545,67 @@ button.short-row__line:hover {
 .report__who { margin: 0 0 2px; }
 .report__text { margin: 0; }
 .report .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ─── Aircraft timeline (2026-12-23) ─────────────────────────────────────── */
+.schedule__tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
+.schedule__dock { position: sticky; bottom: 0; z-index: 7; display: grid; gap: 6px; }
+.schedule__draft { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 12px; border: 1px solid var(--magenta); border-radius: 6px; background: var(--bg-raised); }
+.schedule__draft--bad { border-color: var(--red); }
+.schedule__draft p { flex-basis: 100%; margin: 0; }
+.schedule__buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.gantt { overflow: auto; max-height: 70vh; margin: 10px 0; border: 1px solid var(--line); border-radius: 6px; }
+.gantt__inner { min-width: 760px; }
+.gantt__inner--week { min-width: 1100px; }
+.gantt__row { display: flex; align-items: stretch; border-top: 1px solid var(--line); }
+.gantt__row--head { position: sticky; top: 0; z-index: 4; border-top: 0; background: var(--bg-raised); }
+.gantt__name { position: sticky; left: 0; z-index: 3; flex: none; width: 78px; padding: 3px 6px; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; background: var(--bg-raised); border-right: 1px solid var(--line); font-size: 0.8rem; }
+.gantt__hours { position: relative; flex: 1; height: 22px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); }
+.gantt__hours span { position: absolute; top: 4px; padding-left: 3px; }
+.gantt__group { position: sticky; left: 0; padding: 5px 6px 3px; border-top: 1px solid var(--line-strong); color: var(--text-dim); width: max-content; max-width: 90vw; }
+.gantt__track { position: relative; flex: 1; min-height: 36px; background: repeating-linear-gradient(to right, transparent 0 calc(100% / 12 - 1px), var(--line) calc(100% / 12 - 1px) calc(100% / 12)); }
+.gantt__track--week { background: repeating-linear-gradient(to right, transparent 0 calc(100% / 7 - 1px), var(--line) calc(100% / 7 - 1px) calc(100% / 7)); }
+.gantt__track { clip-path: inset(0); }
+.gantt__track:has(.gantt__trip--drag) { clip-path: none; z-index: 5; }
+.gantt__trip { position: absolute; top: 6px; bottom: 6px; display: flex; align-items: center; cursor: grab; border-radius: 3px; user-select: none; }
+.gantt__trip--fixed { cursor: pointer; }
+.gantt__trip--drag { cursor: grabbing; opacity: 0.85; z-index: 6; }
+.gantt__trip--selected { outline: 2px solid var(--text); outline-offset: 1px; z-index: 1; }
+.gantt__out, .gantt__back { height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-ink); background: var(--cyan); }
+.gantt__out { border-radius: 3px 0 0 3px; }
+.gantt__back { border-radius: 0 3px 3px 0; }
+.gantt__ground { height: 45%; background: color-mix(in srgb, var(--cyan) 35%, transparent); }
+.gantt__trip--fixed .gantt__out, .gantt__trip--fixed .gantt__back { opacity: 0.8; }
+.gantt__trip--changed .gantt__out, .gantt__trip--changed .gantt__back { background: var(--magenta); }
+.gantt__trip--changed .gantt__ground { background: color-mix(in srgb, var(--magenta) 35%, transparent); }
+.gantt__trip--bad .gantt__out, .gantt__trip--bad .gantt__back { background: var(--red); color: #fff; }
+.gantt__trip--bad .gantt__ground { background: color-mix(in srgb, var(--red) 35%, transparent); }
+.gantt__tip { display: none; position: absolute; bottom: 100%; left: 0; padding: 1px 6px; border-radius: 3px; background: var(--bg); border: 1px solid var(--line-strong); font-size: 0.8rem; white-space: nowrap; pointer-events: none; }
+.gantt__trip--drag .gantt__tip { display: block; }
+.gantt__contract { position: absolute; top: 4px; bottom: 4px; border: 1px dashed var(--text-faint); border-radius: 3px; }
+.schedule__pair { padding: 10px 12px; border: 1px solid var(--cyan); border-radius: 6px; background: var(--bg-raised); display: grid; gap: 8px; }
+.schedule__pair p { margin: 0; }
+.schedule__pair-head { display: flex; gap: 10px; align-items: center; }
+.schedule__pair-head button { margin-left: auto; }
+.schedule__fields { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.schedule__fields .field { margin: 0; }
+.schedule__dock .segmented, .schedule__view .segmented { justify-self: start; width: max-content; max-width: 100%; }
+.schedule__shift { display: flex; gap: 4px; align-items: center; }
+.schedule__time { min-width: 3.4em; text-align: center; }
+.panel.schedule { overflow: visible; }
+.schedule__draft--done { border-color: var(--green); }
+.schedule__pair-head { flex-wrap: wrap; }
+.schedule__times { color: var(--text-dim); }
+.schedule__fields { align-items: flex-end; }
+.schedule__fields .tt-days { margin: 0; }
+.schedule__fields .input { padding-block: 5px; }
+@media (max-width: 700px) {
+  .schedule__dock { display: contents; }
+  .schedule__draft { position: sticky; bottom: 0; z-index: 7; margin-top: 8px; }
+  .gantt--open { max-height: 34vh; }
+  .schedule__pair { position: relative; gap: 6px; }
+  .schedule__pair-head { padding-right: 40px; gap: 2px 10px; }
+  .schedule__pair-head button { position: absolute; top: 6px; right: 6px; }
+  .schedule__times { flex-basis: 100%; font-size: 0.72rem; }
+  .schedule__fields { gap: 6px 12px; }
+  .schedule__fields .button--small { padding-inline: 8px; }
+}
