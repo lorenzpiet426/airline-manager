@@ -137,6 +137,13 @@ export function weekAhead(state: GameState, airlineId: string, days = 7): AheadI
     if (a.until >= state.time && a.until < until && !a.talks) out.push({ at: a.until, key: 'agreementEnds', params: { group: a.group, country: a.country } });
     for (const s of a.strikes) if (s.from >= state.time && s.from < until) out.push({ at: s.from, key: 'strike', params: { group: a.group, country: a.country } });
   }
+  // Holidays, events, extra and resting flights (2026-12-23).
+  for (const date of new Set(Object.values(state.extraFlights ?? {}).filter((x) => x.airlineId === airlineId).map((x) => x.date).concat(Object.values(state.flights).filter((p) => p.airlineId === airlineId).flatMap((p) => p.off ?? [])))) {
+    if (date < state.time || date >= until) continue;
+    const extras = Object.values(state.extraFlights ?? {}).filter((x) => x.airlineId === airlineId && x.date === date).length;
+    const rests = Object.values(state.flights).filter((p) => p.airlineId === airlineId && p.off?.includes(date)).length;
+    out.push({ at: date, key: 'dates', params: { extras, rests } });
+  }
   const meeting = nextMeetingAt(state.time);
   const heads = airline.mgmt && Object.values(airline.mgmt.heads ?? {}).some(Boolean);
   if (heads && meeting < until) out.push({ at: meeting, key: 'meeting', params: {} });

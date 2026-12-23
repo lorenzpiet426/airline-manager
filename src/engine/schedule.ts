@@ -20,7 +20,7 @@ import { distanceKm } from './geo';
 import type { Airport } from '../data/types';
 import { nextId } from './core';
 import { checkRoute, roundTripHours, type RouteProblem, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
-import type { Aircraft, FlightPair, GameState, Route, RouteSeason } from './state';
+import type { Aircraft, ExtraFlight, FlightPair, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_DAY, MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
 import { blockMinutes, dayBit, dayCount, DAYS_ALL, hasDay, shiftDays, wrapDay } from './timetable';
 import type { EngineWorld } from './world';
@@ -63,6 +63,17 @@ export const pairsOfRoute = (state: GameState, routeId: string) =>
   Object.values(state.flights)
     .filter((p) => p.routeId === routeId)
     .sort((a, b) => a.dep - b.dep || a.flightNumber - b.flightNumber);
+
+// Single dates (2026-12-23): extra flights fly once, regular ones can rest on some days. Code that plays or books one
+// day uses the `dated…` lists; the weekly timetable's planners never see extra flights.
+export const restsOn = (pair: Pick<FlightPair, 'off'>, day: SimTime): boolean => !!pair.off?.includes(day);
+export const extrasOf = (state: GameState, routeId: string): ExtraFlight[] => Object.values(state.extraFlights ?? {}).filter((x) => x.routeId === routeId);
+export const datedPairs = (state: GameState): FlightPair[] => [...Object.values(state.flights), ...Object.values(state.extraFlights ?? {})];
+export const datedPairsOfAircraft = (state: GameState, aircraftId: string): FlightPair[] => [
+  ...pairsOfAircraft(state, aircraftId),
+  ...Object.values(state.extraFlights ?? {}).filter((x) => x.aircraftId === aircraftId),
+];
+export const pairById = (state: GameState, id: string): FlightPair | undefined => state.flights[id] ?? state.extraFlights?.[id];
 
 /** Block times out and back in minutes (wind makes them differ). */
 export function pairBlocks(world: EngineWorld, typeId: string, route: Pick<Route, 'originId' | 'destinationId' | 'distanceKm' | 'freight'>) {
@@ -141,9 +152,10 @@ export const grounded = (aircraft: Aircraft, time: SimTime): boolean =>
   (!!aircraft.grounding && aircraft.grounding.since <= time);
 
 /** UTC departure of a pair's outbound flight on the UTC day starting at `day`, or null if it doesn't fly that day. */
-export function pairDepartureUtc(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'dep' | 'days'>, day: SimTime): SimTime | null {
+export function pairDepartureUtc(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'dep' | 'days' | 'off'> & { date?: SimTime }, day: SimTime): SimTime | null {
   const hub = world.airportById.get(route.originId);
   if (!hub || !hasDay(pair.days, weekdayOf(day))) return null;
+  if (restsOn(pair, day) || (pair.date !== undefined && pair.date !== day)) return null;
   return day + pair.dep - utcOffsetMin(hub.tz, day);
 }
 
@@ -163,7 +175,9 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
   const result: PlannedFlight[] = [];
   // Charter routes fly only on their contract's days (Phase 11.4).
   if (charterOff(state, route, time)) return result;
-  for (const pair of pairsOfRoute(state, route.id)) {
+  const today = startOfDay(time);
+  const pairs: (FlightPair & { date?: SimTime })[] = includeDelivering ? pairsOfRoute(state, route.id) : [...pairsOfRoute(state, route.id), ...extrasOf(state, route.id)];
+  for (const pair of pairs) {
     const aircraft = state.aircraft[pair.aircraftId];
     // Ops control (2026-12-08): the aircraft that really flies the rotation that day (another of the subfleet, a
     // wet-leased one, or none).
@@ -182,7 +196,21 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
     ) {
       continue;
     }
-    result.push(...specFlights(world, route, aircraft, yearOf(time) - aircraft.builtYear, pair, time));
+    const flights = specFlights(world, route, aircraft, yearOf(time) - aircraft.builtYear, pair, time);
+    if (includeDelivering || (!pair.off?.length && pair.date === undefined)) {
+      result.push(...flights);
+      continue;
+    }
+    // Single dates: today's flight of the pair left its base today, or (a return after midnight) a day or two before.
+    const bit = dayBit(weekdayOf(today));
+    const shift = wrapDay(pairTimes(world, aircraft.typeId, route, pair, time).backDep).shift;
+    for (const f of flights) {
+      const date = today - (f.dir === 0 ? 0 : shift) * MINUTES_PER_DAY;
+      if (pair.date !== undefined) {
+        if (pair.date === date) result.push({ ...f, days: bit });
+      } else if (!restsOn(pair, date)) result.push(f);
+      else if (f.days & ~bit) result.push({ ...f, days: f.days & ~bit });
+    }
   }
   return result;
 }
@@ -322,7 +350,8 @@ export function setRoutePairs(state: GameState, route: Route, specs: readonly Fl
   for (const id of old.keys()) delete state.flights[id];
   const add = (spec: FlightSpec, id: string, flightNumber: number) => {
     const fares = spec.fares ?? old.get(id)?.fares;
-    state.flights[id] = { id, airlineId: route.airlineId, routeId: route.id, aircraftId: spec.aircraftId, flightNumber, dep: spec.dep, days: spec.days, groundMin: spec.groundMin, ...(fares ? { fares } : {}) };
+    const off = old.get(id)?.off;
+    state.flights[id] = { id, airlineId: route.airlineId, routeId: route.id, aircraftId: spec.aircraftId, flightNumber, dep: spec.dep, days: spec.days, groundMin: spec.groundMin, ...(fares ? { fares } : {}), ...(off ? { off } : {}) };
   };
   // Kept pairs first (they keep their numbers), then new ones get free numbers.
   for (const spec of specs) {

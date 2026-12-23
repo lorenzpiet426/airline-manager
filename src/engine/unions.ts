@@ -30,7 +30,7 @@ import { bookPnl } from './fleet';
 import { money } from './money';
 import { addExperience } from './reputation';
 import { random } from './rng';
-import { pairDepartureUtc } from './schedule';
+import { pairDepartureUtc, datedPairs } from './schedule';
 import { pnlCosts, type Agreement, type Airline, type FlightPair, type GameState, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { managerWageOffer, propose } from './managers';
@@ -258,7 +258,7 @@ function bookStrikeCancellations(state: GameState, world: EngineWorld, airline: 
   let flights = 0;
   let eur = 0;
   let pax = 0;
-  for (const pair of Object.values(state.flights)) {
+  for (const pair of datedPairs(state)) {
     if (pair.airlineId !== airline.id) continue;
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];

@@ -14,10 +14,10 @@ import { MAX_GROUND_MIN, pairBlocks, pairTimes, tripShape } from '../../engine/s
 import { iataSeasonAt } from '../../engine/seasons';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { hasDay } from '../../engine/timetable';
-import { weekdayOf } from '../../engine/time';
+import { toDate, weekdayOf } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
@@ -566,6 +566,7 @@ function PairPanel({
               {t(n.end === 'arr' ? 'schedule.oddArrival' : 'schedule.oddDeparture', { airport: (n.leg === 0) === (n.end === 'arr') ? dest : hub, time: hhmmText(n.time) })}
             </p>
           ))}
+          {!!game.flights[pair.id ?? '']?.off?.length && <p className="small text--caution">{t('special.restsOn', { dates: game.flights[pair.id!]!.off!.map((d) => formatGameDate(language, toDate(d), false)).join(', ') })}</p>}
           {spare !== null && spare < PLANNED_BUFFER_MIN && spare >= 0 && <p className="small text--caution">{t('schedule.tight', { count: spare })}</p>}
           {!route.freight && !(oneDay && several) && (
             <div className="schedule__better">

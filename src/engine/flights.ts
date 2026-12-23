@@ -1,9 +1,9 @@
 // Turns the timetable (flight pairs, see schedule.ts) into actual flights with UTC times, so the map can show where
 // every aircraft is. Each aircraft repeats the same week.
 import { outOfSeason } from './seasons';
-import { pairBlocks, pairsOfAircraft } from './schedule';
+import { pairBlocks, datedPairsOfAircraft } from './schedule';
 import { bearing, intermediatePoint } from './geo';
-import type { GameState } from './state';
+import type { FlightPair, GameState } from './state';
 import { MINUTES_PER_DAY, MINUTES_PER_WEEK, startOfWeek, utcOffsetMin, type SimTime } from './time';
 import { hasDay } from './timetable';
 import type { EngineWorld } from './world';
@@ -27,7 +27,7 @@ export function weeklyLegs(state: GameState, world: EngineWorld, aircraftId: str
   const aircraft = state.aircraft[aircraftId];
   if (!aircraft) return [];
   const legs: Leg[] = [];
-  for (const pair of pairsOfAircraft(state, aircraftId)) {
+  for (const pair of datedPairsOfAircraft(state, aircraftId) as (FlightPair & { date?: SimTime })[]) {
     const route = state.routes[pair.routeId];
     const hub = route && world.airportById.get(route.originId);
     if (!route || !hub || outOfSeason(route, state.time)) continue;
@@ -35,6 +35,9 @@ export function weeklyLegs(state: GameState, world: EngineWorld, aircraftId: str
     const offset = utcOffsetMin(hub.tz, state.time);
     for (let day = 0; day < 7; day++) {
       if (!hasDay(pair.days, day)) continue;
+      // Resting on this date, or an extra flight of another week (2026-12-23).
+      const date = startOfWeek(state.time) + day * MINUTES_PER_DAY;
+      if (pair.off?.includes(date) || (pair.date !== undefined && pair.date !== date)) continue;
       // Hub local time → UTC; a departure just after local midnight on Monday belongs to the end of the UTC week.
       let dep = day * MINUTES_PER_DAY + pair.dep - offset;
       if (dep < 0) dep += MINUTES_PER_WEEK;

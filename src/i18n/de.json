@@ -452,7 +452,8 @@
     "rivalNewType": "{{airline}} nimmt den ersten {{type}} in Betrieb.",
     "rivalLastOf": "{{airline}} mustert den letzten {{type}} aus.",
     "quarterReport": "Der Quartalsbericht für {{period}} ist fertig: Ergebnis {{result}} (Unternehmen → Quartalsberichte).",
-    "annualReport": "Der Bericht für {{period}} und der Jahresbericht sind fertig: Quartalsergebnis {{result}} (Unternehmen → Quartalsberichte)."
+    "annualReport": "Der Bericht für {{period}} und der Jahresbericht sind fertig: Quartalsergebnis {{result}} (Unternehmen → Quartalsberichte).",
+    "extraCancelled": "Zusatzflug {{flight}} ({{route}}) am {{date}} gestrichen: Kein Flugzeug ist mehr frei dafür. Die Passagiere werden umgebucht oder bekommen ihr Geld zurück."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -864,7 +865,10 @@
     "notYetAvailable": "Das gibt es in diesem Jahr noch nicht.",
     "notForType": "Das kann in diesen Flugzeugtyp nicht eingebaut werden.",
     "invalid": "Diese Einstellung ist ungültig.",
-    "noUpgrade": "Diese Verbesserung gibt es für dieses Flugzeug nicht."
+    "noUpgrade": "Diese Verbesserung gibt es für dieses Flugzeug nicht.",
+    "extraUnknown": "Diesen Zusatzflug gibt es nicht mehr.",
+    "extraNoSlot": "Einer der Flughäfen hat an diesem Tag zu dieser Zeit keinen freien Slot.",
+    "extraAircraft": "Dieses Flugzeug ist an dem Tag nicht verfügbar (Check, Leasingende, andere Basis …)."
   },
   "fleet": {
     "title": "Flotte",
@@ -1857,7 +1861,8 @@
       "extraChange": "{{extra}} in {{cls}}: {{from}} → {{to}}",
       "upgrade_one": "{{name}} in {{count}} Flugzeug beim nächsten großen Check einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
       "upgrade_other": "{{name}} in {{count}} Flugzeuge bei ihren nächsten großen Checks einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
-      "movedNote": "{{registration}} zieht dafür nach {{airport}} um: Am jetzigen Standort lohnt sich keine Strecke."
+      "movedNote": "{{registration}} zieht dafür nach {{airport}} um: Am jetzigen Standort lohnt sich keine Strecke.",
+      "specialDays": "{{name}} ({{date}}): {{changes}}. Einmaliger Gewinn etwa {{gain}}."
     },
     "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
     "changeFlight": "Flug",
@@ -5760,8 +5765,8 @@
         "next": "Neu im Spiel? Eine Gründung in Wien mit Standard-Kapital und rundenbasierter Zeit ist ein gutes erstes Spiel."
       },
       "timetable": {
-        "what": "Die Woche jedes Flugzeugs auf einer Zeitleiste, die Abflugtafel und die Umläufe, die jeder Flugzeugtyp fliegt.",
-        "read": "Zeitleiste: eine Zeile pro Flugzeug, jeder Balken ein Umlauf. In Lücken verdient das Flugzeug nichts; rote Balken überschneiden sich. Die Umlauftabelle zeigt, wie viele Flugzeuge jede Teilflotte braucht und wie viele sie hat.",
+        "what": "Die Woche jedes Flugzeugs auf einer Zeitleiste, die Abflugtafel und die Umläufe, die jeder Flugzeugtyp fliegt, und Änderungen für einzelne Tage rund um Feiertage und Ereignisse.",
+        "read": "Zeitleiste: eine Zeile pro Flugzeug, jeder Balken ein Umlauf. In Lücken verdient das Flugzeug nichts; rote Balken überschneiden sich. Die Umlauftabelle zeigt, wie viele Flugzeuge jede Teilflotte braucht und wie viele sie hat. Besondere Tage: wie voll jeder Tag rund um einen Feiertag wird, mit Vorschlägen für Zusatzflüge und Flüge, die ausfallen können.",
         "good": "Jedes Flugzeug den Großteil des Tages im Einsatz, keiner Unterflotte fehlen Flugzeuge, erste Abflüge früh, letzte Ankünfte vor der Nacht.",
         "next": "Zieh einen Flug in eine Lücke oder tippe ihn an, schau auf die Wirkung pro Woche und speichere. Neue Flüge fügst du in der Streckenplanung hinzu."
       },
@@ -7054,6 +7059,84 @@
     "better": "Bessere Zeiten finden",
     "looking": "Suche …",
     "noBetter": "Keine bessere Zeit, die in den Tag dieses Flugzeugs passt.",
-    "betterNote": "Abflug und Wirkung pro Woche. Tippe auf eine, um sie in deinen Entwurf zu übernehmen."
+    "betterNote": "Abflug und Wirkung pro Woche. Tippe auf eine, um sie in deinen Entwurf zu übernehmen.",
+    "tabDates": "Besondere Tage"
+  },
+  "special": {
+    "title": "Feiertage und große Ereignisse",
+    "intro": "Feiertage füllen Flugzeuge an manchen Tagen und leeren sie an anderen. Setze an vollen Tagen Zusatzflüge mit freien Flugzeugen ein und lass Flüge an ruhigen Tagen ausfallen. Der Wochenflugplan bleibt, wie er ist.",
+    "introSimple": "Wie voll die nächsten Feiertage werden. Zusatzflüge an einzelnen Tagen brauchen die detaillierte Planung.",
+    "none": "In den nächsten Monaten berührt kein Feiertag oder Ereignis deine Strecken.",
+    "kind": {
+      "holiday": "Feiertag",
+      "event": "Ereignis"
+    },
+    "routes_one": "{{count}} deiner Strecken betroffen",
+    "routes_other": "{{count}} deiner Strecken betroffen",
+    "noFigures": "Noch keine Zahlen: Diese Strecken sind noch keine volle Woche geflogen.",
+    "chart": "Reisende pro Tag im Vergleich zu einem normalen Tag (100). Blau: viel los, gelb: ruhig.",
+    "suggest": "Änderungen vorschlagen",
+    "noIdeas": "Nichts lohnt sich: An den vollen Tagen ist kein Flugzeug frei, oder es ist schon geplant.",
+    "date": "Datum",
+    "change": "Änderung",
+    "busy": "Nachfrage",
+    "effect": "Wirkung",
+    "extraAt": "Zusatzflug {{time}} ({{aircraft}})",
+    "restAt": "{{flight}} um {{time}} fällt aus",
+    "apply_one": "{{count}} Änderung planen",
+    "apply_other": "{{count}} Änderungen planen",
+    "total": "Zusammen +{{amount}} (Schätzung)",
+    "effectNote": "Einmalige Schätzung: gewonnene oder verlorene Tickets gegen Flugkosten und Überstunden der Crews. Reisende eines ausfallenden Flugs werden auf deine anderen Flüge umgebucht, wo Platz ist, die übrigen bekommen ihr Geld zurück.",
+    "saved": "Geplant.",
+    "own": "Einen Tag selbst ändern",
+    "noFlight": "Die Strecke hat an diesem Tag keinen Flug.",
+    "resting": "fällt an diesem Tag aus",
+    "rest": "Ausfallen lassen",
+    "restore": "Doch fliegen",
+    "addExtra": "Zusatzflug einsetzen",
+    "noFree": "An diesem Tag ist zu einer guten Zeit kein passendes Flugzeug frei.",
+    "saveExtra": "Diesen Flug planen",
+    "ownNote": "Zusatzflüge kommen sofort in den Verkauf, die Crews bekommen Überstunden bezahlt. Ein Flug, der weniger als 14 Tage vorher gestrichen wird, kostet in Europa Entschädigung.",
+    "planned": "Für einzelne Tage geplant",
+    "nonePlanned": "Keine Zusatzflüge oder Ausfälle geplant.",
+    "cancelExtra": "Streichen",
+    "more": "Alle {{count}} zeigen",
+    "less": "Weniger zeigen",
+    "restsOn": "Fällt aus am: {{dates}}",
+    "extras_one": "{{count}} Zusatzflug",
+    "extras_other": "{{count}} Zusatzflüge",
+    "rests_one": "{{count}} regulärer Flug fällt aus",
+    "rests_other": "{{count}} reguläre Flüge fallen aus",
+    "name": {
+      "christmas": "Weihnachten und Neujahr",
+      "easter": "Ostern",
+      "ascension": "Christi-Himmelfahrt-Wochenende",
+      "pentecost": "Pfingsten",
+      "thanksgiving": "Thanksgiving",
+      "lunarNewYear": "Chinesisches Neujahr",
+      "eidFitr": "Fest des Fastenbrechens",
+      "eidAdha": "Opferfest",
+      "diwali": "Diwali",
+      "goldenWeekChina": "Goldene Woche in China",
+      "goldenWeekJapan": "Goldene Woche in Japan",
+      "obon": "Obon (Japan)",
+      "oktoberfest": "Oktoberfest",
+      "carnivalRio": "Karneval in Rio",
+      "cannes": "Filmfestspiele von Cannes",
+      "monacoGp": "Großer Preis von Monaco",
+      "hannoverMesse": "Hannover Messe",
+      "bookFair": "Frankfurter Buchmesse",
+      "davos": "Weltwirtschaftsforum Davos",
+      "mwc": "Mobile World Congress Barcelona",
+      "ces": "CES Las Vegas",
+      "edinburghFestival": "Festivals in Edinburgh",
+      "munichTrade": "bauma in München",
+      "milanDesign": "Mailänder Designwoche",
+      "parisAirShow": "Luftfahrtschau in Paris",
+      "singaporeGp": "Großer Preis von Singapur",
+      "hajj": "Haddsch",
+      "olympics": "Olympische Sommerspiele",
+      "worldCup": "Fußball-Weltmeisterschaft"
+    }
   }
 }

@@ -5,6 +5,8 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { changeOf, suggestDates } from './dateFlights';
+import { specialPeriods } from './specialDays';
 import { charterReview } from './charterSales';
 import { cargoFleetReview } from './cargoMgmt';
 import { treasuryReview } from './treasury';
@@ -1954,6 +1956,8 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 4 && h.network) designationReview(state, world, airline, h.network);
     // Airport incentives: the head of network asks keen airports in range for deals (2026-12-13).
     if (day === 6 && h.network) dealReview(state, world, airline, h.network);
+    // Holidays and big events: extra flights and flights that rest (2026-12-23).
+    if (date.getUTCDay() === 1 && h.network) specialDaysReview(state, world, airline, h.network);
     if (day === 3 && h.network) networkReview(state, world, airline, h.network);
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
@@ -2000,6 +2004,32 @@ export const openProposals = (airline: Airline): Proposal[] => airline.mgmt?.pro
  * reach that the airline doesn't fly to yet for a deal (one per two stars, at least one, at most two). The answers count
  * in the forecasts of new routes while the offers are open.
  */
+/** Holidays and big events (2026-12-23): some ten weeks ahead (at the latest two) the head of network plans the airline's
+ * days around one: extra flights where it is full, regular flights resting on its quiet days. Better heads find more. */
+const SPECIAL_AHEAD = { from: 14, until: 75 } as const;
+function specialDaysReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  if (state.options.scheduling !== 'detailed') return;
+  for (const p of specialPeriods(state, world, airline.id, SPECIAL_AHEAD.until)) {
+    const key = `special|${p.id}|${p.main}`;
+    if (airline.mgmt!.reviewed[key] || p.main < state.time + SPECIAL_AHEAD.from * MINUTES_PER_DAY) continue;
+    airline.mgmt!.reviewed[key] = state.time;
+    // The head misjudges some routes: suggestions that look good to them.
+    const ideas = suggestDates(state, world, airline, p, 8 * m.skill).filter((i) => i.gain * (1 + 0.5 * noiseOf(m) * gauss(`${key}|${m.id}|${i.routeId}|${i.date}`)) > 1000);
+    const gain = ideas.reduce((n, i) => n + i.gain, 0);
+    if (gain < SPECIAL_MIN_USD) continue;
+    propose(state, world, airline, 'network', {
+      target: key,
+      kind: 'specialDays',
+      params: { special: p.id, main: p.main, extras: ideas.filter((i) => i.extra).length, rests: ideas.filter((i) => i.rest).length, gainUsd: Math.round(gain) },
+      command: { type: 'SetDates', airlineId: airline.id, payload: { ...changeOf(ideas), lenient: true } },
+      forecastUsd: null,
+      actualUsd: null,
+    });
+  }
+}
+/** Below this one-off gain a holiday isn't worth a plan (USD). */
+const SPECIAL_MIN_USD = 5000;
+
 function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId))).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
   if (!range) return;

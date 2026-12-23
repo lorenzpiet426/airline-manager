@@ -7,7 +7,7 @@ import { postMessage } from './core';
 import { bookPnl } from './fleet';
 import { convert, money } from './money';
 import { priceLevelAt } from './era';
-import { pairDepartureUtc, pairsOfAircraft } from './schedule';
+import { pairDepartureUtc, datedPairsOfAircraft } from './schedule';
 import type { FlightPair, GameState, Route } from './state';
 import { MINUTES_PER_DAY, startOfDay, type SimTime } from './time';
 import { closureCancels } from './worldEvents';
@@ -31,7 +31,7 @@ export function bookClosures(state: GameState, world: EngineWorld): void {
     const kinds = new Set<string>();
     for (const a of Object.values(state.aircraft)) {
       if (a.airlineId !== airline.id || a.status !== 'active') continue;
-      for (const pair of pairsOfAircraft(state, a.id)) {
+      for (const pair of datedPairsOfAircraft(state, a.id)) {
         const route = state.routes[pair.routeId];
         const dep = route ? pairDepartureUtc(world, route, pair, day) : null;
         if (!route || dep === null) continue;

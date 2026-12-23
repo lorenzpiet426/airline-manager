@@ -14,12 +14,7 @@ import { cabinCode } from "./cabins";
 import { acmiContractOf, acmiRefUsd, charterOff } from "./charter";
 import { postMessage } from "./core";
 import { bookPnl } from "./fleet";
-import {
-  grounded,
-  pairBlocks,
-  pairDepartureUtc,
-  pairsOfAircraft,
-} from "./schedule";
+import { grounded, pairBlocks, pairDepartureUtc, pairsOfAircraft, datedPairsOfAircraft } from "./schedule";
 import type {
   Aircraft,
   Airline,
@@ -118,7 +113,7 @@ function pairsOn(
   anchorId: string,
   day: SimTime,
 ): FlightPair[] {
-  return pairsOfAircraft(state, anchorId).filter((p) => {
+  return datedPairsOfAircraft(state, anchorId).filter((p) => {
     const route = state.routes[p.routeId];
     return (
       route &&

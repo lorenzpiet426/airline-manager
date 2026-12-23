@@ -21,6 +21,7 @@ import { baseRunPerDayUsd, stationOf } from './bases';
 import { crewDailyStep, crewPayPerDayUsd, ensureCrew } from './crews';
 import { ensureLabour, labourDailyStep } from './unions';
 import { ensureMgmt, managersDailyStep } from './managers';
+import { datesDailyStep, extraCrewUsd } from './dateFlights';
 import { opsDailyStep } from './delays';
 import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
@@ -158,6 +159,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   startupDailyStep(state, world);
   // Tour operators' tenders, charter and ACMI contracts starting, flying and ending (Phase 11.4).
   charterDailyStep(state, world);
+  // Extra flights and resting flights on single dates: still possible? (2026-12-23)
+  datesDailyStep(state, world);
   // Yesterday's flights settled (delays, diversions, missed connections), today's played through (Phase 9.1).
   opsDailyStep(state, world);
   // Interest, repayments, insolvency (Phase 10.1).
@@ -257,6 +260,13 @@ function bookDay(state: GameState, world: EngineWorld): void {
     if (airline.controller === 'human') addCargo(state, world, airline, route, week, plan.flights ?? [], yesterday, state.time - 1);
     if (rep) addExperience(rep, week.experience);
     bookRouteDay(state, airline.id, route, week, dayOf, cashChange, opsByKey, [from, to]);
+  }
+
+  // Crews flying extra flights on their days off are paid overtime (2026-12-23).
+  for (const [airlineId, usd] of extraCrewUsd(state, world, startOfDay(state.time - 1))) {
+    const cost = usd * levels.costs * usdTo(state.fx, state.airlines[airlineId]!.currency);
+    dayOf(airlineId).lines.crew += cost;
+    cashChange[airlineId] = (cashChange[airlineId] ?? 0) - cost;
   }
 
   // Owned aircraft are written off day by day (also while being delivered or refitted).

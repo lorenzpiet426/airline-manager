@@ -2973,3 +2973,35 @@ Austrian takeover, 3 May 2027, before → after, first three weeks of the same g
 704,000 → 738,000, connecting passengers 248,000 → 261,000, seat load factor 58.4 → 60.3 %, result about €4.4 m → €6.3 m a week
 (May is a strong month). Turnarounds with less than 10 spare minutes 73 → 33 %; business flights leaving 06:00–08:00 15 of 105 → 46 of 120.
 The world check (44 airlines) and the calibration tests hold unchanged with rivals on the new times.
+
+## Flights that vary by day (2026-12-23)
+
+**Dates.** Easter, Ascension Day and Whitsun are computed (Gregorian Easter rule); Thanksgiving, Golden Weeks, Obon and the
+yearly events follow their usual rule (`src/data/specialDays.ts`); Chinese New Year, Eid al-Fitr, Eid al-Adha and Diwali
+come from `node tools/build-moving-holidays.ts` (Unicode ICU calendars: `chinese`, `islamic-umalqura`; Diwali = the new moon
+between mid-October and mid-November). Real Eid days depend on the moon being seen and can differ by a day. Olympic Games
+and World Cups: real dates and host cities.
+
+**How busy each day is: modelled** (typical shape: full before and after a holiday, empty on the day, few business
+travellers in between). Holidays only move travellers between the days of a month: each country's factors average 1 per
+month, because the month's level is already in the measured seasons. Events come on top at their airports. The factors apply
+to the player's bookings only; real airlines keep their fitted averages, so the world check is unchanged.
+
+**Check** (Austrian takeover, 1 Nov 2027 – 12 Jan 2028, no other decisions):
+
+| | nothing planned | 40 extra flights, 267 flights resting |
+|---|---|---|
+| Christmas Day | 278 legs, 42 % full | 144 legs, 59 % full |
+| Extra flights | – | 80–98 % full |
+| Cash on 12 Jan | €249.6 m | €256.1 m |
+
+The planner had estimated $7.6 m for these changes. An extra flight pays its crews overtime (60 % of the normal crew cost per
+hour, modelled); a regular flight rested less than 14 days ahead costs EU 261 compensation.
+
+**Weekdays.** Generated timetables flew 382 legs on Mondays and 186 on Sundays, because routes flying only some days all
+started on Monday. They now choose by travellers (business routes Monday to Friday, holiday routes the weekend) and by how
+many flights each day already has: about 260–325 legs a day, the most on Mondays and Fridays, the fewest on Saturdays.
+
+**Real totals.** With flights spread better, a takeover reaches the real airline's weekly round trips (May 2027: 1,128 of
+1,128 wanted, before 984). The extra flights for idle aircraft now stop at that total for today's airlines (December: 862,
+without the limit 975); in past years, whose modelled networks are thin, the fleet still decides.

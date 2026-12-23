@@ -3,9 +3,10 @@ import { hrefFor } from '../navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
-import { pairTimes } from '../../engine/schedule';
-import type { Airline, GameState } from '../../engine/state';
-import { hasDay, shiftDays, wrapDay } from '../../engine/timetable';
+import { datedPairs, pairTimes } from '../../engine/schedule';
+import type { Airline, FlightPair, GameState } from '../../engine/state';
+import { startOfDay, weekdayOf } from '../../engine/time';
+import { dayBit, hasDay, shiftDays, wrapDay } from '../../engine/timetable';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
 import { daysText, hhmm, weekdayNames } from '../game/timetableText';
@@ -35,7 +36,13 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
 
   const rows: Row[] = [];
   const known = knownFlights(game);
-  for (const pair of Object.values(game.flights)) {
+  const today = startOfDay(game.time);
+  for (const pair of datedPairs(game) as (FlightPair & { date?: number })[]) {
+    // Extra flights of the next seven days; flights resting on one of them (2026-12-23).
+    if (pair.date !== undefined && (pair.date < today || pair.date >= today + 7 * 1440)) continue;
+    const resting = (pair.off ?? []).filter((d) => d >= today && d < today + 7 * 1440).reduce((bits, d) => bits | dayBit(weekdayOf(d)), 0);
+    const days = pair.days & ~resting;
+    if (!days) continue;
     const route = game.routes[pair.routeId];
     const aircraft = game.aircraft[pair.aircraftId];
     if (!route || !aircraft || route.airlineId !== airline.id) continue;
@@ -46,7 +53,7 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
       const f = known.filter((x) => x.pairId === pair.id && x.dir === dir && x.dep <= game.time).at(-1);
       return f ? flightId(f) : undefined;
     };
-    rows.push({ ...common, last: lastOf(0), flight: `${airline.iata} ${pair.flightNumber}`, from: route.originId, to: route.destinationId, dep: times.outDep, arr: times.outArr, days: pair.days, out: true });
+    rows.push({ ...common, last: lastOf(0), flight: `${airline.iata} ${pair.flightNumber}`, from: route.originId, to: route.destinationId, dep: times.outDep, arr: times.outArr, days, out: true });
     rows.push({
       ...common,
       flight: `${airline.iata} ${pair.flightNumber + 1}`,
@@ -56,7 +63,7 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
       dep: back.min,
       // Arrival relative to the return flight's own departure day.
       arr: times.backArr - back.shift * 1440,
-      days: shiftDays(pair.days, back.shift),
+      days: shiftDays(days, back.shift),
       out: false,
     });
   }

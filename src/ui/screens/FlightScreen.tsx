@@ -9,7 +9,7 @@ import {
   knownFlights,
 } from "../../engine/delays";
 import { bookingOf, bucketsOf, limitOf } from "../../engine/bookings";
-import { pairBlocks } from "../../engine/schedule";
+import { pairById, pairBlocks } from "../../engine/schedule";
 import { lineNumber } from "../../engine/occ";
 import type { Airline, CabinClass, GameState, OpsFlight } from "../../engine/state";
 import {
@@ -95,7 +95,7 @@ function upcomingFlight(
   const [pairId, dirText, depText] = id.split("|");
   const dir = Number(dirText) as 0 | 1;
   const dep = Number(depText);
-  const pair = pairId ? game.flights[pairId] : undefined;
+  const pair = pairId ? pairById(game, pairId) : undefined;
   const route = pair ? game.routes[pair.routeId] : undefined;
   const aircraft = pair ? game.aircraft[pair.aircraftId] : undefined;
   if (!pair || !route || !aircraft || !bookingOf(game, pair.id, dir, dep))
@@ -163,7 +163,7 @@ function FlightView({
   const now = game.time;
   const aircraft = game.aircraft[f.aircraftId];
   const type = aircraft ? getAircraftType(aircraft.typeId) : null;
-  const lineAnchor = f.line ?? game.flights[f.pairId]?.aircraftId;
+  const lineAnchor = f.line ?? pairById(game, f.pairId)?.aircraftId;
   const known = now >= f.dep - KNOWN_BEFORE_MIN;
   const departed = f.status !== "cancelled" && now >= f.dep + f.depDelay;
   const landed = departed && now >= f.arr + f.arrDelay;

@@ -56,7 +56,7 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
     const aircraftIds = [...new Set(routes.map((r) => r.aircraftId))];
     return { lines, legs: aircraftIds.map((id) => weeklyLegs(game, world, id)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeKey, world, airlineId, byResult, lastWeek]);
+  }, [routeKey, world, airlineId, byResult, lastWeek, game?.extraFlights, Math.floor((game?.time ?? 0) / 10080)]);
 
   // Today's and yesterday's flights as they really go (delays, diversions, cancellations; Phase 9.1).
   const ops = game?.ops;

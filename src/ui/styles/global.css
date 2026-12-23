@@ -4612,3 +4612,20 @@ button.short-row__line:hover {
 .gantt__trip--odd::after { content: ''; position: absolute; top: 2px; left: 2px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 1.5px var(--bg); pointer-events: none; }
 .schedule__better { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .schedule__option { border-color: var(--green); gap: 6px; }
+
+/* Special days: how busy each day of a holiday or event is (2026-12-23). */
+.busy { margin: 10px 0; }
+.busy__scroll { overflow-x: auto; }
+.busy__days { position: relative; display: flex; gap: 2px; height: 170px; min-width: max-content; }
+.busy__line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-faint); pointer-events: none; }
+.busy__day { flex: 1 0 24px; max-width: 48px; display: flex; flex-direction: column; text-align: center; }
+.busy__plot { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; }
+.busy__bar { width: 70%; border-radius: 4px 4px 0 0; background: var(--text-faint); }
+.busy__day--peak .busy__bar { background: var(--cyan); }
+.busy__day--quiet .busy__bar { background: var(--amber); }
+.busy__value { position: relative; z-index: 1; padding: 0 2px; font-size: 0.7rem; color: var(--text-dim); background: var(--panel); }
+.busy__date { height: 32px; font-size: 0.7rem; line-height: 16px; color: var(--text-dim); }
+.special__list { max-height: 420px; overflow: auto; }
+.special__flights li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 0; }
+.special__time { display: flex; gap: 4px; }
+.special__list td.mono { white-space: nowrap; }

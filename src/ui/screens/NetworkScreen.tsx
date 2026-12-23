@@ -9,6 +9,7 @@ import { conditionsOf } from '../../engine/worldEvents';
 import { faresFreeFrom } from '../../data/eras';
 import { Segmented } from '../components/Segmented';
 import { DeparturesBoard } from '../network/DeparturesBoard';
+import { SpecialDays } from '../network/SpecialDays';
 import { TimelineView } from '../network/TimelineView';
 import { nextSpec, TimetableEditor } from '../network/TimetableEditor';
 import { FaresView } from '../network/FaresView';
@@ -102,7 +103,7 @@ const OLD_TABS: Record<string, [NetworkPage, string?]> = {
   slots: ['rules', 'slots'],
   rights: ['rules', 'rights'],
 };
-type TimetableTab = 'timeline' | 'board';
+type TimetableTab = 'timeline' | 'dates' | 'board';
 type HubTab = 'connections' | 'gates' | 'bases';
 type RulesTab = 'slots' | 'rights' | 'incentives';
 
@@ -233,6 +234,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
             value={timetableTab}
             options={[
               { value: 'timeline', label: t('schedule.tabTimeline') },
+              { value: 'dates', label: t('schedule.tabDates') },
               { value: 'board', label: t('schedule.tabBoard') },
             ]}
             onChange={setTimetableTab}
@@ -240,6 +242,8 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           </div>
           {timetableTab === 'timeline' ? (
             <TimelineView key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
+          ) : timetableTab === 'dates' ? (
+            <SpecialDays key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
           ) : (
             <Panel title={t('timetable.board')} code="FIDS">
               <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />

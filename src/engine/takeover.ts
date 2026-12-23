@@ -38,7 +38,7 @@ import type { Aircraft, GameState, Route } from './state';
 import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { LONG_FLIGHT_MIN, PLANNED_BUFFER_MIN } from '../data/flightTimes';
 import { businessMisfit, goodGround, tripMisfit } from './flightTimes';
-import { DAYS_ALL, hasDay, spreadDays } from './timetable';
+import { dayBit, DAYS_ALL, hasDay, spreadDays, weekdayFactor } from './timetable';
 import { bookCurrencyAt, startingCapital } from './commands';
 import { distanceKm } from './geo';
 import { newFinance } from './operations';
@@ -440,6 +440,22 @@ export const ESTABLISHED_DAYS = 365;
 /** The same number of weekdays, `k` days later. */
 const rotate = (days: number, k: number) => [0, 1, 2, 3, 4, 5, 6].reduce((m, d) => (hasDay(days, d) ? m | (1 << ((d + k) % 7)) : m), 0);
 
+/**
+ * Weekday patterns for a route flying `count` days, best first (2026-12-23): business routes keep Monday to Friday and
+ * leave out Saturday first, holiday routes keep the weekend, and days on which the airline flies less than on others are
+ * preferred (Mondays had twice as many flights as Sundays).
+ */
+export function dayPatterns(count: number, business: number, perDay: readonly number[]): number[] {
+  const spread = spreadDays(count);
+  const all = new Set([0, 1, 2, 3, 4, 5, 6].map((k) => rotate(spread, k)));
+  if (count === 5) all.add(DAYS_ALL & ~dayBit(5) & ~dayBit(6));
+  const mean = perDay.reduce((a, b) => a + b, 0) / 7;
+  const b = Math.min(1, Math.max(0, (business - 0.05) / 0.25));
+  const worth = (d: number) => b * weekdayFactor('business', d) + (1 - b) * weekdayFactor('leisure', d) - (mean ? (0.5 * (perDay[d]! - mean)) / Math.max(4, mean) : 0);
+  const sum = (days: number) => [0, 1, 2, 3, 4, 5, 6].reduce((n, d) => n + (hasDay(days, d) ? worth(d) : 0), 0);
+  return [...all].sort((x, y) => sum(y) - sum(x) || x - y);
+}
+
 interface Unit {
   route: Route;
   dest: Airport;
@@ -587,10 +603,16 @@ export function addNetwork(
   const isLong = (u: Unit) => u.route.distanceKm > 4500 || (u.route.distanceKm > 3000 && (seats(u.dest.id) ?? 0) > 230);
   for (const u of units) u.long = isLong(u);
   units.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || Number(y.business >= BUSINESS_ROUTE) - Number(x.business >= BUSINESS_ROUTE) || y.route.distanceKm - x.route.distanceKm);
+  const perDay = [0, 0, 0, 0, 0, 0, 0];
   for (const u of units) {
     // Routes flying only some days may take other weekdays where the aircraft are free then.
     let placed = false;
-    for (let k = 0; k < (u.days === DAYS_ALL ? 1 : 7) && !placed; k++) placed = placeUnit(world, { ...u, days: rotate(u.days, k) }, lines, specs, seats(u.dest.id), state.time);
+    for (const days of u.days === DAYS_ALL ? [DAYS_ALL] : dayPatterns(countDays(u.days), u.business, perDay)) {
+      placed = placeUnit(world, { ...u, days }, lines, specs, seats(u.dest.id), state.time);
+      if (!placed) continue;
+      if (days !== DAYS_ALL) for (let d = 0; d < 7; d++) if (hasDay(days, d)) perDay[d]!++;
+      break;
+    }
     if (!placed) unplannedFlights += countDays(u.days);
   }
 
@@ -637,7 +659,7 @@ export function addNetwork(
     for (const u of laterUnits) u.long = isLong(u);
     laterUnits.sort((x, y) => Number(y.long) - Number(x.long) || x.rank - y.rank || Number(y.business >= BUSINESS_ROUTE) - Number(x.business >= BUSINESS_ROUTE) || y.route.distanceKm - x.route.distanceKm);
     for (const u of laterUnits) {
-      for (let k = 0; k < (u.days === DAYS_ALL ? 1 : 7); k++) if (placeUnit(world, { ...u, days: rotate(u.days, k) }, otherLines, specs, seats(u.dest.id), otherStart)) break;
+      for (const days of u.days === DAYS_ALL ? [DAYS_ALL] : dayPatterns(countDays(u.days), u.business, perDay)) if (placeUnit(world, { ...u, days }, otherLines, specs, seats(u.dest.id), otherStart)) break;
     }
   }
 
@@ -647,14 +669,19 @@ export function addNetwork(
   const byRoute = new Map(units.map((u) => [u.route.id, u]));
   // The other season's routes join the list only after this: the extra flights below are for this season's rotations.
   units.push(...laterUnits);
+  // Today's airlines stop at their real total (2026-12-23): in winter they park aircraft rather than fly more. Past
+  // years' networks are modelled and thin, so there the fleet decides.
+  const wanted = real.era ? Infinity : units.reduce((n, u) => n + (laterUnits.includes(u) ? 0 : countDays(u.days)), 0);
+  let flown = 0;
+  for (const id of byRoute.keys()) flown += daysOn(id);
   for (const line of [...lines].sort((x, y) => x.hours - y.hours)) {
     const target = WEEKLY_AVAILABLE_HOURS[line.type.category] * IDLE_FILL_SHARE;
     const kind = [...byRoute.values()]
       .filter((u) => u.long === (line.type.category === 'widebody') && !checkRoute(world, line.type, hub, u.dest))
       .sort((x, y) => daysOn(x.route.id) - daysOn(y.route.id) || y.route.distanceKm - x.route.distanceKm);
     for (const u of kind) {
-      while (line.hours < target && daysOn(u.route.id) < 7) {
-        const n = Math.min(7 - daysOn(u.route.id), 3);
+      while (line.hours < target && daysOn(u.route.id) < 7 && flown < wanted) {
+        const n = Math.min(7 - daysOn(u.route.id), 3, wanted - flown);
         if (!placeUnit(world, { ...u, days: spreadDays(n), rank: 9 }, [line], specs, seats(u.dest.id), state.time)) break;
         // A flight of a route that flies all year must also fit the other season's rotation of this aircraft.
         const other = laterUnits.length && allYear.has(u.route.id) ? lineOf.get(line.aircraft.id) : undefined;
@@ -672,6 +699,7 @@ export function addNetwork(
           other.busy.push(...busy);
           other.hours += rt;
         }
+        flown += n;
       }
       if (line.hours >= target) break;
     }

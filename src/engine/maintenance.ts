@@ -49,14 +49,7 @@ import { convert, money } from "./money";
 import { priceLevelAt } from "./era";
 import { random } from "./rng";
 import { addExperience } from "./reputation";
-import {
-  aogCancels,
-  busyIntervals,
-  grounded,
-  pairBlocks,
-  pairDepartureUtc,
-  pairsOfAircraft,
-} from "./schedule";
+import { aogCancels, busyIntervals, grounded, pairBlocks, pairDepartureUtc, pairsOfAircraft, datedPairsOfAircraft } from "./schedule";
 import type {
   Aircraft,
   CheckRecord,
@@ -612,7 +605,7 @@ function hoursFlownOn(
   let minutes = 0;
   // The rotations this aircraft really flew that day (ops control may have given it another one, 2026-12-08).
   for (const pair of linesFlownBy(state, a.id, day).flatMap((id) =>
-    pairsOfAircraft(state, id),
+    datedPairsOfAircraft(state, id),
   )) {
     const route = state.routes[pair.routeId];
     if (
@@ -765,7 +758,7 @@ function rollFailure(state: GameState, world: EngineWorld, a: Aircraft): void {
   const m = a.maint!;
   if (m.aog || grounded(a, state.time)) return;
   const departures: SimTime[] = [];
-  for (const pair of pairsOfAircraft(state, a.id)) {
+  for (const pair of datedPairsOfAircraft(state, a.id)) {
     const route = state.routes[pair.routeId];
     const dep = route ? pairDepartureUtc(world, route, pair, state.time) : null;
     if (dep !== null && dep >= state.time) departures.push(dep);

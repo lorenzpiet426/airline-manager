@@ -19,7 +19,7 @@ export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
  */
 export const OWN_KINDS: ReadonlySet<string> = new Set([
   'fares', 'flightFares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
-  'moveAircraft', 'splitDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
+  'moveAircraft', 'splitDays', 'specialDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
   'financePermits', 'financeRepay',
 ]);
 export const CEO_KINDS: ReadonlySet<string> = new Set([

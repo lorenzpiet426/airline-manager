@@ -56,7 +56,7 @@ import { CABIN_CREW_COST_USD, PILOT_COST_USD, roundTripHours, WEEKLY_AVAILABLE_H
 import { priceLevelAt } from './era';
 import { money } from './money';
 import { random } from './rng';
-import { pairBlocks, pairDepartureUtc } from './schedule';
+import { pairBlocks, pairDepartureUtc, datedPairs } from './schedule';
 import { crewPlan, hotelNightsPerWeek, standbyCrews } from './duty';
 import { HOTEL_NIGHT_USD, STANDBY_DAY_HOURS } from '../data/ftl';
 import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, GameState, Route, StationCrew } from './state';
@@ -950,7 +950,7 @@ function bookCrewCancellations(state: GameState, world: EngineWorld, airline: Ai
   let pax = 0;
   const hub = world.airportById.get(airline.hubId);
   const euCarrier = EU261_COUNTRIES.has(hub?.country ?? '');
-  for (const pair of Object.values(state.flights)) {
+  for (const pair of datedPairs(state)) {
     if (pair.airlineId !== airline.id) continue;
     const route = state.routes[pair.routeId];
     const aircraft = state.aircraft[pair.aircraftId];

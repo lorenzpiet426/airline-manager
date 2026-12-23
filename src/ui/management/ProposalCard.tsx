@@ -71,6 +71,10 @@ export function useProposalText() {
       const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });
     }
+    if (p.kind === 'specialDays') {
+      const parts = [Number(q.extras) ? t('special.extras', { count: Number(q.extras) }) : '', Number(q.rests) ? t('special.rests', { count: Number(q.rests) }) : ''].filter(Boolean);
+      return t('mgmt.proposal.specialDays', { name: t(`special.name.${q.special}`), date: formatGameDate(language, toDate(Number(q.main)), false), changes: parts.join(', '), gain: fmt(Number(q.gainUsd)) });
+    }
     if (p.kind === 'crewReduce') return t('mgmt.proposal.crewReduce', { pilots: Number(q.pilots), cabin: Number(q.cabin), severance: fmt(Number(q.severance)) });
     if (p.kind === 'upgrade') return t('mgmt.proposal.upgrade', { name: t(`upgrade.name.${q.upgrade}`), count: Number(q.count), cost: fmt(Number(q.costUsd)), saves: fmt(Number(q.savesUsd)) });
     if (p.kind === 'refurbish') return t('mgmt.proposal.refurbish', { type: q.type, count: Number(q.count), age: Number(q.age) });

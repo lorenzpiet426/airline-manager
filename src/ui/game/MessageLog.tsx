@@ -152,6 +152,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.modelSwitch', { model: t(`business.model.${p.model}`) });
       case 'leverChanged':
         return t('msg.leverChanged', { levers: String(p.levers).split(',').map((l) => t(`business.lever.${l}`)).join(', ') });
+      case 'extraCancelled':
+        return t('msg.extraCancelled', { ...p, date: formatGameDate(language, toDate(Number(p.at)), false) });
       case 'timetableApplied':
       case 'timetableFailed':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.routes ?? 0) });

@@ -32,6 +32,7 @@ import { lfClass } from '../network/lfClass';
 import { signedPercent } from '../network/RouteList';
 import { routeLoad, routeResult } from '../network/routeFilters';
 import { RouteService } from '../network/RouteService';
+import { PlannedDates } from '../network/SpecialDays';
 import { RouteTrend } from '../network/RouteTrend';
 import { seasonText } from '../network/SeasonPicker';
 import { FlightTable } from './FlightScreen';
@@ -221,6 +222,12 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
               </tbody>
             </table>
           </div>
+          {(pairsOfRoute(game, route.id).some((p) => p.off?.length) || Object.values(game.extraFlights ?? {}).some((x) => x.routeId === route.id)) && (
+            <>
+              <h3 className="small">{t('special.planned')}</h3>
+              <PlannedDates game={game} airline={airline} code={code} routeId={route.id} />
+            </>
+          )}
           <p className="small muted">{t('detail.timetableNote')}</p>
         </Panel>
 

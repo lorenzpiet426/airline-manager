@@ -53,13 +53,7 @@ import { bookPnl } from "./fleet";
 import { distanceKm } from "./geo";
 import { money } from "./money";
 import { addExperience } from "./reputation";
-import {
-  aogCancels,
-  grounded,
-  pairBlocks,
-  pairDepartureUtc,
-  pairsOfAircraft,
-} from "./schedule";
+import { aogCancels, grounded, pairBlocks, pairDepartureUtc, datedPairsOfAircraft, pairById } from "./schedule";
 import {
   freeForSwap,
   lineDay,
@@ -120,7 +114,7 @@ function cancelReason(
   tail: string | null,
 ): string | null {
   const route = state.routes[routeId]!;
-  const pair = state.flights[pairId]!;
+  const pair = pairById(state, pairId)!;
   // Ops control found no aircraft for the rotation (2026-12-08): the reason its own aircraft is out.
   if (tail === null)
     return lineDay(state, pair.aircraftId, time)?.reason ?? "noAircraft";
@@ -197,7 +191,7 @@ function simulateAirline(
     if (a.airlineId !== airline.id || a.status !== "active") continue;
     const turn = minTurn(state, airline.id, getAircraftType(a.typeId).category);
     const legs: OpsFlight[] = [];
-    for (const pair of pairsOfAircraft(state, a.id)) {
+    for (const pair of datedPairsOfAircraft(state, a.id)) {
       const route = state.routes[pair.routeId];
       if (!route || charterOff(state, route, day)) continue;
       const dep = pairDepartureUtc(world, route, pair, day);

@@ -127,7 +127,7 @@ export function WeekAheadPanel({ game, airline }: { game: GameState; airline: Ai
           {items.map((x, i) => (
             <li key={`${x.key}${i}`} className="small">
               <span className="mono">{day(x.at)}</span> ·{' '}
-              {t(`weekOps.ahead.${x.key}`, {
+              {x.key === 'dates' ? [Number(x.params.extras) ? t('special.extras', { count: Number(x.params.extras) }) : '', Number(x.params.rests) ? t('special.rests', { count: Number(x.params.rests) }) : ''].filter(Boolean).join(', ') : t(`weekOps.ahead.${x.key}`, {
                 ...x.params,
                 ...(x.params.kind ? { kind: t(`charter.kind.${x.params.kind}`) } : {}),
                 ...(x.params.group ? { group: t(`overview.group.${x.params.group}`) } : {}),
