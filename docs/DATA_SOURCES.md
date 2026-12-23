@@ -2974,6 +2974,17 @@ Austrian takeover, 3 May 2027, before → after, first three weeks of the same g
 (May is a strong month). Turnarounds with less than 10 spare minutes 73 → 33 %; business flights leaving 06:00–08:00 15 of 105 → 46 of 120.
 The world check (44 airlines) and the calibration tests hold unchanged with rivals on the new times.
 
+## Season planning and changed flights (2026-12-23)
+Calendar: simplified from IATA's calendar of coordination activities (initial slot submissions about five and a half months before a season,
+initial coordination some three weeks later); ticket sales open 120 days ahead, as far as the game sells. Modelled: chance of a slot at a full
+hour (0.35 newcomers, 0.1 others, as in the slot model), another time offered within 3 hours, ≈ €12 to inform and rebook a passenger, 5 % + 10 % per
+hour moved (at most half) take their money back. Compensation: EU 261/2004 for flights cancelled, or moved more than an hour earlier, at less than
+14 days' notice, not when the replacement leaves within two hours. Nothing here is copied from a dataset.
+
+Check (Austrian with heads of network, HR and revenue, 30 Aug 2027 – 24 Apr 2028, two random worlds, before → after): passengers 8.35 → 8.39 m
+and 8.20 → 8.39 m, costs of disruption €75 → 74 m and €76 → 75 m. The final cash differs a lot (€203 → 30 m, €35 → 76 m) because the runs
+draw different fuel prices.
+
 ## Flights that vary by day (2026-12-23)
 
 **Dates.** Easter, Ascension Day and Whitsun are computed (Gregorian Easter rule); Thanksgiving, Golden Weeks, Obon and the

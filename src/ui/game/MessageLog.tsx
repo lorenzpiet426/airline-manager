@@ -154,6 +154,15 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.leverChanged', { levers: String(p.levers).split(',').map((l) => t(`business.lever.${l}`)).join(', ') });
       case 'extraCancelled':
         return t('msg.extraCancelled', { ...p, date: formatGameDate(language, toDate(Number(p.at)), false) });
+      // Season planning and changed flights (2026-12-23).
+      case 'scheduleChanged':
+        return t('msg.scheduleChanged', { count: Number(p.flights), pax: formatNumber(language, Number(p.pax)), refunded: formatNumber(language, Number(p.refunded)), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
+      case 'seasonSubmitted':
+        return t('msg.seasonSubmitted', { season: p.season, count: Number(p.routes), date: formatGameDate(language, toDate(Number(p.at)), false) });
+      case 'seasonAnswers':
+        return t(Number(p.offered) || Number(p.refused) ? 'msg.seasonAnswersMixed' : 'msg.seasonAnswers', p);
+      case 'seasonOnSale':
+        return t('msg.seasonOnSale', { season: p.season, count: Number(p.routes), date: formatGameDate(language, toDate(Number(p.start)), false) });
       case 'timetableApplied':
       case 'timetableFailed':
         return t(`msg.${m.kind}`, { ...p, count: Number(p.routes ?? 0) });

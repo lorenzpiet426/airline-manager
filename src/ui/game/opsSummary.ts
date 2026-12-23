@@ -1,6 +1,7 @@
 // The Ops screen's overview: what needs the player's attention, and the key numbers of money, today's operation, the
 // network and the fleet and people — worked out from the game state so the Ops screen shows the important things of
 // every other screen in one place.
+import { planOf, seasonCode, seasonDates, seasonsOpen } from '../../engine/seasonPlan';
 import { acmiContractOf, isCargoKind } from '../../engine/charter';
 import { ON_TIME_MIN } from '../../data/delays';
 import { crewShortages } from '../../engine/crews';
@@ -92,6 +93,14 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (idle) add('caution', 'idle', { count: idle }, 'fleet', { show: 'idle' });
   const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !pairsOfAircraft(game, a.id).length).length;
   if (arriving) add('info', 'arriving', { count: arriving }, 'fleet', { show: 'coming' });
+  // The next season (2026-12-23): slot requests are due soon and nothing is planned; airports answered.
+  if (game.options.scheduling === 'detailed' && Object.values(game.flights).some((p) => p.airlineId === airline.id)) {
+    const start = seasonsOpen(game.time).at(-1)!;
+    const plan = planOf(airline, start);
+    const { deadline } = seasonDates(start);
+    if (!plan && deadline > game.time && deadline - game.time <= 21 * DAY) add('info', 'seasonDeadline', { season: seasonCode(start), count: Math.ceil((deadline - game.time) / DAY) }, 'timetable', { tab: 'season' });
+    if (plan?.answeredAt !== undefined && plan.publishedAt === undefined && plan.answers?.length) add('caution', 'seasonAnswers', { season: seasonCode(start), count: plan.answers.length }, 'timetable', { tab: 'season' });
+  }
   // Network: routes that lost money last week.
   if (week) {
     // Charter flights are paid by contract and freighters have their own screen, so the count fits the Routes screen.

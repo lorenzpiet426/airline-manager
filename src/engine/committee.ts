@@ -20,7 +20,8 @@ import { dueOf } from './maintenance';
 import { headsOf } from './managers';
 import { TREASURY } from '../data/managers';
 import { cashAfter, cashMonths, monthlyCash } from './treasury';
-import { aircraftHours, pairsOfAircraft } from './schedule';
+import { aircraftHours, futureTimetables, pairsOfAircraft } from './schedule';
+import { seasonCode } from './seasonPlan';
 import type { Airline, GameState, Manager, MeetingItem, MeetingReport, Opinion, PackagePart } from './state';
 import { MINUTES_PER_DAY, type SimTime } from './time';
 import type { EngineWorld } from './world';
@@ -288,7 +289,7 @@ export function plan(state: GameState, airline: Airline, days = 92): { at: SimTi
     if (a.maint?.plan && a.maint.plan.start < until) out.push({ at: a.maint.plan.start, key: 'check', params: { registration: a.registration, check: a.maint.plan.kind } });
     if (a.lease && a.lease.endAt > state.time && a.lease.endAt < until) out.push({ at: a.lease.endAt, key: 'leaseEnd', params: { registration: a.registration } });
   }
-  for (const t of airline.plannedTimetables ?? []) if (t.at < until) out.push({ at: t.at, key: 'timetable', params: { label: t.label, count: t.routes.length } });
+  for (const t of futureTimetables(airline)) if (t.at < until) out.push({ at: t.at, key: 'timetable', params: { label: t.label || seasonCode(t.at), count: t.routes.length } });
   for (const c of Object.values(state.charter?.contracts ?? {})) if (c.airlineId === airline.id && c.status === 'upcoming' && c.from < until) out.push({ at: c.from, key: 'charter', params: { kind: c.kind } });
   return out.sort((x, y) => x.at - y.at).slice(0, 12);
 }

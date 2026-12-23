@@ -72,13 +72,13 @@ describe('network planning packages', () => {
     const later = specsOf(state, malaga.id).map((s) => ({ ...s, dep: 6 * 60 + 30 }));
     expect(applyCommand(state, world, { type: 'UpdateTimetable', airlineId, payload: { routes: [{ routeId: malaga.id, flights: later }], effectiveAt: season, label: 'VIE' } }).ok).toBe(true);
     expect(pairsOfRoute(state, malaga.id)[0]!.dep).toBe(7 * 60);
-    expect(a().plannedTimetables).toHaveLength(1);
+    expect(Object.keys(a().seasonPlans![0]!.routes)).toEqual([malaga.id]);
     advance(state, world, season + DAY);
     const msgs = state.messages.filter((m) => m.kind === 'timetableApplied' || m.kind === 'timetableFailed').map((m) => m.kind);
     expect(msgs).toEqual(['timetableApplied']);
     expect(pairsOfRoute(state, malaga.id)[0]!.dep).toBe(6 * 60 + 30);
     expect(state.messages.some((m) => m.kind === 'timetableApplied')).toBe(true);
-    expect(a().plannedTimetables).toHaveLength(0);
+    expect(a().seasonPlans).toBeUndefined();
   }, slow(240_000));
 
   it('the planner tries times, other days, other aircraft and more flights, with a preview of each', () => {

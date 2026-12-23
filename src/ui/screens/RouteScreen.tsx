@@ -109,11 +109,17 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
           </p>
           <p className="chip-row">
             {character && <span className={`chip tmix__chip tmix__chip--${character}`}>{t(`mix.character.${character}`)}</span>}
+            {route.closesAt !== undefined && <span className="chip chip--caution">{t('seasonPlan.closes', { date: date(route.closesAt) })}</span>}
             {outOfSeason(route, game.time) ? (
               <span className="chip chip--caution">{t('season.restingUntil', { date: date(nextPeriod(route.season, game.time)?.[0] ?? game.time) })}</span>
             ) : (
               route.season && <span className="chip chip--normal">{seasonText(t, language, route.season)}</span>
             )}
+            {(airline.seasonPlans ?? []).filter((p) => p.publishedAt !== undefined && p.routes[route.id]).map((p) => (
+              <a key={p.start} className="chip chip--planned" href={hrefFor('timetable', { tab: 'season' })}>
+                {t('seasonPlan.chip', { date: date(p.start) })}
+              </a>
+            ))}
             {route.service && <span className="chip chip--planned">{t('routeService.chip')}</span>}
           </p>
         </div>

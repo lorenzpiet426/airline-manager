@@ -273,7 +273,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
 }
 
 /** A timetable package's preview: every flight that changes (time, days 1–7, aircraft) before and after. */
-function ChangesTable({ changes }: { changes: TimetableChangeView[] }) {
+export function ChangesTable({ changes }: { changes: TimetableChangeView[] }) {
   const { t } = useTranslation();
   return (
     <div className="table-scroll">

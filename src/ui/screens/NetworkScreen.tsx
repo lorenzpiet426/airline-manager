@@ -1,4 +1,7 @@
 import { SubfleetTable } from '../game/OccPanel';
+import { CHANGE } from '../../data/seasonPlan';
+import { priceLevelAt } from '../../engine/era';
+import { closingCost } from '../../engine/seasonPlan';
 import { Waterfall } from '../charts/Bars';
 import { FlightShare } from '../network/FlightShare';
 import { RouteList, signedPercent as signed } from '../network/RouteList';
@@ -9,6 +12,7 @@ import { conditionsOf } from '../../engine/worldEvents';
 import { faresFreeFrom } from '../../data/eras';
 import { Segmented } from '../components/Segmented';
 import { DeparturesBoard } from '../network/DeparturesBoard';
+import { SeasonView } from '../network/SeasonView';
 import { SpecialDays } from '../network/SpecialDays';
 import { TimelineView } from '../network/TimelineView';
 import { nextSpec, TimetableEditor } from '../network/TimetableEditor';
@@ -72,7 +76,7 @@ import { addMix, emptyMix, } from '../../engine/travellerMix';
 import { TravellerMixBar } from '../components/TravellerMixBar';
 import { RichText } from '../help/Term';
 import { CLASSES, classFareRatio, DEFAULT_CLASS_FARES, haul } from '../../engine/cabins';
-import { fromDate, toDate } from '../../engine/time';
+import { fromDate, startOfDay, toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
@@ -103,7 +107,7 @@ const OLD_TABS: Record<string, [NetworkPage, string?]> = {
   slots: ['rules', 'slots'],
   rights: ['rules', 'rights'],
 };
-type TimetableTab = 'timeline' | 'dates' | 'board';
+type TimetableTab = 'timeline' | 'season' | 'dates' | 'board';
 type HubTab = 'connections' | 'gates' | 'bases';
 type RulesTab = 'slots' | 'rights' | 'incentives';
 
@@ -124,6 +128,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
   const [hubTab, setHubTab] = useState<HubTab>('connections');
   const [rulesTab, setRulesTab] = useState<RulesTab>('slots');
   useEffect(() => {
+    if (page === 'timetable' && (wanted === 'timeline' || wanted === 'season' || wanted === 'dates' || wanted === 'board')) setTimetableTab(wanted);
     if (page === 'hub' && (wanted === 'connections' || wanted === 'gates' || wanted === 'bases')) setHubTab(wanted);
     if (page === 'rules' && (wanted === 'slots' || wanted === 'rights' || wanted === 'incentives')) setRulesTab(wanted);
   }, [page, wanted]);
@@ -234,6 +239,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
             value={timetableTab}
             options={[
               { value: 'timeline', label: t('schedule.tabTimeline') },
+              { value: 'season', label: t('seasonPlan.tab') },
               { value: 'dates', label: t('schedule.tabDates') },
               { value: 'board', label: t('schedule.tabBoard') },
             ]}
@@ -242,6 +248,8 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           </div>
           {timetableTab === 'timeline' ? (
             <TimelineView key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
+          ) : timetableTab === 'season' ? (
+            <SeasonView key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
           ) : timetableTab === 'dates' ? (
             <SpecialDays key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
           ) : (
@@ -496,12 +504,21 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     setRequested(true);
   };
 
-  const close = async () => {
+  const close = async (at?: number | null) => {
     if (!route) return;
+    // Announced ahead (2026-12-23): sold tickets are refunded, nobody is owed compensation; null = fly on after all.
+    if (at !== undefined) {
+      const r = await sendCommand({ type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id, at } });
+      if (r.ok) onDone();
+      else setError(r.error);
+      return;
+    }
     // Leaving a deal early costs a payback (airport incentives, 2026-12-13).
     const owed = (airline.incentives?.contracts ?? []).filter((c) => c.routeId === route.id).reduce((n, c) => n + paybackUsd(c, game.time), 0);
     const text = owed > 0 ? `${t('network.closeConfirm')} ${t('incentives.closeWarning', { amount: formatMoney(language, convert(money(owed, 'USD'), airline.currency, game.fx), false) })}` : t('network.closeConfirm');
-    if (!window.confirm(text)) return;
+    const lost = engineWorld ? closingCost(game, engineWorld, route, startOfDay(game.time)) : { pax: 0, eur: 0 };
+    const amount = formatMoney(language, convert(money(Math.round(lost.eur * priceLevelAt(game.time)), 'EUR'), airline.currency, game.fx), false);
+    if (!window.confirm(lost.pax >= 1 ? `${text} ${t('seasonPlan.closeBooked', { count: Math.round(lost.pax), amount })}` : text)) return;
     await sendCommand({ type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id } });
     onDone(true);
   };
@@ -864,6 +881,15 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
       )}
 
       <div className="newgame__actions">
+        {route && !route.charter && (route.closesAt === undefined ? (
+          <button type="button" className="button" onClick={() => void close(startOfDay(game.time) + CHANGE.announceDays * 1440)}>
+            {t('seasonPlan.closeFrom', { date: formatGameDate(language, toDate(startOfDay(game.time) + CHANGE.announceDays * 1440), false) })}
+          </button>
+        ) : (
+          <button type="button" className="button" onClick={() => void close(null)}>
+            {t('seasonPlan.keepRoute')}
+          </button>
+        ))}
         {route && (
           <button type="button" className="button button--danger" onClick={() => void close()}>
             {t('network.close')}

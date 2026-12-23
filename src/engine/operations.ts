@@ -22,6 +22,7 @@ import { crewDailyStep, crewPayPerDayUsd, ensureCrew } from './crews';
 import { ensureLabour, labourDailyStep } from './unions';
 import { ensureMgmt, managersDailyStep } from './managers';
 import { datesDailyStep, extraCrewUsd } from './dateFlights';
+import { seasonPlanDailyStep } from './seasonPlan';
 import { opsDailyStep } from './delays';
 import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
@@ -174,7 +175,11 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // Alliance review, joining, fees, partners (Phase 11.1).
   alliancesDailyStep(state, world);
   // Timetable packages approved for a later day (the next season, network planning).
+  // (First the old season's slots are settled: unused ones go back, before the new timetable takes its own.)
+  if (isSeasonStart(state.time)) seasonChange(state, world);
   plannedTimetablesDailyStep(state, world);
+  // The next season: slot deadline, answers, tickets on sale, first day (2026-12-23).
+  seasonPlanDailyStep(state, world);
   // Business model lever changes taking effect (Phase 11.2).
   businessDailyStep(state);
   // Own subsidiaries: certificates arriving, the parent's support (Phase 11.3).
@@ -192,7 +197,6 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
     loyaltyWeeklyStep(state);
   }
   // A new IATA season: use it or lose it, and the slots asked for.
-  if (isSeasonStart(state.time)) seasonChange(state, world);
   if (startOfMonth(state.time) === state.time) {
     // Hardcore: corporate tax on the year's profit so far, booked into the month that just ended (Phase 12.4).
     taxMonthEnd(state, world);

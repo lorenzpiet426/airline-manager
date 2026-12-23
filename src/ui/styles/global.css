@@ -4629,3 +4629,24 @@ button.short-row__line:hover {
 .special__flights li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 4px 0; }
 .special__time { display: flex; gap: 4px; }
 .special__list td.mono { white-space: nowrap; }
+
+/* Season planning (2026-12-23) */
+.season-steps { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.season-steps__step { border-top: 3px solid var(--line); padding-top: 8px; display: grid; gap: 2px; align-content: start; font-size: 0.85rem; color: var(--text-dim); }
+.season-steps__step--done { border-color: var(--green); }
+.season-steps__step--next { border-color: var(--cyan); color: var(--text); }
+.season-steps__date { font-size: 0.8rem; }
+.season-idea { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; display: grid; gap: 8px; }
+.season-changes { width: auto; }
+.season-changes td { white-space: nowrap; }
+@media (max-width: 700px) {
+  .season-steps { grid-template-columns: 1fr; gap: 0; }
+  .season-steps__step { border-width: 0 0 0 3px; border-left-style: solid; padding: 6px 0 6px 10px; grid-template-columns: 7rem 1fr; }
+  /* Before and after below each other, so both are on screen. */
+  .season-changes, .season-changes tbody { display: block; }
+  .season-changes thead { display: none; }
+  .season-changes tr { display: grid; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .season-changes td { display: block; border: 0; padding: 2px 0; }
+  .season-changes td:nth-child(2) { color: var(--text-dim); }
+  .season-changes td:nth-child(3)::before { content: '→ '; color: var(--cyan); }
+}

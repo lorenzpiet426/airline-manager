@@ -127,7 +127,9 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
               title={`${code(r.originId)}–${code(r.destinationId)}`}
               sub={`${city(r.destinationId)} · ${airline.iata} ${r.flightNumber}`}
               chips={
-                resting ? (
+                r.closesAt !== undefined ? (
+                  <span className="chip chip--caution">{t('seasonPlan.closes', { date: formatGameDate(language, toDate(r.closesAt), false) })}</span>
+                ) : resting ? (
                   <span className="chip chip--caution">{t('season.restingUntil', { date: formatGameDate(language, toDate(nextPeriod(r.season, game.time)?.[0] ?? game.time), false) })}</span>
                 ) : r.season ? (
                   <span className="chip chip--normal">{seasonText(t, language, r.season)}</span>

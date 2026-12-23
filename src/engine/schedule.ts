@@ -20,7 +20,7 @@ import { distanceKm } from './geo';
 import type { Airport } from '../data/types';
 import { nextId } from './core';
 import { checkRoute, roundTripHours, type RouteProblem, WEEKLY_AVAILABLE_HOURS, type PlannedFlight } from './economics';
-import type { Aircraft, ExtraFlight, FlightPair, GameState, Route, RouteSeason } from './state';
+import type { Aircraft, Airline, ExtraFlight, FlightPair, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_DAY, MINUTES_PER_WEEK, startOfDay, utcOffsetMin, weekdayOf, yearOf, type SimTime } from './time';
 import { blockMinutes, dayBit, dayCount, DAYS_ALL, hasDay, shiftDays, wrapDay } from './timetable';
 import type { EngineWorld } from './world';
@@ -29,6 +29,8 @@ import type { EngineWorld } from './world';
 export interface FlightSpec {
   /** Existing pair being changed (keeps its flight number). */
   id?: string;
+  /** With an id not in the timetable yet: a flight of the season plan already sold under this number. */
+  flightNumber?: number;
   aircraftId: string;
   /** Outbound departure, minutes after midnight hub local time (multiple of 5). */
   dep: number;
@@ -63,6 +65,14 @@ export const pairsOfRoute = (state: GameState, routeId: string) =>
   Object.values(state.flights)
     .filter((p) => p.routeId === routeId)
     .sort((a, b) => a.dep - b.dep || a.flightNumber - b.flightNumber);
+
+/** Timetables planned for a later day: the season plan once handed in, and packages approved earlier. */
+export function futureTimetables(airline: Airline): { at: SimTime; label: string; routes: { routeId: string; flights: FlightSpec[] }[] }[] {
+  const season = (airline.seasonPlans ?? [])
+    .filter((s) => s.submittedAt !== undefined || s.publishedAt !== undefined)
+    .map((s) => ({ at: s.start, label: '', routes: Object.entries(s.routes).map(([routeId, flights]) => ({ routeId, flights })) }));
+  return [...(airline.plannedTimetables ?? []), ...season];
+}
 
 // Single dates (2026-12-23): extra flights fly once, regular ones can rest on some days. Code that plays or books one
 // day uses the `dated…` lists; the weekly timetable's planners never see extra flights.
@@ -361,6 +371,12 @@ export function setRoutePairs(state: GameState, route: Route, specs: readonly Fl
   const numbered = new Set(Object.values(state.flights).filter((p) => p.routeId === route.id).map((p) => p.flightNumber));
   for (const spec of specs) {
     if (spec.id && old.has(spec.id)) continue;
+    if (spec.id && spec.flightNumber && !state.flights[spec.id]) {
+      const free = !Object.values(state.flights).some((p) => p.airlineId === route.airlineId && p.flightNumber === spec.flightNumber);
+      numbered.add(spec.flightNumber);
+      add(spec, spec.id, free ? spec.flightNumber : freeFlightNumber(state, route.airlineId, route.flightNumber + 2));
+      continue;
+    }
     const flightNumber = numbered.has(route.flightNumber) ? freeFlightNumber(state, route.airlineId, route.flightNumber + 2) : route.flightNumber;
     numbered.add(flightNumber);
     add(spec, nextId(state, 'F'), flightNumber);

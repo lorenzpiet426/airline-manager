@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { clashesWithPlan, planPackage, planSeason, publishSeason, rebook, seasonsOpen, settleChanges } from './seasonPlan';
 import { applyDates, type DateChange, type DateError } from './dateFlights';
 import { setExtra, setGround, setOnboard, setRouteService, setService } from './onboard';
 import { fitUpgrade } from './upgrades';
@@ -17,7 +18,7 @@ import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, refurbishCabin, re
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
-import type { AircraftPlan, CrewRole, LoungeQuality } from './state';
+import type { AircraftPlan, Airline, CrewRole, FlightPair, LoungeQuality } from './state';
 import { askManagers, type AskIdea } from './askManagers';
 import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from './bookings';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
@@ -157,7 +158,8 @@ export interface AskIncentive {
 export interface CloseRoute {
   type: 'CloseRoute';
   airlineId: string;
-  payload: { routeId: string };
+  /** at: the first day without flights (announced ahead: nobody is owed compensation); null = keep the route after all. */
+  payload: { routeId: string; at?: SimTime | null };
 }
 
 /** Switches the game from Simple to Detailed scheduling (one way: the timetable is kept and becomes editable). */
@@ -570,6 +572,18 @@ export interface SetDates {
   airlineId: string;
   payload: DateChange;
 }
+/** The next season's timetable (2026-12-23): put routes' new flights into the plan, or put the plan on sale. */
+export interface PlanSeason {
+  type: 'PlanSeason';
+  airlineId: string;
+  /** start: the season's first day (else the latest open for planning). */
+  payload: { routes: { routeId: string; flights: FlightSpec[] }[]; start?: SimTime };
+}
+export interface PublishSeason {
+  type: 'PublishSeason';
+  airlineId: string;
+  payload: { start?: SimTime };
+}
 export interface AnswerBid {
   type: 'AnswerBid';
   airlineId: string;
@@ -709,7 +723,7 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -720,6 +734,8 @@ export function fareRange(state: GameState, from: { country: string }, to: { cou
 export const MAX_FREQUENCY = 84;
 
 export type CommandError =
+  | 'noSeasonPlan'
+  | 'seasonClash'
   | DateError
   | 'dismissed'
   | 'airportUnknown'
@@ -868,6 +884,12 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   if (shortfall) return undo({ ok: false, error: 'noSlot', slots: shortfall });
   // Enough gates at the hub for the busiest moment (remote stands are rented as needed, Phase 7.3).
   if (!ensureGates(state, world, airlineId)) return undo(fail('noGate'));
+  if (airline && state.options.scheduling === 'detailed') {
+    const touched = changedRoutes(state, airline, before);
+    if (clashesWithPlan(state, world, airline, touched)) return undo({ ok: false, error: 'seasonClash' });
+  }
+  // Tickets already sold for flights that changed (2026-12-23): moved, refunded, paid for.
+  if (airline && state.bookings && state.options.scheduling === 'detailed') changedTickets(state, world, airline, before);
   // The HR department starts hiring for the new flights at once (Phase 8.1).
   ensureCrew(state, world);
   if (airline?.crew?.auto) planCrew(state, world, airlineId);
@@ -1049,8 +1071,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (effectiveAt !== undefined && effectiveAt > state.time) {
         if (routes.some((r) => state.routes[r.routeId]?.airlineId !== airline.id)) return fail('routeUnknown');
         if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
-        (airline.plannedTimetables ??= []).push({ at: effectiveAt, routes, label: label ?? '', ...(historic ? { historic } : {}) });
-        return { ok: true };
+        // For the next season: into the season plan (2026-12-23).
+        if (seasonsOpen(state.time).includes(effectiveAt)) return planSeason(state, world, airline.id, routes, historic, effectiveAt);
+        return planPackage(state, world, airline.id, { at: effectiveAt, routes, label: label ?? '', ...(historic ? { historic } : {}) });
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
       return stamp(
@@ -1065,6 +1088,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         false,
       );
     }
+    case 'PlanSeason':
+      return planSeason(state, world, command.airlineId, command.payload.routes, false, command.payload.start);
+    case 'PublishSeason':
+      return publishSeason(state, world, command.airlineId, command.payload.start);
     case 'SetDates': {
       const error = applyDates(state, world, command.airlineId, command.payload);
       return error ? fail(error) : { ok: true };
@@ -1489,6 +1516,19 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       return { ok: true };
     case 'CloseRoute':
       if (state.routes[command.payload.routeId]?.charter) return fail('charterRoute');
+      if (command.payload.at !== undefined) {
+        const { routeId, at } = command.payload;
+        const route = state.routes[routeId];
+        const airline = state.airlines[command.airlineId];
+        if (!route || !airline || route.airlineId !== airline.id) return fail('routeUnknown');
+        if (at === null) delete route.closesAt;
+        else if (at <= state.time) return fail('dateInvalid');
+        else {
+          route.closesAt = at;
+          settleChanges(state, world, airline, rebook(state, world, airline, [routeId]));
+        }
+        return { ok: true };
+      }
       {
         const closed = closeRoute(state, world, command.airlineId, command.payload.routeId);
         // Leaving early: deals are paid back for the years not flown (2026-12-13).
@@ -1827,6 +1867,26 @@ function updateRoute(state: GameState, world: EngineWorld, airlineId: string, p:
   return { ok: true, id: route.id };
 }
 
+/** Routes of the airline whose flights aren't what they were (new ones included). */
+function changedRoutes(state: GameState, airline: Airline, was: Pick<GameState, 'flights' | 'routes'>): Set<string> {
+  const before = was.flights;
+  const now = state.flights;
+  const changed = new Set<string>();
+  const key = (p: FlightPair | undefined) => (p ? `${p.dep}|${p.days}|${p.groundMin}|${p.aircraftId}` : '');
+  for (const id of new Set([...Object.keys(before), ...Object.keys(now)])) {
+    const p = now[id] ?? before[id]!;
+    if (p.airlineId === airline.id && key(before[id]) !== key(now[id])) changed.add(p.routeId);
+  }
+  // A route made seasonal (or all-year) doesn't fly on the days it did.
+  for (const r of Object.values(state.routes)) if (r.airlineId === airline.id && was.routes[r.id] && JSON.stringify(r.season) !== JSON.stringify(was.routes[r.id]!.season)) changed.add(r.id);
+  return changed;
+}
+/** Moves the tickets of every flight that isn't where it was. */
+function changedTickets(state: GameState, world: EngineWorld, airline: Airline, before: Pick<GameState, 'flights' | 'routes'>): void {
+  const changed = changedRoutes(state, airline, before);
+  if (changed.size) settleChanges(state, world, airline, rebook(state, world, airline, [...changed]));
+}
+
 function closeRoute(state: GameState, world: EngineWorld, airlineId: string, routeId: string): CommandResult {
   const route = state.routes[routeId];
   if (!route || route.airlineId !== airlineId) return fail('routeUnknown');
@@ -1835,6 +1895,7 @@ function closeRoute(state: GameState, world: EngineWorld, airlineId: string, rou
   for (const pair of pairsOfRoute(state, routeId)) delete state.flights[pair.id];
   if (state.options.scheduling === 'simple') for (const id of aircraftIds) autoPlanAircraft(state, world, id);
   const airline = state.airlines[airlineId]!;
+  if (state.bookings) settleChanges(state, world, airline, rebook(state, world, airline, [routeId]));
   const to = world.airportById.get(route.destinationId);
   postMessage(state, {
     airlineId,

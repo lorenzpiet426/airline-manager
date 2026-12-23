@@ -5,6 +5,8 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { CHANGE } from '../data/seasonPlan';
+import { beforeSeason, seasonToPlan } from './seasonPlan';
 import { changeOf, suggestDates } from './dateFlights';
 import { specialPeriods } from './specialDays';
 import { charterReview } from './charterSales';
@@ -84,7 +86,7 @@ import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE,
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
 import { FLEET_PLAN } from '../data/fleetPlanning';
-import { daysText, hhmm, preview, routeOptions, seasonAhead, waveRebuild, seasonSchedule, type PlanOption } from './networkPlanning';
+import { daysText, hhmm, preview, routeOptions, waveRebuild, draftSeason, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { upgradeReview } from './upgrades';
 import { loyaltyPull } from './loyalty';
@@ -661,6 +663,8 @@ export function troubled(state: GameState, airline: Airline, routeId: string): b
  * re-timing the founders' new routes days after they opened.
  */
 export function protectedRoute(state: GameState, airline: Airline, route: Route, what: 'timetable' | 'fares', at = state.time): boolean {
+  // A closing or another timetable is already announced (2026-12-23).
+  if (route.closesAt !== undefined || (what === 'timetable' && airline.plannedTimetables?.some((p) => p.routes.some((r) => r.routeId === route.id)))) return true;
   const last = (what === 'fares' ? route.faresAt : route.decidedAt) ?? 0;
   if (!last) return false;
   if (at - last < SEE_WEEKS * WEEK) return true;
@@ -928,6 +932,21 @@ function recentLoad(state: GameState, airline: Airline, routeId: string, weeks: 
  * flights, bigger aircraft — judged for the whole station with the head's error by skill. Before each season they also
  * rebuild the flights around the hub's waves; that package takes effect on the season's first day.
  */
+/** Real airlines announce cuts, moved flights and closed routes: with more than 14 days' notice nobody is owed
+ * compensation (2026-12-23). Added flights and other aircraft at the same times need none. */
+const noticeDate = (state: GameState): SimTime => startOfDay(state.time) + CHANGE.announceDays * MINUTES_PER_DAY;
+function notice(state: GameState, pkg: PlanOption['pkg'], airline: Airline): { effectiveAt?: SimTime; label?: string } {
+  const moved = [...pkg].some(([routeId, flights]) =>
+    pairsOfRoute(state, routeId).some((p) => {
+      const same = flights.filter((f) => f.dep === p.dep && Math.abs(f.groundMin - p.groundMin) <= 15).reduce((d, f) => d | f.days, 0);
+      return (p.days & ~same) !== 0;
+    }),
+  );
+  if (!moved) return {};
+  const first = state.routes[[...pkg.keys()][0]!]!;
+  return { effectiveAt: noticeDate(state), label: `${airline.iata} ${first.flightNumber}${pkg.size > 1 ? ' …' : ''}` };
+}
+
 function timetableReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   if (state.options.scheduling !== 'detailed') return;
   const mg = airline.mgmt!;
@@ -962,48 +981,52 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
         kind: o.kind,
         target: pick.target,
         params: o.params,
-        command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: [...o.pkg].map(([routeId, flights]) => ({ routeId, flights })) } },
+        command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: [...o.pkg].map(([routeId, flights]) => ({ routeId, flights })), ...notice(state, o.pkg, airline) } },
         forecastUsd: Math.round(pick.est),
         actualUsd: Math.round(o.gain),
         changes: preview(state, world, airline, o.pkg),
+        ...(({ effectiveAt }) => (effectiveAt ? { effectiveAt } : {}))(notice(state, o.pkg, airline)),
         memo: { low: Math.round(pick.est - spread), high: Math.round(pick.est + spread), cashNowUsd: 0, startAt: state.time, facts: { flightsChanged: preview(state, world, airline, o.pkg).length } },
       });
     }
     proposeChoice(state, world, airline, 'network', m, ideas, true);
   }
   // Before the next season: a rebuild of the hub's flights around its waves (once per season and station).
-  const season = seasonAhead(state.time);
-  if (season) {
+  const season = seasonToPlan(state.time);
+  if (season - state.time > 2 * MINUTES_PER_DAY) {
+    // Planned from the timetable as it will be just before that season (an earlier season's plan included).
+    const base = beforeSeason(state, airline.id, season);
     for (const station of new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => r.originId))) {
       const key = `wave|${station}|${season}`;
       if (mg.reviewed[key]) continue;
       mg.reviewed[key] = state.time;
       const atSeason = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && protectedRoute(state, airline, r, 'timetable', season)).map((r) => r.id));
-      const o = waveRebuild(state, world, airline, station, 3 + m.skill, atSeason);
+      const o = waveRebuild(base, world, airline, station, 3 + m.skill, atSeason);
       if (o && o.gain > 1000) picks.push(offer(o, `wave|${station}`, 50 * o.gain, season));
     }
     // A taken-over real airline flies next season as often as the real airline does (2026-12-20): more in summer.
     const key = `seasonSchedule|${season}`;
-    if (airline.realId && !mg.reviewed[key]) {
+    if (!mg.reviewed[key]) {
       mg.reviewed[key] = state.time;
-      const o = seasonSchedule(state, world, airline, season);
+      const o = draftSeason(base, world, airline, season);
       if (o) picks.push(offer(o, 'seasonSchedule', Math.abs(o.gain) * 20 + 1, season));
     }
   }
   for (const pick of picks) {
     const { o } = pick;
+    const from = pick.effectiveAt ? beforeSeason(state, airline.id, pick.effectiveAt) : state;
     const routesOf = [...o.pkg].map(([routeId, flights]) => ({ routeId, flights }));
     propose(state, world, airline, 'network', {
       kind: o.kind,
       target: pick.target,
       params: o.params,
-      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}), ...(o.kind === 'seasonSchedule' ? { historic: true } : {}) } },
+      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}), ...(o.kind === 'seasonSchedule' && airline.realId ? { historic: true } : {}) } },
       forecastUsd: Math.round(pick.est),
       actualUsd: Math.round(o.gain),
-      changes: preview(state, world, airline, o.pkg),
+      changes: preview(from, world, airline, o.pkg),
       ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt } : {}),
       // A season plan (2026-12-09): what fleet, maintenance and HR bring to the new season.
-      ...(pick.effectiveAt ? { parts: seasonParts(state, world, airline, String(o.params.station ?? airline.hubId), pick.effectiveAt, preview(state, world, airline, o.pkg).length) } : {}),
+      ...(pick.effectiveAt ? { parts: seasonParts(state, world, airline, String(o.params.station ?? airline.hubId), pick.effectiveAt, preview(from, world, airline, o.pkg).length) } : {}),
     });
   }
 }
@@ -1247,7 +1270,7 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
       kind: 'closeRoute',
       target: `route|${route.id}`,
       params: { route: routeName(world, route) },
-      command: { type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id } },
+      command: { type: 'CloseRoute', airlineId: airline.id, payload: { routeId: route.id, at: noticeDate(state) } },
       forecastUsd: Math.round(-est),
       actualUsd: Math.round(-o.result),
     });

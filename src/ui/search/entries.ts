@@ -35,6 +35,7 @@ export const PLACES: readonly Place[] = [
   { key: 'routes', route: 'network' },
   { key: 'losing', route: 'network', query: { show: 'losing' }, labelKey: 'search.place.losing' },
   { key: 'timetable', route: 'timetable' },
+  { key: 'seasonPlan', route: 'timetable', query: { tab: 'season' }, labelKey: 'seasonPlan.title' },
   { key: 'fares', route: 'fares' },
   { key: 'connections', route: 'hub', query: { tab: 'connections' }, labelKey: 'areas.network.cards.connections.title' },
   { key: 'gates', route: 'hub', query: { tab: 'gates' }, labelKey: 'search.place.gates' },

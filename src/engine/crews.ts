@@ -56,7 +56,7 @@ import { CABIN_CREW_COST_USD, PILOT_COST_USD, roundTripHours, WEEKLY_AVAILABLE_H
 import { priceLevelAt } from './era';
 import { money } from './money';
 import { random } from './rng';
-import { pairBlocks, pairDepartureUtc, datedPairs } from './schedule';
+import { datedPairs, futureTimetables, pairBlocks, pairDepartureUtc } from './schedule';
 import { crewPlan, hotelNightsPerWeek, standbyCrews } from './duty';
 import { HOTEL_NIGHT_USD, STANDBY_DAY_HOURS } from '../data/ftl';
 import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, GameState, Route, StationCrew } from './state';
@@ -139,7 +139,7 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
   // was approved in winter, but HR planned only today's flights, so crews were short for weeks from the season's start):
   // the routes' extra hours over their flights today.
   if (ahead) {
-    for (const pkg of airline.plannedTimetables ?? []) {
+    for (const pkg of futureTimetables(airline)) {
       if (pkg.at > (plansUntil ?? horizon)) continue;
       for (const r of pkg.routes) {
         const route = state.routes[r.routeId];

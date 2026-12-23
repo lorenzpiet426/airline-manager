@@ -280,6 +280,9 @@ describe('managers (8.3)', () => {
     expect(p!.changes!.some((c) => c.before.startsWith('21:30'))).toBe(true);
     expect(p!.actualUsd!).toBeGreaterThan(0);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
+    // Announced to the passengers 15 days ahead (2026-12-23), then flown.
+    if (a().plannedTimetables?.length) advance(state, world, state.time + 16 * DAY);
+    expect(a().plannedTimetables ?? []).toHaveLength(0);
     const now = Object.values(state.flights).filter((x) => x.routeId === route.id);
     expect(now.some((x) => x.dep === 21 * 60 + 30 && x.days === DAYS_ALL)).toBe(false);
   }, slow(180_000));

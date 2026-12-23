@@ -453,7 +453,15 @@
     "rivalLastOf": "{{airline}} mustert den letzten {{type}} aus.",
     "quarterReport": "Der Quartalsbericht für {{period}} ist fertig: Ergebnis {{result}} (Unternehmen → Quartalsberichte).",
     "annualReport": "Der Bericht für {{period}} und der Jahresbericht sind fertig: Quartalsergebnis {{result}} (Unternehmen → Quartalsberichte).",
-    "extraCancelled": "Zusatzflug {{flight}} ({{route}}) am {{date}} gestrichen: Kein Flugzeug ist mehr frei dafür. Die Passagiere werden umgebucht oder bekommen ihr Geld zurück."
+    "extraCancelled": "Zusatzflug {{flight}} ({{route}}) am {{date}} gestrichen: Kein Flugzeug ist mehr frei dafür. Die Passagiere werden umgebucht oder bekommen ihr Geld zurück.",
+    "scheduleChanged_one": "{{count}} gebuchter Flug geändert: {{pax}} Passagiere informiert, {{refunded}} nahmen ihr Geld zurück, Kosten {{amount}}.",
+    "scheduleChanged_other": "{{count}} gebuchte Flüge geändert: {{pax}} Passagiere informiert, {{refunded}} nahmen ihr Geld zurück, Kosten {{amount}}.",
+    "seasonSubmitted_one": "Slotanträge für {{season}} eingereicht ({{count}} Strecke). Antworten am {{date}}.",
+    "seasonSubmitted_other": "Slotanträge für {{season}} eingereicht ({{count}} Strecken). Antworten am {{date}}.",
+    "seasonAnswers": "Die Flughäfen haben für {{season}} geantwortet: Dein Plan passt wie beantragt.",
+    "seasonAnswersMixed": "Die Flughäfen haben für {{season}} geantwortet: {{offered}} Flüge bekamen eine andere Zeit, {{refused}} keinen Slot.",
+    "seasonOnSale_one": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecke geändert), erster Tag {{date}}.",
+    "seasonOnSale_other": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecken geändert), erster Tag {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -868,7 +876,9 @@
     "noUpgrade": "Diese Verbesserung gibt es für dieses Flugzeug nicht.",
     "extraUnknown": "Diesen Zusatzflug gibt es nicht mehr.",
     "extraNoSlot": "Einer der Flughäfen hat an diesem Tag zu dieser Zeit keinen freien Slot.",
-    "extraAircraft": "Dieses Flugzeug ist an dem Tag nicht verfügbar (Check, Leasingende, andere Basis …)."
+    "extraAircraft": "Dieses Flugzeug ist an dem Tag nicht verfügbar (Check, Leasingende, andere Basis …).",
+    "noSeasonPlan": "Es gibt keinen Saisonplan mehr zu verkaufen: Nichts ist anders als bisher.",
+    "seasonClash": "Das überschneidet sich mit Flügen der nächsten Saison, die schon verkauft werden. Ändere zuerst den Saisonplan."
   },
   "fleet": {
     "title": "Flotte",
@@ -1864,7 +1874,7 @@
       "movedNote": "{{registration}} zieht dafür nach {{airport}} um: Am jetzigen Standort lohnt sich keine Strecke.",
       "specialDays": "{{name}} ({{date}}): {{changes}}. Einmaliger Gewinn etwa {{gain}}."
     },
-    "effectiveAt": "Gilt ab {{date}} (Saisonbeginn).",
+    "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
     "changeBefore": "Jetzt",
     "changeAfter": "Neu",
@@ -2736,7 +2746,11 @@
       "advice_one": "{{count}} Rat deiner Manager.",
       "advice_other": "{{count}} Ratschläge deiner Manager.",
       "freightLosing_one": "{{count}} Frachterstrecke hat letzte Woche Verlust gemacht.",
-      "freightLosing_other": "{{count}} Frachterstrecken haben letzte Woche Verlust gemacht."
+      "freightLosing_other": "{{count}} Frachterstrecken haben letzte Woche Verlust gemacht.",
+      "seasonDeadline_one": "Slotanträge für {{season}} sind morgen fällig, und noch ist nichts geplant.",
+      "seasonDeadline_other": "Slotanträge für {{season}} sind in {{count}} Tagen fällig, und noch ist nichts geplant.",
+      "seasonAnswers_one": "{{season}}: Ein Flughafen hat {{count}} Flug verschoben oder abgelehnt. Sieh dir den Saisonplan an.",
+      "seasonAnswers_other": "{{season}}: Flughäfen haben {{count}} Flüge verschoben oder abgelehnt. Sieh dir den Saisonplan an."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5766,7 +5780,7 @@
       },
       "timetable": {
         "what": "Die Woche jedes Flugzeugs auf einer Zeitleiste, die Abflugtafel und die Umläufe, die jeder Flugzeugtyp fliegt, und Änderungen für einzelne Tage rund um Feiertage und Ereignisse.",
-        "read": "Zeitleiste: eine Zeile pro Flugzeug, jeder Balken ein Umlauf. In Lücken verdient das Flugzeug nichts; rote Balken überschneiden sich. Die Umlauftabelle zeigt, wie viele Flugzeuge jede Teilflotte braucht und wie viele sie hat. Besondere Tage: wie voll jeder Tag rund um einen Feiertag wird, mit Vorschlägen für Zusatzflüge und Flüge, die ausfallen können.",
+        "read": "Zeitleiste: eine Zeile pro Flugzeug, jeder Balken ein Umlauf. In Lücken verdient das Flugzeug nichts; rote Balken überschneiden sich. Die Umlauftabelle zeigt, wie viele Flugzeuge jede Teilflotte braucht und wie viele sie hat. Besondere Tage: wie voll jeder Tag rund um einen Feiertag wird, mit Vorschlägen für Zusatzflüge und Flüge, die ausfallen können. Saisonplan: der Kalender der nächsten Saison (Slotanträge, Antworten, Ticketverkauf) und ihr eigener Zeitplan.",
         "good": "Jedes Flugzeug den Großteil des Tages im Einsatz, keiner Unterflotte fehlen Flugzeuge, erste Abflüge früh, letzte Ankünfte vor der Nacht.",
         "next": "Zieh einen Flug in eine Lücke oder tippe ihn an, schau auf die Wirkung pro Woche und speichere. Neue Flüge fügst du in der Streckenplanung hinzu."
       },
@@ -6849,7 +6863,8 @@
       "help": "Glossar Erklärung Begriffe Bedeutung",
       "sources": "Quellen Lizenzen Daten",
       "new": "Start neue Airline Szenario Übernahme Sandbox",
-      "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis"
+      "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis",
+      "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf"
     }
   },
   "report": {
@@ -7138,5 +7153,57 @@
       "olympics": "Olympische Sommerspiele",
       "worldCup": "Fußball-Weltmeisterschaft"
     }
+  },
+  "seasonPlan": {
+    "tab": "Saisonplan",
+    "title": "Die nächste Saison planen",
+    "intro": "Airlines planen jede [[iataSeason|IATA-Saison]] etwa ein halbes Jahr voraus: [[slot|Slots]] beantragen, die Antworten der Flughäfen abwarten, dann Tickets verkaufen. Bis zum Verkaufsstart änderst du alles kostenlos. Danach muss bei jeder Änderung umgebucht oder erstattet werden.",
+    "simple": "Bei einfacher Planung legt das Spiel die Zeiten selbst fest. Wechsle zur detaillierten Planung, um eine Saison zu planen.",
+    "step": {
+      "open": "Planung beginnt",
+      "deadline": "Slotanträge fällig",
+      "answers": "Flughäfen antworten",
+      "tickets": "Tickets im Verkauf",
+      "start": "Erster Tag"
+    },
+    "stage": {
+      "empty": "Noch nichts geplant: {{season}} würde wie der Flugplan davor geflogen. Anträge bis {{deadline}} bekommen Slots zuerst.",
+      "draft": "Dein Entwurf steht. Er geht am {{deadline}} an die Flughäfen; bis dahin kannst du ihn weiter ändern.",
+      "submitted": "Die Slotanträge liegen bei den Flughäfen. Antworten kommen am {{answers}}.",
+      "answered": "Die Flughäfen haben geantwortet. Der Verkauf beginnt am {{tickets}} oder früher, wenn du jetzt freigibst.",
+      "missed": "Die Slotanträge waren am {{deadline}} fällig. Neue Flüge bekommen jetzt nur noch freie Slots.",
+      "late": "Tickets für {{season}} werden schon mit den heutigen Flügen verkauft. Änderungen gelten sofort und treffen gebuchte Passagiere.",
+      "onSale": "{{season}} ist im Verkauf und beginnt am {{start}}. Bei Änderungen werden gebuchte Passagiere jetzt umgebucht oder bekommen ihr Geld zurück."
+    },
+    "suggest": "Entwurf vorschlagen",
+    "publish": "Freigeben und verkaufen",
+    "take": "In den Plan übernehmen",
+    "keep": "Wie bisher lassen",
+    "noIdea": "Keine Änderung gefunden, die sich in dieser Saison lohnt.",
+    "idea_one": "Vorgeschlagene Änderungen auf {{count}} Strecke:",
+    "idea_other": "Vorgeschlagene Änderungen auf {{count}} Strecken:",
+    "answers": "Antworten der Flughäfen",
+    "newFlight": "Neuer Flug",
+    "offered": "{{flight}}: kein Slot in {{airport}} um {{from}}, verschoben auf {{to}}.",
+    "refused": "{{flight}}: kein Slot in {{airport}}, bleibt wie bisher.",
+    "changes_one": "Änderungen gegenüber der Saison davor ({{count}} Strecke)",
+    "changes_other": "Änderungen gegenüber der Saison davor ({{count}} Strecken)",
+    "same": "Keine Änderungen: Die Saison wird wie die davor geflogen.",
+    "timeline": "Flugzeug-Zeitplan {{season}}",
+    "timelineIntro": "Die Woche jedes Flugzeugs in der neuen Saison. Verschiebe Flüge wie im normalen Zeitplan; beim Speichern landen sie im Saisonplan, die heutigen Flüge bleiben, wie sie sind.",
+    "save": "In den Plan übernehmen",
+    "saved": "Im Saisonplan gespeichert.",
+    "slotsAsked": "Manche Slots sind derzeit voll. Sie werden bei den Flughäfen beantragt; gibt es keine, wird dir eine andere Zeit angeboten.",
+    "booked_one": "{{count}} Passagier hat schon gebucht: {{refunded}} würden ihr Geld zurücknehmen, Kosten etwa {{amount}}.",
+    "booked_other": "{{count}} Passagiere haben schon gebucht: {{refunded}} würden ihr Geld zurücknehmen, Kosten etwa {{amount}}.",
+    "announcedCost": "15 Tage vorher angekündigt: etwa {{amount}}.",
+    "announce": "Speichern, ab {{date}}",
+    "announced": "Angekündigt: Die neuen Zeiten gelten ab {{date}}.",
+    "closeFrom": "Schließen ab {{date}}",
+    "keepRoute": "Strecke doch behalten",
+    "closes": "Endet am {{date}}",
+    "closeBooked_one": "{{count}} Passagier hat schon gebucht; Umbuchung und Entschädigung kosten etwa {{amount}}. Mit Ankündigung ist es viel billiger.",
+    "closeBooked_other": "{{count}} Passagiere haben schon gebucht; Umbuchung und Entschädigung kosten etwa {{amount}}. Mit Ankündigung ist es viel billiger.",
+    "chip": "Saisonplan: andere Flüge ab {{date}}"
   }
 }

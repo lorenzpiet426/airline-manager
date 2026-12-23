@@ -10,7 +10,8 @@ import { getAircraftType, isFreighter } from '../data/aircraft';
 import { stationOf } from './bases';
 import { applyCommand, type CommandResult } from './commands';
 import { postMessage } from './core';
-import { marketFareUsd, WEEKLY_AVAILABLE_HOURS, roundTripHours } from './economics';
+import { DRAFT_LOAD } from '../data/seasonPlan';
+import { demandSeason, market, marketFareUsd, WEEKLY_AVAILABLE_HOURS, roundTripHours } from './economics';
 import { routeOutlook } from './managers';
 import { weeklyNow } from './takeover';
 import { conditionsOf } from './worldEvents';
@@ -19,10 +20,10 @@ import { aircraftHours, pairsOfAircraft, pairsOfRoute, setRoutePairs, tripShape,
 import { LONG_FLIGHT_MIN, ODD_MIN } from '../data/flightTimes';
 import { goodGround, longDepartures, tripMisfit } from './flightTimes';
 import { minTurn } from './businessModel';
-import { nextSeasonStart, slotNeeds, slotsFit, type SlotNeeds } from './slots';
+import { slotNeeds, slotsFit, type SlotNeeds } from './slots';
 import { freeGates, gatesOf, hubGates } from './hub';
 import type { Airline, FlightPair, GameState, Route, TimetableChangeView } from './state';
-import { MINUTES_PER_DAY, MINUTES_PER_WEEK, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
+import { MINUTES_PER_DAY, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
 import { dayCount, DAYS_ALL } from './timetable';
 import { playerConnections, routeTransfers } from './transfers';
 import type { EngineWorld } from './world';
@@ -509,7 +510,6 @@ export function waveRebuild(state: GameState, world: EngineWorld, airline: Airli
   return { kind: 'waveRebuild', pkg, gain: total, params: { station: world.airportById.get(station)?.iata ?? station, count: preview(state, world, airline, pkg).length } };
 }
 
-/** The start of the next IATA season, if it is close enough to plan for it now (within 10 weeks). */
 /** Days added first when a route flies more (the busiest travel days), and taken off first when it flies less. */
 const ADD_ORDER = [4, 6, 0, 3, 1, 5, 2];
 const CUT_ORDER = [2, 1, 5, 3, 0, 6, 4];
@@ -527,13 +527,58 @@ export function seasonSchedule(state: GameState, world: EngineWorld, airline: Ai
   const real = airline.realId ? world.realAirlines?.byId.get(airline.realId) : undefined;
   const hub = world.airportById.get(airline.hubId);
   if (!real || !hub) return null;
-  const mid = start + 60 * MINUTES_PER_DAY;
-  const date = toDate(mid);
+  const date = toDate(start + 60 * MINUTES_PER_DAY);
   const conditions = conditionsOf(state, world);
+  return frequencies(state, world, airline, start, (route) => {
+    const dest = world.airportById.get(route.destinationId);
+    if (route.originId !== hub.id || !dest || !world.realAirlines!.routesOf(real.id).some((r) => (r.a === hub.id && r.b === dest.id) || (r.b === hub.id && r.a === dest.id))) return null;
+    return weeklyNow(world, real, hub, dest, date, conditions.growth(hub, dest));
+  });
+}
+
+/**
+ * A draft for the next season (2026-12-23): real airlines follow their real season schedule; others fly more where the
+ * season brings more travellers than the seats of today, less where it brings few (load now × the season's demand against
+ * today's). Only the changes that pay together are kept.
+ */
+export function draftSeason(state: GameState, world: EngineWorld, airline: Airline, start: SimTime): PlanOption | null {
+  if (state.options.scheduling !== 'detailed') return null;
+  const own = seasonSchedule(state, world, airline, start);
+  if (own || airline.realId) return own;
+  const then = toDate(start + 60 * MINUTES_PER_DAY);
+  const now = toDate(state.time);
+  const weeks = state.finance[airline.id]?.history.slice(-4) ?? [];
+  const targets = new Map<string, number>();
+  for (const route of Object.values(state.routes)) {
+    if (route.airlineId !== airline.id || route.charter || route.freight || route.season) continue;
+    const [a, b] = [world.airportById.get(route.originId), world.airportById.get(route.destinationId)];
+    const seats = weeks.reduce((n, w) => n + (w.routes[route.id]?.seats ?? 0), 0);
+    if (!a || !b || !seats || weeks.length < 4) continue;
+    const share = market(world, a, b).businessShare;
+    const load = (weeks.reduce((n, w) => n + (w.routes[route.id]?.pax ?? 0), 0) / seats) * (demandSeason(world, a, b, share, then) / Math.max(0.05, demandSeason(world, a, b, share, now)));
+    if (load <= DRAFT_LOAD.more && load >= DRAFT_LOAD.fewer) continue;
+    const flown = pairsOfRoute(state, route.id).reduce((n, p) => n + dayCount(p.days), 0);
+    targets.set(route.id, Math.max(2, Math.round(flown * Math.min(1.5, Math.max(0.6, load / DRAFT_LOAD.aim)))));
+  }
+  const options = [() => true, (more: boolean) => more, (more: boolean) => !more].map((keep) =>
+    frequencies(state, world, airline, start, (route, flown) => {
+      const t = targets.get(route.id);
+      return t !== undefined && keep(t > flown) ? t : null;
+    }),
+  );
+  return options.filter((o): o is PlanOption => !!o && o.gain > 0).sort((x, y) => y.gain - x.gain)[0] ?? null;
+}
+
+/** Brings routes to a number of round trips a week from a season's first day: weekdays added to their flights where the
+ * aircraft (or another of the type) is free, or taken off. `targetOf` null = the route stays. */
+function frequencies(state: GameState, world: EngineWorld, airline: Airline, start: SimTime, targetOf: (route: Route, flown: number) => number | null): PlanOption | null {
+  const hub = world.airportById.get(airline.hubId);
+  if (!hub) return null;
+  const mid = start + 60 * MINUTES_PER_DAY;
   const pkg: Package = new Map();
   let changed = 0;
   const routes = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !r.season && r.originId === hub.id)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !r.season && r.closesAt === undefined)
     .sort((a, b) => b.distanceKm - a.distanceKm);
   // Built on the game route by route (each change sees those before it: two routes can't take the same free hours
   // of one aircraft), then taken back.
@@ -541,11 +586,10 @@ export function seasonSchedule(state: GameState, world: EngineWorld, airline: Ai
   try {
     for (const route of routes) {
       if (pkg.size >= SEASON_ROUTES) break;
-      const dest = world.airportById.get(route.destinationId);
-      if (!dest || !world.realAirlines!.routesOf(real.id).some((r) => (r.a === hub.id && r.b === dest.id) || (r.b === hub.id && r.a === dest.id))) continue;
-      const target = weeklyNow(world, real, hub, dest, date, conditions.growth(hub, dest));
       const specs = specsOf(state, route.id);
       const now = specs.reduce((n, x) => n + dayCount(x.days), 0);
+      const target = targetOf(route, now);
+      if (target === null) continue;
       if (Math.abs(target - now) < SEASON_MIN_CHANGE || !specs.length) continue;
       let next = specs.map((x) => ({ ...x }));
       let count = now;
@@ -563,7 +607,7 @@ export function seasonSchedule(state: GameState, world: EngineWorld, airline: Ai
             if (count >= target || next.filter((y) => y.dep === x.dep).some((y) => y.days & (1 << d))) continue;
             const type = state.aircraft[x.aircraftId]?.typeId;
             for (const a of Object.values(state.aircraft)) {
-              if (a.airlineId !== airline.id || a.typeId !== type || a.status !== 'active' || a.spare || a.id === x.aircraftId || stationOf(airline, a) !== hub.id) continue;
+              if (a.airlineId !== airline.id || a.typeId !== type || a.status !== 'active' || a.spare || a.id === x.aircraftId || stationOf(airline, a) !== route.originId) continue;
               const tryNext = [...next, { aircraftId: a.id, dep: x.dep, days: 1 << d, groundMin: x.groundMin }];
               if (validateSpecs(state, world, route, tryNext)) continue;
               next = tryNext;
@@ -602,9 +646,4 @@ export function seasonSchedule(state: GameState, world: EngineWorld, airline: Ai
   }
   if (gain === null) return null;
   return { kind: 'seasonSchedule', pkg, gain, params: { station: hub.iata ?? hub.id, routes: pkg.size, flights: changed } };
-}
-
-export function seasonAhead(time: SimTime): SimTime | null {
-  const next = nextSeasonStart(time);
-  return next - time <= 10 * MINUTES_PER_WEEK && next - time > 2 * MINUTES_PER_DAY ? next : null;
 }

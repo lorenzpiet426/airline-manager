@@ -117,7 +117,7 @@ function clearBookings(state: GameState, world: EngineWorld, airline: Airline, r
       if (rec.key !== `${pair.id}:${dir}` || rec.dep < date - DAY || rec.dep >= date + (dir === 0 ? 1.5 : 3) * DAY) continue;
       delete state.bookings![id];
       const others = all.filter(([k, r]) => state.bookings![k] && r.routeId === route.id && r.key.endsWith(`:${dir}`) && Math.abs(r.dep - rec.dep) < DAY).map(([, r]) => r);
-      left += move(rec, others);
+      left += moveTickets(rec, others);
     }
   }
   left = Math.round(left);
@@ -132,7 +132,7 @@ function clearBookings(state: GameState, world: EngineWorld, airline: Airline, r
 
 const sum = (o: Record<string, number> | undefined) => Object.values(o ?? {}).reduce((a, b) => a + b, 0);
 /** Moves tickets to other flights with room, class by class; returns the passengers left without a seat. */
-function move(rec: BookingRecord, others: BookingRecord[]): number {
+export function moveTickets(rec: BookingRecord, others: BookingRecord[]): number {
   let left = 0;
   (['F', 'J', 'W', 'Y'] as CabinClass[]).forEach((cls, i) => {
     const total = sum(rec.sold[cls]);

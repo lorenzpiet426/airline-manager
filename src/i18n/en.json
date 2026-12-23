@@ -453,7 +453,15 @@
     "rivalLastOf": "{{airline}} retires its last {{type}}.",
     "quarterReport": "The quarterly report for {{period}} is ready: result {{result}} (Company → Quarterly reports).",
     "annualReport": "The report for {{period}} and the annual report are ready: quarter’s result {{result}} (Company → Quarterly reports).",
-    "extraCancelled": "Extra flight {{flight}} ({{route}}) on {{date}} cancelled: no aircraft is free for it any more. Its passengers are rebooked or refunded."
+    "extraCancelled": "Extra flight {{flight}} ({{route}}) on {{date}} cancelled: no aircraft is free for it any more. Its passengers are rebooked or refunded.",
+    "scheduleChanged_one": "{{count}} booked flight changed: {{pax}} passengers told, {{refunded}} took their money back, cost {{amount}}.",
+    "scheduleChanged_other": "{{count}} booked flights changed: {{pax}} passengers told, {{refunded}} took their money back, cost {{amount}}.",
+    "seasonSubmitted_one": "Slot requests for {{season}} handed in ({{count}} route). Answers on {{date}}.",
+    "seasonSubmitted_other": "Slot requests for {{season}} handed in ({{count}} routes). Answers on {{date}}.",
+    "seasonAnswers": "The airports answered for {{season}}: your plan fits as requested.",
+    "seasonAnswersMixed": "The airports answered for {{season}}: {{offered}} flights got another time, {{refused}} got no slot.",
+    "seasonOnSale_one": "Tickets for {{season}} are on sale with your new timetable ({{count}} route changed), first day {{date}}.",
+    "seasonOnSale_other": "Tickets for {{season}} are on sale with your new timetable ({{count}} routes changed), first day {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -868,7 +876,9 @@
     "noUpgrade": "This upgrade isn't available for this aircraft.",
     "extraUnknown": "This extra flight no longer exists.",
     "extraNoSlot": "One of the airports has no free slot at that time on this day.",
-    "extraAircraft": "This aircraft is not available on that day (check, lease end, another base …)."
+    "extraAircraft": "This aircraft is not available on that day (check, lease end, another base …).",
+    "noSeasonPlan": "There is no season plan left to put on sale: nothing differs from today.",
+    "seasonClash": "This collides with flights of the next season that are already on sale. Change the season plan first."
   },
   "fleet": {
     "title": "Fleet",
@@ -1864,7 +1874,7 @@
       "movedNote": "{{registration}} moves to {{airport}} for it: no route pays from where it stands now.",
       "specialDays": "{{name}} ({{date}}): {{changes}}. One-off gain about {{gain}}."
     },
-    "effectiveAt": "Takes effect on {{date}} (start of the season).",
+    "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
     "changeBefore": "Now",
     "changeAfter": "New",
@@ -2736,7 +2746,11 @@
       "advice_one": "{{count}} piece of advice from your managers.",
       "advice_other": "{{count}} pieces of advice from your managers.",
       "freightLosing_one": "{{count}} freighter route lost money last week.",
-      "freightLosing_other": "{{count}} freighter routes lost money last week."
+      "freightLosing_other": "{{count}} freighter routes lost money last week.",
+      "seasonDeadline_one": "Slot requests for {{season}} are due tomorrow and nothing is planned yet.",
+      "seasonDeadline_other": "Slot requests for {{season}} are due in {{count}} days and nothing is planned yet.",
+      "seasonAnswers_one": "{{season}}: an airport moved or refused {{count}} flight. Check the season plan.",
+      "seasonAnswers_other": "{{season}}: airports moved or refused {{count}} flights. Check the season plan."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5766,7 +5780,7 @@
       },
       "timetable": {
         "what": "The week of every aircraft on a timeline, the departures board, and the rotations (\"lines\") each type of aircraft flies, and changes for single dates around holidays and events.",
-        "read": "Timeline: one line per aircraft, each bar a round trip. Gaps are time the aircraft earns nothing; red bars overlap. The rotations table shows how many aircraft each subfleet needs against how many it has. Special days: how full each day around a holiday will be, with suggested extra flights and flights that can rest.",
+        "read": "Timeline: one line per aircraft, each bar a round trip. Gaps are time the aircraft earns nothing; red bars overlap. The rotations table shows how many aircraft each subfleet needs against how many it has. Special days: how full each day around a holiday will be, with suggested extra flights and flights that can rest. Season plan: the calendar of the next season (slot requests, answers, ticket sales) and its own timeline.",
         "good": "Every aircraft busy most of the day, no subfleet short of aircraft, first departures early and last arrivals before the night.",
         "next": "Drag a flight into a gap or tap it to change it, look at the effect a week, then save. New flights are added in a route's planner."
       },
@@ -6849,7 +6863,8 @@
       "help": "glossary explain terms meaning",
       "sources": "credits data licences",
       "new": "start new airline scenario takeover sandbox",
-      "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings"
+      "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings",
+      "seasonPlan": "season plan summer winter timetable slot request tickets on sale"
     }
   },
   "report": {
@@ -7138,5 +7153,57 @@
       "olympics": "Olympic Summer Games",
       "worldCup": "Football World Cup"
     }
+  },
+  "seasonPlan": {
+    "tab": "Season plan",
+    "title": "Planning the next season",
+    "intro": "Airlines plan each [[iataSeason]] about half a year ahead: hand in the [[slot|slot]] requests, hear from the airports, then sell tickets. Until tickets are on sale you can change anything for free. Afterwards every change moves or refunds booked passengers.",
+    "simple": "With Simple scheduling the game sets the times itself. Switch to Detailed to plan a season.",
+    "step": {
+      "open": "Planning opens",
+      "deadline": "Slot requests due",
+      "answers": "Airports answer",
+      "tickets": "Tickets on sale",
+      "start": "First day"
+    },
+    "stage": {
+      "empty": "Nothing planned yet: {{season}} would fly like the timetable before it. Requests handed in by {{deadline}} get slots first.",
+      "draft": "Your draft is ready. It is handed in to the airports on {{deadline}}; you can keep changing it.",
+      "submitted": "Slot requests are with the airports. Answers come on {{answers}}.",
+      "answered": "The airports have answered. Tickets go on sale on {{tickets}}, or earlier if you approve now.",
+      "missed": "The slot requests were due on {{deadline}}. New flights now get only slots that are still free.",
+      "late": "Tickets for {{season}} are already on sale with today's flights. Changes go on sale at once and affect booked passengers.",
+      "onSale": "{{season}} is on sale and starts on {{start}}. Changes now move or refund booked passengers."
+    },
+    "suggest": "Suggest a draft",
+    "publish": "Approve and sell",
+    "take": "Put in the plan",
+    "keep": "Leave as before",
+    "noIdea": "No change found that would pay in this season.",
+    "idea_one": "Suggested changes on {{count}} route:",
+    "idea_other": "Suggested changes on {{count}} routes:",
+    "answers": "What the airports answered",
+    "newFlight": "New flight",
+    "offered": "{{flight}}: no slot in {{airport}} at {{from}}, moved to {{to}}.",
+    "refused": "{{flight}}: no slot in {{airport}}, stays as before.",
+    "changes_one": "Changes against the season before ({{count}} route)",
+    "changes_other": "Changes against the season before ({{count}} routes)",
+    "same": "No changes: the season flies like the one before.",
+    "timeline": "Aircraft timeline {{season}}",
+    "timelineIntro": "Every aircraft's week in the new season. Move flights as on the normal timeline; saving puts them in the season plan, today's flights stay as they are.",
+    "save": "Put in the plan",
+    "saved": "Saved in the season plan.",
+    "slotsAsked": "Some slots are full now. They are requested from the airports; if there are none, you are offered another time.",
+    "booked_one": "{{count}} passenger has already booked: {{refunded}} would take their money back, cost about {{amount}}.",
+    "booked_other": "{{count}} passengers have already booked: {{refunded}} would take their money back, cost about {{amount}}.",
+    "announcedCost": "Announced 15 days ahead: about {{amount}}.",
+    "announce": "Save, from {{date}}",
+    "announced": "Announced: the new times apply from {{date}}.",
+    "closeFrom": "Close from {{date}}",
+    "keepRoute": "Keep the route after all",
+    "closes": "Closes on {{date}}",
+    "closeBooked_one": "{{count}} passenger has already booked; rebooking and compensation cost about {{amount}}. Closing with notice costs much less.",
+    "closeBooked_other": "{{count}} passengers have already booked; rebooking and compensation cost about {{amount}}. Closing with notice costs much less.",
+    "chip": "Season plan: other flights from {{date}}"
   }
 }

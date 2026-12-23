@@ -8,13 +8,16 @@ import { contractBusy } from '../../engine/charter';
 import { crewPlan } from '../../engine/duty';
 import { convert, money } from '../../engine/money';
 import { betterTimes, checkDraft, type BetterTime } from '../../engine/networkPlanning';
+import { CHANGE } from '../../data/seasonPlan';
+import { priceLevelAt } from '../../engine/era';
+import { changeCost, seasonCode, type Rebooked } from '../../engine/seasonPlan';
 import { ODD_MIN, PLANNED_BUFFER_MIN } from '../../data/flightTimes';
 import { timeNotes, tripMisfit } from '../../engine/flightTimes';
 import { MAX_GROUND_MIN, pairBlocks, pairTimes, tripShape } from '../../engine/schedule';
 import { iataSeasonAt } from '../../engine/seasons';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { hasDay } from '../../engine/timetable';
-import { toDate, weekdayOf } from '../../engine/time';
+import { startOfDay, toDate, weekdayOf } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
@@ -38,14 +41,16 @@ const size = (a: Aircraft) => getAircraftType(a.typeId).mtowKg;
 type Zoom = 'day' | 'week';
 type Season = 'summer' | 'winter';
 
-export function TimelineView({ game, world, airline, code }: { game: GameState; world: EngineWorld; airline: Airline; code: (id: string) => string }) {
+/** `plan`: the lines of a season being planned: `game` is the game as it will be then, `real` the game now. */
+export function TimelineView({ game, world, airline, code, plan }: { game: GameState; world: EngineWorld; airline: Airline; code: (id: string) => string; plan?: { start: number; onSale: boolean; real: GameState } }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const names = weekdayNames(language);
   const editable = game.options.scheduling === 'detailed';
   const [zoom, setZoom] = useKept<Zoom>('timeline.zoom', 'day');
   const [day, setDay] = useKept<number>('timeline.day', weekdayOf(game.time));
-  const [season, setSeason] = useKept<Season>('timeline.season', iataSeasonAt(game.time).kind);
+  const [keptSeason, setSeason] = useKept<Season>('timeline.season', iataSeasonAt(game.time).kind);
+  const season = plan ? iataSeasonAt(plan.start).kind : keptSeason;
   const [type, setType] = useKept<string>('timeline.type', 'all');
   const [search, setSearch] = useKept<string>('timeline.search', '');
   const [draft, setDraft] = useState<Draft>({});
@@ -53,7 +58,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
   const [selected, setSelected] = useState<{ key: string; day: number } | null>(null);
   const [oneDay, setOneDay] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<boolean | number>(false);
 
   const pairs = useMemo(() => pairsWith(game, airline.id, draft), [game.flights, game.routes, airline.id, draft]); // eslint-disable-line react-hooks/exhaustive-deps
   const clash = useMemo(() => collisions(game, world, pairs), [game.aircraft, world, pairs]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,6 +73,17 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
     const copy = copyOf(game);
     const pkg = new Map([...packageOf(game, airline.id, draft)].map(([id, list]) => [id, toSpecs(list)]));
     return checkDraft(copy, world, copy.airlines[airline.id]!, pkg);
+  }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Passengers already booked on the flights the draft changes (2026-12-23), at once and announced ahead.
+  const now = plan?.real ?? game;
+  const announced = startOfDay(now.time) + CHANGE.announceDays * DAY;
+  const booked = useMemo(() => {
+    if (!changes || !editable) return null;
+    const list = [...packageOf(game, airline.id, draft)].map(([routeId, l]) => ({ routeId, flights: toSpecs(l) }));
+    const eur = (r: Rebooked) => Math.round(r.eur * priceLevelAt(now.time));
+    const first = changeCost(now, world, airline.id, list, plan ? { season: plan.start } : {});
+    return { now: { ...first, eur: eur(first) }, later: plan || first.pax < 1 ? null : eur(changeCost(now, world, airline.id, list, { at: announced })) };
   }, [draft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Times that would earn more for one round trip, given the draft. */
@@ -122,29 +138,35 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
     setPast([]);
     setError(null);
   };
-  const save = async () => {
+  const save = async (at?: number) => {
     const routes = [...packageOf(game, airline.id, draft)].map(([routeId, list]) => ({ routeId, flights: toSpecs(list) }));
-    const r = await sendCommand({ type: 'UpdateTimetable', airlineId: airline.id, payload: { routes } });
+    const r = await sendCommand(
+      plan
+        ? { type: 'PlanSeason', airlineId: airline.id, payload: { routes, start: plan.start } }
+        : { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes, ...(at ? { effectiveAt: at, label: `${airline.iata} ${game.routes[routes[0]!.routeId]!.flightNumber}${routes.length > 1 ? ' …' : ''}` } : {}) } },
+    );
     if (!r.ok) {
       setError(r.slots ? t('schedule.noSlots', { airport: code(r.slots.airportId) }) : t(`errors.${r.error}`));
       return;
     }
     discard();
     setSelected(null);
-    setSaved(true);
+    setSaved(at ?? true);
   };
 
   // A split-off day without its own number yet is gone once saved; so may be an old selection.
   const chosen = selected && shown.find((p) => p.key === selected.key);
   const gain = check?.gain ?? null;
   const cash = (usd: number) => (usd >= 0 ? '+' : '−') + formatMoney(language, convert(money(Math.abs(usd), 'USD'), airline.currency, game.fx));
+  const eurText = (eur: number) => formatMoney(language, convert(money(eur, 'EUR'), airline.currency, game.fx));
+  const blocked = !check || check.problems.length > 0 || (!check.airports && (!plan || plan.onSale));
   const from = zoom === 'day' ? day * DAY + DAY_FROM : 0;
   const span = zoom === 'day' ? DAY : WEEK;
   const ticks = zoom === 'day' ? Array.from({ length: 12 }, (_, i) => ({ at: i / 12, text: String((4 + i * 2) % 24).padStart(2, '0') })) : names.map((n, i) => ({ at: i / 7, text: n }));
 
   return (
-    <Panel title={t('schedule.title')} code="LINES" className="panel--wide schedule">
-      <p className="small muted">{t(editable ? 'schedule.intro' : 'schedule.introSimple')}</p>
+    <Panel title={plan ? t('seasonPlan.timeline', { season: seasonCode(plan.start) }) : t('schedule.title')} code="LINES" className="panel--wide schedule">
+      <p className="small muted">{t(plan ? 'seasonPlan.timelineIntro' : editable ? 'schedule.intro' : 'schedule.introSimple')}</p>
       <div className="schedule__tools">
         <Segmented<Zoom> label={t('schedule.zoom')} value={zoom} options={(['day', 'week'] as const).map((value) => ({ value, label: t(`schedule.${value}`) }))} onChange={setZoom} />
         {zoom === 'day' && (
@@ -156,7 +178,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
             ))}
           </div>
         )}
-        {seasonal && <Segmented<Season> label={t('schedule.season')} value={season} options={(['summer', 'winter'] as const).map((value) => ({ value, label: t(`schedule.${value}`) }))} onChange={setSeason} />}
+        {seasonal && !plan && <Segmented<Season> label={t('schedule.season')} value={season} options={(['summer', 'winter'] as const).map((value) => ({ value, label: t(`schedule.${value}`) }))} onChange={setSeason} />}
         <SearchBox value={search} onChange={setSearch} placeholder={t('schedule.search')} />
       </div>
       <FilterChips
@@ -250,9 +272,14 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
                 <button type="button" className="button button--small" onClick={discard}>
                   {t('schedule.discard')}
                 </button>
-                <button type="button" className="button button--small button--primary" onClick={() => void save()} disabled={!check || check.problems.length > 0 || !check.airports}>
-                  {t('schedule.save')}
+                <button type="button" className="button button--small button--primary" onClick={() => void save()} disabled={blocked}>
+                  {t(plan ? 'seasonPlan.save' : 'schedule.save')}
                 </button>
+                {booked?.later != null && (
+                  <button type="button" className="button button--small" onClick={() => void save(announced)} disabled={blocked}>
+                    {t('seasonPlan.announce', { date: formatGameDate(language, toDate(announced), false) })}
+                  </button>
+                )}
               </span>
               {check?.problems.map((p) => {
                 const flight = packageOf(game, airline.id, draft).get(p.routeId)?.[p.index];
@@ -263,7 +290,14 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
                   </p>
                 );
               })}
-              {check && !check.problems.length && !check.airports && (
+              {!!booked && booked.now.pax >= 1 && (
+                <p className="small text--caution">
+                  {t('seasonPlan.booked', { count: Math.round(booked.now.pax), refunded: formatNumber(language, Math.round(booked.now.refunded)), amount: eurText(booked.now.eur) })}
+                  {booked.later !== null && booked.later < booked.now.eur * 0.95 && ` ${t('seasonPlan.announcedCost', { amount: eurText(booked.later) })}`}
+                </p>
+              )}
+              {check && !check.problems.length && !check.airports && plan && !plan.onSale && <p className="small text--caution">{t('seasonPlan.slotsAsked')}</p>}
+              {check && !check.problems.length && !check.airports && (!plan || plan.onSale) && (
                 <p className="small text--warning">
                   {t('schedule.airports')} <a href={hrefFor('rules', { tab: 'slots' })}>{t('areas.network.cards.slots.title')}</a>
                 </p>
@@ -272,7 +306,7 @@ export function TimelineView({ game, world, airline, code }: { game: GameState; 
             </>
           )}
           {error && <p className="small text--warning">{error}</p>}
-          {saved && !changes && <p className="small text--normal">{t('schedule.saved')}</p>}
+          {saved && !changes && <p className="small text--normal">{plan ? t('seasonPlan.saved') : typeof saved === 'number' ? t('seasonPlan.announced', { date: formatGameDate(language, toDate(saved), false) }) : t('schedule.saved')}</p>}
         </div>
       )}
       </div>

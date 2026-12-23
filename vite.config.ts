@@ -38,6 +38,7 @@ const LONG_TESTS = [
   'src/engine/bookings.test.ts',
   'src/engine/shares.test.ts',
   'src/engine/alliances.test.ts',
+  'src/engine/seasonPlan.test.ts',
   'src/engine/us.test.ts',
   'src/engine/worldCalibration.test.ts',
 ];

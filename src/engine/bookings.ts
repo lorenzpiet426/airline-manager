@@ -37,8 +37,10 @@ import {
   type OverbookLevel,
 } from '../data/fares';
 import { CLASSES } from './cabins';
+import { changesOnSale } from './seasonPlan';
+import { EXTRA_PULL, RECAPTURE } from '../data/specialDays';
 import { dayFactor, daySplit } from './specialDays';
-import { hasDay, seedOf, weekdayFactor } from './timetable';
+import { dayCount, hasDay, seedOf, weekdayFactor } from './timetable';
 import { careEur, eu261Eur } from '../data/maintenance';
 import { demandSeason, routeWeek, type FlightClass, type RouteWeek } from './economics';
 import { groundContext } from './hub';
@@ -365,6 +367,9 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
  * weekends for leisure, against the other days the flight goes), holidays and big events, and how many of the airline's
  * flights share the day's travellers.
  */
+function times(busy: Record<Segment, number>, k: number): Record<Segment, number> {
+  return { business: busy.business * k, leisure: busy.leisure * k, transfer: busy.transfer * k };
+}
 function busyOn(world: EngineWorld, state: GameState, route: Route, pair: Pick<FlightPair, 'days'> & { date?: SimTime }, outDep: SimTime, dep: SimTime, day: SimTime): Record<Segment, number> {
   const special = dayFactor(world, route.originId, route.destinationId, dep);
   const split = daySplit(state, route, day);
@@ -399,12 +404,27 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
     const open = salesOpenDays(route.distanceKm);
     // Extra flights on single dates (2026-12-23) sell to the route's own travellers, like an average flight of the route.
     const regular = pairsOfRoute(state, route.id);
-    for (const pair of [...regular, ...extrasOf(state, route.id)] as (FlightPair & { date?: SimTime })[]) {
+    // The new season's flights, once on sale (2026-12-23), sell for its days like the flights nearest to them today;
+    // more flights share the travellers and win a few, fewer keep some of them.
+    const later = changesOnSale(state, route);
+    const closes = route.closesAt ?? Infinity;
+    const weekly = (list: readonly FlightPair[]) => list.reduce((n, p) => n + dayCount(p.days), 0);
+    const n0 = weekly(regular);
+    const shareOf = (n1: number) => (!n0 || !n1 ? 1 : n1 >= n0 ? (n0 + EXTRA_PULL * (n1 - n0)) / n1 : (n1 + RECAPTURE * (n0 - n1)) / n1);
+    const offers = [
+      ...regular.map((pair) => ({ pair, until: later[0]?.at ?? Infinity })),
+      ...later.flatMap((c, i) => c.pairs.map((pair) => ({ pair, from: c.at, until: later[i + 1]?.at ?? Infinity, spread: shareOf(weekly(c.pairs)) }))),
+      ...extrasOf(state, route.id).map((pair) => ({ pair })),
+    ] as { pair: FlightPair & { date?: SimTime }; from?: SimTime; until?: SimTime; spread?: number }[];
+    for (const { pair, from = 0, until = Infinity, spread = 1 } of offers) {
       const aircraft = state.aircraft[pair.aircraftId];
       if (!aircraft) continue;
-      const like = pair.date === undefined ? pair.id : [...regular].sort((x, y) => Math.abs(x.dep - pair.dep) - Math.abs(y.dep - pair.dep))[0]?.id;
+      const planned = from > 0;
+      const like = pair.date === undefined && !planned ? pair.id : [...regular].sort((x, y) => Math.abs(x.dep - pair.dep) - Math.abs(y.dep - pair.dep))[0]?.id;
       const { out } = pairBlocks(world, aircraft.typeId, route);
       for (let d = 0; d <= open; d++) {
+        const date = today + d * DAY;
+        if (date < from || date >= until || date >= closes) continue;
         const outDep = pairDepartureUtc(world, route, pair, today + d * DAY);
         // Seasonal routes (2026-12-10) sell only flights inside their period.
         if (outDep === null || outOfSeason(route, outDep)) continue;
@@ -426,7 +446,7 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
           })());
           // Far from departure only every third day (the bookings in between are counted together).
           const far = dep - today > FAR_DAYS * DAY && rec.last > 0 && today - rec.last < 3 * DAY;
-          if (rec.last !== today && !far) processDay(state, world, rec, route, fd, today, busyOn(world, state, route, pair, outDep, dep, today + d * DAY));
+          if (rec.last !== today && !far) processDay(state, world, rec, route, fd, today, planned ? times(busyOn(world, state, route, pair, outDep, dep, date), spread / daySplit(state, route, date)) : busyOn(world, state, route, pair, outDep, dep, date));
         }
       }
     }

@@ -35,6 +35,8 @@ export function subsidiaryHandovers(state: GameState, world: EngineWorld): void 
       }
       const flights: FlightSpec[] = own.map((f) => ({ aircraftId: f.aircraftId, dep: f.dep, days: f.days, groundMin: f.groundMin, ...(f.fares ? { fares: f.fares } : {}) }));
       const settings = { destinationId: route.destinationId, originId: route.originId, aircraftId: '', frequency: 0, fareFactor: route.fareFactor, ...(route.classFares ? { classFares: route.classFares } : {}), ...(route.season ? { season: route.season } : {}), flights };
+      // (Its booked passengers fly with the subsidiary: nobody is refunded or compensated.)
+      for (const [k, b] of Object.entries(state.bookings ?? {})) if (b.routeId === id) delete state.bookings![k];
       if (!applyCommand(state, world, { type: 'CloseRoute', airlineId: parent.id, payload: { routeId: id } }).ok) {
         kept.push(to);
         continue;
