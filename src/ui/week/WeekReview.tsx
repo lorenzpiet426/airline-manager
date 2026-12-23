@@ -20,8 +20,8 @@ import { actionItems } from '../game/opsSummary';
 import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam, type Route } from '../navigation';
-import { useProposalText } from '../screens/ManagementScreen';
-import { markWeekSeen, useWeekSeen, weekKey } from './weekSeen';
+import { useProposalText } from '../management/ProposalCard';
+import { markWeekSeen, weekKey } from './weekSeen';
 
 const routeCode = (world: EngineWorld | null, game: GameState, routeId: string) => {
   const r = game.routes[routeId];
@@ -224,28 +224,5 @@ function DecisionLine({ d, text, children }: { d: Decision; text: string; childr
       <span className="chip">{t(d.by === 'player' ? 'week.byYou' : 'week.byManager')}</span> <span>{text}</span>
       <div className="small">{children}</div>
     </li>
-  );
-}
-
-/** Shown on every screen while a finished week's review hasn't been opened (real-time and real-clock games). */
-export function WeekReviewBanner({ route }: { route: Route }) {
-  const { t } = useTranslation();
-  const settings = useSettings();
-  const { game, airline } = usePlayer();
-  const key = game && airline ? weekKey(game.seed, airline.id) : null;
-  const seen = useWeekSeen(key);
-  const last = game && airline ? game.finance[airline.id]?.history.at(-1) : undefined;
-  if (!settings.weekReview || !game || !airline || !last || route === 'week' || route === 'new') return null;
-  if (seen !== null && seen >= last.start) return null;
-  return (
-    <p className="notice notice--planned catchup week-banner" role="status">
-      <span>{t('week.banner', { date: formatGameDate(settings.language, toDate(last.start), false) })}</span>{' '}
-      <a className="button button--small button--primary" href={hrefFor('week')}>
-        {t('week.open')}
-      </a>{' '}
-      <button type="button" className="button button--small" onClick={() => key && markWeekSeen(key, last.start)}>
-        {t('week.dismiss')}
-      </button>
-    </p>
   );
 }

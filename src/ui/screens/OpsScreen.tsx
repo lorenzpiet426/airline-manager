@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { FlapBoard } from '../components/FlapBoard';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
-import { ActionPanel, KeyNumbers, OverviewTiles } from '../game/OpsOverview';
+import { KeyNumbers, OverviewTiles } from '../game/OpsOverview';
+import { TodoPanel } from '../game/TodoPanel';
 import { SimControls } from '../components/SimControls';
 import { GameClock } from '../components/StatusBar';
 import { Dashboard } from '../game/Dashboard';
@@ -156,20 +157,12 @@ export function OpsScreen() {
         lines={[airline.name.toUpperCase().slice(0, isWide ? 20 : 17), `${airline.icao}  ${hubCode}  OPS`]}
         width={isWide ? 20 : 17}
       />
-      {(game.finance[airline.id]?.history.length ?? 0) > 0 && (
-        <p className="row-actions">
-          <a className="button button--small" href={hrefFor('week')}>
-            {t('week.title')}
-          </a>
-        </p>
-      )}
-
       <div className="grid">
         <AwayReportPanel />
 
-        {(game.dismissed !== undefined || airline.board?.warnedAt !== undefined) && (
-          <Panel title={t(game.dismissed !== undefined ? 'directors.dismissedTitle' : 'directors.warningTitle')} code="!" className="panel--wide">
-            <p className="text--warning">{t(game.dismissed !== undefined ? 'directors.opsDismissed' : 'directors.opsWarned', { confidence: Math.round(airline.board?.confidence ?? 0) })}</p>
+        {game.dismissed !== undefined && (
+          <Panel title={t('directors.dismissedTitle')} code="!" className="panel--wide">
+            <p className="text--warning">{t('directors.opsDismissed', { confidence: Math.round(airline.board?.confidence ?? 0) })}</p>
             <a href={hrefFor('board')} className="button">
               {t('directors.open')}
             </a>
@@ -177,8 +170,8 @@ export function OpsScreen() {
         )}
 
         {/* What needs you, then the key numbers (phone) or the four tiles (computer); long lists in tabs below. */}
-        <GuidePanel game={game} world={engineWorld} airline={airline} />
-        <ActionPanel game={game} world={engineWorld} airline={airline} />
+        <GuidePanel game={game} airline={airline} />
+        <TodoPanel game={game} world={engineWorld} airline={airline} />
         <GoalPanel game={game} />
         {isWide ? (
           <OverviewTiles game={game} world={engineWorld} airline={airline} />

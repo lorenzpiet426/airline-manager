@@ -1,5 +1,5 @@
-// Progress of the guided game on this device (2026-12-12): per game, whether the guide is shown, when each screen was
-// last opened, and which weekly-routine screens were opened this game week. Kept out of the save: it is about you, not
+// Progress of the guided game on this device (2026-12-12): per game, whether the guide is shown and when each screen
+// was last opened. Kept out of the save: it is about you, not
 // the airline.
 import { useSyncExternalStore } from 'react';
 import type { Route } from '../navigation';
@@ -9,9 +9,6 @@ export interface GuideGame {
   /** Shown or hidden; unset = the default for this game (on for start-ups). */
   on?: boolean;
   seen: Seen;
-  /** The game week and the screens opened in it (for the weekly routine's ticks). */
-  week?: number;
-  opened?: string[];
 }
 
 const KEY = 'am.guide.v1';
@@ -49,13 +46,11 @@ export function setGuideOn(key: string, on: boolean) {
   save({ ...store, [key]: { ...getGuide(key), on } });
 }
 
-/** Records that a screen was opened at a game time (for first steps) and in which game week (for the routine). */
-export function markOpened(key: string, route: Route, query: string, time: number, week: number) {
+/** Records that a screen was opened at a game time (for the first steps). */
+export function markOpened(key: string, route: Route, time: number) {
   const g = getGuide(key);
-  const id = query ? `${route}?${query}` : route;
-  const opened = g.week === week ? g.opened ?? [] : [];
-  if (g.seen[route] === time && opened.includes(id)) return;
-  save({ ...store, [key]: { ...g, seen: { ...g.seen, [route]: time }, week, opened: opened.includes(id) ? opened : [...opened, id] } });
+  if (g.seen[route] === time) return;
+  save({ ...store, [key]: { ...g, seen: { ...g.seen, [route]: time } } });
 }
 
 export function useGuide(key: string | null): GuideGame {

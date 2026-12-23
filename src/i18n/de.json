@@ -1972,7 +1972,8 @@
       "certificateDate": "Zertifikat fertig",
       "brandPoints": "Gewonnene Markenpunkte (über etwa ein Jahr)",
       "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)",
-      "brandUsd": "Wirkung auf die Marke pro Woche (Preis-Leistungs-Urteil)"
+      "brandUsd": "Wirkung auf die Marke pro Woche (Preis-Leistungs-Urteil)",
+      "cashInUsd": "Geld, das hereinkommt"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -2523,9 +2524,7 @@
       "bankrupt": "Konkurs"
     },
     "careerNote": "Dein Vermögen ist der Punktestand deiner Karriere. Nach einer Abberufung kannst du ein Start-up gründen, oder echte Airlines bieten dir einen Job an – nach mindestens 3 Jahren als CEO mit einer durchschnittlichen Marge von −2 % oder besser.",
-    "warningTitle": "Abmahnung vom Aufsichtsrat",
     "opsDismissed": "Der Aufsichtsrat hat dich abberufen. Auf dem Aufsichtsrat-Bildschirm siehst du, wie es weitergeht.",
-    "opsWarned": "Der Aufsichtsrat hat dich formell abgemahnt (Vertrauen {{confidence}}). Erreiche die Ziele bei der nächsten Sitzung.",
     "open": "Aufsichtsrat öffnen"
   },
   "invest": {
@@ -2720,7 +2719,14 @@
       "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
       "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
       "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
-      "headLeft": "{{deptName}} ist ohne Leitung, seit {{name}} gegangen ist: Dort plant niemand und schlägt niemand etwas vor. Stelle jemanden ein."
+      "headLeft": "{{deptName}} ist ohne Leitung, seit {{name}} gegangen ist: Dort plant niemand und schlägt niemand etwas vor. Stelle jemanden ein.",
+      "weekLoss": "Letzte Woche {{loss}} Verlust.",
+      "routesFull_one": "{{count}} Strecke war letzte Woche über 85 % voll.",
+      "routesFull_other": "{{count}} Strecken waren letzte Woche über 85 % voll.",
+      "advice_one": "{{count}} Rat deiner Manager.",
+      "advice_other": "{{count}} Ratschläge deiner Manager.",
+      "freightLosing_one": "{{count}} Frachterstrecke hat letzte Woche Verlust gemacht.",
+      "freightLosing_other": "{{count}} Frachterstrecken haben letzte Woche Verlust gemacht."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5605,9 +5611,9 @@
     "screen": {
       "ops": {
         "what": "Dein tägliches Cockpit: was dich jetzt braucht, wie es der Airline geht, die heutigen Flüge, Meldungen und Nachrichten.",
-        "read": "Zuerst die Liste 'Handlungsbedarf': rot = dringend, gelb = bald, blau = Info; 'Öffnen' springt zum Bildschirm, wo du es erledigst. Die Kacheln zeigen Geld, heutige Flüge, Netz und Flotte. Darunter Tabs mit Kennzahlen, Abflügen, Einsatzsteuerung, Meldungen und Nachrichten.",
-        "good": "Eine leere oder kurze Liste, ein positives Wochenergebnis, meist pünktliche Flüge ([[onTime|Pünktlichkeit]] über 70 %).",
-        "next": "Arbeite die Liste von oben ab, dann zur nächsten Woche (oder Zeit laufen lassen)."
+        "read": "Zuerst die Aufgabenliste: Dringendes, dann Entscheidungen, dann was zu prüfen ist. Vorschläge kannst du direkt dort genehmigen oder ablehnen; 'Öffnen' springt zum Bildschirm, wo du den Rest erledigst, 'Später' stellt etwas bis nächste Woche zurück. Die Kacheln zeigen Geld, Flüge, Netz und Flotte. Darunter Tabs mit Kennzahlen, Abflügen, Einsatzsteuerung, Meldungen und Nachrichten.",
+        "good": "Eine leere Aufgabenliste, ein positives Wochenergebnis, meist pünktliche Flüge ([[onTime|Pünktlichkeit]] über 70 %).",
+        "next": "Arbeite die Liste von oben ab; ist sie leer, beende die Woche (oder lass die Zeit laufen)."
       },
       "map": {
         "what": "Dein Netz, die Netze anderer Airlines und deine Flugzeuge in der Luft auf der Weltkarte.",
@@ -5795,16 +5801,10 @@
   "guide": {
     "hide": "Anleitung ausblenden",
     "showMe": "Zeig es mir",
-    "look": "Ansehen",
-    "checked": "✓ angesehen",
     "firstTitle": "Erste Schritte ({{done}}/{{total}})",
     "firstFoot": "Jeder Schritt hakt sich selbst ab, wenn er erledigt ist. In den Einstellungen kannst du die Anleitung wieder einschalten.",
-    "routineTitle_one": "Wochenroutine: {{count}} Punkt braucht dich",
-    "routineTitle_other": "Wochenroutine: {{count}} Punkte brauchen dich",
-    "routineIntro": "Was du jede Woche ansehen solltest, bevor es weitergeht. Gelb = braucht dich diese Woche; ✓ = diese Woche angesehen.",
-    "routineFoot": "Die Haken beginnen jede Spielwoche neu. Ein- und ausschalten in den Einstellungen.",
     "settingLabel": "Anleitung",
-    "settingHint": "Erste Schritte für eine neue Airline, danach eine Wochenroutine, was zu prüfen ist, auf dem Ops-Bildschirm.",
+    "settingHint": "Erste Schritte für eine neue Airline, danach kurze Hinweise in der Aufgabenliste auf dem Ops-Bildschirm.",
     "turnOn": "Anleitung in diesem Spiel zeigen",
     "turnOff": "Anleitung in diesem Spiel ausblenden",
     "step": {
@@ -5846,42 +5846,25 @@
     },
     "routine": {
       "result": {
-        "needs": "Letzte Woche {{value}} Verlust",
         "ok": "Letzte Woche {{value}} verdient",
         "hint": "Such unter Finanzen die größten Kostenzeilen und die Verlust-Strecken."
       },
       "losing": {
-        "needs_one": "{{count}} Strecke hat Geld verloren",
-        "needs_other": "{{count}} Strecken haben Geld verloren",
         "ok": "Keine Strecke hat Geld verloren",
         "hint": "Neue Strecken dürfen ~8 Wochen verlieren; bei Dauerverlust Flüge kürzen, Preise senken oder schließen."
       },
       "full": {
-        "needs_one": "{{count}} Strecke war über 85 % voll",
-        "needs_other": "{{count}} Strecken waren über 85 % voll",
-        "ok": "Keine Strecke ist überfüllt",
         "hint": "Volle Flüge weisen Reisende ab: Preise erhöhen oder Flüge dazunehmen."
       },
       "idle": {
-        "needs_one": "{{count}} Flugzeug steht ohne Flüge",
-        "needs_other": "{{count}} Flugzeuge stehen ohne Flüge",
         "ok": "Jedes Flugzeug hat Arbeit",
         "hint": "Stehende Flugzeuge kosten Miete ohne Ertrag: Strecken geben oder zurückgeben."
       },
       "crews": {
-        "needs_one": "An {{count}} Basis fehlen Crews",
-        "needs_other": "An {{count}} Basen fehlen Crews",
         "ok": "Genug Crews",
         "hint": "Einstellen oder Leih-Crews buchen, oder weniger fliegen, bis sie geschult sind."
       },
-      "proposals": {
-        "needs_one": "{{count}} Vorschlag wartet auf dein OK",
-        "needs_other": "{{count}} Vorschläge warten auf dein OK",
-        "ok": "Keine wartenden Vorschläge",
-        "hint": "Jeder zeigt, was er verdienen soll; Manager mit guter Bilanz können allein entscheiden."
-      },
       "cash": {
-        "needs": "Das Geld reicht noch etwa {{weeks}} Wochen",
         "ok": "Die Kasse ist in Ordnung",
         "hint": "Borgen, bevor das Geld ausgeht, Verlust-Strecken kürzen oder ein Flugzeug verkaufen."
       }
@@ -6110,9 +6093,6 @@
     "earlier": "Frühere Woche",
     "later": "Spätere Woche",
     "back": "Zurück zu Ops",
-    "open": "Öffnen",
-    "dismiss": "Später",
-    "banner": "Dein Wochenrückblick für die Woche vom {{date}} ist fertig.",
     "whyTitle": "Warum sich das Ergebnis verändert hat",
     "whyNone": "Noch nichts zum Vergleichen: Der Rückblick nächste Woche zeigt, was sich verändert hat.",
     "cause": {
@@ -6616,5 +6596,33 @@
       "leapPip": "LEAP-Leistungspaket",
       "gtfPip": "GTF-Leistungspaket"
     }
+  },
+  "todo": {
+    "title_one": "Zu erledigen ({{count}})",
+    "title_other": "Zu erledigen ({{count}})",
+    "empty": "Gerade braucht dich nichts. ✓",
+    "emptyWeekly": "Nichts braucht dich: Du kannst die Woche beenden. ✓",
+    "group": {
+      "urgent": "Dringend",
+      "decide": "Zu entscheiden",
+      "check": "Zu prüfen"
+    },
+    "later": "Später",
+    "laterHint": "Bis nächste Woche zurückstellen; kommt früher wieder, wenn es mehr wird.",
+    "laterHintWeeks": "{{count}} Wochen zurückstellen; kommt früher wieder, wenn es mehr wird.",
+    "aside_one": "{{count}} zurückgestellt: wieder zeigen",
+    "aside_other": "{{count}} zurückgestellt: wieder zeigen",
+    "review": "Lies den Rückblick auf die Woche vom {{date}}.",
+    "airline_one": "{{name}}: Dort braucht dich {{count}} Sache.",
+    "airline_other": "{{name}}: Dort brauchen dich {{count}} Sachen.",
+    "switch": "Wechseln",
+    "fine": "Alles in Ordnung:",
+    "compare": "{{count}} Optionen vergleichen",
+    "details": "Details",
+    "close": "Schließen",
+    "until": "Antwort bis {{date}}",
+    "perWeek": "{{value}} pro Woche",
+    "badge_one": "{{count}} Aufgabe",
+    "badge_other": "{{count}} Aufgaben"
   }
 }

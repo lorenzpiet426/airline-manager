@@ -1,4 +1,4 @@
-// The guided game (2026-12-12): first steps tick themselves off; the weekly routine flags what needs the player.
+// The guided game (2026-12-12): first steps tick themselves off.
 import { describe, expect, it } from 'vitest';
 import airportsJson from '../../data/generated/airports.json';
 import countriesJson from '../../data/generated/countries.json';
@@ -13,7 +13,7 @@ import { createGame } from '../../engine/game';
 import { buildRealAirlines } from '../../engine/realAirlines';
 import { simTime } from '../../engine/time';
 import { buildEngineWorld } from '../../engine/world';
-import { firstSteps, firstStepsDone, guideByDefault, weeklyRoutine } from './guide';
+import { firstSteps, firstStepsDone, guideByDefault } from './guide';
 
 const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson);
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
@@ -35,16 +35,5 @@ describe('guided game', () => {
     expect(firstStepsDone(steps)).toBe(false);
     // Each step points at a screen.
     for (const s of steps) expect(s.route).toBeTruthy();
-  });
-
-  it('the weekly routine lists every check and flags the idle aircraft', () => {
-    const state = createGame({ seed: 6, startYear: 2026, timeMode: 'weekly', realism: 'realistic', scheduling: 'simple', startTime: simTime(2026, 11, 2) }, world);
-    const r = applyCommand(state, world, { type: 'FoundAirline', payload: { name: 'Routine Air', iata: 'R9', icao: 'RTA', primary: '#000000', secondary: '#ffffff', hubId: 'LOWW', capitalEur: 75_000_000, controller: 'human' } }) as { id: string };
-    applyCommand(state, world, { type: 'LeaseAircraft', airlineId: r.id, payload: { offerId: state.market.offers[0]!.id } });
-    for (const a of Object.values(state.aircraft)) a.status = 'active';
-    const items = weeklyRoutine(state, world, state.airlines[r.id]!);
-    expect(items.map((i) => i.id)).toEqual(['result', 'losing', 'full', 'idle', 'crews', 'proposals', 'cash']);
-    expect(items.find((i) => i.id === 'idle')!.needs).toBe(true);
-    expect(items.find((i) => i.id === 'losing')!.needs).toBe(false);
   });
 });

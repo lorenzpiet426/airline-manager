@@ -9,7 +9,21 @@ import { actionItems, fleetSummary, moneySummary, networkSummary, operationSumma
 
 const pct = (language: string, v: number | null) => (v === null ? '—' : `${formatNumber(language as never, v * 100, 0)} %`);
 
-/** Everything that waits for the player, with a button to the screen where it's done. */
+/** An action item in words. */
+export function useActionText() {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  return (it: ActionItem, currency: string) =>
+    t(`overview.action.${it.key}`, {
+      ...it.params,
+      ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}),
+      ...(it.params.dept ? { deptName: t(`mgmt.dept.${it.params.dept}`) } : {}),
+      ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}),
+      ...(it.params.loss ? { loss: formatMoney(language, { amount: Number(it.params.loss), currency }, false) } : {}),
+    });
+}
+
+/** What waits for the player in one area (the whole list is TodoPanel on Ops), with a button to the screen where it's done. */
 export function ActionPanel({
   game,
   world,
@@ -25,6 +39,7 @@ export function ActionPanel({
   emptyText?: string;
 }) {
   const { t } = useTranslation();
+  const text = useActionText();
   const items = actionItems(game, world, airline).filter((it) => !only || only(it));
   return (
     <Panel title={t('overview.actionsTitle', { count: items.length })} code="TODO" className="panel--wide">
@@ -35,7 +50,7 @@ export function ActionPanel({
           {items.map((it, i) => (
             <li key={`${it.key}${i}`} className={`action-list__item action-list__item--${it.level}`}>
               <span className={`dot dot--${it.level === 'warning' ? 'warning' : it.level === 'caution' ? 'caution' : 'info'}`} aria-hidden="true" />
-              <span className="action-list__text">{t(`overview.action.${it.key}`, { ...it.params, ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}), ...(it.params.dept ? { deptName: t(`mgmt.dept.${it.params.dept}`) } : {}), ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}) })}</span>
+              <span className="action-list__text">{text(it, airline.currency)}</span>
               <a className="button button--small" href={hrefFor(it.route, it.query)}>
                 {t('overview.open')}
               </a>

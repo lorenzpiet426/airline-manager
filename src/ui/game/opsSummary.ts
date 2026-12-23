@@ -94,8 +94,11 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (arriving) add('info', 'arriving', { count: arriving }, 'network');
   // Network: routes that lost money last week.
   if (week) {
-    const losing = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && r.revenue - r.directCosts < 0).length;
-    if (losing) add('caution', 'routesLosing', { count: losing }, 'finance');
+    // Charter flights are paid by contract and freighters have their own screen, so the count fits the Routes screen.
+    const lost = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.revenue - r.directCosts < 0);
+    const freight = lost.filter(([id]) => game.routes[id]!.freight).length;
+    if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight }, 'network');
+    if (freight) add('caution', 'freightLosing', { count: freight }, 'cargo');
   }
   const order = { warning: 0, caution: 1, info: 2 };
   return items.sort((a, b) => order[a.level] - order[b.level]);

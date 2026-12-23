@@ -1305,8 +1305,7 @@ button {
   border-color: color-mix(in srgb, var(--magenta, var(--accent)) 45%, var(--line));
 }
 
-.guide__steps,
-.guide__routine {
+.guide__steps {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1315,15 +1314,10 @@ button {
   list-style: none;
 }
 
-.guide__step,
-.guide__item {
+.guide__step {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-}
-
-.guide__item {
-  align-items: center;
 }
 
 .guide__mark {
@@ -1364,18 +1358,6 @@ button {
 .guide__why {
   color: var(--text-dim);
   font-size: 0.9rem;
-}
-
-.guide__hint {
-  color: var(--text-dim);
-  font-size: 0.85rem;
-}
-
-.guide__checked {
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--green, var(--accent));
 }
 
 .guide__foot {
@@ -3705,7 +3687,6 @@ span + .wx-possible { margin-left: 4px; }
 .week__bar--up { background: var(--green); }
 .week__bar--down { background: var(--red); }
 .week__decision .chip { margin-right: 4px; }
-.week-banner { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 /* ---------- New game: steps and the hub map (2026-12-21) ---------- */
 .newgame__steps {
@@ -4065,3 +4046,110 @@ span + .wx-possible { margin-left: 4px; }
 .fleet-bar { display: flex; height: 4px; margin-top: 3px; max-width: 220px; }
 .fleet-bar__now { background: var(--cyan); }
 .fleet-bar__orders { background: repeating-linear-gradient(90deg, var(--magenta) 0 3px, transparent 3px 5px); }
+
+/* ---------- The to-do list on Ops (2026-12-23) ---------- */
+.todo__group + .todo__group {
+  margin-top: 14px;
+}
+.todo__heading {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.todo__heading .mono {
+  color: var(--text-faint);
+}
+.todo__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.todo__proposal {
+  flex-direction: column;
+  align-items: stretch;
+}
+.todo__who,
+.todo__hint {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-dim);
+}
+.todo__what {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.todo__forecast {
+  flex: none;
+}
+.todo__buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.todo__memo {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.todo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+}
+.button--quiet {
+  border-color: transparent;
+  background: none;
+  color: var(--text-dim);
+}
+.todo-badge {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+.todo-badge--urgent {
+  background: var(--red);
+}
+.tabbar__tab {
+  position: relative;
+}
+.tabbar__tab .todo-badge {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  min-width: 16px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .rail__link .todo-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    padding: 0 4px;
+    font-size: 0.65rem;
+  }
+}
+@media (max-width: 767px) {
+  .todo__item,
+  .todo__line {
+    flex-wrap: wrap;
+  }
+  .todo__item > .action-list__text,
+  .todo__line > .action-list__text {
+    flex-basis: 100%;
+  }
+}

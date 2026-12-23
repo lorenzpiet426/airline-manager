@@ -6,7 +6,7 @@ import { StatusBar } from '../components/StatusBar';
 import { AreaStrip } from '../components/AreaStrip';
 import { AREAS, DESKTOP_NAV_BOTTOM, areaHref, areaOf, hrefFor, navItem, useRouteParam, type NavItem, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
-import { WeekReviewBanner } from '../week/WeekReview';
+import { TodoBadge } from '../game/TodoBadge';
 
 // Computer / tablet layout: an ops console with a navigation rail on the left
 // (icon-only on narrow screens, see CSS), a status bar on top and the screen in the middle.
@@ -18,6 +18,7 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
     <a key={key} href={href} className="rail__link" aria-current={active ? 'page' : undefined} title={label}>
       <Icon name={icon} />
       <span className="rail__label">{label}</span>
+      {key === 'ops' && <TodoBadge />}
     </a>
   );
   const map = navItem('map');
@@ -47,7 +48,6 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
         <AreaStrip route={route} />
         <main className="desktop__content">
           <CatchUpBanner />
-          <WeekReviewBanner route={route} />
           <DecidedBy route={route} />
           {children}
         </main>

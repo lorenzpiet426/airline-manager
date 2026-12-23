@@ -79,7 +79,7 @@ function borrowIdeas(state: GameState, airline: Airline, gap: number): ChoiceIde
       command: { type: 'TakeLoan', airlineId: airline.id, payload: { kind, amount: Math.round(amount), years, ...(aircraftId ? { aircraftId } : {}) } } as Command,
       forecastUsd: -Math.round(weekly * usd),
       actualUsd: -Math.round(weekly * usd),
-      memo: memo(state, -weekly * usd, amount * usd, { interestYearUsd: Math.round(amount * rate * usd / 100) }),
+      memo: memo(state, -weekly * usd, 0, { cashInUsd: Math.round(amount * usd), interestYearUsd: Math.round(amount * rate * usd / 100) }),
     });
   };
   for (const kind of ['bank', 'bond'] as const) {
@@ -110,7 +110,7 @@ function borrowIdeas(state: GameState, airline: Airline, gap: number): ChoiceIde
       command: { type: 'SaleLeaseback', airlineId: airline.id, payload: { aircraftId: own.a.id } },
       forecastUsd: -Math.round(rentWeek),
       actualUsd: -Math.round(rentWeek),
-      memo: memo(state, -rentWeek, own.value, { rentWeekUsd: Math.round(rentWeek) }),
+      memo: memo(state, -rentWeek, 0, { cashInUsd: Math.round(own.value), rentWeekUsd: Math.round(rentWeek) }),
     });
   }
   return ideas;

@@ -1,13 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airline, GameState } from '../../engine/state';
-import type { EngineWorld } from '../../engine/world';
-import { formatMoney } from '../../i18n/format';
-import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRoute } from '../navigation';
-import { firstSteps, firstStepsDone, guideByDefault, weekOf, weeklyRoutine, type GuideLink } from './guide';
+import { firstSteps, firstStepsDone, guideByDefault, type GuideLink } from './guide';
 import { guideKey, markOpened, setGuideOn, setPendingTarget, takePendingTarget, useGuide } from './guideStore';
 import { RichText } from './Term';
 
@@ -31,10 +28,9 @@ export function useGuideOn(game: GameState | null, airline: Airline | null): boo
   return g.on ?? guideByDefault(game, airline);
 }
 
-/** The guide on the Ops screen: first steps for a new airline, then the weekly routine. */
-export function GuidePanel({ game, world, airline }: { game: GameState; world: EngineWorld | null; airline: Airline }) {
+/** The guide on the Ops screen: first steps for a new airline, then nothing (the to-do list takes over). */
+export function GuidePanel({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
-  const { language } = useSettings();
   const key = guideKey(game.seed, airline.id);
   const g = useGuide(key);
   const on = g.on ?? guideByDefault(game, airline);
@@ -88,48 +84,7 @@ export function GuidePanel({ game, world, airline }: { game: GameState; world: E
     );
   }
 
-  const items = weeklyRoutine(game, world, airline);
-  const opened = g.week === weekOf(game.time) ? (g.opened ?? []) : [];
-  const idOf = (it: GuideLink) => (it.query ? `${it.route}?${new URLSearchParams(it.query)}` : it.route);
-  const needing = items.filter((it) => it.needs).length;
-  const money = (v: number) => formatMoney(language, { amount: v, currency: airline.currency }, false);
-  return (
-    <Panel title={t('guide.routineTitle', { count: needing })} code="WEEKLY" className="panel--wide guide">
-      <p className="muted small">{t('guide.routineIntro')}</p>
-      <ul className="guide__routine">
-        {items.map((it) => {
-          const checked = opened.includes(idOf(it));
-          const params = it.id === 'result' ? { value: money(Number(it.params.value)) } : it.params;
-          return (
-            <li key={it.id} className={`guide__item${it.needs ? ' guide__item--needs' : ''}`}>
-              <span className={`dot dot--${it.needs ? 'caution' : 'normal'}`} aria-hidden="true" />
-              <div className="guide__body">
-                <span className="guide__title">
-                  <RichText text={t(`guide.routine.${it.id}.${it.needs ? 'needs' : 'ok'}`, params)} />
-                </span>
-                {it.needs && (
-                  <span className="guide__hint">
-                    <RichText text={t(`guide.routine.${it.id}.hint`)} />
-                  </span>
-                )}
-              </div>
-              {checked ? (
-                <span className="guide__checked">{t('guide.checked')}</span>
-              ) : (
-                <button type="button" className="button button--small" onClick={() => showMe(it)}>
-                  {t('guide.look')}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <div className="guide__foot">
-        <span className="muted small">{t('guide.routineFoot')}</span>
-        {hide}
-      </div>
-    </Panel>
-  );
+  return null;
 }
 
 /** Pulses the element "Show me" pointed at, once it is on screen (waits up to 3 s for the screen to render). */
@@ -149,7 +104,7 @@ function highlightSoon() {
 }
 
 /**
- * Mounted once in the app: records which screens you open (first steps and the routine's ticks) and runs the "Show me"
+ * Mounted once in the app: records which screens you open (for the first steps) and runs the "Show me"
  * highlight after a screen change.
  */
 export function GuideTracker() {
@@ -164,14 +119,13 @@ export function GuideTracker() {
     },
     () => window.location.hash,
   );
-  const query = hash.split('?')[1] ?? '';
   useEffect(() => {
     highlightSoon();
   }, [hash]);
   // Recorded when you open a screen (not on every tick of the clock): the time is the game time at that moment.
   useEffect(() => {
-    if (key) markOpened(key, route, query, time, weekOf(time));
+    if (key) markOpened(key, route, time);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, hash, game ? weekOf(time) : 0]);
+  }, [key, hash]);
   return null;
 }
