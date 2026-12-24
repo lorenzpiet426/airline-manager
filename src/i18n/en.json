@@ -464,7 +464,12 @@
     "seasonOnSale_other": "Tickets for {{season}} are on sale with your new timetable ({{count}} routes changed), first day {{date}}.",
     "budgetProposed": "The heads of department have handed in their goals for {{year}} ({{count}}). Look at them and approve by {{date}} (Management).",
     "budgetApproved": "The goals for {{year}} now count as the heads offered them or as you set them.",
-    "yearReview": "Goals {{year}}: {{met}} of {{count}} met, {{missed}} clearly missed. Bonuses paid: {{amount}} (Management)."
+    "yearReview": "Goals {{year}}: {{met}} of {{count}} met, {{missed}} clearly missed. Bonuses paid: {{amount}} (Management).",
+    "directionReport": {
+      "helped": "{{dept}}: a quarter with the direction “{{name}}”: it helped (Management → {{dept}}).",
+      "little": "{{dept}}: a quarter with the direction “{{name}}”: it changed little so far.",
+      "hurt": "{{dept}}: a quarter with the direction “{{name}}”: the figure got worse. Take a look (Management → {{dept}})."
+    }
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -884,7 +889,8 @@
     "seasonClash": "This collides with flights of the next season that are already on sale. Change the season plan first.",
     "noBudget": "There is no budget to decide right now.",
     "warnedAlready": "This head has been warned already.",
-    "warnNoReason": "There is no reason for a warning: the goal isn’t far away."
+    "warnNoReason": "There is no reason for a warning: the goal isn’t far away.",
+    "directionInvalid": "That direction isn’t possible here."
   },
   "fleet": {
     "title": "Fleet",
@@ -2759,7 +2765,8 @@
       "seasonAnswers_other": "{{season}}: airports moved or refused {{count}} flights. Check the season plan.",
       "budgetOpen_one": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} day left).",
       "budgetOpen_other": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} days left).",
-      "headBehind": "{{deptName}}: {{name}} is far behind the goal for the year."
+      "headBehind": "{{deptName}}: {{name}} is far behind the goal for the year.",
+      "objection": "{{deptName}}: {{name}} objects to your direction and waits for your word."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5649,6 +5656,11 @@
         "name": "Goals and budget",
         "short": "A goal for each department for the coming year and a plan of revenue and costs, agreed each autumn.",
         "real": "Airlines plan the next calendar year from September to December. Part of a manager’s pay, often 10 to 40 % of salary, depends on whether the goals are met."
+      },
+      "direction": {
+        "name": "Direction",
+        "short": "What you ask a department to pay more attention to, for example punctuality or fuller aircraft.",
+        "real": "CEOs steer by priorities rather than single decisions: “punctuality first” or “growth before margin”. Each has a price, and good executives say so before they start."
       }
     },
     "screen": {
@@ -5688,7 +5700,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6852,7 +6864,7 @@
       "order": "factory airbus boeing delivery future options",
       "maintenance": "checks hangar repair technical A-check C-check",
       "crews": "pilots cabin crew hire training union strike wages salaries standby",
-      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning",
+      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning direction priorities strategy",
       "livery": "paint colours tail logo design",
       "business": "low-cost network leisure regional levers bags fees strategy",
       "cabins": "seats layout business class economy refit seat map",
@@ -7290,5 +7302,197 @@
     "warn": "Give a formal warning",
     "warnNote": "They work more carefully for a while, but are also more likely to leave. A good year clears the warning.",
     "ambitionNote": "Heads with ambitious goals try harder, but are more likely to miss them."
+  },
+  "directions": {
+    "title": "Direction",
+    "intro": "Tell the department which way to lean. The head answers from the airline’s figures and may object. A direction needs about a quarter to show.",
+    "none": {
+      "name": "Your own judgement",
+      "does": "No direction: the head weighs everything as usual."
+    },
+    "network": {
+      "grow": {
+        "name": "Grow the network",
+        "does": "Opens new routes sooner and gives weak ones longer. More passengers, thinner margin."
+      },
+      "profit": {
+        "name": "Only what pays",
+        "does": "Closes losing routes sooner and opens only clearly good ones."
+      },
+      "hub": {
+        "name": "Build the hub",
+        "does": "Prefers and keeps routes that bring connecting passengers."
+      }
+    },
+    "revenue": {
+      "fill": {
+        "name": "Fill the aircraft",
+        "does": "Tends to lower fares: more passengers, less per ticket."
+      },
+      "yield": {
+        "name": "Protect fares",
+        "does": "Tends to higher fares and accepts empty seats."
+      }
+    },
+    "charter": {
+      "volume": {
+        "name": "Win business",
+        "does": "Bids lower to win more contracts."
+      },
+      "margin": {
+        "name": "Only good prices",
+        "does": "Bids at least the usual price and lets the rest go."
+      }
+    },
+    "cargo": {
+      "volume": {
+        "name": "Fill the holds",
+        "does": "Lower rates and bids, more freight."
+      },
+      "margin": {
+        "name": "Only good prices",
+        "does": "Higher rates and bids, less freight."
+      }
+    },
+    "fleet": {
+      "young": {
+        "name": "Young fleet",
+        "does": "Replaces aircraft five years sooner and takes none older than ten. Dearer, less fuel, fewer failures."
+      },
+      "cheap": {
+        "name": "Cheap fleet",
+        "does": "Keeps aircraft five years longer and prefers low rents."
+      }
+    },
+    "product": {
+      "premium": {
+        "name": "Better product",
+        "does": "Counts the brand three times as much when choosing meals, seats and Wi-Fi."
+      },
+      "save": {
+        "name": "Save on product",
+        "does": "Looks only at this week’s money, not at the brand. The brand suffers in time."
+      }
+    },
+    "maintenance": {
+      "reliable": {
+        "name": "Reliability first",
+        "does": "About a fifth fewer failures for 6 % higher maintenance costs."
+      },
+      "lean": {
+        "name": "Save on maintenance",
+        "does": "5 % lower costs, about a fifth more failures."
+      }
+    },
+    "operations": {
+      "punctual": {
+        "name": "Punctuality first",
+        "does": "More ground staff and faster swaps: fewer own delays for 5 % higher handling costs."
+      },
+      "thrifty": {
+        "name": "Save on the ground",
+        "does": "4 % lower handling costs, more own delays."
+      }
+    },
+    "hr": {
+      "reserve": {
+        "name": "More reserve crews",
+        "does": "10 % crews in reserve instead of 6 %: safer in summer, higher payroll."
+      },
+      "slim": {
+        "name": "Tight crewing",
+        "does": "3 % reserve instead of 6 %: cheaper, but gaps show at once."
+      }
+    },
+    "finance": {
+      "safety": {
+        "name": "Safety first",
+        "does": "Keeps more cash, borrows earlier and spends later on aircraft."
+      },
+      "invest": {
+        "name": "Put money to work",
+        "does": "Keeps less cash and frees more for aircraft, loans and dividends."
+      }
+    },
+    "stance": {
+      "agrees": "“Agreed, I’ll do that.”",
+      "doubts": "“I’ll do it, but I have doubts.”",
+      "objects": "“I advise against it.”"
+    },
+    "reason": {
+      "losing": "The airline is losing money (margin {{margin}} %).",
+      "earning": "The airline earns enough for it (margin {{margin}} %).",
+      "cashLow": "Cash covers only {{months}} months of costs.",
+      "cashPlenty": "Cash covers {{months}} months of costs.",
+      "crewsShort": "Crews are already short in {{count}} places.",
+      "idle": "{{count}} aircraft have no work.",
+      "noLosers": "No route is losing money at the moment.",
+      "losers": "{{count}} routes lose money.",
+      "pointToPoint": "Our business model lives on direct flights, not on connections.",
+      "fewConnections": "Only {{share}} % of passengers connect.",
+      "connections": "{{share}} % of passengers already connect.",
+      "alreadyFull": "The aircraft are already {{load}} % full.",
+      "emptySeats": "The aircraft are only {{load}} % full.",
+      "cheapBrand": "Our customers choose us for low prices.",
+      "noFreeAircraft": "No aircraft is free for more contracts.",
+      "spaceFull": "The holds are already {{load}} % full.",
+      "spaceEmpty": "The holds are only {{load}} % full.",
+      "alreadyYoung": "The fleet is only {{age}} years old on average.",
+      "oldFleet": "The fleet is {{age}} years old on average.",
+      "brandLow": "The brand score is only {{brand}}.",
+      "brandSuffers": "Passengers will notice, and the brand recovers slowly.",
+      "late": "Only {{share}} % of flights arrive on time.",
+      "onTimeAlready": "{{share}} % of flights already arrive on time.",
+      "noSlack": "Any illness or delay would then cancel flights sooner.",
+      "againstGoal": "It works against the goal we agreed for this year, so I’ll need an easier one.",
+      "tooSoon": "We only changed course {{count}} weeks ago; that hasn’t had time to work.",
+      "crewsShort_one": "Crews are already short in one place.",
+      "idle_one": "One aircraft has no work.",
+      "losers_one": "One route loses money.",
+      "tooSoon_one": "We only changed course a week ago; that hasn’t had time to work."
+    },
+    "suggest": "I’d rather do this: {{name}}.",
+    "asked": "You asked for: {{name}}.",
+    "takeAdvice": "Take the advice: {{name}}",
+    "halfway": "Meet halfway",
+    "insist": "Insist",
+    "drop": "Leave it",
+    "insistNote": "If you insist, the head does it with less conviction, makes slightly more mistakes and is more likely to leave.",
+    "status": {
+      "agreed": "In force",
+      "halfway": "In force, halfway",
+      "insisted": "In force against advice"
+    },
+    "since": "since {{date}}",
+    "objects": "Objects",
+    "watching": "Watched figure: {{figure}}, {{before}} in the quarter before. The head reports after 13 weeks.",
+    "report": "{{date}}: {{figure}} went from {{before}} to {{after}}.",
+    "seasonal": "The season alone would have given {{expected}}.",
+    "verdict": {
+      "helped": "It helped.",
+      "little": "It changed little.",
+      "hurt": "It got worse, although other things play a part."
+    },
+    "cameRound": "“You were right.”",
+    "toldYou": "“That’s what I was afraid of.”",
+    "watch": {
+      "pax": "passengers a week",
+      "routeMargin": "route margin",
+      "transfer": "connecting passengers",
+      "load": "load factor",
+      "rask": "revenue per 100 seat-km",
+      "charter": "charter revenue a week",
+      "cargoT": "tonnes of freight a week",
+      "cargoRate": "freight revenue per tonne",
+      "fleetAge": "average age of the fleet (years)",
+      "aircraftCost": "aircraft cost per 100 seat-km",
+      "brand": "brand score",
+      "onTime": "on-time arrivals",
+      "maintPerHour": "maintenance per flight hour",
+      "handling": "ground handling per flight",
+      "crewPerHour": "crew cost per flight hour",
+      "disruption": "disruption costs (share of revenue)",
+      "cashMonths": "months of costs in cash"
+    }
   }
 }

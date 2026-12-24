@@ -9,6 +9,7 @@
 // (another hub, a truck to a bigger airport, the sea). The player's flights carry their share, up to 90 % of the
 // space by weight. Costs: handling at both ends, the extra fuel the weight burns, and selling the space (a general
 // sales agent's commission, the group's cargo company, or the airline's own cargo department with a head of cargo).
+import { fareLean } from './directions';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
 import {
   AIRPORT_KT,
@@ -543,9 +544,11 @@ export function cargoReview(state: GameState, world: EngineWorld, airline: Airli
     for (const [i, o] of outs.entries()) {
       if (!o.x || Math.abs(o.k - now) < 0.005) continue;
       const est = o.x.profit - base.profit + gauss(`cargo|${route.id}|${state.time}|${i}`) * sigma * 0.08 * base.revenue;
-      if (est < 0.01 * base.revenue) continue;
+      const want = est + fareLean(airline, 'cargo', now, o.k) * base.revenue;
+      if (want < 0.01 * base.revenue) continue;
       const spread = 1.3 * sigma * 0.08 * base.revenue * Math.SQRT2;
       ideas.push({
+        rank: want,
         kind: 'cargoRate',
         target: `cargo|${route.id}`,
         params: {

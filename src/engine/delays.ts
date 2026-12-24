@@ -6,6 +6,8 @@
 // delay, care and EU 261 compensation where the airline is to blame, missed connections at the hub, the passengers'
 // verdict for the reputation, and punctuality statistics per route. Random numbers come from stable hashes, so the
 // rest of the game's random events stay the same.
+import { leant } from "./directions";
+import { LEAN } from "../data/directions";
 import { charterOff } from "./charter";
 import { minTurn } from "./businessModel";
 import { getAircraftType } from "../data/aircraft";
@@ -180,6 +182,8 @@ function simulateAirline(
       : 0.8);
   // Every rotation (the timetable's aircraft), flown by the aircraft ops control chose (2026-12-08).
   const swapAfter = swapThresholdMin(airline);
+  // Told to put punctuality first (or cost): more or fewer ground staff and buffers (directions, 2026-12-24).
+  const ownDelays = leant(airline, "operations", 1, { punctual: LEAN.punctualDelays, thrifty: LEAN.thriftyDelays });
   const swapsUsed = new Set<string>();
   // Crew duty limits (2026-12-12): each flight's duty, the standby crews left today per base and family.
   const dutyOf = new Map<OpsFlight, { duty: Duty; pairDep: SimTime; first: boolean }>();
@@ -313,7 +317,7 @@ function simulateAirline(
           "airline",
           draw(
             `${key}|al`,
-            AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0),
+            (AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0)) * ownDelays,
             AIRLINE_DELAY.mean,
           ),
         ],

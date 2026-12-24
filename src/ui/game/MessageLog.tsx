@@ -171,6 +171,8 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
         return t('msg.occDay', { moved: Number(p.moved), wet: Number(p.wet), cancelled: Number(p.cancelled), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       case 'occCover':
         return t('msg.occCover', p);
+      case 'directionReport':
+        return t(`msg.directionReport.${p.verdict}`, { dept: t(`mgmt.dept.${p.dept}`), name: t(`directions.${p.dept}.${p.to}.name`) });
       case 'budgetProposed':
         return t('msg.budgetProposed', { ...p, date: formatGameDate(language, toDate(Number(p.at)), false) });
       case 'budgetApproved':

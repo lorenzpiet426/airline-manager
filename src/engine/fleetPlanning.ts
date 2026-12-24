@@ -7,6 +7,8 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { leaning, leant } from './directions';
+import { LEAN } from '../data/directions';
 import { climateOf } from './climate';
 import { applyForRoutes, rightsAllow } from './trafficRights';
 import { acmiContractOf, operatingDays, tripCosts } from './charter';
@@ -188,7 +190,11 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
     const dueNow = PAYMENT_PLAN.filter((p) => typeof p.monthsBefore === 'number' && addMonths(po.slotAt, -p.monthsBefore) <= state.time).reduce((n, p) => n + p.share, 0);
     held.push({ how: 'option', type, seats, cabin, builtYear: yearOf(po.slotAt), arrival: po.slotAt, weeklyUsd: ownWeeklyUsd(po.priceUsd, 0), upfrontUsd: po.priceUsd * dueNow, priceUsd: po.priceUsd, optionId: po.id, style: po.cabin });
   }
-  const best = (list: FleetOption[]) => list.sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats).slice(0, P.optionsPerKind);
+  // A renewal is younger than what it replaces; for a young fleet only fairly new aircraft count (directions, 2026-12-24).
+  const young = leaning(airline, 'fleet', 'young');
+  const oldest = young ? LEAN.youngMaxAge / young : Infinity;
+  const ageFits = (o: FleetOption) => year - o.builtYear <= oldest && !(need.reason === 'renewal' && need.old && o.builtYear <= need.old.builtYear);
+  const best = (list: FleetOption[]) => list.filter(ageFits).sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats).slice(0, P.optionsPerKind);
   return [...best(held), ...best(leases), ...best(used), ...best(orders)];
 }
 
@@ -271,6 +277,16 @@ export function earning(state: GameState, airline: Airline): boolean {
   return weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) > 0;
 }
 
+/** When aircraft are replaced: earlier with a young fleet asked for, later with a cheap one (directions, 2026-12-24). */
+const renewal = (airline: Airline) => {
+  const by = leant(airline, 'fleet', 0, { young: -LEAN.renewYears, cheap: LEAN.renewYears });
+  return { renewAge: P.renewAge + by, leaseOldAge: P.leaseOldAge + by };
+};
+/** What a head told so sees in an aircraft beyond the forecast (USD a week): each year of age counts against it, or for
+ * a cheap fleet its weekly cost once more in part. */
+const fleetLean = (airline: Airline, state: GameState, o: FleetOption): number =>
+  -leaning(airline, 'fleet', 'young') * LEAN.ageWeight * Math.max(0, yearOf(state.time) - o.builtYear) * o.weeklyUsd - leaning(airline, 'fleet', 'cheap') * 0.15 * o.weeklyUsd;
+
 function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need[] {
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
@@ -281,6 +297,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   const soon = { from: state.time, to: state.time + P.growthDays * DAY };
   const needs: Need[] = [];
   const families = familiesOf(state, airline);
+  const { renewAge, leaseOldAge } = renewal(airline);
 
   for (const a of active) {
     if (replacing.has(a.id) || !pairsOfAircraft(state, a.id).length) continue;
@@ -289,12 +306,12 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
     const base = { station: stationOf(airline, a), old: a, rangeKm: km, runwayM: runway };
     // Renewal: owned aircraft reaching their age limit (orders years ahead), leases ending.
     const age = yearOf(state.time) - a.builtYear;
-    if (a.owned && age >= P.renewAge - P.renewLookYears) {
-      const by = Math.max(state.time + 120 * DAY, simTime(a.builtYear + P.renewAge, 7, 1));
+    if (a.owned && age >= renewAge - P.renewLookYears) {
+      const by = Math.max(state.time + 120 * DAY, simTime(a.builtYear + renewAge, 7, 1));
       // Due within a year (or overdue): it keeps flying until the new one comes, also from a factory order years ahead.
       const to = by <= state.time + 365 * DAY ? state.time + P.renewLookYears * 365 * DAY : by + 60 * DAY;
       needs.push({ ...base, key: `renew|${a.id}`, reason: 'renewal', minSeats: a.seats * 0.8, maxSeats: a.seats * 1.25, from: Math.min(by - 365 * DAY, state.time), to });
-    } else if (a.lease && !a.lease.summer && age >= P.leaseOldAge) {
+    } else if (a.lease && !a.lease.summer && age >= leaseOldAge) {
       // Around the end of its lease or later: it stays until the new one comes (fleetReview extends it that long).
       needs.push({ ...base, key: `renew|${a.id}`, reason: 'renewal', minSeats: a.seats * 0.8, maxSeats: a.seats * 1.25, from: a.lease.endAt - P.leaseEarlyDays * DAY, to: state.time + P.renewLookYears * 365 * DAY });
     } else if (a.lease && a.lease.endAt - state.time <= P.leaseLookDays * DAY && (age >= 15 || (type.built[1] !== null && type.built[1] < yearOf(state.time)))) {
@@ -368,9 +385,9 @@ const SEASON_SHARE = { summer: 214 / 365, winter: 151 / 365 } as const;
 type SeasonKind = 'summer' | 'winter';
 /** A route's value a week averaged over the year (USD, planners' prudence) from its January and July margins: all year,
  * or only in the summer or the winter (2026-12-10). */
-function seasonScore([jan, jul]: [number, number], season?: SeasonKind): number {
+function seasonScore([jan, jul]: [number, number], season?: SeasonKind, prudence: number = P.newRoutePrudence): number {
   const v = season === 'summer' ? jul * SEASON_SHARE.summer : season === 'winter' ? jan * SEASON_SHARE.winter : (jan + jul) / 2;
-  return v > 0 ? v * P.newRoutePrudence : v;
+  return v > 0 ? v * prudence : v;
 }
 
 /** A new route's margin (USD a week, after route costs and crews) in a January and a July week of the coming year. */
@@ -451,6 +468,8 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
   // Slots: a round trip takes a departure and an arrival slot at each end (coordinated airports only).
   const slotCap = Math.floor(Math.min(slotRoom(state, world, airline.id, station.id), slotRoom(state, world, airline.id, d.id)) / 2);
   const maxFor = (season?: SeasonKind) => Math.min(slotCap, roundTrips(o, station, d, season ? free[season] : Math.min(free.summer, free.winter)));
+  // Told to grow, planners trust new routes more; told to open only what pays, less (directions, 2026-12-24).
+  const prudence = leant(airline, 'network', P.newRoutePrudence, { grow: LEAN.growPrudence, profit: LEAN.profitPrudence });
   const mid = fares[Math.floor(fares.length / 2)]!;
   let best: PlannedRoute | null = null;
   for (const freq of freqs) {
@@ -458,7 +477,7 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
     if (!m) continue;
     for (const season of seasons) {
       if (freq > maxFor(season)) continue;
-      const v = seasonScore(m, season);
+      const v = seasonScore(m, season, prudence);
       if (!best || v > best.value) best = { d, freq, fare: mid, value: v, hours: freq * rt, ...(season ? { season } : {}) };
     }
   }
@@ -467,7 +486,7 @@ function bestFrequency(state: GameState, world: EngineWorld, airline: Airline, o
     if (fare === mid) continue;
     const m = margins(best.freq, fare);
     if (!m) continue;
-    const v = seasonScore(m, best.season);
+    const v = seasonScore(m, best.season, prudence);
     if (v > best.value) best = { ...best, fare, value: v };
   }
   return best;
@@ -648,7 +667,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   for (const n of needs) seen[`f|${n.key}`] = state.time;
   // Money: a reserve of some months' costs stays in the bank.
   const week = state.finance[airline.id]?.history.at(-1);
-  const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks);
+  const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks) * leant(airline, 'finance', 1, { safety: LEAN.safety, invest: LEAN.invest });
   let spare = airline.cash.amount - reserveBook;
   const toBook = usdToBook(state, airline.currency);
   // A weak rating means no bank lends: purchases only with plenty of own cash (a used aircraft for at most half of the
@@ -691,7 +710,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     const types = new Set(good.map((x) => x.w.o.type.id));
     const picks = [...good, ...weighed.filter((x) => !good.includes(x) && types.has(x.w.o.type.id) && x.est > 0 && !good.some((g) => g.w.o.type.id === x.w.o.type.id && g.w.o.how === x.w.o.how))];
     // A choice of aircraft for the need: the best of each way and type (lease, used, new).
-    picks.sort((x, y) => y.est - x.est);
+    picks.sort((x, y) => y.est + fleetLean(airline, state, y.w.o) - (x.est + fleetLean(airline, state, x.w.o)));
     const seen = new Set<string>();
     const ideas: ChoiceIdea[] = [];
     for (const pick of picks) {
@@ -729,7 +748,7 @@ export function acquireIdea(state: GameState, world: EngineWorld, airline: Airli
   const command: Command = {
     type: 'AcquireAircraft',
     airlineId: airline.id,
-    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), typeId: o.type.id, ...(o.how === 'order' ? { cabin: o.style! } : {}), plan },
+    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId, builtYear: o.builtYear } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), typeId: o.type.id, ...(o.how === 'order' ? { cabin: o.style! } : {}), plan },
   };
   const newFamily = familyExtraUsd(state, airline, o.type) > 0;
   return {
@@ -791,7 +810,7 @@ function fleetPlanOrders(state: GameState, world: EngineWorld, airline: Airline,
     const key = `fleetplan|${cat}`;
     if (state.time - (mg.reviewed[key] ?? -Infinity) < 182 * DAY) continue;
     const aging = fleet
-      .filter((a) => a.status === 'active' && getAircraftType(a.typeId).category === cat && !replacing.has(a.id) && year - a.builtYear >= (a.lease ? P.leaseOldAge : P.renewAge - P.renewLookYears) && pairsOfAircraft(state, a.id).length)
+      .filter((a) => a.status === 'active' && getAircraftType(a.typeId).category === cat && !replacing.has(a.id) && year - a.builtYear >= (a.lease ? renewal(airline).leaseOldAge : renewal(airline).renewAge - P.renewLookYears) && pairsOfAircraft(state, a.id).length)
       .sort((x, y) => x.builtYear - y.builtYear);
     // Orders already coming for the category cover part of it.
     const coming = fleet.filter((a) => a.order && getAircraftType(a.typeId).category === cat).length;
@@ -1509,7 +1528,7 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
       command: {
         type: 'ApplyPlan',
         airlineId: airline.id,
-        payload: { commands: [{ type: 'OpenBase', airlineId: airline.id, payload: { airportId: base.id } }, { type: 'AcquireAircraft', airlineId: airline.id, payload: { how: 'lease', offerId: best.o.offerId!, typeId: best.o.type.id, plan } }] },
+        payload: { commands: [{ type: 'OpenBase', airlineId: airline.id, payload: { airportId: base.id } }, { type: 'AcquireAircraft', airlineId: airline.id, payload: { how: 'lease', offerId: best.o.offerId!, typeId: best.o.type.id, builtYear: best.o.builtYear, plan } }] },
       },
       forecastUsd: Math.round(est),
       actualUsd: Math.round(best.truth),
@@ -1607,7 +1626,7 @@ export function askAircraft(state: GameState, world: EngineWorld, airline: Airli
   // Money: the cash it needs now against the reserve the head keeps, and the bank's view.
   const week = state.finance[airline.id]?.history.at(-1);
   const toBook = usdToBook(state, airline.currency);
-  const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks);
+  const reserveBook = (week ? pnlCosts(week.lines) : 0) * (airline.parentRating ? P.groupReserveWeeks : P.reserveWeeks) * leant(airline, 'finance', 1, { safety: LEAN.safety, invest: LEAN.invest });
   const spareUsd = (airline.cash.amount - reserveBook) / toBook;
   if (o.upfrontUsd > spareUsd) reasons.push({ key: 'cash', tone: 'bad', params: { need: Math.round(o.upfrontUsd), spare: Math.round(Math.max(0, spareUsd)) } });
   const rating = creditView(state, airline).rating;

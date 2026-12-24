@@ -20,7 +20,7 @@ const KINDS: Partial<Record<StopKind, string[]>> = {
   union: ['talksOpened', 'mediationProposal', 'unionAnswer'],
   fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded', 'ordersDelayed', 'ordersCancelledByMaker'],
   meeting: ['managementMeeting'],
-  report: ['quarterReport', 'budgetProposed', 'yearReview'],
+  report: ['quarterReport', 'budgetProposed', 'yearReview', 'directionReport'],
 };
 /** Warnings that are part of daily operations: ops control covers technical failures, and a strike's cancellations
  * follow its announcement (which stops the game itself); the meeting is its own stop. */

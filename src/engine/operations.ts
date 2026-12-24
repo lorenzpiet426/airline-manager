@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { directedCosts, directionsDailyStep } from './directions';
 import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
 import { programmesDailyStep } from './programmes';
@@ -209,6 +210,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   quarterDailyStep(state);
   // Yearly goals and budgets of the heads of department (2026-12-23).
   budgetDailyStep(state, world);
+  directionsDailyStep(state);
   // Goal scenarios: medals at the deadline, the sandbox's money (Phase 13.1).
   goalDailyStep(state, world);
   // Industry awards each June (Phase 13.2).
@@ -349,12 +351,14 @@ function bookRouteDay(
   state: GameState,
   airlineId: string,
   route: Route,
-  week: ReturnType<typeof routeWeek>,
+  flown: ReturnType<typeof routeWeek>,
   dayOf: (airlineId: string) => PnlPeriod,
   cashChange: Record<string, number>,
   opsByKey: Map<string, OpsFlight[]>,
   ends: [Airport, Airport],
 ): void {
+  // Maintenance and ground handling as those departments were told to run them (directions, 2026-12-24).
+  const week = directedCosts(state.airlines[airlineId], flown);
   const k = usdTo(state.fx, state.airlines[airlineId]!.currency); // in book currency
   // Each flight's own result, for the flight pages (Phase 9.2).
   if (opsByKey.size) recordFlightEcon(opsByKey, week, k, state.time - 1, ends);

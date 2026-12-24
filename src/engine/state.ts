@@ -1,5 +1,6 @@
 // The complete game state: everything a save game contains. Plain data only (no classes, no Maps),
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
+import type { Direction } from '../data/directions';
 import type { Ambition } from '../data/budget';
 import type { WxKind } from '../data/weather';
 import type { StartupAirline } from './startups';
@@ -433,6 +434,8 @@ export interface Manager {
   /** Goals and budgets (2026-12-23): factor on the errors in their judgement and on the chance they leave; a formal
    * warning. */
   focus?: number;
+  /** Told to go against their advice (directions, 2026-12-24). */
+  grudge?: boolean;
   restless?: number;
   warnedAt?: SimTime;
 }
@@ -446,6 +449,8 @@ export interface BudgetGoal {
   base: number;
   steps: number;
   ambition: Ambition;
+  /** The CEO gave a direction that pulls the other way: a step easier. */
+  eased?: boolean;
   /** What the head of finance thinks of the offer. */
   view?: 'easy' | 'fair' | 'hard';
   /** Score at the end of each quarter (the year so far). */
@@ -635,7 +640,29 @@ export interface Decision extends Proposal {
   revealAt: SimTime;
 }
 
+/** A head's answer to a direction (2026-12-24). */
+export interface DirectionAnswer {
+  stance: 'agrees' | 'doubts' | 'objects';
+  name: string;
+  reasons: { key: string; params?: Record<string, number>; pro: boolean }[];
+  /** What the head would rather do. */
+  suggest?: Direction;
+}
+/** A direction the CEO gave a department, and how it worked out after a quarter. */
+export interface DirectionState {
+  to: Direction;
+  since: SimTime;
+  status: 'agreed' | 'halfway' | 'insisted' | 'objected';
+  answer: DirectionAnswer;
+  /** The watched figure in the 13 weeks before; after a quarter what it became and what the season alone would give. */
+  before?: number;
+  report?: { at: SimTime; after: number; expected: number; seasonal: boolean; verdict: 'helped' | 'little' | 'hurt' };
+}
+
 export interface Management {
+  /** Directions in force, and objections waiting for the CEO's word (2026-12-24). */
+  directions?: Partial<Record<Department, DirectionState>>;
+  objections?: Partial<Record<Department, DirectionState>>;
   /** Yearly goals and budgets (2026-12-23), oldest first, and each month's market (fare level through fuel, demand). */
   budgets?: Budget[];
   market?: Record<string, [number, number]>;
@@ -1567,7 +1594,7 @@ export interface GameMessage {
   at: SimTime;
   airlineId: string | null;
   kind:
-    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
+    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
     | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt'

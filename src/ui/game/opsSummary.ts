@@ -73,6 +73,8 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   }
   // Managers.
   for (const [dept, name] of Object.entries(airline.mgmt?.left ?? {})) add('caution', 'headLeft', { name, dept }, 'management', { dept });
+  // A head objected to a direction and waits for your word (2026-12-24).
+  for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.
   const budget = openBudget(airline);
   if (budget) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });

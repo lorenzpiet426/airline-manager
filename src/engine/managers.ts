@@ -5,6 +5,8 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { fareLean, leaning, leant } from './directions';
+import { DIRECTION, LEAN } from '../data/directions';
 import { severanceMonths } from './budget';
 import { CHANGE } from '../data/seasonPlan';
 import { beforeSeason, seasonToPlan } from './seasonPlan';
@@ -111,7 +113,7 @@ function h01(text: string): number {
 export const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
 
 /** How far off a manager's estimates are (share of the effect). */
-export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1);
+export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1) * (m.grudge ? DIRECTION.grudge : 1);
 
 const monthKey = (time: SimTime) => toDate(time).toISOString().slice(0, 7);
 const hubCountry = (world: EngineWorld, airline: Airline) => world.airportById.get(airline.hubId)?.country ?? 'AT';
@@ -345,7 +347,7 @@ export function setDelegation(state: GameState, airlineId: string, dept: Departm
 export function reliabilityFactor(airline: Airline | undefined, wide: boolean): number {
   const m = airline?.mgmt?.heads.maintenance;
   if (!m) return 1;
-  return 1.1 - 0.05 * m.skill - (m.specialty === (wide ? 'widebody' : 'narrowbody') ? 0.03 : 0);
+  return (1.1 - 0.05 * m.skill - (m.specialty === (wide ? 'widebody' : 'narrowbody') ? 0.03 : 0)) * leant(airline, 'maintenance', 1, { reliable: LEAN.reliableFailures, lean: LEAN.leanFailures });
 }
 
 /** Candidates the job market offers (a good head of HR finds more). */
@@ -459,7 +461,11 @@ export function decidesAlone(state: GameState, airline: Airline, dept: Departmen
 }
 
 /** One option of a choice, as the manager builds it (estimate, true effect, memo). */
-export type ChoiceIdea = Idea & { memo: OptionMemo };
+export type ChoiceIdea = Idea & {
+  memo: OptionMemo;
+  /** What the head sorts by when a direction makes them lean (2026-12-24); else the forecast. */
+  rank?: number;
+};
 
 /** How many options a head puts in front of the player: better heads find more good ones (2 for 1 star … 5). */
 export const optionCount = (m: Manager) => clamp(m.skill + 1, 2, 5);
@@ -470,7 +476,7 @@ export const optionCount = (m: Manager) => clamp(m.skill + 1, 2, 5);
  */
 export function proposeChoice(state: GameState, world: EngineWorld, airline: Airline, dept: Department, m: Manager, ideas: ChoiceIdea[], exclusive: boolean, keepOrder = false): void {
   // Best first (or in the given order, e.g. lease and purchase of one type next to each other).
-  const ranked = (keepOrder ? [...ideas] : [...ideas].sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0))).slice(0, optionCount(m));
+  const ranked = (keepOrder ? [...ideas] : [...ideas].sort((x, y) => (y.rank ?? y.forecastUsd ?? 0) - (x.rank ?? x.forecastUsd ?? 0))).slice(0, optionCount(m));
   const first = ranked[0];
   if (!first) return;
   const options: ProposalOption[] = ranked.map((o, i) => ({
@@ -485,8 +491,9 @@ export function proposeChoice(state: GameState, world: EngineWorld, airline: Air
     ...(o.effectiveAt !== undefined ? { effectiveAt: o.effectiveAt } : {}),
     ...(o.parts ? { parts: o.parts } : {}),
   }));
-  const { memo: _memo, ...idea } = first;
+  const { memo: _memo, rank: _rank, ...idea } = first;
   void _memo;
+  void _rank;
   if (decidesAlone(state, airline, dept, idea.kind, idea.forecastUsd)) {
     propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { alternatives: ranked.length - 1 } : {}) });
     return;
@@ -739,17 +746,21 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
     // valued at what a brand point earns on all routes. Before, the head counted only this week's result.
     const brand = brandEffects(state, world, airline, o);
     const est = o.map((x, i) => x.result + brand[i]! + gauss(`${route.id}|${state.time}|${i}`) * sigma * 0.06 * rev);
-    const best = est.indexOf(Math.max(...est));
+    // Told to fill the aircraft or to protect fares: worth something beyond this week's result.
+    const pull = o.map((x) => fareLean(airline, 'revenue', route.fareFactor, x.fareFactor) * rev);
+    const want = est.map((x, i) => x + pull[i]!);
+    const best = want.indexOf(Math.max(...want));
     const now = o[2]!;
     const pick = o[best]!;
-    const gain = est[best]! - est[2]!;
+    const gain = want[best]! - want[2]!;
     if (best === 2 || gain < 0.004 * rev || Math.abs(pick.fareFactor - route.fareFactor) < 0.005) continue;
     // A choice of fare levels (one can be taken): each that the head expects to earn more than today's.
     const spread = 1.3 * sigma * 0.06 * rev * Math.SQRT2;
     const ideas: ChoiceIdea[] = o
-      .map((x, i) => ({ x, i, g: est[i]! - est[2]! }))
-      .filter(({ i, g, x }) => i !== 2 && g > 0 && Math.abs(x.fareFactor - route.fareFactor) >= 0.005)
-      .map(({ x, g }) => ({
+      .map((x, i) => ({ x, i, g: est[i]! - est[2]!, want: want[i]! - want[2]! }))
+      .filter(({ i, want: w, x }) => i !== 2 && w > 0 && Math.abs(x.fareFactor - route.fareFactor) >= 0.005)
+      .map(({ x, g, want: w }) => ({
+        rank: w,
         kind: 'fares',
         target: `fares|${route.id}`,
         params: { route: routeName(world, route), from: Math.round(route.fareFactor * 100), to: Math.round(x.fareFactor * 100) },
@@ -1265,7 +1276,7 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     if (!o) continue;
     const sigma = noiseOf(m, m.specialty === (route.distanceKm > 4000 ? 'longHaul' : 'shortHaul'));
     const est = o.result + gauss(`close|${route.id}|${state.time}`) * sigma * 0.1 * o.revenue;
-    if (est > -0.02 * o.revenue) continue;
+    if (est > leant(airline, 'network', -0.02, { grow: LEAN.growClose, profit: LEAN.profitClose }) * o.revenue) continue;
     closes++;
     propose(state, world, airline, 'network', {
       kind: 'closeRoute',
@@ -1292,7 +1303,7 @@ function yearOutlook(state: GameState, world: EngineWorld, airline: Airline, rou
   const b = world.airportById.get(route.destinationId);
   const feed = legs && a && b ? (legs[0].pax * legs[0].yield + legs[1].pax * legs[1].yield) * marketFareUsd(world, a, b, toDate(state.time)) : 0;
   const yr = (x: number, y: number) => x * SEASON_SHARE.winter + y * SEASON_SHARE.summer;
-  return { result: yr(w.result, s.result) + feed, revenue: yr(w.revenue, s.revenue) };
+  return { result: yr(w.result, s.result) + feed * (1 + LEAN.hubFeed * leaning(airline, 'network', 'hub')), revenue: yr(w.revenue, s.revenue) };
 }
 
 /** An aircraft's unused hours a week in the summer and in the winter (seasonal routes count only in their season). */
@@ -1528,7 +1539,10 @@ export function planDestination(state: GameState, world: EngineWorld, airline: A
       const w: YearWeek = { revenue: avg((x) => x.revenue), loadFactor: avg((x) => x.loadFactor), demand: avg((x) => x.demand), result };
       // A seasonal route earns its season's week only part of the year (a week of the year on average).
       const share = season ? SEASON_SHARE[season] : 1;
-      const est = ((result > 0 ? result * FLEET_PLAN.newRoutePrudence : result) + noise * w.revenue) * share;
+      const prudence = leant(airline, 'network', FLEET_PLAN.newRoutePrudence, { grow: LEAN.growPrudence, profit: LEAN.profitPrudence });
+      // Told to build the hub: destinations that bring connecting passengers count for more.
+      const hubBonus = connecting ? LEAN.hubFeed * leaning(airline, 'network', 'hub') * avg((x) => (x.transferPax / Math.max(1, x.pax)) * x.revenue) : 0;
+      const est = ((result > 0 ? result * prudence : result) + noise * w.revenue + hubBonus) * share;
       if (!season && (!closest || w.result > closest.result)) closest = { d, result: w.result, freq };
       if (!best || est > best.est) best = { d, km, freq, fare, est, w, ...(season ? { season } : {}) };
     }
@@ -1641,7 +1655,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   for (const { d, km } of options) {
     const v = planDestination(state, world, airline, ctx, d, km);
     if (v.closest && (!closest || v.closest.result > closest.result)) closest = v.closest;
-    if (v.best && v.best.est > 0.02 * v.best.w.revenue * (v.best.season ? SEASON_SHARE[v.best.season] : 1)) ranked.push(v.best);
+    if (v.best && v.best.est > leant(airline, 'network', 0.02, { grow: 0, profit: LEAN.profitMargin }) * v.best.w.revenue * (v.best.season ? SEASON_SHARE[v.best.season] : 1)) ranked.push(v.best);
   }
   ranked.sort((x, y) => y.est - x.est);
   // Nothing pays for this aircraft: the head says so (once a month per aircraft) with the best of the bad options,
@@ -1761,7 +1775,7 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     // An old one only as long as its replacement takes, or for one more year in its last months (2026-12-22): before,
     // leases of 25-year-old aircraft were extended by three years again and again.
     const successor = Object.values(state.aircraft).find((x) => x.plan?.replaces === a.id);
-    const old = yearOf(state.time) - a.builtYear >= FLEET_PLAN.leaseOldAge;
+    const old = yearOf(state.time) - a.builtYear >= FLEET_PLAN.leaseOldAge + leant(airline, 'fleet', 0, { young: -LEAN.renewYears, cheap: LEAN.renewYears });
     const years = !a.lease ? 0 : successor ? Math.min(6, Math.ceil((successor.deliveryAt - a.lease.endAt) / (365 * DAY))) : old ? 1 : 3;
     if (a.lease && years >= 1 && a.lease.endAt - state.time <= (old && !successor ? FLEET_PLAN.leaseOldExtendDays : 365) * DAY && a.lease.endAt - state.time > 30 * DAY && flying) {
       const rentWeek = ((extensionRentUsd(a, state.time) * leaseRentFactor(airline)) * 12) / 52;
@@ -1957,7 +1971,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     finishSearches(state, world, airline);
     if (day === 1) {
       for (const [dept, m] of Object.entries(mg.heads)) {
-        if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= (MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) * (m.restless ?? 1)) continue;
+        if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= (MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) * (m.restless ?? 1) * (m.grudge ? DIRECTION.grudgeRestless : 1)) continue;
         delete mg.heads[dept as Department];
         (mg.left ??= {})[dept as Department] = m.name;
         mg.proposals = mg.proposals.filter((p) => p.dept !== dept);

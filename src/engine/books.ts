@@ -1,6 +1,7 @@
 // Changes of an airline's book currency (Phase 5.3): the euro replacing the schilling, mark, lira … (1 Jan 1999 and
 // later for newer members) and re-based currencies (new Turkish lira 2005 …). Like real companies, the airline restates
 // everything — cash, assets and its past accounts — at the fixed conversion rate, so the history stays comparable.
+import { MONEY_WATCH, WATCH } from '../data/directions';
 import { nextCurrencyChange } from '../data/fxHistory';
 import { GOALS, MONEY_GOALS } from '../data/budget';
 import { postMessage } from './core';
@@ -55,6 +56,11 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
       if (g.actual !== undefined) g.actual = scale(g.actual);
       if (g.target !== undefined) g.target = scale(g.target);
     }
+  }
+  for (const [dept, d] of Object.entries(airline.mgmt?.directions ?? {})) {
+    if (!MONEY_WATCH.has(WATCH[`${dept}|${d.to}`]!.kind)) continue;
+    if (d.before !== undefined) d.before = scale(d.before);
+    if (d.report) d.report = { ...d.report, after: scale(d.report.after), expected: scale(d.report.expected) };
   }
   const fin = state.finance[airlineId];
   if (fin) for (const p of [fin.week, fin.month, ...fin.history, ...fin.months]) restatePeriod(p, factor);

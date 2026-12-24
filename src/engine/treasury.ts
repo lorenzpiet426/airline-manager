@@ -6,6 +6,8 @@
 //  - emission permits: when EU permits are expected to cost more later, buying some months ahead;
 //  - dividends: after a profitable year, a share of the profit for the shareholders.
 // Each idea is checked on a copy of the game before the player sees it (managers.ts `propose`).
+import { leant } from './directions';
+import { LEAN } from '../data/directions';
 import { getAircraftType } from '../data/aircraft';
 import { GROUP_POLICY, type HedgePolicy } from '../data/hedging';
 import { TREASURY } from '../data/managers';
@@ -164,7 +166,10 @@ export function treasuryReview(state: GameState, world: EngineWorld, airline: Ai
   // 1. Cash short: borrow (a loss-making airline needs its losses covered too).
   // A group's airline keeps its cash in the parent's pool (Austrian in the Lufthansa Group): one month is enough.
   const pooled = airline.board?.owner === 'group' || !!airline.parentId;
-  const low = pooled ? TREASURY.pooledLow : TREASURY.low;
+  // Told to keep more cash, or to put it to work (directions, 2026-12-24).
+  const keepMore = leant(airline, 'finance', 1, { safety: LEAN.safety, invest: LEAN.invest });
+  const [high, keep] = [TREASURY.high * keepMore, TREASURY.keep * keepMore];
+  const low = (pooled ? TREASURY.pooledLow : TREASURY.low) * keepMore;
   const target = low * costs + Math.max(0, -result) * low;
   // At most once a quarter (each loan needs time to show in the cash), unless cash is below a month of costs
   // (play-test 2026-12-13: a gap no single offer could close brought a new loan every month, 24 in two years).
@@ -177,9 +182,9 @@ export function treasuryReview(state: GameState, world: EngineWorld, airline: Ai
   }
   // 2. Plenty of cash: repay the dearest loan that costs clearly more than cash earns.
   const earns = cashRate(airline.currency, toDate(state.time));
-  if (cash > TREASURY.high * costs) {
+  if (cash > high * costs) {
     const loan = (airline.loans ?? [])
-      .filter((l) => l.kind !== 'bond' && l.rate - earns >= TREASURY.repaySpread && cash - l.outstanding * 1.01 >= TREASURY.keep * costs)
+      .filter((l) => l.kind !== 'bond' && l.rate - earns >= TREASURY.repaySpread && cash - l.outstanding * 1.01 >= keep * costs)
       .sort((a, b) => b.rate - a.rate)[0];
     if (loan) {
       const weekly = (loan.outstanding * (loan.rate - earns)) / 100 / 52;
@@ -227,9 +232,9 @@ export function treasuryReview(state: GameState, world: EngineWorld, airline: Ai
   if (e && !airline.parentId && month === TREASURY.dividendMonth && !e.dividends.some((d) => state.time - d.at < 300 * DAY)) {
     const year = state.finance[airline.id]?.months.slice(-12) ?? [];
     const profit = year.reduce((n, x) => n + x.lines.revenue - pnlCosts(x.lines) - (x.lines.tax ?? 0), 0);
-    const room = cash - TREASURY.keep * costs;
+    const room = cash - keep * costs;
     const total = Math.round(Math.min(profit * TREASURY.payout, room) / 1000) * 1000;
-    if (year.length >= 12 && profit > 0 && total > 0 && cash > TREASURY.high * costs) {
+    if (year.length >= 12 && profit > 0 && total > 0 && cash > high * costs) {
       propose(state, world, airline, 'finance', {
         kind: 'financeDividend',
         target: 'finance|dividend',

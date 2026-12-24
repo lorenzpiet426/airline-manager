@@ -3,6 +3,8 @@
 // now, judged with the network department's timetable and the revenue department's fares), and they propose bringing
 // non-standard aircraft into a layout — at the next C- or D-check when it is due within about a year (no extra days out
 // of service), else now.
+import { leant } from './directions';
+import { LEAN } from '../data/directions';
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, totalSeats, type CabinStyle } from './cabins';
 import { effectiveModel, setupOf } from './businessModel';
@@ -140,9 +142,11 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
 
 // ─── Onboard product (2026-12-13) ────────────────────────────────────────────────
 
+/** The result of some routes incl. what the brand is worth, and what a direction adds to it in the head's eyes. */
+type Score = { usd: number; lean: number };
 /** Weekly result (USD) of routes, optionally with every aircraft of a fleet given this hardware, plus what it does to
  * the brand once passengers' ratings have worked through (2026-12-19). */
-function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): number {
+function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): Score {
   const saved = fleet.map((a) => ({ a, onboard: a.onboard }));
   if (hw) for (const a of fleet) a.onboard = hw;
   let sum = 0;
@@ -164,10 +168,12 @@ function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<st
     }
   }
   const airline = state.airlines[state.routes[[...routeIds][0] ?? '']?.airlineId ?? ''];
-  if (!airline || pax <= 0) return sum;
+  if (!airline || pax <= 0) return { usd: sum, lean: 0 };
   const all = weeklyPax(state, airline);
   // Brand points: the average rating of these passengers, weighted by their share of the airline's passengers.
-  return sum + (all > 0 ? (rating / pax) * (pax / all) * brandPointUsd(state, world, airline) * BRAND_SETTLES : 0);
+  const brand = all > 0 ? (rating / pax) * (pax / all) * brandPointUsd(state, world, airline) * BRAND_SETTLES : 0;
+  // Told to better the product or to save on it: the brand counts for more or less than it is worth (directions, 2026-12-24).
+  return { usd: sum + brand, lean: brand * (leant(airline, 'product', 1, { premium: LEAN.premium, save: LEAN.save }) - 1) };
 }
 
 // ─── The brand (2026-12-19) ──────────────────────────────────────────────────────
@@ -307,10 +313,13 @@ function hardwareReview(state: GameState, world: EngineWorld, airline: Airline, 
         else delete a.onboard;
         return n + (after - onboardFeesPerDayUsd(state, airline, a)) * 7;
       }, 0);
-      const truth = routesScore(state, world, routes, flying, hw) - base - feesWeek - fitUsd / (ONBOARD_YEARS * 52);
-      const est = truth + gauss(`onboard|${airline.id}|${typeId}|${w.wifi}|${w.ife}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
-      if (est <= 0) continue;
+      const score = routesScore(state, world, routes, flying, hw);
+      const pull = score.lean - base.lean;
+      const truth = score.usd - base.usd - feesWeek - fitUsd / (ONBOARD_YEARS * 52);
+      const est = truth + gauss(`onboard|${airline.id}|${typeId}|${w.wifi}|${w.ife}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base.usd) * 0.05);
+      if (est + pull <= 0) continue;
       ideas.push({
+        rank: est + pull,
         kind: 'onboardFit',
         target: `onboard|${typeId}`,
         params: { type: type.name, aircraft: fleet.length, wifi: w.wifi, ife: w.ife },
@@ -362,10 +371,13 @@ function serviceReview(state: GameState, world: EngineWorld, airline: Airline, m
     // forecast on full flights can't show: the head of product doesn't go there (2026-12-13 play-test).
     if (band === 'long' && step < 0 && at + step < MEAL_LEVELS.indexOf(typicalMeal(ctx.kind, ctx.cateringPaid, cls, band))) continue;
     ((s.meals ??= {})[cls] ??= {})[band] = meal;
-    const truth = routesScore(state, world, routes) - base;
-    const est = truth + gauss(`service|${airline.id}|${cls}|${band}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
-    if (est > 0)
+    const score = routesScore(state, world, routes);
+    const pull = score.lean - base.lean;
+    const truth = score.usd - base.usd;
+    const est = truth + gauss(`service|${airline.id}|${cls}|${band}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base.usd) * 0.05);
+    if (est + pull > 0)
       ideas.push({
+        rank: est + pull,
         kind: 'serviceChange',
         target: `service|${cls}|${band}`,
         params: { cls, band, from: now, to: meal },
@@ -425,10 +437,13 @@ export function routeServiceReview(state: GameState, world: EngineWorld, airline
           // Not below what passengers expect on long flights (see serviceReview).
           if (band === 'long' && step < 0 && at + step < MEAL_LEVELS.indexOf(typicalMeal(ctx.kind, ctx.cateringPaid, cls, band))) continue;
           r.service = { ...saved, meals: { ...(saved?.meals ?? {}), [cls]: meal } };
-          const truth = routesScore(state, world, [r.id]) - base;
-          const est = truth + gauss(`routeService|${r.id}|${cls}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base) * 0.05);
-          if (est < ROUTE_SERVICE_MIN_USD) continue;
+          const score = routesScore(state, world, [r.id]);
+          const pull = score.lean - base.lean;
+          const truth = score.usd - base.usd;
+          const est = truth + gauss(`routeService|${r.id}|${cls}|${meal}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base.usd) * 0.05);
+          if (est + pull < ROUTE_SERVICE_MIN_USD) continue;
           ideas.push({
+            rank: est + pull,
             kind: 'routeService',
             target: `routeService|${r.id}`,
             params: { route: `${world.airportById.get(r.originId ?? airline.hubId)?.iata ?? r.originId}–${world.airportById.get(r.destinationId)?.iata ?? r.destinationId}`, cls, from: now, to: meal },
@@ -492,10 +507,13 @@ export function groundReview(state: GameState, world: EngineWorld, airline: Airl
       for (const mode of modes) {
         if (mode === now) continue;
         (bag as Record<string, string>)[c.cls] = mode;
-        const truth = (routesScore(state, world, ids) - base) * scale;
-        const est = truth + gauss(`${c.kind}|${airline.id}|${c.extra}|${c.cls}|${mode}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base * scale) * 0.03);
-        if (est < 500 || (best && est <= (best.forecastUsd ?? 0))) continue;
+        const score = routesScore(state, world, ids);
+        const pull = (score.lean - base.lean) * scale;
+        const truth = (score.usd - base.usd) * scale;
+        const est = truth + gauss(`${c.kind}|${airline.id}|${c.extra}|${c.cls}|${mode}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base.usd * scale) * 0.03);
+        if (est + pull < 500 || (best && est + pull <= (best.rank ?? 0))) continue;
         best = {
+          rank: est + pull,
           kind: c.kind === 'ground' ? 'groundChange' : 'extraChange',
           target: `${c.kind}|${c.extra}|${c.cls}`,
           params: { extra: c.extra, cls: c.cls, from: now, to: mode },

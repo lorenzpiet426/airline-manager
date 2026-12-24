@@ -464,7 +464,12 @@
     "seasonOnSale_other": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecken geändert), erster Tag {{date}}.",
     "budgetProposed": "Die Bereichsleitungen haben ihre Ziele für {{year}} eingereicht ({{count}}). Sieh sie dir an und genehmige sie bis {{date}} (Management).",
     "budgetApproved": "Die Ziele für {{year}} gelten jetzt so, wie sie angeboten oder von dir festgelegt wurden.",
-    "yearReview": "Ziele {{year}}: {{met}} von {{count}} erreicht, {{missed}} klar verfehlt. Ausgezahlte Boni: {{amount}} (Management)."
+    "yearReview": "Ziele {{year}}: {{met}} von {{count}} erreicht, {{missed}} klar verfehlt. Ausgezahlte Boni: {{amount}} (Management).",
+    "directionReport": {
+      "helped": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Es hat geholfen (Management → {{dept}}).",
+      "little": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Bisher hat sich wenig geändert.",
+      "hurt": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Die Zahl wurde schlechter. Sieh es dir an (Management → {{dept}})."
+    }
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -884,7 +889,8 @@
     "seasonClash": "Das überschneidet sich mit Flügen der nächsten Saison, die schon verkauft werden. Ändere zuerst den Saisonplan.",
     "noBudget": "Im Moment gibt es kein Budget zu entscheiden.",
     "warnedAlready": "Diese Leitung ist bereits verwarnt.",
-    "warnNoReason": "Es gibt keinen Grund für eine Verwarnung: Das Ziel ist nicht weit weg."
+    "warnNoReason": "Es gibt keinen Grund für eine Verwarnung: Das Ziel ist nicht weit weg.",
+    "directionInvalid": "Diese Richtung ist hier nicht möglich."
   },
   "fleet": {
     "title": "Flotte",
@@ -2759,7 +2765,8 @@
       "seasonAnswers_other": "{{season}}: Flughäfen haben {{count}} Flüge verschoben oder abgelehnt. Sieh dir den Saisonplan an.",
       "budgetOpen_one": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tag).",
       "budgetOpen_other": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tage).",
-      "headBehind": "{{deptName}}: {{name}} liegt weit hinter dem Jahresziel."
+      "headBehind": "{{deptName}}: {{name}} liegt weit hinter dem Jahresziel.",
+      "objection": "{{deptName}}: {{name}} widerspricht deiner Richtung und wartet auf dein Wort."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5649,6 +5656,11 @@
         "name": "Ziele und Budget",
         "short": "Ein Ziel für jeden Bereich fürs kommende Jahr und ein Plan für Umsatz und Kosten, jeden Herbst vereinbart.",
         "real": "Airlines planen das nächste Kalenderjahr von September bis Dezember. Ein Teil des Gehalts von Führungskräften, oft 10 bis 40 %, hängt davon ab, ob die Ziele erreicht werden."
+      },
+      "direction": {
+        "name": "Richtung",
+        "short": "Worauf ein Bereich mehr achten soll, zum Beispiel auf Pünktlichkeit oder vollere Flugzeuge.",
+        "real": "Airline-Chefs führen über Prioritäten statt über einzelne Entscheidungen: „Pünktlichkeit zuerst“ oder „Wachstum vor Marge“. Jede hat ihren Preis, und gute Führungskräfte sagen das vorher."
       }
     },
     "screen": {
@@ -5688,7 +5700,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6852,7 +6864,7 @@
       "order": "Werk Airbus Boeing Lieferung Zukunft Optionen",
       "maintenance": "Technik Checks Hangar Reparatur A-Check C-Check",
       "crews": "Piloten Kabinenpersonal einstellen Training Gewerkschaft Streik Gehälter Lohn Bereitschaft",
-      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung",
+      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung Richtung Prioritäten Strategie",
       "livery": "Farben Bemalung Leitwerk Logo Design",
       "business": "Billigflieger Netzwerk Ferien Regional Hebel Gepäck Gebühren Strategie",
       "cabins": "Sitze Bestuhlung Business Class Economy Umbau Sitzplan",
@@ -7290,5 +7302,197 @@
     "warn": "Förmlich verwarnen",
     "warnNote": "Danach wird eine Zeit lang sorgfältiger gearbeitet, aber auch eher gekündigt. Ein gutes Jahr hebt die Verwarnung auf.",
     "ambitionNote": "Wer ein ehrgeiziges Ziel hat, strengt sich mehr an, verfehlt es aber auch eher."
+  },
+  "directions": {
+    "title": "Richtung",
+    "intro": "Sag dem Bereich, worauf er mehr achten soll. Die Leitung antwortet anhand der Zahlen der Airline und kann widersprechen. Bis eine Richtung wirkt, dauert es etwa ein Quartal.",
+    "none": {
+      "name": "Eigenes Urteil",
+      "does": "Keine Vorgabe: Die Leitung wägt alles ab wie gewohnt."
+    },
+    "network": {
+      "grow": {
+        "name": "Netz ausbauen",
+        "does": "Eröffnet neue Strecken früher und gibt schwachen mehr Zeit. Mehr Passagiere, dünnere Marge."
+      },
+      "profit": {
+        "name": "Nur was sich lohnt",
+        "does": "Schließt Verluststrecken früher und eröffnet nur klar gute."
+      },
+      "hub": {
+        "name": "Drehkreuz stärken",
+        "does": "Bevorzugt und behält Strecken, die Umsteiger bringen."
+      }
+    },
+    "revenue": {
+      "fill": {
+        "name": "Flugzeuge füllen",
+        "does": "Neigt zu niedrigeren Preisen: mehr Passagiere, weniger pro Ticket."
+      },
+      "yield": {
+        "name": "Preise halten",
+        "does": "Neigt zu höheren Preisen und nimmt leere Plätze in Kauf."
+      }
+    },
+    "charter": {
+      "volume": {
+        "name": "Aufträge gewinnen",
+        "does": "Bietet niedriger, um mehr Verträge zu bekommen."
+      },
+      "margin": {
+        "name": "Nur gute Preise",
+        "does": "Bietet mindestens den üblichen Preis und lässt den Rest ziehen."
+      }
+    },
+    "cargo": {
+      "volume": {
+        "name": "Frachträume füllen",
+        "does": "Niedrigere Raten und Gebote, mehr Fracht."
+      },
+      "margin": {
+        "name": "Nur gute Preise",
+        "does": "Höhere Raten und Gebote, weniger Fracht."
+      }
+    },
+    "fleet": {
+      "young": {
+        "name": "Junge Flotte",
+        "does": "Ersetzt Flugzeuge fünf Jahre früher und nimmt keine, die älter als zehn sind. Teurer, weniger Treibstoff, weniger Pannen."
+      },
+      "cheap": {
+        "name": "Günstige Flotte",
+        "does": "Behält Flugzeuge fünf Jahre länger und bevorzugt niedrige Mieten."
+      }
+    },
+    "product": {
+      "premium": {
+        "name": "Besseres Produkt",
+        "does": "Zählt die Marke dreifach, wenn es um Essen, Sitze und WLAN geht."
+      },
+      "save": {
+        "name": "Am Produkt sparen",
+        "does": "Schaut nur auf das Geld dieser Woche, nicht auf die Marke. Mit der Zeit leidet die Marke."
+      }
+    },
+    "maintenance": {
+      "reliable": {
+        "name": "Zuverlässigkeit zuerst",
+        "does": "Etwa ein Fünftel weniger Pannen für 6 % höhere Wartungskosten."
+      },
+      "lean": {
+        "name": "An der Wartung sparen",
+        "does": "5 % niedrigere Kosten, etwa ein Fünftel mehr Pannen."
+      }
+    },
+    "operations": {
+      "punctual": {
+        "name": "Pünktlichkeit zuerst",
+        "does": "Mehr Bodenpersonal und schnellere Tausche: weniger eigene Verspätungen für 5 % höhere Abfertigungskosten."
+      },
+      "thrifty": {
+        "name": "Am Boden sparen",
+        "does": "4 % niedrigere Abfertigungskosten, mehr eigene Verspätungen."
+      }
+    },
+    "hr": {
+      "reserve": {
+        "name": "Mehr Reservecrews",
+        "does": "10 % Crews in Reserve statt 6 %: sicherer im Sommer, höhere Personalkosten."
+      },
+      "slim": {
+        "name": "Knappe Besetzung",
+        "does": "3 % Reserve statt 6 %: günstiger, aber Lücken zeigen sich sofort."
+      }
+    },
+    "finance": {
+      "safety": {
+        "name": "Sicherheit zuerst",
+        "does": "Hält mehr Geld bereit, leiht früher und gibt später Geld für Flugzeuge aus."
+      },
+      "invest": {
+        "name": "Geld arbeiten lassen",
+        "does": "Hält weniger Geld bereit und macht mehr frei für Flugzeuge, Kredite und Dividenden."
+      }
+    },
+    "stance": {
+      "agrees": "„Einverstanden, das mache ich.“",
+      "doubts": "„Ich mache es, habe aber Zweifel.“",
+      "objects": "„Ich rate davon ab.“"
+    },
+    "reason": {
+      "losing": "Die Airline macht Verlust (Marge {{margin}} %).",
+      "earning": "Die Airline verdient genug dafür (Marge {{margin}} %).",
+      "cashLow": "Das Geld reicht nur für {{months}} Monate Kosten.",
+      "cashPlenty": "Das Geld reicht für {{months}} Monate Kosten.",
+      "crewsShort": "An {{count}} Stellen fehlen schon jetzt Crews.",
+      "idle": "{{count}} Flugzeuge haben nichts zu tun.",
+      "noLosers": "Im Moment macht keine Strecke Verlust.",
+      "losers": "{{count}} Strecken machen Verlust.",
+      "pointToPoint": "Unser Geschäftsmodell lebt von Direktflügen, nicht von Umsteigern.",
+      "fewConnections": "Nur {{share}} % der Passagiere steigen um.",
+      "connections": "{{share}} % der Passagiere steigen schon jetzt um.",
+      "alreadyFull": "Die Flugzeuge sind schon zu {{load}} % voll.",
+      "emptySeats": "Die Flugzeuge sind nur zu {{load}} % voll.",
+      "cheapBrand": "Unsere Kunden wählen uns wegen der niedrigen Preise.",
+      "noFreeAircraft": "Für weitere Verträge ist kein Flugzeug frei.",
+      "spaceFull": "Die Frachträume sind schon zu {{load}} % voll.",
+      "spaceEmpty": "Die Frachträume sind nur zu {{load}} % voll.",
+      "alreadyYoung": "Die Flotte ist im Schnitt erst {{age}} Jahre alt.",
+      "oldFleet": "Die Flotte ist im Schnitt {{age}} Jahre alt.",
+      "brandLow": "Der Markenwert liegt nur bei {{brand}}.",
+      "brandSuffers": "Die Passagiere werden es merken, und die Marke erholt sich nur langsam.",
+      "late": "Nur {{share}} % der Flüge kommen pünktlich an.",
+      "onTimeAlready": "{{share}} % der Flüge kommen schon pünktlich an.",
+      "noSlack": "Jede Krankheit oder Verspätung würde dann schneller zu Annullierungen führen.",
+      "againstGoal": "Es arbeitet gegen das Ziel, das wir für dieses Jahr vereinbart haben. Ich brauche dann ein leichteres.",
+      "tooSoon": "Wir haben erst vor {{count}} Wochen den Kurs geändert; das konnte noch nicht wirken.",
+      "crewsShort_one": "An einer Stelle fehlen schon jetzt Crews.",
+      "idle_one": "Ein Flugzeug hat nichts zu tun.",
+      "losers_one": "Eine Strecke macht Verlust.",
+      "tooSoon_one": "Wir haben erst vor einer Woche den Kurs geändert; das konnte noch nicht wirken."
+    },
+    "suggest": "Ich würde lieber das machen: {{name}}.",
+    "asked": "Dein Wunsch: {{name}}.",
+    "takeAdvice": "Rat annehmen: {{name}}",
+    "halfway": "Kompromiss",
+    "insist": "Darauf bestehen",
+    "drop": "Sein lassen",
+    "insistNote": "Bestehst du darauf, wird es mit weniger Überzeugung umgesetzt: etwas mehr Fehler und eine höhere Chance, dass die Leitung geht.",
+    "status": {
+      "agreed": "In Kraft",
+      "halfway": "In Kraft, als Kompromiss",
+      "insisted": "In Kraft, gegen den Rat"
+    },
+    "since": "seit {{date}}",
+    "objects": "Widerspruch",
+    "watching": "Beobachtete Zahl: {{figure}}, im Quartal davor {{before}}. Bericht nach 13 Wochen.",
+    "report": "{{date}}: {{figure}} von {{before}} auf {{after}}.",
+    "seasonal": "Allein durch die Saison wären es {{expected}} gewesen.",
+    "verdict": {
+      "helped": "Es hat geholfen.",
+      "little": "Es hat wenig geändert.",
+      "hurt": "Es wurde schlechter, auch wenn anderes mitspielt."
+    },
+    "cameRound": "„Du hattest recht.“",
+    "toldYou": "„Genau das hatte ich befürchtet.“",
+    "watch": {
+      "pax": "Passagiere pro Woche",
+      "routeMargin": "Streckenmarge",
+      "transfer": "Umsteiger",
+      "load": "Auslastung",
+      "rask": "Umsatz pro 100 Sitz-km",
+      "charter": "Charterumsatz pro Woche",
+      "cargoT": "Tonnen Fracht pro Woche",
+      "cargoRate": "Frachtumsatz pro Tonne",
+      "fleetAge": "Durchschnittsalter der Flotte (Jahre)",
+      "aircraftCost": "Flugzeugkosten pro 100 Sitz-km",
+      "brand": "Markenwert",
+      "onTime": "pünktliche Ankünfte",
+      "maintPerHour": "Wartung pro Flugstunde",
+      "handling": "Abfertigung pro Flug",
+      "crewPerHour": "Crewkosten pro Flugstunde",
+      "disruption": "Kosten durch Störungen (Anteil am Umsatz)",
+      "cashMonths": "Monate Kosten in der Kasse"
+    }
   }
 }

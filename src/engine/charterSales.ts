@@ -5,6 +5,7 @@
 // sale), and offers a few prices around the client's reference price with the chance to win each (rivals bid 90–112 % of
 // it, trust counts). Proposed as a choice, or bid alone when allowed. Without a head of charter the head of revenue
 // answers one or two requests a week, judging less well.
+import { leaning } from './directions';
 import { BID_STEPS, BID_TIME_STEP, CHARTER, CHARTER_LOOKS, MIN_WIN_CHANCE, STAND_IN_PENALTY } from '../data/charter';
 import { PAX_COST_USD } from '../data/fares';
 import { bestRival, bidEstimate, checkBid, contractValueUsd, inBook, isAcmi, isCargoKind, operatingDays, trustOf } from './charter';
@@ -153,9 +154,13 @@ export function charterReview(state: GameState, world: EngineWorld, airline: Air
       // The head's reading of the costs and the market is off by their judgement.
       const est = chance * profit * (1 + gauss(`charter|${t.id}|${i}`) * sigma * 0.5);
       if (est <= 0) continue;
+      // Told to win business: the chance counts more; told to look at the margin: the profit does (directions, 2026-12-24).
+      const lean = leaning(airline, cargo ? 'cargo' : 'charter', 'volume') - leaning(airline, cargo ? 'cargo' : 'charter', 'margin');
+      if (lean < 0 && share < 1 + 0.02 * lean) continue;
       const won = priceUsd * myTrust < rival.seen;
       const value = contractValueUsd({ ...t, priceUsd });
       ideas.push({
+        rank: est * chance ** lean,
         kind: 'charterBid',
         target: `charter|${t.id}`,
         params: {

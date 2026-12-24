@@ -3033,3 +3033,24 @@ Austrian takeover (another random world, January - June 2028): six heads 0.8-1.5
 finance 0. Aircraft cost per seat-km had risen by a quarter (the group's new leased aircraft replacing written-off ones)
 and the margin fell from about 0 to -8 %. The fleet head is judged on that although the first deliveries were decided
 before: known and kept, since the player decides what follows from a missed goal.
+
+## Directions for the heads of department (2026-12-24, modelled)
+What a direction changes (`LEAN` in `src/data/directions.ts`) is modelled: airlines publish the priorities, not their size. Checked by
+playing 26 weeks from the same saved game with every head deciding alone (figures = the last 18 weeks; one airline each, so the weekly
+result itself is too noisy to compare: a single aircraft more or less moves it by up to 50 %).
+
+| Direction | Airline | Figure | Without | With |
+|---|---|---|---|---|
+| Fill the aircraft | low-cost, Gatwick | load factor | 88.3 % | 89.5 % |
+| Protect fares | low-cost, Gatwick | load factor / revenue per seat-km | 88.3 % / 7.08 | 86.9 % / 7.22 |
+| Punctuality first | low-cost, Gatwick | on time / handling per flight | 81.7 % / 1,770 | 83.2 % / 1,860 |
+| Save on the ground | low-cost, Gatwick | on time / handling per flight | 81.7 % / 1,770 | 80.0 % / 1,700 |
+| Save on maintenance | low-cost, Gatwick | maintenance per flight hour | 740 | 712 |
+| Tight crewing | low-cost, Gatwick | crew cost per flight hour | 915 | 896 |
+| Grow the network | low-cost, Madrid | routes | 43 | 49 |
+| Young fleet | low-cost airlines at Vienna / Madrid / Gatwick | average age (years) | 17.6 / 13.8 / 17.1 | 15.9 / 12.1 / 15.7 |
+| Young fleet | same three | aircraft cost per 100 seat-km | 0.505 / 0.491 / 0.371 | 0.548 / 0.558 / 0.398 |
+
+"Better product" and "Save on product" only decide close calls (Austrian: snack instead of buy-on-board, free instead of paid Wi-Fi).
+"Build the hub" is slow: at Austrian one more route in 26 weeks, connecting passengers 43.5 → 43.8 %; "Better product" there: brand 62.1 → 62.4.
+"Win business", "Fill the holds" and "Put money to work" changed little or nothing in these 26 weeks.

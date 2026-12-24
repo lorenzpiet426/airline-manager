@@ -5,6 +5,8 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { leant } from './directions';
+import { LEAN } from '../data/directions';
 import { cmiCrewHours } from './cargoContracts';
 import { isAcmi } from './charter';
 import { fliesWithin, iataSeasonAt } from './seasons';
@@ -241,11 +243,11 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     const n = needs.get(station) ?? needs.set(station, { pilots: new Map(), cabin: 0 }).get(station)!;
     // More block hours a year per crew member at low-cost airlines (business model, Phase 11.2).
     const perYear = (h.long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * crewHoursFactor(airline);
-    const crew = (weekly: number, yearly: number) => Math.ceil(((weekly * 52) / yearly) * (1 + CREW_RESERVE));
+    const crew = (weekly: number, yearly: number) => Math.ceil(((weekly * 52) / yearly) * (1 + reserveOf(airline)));
     n.pilots.set(family, { captains: crew(h.capt, perYear), firstOfficers: crew(h.fo, perYear), long: h.long });
     n.cabin += (h.cabin * 52) / (CABIN_HOURS_YEAR * crewHoursFactor(airline));
   }
-  for (const n of needs.values()) n.cabin = Math.ceil(n.cabin * (1 + CREW_RESERVE));
+  for (const n of needs.values()) n.cabin = Math.ceil(n.cabin * (1 + reserveOf(airline)));
   return needs;
 }
 
@@ -301,6 +303,9 @@ export function grantCrewForNeeds(state: GameState, world: EngineWorld, airlineI
   }
 }
 
+/** Crews kept for sickness and leave on top of the timetable's need (more or fewer when HR was told so). */
+const reserveOf = (airline: Airline | undefined): number => leant(airline, 'hr', CREW_RESERVE, { reserve: CREW_RESERVE + LEAN.reserve, slim: CREW_RESERVE + LEAN.slim });
+
 /** How many of the flights of a station and family can't be crewed (0 = all can, 1 = none). */
 export function crewShortages(state: GameState, world: EngineWorld, airlineId: string): Map<string, number> {
   const airline = state.airlines[airlineId];
@@ -310,7 +315,7 @@ export function crewShortages(state: GameState, world: EngineWorld, airlineId: s
     const s = airline.crew.stations[station] ?? emptyStation();
     // The needs include the reserve for sickness and leave (CREW_RESERVE); a station short by no more than that flies
     // its timetable with less slack, as real reserve crews do (2026-12-20: Austrian cancelled flights for weeks at 94 %).
-    const r = 1 + CREW_RESERVE;
+    const r = 1 + reserveOf(airline);
     const cabinRatio = need.cabin > 0 ? Math.min(1, (s.cabin * r) / need.cabin) : 1;
     for (const [family, p0] of need.pilots) {
       const p = { captains: p0.captains / r, firstOfficers: p0.firstOfficers / r };
@@ -374,7 +379,7 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
   const p = pilotsPerFlight(blockMin);
   const captains = Math.floor(p / 2);
   const hours = crewHoursFactor(airline);
-  const reserve = 1 + CREW_RESERVE;
+  const reserve = 1 + reserveOf(airline);
   const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
   const wages = wageFactor(world, country);
   const pilotYear = captains * yearlyPayUsd('captain', long) + (p - captains) * yearlyPayUsd('firstOfficer', long);

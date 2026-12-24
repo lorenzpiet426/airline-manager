@@ -2,6 +2,7 @@
 // finance a plan of revenue and costs; the CEO sets how ambitious each goal is and approves by mid-December. Through the
 // year the goals are measured against the same months of the year before; with the annual report the heads are judged:
 // bonus, nothing, or a missed year. In between the CEO can warn a head who is far behind.
+import { AGAINST_GOAL } from '../data/directions';
 import { BUDGET, GOALS, type Ambition, type GoalKind } from '../data/budget';
 import { DEPARTMENTS, type Department } from '../data/managers';
 import { book, postMessage } from './core';
@@ -152,7 +153,7 @@ const shifted = (dept: Department, base: number, steps: number): number => {
   return r.scale === 'abs' ? base + by : base * (1 + by);
 };
 /** A goal's distance from last year, in steps, with the CEO's ambition. */
-export const stepsOf = (g: Pick<BudgetGoal, 'steps' | 'ambition'>): number => g.steps + BUDGET.shift[g.ambition];
+export const stepsOf = (g: Pick<BudgetGoal, 'steps' | 'ambition' | 'eased'>): number => g.steps + BUDGET.shift[g.ambition] - (g.eased ? 1 : 0);
 /** The goal as first agreed: from the last 12 months before the budget. */
 export const goalTarget = (g: BudgetGoal): number => shifted(g.dept, g.base, stepsOf(g));
 
@@ -201,7 +202,8 @@ function ownGoal(state: GameState, airline: Airline, m: Manager, year: number, b
     const seen = steps + (unit(`${seed}|view`) - 0.5) * (6 - finance.skill) * 0.25;
     view = seen < 0.35 ? 'easy' : seen > 0.75 ? 'hard' : 'fair';
   }
-  return { dept: m.dept, managerId: m.id, name: m.name, base, steps, ambition: 'agreed', ...(view ? { view } : {}) };
+  const to = airline.mgmt!.directions?.[m.dept]?.to;
+  return { dept: m.dept, managerId: m.id, name: m.name, base, steps, ambition: 'agreed', ...(view ? { view } : {}), ...(to && AGAINST_GOAL.has(`${m.dept}|${to}`) ? { eased: true } : {}) };
 }
 
 export function proposeBudget(state: GameState, airline: Airline, year: number): Budget | null {

@@ -22,6 +22,7 @@ import { NoteText } from '../report/ReportScreen';
 import { hrefFor, navItem, useRouteParam } from '../navigation';
 import { MANAGER_SEVERANCE_MONTHS } from '../../data/managers';
 import { severanceMonths } from '../../engine/budget';
+import { DirectionChip, DirectionPanel } from '../management/Directions';
 import { BudgetPanel, DeptGoal, DeptGoalChip } from '../management/Budget';
 import { ForecastBars } from '../charts/Bars';
 import { Sparkline } from '../game/Dashboard';
@@ -97,6 +98,7 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
                 <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
                 <span className="small">
                   {waiting > 0 && <span className="chip chip--caution">{t('dept.waiting', { count: waiting })}</span>}
+                  <DirectionChip airline={airline} dept={dept} />
                   {own && <DeptGoalChip game={game} airline={airline} dept={dept} />}
                   {hit && <span className={`chip ${hit.share >= 0.8 ? 'chip--normal' : hit.share >= 0.5 ? 'chip--caution' : 'chip--warning'}`}>{t('dept.hitChip', { pct: Math.round(hit.share * 100) })}</span>}
                 </span>
@@ -137,6 +139,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       </div>
       {waiting && <Inbox game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      <DirectionPanel game={game} airline={airline} dept={dept} />
       <DeptGoal game={game} airline={airline} dept={dept} />
       <Panel title={t('dept.decidesTitle')} code="DOA">
         <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
