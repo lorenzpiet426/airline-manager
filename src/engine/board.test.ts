@@ -99,15 +99,18 @@ describe('the board (10.4)', () => {
     board.targets.find((t) => t.kind === 'onTime')!.goal = 0.999;
     const before = board.confidence;
     const r = review(state, world, a());
-    // Every target missed fully: −12 points, halved in the first year (and less again in a crisis such as 2026's war).
+    // Every target missed fully: −12 points (the margin, far below its goal, counts double: −18), halved in the first year (and less again in a crisis such as 2026's war).
     expect(r.results.every((x) => x.score < 0)).toBe(true);
-    const full = 12 * 0.5 * (r.crisis ? 0.4 : 1);
+    const full = 18 * 0.5 * (r.crisis ? 0.4 : 1);
     expect(r.delta).toBeLessThan(0);
     expect(-r.delta).toBeLessThanOrEqual(full + 0.05);
     expect(board.confidence).toBeCloseTo(before + r.delta, 0);
     // After the first year misses count fully.
     board.since -= 365 * DAY;
     expect(review(state, world, a()).delta).toBeCloseTo(2 * r.delta, 0);
+    // Punctual flights and cash in the bank don't make up for big losses (2026-12-24).
+    for (const t of board.targets) if (t.kind !== 'margin') t.goal = 0.01;
+    expect(review(state, world, a()).delta).toBeLessThan(-3);
   }, slow(60_000));
 
   it('a warning first, then dismissal at a later review; the game stands still and the career goes on', () => {

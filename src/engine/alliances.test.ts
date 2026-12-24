@@ -12,6 +12,7 @@ import { REAL_ALLIANCES } from '../data/allianceRules';
 import type { Airport, Country } from '../data/types';
 import { allianceById, allianceChecks, allianceMembers, alliancePull, alliancesDailyStep, codeshareRefusal, realAllianceOf } from './alliances';
 import { economyCabin } from './cabins';
+import { startModel } from './businessModel';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
@@ -114,6 +115,13 @@ describe('alliances and codeshares (11.1)', () => {
       (r) => r.model === 'legacy' && !r.hubs.includes('LOWW') && !realAllianceOf(state, world, r.id) && real.routesOf(r.id).some((x) => x.a === 'LOWW' || x.b === 'LOWW'),
     )!;
     expect(candidate).toBeTruthy();
+    // A low-cost airline of one's own has none either; one partner to start with, more with a bigger network (2026-12-24).
+    startModel(a(), 'lowcost');
+    expect(codeshareRefusal(state, world, a(), candidate.id)).toBe('lowCost');
+    startModel(a(), 'network');
+    a().codeshares = [{ partnerId: 'XXX', since: state.time }];
+    expect(codeshareRefusal(state, world, a(), candidate.id)).toBe('networkSmall');
+    delete a().codeshares;
     expect(applyCommand(state, world, { type: 'SignCodeshare', airlineId, payload: { partnerId: candidate.id } }).ok).toBe(true);
     expect(a().partners).toContain(candidate.id);
     expect(applyCommand(state, world, { type: 'EndCodeshare', airlineId, payload: { partnerId: candidate.id } }).ok).toBe(true);

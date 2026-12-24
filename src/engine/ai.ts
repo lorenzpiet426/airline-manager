@@ -514,7 +514,8 @@ function networkRevenue(world: EngineWorld, airline: RealAirline): number {
       // The route's length as the market model counts it (at least 50 km), without working out the whole market.
       total += weekly * 2 * 150 * 0.8 * (60 + 0.13 * Math.max(distanceKm(A, B), 50) ** 0.92);
     }
-    networkRevenueCache.set(airline.id, Math.max(total, 1));
+    total = Math.max(total, 1);
+    networkRevenueCache.set(airline.id, total);
   }
   return total;
 }
@@ -692,7 +693,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   }
 
   // The airline's health: how much its network lost or gained against the real starting point.
-  status.health = 0.6 * status.health + 0.4 * (delta / (networkRevenue(world, airline) * 1.0));
+  status.health = 0.6 * (Number.isFinite(status.health) ? status.health : 0) + 0.4 * Math.max(-1, Math.min(1, delta / networkRevenue(world, airline)));
 
   // e) Growth: open a new route from a hub or base.
   if (random(state) < b.growChance) openNewRoute(ctx, airline);

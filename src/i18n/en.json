@@ -500,7 +500,8 @@
     "postsEnded_other": "{{count}} shared departments now have no head.",
     "outlookPublished": "Forecast for {{year}}: a result of {{range}}.",
     "outlookRaised": "Forecast for {{year}} raised: a result of {{range}}.",
-    "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}."
+    "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}.",
+    "replacementWaits": "{{registration}} is here to replace {{old}}, but its crews aren’t trained on this type yet: {{old}} keeps flying until about {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -2813,7 +2814,8 @@
       "noOwnAlliance": "Found your own alliance first.",
       "nameInvalid": "Choose a name of 2–40 characters.",
       "notInOwnAlliance": "Not a member of your alliance.",
-      "lowCost": "Low-cost airlines don't codeshare"
+      "lowCost": "Low-cost airlines don't codeshare",
+      "networkSmall": "They want a bigger network first (one codeshare for every five routes)"
     }
   },
   "overview": {
@@ -6735,7 +6737,7 @@
     "trendResult": "Result, last 13 weeks",
     "trendWeek": "Week from {{date}} · hover or tap the lines",
     "lastReviewScores": "How the targets scored at the last review ({{date}})",
-    "lastReviewNote": "Each bar is the target's score from −1 (far below) to +1 (well above); the review adds them, weighted, to the confidence. The numbers are what was measured and the goal.",
+    "lastReviewNote": "Each bar is the target's score from −1 (far below) to +1 (well above); the review adds them, weighted, to the confidence. The numbers are what was measured and the goal. If the margin misses its goal, the good scores count less: punctual flights don’t make up for losses.",
     "confidenceLine": "Confidence since you became CEO (dashed: warning at 40, dismissal at 20)"
   },
   "calendar": {

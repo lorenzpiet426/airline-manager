@@ -3191,3 +3191,27 @@ more an airline changed in size within a year. Replayed on the same airlines (fi
 | wider for growing airlines, half a range of patience (used) | 0.9 | 78 % | 11 % | 11 % |
 
 Austrian (takeover December 2026, 64 weeks): expected revenue 2.56 bn €, real 2.53; result expected around +3 %, real −2.1 %, below the range.
+
+## Long play-test, December 2026 (2026-12-25)
+
+Heads (3 stars) within limits, every proposal approved, forecasts as suggested. Same start and seed, before and after the fixes; margins after all costs. The random
+world (fuel, strikes, pandemics) differs between two runs of the same airline, so single differences of a few points mean little.
+
+| Airline | Before | After |
+|---|---|---|
+| Vienna network, 3 years | −16, −2, +7 % | −10, +4, +13 % |
+| Gatwick leisure, 3 years | −7, −15, −24 % (ten heads for two aircraft) | −3, +4, +6 % (shared posts) |
+| Barcelona low-cost, 3 years | +16, +12, +8 % | +16, +13, +12 % |
+| New York network, 3 years | +13, +10, 0 % | +10, +7, +11 % |
+| Delhi low-cost, 3 years | +6, +1, 0 % | +20, +1, +23 % |
+| Austrian takeover, 2 years | −6 %, 34 stops for missing crews | −9 % (volcanic ash and a pandemic), none |
+
+Only once: Dubai −15 → +16 %, Singapore +1 → +4 %, Frankfurt 1998–99 −1 → +16 % (through the change to the euro), Sydney +2 → −4 %, Istanbul −3 → −13 %, Dublin low-cost +15 → +8 %,
+Mexico City +8 %, Heathrow (no plan, one aircraft) −37 %. New York and Delhi ran with another seed after the fixes. São Paulo low-cost and Johannesburg
+network: the founders find no plan that pays (known).
+
+Without any head and without decisions after the start-up plan: Berlin −18, −52, −48 %, Madrid +11, −22, −39 %, Bangkok +9, +7, +5 %. Berlin's CEO is warned in the
+third year and dismissed in the fourth; before the fix the board trusted them fully after two years.
+
+Austrian's winter months (−20 … −30 %) are close to the real airline's first quarters (2023: −73 m € on 400 m € of revenue, −18 %; 2024 with strikes: −122 m € on 403 m €, −30 %;
+https://www.austrianairlines.ag/en/?p=8605); its hedging cost 4 % of revenue in both runs because fuel fell from 4.6 to about 2–3 US$.

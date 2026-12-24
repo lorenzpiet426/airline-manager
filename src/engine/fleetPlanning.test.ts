@@ -13,11 +13,13 @@ import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { addCandidate } from './managers';
+import { ensureCrew } from './crews';
+import { plannedArrival } from './fleetPlanning';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfAircraft } from './schedule';
 import type { Department } from '../data/managers';
-import type { GameState } from './state';
+import type { Aircraft, GameState } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { startModel } from './businessModel';
@@ -130,6 +132,23 @@ describe('fleet planning (head of fleet)', () => {
     expect(state.aircraft.T1?.airlineId === airlineId && state.aircraft.T1.status === 'active').toBe(false);
   }, slow(300_000));
 
+  it('a replacement of another type waits for its crews: the old aircraft keeps flying meanwhile (2026-12-24)', () => {
+    const { state, airlineId } = airline('A320', 170, 2001, [6 * 60, 12 * 60], true, 1);
+    ensureCrew(state, world);
+    expect(state.airlines[airlineId]!.crew!.stations.LOWW!.pilots.A320!.captains).toBeGreaterThan(0);
+    const flights = pairsOfAircraft(state, 'T1').length;
+    const next: Aircraft = (state.aircraft.T2 = { ...structuredClone(state.aircraft.T1!), id: 'T2', typeId: 'E195', registration: 'OE-LT2', builtYear: 2015, seats: 118, cabin: economyCabin(getAircraftType('E195'), 118), plan: { reason: 'renewal', station: 'LOWW', replaces: 'T1' } });
+    plannedArrival(state, world, next);
+    expect(state.messages.some((m) => m.kind === 'replacementWaits')).toBe(true);
+    expect(pairsOfAircraft(state, 'T1').length).toBe(flights);
+    expect(next.plan?.retryAt).toBeGreaterThan(state.time);
+    // At the latest after three months it takes over.
+    state.time = next.plan!.waitUntil! + 24 * 60;
+    plannedArrival(state, world, next);
+    expect(pairsOfAircraft(state, 'T2').length).toBe(flights);
+    expect(next.plan).toBeUndefined();
+  }, slow(60_000));
+
   it('an old aircraft on lease: no three-year extensions, only a year at a time in its last months', () => {
     const { state, airlineId, mg } = airline('A320', 170, 2005, [6 * 60, 12 * 60], false, 1, 'LEBL');
     hire(state, airlineId, 'fleet', 4);
@@ -178,6 +197,8 @@ describe('fleet planning (head of fleet)', () => {
     expect(a().purchaseOptions!.length).toBe(1);
     // The other lapses at its deadline.
     const last = a().purchaseOptions![0]!;
+    // No board here: this small loss-making airline's would dismiss the CEO before the deadline, years away.
+    state.options.sandbox = true;
     advance(state, world, last.deadline + 2 * 24 * 60);
     expect(a().purchaseOptions!.length).toBe(0);
     expect(state.messages.some((m) => m.kind === 'optionLapsed')).toBe(true);

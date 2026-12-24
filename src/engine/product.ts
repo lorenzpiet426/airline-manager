@@ -332,6 +332,9 @@ function hardwareReview(state: GameState, world: EngineWorld, airline: Airline, 
     if (!flying.length) continue;
     const type = getAircraftType(typeId);
     const now = hardwareOf(flying[0]!, kind, y);
+    // Already decided and waiting for the next heavy check: nothing to decide again (2026-12-24: Wi-Fi for the same two
+    // aircraft was proposed every four months).
+    if (fleet.some((a) => a.onboardAtCheck)) continue;
     const routes = new Set(Object.values(state.flights).filter((p) => flying.some((a) => a.id === p.aircraftId)).map((p) => p.routeId));
     const base = routesScore(state, world, routes);
     const wanted: Pick<Hardware, 'wifi' | 'ife'>[] = [

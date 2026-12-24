@@ -314,12 +314,22 @@ function routeNeeds(state: GameState, world: EngineWorld, a: Aircraft): { km: nu
 
 /** Weeks of results a fleet head looks at before adding aircraft. */
 const EARNING_WEEKS = 8;
+/** From this many aircraft an airline counts as established: judged on a whole year. */
+const ESTABLISHED_FLEET = 10;
+/** A replacement of another type waits at most this long for its crews. */
+const REPLACE_WAIT_DAYS = 90;
 
 /** The airline made money over the last weeks (all costs; a young airline with fewer weeks: not yet). */
 export function earning(state: GameState, airline: Airline): boolean {
   const weeks = state.finance[airline.id]?.history.slice(-EARNING_WEEKS) ?? [];
   if (weeks.length < EARNING_WEEKS) return false;
-  return weeks.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) > 0;
+  const result = (list: typeof weeks) => list.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0);
+  if (result(weeks) <= 0) return false;
+  // An established airline must have earned money over a whole year (2026-12-24: every airline does well in summer, so
+  // loss-making ones grew each year); a small one grows out of its fixed costs.
+  const year = state.finance[airline.id]!.history.slice(-52);
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
+  return fleet < ESTABLISHED_FLEET || year.length < 26 || result(year) > 0;
 }
 
 /** When aircraft are replaced: earlier with a young fleet asked for, later with a cheap one (directions, 2026-12-24). */
@@ -1336,7 +1346,7 @@ export function startupDailyStep(state: GameState, world: EngineWorld): void {
     if (!fleet.length && certified(airline, state.time + PLAN_BEFORE_CERTIFICATE_DAYS * DAY) && !Object.values(state.routes).some((r) => r.airlineId === airline.id) && !mg.proposals.some((p) => p.kind === 'startupPlan') && state.time - (mg.reviewed.startup ?? -Infinity) >= 28 * DAY && (mg.reviewed.startupCount ?? 0) < 6) {
       startupPlans(state, world, airline);
     }
-    for (const a of fleet) if (a.status === 'active' && a.plan?.retryAt !== undefined && a.plan.retryAt <= state.time) openPlannedRoutes(state, world, airline, a);
+    for (const a of fleet) if (a.status === 'active' && a.plan?.retryAt !== undefined && a.plan.retryAt <= state.time) a.plan.replaces ? plannedArrival(state, world, a) : openPlannedRoutes(state, world, airline, a);
   }
 }
 
@@ -1455,6 +1465,18 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
       return;
     }
     const pkg = handOver(state, old.id, aircraft.id);
+    // The new type's crews first (2026-12-24: a regional jet took over flights weeks before anybody was trained on it,
+    // so they were cancelled): until then the old aircraft keeps flying, at most three months.
+    if (airline.crew && pkg.size && state.time < (plan.waitUntil ??= state.time + REPLACE_WAIT_DAYS * DAY)) {
+      const sim = lightCopy(state);
+      const done = applyPackage(sim, world, airline.id, [...pkg].map(([routeId, flights]) => ({ routeId, flights }))).ok;
+      if (done && !crewsFit(state, sim, world, airline.id)) {
+        if (airline.crew.auto) bookAgency(state, crewGaps(sim, world, airline.id, 2 * DAY), airline.id);
+        if (plan.retryAt === undefined) postMessage(state, { airlineId: airline.id, kind: 'replacementWaits', level: 'info', params: { ...params, old: old.registration, date: crewsReady(state, sim, world, airline).at } });
+        aircraft.plan = { ...plan, retryAt: state.time + 7 * DAY };
+        return;
+      }
+    }
     const ok = pkg.size > 0 && applyPackage(state, world, airline.id, [...pkg].map(([routeId, flights]) => ({ routeId, flights }))).ok;
     if (!ok) {
       postMessage(state, { airlineId: airline.id, kind: 'replacementFailed', level: 'caution', params: { ...params, old: old.registration } });

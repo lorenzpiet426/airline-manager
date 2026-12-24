@@ -15,6 +15,7 @@ import {
   DESTINATIONS_GOAL,
   DISMISS_BELOW,
   HONEYMOON_FACTOR,
+  MARGIN_MISS_MAX,
   HONEYMOON_MONTHS,
   INJECTION_MONTHS,
   INJECTION_POINTS,
@@ -209,6 +210,8 @@ export function review(state: GameState, world: EngineWorld, airline: Airline, u
   const results: BoardReview['results'] = [];
   let total = 0;
   let weights = 0;
+  /** A margin far below its goal counts up to double (−1 in the results shown is five points short, −2 ten or more). */
+  let margin = 0;
   for (const t of board.targets) {
     // Targets without a baseline get one at the first review with enough months.
     if (t.goal === null) {
@@ -219,8 +222,15 @@ export function review(state: GameState, world: EngineWorld, airline: Airline, u
     if (value === null) continue;
     const score = clamp((value - t.goal) / SCALE[t.kind], -1, 1);
     results.push({ kind: t.kind, value, goal: t.goal, score });
-    total += t.weight * score;
     weights += t.weight;
+    if (t.kind === 'margin' && board.owner !== 'state') margin = clamp((value - t.goal) / SCALE.margin, -MARGIN_MISS_MAX, 0);
+  }
+  // Losses beyond the plan can't be outweighed by punctual flights or cash in the bank (2026-12-24: investors stood
+  // fully behind a start-up that lost 22 % in its third year): the further the margin misses, the less the rest counts.
+  // The state weighs jobs and destinations as before.
+  for (const r of results) {
+    const score = r.kind === 'margin' && margin < 0 ? margin : r.score > 0 ? r.score * Math.max(0, 1 + margin) : r.score;
+    total += board.targets.find((t) => t.kind === r.kind)!.weight * score;
   }
   let delta = weights > 0 ? (REVIEW_POINTS * total) / weights : 0;
   const crisis = inCrisis(state, world, airline);

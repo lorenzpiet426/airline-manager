@@ -1140,6 +1140,8 @@ export interface AircraftPlan {
   open?: (import('./routeStart').PlannedRoute | null)[];
   /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
   retryAt?: SimTime;
+  /** A replacement waits for its crews at most until this day (2026-12-24). */
+  waitUntil?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */
   replaces?: string;
 }
@@ -1770,7 +1772,7 @@ export interface GameMessage {
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
     | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting' | 'quarterReport' | 'outlookPublished' | 'outlookRaised' | 'outlookLowered'
-    | 'planArrived' | 'planPartMissing' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
+    | 'planArrived' | 'planPartMissing' | 'replacementDone' | 'replacementWaits' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'
     // Fleet groundings and engine inspections (2026-12-13).

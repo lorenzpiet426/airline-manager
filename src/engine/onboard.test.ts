@@ -131,6 +131,11 @@ describe('onboard product', () => {
     expect(fit).toBeDefined();
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: fit!.id, ...(fit!.options ? { optionId: fit!.options[0]!.id } : {}) } } as never).ok).toBe(true);
     expect(a.onboardAtCheck ?? a.onboard).toBeDefined();
+    // What waits for the next heavy check isn't proposed again (2026-12-24).
+    airline.mgmt!.proposals = [];
+    a.onboardAtCheck = { wifi: 'free', ife: 'none' } as never;
+    onboardReview(state, world, airline, head);
+    expect(airline.mgmt!.proposals.some((p) => p.kind === 'onboardFit')).toBe(false);
     state.time = simTime(2028, 4, 20);
     onboardReview(state, world, airline, head);
   }, slow(60_000));

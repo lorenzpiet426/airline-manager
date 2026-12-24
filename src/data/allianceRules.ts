@@ -66,6 +66,9 @@ export const HOME_RIVAL_ROUTES = 20;
 /** Who agrees to a codeshare or to joining an own alliance: a minimum reputation, and an own alliance's members not much
  * bigger than the founder (fleet). */
 export const CODESHARE_MIN_REPUTATION = 52;
+/** Partners want a network worth selling: one codeshare for every this many routes (2026-12-24, modelled; every start-up
+ * had eleven partners, a leisure airline with two aircraft too). */
+export const CODESHARE_ROUTES_EACH = 5;
 export const OWN_ALLIANCE_MIN_REPUTATION = 55;
 export const OWN_ALLIANCE_MAX_SIZE = 4;
 /** A codeshare is refused when more than this share of the player's routes are also flown by the partner (competitors). */

@@ -500,7 +500,8 @@
     "postsEnded_other": "{{count}} geteilte Abteilungen haben jetzt keine Leitung mehr.",
     "outlookPublished": "Prognose für {{year}}: ein Ergebnis von {{range}}.",
     "outlookRaised": "Prognose für {{year}} erhöht: ein Ergebnis von {{range}}.",
-    "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}."
+    "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}.",
+    "replacementWaits": "{{registration}} ist da und soll {{old}} ersetzen, aber die Crews sind auf diesem Typ noch nicht ausgebildet: {{old}} fliegt bis etwa {{date}} weiter."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -2813,7 +2814,8 @@
       "noOwnAlliance": "Gründe zuerst deine eigene Allianz.",
       "nameInvalid": "Wähle einen Namen mit 2–40 Zeichen.",
       "notInOwnAlliance": "Kein Mitglied deiner Allianz.",
-      "lowCost": "Billigairlines machen keine Codeshares"
+      "lowCost": "Billigairlines machen keine Codeshares",
+      "networkSmall": "Sie wollen erst ein größeres Netz sehen (ein Codeshare je fünf Strecken)"
     }
   },
   "overview": {
@@ -6735,7 +6737,7 @@
     "trendResult": "Ergebnis, letzte 13 Wochen",
     "trendWeek": "Woche ab {{date}} · über die Linien fahren oder tippen",
     "lastReviewScores": "Wie die Ziele bei der letzten Prüfung abschnitten ({{date}})",
-    "lastReviewNote": "Jeder Balken ist die Bewertung des Ziels von −1 (weit darunter) bis +1 (klar darüber); die Prüfung rechnet sie gewichtet in das Vertrauen ein. Die Zahlen sind der gemessene Wert und das Ziel.",
+    "lastReviewNote": "Jeder Balken ist die Bewertung des Ziels von −1 (weit darunter) bis +1 (klar darüber); die Prüfung rechnet sie gewichtet in das Vertrauen ein. Die Zahlen sind der gemessene Wert und das Ziel. Verfehlt die Marge ihr Ziel, zählen die guten Werte weniger: Pünktliche Flüge machen Verluste nicht wett.",
     "confidenceLine": "Vertrauen seit du CEO bist (gestrichelt: Warnung bei 40, Entlassung bei 20)"
   },
   "calendar": {

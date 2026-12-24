@@ -744,6 +744,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | **Routes start when their crews are there**: a route can be decided for an aircraft still on its way or without crews; HR counts it at once, contract crews are booked, and it opens by itself (Network → Routes "Starting soon"); the head of network plans work for arriving aircraft up to 10 weeks ahead; opening a route by hand waits for crews by default (switch) | Owner: "often times i had aircraft idle, or not enough crew"; network waited for crews and HR waited for a route, so neither moved |
 | 2026-12-24 | **Three missing management posts**: a **head of safety** (answers to the CEO only; safety level 0–100, damage to aircraft without injuries about once in 6,000 departures, yearly audit by the authority with findings to close, safety programmes), a **head of flight operations / chief pilot** (crew planning, standby and reserve move there from HR; fuel-saving flying) and **shared posts** at small airlines (one head runs up to 4 / 2 / 1 extra neighbouring departments with up to 5 / 10 / 25 aircraft: + 8 % pay each, rougher estimates, half a year to hire once outgrown; safety is never shared). Without a chief pilot the head of HR plans the crews as before | Owner: "Yes, add them" after "are all the managers realistic?"; details chosen by Claude, following EASA and FAA rules on required posts |
 | 2026-12-24 | **Quarterly reports finished**: with the annual report finance suggests a **forecast range** for the year's result, the CEO decides how bold (careful / as suggested / bold; 14 days, else finance's figures count), each quarter it is confirmed, raised or cut (profit warning; the CEO may keep the old one, missing it then costs more); **trust in the forecasts** 0–100; a listed airline's **share price moves mostly on report day** and with forecasts; the **board meets on report day** (was: the 1st of the quarter, before figures existed) and sets the year's targets with the annual report; no trading in own shares 30 days before a report; **listed rivals' figures** beside the player's | Owner: "Finish quarterly reports"; details chosen by Claude, after Lufthansa's and Delta's 2024 results and the EU Market Abuse Regulation |
+| 2026-12-25 | **Play-test fixes**: a margin below its goal shrinks what punctuality and cash count for at the board, and counts up to double (state owners as before); airlines with 10+ aircraft add aircraft only after a profitable year; a replacement of another type waits up to 3 months for its crews while the old aircraft flies on; idle owned aircraft cost interest and parking, so they are sold; codeshares: none for low-cost airlines, one per five routes for others | Owner: "Start play-test". Sixteen airlines on six continents: a leisure start-up losing 22 % had the board's full trust, Austrian cancelled flights for weeks for want of CRJ and A330 crews, every start-up had 11 partners |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2103,6 +2104,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-25 — Session 180 (long play-test) ✅
+- Probe `src/probe/playtest4.probe.test.ts` (not committed; `zsh p4.sh`): 16 airlines, 2–4 years, small airlines share posts, three without any head; also
+  scans the whole save for numbers that aren't numbers. Results in DATA_SOURCES "Long play-test, December 2026".
+- ai.ts: `networkRevenue` returned 0 on its first call for airlines without own routes in the data, so their `health` became infinite (chance of bankruptcy);
+  health is now limited to ±1 per review.
+- board.ts `review` (`MARGIN_MISS_MAX`), fleetPlanning.ts `earning` (`ESTABLISHED_FLEET`), `plannedArrival` (`AircraftPlan.waitUntil`, message
+  `replacementWaits`; `startupDailyStep` retries), managers.ts idle owned aircraft (`IDLE_COST_SHARE`, `PARKING_USD_WEEK`), alliances.ts `networkSmall`.
+- product.ts: equipment waiting for the next check isn't proposed again; incentives.ts: no warning in a route's first three weeks or in part weeks at a season's edge.
+- **Tests that run an airline for years can now end with the CEO dismissed** (`advance` stops): set `state.options.sandbox` where the board isn't the subject.
 
 ### 2026-12-24 — Session 179 (forecasts, market and board on report day, rivals' figures) ✅ — quarterly reports complete
 - `src/data/outlook.ts` (all numbers), `src/engine/outlook.ts` (`Airline.outlooks/outlookTrust`; `estimateYear`, `reportDay` called by

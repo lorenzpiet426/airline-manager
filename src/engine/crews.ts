@@ -238,7 +238,7 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     for (const aircraft of Object.values(state.aircraft)) {
       if (aircraft.airlineId !== airlineId || scheduled.has(aircraft.id) || !(aircraft.status === 'active' || soon(aircraft))) continue;
       // Only aircraft arriving by then, or in service with routes planned for them.
-      if (typeof idle === 'object' && !(aircraft.status === 'delivering' ? aircraft.deliveryAt <= idle.until : !!aircraft.plan?.destinations?.length)) continue;
+      if (typeof idle === 'object' && !(aircraft.status === 'delivering' ? aircraft.deliveryAt <= idle.until : !!aircraft.plan?.destinations?.length || !!aircraft.plan?.replaces)) continue;
       const type = getAircraftType(aircraft.typeId);
       const weekly = WEEKLY_AVAILABLE_HOURS[type.category] * IDLE_PLAN_UTILISATION;
       const long = type.category === 'widebody';

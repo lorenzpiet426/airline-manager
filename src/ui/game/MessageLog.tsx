@@ -420,6 +420,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.planPartMissing', { type: p.type, routes: p.routes });
       case 'planRoutesFailed':
         return t(p.reason === 'slots' ? 'msg.planRoutesFailedSlots' : 'msg.planRoutesFailed', { registration: p.registration, route: p.route, airport: p.airport });
+      case 'replacementWaits':
       case 'planWaitsCrews':
       case 'planWaitsRights':
         return t(`msg.${m.kind}`, { ...p, date: date(p.date) });

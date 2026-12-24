@@ -44,6 +44,8 @@ export const SCALE: Record<TargetKind, number> = { margin: 0.05, onTime: 0.05, t
 /** Confidence: start, points per quarterly review at full score, warning and dismissal lines. */
 export const START_CONFIDENCE = 60;
 export const REVIEW_POINTS = 12;
+/** A margin far below its goal weighs up to this many times (2026-12-24; ten points short or more). */
+export const MARGIN_MISS_MAX = 2;
 export const WARNING_BELOW = 40;
 export const WARNING_LIFTED = 50;
 export const DISMISS_BELOW = 20;

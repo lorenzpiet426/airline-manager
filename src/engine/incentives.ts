@@ -13,6 +13,7 @@ import { money } from './money';
 import type { Airline, GameState, Route } from './state';
 import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { unit } from './hash';
+import { inSeason } from './seasons';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -276,9 +277,10 @@ export function incentivesDailyStep(state: GameState, world: EngineWorld, monday
         breakContract(state, world, airline, c, 'closed');
         continue;
       }
-      // Flights each way last week (seasonal routes resting aren't counted against it).
+      // Flights each way last week (seasonal routes resting, or only flying part of the week, aren't counted against it).
       const flights = (last?.routes[c.routeId]?.flights ?? 0) / 2;
-      const resting = route.season && last && !last.routes[c.routeId];
+      // A route just opened hasn't had its first full week yet (2026-12-24: a warning came right after signing).
+      const resting = (route.season && !(inSeason(route.season, state.time - 8 * MINUTES_PER_DAY) && inSeason(route.season, state.time - MINUTES_PER_DAY))) || state.time - route.openedAt < 21 * MINUTES_PER_DAY;
       if (!resting && last && flights < c.minWeekly) {
         c.strikes += 1;
         if (c.strikes === 1) postMessage(state, { airlineId: airline.id, kind: 'incentiveWarning', level: 'caution', params: { airport: world.airportById.get(c.airportId)?.iata ?? c.airportId, minWeekly: c.minWeekly, flights: Math.round(flights * 10) / 10 } });

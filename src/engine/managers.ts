@@ -77,7 +77,7 @@ import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
-import { bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
+import { aircraftMarketValueUsd, bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { checkOffer } from './maintenance';
@@ -1806,6 +1806,10 @@ function aircraftContributionUsd(state: GameState, airline: Airline, a: Aircraft
   return sum;
 }
 
+/** Yearly cost of an idle owned aircraft: interest on its value and insurance; plus parking and storage care a week (modelled). */
+const IDLE_COST_SHARE = 0.08;
+const PARKING_USD_WEEK = { narrow: 1500, wide: 3500 };
+
 function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
   for (const a of Object.values(state.aircraft)) {
@@ -1858,7 +1862,10 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       if (fee > 26 * rentWeek && !(state.time - since >= 26 * WEEK && affordable)) continue;
       command = { type: 'ReturnLease', airlineId: airline.id, payload: { aircraftId: a.id } };
     } else if (a.owned) {
-      truth = dailyDepreciation(a.owned, state.time) * 7 * usdPerBook(state, airline.currency);
+      // The money tied up in it and its parking, storage care and insurance too (2026-12-24: old, written-off aircraft
+      // stood idle for over a year, as selling them seemed to save nothing).
+      const value = aircraftMarketValueUsd(a, state.time);
+      truth = dailyDepreciation(a.owned, state.time) * 7 * usdPerBook(state, airline.currency) + (value * IDLE_COST_SHARE) / 52 + PARKING_USD_WEEK[getAircraftType(a.typeId).category === 'widebody' ? 'wide' : 'narrow'] * priceLevelAt(state.time);
       command = { type: 'SellAircraft', airlineId: airline.id, payload: { aircraftId: a.id } };
     } else continue;
     const est = truth + gauss(`idle|${a.id}|${state.time}`) * sigma * 0.3 * Math.abs(truth);

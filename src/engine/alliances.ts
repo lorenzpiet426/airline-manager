@@ -10,6 +10,7 @@ import {
   CODESHARE_ANNUAL_USD,
   CODESHARE_MAX_OVERLAP,
   CODESHARE_MIN_REPUTATION,
+  CODESHARE_ROUTES_EACH,
   CODESHARE_SETUP_USD,
   HOME_RIVAL_ROUTES,
   INVITATION_MONTHS,
@@ -32,6 +33,7 @@ import { membersOn } from '../data/alliances';
 import { stationsOf } from './bases';
 import { book, postMessage } from './core';
 import { priceLevelAt } from './era';
+import { productKind } from './onboard';
 import { bookPnl } from './fleet';
 import { convert, money } from './money';
 import type { RealAirline } from './realAirlines';
@@ -46,7 +48,7 @@ export const allianceById = (id: string): RealAlliance | undefined => REAL_ALLIA
 export type AllianceError =
   | 'allianceUnknown' | 'notYetFounded' | 'alreadyMember' | 'applicationRunning' | 'waitAfterRejection' | 'noInvitation'
   | 'notMember' | 'insufficientCash' | 'airlineUnknown' | 'ownAirline' | 'alreadyPartner' | 'rivalAlliance' | 'competitor'
-  | 'noConnection' | 'reputationLow' | 'tooMuchOverlap' | 'inAlliance' | 'tooBig' | 'noOwnAlliance' | 'nameInvalid' | 'notInOwnAlliance' | 'lowCost';
+  | 'noConnection' | 'reputationLow' | 'tooMuchOverlap' | 'inAlliance' | 'tooBig' | 'noOwnAlliance' | 'nameInvalid' | 'notInOwnAlliance' | 'lowCost' | 'networkSmall';
 
 // ─── Members ────────────────────────────────────────────────────────────────────
 
@@ -229,7 +231,7 @@ export function codeshareRefusal(state: GameState, world: EngineWorld, airline: 
   if (partnerId === airline.realId) return 'ownAirline';
   if (airline.codeshares?.some((c) => c.partnerId === partnerId) || airline.partners?.includes(partnerId)) return 'alreadyPartner';
   // Low-cost airlines sell only their own point-to-point flights: no codeshares, no alliances.
-  if (partner.model === 'lowcost') return 'lowCost';
+  if (partner.model === 'lowcost' || productKind(airline) === 'lowcost') return 'lowCost';
   const m = membershipOf(state, world, airline);
   const theirs = realAllianceOf(state, world, partnerId);
   // Airlines of a rival alliance don't codeshare with the player's alliance.
@@ -239,6 +241,7 @@ export function codeshareRefusal(state: GameState, world: EngineWorld, airline: 
   if (!connects(state, world, airline, partner)) return 'noConnection';
   if (reputationOf(state, airline) < CODESHARE_MIN_REPUTATION) return 'reputationLow';
   const mine = Object.values(state.routes).filter((r) => r.airlineId === airline.id);
+  if (!m && (airline.codeshares?.length ?? 0) >= Math.max(1, Math.floor(mine.length / CODESHARE_ROUTES_EACH))) return 'networkSmall';
   const overlap = mine.filter((r) => world.realAirlines!.on(r.originId, r.destinationId).some((c) => c.airline.id === partnerId)).length;
   if (mine.length >= 4 && overlap / mine.length > CODESHARE_MAX_OVERLAP) return 'tooMuchOverlap';
   return null;

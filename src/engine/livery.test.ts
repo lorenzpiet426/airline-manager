@@ -73,6 +73,8 @@ describe('liveries', () => {
     expect(state.messages.at(-1)!.kind).toBe('liveryChanged');
 
     // A leased aircraft delivered later wears the new livery.
+    // (No board here: it would dismiss the CEO of this loss-making airline before a factory-new 787 arrives.)
+    state.options.sandbox = true;
     const offer = state.market.offers[0]!;
     const r = applyCommand(state, world, { type: 'LeaseAircraft', airlineId, payload: { offerId: offer.id } }) as { ok: true; id: string };
     advance(state, world, state.aircraft[r.id]!.deliveryAt + 60);
