@@ -86,10 +86,13 @@ describe('the board (10.4)', () => {
 
   it('reviews every quarter; misses in the first year count half', () => {
     const { state, a } = airline();
+    // The board meets on the day the second quarter's report is ready (an outside accountant needs 45 days).
     advance(state, world, simTime(2026, 7, 2));
     const board = a().board!;
+    expect(board.reviews.length).toBe(0);
+    advance(state, world, simTime(2026, 8, 17));
     expect(board.reviews.length).toBe(1);
-    expect(board.reviews[0]!.at).toBe(simTime(2026, 7, 1));
+    expect(board.reviews[0]!.at).toBe(simTime(2026, 7, 1) + 45 * DAY);
     expect(board.targets.find((t) => t.kind === 'onTime')!.goal).not.toBeNull();
     goals(a(), 0.9);
     // Out of reach for sure (a small startup may well fly 90 % on time).

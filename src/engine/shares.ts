@@ -30,12 +30,14 @@ import {
   YOUNG_MONTHS,
   type HolderKind,
 } from '../data/shares';
+import { MARKET } from '../data/outlook';
 import { book, postMessage } from './core';
 import { balanceSheet, creditView } from './debt';
 import { priceLevelAt } from './era';
 import { money } from './money';
 import type { Airline, Equity, GameState, Shareholder } from './state';
-import { toDate, yearOf, type SimTime } from './time';
+import { nextReportAt } from './reportDates';
+import { MINUTES_PER_DAY, toDate, yearOf } from './time';
 import { conditionsOf } from './worldEvents';
 import type { EngineWorld } from './world';
 
@@ -142,9 +144,13 @@ function updateMood(state: GameState, world: EngineWorld): void {
 
 function updatePrice(state: GameState, airline: Airline): void {
   const e = airline.equity!;
-  const target = (fundamentalValue(state, airline) / e.shares) * (state.stocks?.mood ?? 1);
+  const mood = state.stocks?.mood ?? 1;
+  // Listed: the market's mood shows at once, the airline's own figures mostly on the day of its reports (2026-12-24).
+  if (e.listed) e.price *= mood / (state.stocks?.history.at(-2)?.[1] || mood);
+  if (e.forecastTilt) e.forecastTilt = Math.abs(e.forecastTilt) < 0.002 ? 0 : e.forecastTilt * (1 - MARKET.fade);
+  const target = (fundamentalValue(state, airline) / e.shares) * mood * (1 + (e.forecastTilt ?? 0));
   const noise = e.listed ? PRICE_NOISE * gauss(`px|${airline.id}|${state.time}`) : 0;
-  e.price = Math.max(0.01, Math.exp(Math.log(e.price) + PRICE_ADJUST * (Math.log(Math.max(0.01, target)) - Math.log(e.price)) + noise));
+  e.price = Math.max(0.01, Math.exp(Math.log(e.price) + (e.listed ? MARKET.weekly : PRICE_ADJUST) * (Math.log(Math.max(0.01, target)) - Math.log(e.price)) + noise));
   e.history.push([state.time, Math.round(e.price * 10_000) / 10_000]);
   if (e.history.length > 104) e.history.splice(0, e.history.length - 104);
 }
@@ -272,12 +278,8 @@ export function buyBack(state: GameState, airlineId: string, share: number): Sha
   return null;
 }
 
-/** Last days of a quarter: insiders may not trade before the results. */
-export function inBlackout(time: SimTime): boolean {
-  const d = toDate(time);
-  const next = Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3 + 3, 1);
-  return (next - d.getTime()) / 86_400_000 <= BLACKOUT_DAYS;
-}
+/** The 30 days before the next report: insiders may not trade (EU Market Abuse Regulation, Art. 19 (11)). */
+export const inBlackout = (state: GameState, airline: Airline): boolean => nextReportAt(state, airline) - state.time <= BLACKOUT_DAYS * MINUTES_PER_DAY;
 
 /** The player buys (positive) or sells (negative) own shares on the stock exchange. */
 export function tradeOwnShares(state: GameState, airlineId: string, shares: number): ShareError | null {
@@ -285,7 +287,7 @@ export function tradeOwnShares(state: GameState, airlineId: string, shares: numb
   const e = airline.equity;
   if (!e?.listed) return 'notListed';
   if (!Number.isInteger(shares) || shares === 0) return 'shareInvalid';
-  if (inBlackout(state.time)) return 'blackout';
+  if (inBlackout(state, airline)) return 'blackout';
   const pub = holder(e, 'public')!;
   const me = holder(e, 'player') ?? (e.holders.push({ kind: 'player', name: 'player', shares: 0 }), e.holders.at(-1)!);
   if (shares > 0) {

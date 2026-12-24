@@ -92,6 +92,8 @@ export const TERMS: Record<string, TermGroup> = {
   collateral: 'company',
   ipo: 'company',
   boardConfidence: 'company',
+  outlook: 'company',
+  profitWarning: 'company',
   // Rules.
   slot: 'rules',
   slotRule: 'rules',

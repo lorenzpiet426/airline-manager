@@ -82,10 +82,11 @@ describe('shares and shareholders (10.3)', () => {
     const shares = e.shares;
     expect(applyCommand(state, world, { type: 'BuyBack', airlineId, payload: { share: 0.05 } }).ok).toBe(true);
     expect(e.shares).toBeLessThan(shares);
-    // 3 March is within the last 30 days of the quarter: no trading in own shares before the results.
-    expect(inBlackout(state.time)).toBe(true);
+    // Early in the quarter trading is allowed; in the 30 days before a report it is not.
+    expect(inBlackout(state, a())).toBe(false);
+    a().reports = [{ year: 2025, quarter: 4, closedAt: state.time, readyAt: state.time + 20 * DAY, facts: { cash: 0, debt: 0, equity: 0, aircraft: 0, idle: 0, staff: 0 }, notes: [], decisions: [] }];
+    expect(inBlackout(state, a())).toBe(true);
     expect(applyCommand(state, world, { type: 'TradeOwnShares', airlineId, payload: { shares: -1000 } })).toMatchObject({ ok: false, error: 'blackout' });
-    expect(inBlackout(simTime(2026, 4, 15))).toBe(false);
   });
 
   it('Austrian: state-owned before 1988, listed with the state as main owner until 2009, then 100 % Lufthansa', () => {

@@ -14,6 +14,7 @@ import { GROUP_ORDER, groupCost } from '../charts/money';
 import { Panel } from '../components/Panel';
 import { ResultChart } from '../components/ResultChart';
 import { usePlayer } from '../game/usePlayer';
+import { OutlookPanel, RivalsPanel } from './Outlook';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { RichText } from '../help/Term';
 import { useProposalText } from '../management/ProposalCard';
@@ -106,6 +107,7 @@ export function ReportScreen() {
           ))}
         </div>
       </Panel>
+      <OutlookPanel game={game} airline={airline} />
       {view ? <ReportBody game={game} airline={airline} v={view} /> : !work && <p className="muted">{t('report.missing', { period: name(period) })}</p>}
     </div>
   );
@@ -142,6 +144,11 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
         <h2 className={`week__headline ${k.result >= 0 ? 'text--normal' : 'text--warning'}`}>{t(`report.${head}`, { result: signed(k.result), change: signed(delta ?? 0), base })}</h2>
         {!v.figures.complete && <p className="small text--caution">{t('report.part', { count: v.figures.months })}</p>}
         {v.baseKind === 'before' && <p className="small muted">{t('report.versusBefore')}</p>}
+        {v.period.quarter > 0 && v.report?.price && (
+          <p className={v.report.price.move >= 0 ? 'text--normal' : 'text--caution'}>
+            {t('report.priceMove', { move: `${v.report.price.move >= 0 ? '+' : '−'}${formatNumber(language, Math.abs(v.report.price.move) * 100, 1)} %` })}
+          </p>
+        )}
         <KeyTable v={v} currency={airline.currency} />
       </Panel>
 
@@ -194,6 +201,9 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
           )}
           <p className="small muted">{t('report.routesNote')}</p>
         </Panel>
+        {v.report && !airline.parentId && (
+          <RivalsPanel airline={airline} rivals={v.rivals} you={{ revenue: k.revenue, margin: k.margin, growth: v.baseKind === 'lastYear' && v.baseKpis && v.baseKpis.revenue > 0 ? k.revenue / v.baseKpis.revenue - 1 : null }} />
+        )}
         <Panel title={t('report.decisionsTitle')} code="DEC">
           {v.decisions.length === 0 ? (
             <p className="muted">{t('report.decisionsNone')}</p>

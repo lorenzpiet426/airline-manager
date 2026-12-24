@@ -1,5 +1,5 @@
 // The board of directors (Phase 10.4). Whoever owns the airline sets the CEO's targets each year (venture investors,
-// the stock market, the state or a group, see data/board.ts) and the supervisory board reviews them every quarter: met
+// the stock market, the state or a group, see data/board.ts) and the supervisory board reviews them with each report: met
 // targets raise its confidence in the CEO, misses lower it — less in a new CEO's first year and in a crisis. Strikes and
 // cash below zero cost confidence between reviews. Below 40 the board gives a formal warning; still below 20 at a later
 // review it dismisses the CEO, unless the player holds the majority of the shares. Bankruptcy ends the job too. The
@@ -61,10 +61,10 @@ export const playerControls = (airline: Airline): boolean => !!airline.equity &&
 // ─── Measuring ──────────────────────────────────────────────────────────────────
 
 /** The last (up to) 12 completed months since the CEO started. */
-function tenureMonths(state: GameState, airline: Airline, board: Board, last = 12) {
+function tenureMonths(state: GameState, airline: Airline, board: Board, last = 12, until = Infinity) {
   const from = startOfMonth(board.since);
   // The whole group: the parent and its own subsidiaries (Phase 11.3).
-  return groupMonths(state, airline).filter((m) => m.start >= from).slice(-last);
+  return groupMonths(state, airline).filter((m) => m.start >= from && m.start < until).slice(-last);
 }
 
 /** Pilots and cabin crew employed (incl. those in training). */
@@ -80,9 +80,9 @@ export function staffOf(airline: Airline): number {
 
 export const destinationsOf = (state: GameState, airline: Airline): number => Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).length;
 
-/** A target's value today (null without data). */
-export function measure(state: GameState, airline: Airline, board: Board, t: BoardTarget): number | null {
-  const months = tenureMonths(state, airline, board);
+/** A target's value today, or by the accounts up to a day (a report's last), null without data. */
+export function measure(state: GameState, airline: Airline, board: Board, t: BoardTarget, until = Infinity): number | null {
+  const months = tenureMonths(state, airline, board, 12, until);
   const k = months.length ? periodKpis(sumPeriods(months[0]!.start, months), state.routes, 30 * months.length, 1) : null;
   switch (t.kind) {
     case 'margin':
@@ -116,15 +116,15 @@ export function measure(state: GameState, airline: Airline, board: Board, t: Boa
 const companyMonths = (state: GameState, airline: Airline) => state.finance[airline.id]?.months.length ?? 0;
 
 /** The goal for a target, from last year's value (null: no baseline yet). */
-function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarget): number | null {
+function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarget, until = Infinity): number | null {
   switch (t.kind) {
     case 'margin': {
       if (board.owner === 'investors' && !airline.realId) {
         const year = Math.floor(companyMonths(state, airline) / 12);
         if (year < STARTUP_MARGIN.length) return STARTUP_MARGIN[year]!;
       }
-      if (tenureMonths(state, airline, board).length < 3) return null;
-      const last = measure(state, airline, board, t);
+      if (tenureMonths(state, airline, board, 12, until).length < 3) return null;
+      const last = measure(state, airline, board, t, until);
       if (last === null) return null;
       const r = MARGIN_RULE[board.owner];
       return Math.min(r.max, last + (last < r.floor ? 2 : 1) * r.step);
@@ -132,7 +132,7 @@ function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarge
     case 'onTime':
       return ON_TIME_GOAL;
     case 'transfer': {
-      const last = tenureMonths(state, airline, board).length >= 3 ? measure(state, airline, board, t) : null;
+      const last = tenureMonths(state, airline, board, 12, until).length >= 3 ? measure(state, airline, board, t, until) : null;
       return last === null ? null : Math.max(0, last - 0.01);
     }
     case 'sharePrice':
@@ -147,7 +147,7 @@ function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarge
 }
 
 /** The owners' targets for a new year (or a new CEO). */
-function setTargets(state: GameState, airline: Airline, board: Board): void {
+function setTargets(state: GameState, airline: Airline, board: Board, until = Infinity): void {
   board.owner = ownerOf(airline);
   board.year = yearOf(state.time);
   board.targets = (Object.entries(OWNER_TARGETS[board.owner]) as [TargetKind, number][]).map(([kind, weight]) => {
@@ -158,7 +158,7 @@ function setTargets(state: GameState, airline: Airline, board: Board): void {
     }
     if (kind === 'jobs') t.base = staffOf(airline);
     if (kind === 'destinations') t.base = destinationsOf(state, airline);
-    t.goal = goalFor(state, airline, board, t);
+    t.goal = goalFor(state, airline, board, t, until);
     return t;
   });
 }
@@ -187,15 +187,24 @@ export function ensureBoard(state: GameState): void {
 // ─── Reviews ────────────────────────────────────────────────────────────────────
 
 /** The economy at the hub is weak (a recession or crisis). */
-function inCrisis(state: GameState, world: EngineWorld, airline: Airline): boolean {
+export function inCrisis(state: GameState, world: EngineWorld, airline: Airline): boolean {
   const hub = world.airportById.get(airline.hubId);
   return !!hub && conditionsOf(state, world).demand(hub, hub, 'business') < CRISIS_DEMAND;
 }
 
 const inHoneymoon = (state: GameState, board: Board) => state.time - board.since < HONEYMOON_MONTHS * MONTH;
 
+/** Something between the reviews moves the board's confidence. */
+export function boardEvent(state: GameState, airline: Airline, kind: Board['events'][number]['kind'], delta: number): void {
+  const board = airline.board;
+  if (!board || board.dismissedAt !== undefined || state.options.sandbox) return;
+  board.confidence = clamp(board.confidence + delta, 0, 100);
+  board.events.push({ at: state.time, kind, delta });
+  if (board.events.length > 20) board.events.splice(0, board.events.length - 20);
+}
+
 /** The quarterly review: targets scored, confidence moved, a warning or the dismissal. */
-export function review(state: GameState, world: EngineWorld, airline: Airline): BoardReview {
+export function review(state: GameState, world: EngineWorld, airline: Airline, until = Infinity): BoardReview {
   const board = airline.board!;
   const results: BoardReview['results'] = [];
   let total = 0;
@@ -203,10 +212,10 @@ export function review(state: GameState, world: EngineWorld, airline: Airline): 
   for (const t of board.targets) {
     // Targets without a baseline get one at the first review with enough months.
     if (t.goal === null) {
-      t.goal = goalFor(state, airline, board, t);
+      t.goal = goalFor(state, airline, board, t, until);
       continue;
     }
-    const value = measure(state, airline, board, t);
+    const value = measure(state, airline, board, t, until);
     if (value === null) continue;
     const score = clamp((value - t.goal) / SCALE[t.kind], -1, 1);
     results.push({ kind: t.kind, value, goal: t.goal, score });
@@ -249,7 +258,7 @@ export function dismiss(state: GameState, airline: Airline, reason: CareerJob['r
   goalOnDismissal(state);
 }
 
-/** Daily: strikes and cash below zero cost confidence; quarterly reviews; new targets every January; bankruptcy. */
+/** Daily, after the reports: strikes and cash below zero cost confidence; quarterly reviews; new targets each year; bankruptcy. */
 export function boardDailyStep(state: GameState, world: EngineWorld): void {
   // The sandbox has no board (Phase 13.1).
   if (state.dismissed || state.options.sandbox) return;
@@ -262,11 +271,7 @@ export function boardDailyStep(state: GameState, world: EngineWorld): void {
       dismiss(state, airline, 'bankrupt');
       continue;
     }
-    const event = (kind: Board['events'][number]['kind'], delta: number) => {
-      board.confidence = clamp(board.confidence + delta, 0, 100);
-      board.events.push({ at: state.time, kind, delta });
-      if (board.events.length > 20) board.events.splice(0, board.events.length - 20);
-    };
+    const event = (kind: Board['events'][number]['kind'], delta: number) => boardEvent(state, airline, kind, delta);
     for (const a of Object.values(airline.labour ?? {})) {
       for (const s of a.strikes) if (s.from >= state.time - MINUTES_PER_DAY && s.from < state.time) event('strike', STRIKE_POINTS);
     }
@@ -284,10 +289,15 @@ export function boardDailyStep(state: GameState, world: EngineWorld): void {
       const owner = airline.equity?.holders.find((h) => h.kind === board.owner)?.name ?? '';
       postMessage(state, { airlineId: airline.id, kind: 'capitalInjection', level: 'warning', params: { amount, currency: airline.currency, owner } });
     }
-    if (date.getUTCDate() === 1 && date.getUTCMonth() % 3 === 0 && state.time - board.since >= 45 * MINUTES_PER_DAY) review(state, world, airline);
+    // The board judges on the day a quarterly report is ready (2026-12-24; before: on the first of the quarter, weeks
+    // before the figures existed), by the accounts up to the quarter's end.
+    const report = airline.reports?.find((r) => r.ready && state.time - r.readyAt < 2 * MINUTES_PER_DAY && (board.reviews.at(-1)?.at ?? board.since) < r.closedAt);
+    if (report && state.time - board.since >= 45 * MINUTES_PER_DAY) review(state, world, airline, report.closedAt);
     if (state.dismissed) return;
-    if (date.getUTCDate() === 1 && date.getUTCMonth() === 0 && board.year < date.getUTCFullYear()) {
-      setTargets(state, airline, board);
+    // New targets come with the annual report (without one: on 1 January).
+    const waiting = airline.reports?.some((r) => !r.ready && r.quarter === 4);
+    if (board.year < date.getUTCFullYear() && !waiting) {
+      setTargets(state, airline, board, airline.reports?.at(-1)?.closedAt);
       postMessage(state, { airlineId: airline.id, kind: 'boardTargets', level: 'info', params: { year: board.year } });
     }
   }

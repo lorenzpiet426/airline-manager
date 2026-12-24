@@ -1,5 +1,6 @@
 // The complete game state: everything a save game contains. Plain data only (no classes, no Maps),
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
+import type { Stance } from '../data/outlook';
 import type { SafetyEvent, SafetyMeasure } from '../data/safety';
 import type { TeamSize, TeamTraining } from '../data/teams';
 import type { Chief, Traits } from '../data/careers';
@@ -138,6 +139,9 @@ export interface Airline {
   mgmt?: Management;
   /** Quarterly reports, oldest first (2026-12-23). */
   reports?: QuarterReport[];
+  /** The yearly forecasts of the result, oldest first, and how far people believe them (0–100; 2026-12-24). */
+  outlooks?: Outlook[];
+  outlookTrust?: number;
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
   fares?: Partial<Record<CabinClass, FareBucket[]>>;
   /** How much each cabin overbooks (2026-12-12; absent = normal). */
@@ -206,7 +210,7 @@ export interface Board {
   warnedAt?: SimTime;
   reviews: BoardReview[];
   /** Events between reviews that changed the confidence (strikes, cash below zero). */
-  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection'; delta: number }[];
+  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold'; delta: number }[];
   dismissedAt?: SimTime;
 }
 
@@ -336,6 +340,8 @@ export interface Equity {
   /** Price per share (book currency) and its weekly history (two years). */
   price: number;
   history: [SimTime, number][];
+  /** What the last forecast added to (or took from) the price; fades as real figures come in (2026-12-24). */
+  forecastTilt?: number;
   /** Money the shareholders have put in (book currency). */
   paidIn: number;
   /** The player's own money (book currency): salary, dividends, sales of shares. */
@@ -643,6 +649,47 @@ export interface QuarterReport {
   /** The fourth quarter's: about the whole year. */
   annualNotes?: QuarterNote[];
   decisions: ReportDecision[];
+  /** What a listed airline's share price did on the day of the report. */
+  price?: { from: number; to: number; move: number };
+  /** Listed rivals' figures for the quarter, and (fourth quarter) for the year. */
+  rivals?: RivalFigures[];
+  annualRivals?: RivalFigures[];
+}
+/** A listed airline company's published figures (money in the player's book currency). */
+export interface RivalFigures {
+  id: string;
+  name: string;
+  revenue: number;
+  /** The revenue in euros, for next year's comparison (exchange rates left out). */
+  eur: number;
+  margin: number;
+  /** Revenue against the same period a year before. */
+  growth: number;
+  /** Flies on the player's routes. */
+  shared: number;
+}
+/** The forecast of a year's result: finance suggests it, the CEO decides (money in the book currency). */
+export interface Outlook {
+  year: number;
+  low: number;
+  high: number;
+  revenue: number;
+  /** What the market reckoned with before the forecast. */
+  expected: number;
+  stance: Stance;
+  /** Who worked it out (absent: an outside accountant), and their stars. */
+  by?: string;
+  skill: number;
+  proposedAt: SimTime;
+  /** Without a decision by then, finance's suggestion counts. */
+  dueAt: SimTime;
+  publishedAt?: SimTime;
+  /** Finance now expects something else: a raise or a profit warning waiting for the CEO. */
+  change?: { low: number; high: number; revenue: number; by?: string; dueAt: SimTime };
+  /** The CEO kept the forecast although finance expected less ('high') or more ('low'). */
+  kept?: 'high' | 'low';
+  log: { at: SimTime; kind: 'published' | 'confirmed' | 'raised' | 'lowered' | 'kept'; low: number; high: number; move?: number }[];
+  settled?: { at: SimTime; result: number; verdict?: 'met' | 'beaten' | 'missed' };
 }
 
 export interface MeetingItem {
@@ -1722,7 +1769,7 @@ export interface GameMessage {
     // Traffic rights (Phase 12.1).
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).
-    | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting' | 'quarterReport'
+    | 'occDay' | 'occCover' | 'layoutRefit' | 'conversionBooked' | 'conversionStarted' | 'conversionDone' | 'managementMeeting' | 'quarterReport' | 'outlookPublished' | 'outlookRaised' | 'outlookLowered'
     | 'planArrived' | 'planPartMissing' | 'replacementDone' | 'replacementFailed' | 'planWaitsCrews' | 'planWaitsRights' | 'hushkitFitted' | 'noiseBanSoon' | 'hardcoreOn' | 'scenarioResult' | 'awardsPresented' | 'awardWon' | 'achievement' | 'achievements' | 'planRoutesOpened' | 'planRoutesFailed'
     // World events (Phase 5.1).
     | 'worldEvent' | 'eventAffects' | 'eventCancellations'

@@ -497,7 +497,10 @@
     "postsOutgrown_one": "With {{aircraft}} aircraft the airline is too big for one person to run so many departments: {{count}} needs its own head by {{date}}.",
     "postsOutgrown_other": "With {{aircraft}} aircraft the airline is too big for one person to run so many departments: {{count}} need their own head by {{date}}.",
     "postsEnded_one": "{{count}} shared department now has no head.",
-    "postsEnded_other": "{{count}} shared departments now have no head."
+    "postsEnded_other": "{{count}} shared departments now have no head.",
+    "outlookPublished": "Forecast for {{year}}: a result of {{range}}.",
+    "outlookRaised": "Forecast for {{year}} raised: a result of {{range}}.",
+    "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -934,7 +937,9 @@
     "postsFull": "This head can’t take on another department at an airline of this size.",
     "measureInvalid": "Unknown measure.",
     "measureRunning": "This is already running.",
-    "noFindings": "There are no open findings."
+    "noFindings": "There are no open findings.",
+    "noOutlook": "There is no forecast to decide right now.",
+    "stanceInvalid": "Choose how bold the forecast is."
   },
   "fleet": {
     "title": "Fleet",
@@ -2522,7 +2527,7 @@
     "moodNormal": "normal",
     "moodGood": "strong",
     "count": "Shares",
-    "priceNote": "Investors value an airline at a multiple of its earnings before interest, depreciation and rent (EBITDAR, about 4–8×, more with growth and a good margin) minus its debt including leases. A young airline is valued near the money put in until it has a year of accounts. The stock market's mood follows the economy and crises. The price moves towards this every week.",
+    "priceNote": "Investors value an airline at a multiple of its earnings before interest, depreciation and rent (EBITDAR, about 4–8×, more with growth and a good margin) minus its debt including leases. A young airline is valued near the money put in until it has a year of accounts. The stock market's mood follows the economy and crises. The price moves towards this a little every week and most on the day of a quarterly report, when everyone sees the figures; a forecast moves it too.",
     "holders": "Shareholders",
     "holder": {
       "player": "You (CEO)",
@@ -2540,7 +2545,7 @@
     "tradeCount": "Shares to buy or sell",
     "buy": "Buy",
     "sell": "Sell",
-    "blackout": "No trading in your own shares in the last 30 days of a quarter (before the results).",
+    "blackout": "No trading in your own shares in the 30 days before a report: you know more than other investors.",
     "capital": "Capital",
     "ipoReady": "Your airline can go public: sell new shares on the stock exchange to raise money.",
     "ipoNot": {
@@ -2590,7 +2595,7 @@
     "since": "CEO since",
     "nextReview": "Next quarterly review",
     "honeymoon": "Your first year: the board judges misses at half weight and dismisses nobody yet.",
-    "confidenceNote": "Met targets raise the confidence at each quarterly review, misses lower it (less in a crisis, as boards know). Strikes and cash below zero cost confidence too. Below {{warning}} you get a formal warning; below {{dismiss}} at a later review, the board dismisses you.",
+    "confidenceNote": "Met targets raise the confidence at each quarterly review, misses lower it (less in a crisis, as boards know). A forecast you reach helps, one you miss hurts. Strikes and cash below zero cost confidence too. Below {{warning}} you get a formal warning; below {{dismiss}} at a later review, the board dismisses you.",
     "targetsTitle": "Targets {{year}}",
     "ownerWants": {
       "investors": "Venture investors want the startup to reach a profit by its third year without running out of money.",
@@ -2607,13 +2612,13 @@
       "onTime": "Punctuality (within 15 min)",
       "transfer": "Transfer passengers",
       "sharePrice": "Share price vs. the market",
-      "jobs": "Crew jobs vs. start of year",
-      "destinations": "Destinations vs. start of year",
+      "jobs": "Crew jobs vs. when the targets were set",
+      "destinations": "Destinations vs. when the targets were set",
       "cash": "Cash in months of costs"
     },
-    "targetsNote": "Targets are set every January. Margin: last year's plus a point, until a good airline year (5 %) — then keeping it is enough. Punctuality: the European average (72 % within 15 minutes). Cash: three months of costs, like big airlines keep. A new CEO's goals for margin and transfers are fixed once three months of figures exist.",
+    "targetsNote": "Targets are set with the annual report each spring. Margin: last year's plus a point, until a good airline year (5 %) — then keeping it is enough. Punctuality: the European average (72 % within 15 minutes). Cash: three months of costs, like big airlines keep. A new CEO's goals for margin and transfers are fixed once three months of figures exist.",
     "reviews": "Reviews",
-    "noReviews": "No review yet: the board meets on the first day of each quarter.",
+    "noReviews": "No review yet: the board meets on the day each quarterly report is ready.",
     "outcome": {
       "fine": "satisfied",
       "concern": "concerned",
@@ -2624,7 +2629,13 @@
     "event": {
       "strike": "Strike",
       "cashNegative": "Cash below zero",
-      "capitalInjection": "Capital from the owners"
+      "capitalInjection": "Capital from the owners",
+      "forecastMet": "Forecast reached",
+      "forecastBeaten": "Forecast beaten",
+      "forecastMissed": "Forecast missed",
+      "forecastLowered": "Profit warning",
+      "forecastCautious": "Careful forecast",
+      "forecastBold": "Bold forecast"
     },
     "members": "Supervisory board",
     "seat": {
@@ -2871,7 +2882,13 @@
       "agenda_extra_other": "Extraordinary meeting of {{date}}: {{count}} decisions for you.",
       "auditFindings_one": "{{count}} audit finding to close within {{days}} days.",
       "auditFindings_other": "{{count}} audit findings to close within {{days}} days.",
-      "postsOutgrown": "The airline has outgrown shared posts: hire heads within {{days}} days."
+      "postsOutgrown": "The airline has outgrown shared posts: hire heads within {{days}} days.",
+      "outlookOpen_one": "Forecast {{year}}: decide what result you promise ({{count}} day left).",
+      "outlookOpen_other": "Forecast {{year}}: decide what result you promise ({{count}} days left).",
+      "outlookLower_one": "Forecast {{year}}: finance advises a profit warning ({{count}} day left).",
+      "outlookLower_other": "Forecast {{year}}: finance advises a profit warning ({{count}} days left).",
+      "outlookRaise_one": "Forecast {{year}}: finance advises raising it ({{count}} day left).",
+      "outlookRaise_other": "Forecast {{year}}: finance advises raising it ({{count}} days left)."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5815,6 +5832,16 @@
         "name": "Shared posts",
         "short": "One person runs several departments at a small airline: up to 4 extra with 5 aircraft, 2 with 10, 1 with 25.",
         "real": "European rules let one person hold several posts if the size and kind of the operation allow it; whoever audits must stay independent."
+      },
+      "outlook": {
+        "name": "Forecast (guidance)",
+        "short": "The result an airline publicly expects for the year, given as a range.",
+        "real": "Lufthansa, Air France-KLM or Delta publish one with their annual results and update it every quarter."
+      },
+      "profitWarning": {
+        "name": "Profit warning",
+        "short": "A public notice that the year’s result will be lower than forecast.",
+        "real": "Listed companies must tell the market at once. In July 2024 Lufthansa cut its forecast from about €2.2 billion to €1.4–1.8 billion; its shares lost 2–4 % that day."
       }
     },
     "screen": {
@@ -6019,7 +6046,7 @@
       },
       "report": {
         "what": "Your airline’s report for each quarter and year, as real airlines publish them. The head of finance prepares it some weeks after the quarter ends; each head of department explains their own figures.",
-        "read": "A quarter is compared with the same quarter last year, because summer and winter are too different to compare. “Why the result changed” adds up to the whole change; green helped, red hurt.",
+        "read": "A quarter is compared with the same quarter last year, because summer and winter are too different to compare. “Why the result changed” adds up to the whole change; green helped, red hurt. Finance also suggests a [[outlook|forecast]] for the year; you decide how bold it is. “How others did” shows listed rivals.",
         "good": "For a network airline, spring and summer quarters earn the money and winter often loses some. What counts is a better quarter than a year ago and a profit over the whole year.",
         "next": "Read the managers’ comments marked “weaker” first and open their department or the weakest routes."
       }
@@ -7046,7 +7073,7 @@
       "help": "glossary explain terms meaning",
       "sources": "credits data licences",
       "new": "start new airline scenario takeover sandbox",
-      "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings",
+      "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings forecast guidance outlook profit warning rivals compare",
       "seasonPlan": "season plan summer winter timetable slot request tickets on sale"
     }
   },
@@ -7227,7 +7254,8 @@
           "findings_other": "{{count}} findings of the last audit are still open."
         }
       }
-    }
+    },
+    "priceMove": "On the day of the report the share price moved by {{move}}."
   },
   "schedule": {
     "title": "Aircraft timeline",
@@ -8101,5 +8129,67 @@
     "does": "Taxiing on one engine, gliding descents, less extra fuel and the best cruise speed. Needs software and training; how much it saves depends on the chief pilot.",
     "runs": "Since {{date}}: about {{pct}} % less fuel.",
     "start": "Introduce it ({{cost}})"
+  },
+  "outlook": {
+    "title": "Forecast for the year",
+    "none": "Finance suggests a forecast with the annual report. A new airline gets its first one with an earlier report, once there are three full months of accounts.",
+    "range": "{{low}} to {{high}}",
+    "openTitle": "{{year}}: what result do you promise?",
+    "suggests": "{{name}} (finance) expects a result of {{range}} on revenue of about {{revenue}}. How bold do you want to be?",
+    "suggestsOutside": "The outside accountant expects a result of {{range}} on revenue of about {{revenue}}. How bold do you want to be?",
+    "stanceLabel": "How bold",
+    "stance": {
+      "cautious": "Careful",
+      "agreed": "As suggested",
+      "ambitious": "Bold"
+    },
+    "stanceNote": {
+      "cautious": "Easier to reach, but investors and the board had hoped for more.",
+      "agreed": "What finance believes the airline can reach.",
+      "ambitious": "Pleases investors and the board now. If you miss it, they lose trust in you."
+    },
+    "priceMove": "Expected effect on the share price: about {{move}}.",
+    "publish": "Publish forecast",
+    "give": "Give it to the owners",
+    "due": "Without a decision by {{date}}, finance’s figures count.",
+    "lowerTitle": "{{year}}: finance advises a profit warning",
+    "raiseTitle": "{{year}}: finance advises a higher forecast",
+    "changeText": "{{name}} now expects {{range}} instead of {{old}}.",
+    "changeOutside": "The outside accountant now expects {{range}} instead of {{old}}.",
+    "lowerNote": "Bad news early costs a little trust. Keeping the forecast and missing it costs much more, unless the year still turns out well.",
+    "raiseNote": "A higher forecast pleases investors, but then it has to be reached.",
+    "lower": "Issue a profit warning",
+    "raise": "Raise forecast",
+    "keep": "Keep the old one",
+    "runningTitle": "Forecast for {{year}}",
+    "soFar_one": "After {{count}} month: {{result}} (the tall mark). Summer earns most of an airline’s money, so the months count very differently.",
+    "soFar_other": "After {{count}} months: {{result}} (the tall mark). Summer earns most of an airline’s money, so the months count very differently.",
+    "kept": {
+      "high": "Finance expected less than this, but you kept the forecast.",
+      "low": "Finance expected more than this, but you kept the forecast."
+    },
+    "log": {
+      "published": "published: {{range}}",
+      "confirmed": "confirmed: {{range}}",
+      "raised": "raised to {{range}}",
+      "lowered": "profit warning: lowered to {{range}}",
+      "kept": "kept against finance’s advice: {{range}}"
+    },
+    "shares": "(shares {{move}})",
+    "past": "Earlier forecasts",
+    "verdict": {
+      "met": "reached",
+      "beaten": "beaten",
+      "missed": "missed"
+    },
+    "trust": "Trust in your [[outlook|forecasts]]: {{trust}} of 100. It rises when you reach them and falls when you miss them or issue a [[profitWarning|profit warning]]. The more trust, the more your word moves the share price.",
+    "rivals": "How others did",
+    "rivalsNone": "No listed airlines to compare with.",
+    "rivalsMargin": "Margin: what was left of 100 in revenue",
+    "you": "You ({{name}})",
+    "company": "Company",
+    "growth": "Revenue vs. last year",
+    "sharedRoutes": "On your routes",
+    "rivalsNote": "Airline groups on the stock exchange, first those flying on your routes. Modelled from their real size, their season and how they do in this game."
   }
 }

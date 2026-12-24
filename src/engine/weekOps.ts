@@ -3,6 +3,7 @@
 import { BUDGET } from '../data/budget';
 import { ON_TIME_MIN, type DelayCause } from '../data/delays';
 import { plan } from './committee';
+import { nextReportAt } from './reportDates';
 import type { GameState, OpsFlight } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from './time';
 
@@ -152,11 +153,9 @@ export function weekAhead(state: GameState, airlineId: string, days = 7): AheadI
   const budget = airline.mgmt?.budgets?.find((b) => b.approvedAt === undefined);
   const due = budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day);
   if (due && due >= state.time && due < until) out.push({ at: due, key: 'budget', params: { year: budget.year } });
-  // The board reviews on the first day of each quarter (no board in the sandbox).
+  // The board reviews on the day of each quarterly report (no board in the sandbox).
   if (airline.board && !state.options.sandbox) {
-    const d = toDate(state.time);
-    const q = Math.floor(d.getUTCMonth() / 3) * 3 + 3;
-    const review = simTime(d.getUTCFullYear() + (q >= 12 ? 1 : 0), (q % 12) + 1, 1);
+    const review = nextReportAt(state, airline);
     if (review < until) out.push({ at: review, key: 'boardReview', params: {} });
   }
   return out.sort((a, b) => a.at - b.at).slice(0, 15);

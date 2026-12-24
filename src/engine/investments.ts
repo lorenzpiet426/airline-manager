@@ -122,12 +122,12 @@ function remainingShare(state: GameState, world: EngineWorld, x: ListedAirline):
 }
 
 /** The company's revenue now (euros a year): its fiscal year's revenue, moved with air travel and prices since then. */
-export function revenueNow(state: GameState, world: EngineWorld, x: ListedAirline): number {
+export function revenueNow(state: GameState, world: EngineWorld, x: ListedAirline, time: SimTime = state.time): number {
   const fyTime = simTime(x.fy, 7, 1);
-  const y = fractionalYearOf(toDate(state.time));
+  const y = fractionalYearOf(toDate(time));
   const lastData = Math.min(y, 2025);
   const traffic = (worldDemandIndex(lastData) / Math.max(1e-6, worldDemandIndex(Math.min(x.fy + 0.5, 2025)))) * 1.03 ** Math.max(0, y - Math.max(x.fy + 0.5, 2025));
-  const prices = priceLevelAt(state.time) / priceLevelAt(fyTime);
+  const prices = priceLevelAt(time) / priceLevelAt(fyTime);
   return x.revenueEur * 1e9 * traffic * prices * remainingShare(state, world, x);
 }
 
@@ -179,7 +179,7 @@ export function ownershipCap(state: GameState, world: EngineWorld, airline: Airl
 }
 
 /** The company owns the player's airline (Lufthansa for Austrian since 2009): no buying one's own parent. */
-const ownGroup = (airline: Airline, x: ListedAirline) => x.members.some((m) => m.id === airline.realId || airline.absorbed?.includes(m.id));
+export const ownGroup = (airline: Airline, x: ListedAirline) => x.members.some((m) => m.id === airline.realId || airline.absorbed?.includes(m.id));
 
 /** Shares not held by governments, founders, other airlines or the player: what trades on the market. */
 export function freeFloat(state: GameState, x: ListedAirline, airline?: Airline): number {

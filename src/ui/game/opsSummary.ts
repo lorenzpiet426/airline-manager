@@ -10,6 +10,7 @@ import { pnlCosts, type Airline, type GameState, type RouteStats } from '../../e
 import { BUDGET } from '../../data/budget';
 import type { Department } from '../../data/managers';
 import { farBehind, isWarned, openBudget } from '../../engine/budget';
+import { openOutlook } from '../../engine/outlook';
 import { MINUTES_PER_DAY, simTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
@@ -93,6 +94,13 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (airline.mgmt?.postsUntil !== undefined) add('info', 'postsOutgrown', { days: Math.max(0, Math.ceil((airline.mgmt.postsUntil - game.time) / DAY)) }, 'management');
   // A head objected to a direction and waits for your word (2026-12-24).
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
+  // The year's forecast, or a change finance wants, waits for the CEO (2026-12-24).
+  const outlook = openOutlook(airline);
+  if (outlook) {
+    const count = Math.max(0, Math.ceil(((outlook.change?.dueAt ?? outlook.dueAt) - game.time) / DAY));
+    const c = outlook.change;
+    add(c && c.low < outlook.low ? 'caution' : 'info', !c ? 'outlookOpen' : c.low < outlook.low ? 'outlookLower' : 'outlookRaise', { year: outlook.year, count }, 'report');
+  }
   // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.
   const budget = openBudget(airline);
   if (budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time < 31 * DAY) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });

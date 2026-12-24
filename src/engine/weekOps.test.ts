@@ -62,7 +62,7 @@ describe('weekly view', () => {
     expect(hireManager(state, world, airlineId, c.id)).toBeNull();
     advance(state, world, simTime(2026, 4, 28));
     expect(weekAhead(state, airlineId).some((x) => x.key === 'meeting')).toBe(true);
-    // The board reviews on the first day of a quarter (1 July is more than a week away).
+    // The board meets on the day of the next quarterly report (more than a week away).
     expect(weekAhead(state, airlineId).some((x) => x.key === 'boardReview')).toBe(false);
 
     // Playing on to the meeting holds it.

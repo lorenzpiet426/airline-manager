@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { DISMISS_BELOW, HONEYMOON_MONTHS, WARNING_BELOW } from '../../data/board';
 import { boardSeats, careerRecord, measure, playerControls } from '../../engine/board';
 import { playerWealth } from '../../engine/shares';
+import { nextReportAt } from '../../engine/reportDates';
 import type { Airline, Board, BoardTarget, GameState, TargetKind } from '../../engine/state';
 import { MINUTES_PER_DAY, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
@@ -55,11 +56,6 @@ function useTargetFormat() {
   };
 }
 
-const nextReview = (time: number) => {
-  const d = toDate(time);
-  return new Date(Date.UTC(d.getUTCFullYear(), Math.floor(d.getUTCMonth() / 3) * 3 + 3, 1));
-};
-
 function DismissedPanel({ game, airline, board }: { game: GameState; airline: Airline; board: Board }) {
   const { t } = useTranslation();
   const { language } = useSettings();
@@ -105,7 +101,7 @@ function ConfidencePanel({ game, airline, board }: { game: GameState; airline: A
         {board.dismissedAt === undefined && (
           <>
             <dt>{t('directors.nextReview')}</dt>
-            <dd>{formatGameDate(language, nextReview(game.time), false)}</dd>
+            <dd>{formatGameDate(language, toDate(nextReportAt(game, airline)), false)}</dd>
           </>
         )}
       </dl>
@@ -193,7 +189,7 @@ function ReviewsPanel({ board }: { board: Board }) {
           ))}
           {[...board.events].reverse().slice(0, 6).map((e) => (
             <li key={`${e.at}${e.kind}`} className="small muted">
-              <span className="mono">{formatGameDate(language, toDate(e.at), false)}</span> · {t(`directors.event.${e.kind}`)} <span className="mono text--caution">{n(e.delta)}</span>
+              <span className="mono">{formatGameDate(language, toDate(e.at), false)}</span> · {t(`directors.event.${e.kind}`)} <span className={`mono ${e.delta >= 0 ? 'text--normal' : 'text--caution'}`}>{n(e.delta)}</span>
             </li>
           ))}
         </ul>

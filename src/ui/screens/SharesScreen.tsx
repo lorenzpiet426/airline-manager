@@ -116,7 +116,7 @@ function YouPanel({ game, airline, e }: { game: GameState; airline: Airline; e: 
   const [count, setCount] = useState(1000);
   const [error, setError] = useState<CommandError | null>(null);
   const mine = playerShares(e);
-  const blackout = inBlackout(game.time);
+  const blackout = inBlackout(game, airline);
   const trade = async (shares: number) => {
     const r = await sendCommand({ type: 'TradeOwnShares', airlineId: airline.id, payload: { shares } });
     setError(r.ok ? null : r.error);

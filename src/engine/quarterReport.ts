@@ -11,19 +11,20 @@ import { groupIds, groupMonths } from './group';
 import { periodKpis, type Kpis } from './kpis';
 import { headsOf } from './managers';
 import { convert, money } from './money';
-import { pnlCosts, type Airline, type GameState, type Manager, type QuarterFacts, type QuarterNote, type QuarterReport, type ReportDecision, type RouteStats } from './state';
+import { pnlCosts, type Airline, type GameState, type Manager, type QuarterFacts, type QuarterNote, type QuarterReport, type ReportDecision, type RivalFigures, type RouteStats } from './state';
 import { MINUTES_PER_DAY, simTime, toDate, type SimTime } from './time';
 import { mixShares, periodMix } from './travellerMix';
+import { outlookDailyStep, reportDay } from './outlook';
+import { reportDays } from './reportDates';
+import { rivalFigures } from './rivalReports';
 import { causesBetween, type ReviewCause } from './weekReview';
+import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
 /** Reports kept with their comments (ten years). */
 const KEEP = 40;
 /** A quarter needs this many days of accounts to get a report: an airline's first days say nothing. */
 const MIN_DAYS = 45;
-/** Days after the end of the quarter until the report is ready: a good head of finance is faster; without one an outside
- * accountant does it. The annual report takes longer (real airlines: about 4–5 weeks, the annual one until March). */
-export const REPORT_DAYS = { base: 32, perStar: 2, outside: 45, annualExtra: 25 } as const;
 
 /** A quarter (1–4), or the whole year (0). */
 export interface ReportPeriod {
@@ -99,6 +100,7 @@ export interface ReportView {
   baseReport?: QuarterReport;
   notes: QuarterNote[];
   decisions: ReportDecision[];
+  rivals: RivalFigures[];
   /** The routes that earned and lost most (before crews and aircraft). */
   best: { routeId: string; result: number; lf: number }[];
   worst: { routeId: string; result: number; lf: number }[];
@@ -134,6 +136,7 @@ export function reportView(state: GameState, airline: Airline, p: ReportPeriod):
     baseReport,
     notes: (p.quarter ? report?.notes : report?.annualNotes) ?? [],
     decisions: p.quarter ? (report?.decisions ?? []) : topDecisions((airline.reports ?? []).filter((r) => r.year === p.year).flatMap((r) => r.decisions), 5),
+    rivals: (p.quarter ? report?.rivals : report?.annualRivals) ?? [],
     best,
     worst,
   };
@@ -327,8 +330,9 @@ function factsNow(state: GameState, airline: Airline): QuarterFacts {
 }
 
 /** Daily, after the month is filed: closes a quarter on its last day and hands in the report when it is ready. */
-export function quarterDailyStep(state: GameState): void {
+export function quarterDailyStep(state: GameState, world: EngineWorld): void {
   if (state.dismissed) return;
+  outlookDailyStep(state, world);
   const date = toDate(state.time);
   const closing = date.getUTCDate() === 1 && date.getUTCMonth() % 3 === 0;
   for (const airline of Object.values(state.airlines)) {
@@ -338,8 +342,7 @@ export function quarterDailyStep(state: GameState): void {
       const p = { year: ended.getUTCFullYear(), quarter: Math.floor(ended.getUTCMonth() / 3) + 1 };
       const figures = figuresOf(state.finance[airline.id]?.months ?? [], p);
       if (!reportOf(airline, p) && figures && state.time - figures.data.start >= MIN_DAYS * DAY) {
-        const head = headsOf(state, airline).finance;
-        const days = (head ? REPORT_DAYS.base - REPORT_DAYS.perStar * head.skill : REPORT_DAYS.outside) + (p.quarter === 4 ? REPORT_DAYS.annualExtra : 0);
+        const days = reportDays(state, airline, p.quarter);
         airline.reports = [...(airline.reports ?? []), { ...p, closedAt: state.time, readyAt: state.time + days * DAY, facts: factsNow(state, airline), notes: [], decisions: [] }].slice(-KEEP);
       }
     }
@@ -356,8 +359,11 @@ export function quarterDailyStep(state: GameState): void {
       );
       r.notes = notesFor(state, airline, heads, p);
       if (r.quarter === 4) r.annualNotes = notesFor(state, airline, heads, { year: r.year, quarter: 0 });
+      r.rivals = rivalFigures(state, world, airline, p, (airline.reports ?? []).find((x) => x.year === p.year - 1 && x.quarter === p.quarter)?.rivals);
+      if (r.quarter === 4) r.annualRivals = rivalFigures(state, world, airline, { year: r.year, quarter: 0 }, (airline.reports ?? []).find((x) => x.year === p.year - 1 && x.quarter === 4)?.annualRivals);
+      reportDay(state, world, airline, r);
       const k = reportView(state, airline, p)?.kpis;
-      postMessage(state, { airlineId: airline.id, kind: 'quarterReport', level: 'info', params: { period: periodKey(p), year: r.year, quarter: r.quarter, result: Math.round(k?.result ?? 0), currency: airline.currency } });
+      postMessage(state, { airlineId: airline.id, kind: 'quarterReport', level: 'info', params: { ...(r.price ? { move: r.price.move } : {}), period: periodKey(p), year: r.year, quarter: r.quarter, result: Math.round(k?.result ?? 0), currency: airline.currency } });
     }
   }
 }

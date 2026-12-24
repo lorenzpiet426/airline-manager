@@ -497,7 +497,10 @@
     "postsOutgrown_one": "Mit {{aircraft}} Flugzeugen ist die Airline zu groß, um so viele Abteilungen von einer Person leiten zu lassen: {{count}} braucht bis {{date}} eine eigene Leitung.",
     "postsOutgrown_other": "Mit {{aircraft}} Flugzeugen ist die Airline zu groß, um so viele Abteilungen von einer Person leiten zu lassen: {{count}} brauchen bis {{date}} eine eigene Leitung.",
     "postsEnded_one": "{{count}} geteilte Abteilung hat jetzt keine Leitung mehr.",
-    "postsEnded_other": "{{count}} geteilte Abteilungen haben jetzt keine Leitung mehr."
+    "postsEnded_other": "{{count}} geteilte Abteilungen haben jetzt keine Leitung mehr.",
+    "outlookPublished": "Prognose für {{year}}: ein Ergebnis von {{range}}.",
+    "outlookRaised": "Prognose für {{year}} erhöht: ein Ergebnis von {{range}}.",
+    "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -934,7 +937,9 @@
     "postsFull": "Bei einer Airline dieser Größe kann diese Leitung keine weitere Abteilung übernehmen.",
     "measureInvalid": "Unbekannte Maßnahme.",
     "measureRunning": "Das läuft bereits.",
-    "noFindings": "Es gibt keine offenen Mängel."
+    "noFindings": "Es gibt keine offenen Mängel.",
+    "noOutlook": "Es gibt gerade keine Prognose zu entscheiden.",
+    "stanceInvalid": "Wähle, wie mutig die Prognose ist."
   },
   "fleet": {
     "title": "Flotte",
@@ -2522,7 +2527,7 @@
     "moodNormal": "normal",
     "moodGood": "stark",
     "count": "Aktien",
-    "priceNote": "Investoren bewerten eine Airline mit einem Vielfachen ihres Ergebnisses vor Zinsen, Abschreibungen und Mieten (EBITDAR, etwa 4–8×, mehr bei Wachstum und guter Marge) minus ihren Schulden inklusive Leasing. Eine junge Airline ist bis zu einem Jahr mit Abschlüssen etwa so viel wert wie das eingezahlte Geld. Die Stimmung an der Börse folgt der Wirtschaft und Krisen. Der Kurs bewegt sich jede Woche darauf zu.",
+    "priceNote": "Investoren bewerten eine Airline mit einem Vielfachen ihres Ergebnisses vor Zinsen, Abschreibungen und Mieten (EBITDAR, etwa 4–8×, mehr bei Wachstum und guter Marge) minus ihren Schulden inklusive Leasing. Eine junge Airline ist bis zu einem Jahr mit Abschlüssen etwa so viel wert wie das eingezahlte Geld. Die Stimmung an der Börse folgt der Wirtschaft und Krisen. Der Kurs bewegt sich jede Woche ein wenig darauf zu und am meisten am Tag eines Quartalsberichts, wenn alle die Zahlen sehen; auch eine Prognose bewegt ihn.",
     "holders": "Aktionäre",
     "holder": {
       "player": "Du (CEO)",
@@ -2540,7 +2545,7 @@
     "tradeCount": "Aktien zum Kaufen oder Verkaufen",
     "buy": "Kaufen",
     "sell": "Verkaufen",
-    "blackout": "Kein Handel mit eigenen Aktien in den letzten 30 Tagen eines Quartals (vor den Ergebnissen).",
+    "blackout": "Kein Handel mit eigenen Aktien in den 30 Tagen vor einem Bericht: Du weißt mehr als andere Anleger.",
     "capital": "Kapital",
     "ipoReady": "Deine Airline kann an die Börse gehen: neue Aktien verkaufen, um Geld aufzunehmen.",
     "ipoNot": {
@@ -2590,7 +2595,7 @@
     "since": "CEO seit",
     "nextReview": "Nächste Quartalssitzung",
     "honeymoon": "Dein erstes Jahr: Der Aufsichtsrat bewertet verfehlte Ziele nur halb und beruft noch niemanden ab.",
-    "confidenceNote": "Erreichte Ziele stärken das Vertrauen bei jeder Quartalssitzung, verfehlte schwächen es (in einer Krise weniger – das weiß auch der Aufsichtsrat). Streiks und ein Kontostand unter null kosten ebenfalls Vertrauen. Unter {{warning}} bekommst du eine formelle Abmahnung; unter {{dismiss}} bei einer späteren Sitzung beruft dich der Aufsichtsrat ab.",
+    "confidenceNote": "Erreichte Ziele stärken das Vertrauen bei jeder Quartalssitzung, verfehlte schwächen es (in einer Krise weniger – das weiß auch der Aufsichtsrat). Eine erreichte Prognose hilft, eine verfehlte schadet. Streiks und ein Kontostand unter null kosten ebenfalls Vertrauen. Unter {{warning}} bekommst du eine formelle Abmahnung; unter {{dismiss}} bei einer späteren Sitzung beruft dich der Aufsichtsrat ab.",
     "targetsTitle": "Ziele {{year}}",
     "ownerWants": {
       "investors": "Risikokapitalgeber wollen, dass das Start-up bis zu seinem dritten Jahr Gewinn macht, ohne dass ihm das Geld ausgeht.",
@@ -2607,13 +2612,13 @@
       "onTime": "Pünktlichkeit (bis 15 Min.)",
       "transfer": "Umsteigepassagiere",
       "sharePrice": "Aktienkurs gegenüber dem Markt",
-      "jobs": "Crew-Arbeitsplätze seit Jahresbeginn",
-      "destinations": "Ziele seit Jahresbeginn",
+      "jobs": "Crew-Arbeitsplätze seit Festlegung der Ziele",
+      "destinations": "Flugziele seit Festlegung der Vorgaben",
       "cash": "Geld in Monaten Kosten"
     },
-    "targetsNote": "Die Ziele werden jeden Jänner festgelegt. Marge: die des Vorjahres plus einen Punkt, bis zu einem guten Airline-Jahr (5 %) – dann reicht es, sie zu halten. Pünktlichkeit: der europäische Durchschnitt (72 % bis 15 Minuten). Geld: drei Monate Kosten, wie große Airlines es halten. Für einen neuen CEO werden Marge und Umsteiger festgelegt, sobald es drei Monate Zahlen gibt.",
+    "targetsNote": "Die Ziele werden jedes Frühjahr mit dem Jahresbericht festgelegt. Marge: die des Vorjahres plus einen Punkt, bis zu einem guten Airline-Jahr (5 %) – dann reicht es, sie zu halten. Pünktlichkeit: der europäische Durchschnitt (72 % bis 15 Minuten). Geld: drei Monate Kosten, wie große Airlines es halten. Für einen neuen CEO werden Marge und Umsteiger festgelegt, sobald es drei Monate Zahlen gibt.",
     "reviews": "Sitzungen",
-    "noReviews": "Noch keine Sitzung: Der Aufsichtsrat tagt am ersten Tag jedes Quartals.",
+    "noReviews": "Noch keine Sitzung: Der Aufsichtsrat tagt an dem Tag, an dem ein Quartalsbericht fertig ist.",
     "outcome": {
       "fine": "zufrieden",
       "concern": "besorgt",
@@ -2624,7 +2629,13 @@
     "event": {
       "strike": "Streik",
       "cashNegative": "Kontostand unter null",
-      "capitalInjection": "Kapitalspritze der Eigentümer"
+      "capitalInjection": "Kapitalspritze der Eigentümer",
+      "forecastMet": "Prognose erreicht",
+      "forecastBeaten": "Prognose übertroffen",
+      "forecastMissed": "Prognose verfehlt",
+      "forecastLowered": "Gewinnwarnung",
+      "forecastCautious": "Vorsichtige Prognose",
+      "forecastBold": "Mutige Prognose"
     },
     "members": "Aufsichtsrat",
     "seat": {
@@ -2871,7 +2882,13 @@
       "agenda_extra_other": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidungen für dich.",
       "auditFindings_one": "{{count}} Mangel aus der Prüfung innerhalb von {{days}} Tagen beheben.",
       "auditFindings_other": "{{count}} Mängel aus der Prüfung innerhalb von {{days}} Tagen beheben.",
-      "postsOutgrown": "Die Airline ist zu groß für geteilte Posten: Stell innerhalb von {{days}} Tagen Leitungen ein."
+      "postsOutgrown": "Die Airline ist zu groß für geteilte Posten: Stell innerhalb von {{days}} Tagen Leitungen ein.",
+      "outlookOpen_one": "Prognose {{year}}: Entscheide, welches Ergebnis du versprichst (noch {{count}} Tag).",
+      "outlookOpen_other": "Prognose {{year}}: Entscheide, welches Ergebnis du versprichst (noch {{count}} Tage).",
+      "outlookLower_one": "Prognose {{year}}: Die Finanzleitung rät zu einer Gewinnwarnung (noch {{count}} Tag).",
+      "outlookLower_other": "Prognose {{year}}: Die Finanzleitung rät zu einer Gewinnwarnung (noch {{count}} Tage).",
+      "outlookRaise_one": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tag).",
+      "outlookRaise_other": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tage)."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5815,6 +5832,16 @@
         "name": "Geteilte Posten",
         "short": "Eine Person leitet bei einer kleinen Airline mehrere Abteilungen: bis zu 4 zusätzliche mit 5 Flugzeugen, 2 mit 10, 1 mit 25.",
         "real": "Europäische Regeln erlauben mehrere Posten in einer Hand, wenn Größe und Art des Betriebs das zulassen; wer prüft, muss unabhängig bleiben."
+      },
+      "outlook": {
+        "name": "Prognose (Ausblick)",
+        "short": "Das Ergebnis, das eine Airline öffentlich fürs Jahr erwartet, als Spanne angegeben.",
+        "real": "Lufthansa, Air France-KLM oder Delta veröffentlichen sie mit den Jahreszahlen und aktualisieren sie jedes Quartal."
+      },
+      "profitWarning": {
+        "name": "Gewinnwarnung",
+        "short": "Die öffentliche Mitteilung, dass das Jahresergebnis niedriger wird als erwartet.",
+        "real": "Börsennotierte Unternehmen müssen das sofort mitteilen. Im Juli 2024 senkte Lufthansa ihre Prognose von etwa 2,2 auf 1,4–1,8 Milliarden Euro; die Aktie verlor an dem Tag 2–4 %."
       }
     },
     "screen": {
@@ -6019,7 +6046,7 @@
       },
       "report": {
         "what": "Der Bericht deiner Airline für jedes Quartal und Jahr, wie ihn echte Airlines veröffentlichen. Die Leitung Finanzen erstellt ihn einige Wochen nach Quartalsende; jede Abteilungsleitung erklärt ihre eigenen Zahlen.",
-        "read": "Ein Quartal wird mit demselben Quartal im Vorjahr verglichen, weil Sommer und Winter zu verschieden sind. „Warum sich das Ergebnis verändert hat“ ergibt zusammen die ganze Veränderung; Grün hat geholfen, Rot geschadet.",
+        "read": "Ein Quartal wird mit demselben Quartal im Vorjahr verglichen, weil Sommer und Winter zu verschieden sind. „Warum sich das Ergebnis verändert hat“ ergibt zusammen die ganze Veränderung; Grün hat geholfen, Rot geschadet. Die Finanzleitung schlägt auch eine [[outlook|Prognose]] fürs Jahr vor; du entscheidest, wie mutig sie ist. „Wie es bei anderen lief“ zeigt börsennotierte Konkurrenten.",
         "good": "Bei einer Netzwerk-Airline verdienen Frühling und Sommer das Geld, der Winter verliert oft etwas. Wichtig ist ein besseres Quartal als vor einem Jahr und ein Gewinn über das ganze Jahr.",
         "next": "Lies zuerst die Kommentare mit „schwächer“ und öffne die Abteilung oder die schwächsten Strecken."
       }
@@ -7046,7 +7073,7 @@
       "help": "Glossar Erklärung Begriffe Bedeutung",
       "sources": "Quellen Lizenzen Daten",
       "new": "Start neue Airline Szenario Übernahme Sandbox",
-      "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis",
+      "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis prognose ausblick gewinnwarnung konkurrenz vergleich",
       "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf"
     }
   },
@@ -7227,7 +7254,8 @@
           "findings_other": "{{count}} Mängel der letzten Prüfung sind noch offen."
         }
       }
-    }
+    },
+    "priceMove": "Am Tag des Berichts hat sich der Aktienkurs um {{move}} bewegt."
   },
   "schedule": {
     "title": "Flugzeug-Zeitleiste",
@@ -8101,5 +8129,67 @@
     "does": "Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff und die beste Reisegeschwindigkeit. Braucht Software und Schulung; wie viel es spart, hängt von der Flugbetriebsleitung ab.",
     "runs": "Seit {{date}}: etwa {{pct}} % weniger Treibstoff.",
     "start": "Einführen ({{cost}})"
+  },
+  "outlook": {
+    "title": "Prognose fürs Jahr",
+    "none": "Die Finanzleitung schlägt mit dem Jahresbericht eine Prognose vor. Eine neue Airline bekommt ihre erste mit einem früheren Bericht, sobald es drei volle Monate mit Zahlen gibt.",
+    "range": "{{low}} bis {{high}}",
+    "openTitle": "{{year}}: Welches Ergebnis versprichst du?",
+    "suggests": "{{name}} (Finanzen) erwartet ein Ergebnis von {{range}} bei etwa {{revenue}} Umsatz. Wie mutig willst du sein?",
+    "suggestsOutside": "Die externe Buchhaltung erwartet ein Ergebnis von {{range}} bei etwa {{revenue}} Umsatz. Wie mutig willst du sein?",
+    "stanceLabel": "Wie mutig",
+    "stance": {
+      "cautious": "Vorsichtig",
+      "agreed": "Wie vorgeschlagen",
+      "ambitious": "Mutig"
+    },
+    "stanceNote": {
+      "cautious": "Leichter zu erreichen, aber Investoren und Aufsichtsrat hatten mehr erhofft.",
+      "agreed": "Was die Airline laut Finanzleitung erreichen kann.",
+      "ambitious": "Gefällt Investoren und Aufsichtsrat jetzt. Wenn du sie verfehlst, verlieren sie Vertrauen in dich."
+    },
+    "priceMove": "Erwartete Wirkung auf den Aktienkurs: etwa {{move}}.",
+    "publish": "Prognose veröffentlichen",
+    "give": "Den Eigentümern geben",
+    "due": "Ohne Entscheidung bis {{date}} gelten die Zahlen der Finanzleitung.",
+    "lowerTitle": "{{year}}: Die Finanzleitung rät zu einer Gewinnwarnung",
+    "raiseTitle": "{{year}}: Die Finanzleitung rät zu einer höheren Prognose",
+    "changeText": "{{name}} erwartet jetzt {{range}} statt {{old}}.",
+    "changeOutside": "Die externe Buchhaltung erwartet jetzt {{range}} statt {{old}}.",
+    "lowerNote": "Schlechte Nachrichten früh zu sagen kostet etwas Vertrauen. Die Prognose zu behalten und zu verfehlen kostet viel mehr – außer das Jahr geht doch noch gut aus.",
+    "raiseNote": "Eine höhere Prognose gefällt Investoren, muss dann aber auch erreicht werden.",
+    "lower": "Gewinnwarnung ausgeben",
+    "raise": "Prognose erhöhen",
+    "keep": "Alte behalten",
+    "runningTitle": "Prognose für {{year}}",
+    "soFar_one": "Nach {{count}} Monat: {{result}} (der hohe Strich). Der Sommer bringt einer Airline das meiste Geld, die Monate zählen also sehr verschieden.",
+    "soFar_other": "Nach {{count}} Monaten: {{result}} (der hohe Strich). Der Sommer bringt einer Airline das meiste Geld, die Monate zählen also sehr verschieden.",
+    "kept": {
+      "high": "Die Finanzleitung erwartete weniger, aber du hast die Prognose behalten.",
+      "low": "Die Finanzleitung erwartete mehr, aber du hast die Prognose behalten."
+    },
+    "log": {
+      "published": "veröffentlicht: {{range}}",
+      "confirmed": "bestätigt: {{range}}",
+      "raised": "erhöht auf {{range}}",
+      "lowered": "Gewinnwarnung: gesenkt auf {{range}}",
+      "kept": "gegen den Rat der Finanzleitung behalten: {{range}}"
+    },
+    "shares": "(Aktie {{move}})",
+    "past": "Frühere Prognosen",
+    "verdict": {
+      "met": "erreicht",
+      "beaten": "übertroffen",
+      "missed": "verfehlt"
+    },
+    "trust": "Vertrauen in deine [[outlook|Prognosen]]: {{trust}} von 100. Es steigt, wenn du sie erreichst, und sinkt, wenn du sie verfehlst oder eine [[profitWarning|Gewinnwarnung]] ausgibst. Je mehr Vertrauen, desto stärker bewegt dein Wort den Aktienkurs.",
+    "rivals": "Wie es bei anderen lief",
+    "rivalsNone": "Keine börsennotierten Airlines zum Vergleichen.",
+    "rivalsMargin": "Marge: was von 100 Umsatz übrig blieb",
+    "you": "Du ({{name}})",
+    "company": "Unternehmen",
+    "growth": "Umsatz gegenüber Vorjahr",
+    "sharedRoutes": "Auf deinen Strecken",
+    "rivalsNote": "Airline-Konzerne an der Börse, zuerst die auf deinen Strecken. Modelliert aus ihrer echten Größe, ihrer Saison und wie es ihnen in diesem Spiel geht."
   }
 }

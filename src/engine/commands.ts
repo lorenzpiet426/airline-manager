@@ -9,6 +9,8 @@ import { answerHead, moveHead, promoteHead, trainHead, type CareerError, type He
 import type { Direction } from '../data/directions';
 import { giveDirection, settleObjection, type DirectionError } from './directions';
 import type { Ambition } from '../data/budget';
+import { changeOutlook, publishOutlook, type OutlookError } from './outlook';
+import type { Stance } from '../data/outlook';
 import { approveBudget, setAmbition, warnManager, type BudgetError } from './budget';
 import { clashesWithPlan, planPackage, planSeason, publishSeason, rebook, seasonsOpen, settleChanges } from './seasonPlan';
 import { applyDates, type DateChange, type DateError } from './dateFlights';
@@ -427,6 +429,17 @@ export interface ApproveBudget {
   airlineId: string;
   payload: Record<string, never>;
 }
+/** The year's forecast (2026-12-24): publish it, or follow or refuse finance's change. */
+export interface PublishOutlook {
+  type: 'PublishOutlook';
+  airlineId: string;
+  payload: { stance: Stance };
+}
+export interface ChangeOutlook {
+  type: 'ChangeOutlook';
+  airlineId: string;
+  payload: { follow: boolean };
+}
 export interface WarnManager {
   type: 'WarnManager';
   airlineId: string;
@@ -808,7 +821,7 @@ export interface StartSafetyMeasure { type: 'SafetyMeasure'; airlineId: string; 
 export interface CloseFindings { type: 'CloseFindings'; airlineId: string; payload: Record<string, never> }
 export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: string; payload: Record<string, never> }
 
-export type Command = SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -823,6 +836,7 @@ export type CommandError =
   | PostError
   | SafetyError
   | BudgetError
+  | OutlookError
   | DirectionError
   | CareerError
   | TeamError
@@ -1439,6 +1453,13 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (!airline) return fail('airlineUnknown');
       ensureMgmt(state, world);
       const error = command.type === 'GiveDirection' ? giveDirection(state, world, airline, command.payload.dept, command.payload.to) : settleObjection(state, airline, command.payload.dept, command.payload.how);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'PublishOutlook':
+    case 'ChangeOutlook': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error = command.type === 'PublishOutlook' ? publishOutlook(state, world, airline, command.payload.stance) : changeOutlook(state, world, airline, command.payload.follow);
       return error ? fail(error) : { ok: true };
     }
     case 'SetAmbition':

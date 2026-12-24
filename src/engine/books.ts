@@ -47,6 +47,28 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
       for (const x of [n.params, n.cause?.params, n.next?.params]) for (const k of MONEY_PARAMS) if (typeof x?.[k] === 'number') x[k] = Math.round(scale(x[k] as number));
     }
   }
+  // The shares, the player's own money and the board's starting price.
+  const e = airline.equity;
+  if (e) {
+    e.price = scale(e.price);
+    e.history = e.history.map(([at, x]) => [at, scale(x)]);
+    e.paidIn = scale(e.paidIn);
+    e.playerCash = scale(e.playerCash);
+    for (const d of e.dividends) Object.assign(d, { perShare: scale(d.perShare), total: scale(d.total) });
+    if (e.bid) e.bid.price = scale(e.bid.price);
+  }
+  for (const t of airline.board?.targets ?? []) if (t.kind === 'sharePrice' && t.base) t.base = scale(t.base);
+  for (const r of airline.reports ?? []) {
+    if (r.price) r.price = { ...r.price, from: scale(r.price.from), to: scale(r.price.to) };
+    for (const x of [...(r.rivals ?? []), ...(r.annualRivals ?? [])]) x.revenue = scale(x.revenue);
+  }
+  for (const o of airline.outlooks ?? []) {
+    for (const x of [o, ...(o.change ? [o.change] : []), ...o.log]) Object.assign(x, { low: scale(x.low), high: scale(x.high) });
+    o.revenue = scale(o.revenue);
+    o.expected = scale(o.expected);
+    if (o.change) o.change.revenue = scale(o.change.revenue);
+    if (o.settled) o.settled.result = scale(o.settled.result);
+  }
   for (const b of airline.mgmt?.budgets ?? []) {
     b.plan = { revenue: b.plan.revenue.map(scale), costs: b.plan.costs.map(scale) };
     for (const g of b.goals) {

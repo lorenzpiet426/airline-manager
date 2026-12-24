@@ -3168,3 +3168,26 @@ Same start, old and new version, all heads hired (3 stars); margins after all co
 Small airlines pay about one point for two more heads and a safety programme. Austrian's difference is mostly its crews: before, a taken-over airline did not hire
 or train anybody by itself (crews 7.6 % of revenue in the first nine weeks, 9.2 % now, with 324 people in training for the summer after five weeks and no flights cancelled for
 missing crews, 28 before). Single runs; damage and failures differ by chance.
+
+## Forecasts of the year's result, report days and rivals' quarters (2026-12-24)
+
+- **Seasons of real airlines:** Lufthansa Group 2024: revenue 7.4 / 10.0 / 10.7 / 9.5 bn € per quarter, Adjusted EBIT −849 / +686 / ≈ +1,340 / +468 m €; year
+  37.6 bn € and 1,645 m € (4.4 %) (https://newsroom.lufthansagroup.com/en/lufthansa-group-increases-its-fourth-quarter-profit-by-66-million-to-468-million-euros-and-generates-an-operating-profit-of-16-billion-euros-for-the-full-year/;
+  the third quarter's profit is worked out from the nine-month total). Delta 2024: operating margin 4.5 / 13.6 / 8.9 / 11.0 %, year 9.7 %
+  (https://ir.delta.com/news/default.aspx). `QUARTERS` follows them, a little milder than Lufthansa's strike-hit first quarter.
+- **Forecast changes:** Lufthansa cut its 2024 forecast twice; in July from about 2.2 bn € to 1.4–1.8 bn € (≈ 1.6 points of margin), the shares lost 2–4 % that day
+  (https://uk.finance.yahoo.com/news/lufthansa-lowers-profit-forecast-2024-083542118.html). Game: 2 × the change in margin, more or less with the trust, at most 10 % a day.
+- **No insider trading before results:** 30 calendar days before a report, EU Market Abuse Regulation Art. 19 (11)
+  (https://legislation.gov.uk/eur/2014/596/article/19/adopted/data.xht).
+- Trust and confidence points, the CEO's stance and rivals' quarterly figures are modelled.
+
+How well the forecast can be worked out: seven simulated young airlines (Barcelona, Vienna twice, Gatwick, Munich, Singapore, New York; 25 months each), error of the
+year's margin when the report is out: annual report ≈ 10 points, first quarter 8, second 6–7, third 2 (on average close to zero). These airlines grow fast, so the range is wider the
+more an airline changed in size within a year. Replayed on the same airlines (finance head with 3 stars):
+
+| Rule | Changes a year | Year ends inside the range | above | below |
+|---|---|---|---|---|
+| narrow range for all (± 1.3 points) | 1.8 | 33 % | 29 % | 38 % |
+| wider for growing airlines, half a range of patience (used) | 0.9 | 78 % | 11 % | 11 % |
+
+Austrian (takeover December 2026, 64 weeks): expected revenue 2.56 bn €, real 2.53; result expected around +3 %, real −2.1 %, below the range.

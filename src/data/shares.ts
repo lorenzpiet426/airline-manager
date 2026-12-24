@@ -37,7 +37,7 @@ export const MAX_ISSUE_SHARE = 0.3;
 /** The CEO's pay: a salary a month and shares worth this much a year (EUR, today's money, Austrian level). */
 export const CEO_SALARY_EUR_MONTH = 50_000;
 export const CEO_SHARES_EUR_YEAR = 400_000;
-/** No trading in own shares in the last 30 days of a quarter (before the results). */
+/** No trading in own shares in the 30 days before results are published (EU Market Abuse Regulation, Art. 19 (11)). */
 export const BLACKOUT_DAYS = 30;
 
 export type HolderKind = 'player' | 'founders' | 'investors' | 'state' | 'group' | 'public';

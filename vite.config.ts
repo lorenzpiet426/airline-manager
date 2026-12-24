@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 const LONG_TESTS = [
   'src/engine/specialDays.test.ts',
   'src/engine/quarterReport.test.ts',
+  'src/engine/outlook.test.ts',
   'src/engine/revenueMgmt.test.ts',
   'src/engine/charterSales.test.ts',
   'src/engine/cargoMgmt.test.ts',

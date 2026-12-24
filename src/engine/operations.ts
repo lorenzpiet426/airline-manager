@@ -206,10 +206,10 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
     taxMonthEnd(state, world);
     closeMonth(state);
   }
-  // The board: targets, confidence, quarterly reviews with last month filed, dismissal (Phase 10.4).
+  // Quarterly and annual reports, the year's forecast and the market's reaction (2026-12-23, 2026-12-24).
+  quarterDailyStep(state, world);
+  // The board: targets, confidence, a review with each report, dismissal (Phase 10.4).
   boardDailyStep(state, world);
-  // Quarterly and annual reports (2026-12-23).
-  quarterDailyStep(state);
   // Yearly goals and budgets of the heads of department (2026-12-23).
   budgetDailyStep(state, world);
   directionsDailyStep(state);

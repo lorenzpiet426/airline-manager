@@ -185,8 +185,14 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.budgetApproved', p);
       case 'yearReview':
         return t('msg.yearReview', { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
+      case 'outlookPublished':
+      case 'outlookRaised':
+      case 'outlookLowered': {
+        const cash = (v: unknown) => formatMoney(language, { amount: Number(v), currency: String(p.currency) });
+        return t(`msg.${m.kind}`, { year: p.year, range: t('outlook.range', { low: cash(p.low), high: cash(p.high) }) });
+      }
       case 'quarterReport':
-        return t(Number(p.quarter) === 4 ? 'msg.annualReport' : 'msg.quarterReport', { period: t('report.quarter', { quarter: p.quarter, year: p.year }), result: formatMoney(language, { amount: Number(p.result), currency: String(p.currency) }) });
+        return (p.move === undefined ? '' : `${t('report.priceMove', { move: `${Number(p.move) >= 0 ? '+' : '−'}${formatNumber(language, Math.abs(Number(p.move)) * 100, 1)} %` })} `) + t(Number(p.quarter) === 4 ? 'msg.annualReport' : 'msg.quarterReport', { period: t('report.quarter', { quarter: p.quarter, year: p.year }), result: formatMoney(language, { amount: Number(p.result), currency: String(p.currency) }) });
       case 'managementMeeting':
         return t('msg.managementMeeting', { issues: Number(p.issues), waiting: Number(p.waiting) });
       case 'cabinRefurbished':
