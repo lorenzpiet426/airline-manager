@@ -40,9 +40,10 @@ import { aircraftMarketValueUsd, dailyDepreciation, deliverySlots, disposeAircra
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { loyaltyPull } from './loyalty';
-import { comingDestinations, entryFares, headsOf, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
+import { crewsFit, crewsReady, keepRoutes } from './routeStart';
+import { comingDestinations, entryFares, headsOf, lightCopy, rivalsDefend, rivalsSettle, gauss, newRouteSpecs, noiseOf, openRouteIdea, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { applyCommand, draftRoute } from './commands';
-import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, crewShortWithin, hiringQuota, pilotsForOneMore } from './crews';
+import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, hiringQuota, pilotsForOneMore } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
 import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
@@ -1362,56 +1363,69 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
     return;
   }
   let failure: { route: string; error: string; airport?: string } | null = null;
-  const open = (game: GameState) => {
-    const opened: string[] = [];
-    for (const [i, id] of plan.destinations!.entries()) {
-      const d = world.airportById.get(id);
-      if (!d || Object.values(game.routes).some((r) => r.airlineId === airline.id && r.originId === hub.id && r.destinationId === id)) continue;
-      const a = game.aircraft[aircraft.id]!;
-      const kind = plan.seasons?.[i] ?? null;
-      const season = kind ? { kind } : undefined;
-      const free = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(game, a.id, undefined, season);
-      const o: FleetOption = { how: 'lease', type: getAircraftType(a.typeId), seats: a.seats, cabin: a.cabin, builtYear: a.builtYear, arrival: game.time, weeklyUsd: 0, upfrontUsd: 0, priceUsd: 0 };
-      const freq = Math.min(plan.frequencies?.[i] ?? 14, roundTrips(o, hub, d, free * 0.95));
-      if (freq < 1) continue;
-      const fare = plan.fares?.[i] ?? 1;
-      let command: Command;
-      if (game.options.scheduling === 'detailed') {
-        const specs = newRouteSpecs(game, world, { ...draftRoute(airline.id, hub, d), ...(season ? { season } : {}) }, a, freq, headsOf(game, airline).network ?? FOUNDERS, fare, true);
-        if (!specs) continue;
-        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: specs.length, fareFactor: fare, flights: specs, ...(season ? { season } : {}) } };
-      } else {
-        command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: freq, fareFactor: fare, ...(season ? { season } : {}) } };
-      }
-      const res = applyCommand(game, world, command);
-      if (res.ok) opened.push(`${hub.iata}–${d.iata}${kind ? ` ${kind === 'summer' ? '☀' : '❄'}` : ''}`);
-      else failure ??= { route: `${hub.iata}–${d.iata}`, error: res.error, ...(res.slots ? { airport: world.airportById.get(res.slots.airportId)?.iata ?? res.slots.airportId } : {}) };
-    }
-    return opened;
+  /** The command that opens the plan's i-th route, planned on the timetable as it is in `game`; null: no room for it. */
+  const commandFor = (game: GameState, i: number): Command | null => {
+    const id = plan.destinations![i]!;
+    const d = world.airportById.get(id);
+    const a = game.aircraft[aircraft.id]!;
+    if (!d || Object.values(game.routes).some((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === hub.id && r.destinationId === id)) return null;
+    // Decided with its exact timetable (2026-12-24).
+    const exact = plan.open?.[i];
+    if (exact) return { type: 'OpenRoute', airlineId: airline.id, payload: exact };
+    const kind = plan.seasons?.[i] ?? null;
+    const season = kind ? { kind } : undefined;
+    const free = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(game, a.id, undefined, season);
+    const o: FleetOption = { how: 'lease', type: getAircraftType(a.typeId), seats: a.seats, cabin: a.cabin, builtYear: a.builtYear, arrival: game.time, weeklyUsd: 0, upfrontUsd: 0, priceUsd: 0 };
+    const freq = Math.min(plan.frequencies?.[i] ?? 14, roundTrips(o, hub, d, free * 0.95));
+    if (freq < 1) return null;
+    const fare = plan.fares?.[i] ?? 1;
+    const payload = { destinationId: id, originId: hub.id, aircraftId: a.id, frequency: freq, fareFactor: fare, ...(season ? { season } : {}) };
+    if (game.options.scheduling !== 'detailed') return { type: 'OpenRoute', airlineId: airline.id, payload };
+    const specs = newRouteSpecs(game, world, { ...draftRoute(airline.id, hub, d), ...(season ? { season } : {}) }, a, freq, headsOf(game, airline).network ?? FOUNDERS, fare, true);
+    return specs ? { type: 'OpenRoute', airlineId: airline.id, payload: { ...payload, frequency: specs.length, flights: specs } } : null;
   };
-  // Tried on a copy first: with the crews there now, it opens; otherwise HR books agency crews and it opens later.
-  const sim = structuredClone(state);
-  const opened = open(sim);
-  if (!opened.length) {
-    delete aircraft.plan;
-    // Say why (2026-12-11: at a full airport the plan used to vanish silently and the aircraft stood idle).
-    const f = failure as { route: string; error: string; airport?: string } | null;
-    // The head of network looks for other work for it at once; only without any the player hears about it (2026-12-24).
-    const head = headsOf(state, airline).network;
-    const other = head ? openRouteIdea(state, world, airline, head, { aircraftId: aircraft.id, onNone: () => {} }) : 'none';
-    if (other === 'proposed' || other === 'crew') return;
-    if (f) postMessage(state, { airlineId: airline.id, kind: 'planRoutesFailed', level: 'caution', params: { registration: aircraft.registration, route: f.route, reason: f.airport ? 'slots' : 'other', airport: f.airport ?? '' } });
-    return;
+  const nameOf = (i: number) => `${hub.iata}–${world.airportById.get(plan.destinations![i]!)?.iata ?? '?'}${plan.seasons?.[i] ? ` ${plan.seasons[i] === 'summer' ? '☀' : '❄'}` : ''}`;
+  // One route after the other, each tried on a copy first: those with crews open now, the others wait for theirs
+  // (2026-12-24; before, all waited two weeks and then flew with whoever was there).
+  const opened: number[] = [];
+  const waiting: number[] = [];
+  let short: GameState | null = null;
+  for (const i of plan.destinations.keys()) {
+    const sim = lightCopy(short ?? state);
+    const command = commandFor(sim, i);
+    if (!command) continue;
+    const res = applyCommand(sim, world, command);
+    if (!res.ok) {
+      failure ??= { route: nameOf(i), error: res.error, ...(res.slots ? { airport: world.airportById.get(res.slots.airportId)?.iata ?? res.slots.airportId } : {}) };
+      continue;
+    }
+    if (!short && (!airline.crew || crewsFit(state, sim, world, airline.id)) && applyCommand(state, world, command).ok) opened.push(i);
+    else {
+      short = sim;
+      waiting.push(i);
+    }
   }
-  if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewShortWithin(state, world, airline.id, 2 * DAY) && plan.retryAt === undefined) {
-    const ready = airline.crew?.auto ? bookAgency(state, crewGaps(sim, world, airline.id, 2 * DAY), airline.id) : 0;
-    plan.retryAt = ready ? ready + DAY : state.time + 14 * DAY;
-    postMessage(state, { airlineId: airline.id, kind: 'planWaitsCrews', level: 'info', params: { registration: aircraft.registration, routes: opened.join(', '), date: plan.retryAt } });
+  if (opened.length) postMessage(state, { airlineId: airline.id, kind: 'planRoutesOpened', level: 'info', params: { registration: aircraft.registration, routes: opened.map(nameOf).join(', ') } });
+  if (waiting.length && short) {
+    const first = plan.retryAt === undefined;
+    const routes = waiting.map(nameOf).join(', ');
+    keepRoutes(aircraft, waiting);
+    // HR books contract crews at once; the routes are looked at again when the next people are ready.
+    if (airline.crew?.auto) bookAgency(state, crewGaps(short, world, airline.id, 2 * DAY), airline.id);
+    const next = (airline.crew?.stations[hub.id]?.pipeline ?? []).map((b) => b.readyAt).filter((t) => t > state.time);
+    aircraft.plan!.retryAt = Math.min(...next.map((t) => t + DAY), state.time + 14 * DAY);
+    if (first || opened.length) postMessage(state, { airlineId: airline.id, kind: 'planWaitsCrews', level: 'info', params: { registration: aircraft.registration, routes, date: crewsReady(state, short, world, airline).at } });
     return;
   }
   delete aircraft.plan;
-  const done = open(state);
-  postMessage(state, { airlineId: airline.id, kind: 'planRoutesOpened', level: 'info', params: { registration: aircraft.registration, routes: done.join(', ') } });
+  if (opened.length) return;
+  // Say why (2026-12-11: at a full airport the plan used to vanish silently and the aircraft stood idle).
+  const f = failure as { route: string; error: string; airport?: string } | null;
+  // The head of network looks for other work for it at once; only without any the player hears about it (2026-12-24).
+  const head = headsOf(state, airline).network;
+  const other = head ? openRouteIdea(state, world, airline, head, { aircraftId: aircraft.id, onNone: () => {} }) : 'none';
+  if (other === 'proposed') return;
+  if (f) postMessage(state, { airlineId: airline.id, kind: 'planRoutesFailed', level: 'caution', params: { registration: aircraft.registration, route: f.route, reason: f.airport ? 'slots' : 'other', airport: f.airport ?? '' } });
 }
 
 // ─── On arrival ─────────────────────────────────────────────────────────────────

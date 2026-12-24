@@ -360,8 +360,8 @@
     "optionLapsed_one": "{{count}} Kaufoption für {{type}} ist verfallen (nicht rechtzeitig eingelöst); die Gebühr ist verloren.",
     "optionLapsed_other": "{{count}} Kaufoptionen für {{type}} sind verfallen (nicht rechtzeitig eingelöst); die Gebühren sind verloren.",
     "planWaitsRights": "{{registration}} ist bereit für {{routes}}; die Designierungen sind noch nicht erteilt, daher öffnen die Strecken nach der Antwort der Regierungen (bis {{date}}).",
-    "planWaitsCrews": "{{registration}} ist für {{routes}} angekommen; die Crews sind noch nicht bereit, daher öffnen die Strecken am {{date}} (Leihcrews gebucht).",
-    "planRoutesOpened": "{{registration}} ist angekommen und hat {{routes}} eröffnet (Start-Plan).",
+    "planWaitsCrews": "{{routes}} mit {{registration}}: Die Crews sind noch nicht bereit. Das Personalwesen bucht und stellt sie ein; jede Strecke öffnet, sobald ihre Crews da sind, etwa am {{date}}.",
+    "planRoutesOpened": "{{registration}} hat {{routes}} wie geplant eröffnet.",
     "planRoutesFailedSlots": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen: {{airport}} hat keine freien Slots für {{route}}. Kaufe Slots oder beantrage sie für die nächste Saison (Netz → Slots & Rechte), oder setze das Flugzeug auf andere Strecken.",
     "planPartMissing": "Ein Flugzeug des Startplans war nicht mehr zu haben: Es wird keine {{type}} mehr angeboten. Seine Strecken ({{routes}}) warten; lease oder kaufe ein anderes Flugzeug (Flotte & Personal → Flugzeuge holen), dann plant die Netzplanung es ein.",
     "planRoutesFailed": "{{registration}} ist angekommen, aber die geplanten Strecken können nicht öffnen (zuerst: {{route}}). Die Netzplanung sucht andere Arbeit dafür.",
@@ -2057,7 +2057,8 @@
       "brandPoints": "Gewonnene Markenpunkte (über etwa ein Jahr)",
       "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)",
       "brandUsd": "Wirkung auf die Marke pro Woche (Preis-Leistungs-Urteil)",
-      "cashInUsd": "Geld, das hereinkommt"
+      "cashInUsd": "Geld, das hereinkommt",
+      "crewToHire": "Crews zuerst zu finden"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -7804,7 +7805,7 @@
     },
     "item": {
       "network": "Flugplan der Strecken, die es am nötigsten haben, Strecken schließen oder nur saisonal fliegen, Plan der nächsten Saison",
-      "idle": "Arbeit für Flugzeuge mit freien Stunden: neue Strecken",
+      "idle": "Arbeit für Flugzeuge mit freien Stunden und für die, die noch kommen: neue Strecken",
       "special": "Zusätzliche und ruhende Flüge rund um Feiertage und große Ereignisse",
       "rights": "Verkehrsrechte für große Märkte beantragen",
       "deals": "Flughäfen um Startangebote bitten",
@@ -7885,5 +7886,16 @@
       "idle": "Flugzeug steht ohne Arbeit",
       "slots": "Slots bis {{date}} beantragen"
     }
+  },
+  "routeStart": {
+    "title": "Startet bald ({{count}})",
+    "intro": "Beschlossene Strecken, die auf ihr Flugzeug oder ihre Crews warten. Das Personalwesen stellt dafür ein; jede öffnet von selbst.",
+    "aircraft": "Flugzeug kommt am {{date}}",
+    "crews": "wartet auf Crews, nächste Prüfung {{date}}",
+    "drop": "Streichen",
+    "missing_one": "Für diese Flüge fehlt {{count}} Crewmitglied, bereit etwa am {{date}}.",
+    "missing_other": "Für diese Flüge fehlen {{count}} Crewmitglieder, bereit etwa am {{date}}.",
+    "wait": "Strecke starten, wenn ihre Crews da sind (empfohlen). Sonst öffnet sie morgen, und Flüge ohne Crews fallen aus.",
+    "cancelled": "Bis dahin fallen Flüge ohne Crews aus, und Passagiere werden entschädigt."
   }
 }

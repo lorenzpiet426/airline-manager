@@ -71,7 +71,7 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
   if (advice) actions.push({ level: 'info', key: 'advice', params: { count: advice }, route: 'management' });
 
   for (const a of actions) {
-    const who = [a.params.country, a.params.group, a.params.airport, a.params.dept].filter((x) => x !== undefined);
+    const who = [a.params.country, a.params.group, a.params.airport, a.params.dept, a.query?.dept].filter((x) => x !== undefined);
     items.push({
       id: [airline.id, a.key, ...who].join('|'),
       group: a.level === 'warning' ? 'urgent' : DECIDE.has(a.key) ? 'decide' : 'check',

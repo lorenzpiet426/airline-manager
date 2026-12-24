@@ -741,6 +741,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | **Teams under the heads** (step 8, managers, the last one): staff that follow the airline's size with a delay, experience and mood; the CEO chooses lean / normal / strong and how much training per department; a normal team is already in the overheads, only more or fewer people cost or save; teams change how much a head looks at and how well they judge; **deputies** (teams of 5+) step up when a head leaves and are confirmed or replaced | Owner choice ("teams under them"); details chosen by Claude |
 | 2026-12-24 | **Less confusing management**: cabins are planned **before** aircraft are ordered (head of product's best cabin travels with every lease, purchase and order; hand-made orders make the chosen cabin the type's standard); a choice closes once one option is taken; no two aircraft planned for one route; **routine reports in one line a week**; the to-do list leaves out what a head is already working on; **every department has a list of regular tasks** with what came of them, and new work for operations (spares, ground time), HR (standby, extra pay, summer contracts), maintenance (hush kits) and finance (cost report, going public) | Owner: "why does the product manager not suggest cabin layouts before ordering the aircraft … proposals that don't work … a lot of notifications … check that they all have tasks"; details chosen by Claude |
 | 2026-12-24 | **Decisions come in meetings**, not one by one: day-to-day matters on Mondays, routes, aircraft and cabins at the monthly management meeting (2nd), big orders, bases, alliances and the business model at the quarterly one (February, May, August, November); in between only what can't wait, with the reason; young airlines (first route under 3 months old) decide weekly; the player can call an extraordinary meeting; decisions taken alone are reported once a week | Owner: "is it realistic for managers to randomly send messages on what to do?"; chose the realistic option |
+| 2026-12-24 | **Routes start when their crews are there**: a route can be decided for an aircraft still on its way or without crews; HR counts it at once, contract crews are booked, and it opens by itself (Network → Routes "Starting soon"); the head of network plans work for arriving aircraft up to 10 weeks ahead; opening a route by hand waits for crews by default (switch) | Owner: "often times i had aircraft idle, or not enough crew"; network waited for crews and HR waited for a route, so neither moved |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2100,6 +2101,18 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-24 — Session 177 (idle aircraft and missing crews) ✅
+- `src/engine/routeStart.ts`: `crewsFit`, `crewsReady`, `planRoute`, `waitingRoutes`; `AircraftPlan.open` (exact planned routes, parallel to
+  `destinations`); `OpenRoute.whenCrewed`, command `DropPlannedRoute`. No save version change. `openPlannedRoutes` opens each planned route
+  when its own crews are there. **New planners should send `whenCrewed: true` instead of waiting for crews.**
+- managers.ts `idleAircraftIdeas` also covers aircraft arriving within `PLAN_ROUTES_DAYS`; `openRouteIdea` offers fewer flights where slots are
+  short and goes further down its list only then (`MAX_TRIES`; without that condition Austrian played 10 % slower). HR books agency crews 5
+  weeks ahead (was 3). `urgency` 'idle' ignores routes resting for the season.
+- UI `src/ui/network/WaitingRoutes.tsx`, missing crews + date + switch in the route planner. Fixed: two heads' to-dos shared one id (`todo.ts`).
+- Tests in managers.test.ts; numbers in DATA_SOURCES "Idle aircraft and crews".
+- Managers compared with real airlines: tasks and rhythms fit; missing are a head of safety and a head of flight operations (chief pilot; crew
+  planning and training sit in HR), and small airlines should combine posts. Open: owner's choice.
 
 ### 2026-12-24 — Session 176 (decisions in weekly, monthly and quarterly meetings) ✅
 - `src/engine/agenda.ts`: `meetingKind` (young → weekly; `OWN_KINDS` weekly; its `QUARTERLY` list; the rest monthly), `urgency` (reasons: startup,

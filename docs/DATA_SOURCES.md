@@ -3125,3 +3125,20 @@ player, and weeks with something that couldn't wait for a meeting:
 | Austrian takeover | 13 | 7 | 4 |
 
 No approved decision failed. The rhythm and the reasons for urgent matters are modelled, not taken from a source.
+
+## Idle aircraft and crews (2026-12-24, modelled)
+New airlines played for 45 weeks and Austrian for 10, before → after routes start when their crews are there. The runs differ a little in which
+aircraft were leased, so small differences mean nothing:
+
+| Airline | Aircraft-days | Idle days | Longest idle aircraft | Flights cancelled for crews |
+|---|---|---|---|---|
+| London Gatwick, low-cost (heads decide) | 743 → 743 | 94 → 31 | 73 → 24 days | 0 → 0.3 % |
+| Vienna, low-cost (player leases aircraft on top) | 1,569 → 1,456 | 115 → 62 | 44 → 29 days | 0 → 0 % |
+| Munich, network (heads decide) | 329 → 234 | 26 → 0 | – | 0.2 → 0 % |
+| Austrian takeover, 10 weeks | 4,768 → 4,768 | 165 → 116 | long-haul resting in winter | 0 → 0 % |
+
+A player opening routes alone had 0.7–0.8 % of flights cancelled for want of crews; with the new default 0 %. What idle time is left is mostly
+new pilots in training and long-haul aircraft in winter, both usual in reality.
+
+Posts compared with 14 CFR 119.65 (US rule on required management: director of safety, director of operations, chief pilot, director of
+maintenance, chief inspector; https://www.law.cornell.edu/cfr/text/14/119.65). The game has no safety head and no chief pilot.

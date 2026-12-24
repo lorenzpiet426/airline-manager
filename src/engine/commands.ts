@@ -40,7 +40,8 @@ import type { HedgePolicy } from '../data/hedging';
 import type { Tier } from '../data/loyalty';
 import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
 import { release } from './agenda';
-import { approveProposal, recheckInbox, comingDestinations, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
+import { crewsFit, crewsReady, keepRoutes, planRoute } from './routeStart';
+import { approveProposal, lightCopy, recheckInbox, comingDestinations, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
 import type { AuthorityLimit, Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
@@ -148,7 +149,8 @@ export interface RouteSettings {
 export interface OpenRoute {
   type: 'OpenRoute';
   airlineId: string;
-  payload: RouteSettings & { destinationId: string };
+  /** whenCrewed: opens on the day its aircraft and crews are there (2026-12-24). */
+  payload: RouteSettings & { destinationId: string; whenCrewed?: boolean };
 }
 
 export interface UpdateRoute {
@@ -791,7 +793,13 @@ export interface CallMeeting {
   airlineId: string;
   payload: Record<string, never>;
 }
-export type Command = CallMeeting | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+/** A route planned for later (waiting for its aircraft or crews) is dropped again (2026-12-24). */
+export interface DropPlannedRoute {
+  type: 'DropPlannedRoute';
+  airlineId: string;
+  payload: { aircraftId: string; destinationId: string };
+}
+export type Command = CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -1097,9 +1105,38 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       for (const id of [command.airlineId, command.payload.toId]) if (state.airlines[id]?.crew?.auto) planCrew(state, world, id);
       return { ok: true };
     }
+    case 'DropPlannedRoute': {
+      const a = state.aircraft[command.payload.aircraftId];
+      const i = a?.airlineId === command.airlineId ? (a.plan?.destinations?.indexOf(command.payload.destinationId) ?? -1) : -1;
+      if (!a || i < 0) return fail('routeUnknown');
+      keepRoutes(a, a.plan!.destinations!.map((_, k) => k).filter((k) => k !== i));
+      return { ok: true };
+    }
     case 'OpenRoute':
       // A new subsidiary flies once its air operator certificate is there (Phase 11.3).
       if (!certified(state.airlines[command.airlineId], state.time)) return fail('noCertificate');
+      if (command.payload.whenCrewed) {
+        const { whenCrewed: _when, ...route } = command.payload;
+        void _when;
+        const now: Command = { ...command, payload: route };
+        const ids = new Set(route.flights?.length ? route.flights.map((f) => f.aircraftId) : [route.aircraftId]);
+        const a = state.aircraft[[...ids][0]!];
+        const airline = state.airlines[command.airlineId]!;
+        if (ids.size > 1 || !a || a.airlineId !== airline.id || route.freight) return applyCommand(state, world, now);
+        if (comingDestinations(state, airline.id, route.originId ?? airline.hubId).has(route.destinationId)) return fail('routeExists');
+        const sim = lightCopy(state);
+        const tried = applyCommand(sim, world, now);
+        if (!tried.ok) return tried;
+        if (a.status === 'active' && (!airline.crew || crewsFit(state, sim, world, airline.id))) return applyCommand(state, world, now);
+        if (a.plan?.replaces) return fail('aircraftBusy');
+        const ready = crewsReady(state, sim, world, airline).at;
+        planRoute(airline, a, route, a.status === 'active' ? Math.min(ready, state.time + 15 * MINUTES_PER_DAY) : undefined);
+        if (a.status === 'active') {
+          const iata = (id: string) => world.airportById.get(id)?.iata ?? id;
+          postMessage(state, { airlineId: airline.id, kind: 'planWaitsCrews', level: 'info', params: { registration: a.registration, routes: `${iata(route.originId ?? airline.hubId)}–${iata(route.destinationId)}`, date: ready } });
+        }
+        return planCrewsAhead(state, world, airline.id, { ok: true });
+      }
       {
         const opened = stamp(state, withSlots(state, world, command.airlineId, () => openRoute(state, world, command.airlineId, command.payload)), null, true);
         // Airport incentives both ends offer are signed with the new route (2026-12-13).

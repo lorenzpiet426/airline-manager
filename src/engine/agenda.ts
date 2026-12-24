@@ -7,6 +7,7 @@ import { OWN_KINDS } from '../data/managers';
 import { cashMonths } from './treasury';
 import type { Command } from './commands';
 import { pairsOfAircraft } from './schedule';
+import { outOfSeason } from './seasons';
 import { seasonDates } from './seasonPlan';
 import type { Airline, GameState, Proposal } from './state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
@@ -75,9 +76,12 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
       const first = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.typeId === c.payload.typeId && a.status === 'delivering' && !a.layoutId).sort((a, b) => a.deliveryAt - b.deliveryAt)[0];
       if (first && first.deliveryAt <= until + DAY) return { reason: 'arrives', at: first.deliveryAt };
     } else if (c.type === 'OpenRoute' || c.type === 'UpdateTimetable') {
-      // An aircraft without any work costs its rent every day.
+      // An aircraft without any work now costs its rent every day.
       const ids = c.type === 'OpenRoute' ? [c.payload.aircraftId] : c.payload.routes.flatMap((r) => r.flights.map((f) => f.aircraftId));
-      if (ids.some((id) => state.aircraft[id]?.status === 'active' && !pairsOfAircraft(state, id).length)) return { reason: 'idle' };
+      if (ids.some((id) => state.aircraft[id]?.status === 'active' && !pairsOfAircraft(state, id).some((f) => state.routes[f.routeId] && !outOfSeason(state.routes[f.routeId]!, state.time)))) return { reason: 'idle' };
+      // Work for an aircraft on its way: HR needs the time until it arrives for its crews.
+      const coming = c.type === 'OpenRoute' ? state.aircraft[c.payload.aircraftId] : undefined;
+      if (coming?.status === 'delivering' && coming.deliveryAt - 42 * DAY <= until) return { reason: 'arrives', at: coming.deliveryAt };
     }
   }
   // A timetable for a coming season: the slots must be asked for in time, later changes announced 15 days ahead.

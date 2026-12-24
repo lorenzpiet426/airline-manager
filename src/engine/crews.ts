@@ -5,6 +5,7 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { distanceKm } from './geo';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
 import { cmiCrewHours } from './cargoContracts';
@@ -136,6 +137,28 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
       h.cabin += (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
     }
     if (type.category === 'widebody') h.long = true;
+  }
+  // Routes waiting for their crews on aircraft that already fly others (2026-12-24): their planned flights. Aircraft
+  // without any flights are counted at a typical week below.
+  if (ahead) {
+    for (const a of Object.values(state.aircraft)) {
+      if (a.airlineId !== airlineId || a.status !== 'active' || !scheduled.has(a.id)) continue;
+      for (const r of a.plan?.open ?? []) {
+        const from = world.airportById.get(r?.originId ?? airline.hubId);
+        const to = r && world.airportById.get(r.destinationId);
+        if (!r || !from || !to) continue;
+        const type = getAircraftType(a.typeId);
+        const block = (roundTripHours(type, distanceKm(from, to)) * 60) / 2;
+        const p = pilotsPerFlight(block);
+        const captains = Math.floor(p / 2);
+        const weekly = (2 * block * r.frequency) / 60;
+        const key = `${stationOf(airline, a)}|${ratingFamily(a.typeId)}`;
+        const h = hours.get(key) ?? hours.set(key, { capt: 0, fo: 0, cabin: 0, long: type.category === 'widebody' }).get(key)!;
+        h.capt += weekly * captains;
+        h.fo += weekly * (p - captains);
+        h.cabin += weekly * cabinCrewPerFlight(type, a.seats, a.cabin);
+      }
+    }
   }
   // Timetables approved for a later day within the horizon (a season's schedule, 2026-12-20: Austrian's summer schedule
   // was approved in winter, but HR planned only today's flights, so crews were short for weeks from the season's start):
@@ -851,9 +874,10 @@ export function planCrew(state: GameState, world: EngineWorld, airlineId: string
       }
     }
   }
-  // Gaps in the timetable that own hires don't close within three weeks: contract crews from an agency (Phase 8.1
+  // Gaps in the timetable that own hires don't close within five weeks (three until 2026-12-24: agencies supply only so
+  // many a month, so aircraft waited two more weeks on arrival): contract crews from an agency (Phase 8.1
   // follow-up), so flights aren't cancelled while own staff are being hired and trained.
-  bookAgency(state, crewGaps(state, world, airlineId, 21 * MINUTES_PER_DAY, true), airlineId);
+  bookAgency(state, crewGaps(state, world, airlineId, 35 * MINUTES_PER_DAY, true), airlineId);
   // Then aircraft without flights yet and those arriving soon: hired from the market only, so the crews flying today
   // aren't taken off the line for them.
   // Aircraft in service without flights or planned routes aren't crewed ahead (2026-12-20: HR hired for every idle

@@ -360,8 +360,8 @@
     "optionLapsed_one": "{{count}} purchase option for {{type}} lapsed (not firmed up in time); its fee is lost.",
     "optionLapsed_other": "{{count}} purchase options for {{type}} lapsed (not firmed up in time); their fees are lost.",
     "planWaitsRights": "{{registration}} is ready for {{routes}}; the designations aren’t granted yet, so the routes open when the governments have answered (by {{date}}).",
-    "planWaitsCrews": "{{registration}} has arrived for {{routes}}; its crews aren’t ready yet, so the routes open on {{date}} (contract crews booked).",
-    "planRoutesOpened": "{{registration}} has arrived and opened {{routes}} (start-up plan).",
+    "planWaitsCrews": "{{routes}} with {{registration}}: the crews aren’t ready yet. HR is booking and hiring them; each route opens as soon as its crews are there, about {{date}}.",
+    "planRoutesOpened": "{{registration}} has opened {{routes}} as planned.",
     "planRoutesFailedSlots": "{{registration}} has arrived, but its planned routes can’t open: {{airport}} has no free slots for {{route}}. Buy slots or ask for them for next season (Network → Slots & rights), or move the aircraft to other routes.",
     "planPartMissing": "One aircraft of the start-up plan could not be had: no {{type}} is on offer any more. Its routes ({{routes}}) wait; lease or buy another aircraft (Fleet & people → Get aircraft), and the head of network will plan it.",
     "planRoutesFailed": "{{registration}} has arrived, but its planned routes can’t open (first: {{route}}). The head of network will look for other work for it.",
@@ -2057,7 +2057,8 @@
       "brandPoints": "Brand points gained (over about a year)",
       "pointWeekUsd": "One brand point is worth (a week)",
       "brandUsd": "Brand effect a week (ratings for value)",
-      "cashInUsd": "Cash coming in"
+      "cashInUsd": "Cash coming in",
+      "crewToHire": "Crew to find first"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -7804,7 +7805,7 @@
     },
     "item": {
       "network": "Timetable of the routes that need it most, routes to close or fly only in one season, next season's schedule",
-      "idle": "Work for aircraft with free hours: new routes",
+      "idle": "Work for aircraft with free hours, and for those on their way: new routes",
       "special": "Extra and resting flights around holidays and big events",
       "rights": "Applying for traffic rights to big markets",
       "deals": "Asking airports for start-up deals",
@@ -7885,5 +7886,16 @@
       "idle": "aircraft stands idle",
       "slots": "slot requests are due by {{date}}"
     }
+  },
+  "routeStart": {
+    "title": "Starting soon ({{count}})",
+    "intro": "Decided routes that wait for their aircraft or crews. HR hires for them; each opens by itself.",
+    "aircraft": "aircraft arrives {{date}}",
+    "crews": "waits for crews, next look {{date}}",
+    "drop": "Drop",
+    "missing_one": "{{count}} crew member is missing for these flights, ready about {{date}}.",
+    "missing_other": "{{count}} crew members are missing for these flights, ready about {{date}}.",
+    "wait": "Start the route when its crews are there (recommended). Otherwise it opens tomorrow and flights without crews are cancelled.",
+    "cancelled": "Until then, flights without crews are cancelled and passengers compensated."
   }
 }

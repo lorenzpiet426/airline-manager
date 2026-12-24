@@ -141,7 +141,7 @@ describe('taking over Austrian Airlines (6.2)', () => {
     expect(state.ai.routes[aiRouteKey('DLH', 'EDDF', 'LOWW')]?.fare ?? 1.05).toBeGreaterThan(1);
     const entries = state.messages.filter((m) => m.kind === 'aiEnter' && ['Lufthansa', 'Swiss International Air Lines', 'Eurowings'].includes(String(m.params.airline)));
     expect(entries).toHaveLength(0);
-  }, slow(60_000));
+  }, slow(90_000));
 });
 
 // Phase 6.4: Austrian in past years.

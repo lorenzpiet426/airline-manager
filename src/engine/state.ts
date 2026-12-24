@@ -1062,6 +1062,8 @@ export interface AircraftPlan {
   fares?: number[];
   /** Season each of `destinations` flies in (2026-12-10; null = all year; absent: all all year). */
   seasons?: ('summer' | 'winter' | null)[];
+  /** The exact route settings and timetable of each of `destinations` (2026-12-24; null: worked out when it opens). */
+  open?: (import('./routeStart').PlannedRoute | null)[];
   /** Crews weren't there on arrival: the routes open on this day (agency crews booked). */
   retryAt?: SimTime;
   /** The aircraft whose flights it takes over and that then leaves the fleet ('bigger', 'smaller', 'renewal'). */

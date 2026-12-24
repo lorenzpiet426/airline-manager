@@ -21,6 +21,7 @@ import { aircraftHours } from './schedule';
 import { schedule } from './core';
 import { buildRealAirlines } from './realAirlines';
 import type { GameState, WageTalks } from './state';
+import { waitingRoutes } from './routeStart';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
@@ -246,23 +247,42 @@ describe('managers (8.3)', () => {
     for (const id of ['T2', 'T3']) expect(hours(id)).toBeGreaterThan(0.45 * 126);
   }, slow(300_000));
 
-  it('the head of network planning waits for crews; HR books agency crews for the route they want', () => {
+  it('a route planned without crews for it: HR gets them at once and it opens by itself when they are there', () => {
     const { state, airlineId, a } = airline();
     ensureCrew(state, world);
-    expect(a().crew!.auto).toBe(true);
     hire(state, airlineId, 'network', 5);
-    // The day after the head's first weekly look at idle aircraft (Thursday 5 March).
-    advance(state, world, simTime(2026, 3, 6));
-    // No crews for the idle aircraft yet: no proposal, but contract crews are coming and the head looks again then.
-    expect(a().mgmt!.proposals.some((x) => x.kind === 'openRoute')).toBe(false);
-    expect(a().crew!.stations.LOWW!.pipeline.some((b) => b.source === 'agency')).toBe(true);
-    expect(a().mgmt!.recheckOpen!).toBeGreaterThan(state.time);
-    // Agencies supply only so many a month: the head may book more and look again once or twice.
-    for (let i = 0; i < 6 && !a().mgmt!.proposals.some((x) => x.kind === 'openRoute'); i++) advance(state, world, (a().mgmt!.recheckOpen ?? state.time + 7 * DAY) + DAY);
-    const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute');
-    expect(p).toBeDefined();
+    // The head plans work for the idle aircraft at once (2026-12-24: before, network waited for crews and HR for a route).
+    advance(state, world, simTime(2026, 3, 13));
+    const p = a().mgmt!.proposals.find((x) => x.target === 'open|T2')!;
+    expect(p.urgent?.reason).toBe('idle');
+    const memo = p.options![0]!.memo;
+    expect(Number(memo.facts!.crewToHire)).toBeGreaterThan(0);
+    expect(memo.startAt).toBeGreaterThan(p.at + 10 * DAY);
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id } }).ok).toBe(true);
+    // Decided, not flying yet: people are on their way, nothing is cancelled meanwhile.
+    expect(waitingRoutes(state, airlineId).map((r) => r.aircraft.id)).toEqual(['T2']);
+    expect(Object.values(state.routes)).toHaveLength(1);
+    expect(a().crew!.stations.LOWW!.pipeline.length).toBeGreaterThan(0);
+    for (let d = 0; d < 60 && waitingRoutes(state, airlineId).length; d++) advance(state, world, state.time + DAY);
+    expect(waitingRoutes(state, airlineId)).toHaveLength(0);
+    expect(aircraftHours(state, 'T2')).toBeGreaterThan(0);
+    expect(crewShortages(state, world, airlineId).size).toBe(0);
+    expect(state.messages.some((m) => m.kind === 'crewCancellations')).toBe(false);
+  }, slow(180_000));
+
+  it('an aircraft on its way gets its routes planned before it lands; a planned route can be dropped', () => {
+    const { state, airlineId, a } = airline();
+    ensureCrew(state, world);
+    Object.assign(state.aircraft.T2!, { status: 'delivering', deliveryAt: state.time + 50 * DAY });
+    hire(state, airlineId, 'network', 5);
+    advance(state, world, simTime(2026, 3, 13));
+    const p = a().mgmt!.proposals.find((x) => x.target === 'open|T2');
+    expect(p?.command.type).toBe('OpenRoute');
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
-    expect(crewShortages(state, world, airlineId).get('LOWW|A320') ?? 0).toBe(0);
+    const [r] = waitingRoutes(state, airlineId);
+    expect(r).toMatchObject({ waits: 'aircraft', at: state.aircraft.T2!.deliveryAt });
+    expect(applyCommand(state, world, { type: 'DropPlannedRoute', airlineId, payload: { aircraftId: 'T2', destinationId: r!.destinationId } }).ok).toBe(true);
+    expect(waitingRoutes(state, airlineId)).toHaveLength(0);
   }, slow(180_000));
 
   it('the head of network planning reworks the timetable: a late flight is moved to a better time', () => {

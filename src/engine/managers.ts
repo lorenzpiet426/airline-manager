@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { crewsFit, crewsReady } from './routeStart';
 import { MEETING_DAY, onTable, release, schedule } from './agenda';
 import { bufferReview, costReport, extraPayReview, hushkitReview, ipoReview, seasonalCrewReview, spareReview, standbyReview } from './deptWork';
 import { looks, newHeadFromOutside, stepBack, stepUp, teamsDailyStep } from './teams';
@@ -68,7 +69,7 @@ import {
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, fareRange, type Command, type CommandResult } from './commands';
 import { book, postMessage } from './core';
-import { bookAgency, crewCostPerBlockHourUsd, crewGaps, crewPayPerDayUsd, crewShortWithin, crewShortfall, crewSurplus } from './crews';
+import { crewCostPerBlockHourUsd, crewPayPerDayUsd, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
@@ -1410,7 +1411,8 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
   if (!certified(airline, state.time)) return;
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
+    // Also an aircraft on its way without a plan (2026-12-24): its routes are planned, and crews hired, before it lands.
+    .filter((a) => a.airlineId === airline.id && (a.status === 'active' ? !a.plan?.destinations?.length : a.status === 'delivering' && !a.plan && a.deliveryAt <= state.time + PLAN_ROUTES_DAYS * DAY) && !waiting.has(`open|${a.id}`) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
     // Seasonal routes (2026-12-10): an aircraft flying only summer routes has its winter free (and the other way round).
     .map((a) => ({ a, free: Math.max(...Object.values(freeHours(state, a))), avail: WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] }))
     .filter((x) => x.free >= 0.3 * x.avail)
@@ -1422,7 +1424,7 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
     const key = idleKey(state, a);
     let tell: (() => void) | null = null;
     let outcome = openRouteIdea(state, world, airline, m, { aircraftId: a.id, onNone: (f) => (tell = f) });
-    if (outcome === 'none' && !pairsOfAircraft(state, a.id).length) {
+    if (outcome === 'none' && a.status === 'active' && !pairsOfAircraft(state, a.id).length) {
       const elsewhere = otherStationIdea(state, world, airline, m, a);
       if (elsewhere !== 'none') outcome = elsewhere;
     }
@@ -1442,7 +1444,7 @@ const OTHER_STATIONS = 3;
  * fleet leased more for the bases (a Munich airline: two idle 737s, four aircraft on their way to Paris and Bologna).
  * The stations with the fewest free hours in their own aircraft come first.
  */
-function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, a: Aircraft): 'proposed' | 'crew' | 'none' {
+function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, a: Aircraft): 'proposed' | 'none' {
   const home = stationOf(airline, a);
   const { baseId, locationId } = a;
   const freeAt = (id: string) =>
@@ -1454,7 +1456,6 @@ function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline
     .map((id) => ({ id, free: freeAt(id) }))
     .sort((x, y) => x.free - y.free)
     .slice(0, OTHER_STATIONS);
-  let result: 'proposed' | 'crew' | 'none' = 'none';
   for (const { id } of others) {
     // Looked at as if it stood there; it only really moves with the approved plan.
     if (stationAircraft(state, airline.id, a.id, id)) continue;
@@ -1465,9 +1466,8 @@ function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline
     else a.baseId = baseId;
     a.locationId = locationId;
     if (outcome === 'proposed') return 'proposed';
-    if (outcome === 'crew') result = 'crew';
   }
-  return result;
+  return 'none';
 }
 
 /**
@@ -1476,6 +1476,10 @@ function otherStationIdea(state: GameState, world: EngineWorld, airline: Airline
  * 767 and 777s with ~100 free hours a week in short gaps cost three seconds every Thursday for the same answer.
  */
 const IDLE_RELOOK_DAYS = 28;
+/** An aircraft on its way gets its routes planned from this many days before it arrives (hiring takes that long). */
+const PLAN_ROUTES_DAYS = 70;
+/** Destinations tried in the timetable at most, best first. */
+const MAX_TRIES = 20;
 
 /** The aircraft and its free hours: a study of it is remembered only while these stay the same. */
 function idleKey(state: GameState, a: Aircraft): string {
@@ -1491,7 +1495,6 @@ export function entryFares(state: GameState, from: { country: string }, to: { co
   return [...new Set(levels.map((f) => Math.round(clamp(f, lo, hi) * 100) / 100))];
 }
 
-/** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
 /** Destinations from a station that aircraft on their way (or waiting for crews or rights) are planned to open. */
 export function comingDestinations(state: GameState, airlineId: string, stationId: string): Set<string> {
   const out = new Set<string>();
@@ -1617,13 +1620,13 @@ export function plannedValue(sim: GameState, world: EngineWorld, ctx: Destinatio
 }
 
 /**
- * Returns what came of it: 'proposed', 'crew' (only crews were missing: HR books them and the head looks again when they
- * arrive), 'none' (nothing workable) or 'skipped' (no idle aircraft to look at).
+ * Returns what came of it: 'proposed' (without crews for it now, the route starts when they are there), 'none' (nothing
+ * workable) or 'skipped' (no idle aircraft to look at).
  */
-export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string; from?: string; onNone?: (tell: () => void) => void }): 'proposed' | 'crew' | 'none' | 'skipped' {
+export function openRouteIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, prefer?: { aircraftId: string; destinationId?: string; from?: string; onNone?: (tell: () => void) => void }): 'proposed' | 'none' | 'skipped' {
   if (!certified(airline, state.time)) return 'skipped';
   const idle = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.status === 'active' && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
+    .filter((a) => a.airlineId === airline.id && (a.status === 'active' || (!!prefer && a.status === 'delivering')) && (!prefer || a.id === prefer.aircraftId) && !acmiContractOf(state, a.id) && !a.spare && !isFreighter(getAircraftType(a.typeId)))
     .map((a) => {
       const avail = WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
       const f = freeHours(state, a);
@@ -1710,38 +1713,42 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   }
   const detailed = state.options.scheduling === 'detailed';
   const ideas: ChoiceIdea[] = [];
-  let crewBlocked: GameState | null = null;
-  const crewNow = crewShortWithin(state, world, airline.id, 2 * DAY);
-  for (const best of ranked.slice(0, optionCount(m) + 2)) {
-    if (ideas.length >= optionCount(m)) break;
-    let command: Command;
+  let slotsShort = false;
+  // The best ones first; where slots are the problem further down the list, to airports and hours that have some (2026-12-24:
+  // Gatwick had 35 destinations that paid, but only the first six were tried, and the aircraft stood idle for a month).
+  for (const [tried, best] of ranked.slice(0, MAX_TRIES).entries()) {
+    if (ideas.length >= optionCount(m) || (ideas.length && tried >= optionCount(m) + 2) || (tried >= 6 && !slotsShort)) break;
+    let command: Command = null as never;
     let freq = best.freq;
     let planned: FlightSpec[] | null = null;
     const season = best.season ? { kind: best.season } : undefined;
-    if (detailed) {
-      planned = newRouteSpecs(state, world, { ...draftRoute(airline.id, origin, best.d), ...(season ? { season } : {}) }, a, best.freq, m, best.fare);
-      if (!planned) continue;
-      freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, flights: planned, ...(season ? { season } : {}) } };
-    } else {
-      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, ...(season ? { season } : {}) } };
-    }
     // Try it on a copy of the game: slots, curfews and the timetable must work, and it gives the true effect. The copy
     // shares the bookings and the day's operations (opening a route touches neither; a full copy was a tenth of the time).
-    const sim = lightCopy(state);
-    const r = applyCommand(sim, world, command);
+    // Where slots are short: fewer flights.
+    let sim = state;
+    let r: CommandResult = { ok: false, error: 'noSlot' };
+    for (const wanted of [...new Set([best.freq, 7, 3])].filter((f) => f <= best.freq)) {
+      if (detailed) {
+        planned = newRouteSpecs(state, world, { ...draftRoute(airline.id, origin, best.d), ...(season ? { season } : {}) }, a, wanted, m, best.fare);
+        if (!planned) break;
+        freq = planned.reduce((n, sp) => n + dayCount(sp.days), 0);
+      } else freq = wanted;
+      command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId, aircraftId: a.id, frequency: freq, fareFactor: best.fare, ...(detailed ? { flights: planned! } : {}), ...(season ? { season } : {}) } };
+      sim = lightCopy(state);
+      r = applyCommand(sim, world, command);
+      if (r.ok || r.error !== 'noSlot') break;
+      slotsShort = true;
+    }
     const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
     const period = nextPeriod(season, state.time);
     // The year's value of the flights really planned, and the head's estimate of it (2026-12-17).
     const value = simRoute ? plannedValue(sim, world, ctx, simRoute, best, freq) : null;
     if (!value || value.est <= 0) continue;
     const { truth, est, spread } = value;
-    // Only with crews who are there now (or ready within two days): the route flies from tomorrow, and flights without
-    // crews would be cancelled and passengers compensated. The head waits until HR has the people.
-    if (crewShortWithin(sim, world, airline.id, 2 * DAY) > crewNow) {
-      crewBlocked ??= sim;
-      continue;
-    }
+    // Without crews for it now, the route starts when HR has them (2026-12-24): the wait is part of the memo.
+    const crews = a.status === 'delivering' || (airline.crew && !crewsFit(state, sim, world, airline.id)) ? crewsReady(state, sim, world, airline) : null;
+    if (command.type === 'OpenRoute') command = { ...command, payload: { ...command.payload, whenCrewed: true } };
+    const start = Math.max(crews?.at ?? state.time + DAY, a.status === 'delivering' ? a.deliveryAt : 0);
     const name = `${code(world, originId)}–${code(world, best.d.id)}${best.season ? ` ${SEASON_MARK[best.season]}` : ''}`;
     const rivals = competitorsOn(world, origin, best.d, undefined, state.ai)?.length ?? 0;
     ideas.push({
@@ -1760,18 +1767,13 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
         low: Math.round(est - spread),
         high: Math.round(est + spread),
         cashNowUsd: 0,
-        startAt: period ? Math.max(period[0], state.time + DAY) : state.time + DAY,
-        facts: { ...(best.season ? { season: best.season } : {}), distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
+        startAt: Math.max(start, period?.[0] ?? 0),
+        facts: { ...(crews?.missing ? { crewToHire: crews.missing } : {}), ...(best.season ? { season: best.season } : {}), distanceKm: Math.round(best.km), frequency: freq, fare: `${Math.round(best.fare * 100)} %`, rivals, loadFactor: `${Math.round(best.w.loadFactor * 100)} %`, marketPax: Math.round(best.w.demand) },
       },
     });
   }
   if (!ideas.length) {
-    // HR (deciding alone) books contract crews for the best one from an agency; the head looks again when they arrive.
-    if (crewBlocked && airline.crew?.auto && !airline.mgmt!.recheckOpen) {
-      const ready = bookAgency(state, crewGaps(crewBlocked, world, airline.id, 2 * DAY), airline.id);
-      if (ready) airline.mgmt!.recheckOpen = ready + DAY;
-    }
-    return crewBlocked ? 'crew' : 'none';
+    return 'none';
   }
   // One route at a time: the head looks at what is left the next day, with the new route in the timetable.
   proposeChoice(state, world, airline, 'network', m, ideas, true);

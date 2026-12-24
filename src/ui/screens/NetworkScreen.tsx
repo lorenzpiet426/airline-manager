@@ -82,6 +82,8 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor, useRouteParam } from '../navigation';
 import { routeTransfers } from '../../engine/transfers';
+import { WaitingRoutes } from '../network/WaitingRoutes';
+import { crewsFit, crewsReady } from '../../engine/routeStart';
 import { groundContext } from '../../engine/hub';
 import { stationOf, stationsOf } from '../../engine/bases';
 import { nextSeasonStart, slotPriceUsd, type SlotShortfall } from '../../engine/slots';
@@ -210,6 +212,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               </a>
             )}
           </div>
+          <WaitingRoutes game={game} airline={airline} code={code} />
           {allRoutes.length === 0 ? (
             <Panel title={t('network.routes')}>
               <p className="muted">{t('network.empty')}</p>
@@ -344,6 +347,8 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
   // Phase 7.2: the airport and hours without a free slot, after a refused plan; and a note after asking for slots.
   const [shortfall, setShortfall] = useState<SlotShortfall | null>(null);
   const [requested, setRequested] = useState(false);
+  /** Without crews for it now, the route starts when they are there (2026-12-24). */
+  const [whenCrewed, setWhenCrewed] = useState(true);
   // Phase 12.1: the agreement whose weekly flights a refused plan would exceed.
   const [rightsOver, setRightsOver] = useState<{ side: string; other: string; allowed: number; used: number } | null>(null);
   const [nightOver, setNightOver] = useState<{ airport: string; movements: number; allowedMovements: number; qc: number; allowedQc: number } | null>(null);
@@ -416,6 +421,9 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     const date = toDate(forecastAt);
     const rep = game.reputation[airline.id];
     const conditions = conditionsOf(game, engineWorld);
+    // Crews for the flights as planned: how many are missing and about when they are there.
+    const crewShort = !!airline.crew && (game.aircraft[detailed ? (specs[0]?.aircraftId ?? '') : aircraftId]?.status === 'delivering' || !crewsFit(game, sim, engineWorld, airline.id));
+    const crews = crewShort ? crewsReady(game, sim, engineWorld, airline) : null;
     // Passengers connecting between your own flights at the hub, with this route as planned (Phase 6.1); a seasonal
     // route counts as flying (the forecast is for its season).
     delete simRoute.season;
@@ -439,6 +447,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     const used = [...new Set(pairs.map((p) => p.aircraftId))].map((id) => game.aircraft[id]!).filter(Boolean);
     const type = aircraft ? getAircraftType(aircraft.typeId) : null;
     return {
+      crews,
       market: market(engineWorld, hub, dest),
       growth: conditions.growth(hub, dest),
       // Competitors' flights grow with the market (historical games: far fewer flights than today).
@@ -470,13 +479,19 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
 
   const maxFrequency = forecast ? Math.max(0, Math.min(MAX_FREQUENCY, Math.floor(forecast.available / forecast.roundTrip))) : MAX_FREQUENCY;
 
+  // One aircraft flies it: the route can wait for its crews (or for the aircraft to arrive).
+  const usedIds = detailed ? new Set(specs.map((x) => x.aircraftId)) : new Set([aircraftId]);
+  const canWait = !route && usedIds.size === 1;
+  const first = game.aircraft[[...usedIds][0] ?? ''];
+  const arrives = first?.status === 'delivering' ? first.deliveryAt : null;
+
   const submit = async () => {
     if (!destinationId) return;
     setBusy(true);
     const result = await sendCommand(
       route
         ? { type: 'UpdateRoute', airlineId: airline.id, payload: { routeId: route.id, ...settings } }
-        : { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId, ...settings } },
+        : { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId, ...settings, ...(canWait && whenCrewed ? { whenCrewed: true } : {}) } },
     );
     setBusy(false);
     if (result.ok) onDone();
@@ -880,6 +895,18 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
         </Panel>
       )}
 
+      {forecast?.crews && forecast.crews.missing > 0 && (
+        <div className="notice">
+          <p>{t('routeStart.missing', { count: forecast.crews.missing, date: formatGameDate(language, toDate(Math.max(forecast.crews.at, arrives ?? 0)), false) })}</p>
+          {canWait ? (
+            <label className="check">
+              <input type="checkbox" checked={whenCrewed} onChange={(e) => setWhenCrewed(e.target.checked)} /> {t('routeStart.wait')}
+            </label>
+          ) : (
+            <p className="small muted">{t('routeStart.cancelled')}</p>
+          )}
+        </div>
+      )}
       <div className="newgame__actions">
         {route && !route.charter && (route.closesAt === undefined ? (
           <button type="button" className="button" onClick={() => void close(startOfDay(game.time) + CHANGE.announceDays * 1440)}>
