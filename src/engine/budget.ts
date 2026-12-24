@@ -301,6 +301,7 @@ export function warnManager(state: GameState, airline: Airline, dept: Department
 
 /** Months of salary owed on dismissal: fewer for a head who was warned and is still far behind. */
 export function severanceMonths(state: GameState, airline: Airline, m: Manager, usual: number): number {
+  if (m.acting) return 0;
   if (m.notice) return 0;
   return isWarned(m, state.time) && state.time - m.warnedAt! >= BUDGET.warning.graceDays * DAY && farBehind(state, airline, m.dept) ? BUDGET.warning.severanceMonths : usual;
 }

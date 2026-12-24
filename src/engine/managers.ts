@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { looks, newHeadFromOutside, stepBack, stepUp, teamsDailyStep } from './teams';
 import { careerNoise, careersDailyStep, coloured, noteCareer, remember, returning, traitsOf } from './careers';
 import { fareLean, leaning, leant } from './directions';
 import { DIRECTION, LEAN } from '../data/directions';
@@ -120,7 +121,7 @@ const usdPerBook = (state: GameState, currency: string) => (state.fx.USD ?? 1) /
 // ─── People ──────────────────────────────────────────────────────────────────────
 
 /** A made-up person: `pull` (about 0.5 … 2) shifts the odds towards better people (bigger, better-known airlines). */
-function candidate(world: EngineWorld, airline: Airline, dept: Department, seed: string, skill?: number, pull = 1): Manager {
+export function makeManager(world: EngineWorld, airline: Airline, dept: Department, seed: string, skill?: number, pull = 1): Manager {
   let s = skill;
   if (!s) {
     const odds = SKILL_ODDS.map((p, i) => p * pull ** ((i - 2) / 2));
@@ -195,7 +196,7 @@ function candidateMarket(state: GameState, world: EngineWorld, airline: Airline,
       const count = poisson(mean, h01(`${seed}|n`));
       for (let i = 0; i < count; i++) {
         if (mg.candidates.filter((c) => c.dept === dept).length >= MAX_CANDIDATES) break;
-        const c = candidate(world, airline, dept, `${seed}|${i}`, undefined, pull);
+        const c = makeManager(world, airline, dept, `${seed}|${i}`, undefined, pull);
         const [lo, hi] = STAY_WEEKS[c.skill - 1]!;
         c.until = week * WEEK + Math.round(lo + h01(`${seed}|${i}|stay`) * (hi - lo)) * WEEK;
         if (c.until > now && !mg.candidates.some((x) => x.id === c.id)) mg.candidates.push(c);
@@ -206,7 +207,7 @@ function candidateMarket(state: GameState, world: EngineWorld, airline: Airline,
 
 /** A candidate for a department turning up now (used by tests and scenarios). */
 export function addCandidate(state: GameState, world: EngineWorld, airline: Airline, dept: Department): Manager {
-  const c = candidate(world, airline, dept, `${state.seed}|${airline.id}|extra|${dept}|${airline.mgmt!.candidates.length}|${state.time}`);
+  const c = makeManager(world, airline, dept, `${state.seed}|${airline.id}|extra|${dept}|${airline.mgmt!.candidates.length}|${state.time}`);
   c.until = state.time + 8 * WEEK;
   airline.mgmt!.candidates.push(c);
   return c;
@@ -240,7 +241,7 @@ function finishSearches(state: GameState, world: EngineWorld, airline: Airline):
     const n = lo + Math.floor(h01(`${seed}|n`) * (hi - lo + 1));
     for (let i = 0; i < n; i++) {
       // Headhunters look among people in work: better ones than the open market brings.
-      const c = candidate(world, airline, s.dept, `${seed}|${i}`, undefined, employerPull(state, airline) * 2.5);
+      const c = makeManager(world, airline, s.dept, `${seed}|${i}`, undefined, employerPull(state, airline) * 2.5);
       c.headhunted = true;
       c.known = true;
       c.until = state.time + Math.round(HEADHUNT.stayWeeks[0] + h01(`${seed}|${i}|stay`) * (HEADHUNT.stayWeeks[1] - HEADHUNT.stayWeeks[0])) * WEEK;
@@ -275,7 +276,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
   const airline = state.airlines[airlineId]!;
   for (const dept of DEPARTMENTS) {
     const seed = `${state.seed}|${airlineId}|takeover|${dept}`;
-    airline.mgmt!.heads[dept] = { ...candidate(world, airline, dept, seed, h01(`${seed}|level`) < 0.5 ? 3 : 4), hiredAt: state.time, known: true };
+    airline.mgmt!.heads[dept] = { ...makeManager(world, airline, dept, seed, h01(`${seed}|level`) < 0.5 ? 3 : 4), hiredAt: state.time, known: true };
   }
   Object.assign(airline.mgmt!.delegation, delegation);
   if (airline.crew) airline.crew.auto = airline.mgmt!.delegation.hr === 'auto';
@@ -285,7 +286,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
  * The heads of department working for an airline: its own, and for a subsidiary the parent's where it has none of its
  * own (2026-12-08: a group's network, fleet and revenue departments plan for all its airlines, as at Lufthansa Group).
  */
-const GROUP_DEPARTMENTS = new Set<Department>(['network', 'revenue', 'fleet', 'cargo', 'charter']);
+export const GROUP_DEPARTMENTS: ReadonlySet<Department> = new Set<Department>(['network', 'revenue', 'fleet', 'cargo', 'charter']);
 export function headsOf(state: GameState, airline: Airline): Partial<Record<Department, Manager>> {
   const parent = airline.parentId ? state.airlines[airline.parentId] : undefined;
   const own = Object.fromEntries(Object.entries(airline.mgmt?.heads ?? {}).filter(([, m]) => m)) as Partial<Record<Department, Manager>>;
@@ -300,6 +301,8 @@ export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, t
 export type ManagerError = 'candidateUnknown' | 'noManager' | 'proposalUnknown' | 'adviceOnly' | 'delegationInvalid' | 'searchRunning';
 
 function payOff(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // A deputy who only stood in goes back to the team.
+  if (m.acting) return;
   // On notice anyway: they go a little earlier, nothing is owed.
   if (m.notice) return remember(state, airline.mgmt!, m, m.notice.why, m.notice.to);
   remember(state, airline.mgmt!, m, 'letGo');
@@ -319,6 +322,7 @@ export function hireManager(state: GameState, world: EngineWorld, airlineId: str
   noteCareer(mg.heads[c.dept]!, state.time, 'hired', { dept: c.dept });
   mg.alumni = mg.alumni?.filter((a) => a.id !== c.id);
   delete mg.left?.[c.dept];
+  newHeadFromOutside(state, airline, c.dept, old, c.skill);
   mg.candidates = mg.candidates.filter((x) => x.id !== candidateId);
   postMessage(state, { airlineId, kind: 'managerHired', level: 'info', params: { name: c.name, dept: c.dept, skill: c.skill } });
   return null;
@@ -331,6 +335,9 @@ export function fireManager(state: GameState, world: EngineWorld, airlineId: str
   payOff(state, world, airline, m);
   delete airline.mgmt!.heads[dept];
   airline.mgmt!.proposals = airline.mgmt!.proposals.filter((p) => p.dept !== dept);
+  // Someone who only stood in goes back to the team; otherwise the deputy steps up.
+  if (m.acting) stepBack(airline, dept, m);
+  else stepUp(state, airline, dept);
   return null;
 }
 
@@ -352,14 +359,14 @@ export function setDelegation(state: GameState, airlineId: string, dept: Departm
 export function reliabilityFactor(airline: Airline | undefined, wide: boolean): number {
   const m = airline?.mgmt?.heads.maintenance;
   if (!m) return 1;
-  return (1.1 - 0.05 * m.skill - (m.specialty === (wide ? 'widebody' : 'narrowbody') ? 0.03 : 0)) * leant(airline, 'maintenance', 1, { reliable: LEAN.reliableFailures, lean: LEAN.leanFailures });
+  return (1.1 - 0.05 * m.skill - (m.specialty === (wide ? 'widebody' : 'narrowbody') ? 0.03 : 0)) * leant(airline, 'maintenance', 1, { reliable: LEAN.reliableFailures, lean: LEAN.leanFailures }) * (1 + ((m.team ?? 1) - 1) * 0.35);
 }
 
 /** Candidates the job market offers (a good head of HR finds more). */
 export function recruitingFactor(airline: Airline | undefined): number {
   const m = airline?.mgmt?.heads.hr;
   if (!m) return 1;
-  return 0.9 + 0.05 * m.skill + (m.specialty === 'recruiting' ? 0.05 : 0);
+  return 0.9 + 0.05 * m.skill + (m.specialty === 'recruiting' ? 0.05 : 0) - ((m.team ?? 1) - 1) * 0.3;
 }
 
 /** Lease extensions at this share of the market rent (a good head of fleet negotiates). */
@@ -740,7 +747,7 @@ function revenueReview(state: GameState, world: EngineWorld, airline: Airline, m
   const routes = Object.values(state.routes)
     .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && state.time - r.openedAt > 4 * WEEK && !protectedRoute(state, airline, r, 'fares'))
     .sort((a, b) => (mg.reviewed[a.id] ?? 0) - (mg.reviewed[b.id] ?? 0))
-    .slice(0, 2 + m.skill);
+    .slice(0, looks(m, 2 + m.skill));
   for (const route of routes) {
     mg.reviewed[route.id] = state.time;
     const outs = MULTS.map((k) => routeOutlook(state, world, route, k));
@@ -796,7 +803,7 @@ export function overbookReview(state: GameState, world: EngineWorld, airline: Ai
   const routes = Object.values(state.routes)
     .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time))
     .sort((a, b) => (mg.reviewed[`ob|${a.id}`] ?? 0) - (mg.reviewed[`ob|${b.id}`] ?? 0))
-    .slice(0, 2 + 2 * m.skill);
+    .slice(0, looks(m, 2 + 2 * m.skill));
   for (const route of routes) {
     mg.reviewed[`ob|${route.id}`] = state.time;
     let pax = 0, seats = 0, noShows = 0, denied = 0, revenue = 0;
@@ -974,7 +981,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
   const routes = Object.values(state.routes)
     .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && state.time - r.openedAt > 6 * WEEK && !protectedRoute(state, airline, r, 'timetable'))
     .sort((x, y) => (mg.reviewed[`t|${x.id}`] ?? 0) - (mg.reviewed[`t|${y.id}`] ?? 0))
-    .slice(0, 1 + Math.floor(m.skill / 2));
+    .slice(0, looks(m, 1 + Math.floor(m.skill / 2)));
   const offer = (o: PlanOption, target: string, revenue: number, effectiveAt?: SimTime) => {
     const est = o.gain + gauss(`tt|${target}|${o.kind}|${JSON.stringify(o.params)}|${state.time}`) * noiseOf(m, false) * 0.04 * revenue;
     return { o, est, target, effectiveAt };
@@ -1979,6 +1986,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     }
     finishSearches(state, world, airline);
     careersDailyStep(state, world, airline);
+    teamsDailyStep(state, world, airline);
     const h = headsOf(state, airline);
     if (date.getUTCDay() === 1) {
       if (h.revenue) {
@@ -2058,7 +2066,7 @@ function specialDaysReview(state: GameState, world: EngineWorld, airline: Airlin
     if (airline.mgmt!.reviewed[key] || p.main < state.time + SPECIAL_AHEAD.from * MINUTES_PER_DAY) continue;
     airline.mgmt!.reviewed[key] = state.time;
     // The head misjudges some routes: suggestions that look good to them.
-    const ideas = suggestDates(state, world, airline, p, 8 * m.skill).filter((i) => i.gain * (1 + 0.5 * noiseOf(m) * gauss(`${key}|${m.id}|${i.routeId}|${i.date}`)) > 1000);
+    const ideas = suggestDates(state, world, airline, p, looks(m, 8 * m.skill)).filter((i) => i.gain * (1 + 0.5 * noiseOf(m) * gauss(`${key}|${m.id}|${i.routeId}|${i.date}`)) > 1000);
     const gain = ideas.reduce((n, i) => n + i.gain, 0);
     if (gain < SPECIAL_MIN_USD) continue;
     propose(state, world, airline, 'network', {

@@ -3,6 +3,7 @@
 // seats on full routes, more on empty ones) and the price ladder of the classes. Each week the head looks at a few routes
 // and tries different seat limits for the cheap buckets in the booking system's own sales model (trialSales); once a
 // quarter the bucket prices airline-wide, tried on the busiest routes. Proposals as a choice, like fare levels.
+import { looks } from './teams';
 import { FLIGHT_FARE_RANGE, FLIGHT_TILT_MAX, FLIGHT_TILT_MIN_GAP, FLIGHT_TILT_STEPS, FLIGHT_TILT_WEEKS, LIMIT_STEPS, PAX_COST_USD, PRICE_STEPS, RM_MIN_GAIN, type FareBucket } from '../data/fares';
 import { bucketsOf, limitOf, trialSales } from './bookings';
 import { gauss, noiseOf, proposeChoice, protectedRoute, routeOutlook, type ChoiceIdea } from './managers';
@@ -42,7 +43,7 @@ export function limitReview(state: GameState, world: EngineWorld, airline: Airli
   const routes = Object.values(state.routes)
     .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && !outOfSeason(r, state.time) && state.time - r.openedAt > 4 * WEEK && !protectedRoute(state, airline, r, 'fares'))
     .sort((a, b) => (mg.reviewed[`bk|${a.id}`] ?? 0) - (mg.reviewed[`bk|${b.id}`] ?? 0))
-    .slice(0, 2 + Math.floor(m.skill / 2));
+    .slice(0, looks(m, 2 + Math.floor(m.skill / 2)));
   for (const route of routes) {
     mg.reviewed[`bk|${route.id}`] = state.time;
     // One proposal per route: the cabin where the head sees the most to gain.
@@ -177,7 +178,7 @@ export function flightFareReview(state: GameState, world: EngineWorld, airline: 
         pairsOfRoute(state, r.id).length >= 2,
     )
     .sort((a, b) => (mg.reviewed[`ff|${a.id}`] ?? 0) - (mg.reviewed[`ff|${b.id}`] ?? 0))
-    .slice(0, 1 + Math.floor(m.skill / 2));
+    .slice(0, looks(m, 1 + Math.floor(m.skill / 2)));
   for (const route of routes) {
     mg.reviewed[`ff|${route.id}`] = state.time;
     const pairs = pairsOfRoute(state, route.id);

@@ -1,5 +1,7 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import type { TeamSize, TeamTraining } from '../data/teams';
+import { confirmHead, setTeam, trainDeputy, type TeamError } from './teams';
 import { answerHead, moveHead, promoteHead, trainHead, type CareerError, type HeadAnswer } from './careers';
 import type { Direction } from '../data/directions';
 import { giveDirection, settleObjection, type DirectionError } from './directions';
@@ -425,9 +427,15 @@ export interface AnswerHead {
   payload: { id: string; how: HeadAnswer };
 }
 export interface CareerMove {
-  type: 'TrainHead' | 'PromoteHead';
+  type: 'TrainHead' | 'PromoteHead' | 'ConfirmHead' | 'TrainDeputy';
   airlineId: string;
   payload: { dept: Department };
+}
+/** The team under a head (2026-12-24). */
+export interface SetTeam {
+  type: 'SetTeam';
+  airlineId: string;
+  payload: { dept: Department; size?: TeamSize; training?: TeamTraining };
 }
 export interface MoveHead {
   type: 'MoveHead';
@@ -770,7 +778,7 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -785,6 +793,7 @@ export type CommandError =
   | BudgetError
   | DirectionError
   | CareerError
+  | TeamError
   | 'seasonClash'
   | DateError
   | 'dismissed'
@@ -1349,6 +1358,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'AnswerHead':
     case 'TrainHead':
     case 'PromoteHead':
+    case 'ConfirmHead':
+    case 'TrainDeputy':
+    case 'SetTeam':
     case 'MoveHead': {
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');
@@ -1356,6 +1368,9 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const error =
         command.type === 'AnswerHead' ? answerHead(state, airline, command.payload.id, command.payload.how)
         : command.type === 'TrainHead' ? trainHead(state, airline, command.payload.dept)
+        : command.type === 'ConfirmHead' ? confirmHead(state, airline, command.payload.dept)
+        : command.type === 'TrainDeputy' ? trainDeputy(state, airline, command.payload.dept)
+        : command.type === 'SetTeam' ? setTeam(state, world, airline, command.payload.dept, (command as SetTeam).payload.size, (command as SetTeam).payload.training)
         : command.type === 'PromoteHead' ? promoteHead(state, airline, command.payload.dept)
         : moveHead(state, airline, command.payload.dept, (command as MoveHead).payload.to);
       return error ? fail(error) : { ok: true };

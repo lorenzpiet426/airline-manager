@@ -9,6 +9,7 @@ import type { Command, CommandError } from '../../engine/commands';
 import { salaryUsdNow } from '../../engine/managers';
 import type { Airline, CareerEvent, GameState, HeadRequest, Manager } from '../../engine/state';
 import { MINUTES_PER_DAY, toDate, yearOf } from '../../engine/time';
+import { strained } from '../../engine/teams';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
 import { formatGameDate } from '../../i18n/format';
@@ -120,6 +121,16 @@ export function PersonPanel({ dept, ...props }: Props & { dept: Department }) {
           {request && <Request {...props} r={request} m={m} />}
           {m.notice && <p className="notice notice--error small">{t(m.notice.why === 'retired' ? 'career.retires' : m.notice.to ? 'career.leavesTo' : 'career.leaves', { name: m.name, date: date(m.notice.at), to: m.notice.to })}</p>}
           {slighted(m, game.time) && !m.notice && <p className="small text--caution">{t('career.sour', { name: m.name })}</p>}
+          {m.acting && (
+            <div className="notice">
+              <p className="small">{t('team.actingText', { name: m.name })}</p>
+              <div className="direction-buttons">
+                <button type="button" className="button button--small button--primary" onClick={() => run({ type: 'ConfirmHead', airlineId: airline.id, payload: { dept } })}>
+                  {t('team.confirm')}
+                </button>
+              </div>
+            </div>
+          )}
           <p className="small">
             <strong>{t(`career.style.${style ?? 'balanced'}.name`)}:</strong> {t(`career.style.${style ?? 'balanced'}.does`)}
           </p>
@@ -133,7 +144,7 @@ export function PersonPanel({ dept, ...props }: Props & { dept: Department }) {
             )}
           </p>
           {m.chief && <p className="small text--normal">{t('career.isChief', { chief: t(`career.chief.${m.chief}`), area: DEPARTMENTS.filter((d) => d !== dept && CHIEF_AREA[d] === m.chief).map((d) => t(`mgmt.dept.${d}`)).join(', ') })}</p>}
-          {!m.notice && (
+          {!m.notice && !m.acting && (
             <>
               <div className="direction-buttons">
                 <button type="button" className="button button--small" disabled={trained} onClick={() => run({ type: 'TrainHead', airlineId: airline.id, payload: { dept } })}>
@@ -201,5 +212,8 @@ export function CareerChip({ airline, m }: { airline: Airline; m: Manager }) {
   const { language } = useSettings();
   if (airline.mgmt!.requests?.some((r) => r.managerId === m.id)) return <span className="chip chip--caution">{t('career.asks')}</span>;
   if (m.notice) return <span className="chip chip--warning">{t('career.leavesOn', { date: formatGameDate(language, toDate(m.notice.at), false) })}</span>;
+  if (m.acting) return <span className="chip chip--caution">{t('team.acting')}</span>;
+  const team = airline.mgmt!.teams?.[m.dept];
+  if (strained(team)) return <span className="chip chip--caution">{t('team.strained')}</span>;
   return m.chief ? <span className="chip chip--normal">{t(`career.chief.${m.chief}`)}</span> : null;
 }

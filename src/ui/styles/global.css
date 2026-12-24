@@ -4720,3 +4720,9 @@ button.short-row__line:hover {
   width: auto;
   max-width: 100%;
 }
+.team-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 24px;
+  margin-block: 8px;
+}

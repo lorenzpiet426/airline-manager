@@ -1,5 +1,6 @@
 // The complete game state: everything a save game contains. Plain data only (no classes, no Maps),
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
+import type { TeamSize, TeamTraining } from '../data/teams';
 import type { Chief, Traits } from '../data/careers';
 import type { Direction } from '../data/directions';
 import type { Ambition } from '../data/budget';
@@ -455,12 +456,18 @@ export interface Manager {
   trainedAt?: SimTime;
   /** Stars before moving to a new department (back after a year). */
   skillWas?: number;
+  /** The deputy running the department until the CEO decides (engine/teams.ts). */
+  acting?: boolean;
+  actingSince?: SimTime;
+  /** What the team does to their judgement (error factor) and to how much they look at (refreshed daily). */
+  team?: number;
+  reach?: number;
   notice?: { at: SimTime; why: 'offer' | 'resigned' | 'retired'; to?: string };
   career?: CareerEvent[];
 }
 export interface CareerEvent {
   at: SimTime;
-  what: 'hired' | 'star' | 'raise' | 'raiseNo' | 'stayed' | 'notice' | 'retiring' | 'trained' | 'promoted' | 'passedOver' | 'moved';
+  what: 'hired' | 'star' | 'raise' | 'raiseNo' | 'stayed' | 'notice' | 'retiring' | 'trained' | 'promoted' | 'passedOver' | 'moved' | 'acting' | 'confirmed';
   params?: Record<string, string | number>;
 }
 /** A head asks for a raise, or has another airline's offer (`payUsd` like `salaryUsd`). Unanswered counts as a no. */
@@ -473,6 +480,20 @@ export interface HeadRequest {
   from?: string;
   at: SimTime;
   until: SimTime;
+}
+/** The people under a head (2026-12-24). */
+export interface Team {
+  size: TeamSize;
+  training: TeamTraining;
+  /** People needed at the airline's size, and there. */
+  need: number;
+  staff: number;
+  /** 0…1; usual are 0.5 and 0.6. */
+  experience: number;
+  mood: number;
+  deputy?: Manager;
+  /** Since when the post of deputy is empty. */
+  deputySince?: SimTime;
 }
 /** A former head of department. */
 export interface Alumnus extends Pick<Manager, 'id' | 'dept' | 'name' | 'skill' | 'experience' | 'specialty' | 'traits' | 'hiredAt'> {
@@ -720,6 +741,7 @@ export interface Management {
   candidates: Manager[];
   /** Heads waiting for the CEO's answer, and former heads (2026-12-24). */
   requests?: HeadRequest[];
+  teams?: Partial<Record<Department, Team>>;
   alumni?: Alumnus[];
   /** Executive searches running (a headhunter looks for a department's head). */
   searches?: { dept: Department; readyAt: SimTime }[];

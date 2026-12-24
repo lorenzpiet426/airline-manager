@@ -482,7 +482,10 @@
       "star": "{{name}} (Leitung {{deptName}}) hat dazugelernt: jetzt {{stars}} Sterne.",
       "settledIn": "{{name}} hat sich in der Leitung {{deptName}} eingearbeitet: wieder {{stars}} Sterne.",
       "promoted": "{{name}}: {{chiefName}}.",
-      "moved": "{{name}} ist von {{fromDept}} zu {{deptName}} gewechselt."
+      "moved": "{{name}} ist von {{fromDept}} zu {{deptName}} gewechselt.",
+      "acting": "{{name}} (Stellvertretung, {{stars}} Sterne) führt {{deptName}} vorerst. Bestätige die Person, oder stelle jemanden ein.",
+      "confirmed": "{{name}} leitet {{deptName}} jetzt fest.",
+      "deputyLeft": "{{name}}, Stellvertretung in {{deptName}}, ist anderswohin gegangen."
     }
   },
   "newGame": {
@@ -910,7 +913,10 @@
     "courseTooSoon": "Ein Kurs im Jahr reicht.",
     "chiefNotReady": "Für den Vorstand braucht es drei Sterne und ein Jahr im Amt.",
     "chiefTaken": "Dieser Vorstandsposten ist schon besetzt.",
-    "departmentTaken": "Dieser Bereich hat schon eine Leitung."
+    "departmentTaken": "Dieser Bereich hat schon eine Leitung.",
+    "onlyActing": "Diese Person vertritt nur. Mach sie zuerst fest zur Leitung.",
+    "teamInvalid": "Dieser Bereich hat kein Team.",
+    "notActing": "Dieser Bereich hat schon eine feste Leitung."
   },
   "fleet": {
     "title": "Flotte",
@@ -2789,7 +2795,8 @@
       "objection": "{{deptName}}: {{name}} widerspricht deiner Richtung und wartet auf dein Wort.",
       "headRaise": "{{deptName}}: {{name}} möchte mehr Gehalt (noch {{days}} Tage für die Antwort).",
       "headOffer": "{{deptName}}: {{name}} hat ein Angebot einer anderen Airline (noch {{days}} Tage für die Antwort).",
-      "headLeaving": "{{deptName}}: {{name}} geht in {{days}} Tagen. Such eine Nachfolge."
+      "headLeaving": "{{deptName}}: {{name}} geht in {{days}} Tagen. Such eine Nachfolge.",
+      "actingHead": "{{deptName}}: {{name}} vertritt nur. Bestätige die Person, oder stelle eine Leitung ein."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5694,6 +5701,11 @@
         "name": "Vorstand (CCO, COO, CFO)",
         "short": "Ein Mitglied des Vorstands, das mehrere Bereiche leitet: Vertrieb und Netz, Betrieb oder Finanzen.",
         "real": "Die meisten Airlines haben neben dem CEO je einen Vorstand für Vertrieb, Betrieb und Finanzen. Oft steigt eine Bereichsleitung auf."
+      },
+      "headOffice": {
+        "name": "Zentrale",
+        "short": "Die Leute, die die Airline vom Schreibtisch aus planen und steuern: Planung, Analyse, Technik, Controlling.",
+        "real": "Eine mittelgroße europäische Airline hat davon einige hundert; allein ein Operations Control Center braucht 40 bis 80 Leute, um rund um die Uhr zu arbeiten."
       }
     },
     "screen": {
@@ -7629,7 +7641,9 @@
       "promoted": "Befördert: {{chiefName}}",
       "passedOver": "Übergangen zugunsten von {{name}}",
       "moved": "Von {{fromName}} zu {{toName}} gewechselt",
-      "raise": "Gehaltserhöhung um {{pct}} %"
+      "raise": "Gehaltserhöhung um {{pct}} %",
+      "acting": "Vorerst übernommen",
+      "confirmed": "Fest zur Leitung geworden"
     },
     "why": {
       "offer": "zu einer anderen Airline",
@@ -7639,5 +7653,66 @@
       "retired": "in Pension",
       "letGo": "entlassen"
     }
+  },
+  "team": {
+    "title": "Das Team",
+    "intro": "Die Leute, die unter dieser Leitung arbeiten. Ein normales Team steckt schon in den Gemeinkosten ([[headOffice|Zentrale]]); nur mehr oder weniger Leute kosten oder sparen extra.",
+    "people": "Leute",
+    "needed": "{{staff}} von {{count}} nötigen",
+    "hiring": "{{count}} werden noch gesucht, ein paar im Monat.",
+    "shrinking": "Noch {{count}} zu viel: Ein Teil geht ohnehin, der Rest bekommt drei Monatsgehälter.",
+    "experience": "Erfahrung",
+    "mood": "Stimmung",
+    "experienceLevel": {
+      "low": "Meist neu",
+      "usual": "Übliche Mischung",
+      "high": "Erfahren"
+    },
+    "moodLevel": {
+      "low": "Schlecht: mehr Leute gehen",
+      "usual": "In Ordnung",
+      "high": "Gut: kaum jemand geht"
+    },
+    "effect": "Was es bewirkt",
+    "reach": "Geprüfte Fälle: {{pct}}",
+    "judge": "Genauigkeit der Schätzungen: {{pct}}",
+    "overworked": "Zu wenige Leute für die Größe der Airline: Es wird weniger geprüft und gröber geschätzt.",
+    "unhappy": "Die Stimmung ist schlecht: Mehr Leute gehen, und es passieren mehr Fehler.",
+    "size": "Wie viele Leute",
+    "sizeName": {
+      "lean": "Schlank ({{count}})",
+      "normal": "Normal ({{count}})",
+      "strong": "Stark ({{count}})"
+    },
+    "sizeHint": {
+      "lean": "Ein Viertel weniger Leute: billiger, aber überlastet.",
+      "normal": "So viele, wie eine Airline deiner Größe üblicherweise hat.",
+      "strong": "Ein Viertel mehr Leute: prüft mehr und schätzt besser."
+    },
+    "costs": "Kostet {{amount}} im Jahr mehr als ein übliches Team.",
+    "saves": "Spart {{amount}} im Jahr gegenüber einem üblichen Team.",
+    "usualCost": "Keine Mehrkosten.",
+    "training": "Weiterbildung",
+    "trainingName": {
+      "none": "Keine",
+      "usual": "Üblich",
+      "more": "Viel"
+    },
+    "trainingHint": {
+      "none": "Spart {{amount}} im Jahr, aber die Erfahrung lässt langsam nach, und die Stimmung sinkt.",
+      "usual": "Hält die Erfahrung ungefähr, wo sie ist.",
+      "more": "Die Erfahrung wächst über die Jahre, und die Leute mögen es. {{amount}} im Jahr."
+    },
+    "deputy": "Stellvertretung",
+    "deputyNote": "Übernimmt sofort, wenn die Leitung geht, damit der Bereich weiterarbeitet.",
+    "deputyReady": "Inzwischen so gut wie die Leitung. Sucht vielleicht anderswo eine Leitungsstelle.",
+    "deputyActing": "Die Stellvertretung führt gerade den Bereich.",
+    "noDeputySmall": "Das Team ist zu klein für eine Stellvertretung.",
+    "noDeputy": "Die Stelle ist leer. Nach etwa zwei Monaten rückt jemand aus dem Team nach.",
+    "acting": "Übergangsleitung",
+    "strained": "Team überlastet",
+    "actingText": "{{name}} war Stellvertretung und führt den Bereich vorerst. Gib die Stelle fest, oder hole jemanden von außen; dann geht es zurück in die Stellvertretung, und wer ehrgeizig ist, geht vielleicht ganz.",
+    "confirm": "Fest zur Leitung machen",
+    "asUsual": "wie üblich"
   }
 }

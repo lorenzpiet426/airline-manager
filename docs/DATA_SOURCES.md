@@ -3075,3 +3075,21 @@ Ten years with ten heads, 12 random worlds, per airline and year (answers always
 | Careful | 0.94 / 1.01 / 0.89 | 22 / 44 / 37 | 731 / 2,773 / 620 |
 
 Neither kind earns more everywhere; the weekly results differ mostly by chance (single aircraft more or less).
+
+## Teams under the heads (2026-12-24, modelled)
+Headcounts, pay (US$ 90,000 a person and year at Austrian wage level, all in) and effects are modelled (`src/data/teams.ts`). The overheads
+already contain normally staffed teams (60 aircraft without routes counted: 146 people in ten departments), so the calibration is unchanged.
+60 aircraft, all departments alike, 4 random worlds, after five years:
+
+| Size / training | People | Errors in estimates | Experience | Mood | Extra cost a year |
+|---|---|---|---|---|---|
+| Lean / none | 110 | +36 % | 0.35 | 0.35 | −3.4 m |
+| Lean / usual | 110 | +21 % | 0.50 | 0.43 | −3.2 m |
+| Normal / usual | 146 | ±0 % | 0.51 | 0.60 | 0 |
+| Normal / a lot | 146 | −10 % | 0.70 | 0.66 | +1.0 m |
+| Strong / usual | 184 | −9 % | 0.52 | 0.77 | +3.4 m |
+| Strong / a lot | 184 | −18 % | 0.72 | 0.83 | +4.7 m |
+
+26 weeks at three low-cost airlines (Vienna / Madrid / Gatwick) with all heads deciding alone: real effect ÷ forecast lean 0.77 / 0.93 / 0.75,
+normal 0.83 / 0.91 / 0.80, strong 0.83 / 0.91 / 0.79; result a week (thousand, book currency) lean 562 / 2,577 / 902, normal 644 / 2,674 /
+726, strong 608 / 2,835 / 1,018. The differences in the result are mostly chance.

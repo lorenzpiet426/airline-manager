@@ -76,6 +76,8 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Heads who want more pay or have another offer, and heads working their notice (2026-12-24).
   for (const r of airline.mgmt?.requests ?? []) { const m = airline.mgmt!.heads[r.dept]; if (m) add('caution', r.kind === 'raise' ? 'headRaise' : 'headOffer', { dept: r.dept, name: m.name, days: Math.max(1, Math.ceil((r.until - game.time) / MINUTES_PER_DAY)) }, 'management', { dept: r.dept }); }
   for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m?.notice) add('info', 'headLeaving', { dept, name: m.name, days: Math.max(1, Math.ceil((m.notice.at - game.time) / MINUTES_PER_DAY)) }, 'management', { dept });
+  // A deputy standing in: confirm them or hire someone (2026-12-24).
+  for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m?.acting && !m.notice) add('info', 'actingHead', { dept, name: m.name }, 'management', { dept });
   // A head objected to a direction and waits for your word (2026-12-24).
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.

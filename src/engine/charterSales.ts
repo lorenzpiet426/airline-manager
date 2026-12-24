@@ -5,6 +5,7 @@
 // sale), and offers a few prices around the client's reference price with the chance to win each (rivals bid 90–112 % of
 // it, trust counts). Proposed as a choice, or bid alone when allowed. Without a head of charter the head of revenue
 // answers one or two requests a week, judging less well.
+import { looks } from './teams';
 import { leaning } from './directions';
 import { BID_STEPS, BID_TIME_STEP, CHARTER, CHARTER_LOOKS, MIN_WIN_CHANCE, STAND_IN_PENALTY } from '../data/charter';
 import { PAX_COST_USD } from '../data/fares';
@@ -130,7 +131,7 @@ export function charterReview(state: GameState, world: EngineWorld, airline: Air
   const tenders = Object.values(state.charter.tenders)
     .filter((t) => t.airlineId === airline.id && !t.bid && (cargo ? t.kind === 'cargoAcmi' || t.kind === 'cmi' : !isCargoKind(t.kind)) && t.closesAt - state.time > DAY && !pending.has(`charter|${t.id}`) && !mg.reviewed[`charter|${t.id}`])
     .sort((a, b) => a.closesAt - b.closesAt)
-    .slice(0, standIn ? CHARTER_LOOKS.standIn : CHARTER_LOOKS.base + CHARTER_LOOKS.perStar * m.skill);
+    .slice(0, looks(m, standIn ? CHARTER_LOOKS.standIn : CHARTER_LOOKS.base + CHARTER_LOOKS.perStar * m.skill));
   const usdToBook = (usd: number) => inBook(state, airline.id, usd);
   // Forget requests that have been decided.
   for (const k of Object.keys(mg.reviewed)) if (k.startsWith('charter|') && !state.charter.tenders[k.slice(8)]) delete mg.reviewed[k];

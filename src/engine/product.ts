@@ -3,6 +3,7 @@
 // now, judged with the network department's timetable and the revenue department's fares), and they propose bringing
 // non-standard aircraft into a layout — at the next C- or D-check when it is due within about a year (no extra days out
 // of service), else now.
+import { looks } from './teams';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
 import { getAircraftType, isFreighter } from '../data/aircraft';
@@ -84,7 +85,7 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
   const byType = new Map<string, Aircraft[]>();
   for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId))) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
   const sigma = noiseOf(m);
-  let refits = 1 + m.skill;
+  let refits = looks(m, 1 + m.skill);
   for (const [typeId, fleet] of byType) {
     const flying = fleet.filter((a) => pairsOfAircraft(state, a.id).length);
     if (!flying.length) continue;
@@ -416,7 +417,7 @@ export function routeServiceReview(state: GameState, world: EngineWorld, airline
   const routes = Object.values(state.routes)
     .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && last.routes[r.id] && state.time - (mg.reviewed[`rs|${r.id}`] ?? -Infinity) >= ROUTE_SERVICE_WEEKS * 7 * DAY)
     .sort((a, b) => (last.routes[b.id]?.pax ?? 0) - (last.routes[a.id]?.pax ?? 0))
-    .slice(0, 2 + m.skill);
+    .slice(0, looks(m, 2 + m.skill));
   for (const r of routes) {
     mg.reviewed[`rs|${r.id}`] = state.time;
     const stats = last.routes[r.id]!;
@@ -493,8 +494,8 @@ export function groundReview(state: GameState, world: EngineWorld, airline: Airl
   const base = routesScore(state, world, ids);
   const service = (airline.service ??= {});
   const ideas: ChoiceIdea[] = [];
-  const looks = Math.min(combos.length, 2 + Math.floor(m.skill / 2));
-  for (let i = 0; i < looks; i++) {
+  const rounds = Math.min(combos.length, looks(m, 2 + Math.floor(m.skill / 2)));
+  for (let i = 0; i < rounds; i++) {
     const turn = (mg.groundReviews ?? 0) % combos.length;
     mg.groundReviews = turn + 1;
     const c = combos[turn]!;

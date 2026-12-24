@@ -482,7 +482,10 @@
       "star": "{{name}} (head of {{deptName}}) has grown: now {{stars}} stars.",
       "settledIn": "{{name}} has settled in as head of {{deptName}}: {{stars}} stars again.",
       "promoted": "{{name}} is now {{chiefName}}.",
-      "moved": "{{name}} moved from {{fromDept}} to {{deptName}}."
+      "moved": "{{name}} moved from {{fromDept}} to {{deptName}}.",
+      "acting": "{{name}} (deputy, {{stars}} stars) now runs {{deptName}} for the time being. Confirm them or hire someone.",
+      "confirmed": "{{name}} is now head of {{deptName}} for good.",
+      "deputyLeft": "{{name}}, deputy in {{deptName}}, has left for a job elsewhere."
     }
   },
   "newGame": {
@@ -910,7 +913,10 @@
     "courseTooSoon": "One course a year is enough.",
     "chiefNotReady": "The board takes three stars and a year in office.",
     "chiefTaken": "Someone already holds that seat on the board.",
-    "departmentTaken": "That department has a head already."
+    "departmentTaken": "That department has a head already.",
+    "onlyActing": "They are only standing in. Make them head first.",
+    "teamInvalid": "This department has no team.",
+    "notActing": "This department already has a permanent head."
   },
   "fleet": {
     "title": "Fleet",
@@ -2789,7 +2795,8 @@
       "objection": "{{deptName}}: {{name}} objects to your direction and waits for your word.",
       "headRaise": "{{deptName}}: {{name}} asks for a raise ({{days}} days left to answer).",
       "headOffer": "{{deptName}}: {{name}} has another airline’s offer ({{days}} days left to answer).",
-      "headLeaving": "{{deptName}}: {{name}} leaves in {{days}} days. Look for a successor."
+      "headLeaving": "{{deptName}}: {{name}} leaves in {{days}} days. Look for a successor.",
+      "actingHead": "{{deptName}}: {{name}} is only standing in. Confirm them or hire a head."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5694,6 +5701,11 @@
         "name": "Chief officer (CCO, COO, CFO)",
         "short": "A member of the executive board who leads several departments: commercial, operations or finance.",
         "real": "Most airlines have a CEO plus a chief commercial, operating and financial officer. Often a head of department moves up."
+      },
+      "headOffice": {
+        "name": "Head office",
+        "short": "The people who plan and run the airline from desks: planners, analysts, engineers, controllers.",
+        "real": "A mid-size European airline has a few hundred of them; an operations control centre alone needs 40 to 80 people to work around the clock."
       }
     },
     "screen": {
@@ -7629,7 +7641,9 @@
       "promoted": "Promoted to {{chiefName}}",
       "passedOver": "Passed over for {{name}}",
       "moved": "Moved from {{fromName}} to {{toName}}",
-      "raise": "Raise of {{pct}} %"
+      "raise": "Raise of {{pct}} %",
+      "acting": "Took over for the time being",
+      "confirmed": "Became head for good"
     },
     "why": {
       "offer": "left for another airline",
@@ -7639,5 +7653,66 @@
       "retired": "retired",
       "letGo": "let go"
     }
+  },
+  "team": {
+    "title": "The team",
+    "intro": "The people who do the work under this head. The [[headOffice|head office]] in your overheads already pays for a normal team; only more or fewer people cost or save extra.",
+    "people": "People",
+    "needed": "{{staff}} of {{count}} needed",
+    "hiring": "{{count}} still to be hired, a few a month.",
+    "shrinking": "{{count}} too many: some leave anyway, the rest get three months' pay.",
+    "experience": "Experience",
+    "mood": "Mood",
+    "experienceLevel": {
+      "low": "Mostly new",
+      "usual": "Usual mix",
+      "high": "Experienced"
+    },
+    "moodLevel": {
+      "low": "Bad: more people leave",
+      "usual": "Fine",
+      "high": "Good: few leave"
+    },
+    "effect": "What it does",
+    "reach": "Cases looked at: {{pct}}",
+    "judge": "Accuracy of estimates: {{pct}}",
+    "overworked": "Too few people for the airline's size: less gets looked at, and estimates are rougher.",
+    "unhappy": "The mood is bad: more people leave, and more mistakes happen.",
+    "size": "How many people",
+    "sizeName": {
+      "lean": "Lean ({{count}})",
+      "normal": "Normal ({{count}})",
+      "strong": "Strong ({{count}})"
+    },
+    "sizeHint": {
+      "lean": "A quarter fewer people: cheaper, but overworked.",
+      "normal": "As many as an airline of your size usually has.",
+      "strong": "A quarter more people: looks at more and judges better."
+    },
+    "costs": "Costs {{amount}} a year more than a usual team.",
+    "saves": "Saves {{amount}} a year against a usual team.",
+    "usualCost": "No extra cost.",
+    "training": "Training",
+    "trainingName": {
+      "none": "None",
+      "usual": "Usual",
+      "more": "A lot"
+    },
+    "trainingHint": {
+      "none": "Saves {{amount}} a year, but experience slowly fades and the mood falls.",
+      "usual": "Keeps experience about where it is.",
+      "more": "Experience grows over the years, and people like it. {{amount}} a year."
+    },
+    "deputy": "Deputy",
+    "deputyNote": "Steps up at once if the head leaves, so the department keeps working.",
+    "deputyReady": "As good as the head by now. May look for a job as head elsewhere.",
+    "deputyActing": "The deputy is running the department.",
+    "noDeputySmall": "The team is too small for a deputy.",
+    "noDeputy": "The post is empty. Someone from the team moves up after about two months.",
+    "acting": "Acting head",
+    "strained": "Team overworked",
+    "actingText": "{{name}} was the deputy and is running the department for now. Give them the job, or hire someone from outside; then they go back to being the deputy, and an ambitious one may leave.",
+    "confirm": "Make them head",
+    "asUsual": "as usual"
   }
 }

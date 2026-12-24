@@ -1,5 +1,7 @@
 // Personality and careers of the heads of department (2026-12-24). Who someone is follows from their id (so people in
 // older games have a personality too); what happens to them (raises, offers, promotions, notice) is kept on the manager.
+import { TEAM } from '../data/teams';
+import { stepUp } from './teams';
 import { ATTITUDE_ODDS, CAREER, CHIEF_AREA, FORECAST_BIAS, STYLE_ODDS, TEMPER, TEMPER_STRENGTH, THOROUGH_NOISE, type Chief, type Traits } from '../data/careers';
 import type { Direction } from '../data/directions';
 import { DEPARTMENTS, MANAGER_QUIT, POACHED, SALARY_USD, type Department } from '../data/managers';
@@ -40,7 +42,7 @@ export function coloured(m: Manager | undefined, usd: number): number {
 }
 export const slighted = (m: Manager, time: SimTime): boolean => m.slightedAt !== undefined && time - m.slightedAt < CAREER.slightDays * DAY;
 /** What personality and career do to the errors in someone's judgement (`unhappy` and `led` are refreshed daily). */
-export const careerNoise = (m: Manager): number => (traitsOf(m).style === 'thorough' ? THOROUGH_NOISE : 1) * (m.led ?? 1) * (m.unhappy ? CAREER.slightNoise : 1) * (m.notice ? CAREER.noticeNoise : 1);
+export const careerNoise = (m: Manager): number => (traitsOf(m).style === 'thorough' ? THOROUGH_NOISE : 1) * (m.led ?? 1) * (m.unhappy ? CAREER.slightNoise : 1) * (m.notice ? CAREER.noticeNoise : 1) * (m.team ?? 1) * (m.acting ? TEAM.actingNoise : 1);
 
 // ─── Small helpers ───────────────────────────────────────────────────────────────
 
@@ -97,7 +99,7 @@ function giveNotice(state: GameState, airline: Airline, m: Manager, why: 'offer'
   refresh(state, airline.mgmt!);
 }
 
-export type CareerError = 'noManager' | 'requestUnknown' | 'onNotice' | 'courseTooSoon' | 'chiefNotReady' | 'chiefTaken' | 'departmentTaken';
+export type CareerError = 'noManager' | 'requestUnknown' | 'onNotice' | 'courseTooSoon' | 'chiefNotReady' | 'chiefTaken' | 'departmentTaken' | 'onlyActing';
 
 export type HeadAnswer = 'agree' | 'half' | 'refuse';
 /** The CEO's answer to a head who asks for a raise or has another airline's offer. */
@@ -160,6 +162,7 @@ function anniversary(state: GameState, airline: Airline, m: Manager): void {
     }
   }
   delete m.skillWas;
+  if (m.acting) return;
   const worth = marketPay(m) * CAREER.worth[attitude === 'ambitious' ? 'ambitious' : attitude === 'loyal' ? 'loyal' : 'usual'];
   if (m.salaryUsd < worth * CAREER.askBelow && !mg.requests?.some((r) => r.managerId === m.id)) {
     ask(state, airline, m, { kind: 'raise', payUsd: round(Math.min(worth, m.salaryUsd * (1 + CAREER.maxRaise))) });
@@ -196,6 +199,7 @@ export function careersDailyStep(state: GameState, world: EngineWorld, airline: 
     remember(state, mg, m, m.notice.why, m.notice.to);
     if (m.notice.why === 'retired') tell(state, airline, m, 'retired', 'warning');
     else postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'warning', params: { name: m.name, dept, skill: m.skill } });
+    stepUp(state, airline, dept);
   }
   const date = toDate(state.time);
   if (date.getUTCDate() === 1) {
@@ -245,6 +249,7 @@ export function trainHead(state: GameState, airline: Airline, dept: Department):
 /** Why a head can't join the executive board now (null: they can). */
 export function chiefProblem(state: GameState, airline: Airline, m: Manager): CareerError | null {
   if (m.notice) return 'onNotice';
+  if (m.acting) return 'chiefNotReady';
   if (Object.values(airline.mgmt!.heads).some((x) => x?.chief === CHIEF_AREA[m.dept])) return 'chiefTaken';
   return m.skill < CAREER.chiefSkill || state.time - (m.hiredAt ?? state.time) < CAREER.chiefTenureDays * DAY ? 'chiefNotReady' : null;
 }
@@ -277,6 +282,7 @@ export function moveHead(state: GameState, airline: Airline, dept: Department, t
   const m = mg?.heads[dept];
   if (!mg || !m || !DEPARTMENTS.includes(to)) return 'noManager';
   if (m.notice) return 'onNotice';
+  if (m.acting) return 'onlyActing';
   if (dept === to || mg.heads[to]) return 'departmentTaken';
   delete mg.heads[dept];
   delete mg.objections?.[dept];
@@ -294,6 +300,7 @@ export function moveHead(state: GameState, airline: Airline, dept: Department, t
   mg.heads[to] = m;
   note(m, state.time, 'moved', { from: dept, to });
   tell(state, airline, m, 'moved', 'info', { from: dept });
+  stepUp(state, airline, dept);
   refresh(state, mg);
   return null;
 }
