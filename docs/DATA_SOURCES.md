@@ -3142,3 +3142,29 @@ new pilots in training and long-haul aircraft in winter, both usual in reality.
 
 Posts compared with 14 CFR 119.65 (US rule on required management: director of safety, director of operations, chief pilot, director of
 maintenance, chief inspector; https://www.law.cornell.edu/cfr/text/14/119.65). The game has no safety head and no chief pilot.
+
+## Heads of safety and flight operations, shared posts (2026-12-24)
+
+- **Which posts an airline must have:** 14 CFR 119.65 (USA): director of safety, director of operations, chief pilot, director of maintenance, chief inspector
+  (https://www.law.cornell.edu/cfr/text/14/119.65).
+- **One person, several posts:** AMC1 and GM2 to ORO.AOC.135(a): depends on the nature and scale of the operation; at the smallest ones one person may
+  fill all posts, with audits by someone independent (https://regulatorylibrary.caa.co.uk/965-2012/Content/AMC/AMC1%20ORO%20AOC%20135%20a%20Personnel.htm). The limits
+  by number of aircraft (5 / 10 / 25) are modelled.
+- **Damage to aircraft:** the Flight Safety Foundation counts about 27,000 ramp accidents and incidents a year, about 1 per 1,000 departures
+  (https://flightsafety.org/asw-article/covering-the-ground/). The game shows only those that ground an aircraft: 1 per 6,000 departures at the usual
+  safety level (measured: 1 per 6,130), modelled split: ground 42 %, birds 28 %, lightning 13 %, hard landings 12 %, tail strikes 5 %.
+- Safety level, audit findings, programme prices and the fuel saving (0.9–1.7 %) are modelled.
+
+Same start, old and new version, all heads hired (3 stars); margins after all costs:
+
+| Airline | Weeks | Before | After |
+|---|---|---|---|
+| Barcelona low-cost | 40 | 19.6 % | 18.2 % |
+| Barcelona low-cost, four heads sharing all posts | 40 | – | 18.6 % |
+| Vienna network | 30 | 0.6 % | −0.6 % |
+| London Gatwick leisure | 35 | 19.3 % | 18.4 % |
+| Austrian takeover | 16 | −4.6 % | −6.6 % |
+
+Small airlines pay about one point for two more heads and a safety programme. Austrian's difference is mostly its crews: before, a taken-over airline did not hire
+or train anybody by itself (crews 7.6 % of revenue in the first nine weeks, 9.2 % now, with 324 people in training for the summer after five weeks and no flights cancelled for
+missing crews, 28 before). Single runs; damage and failures differ by chance.

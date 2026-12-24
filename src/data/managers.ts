@@ -3,8 +3,8 @@
 // Salaries are modelled on published pay for airline department heads (vice-president level at a mid-size European
 // airline ≈ €150–400k a year; the very best are paid much more and are poached by others).
 
-export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product' | 'cargo' | 'charter' | 'finance';
-export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'charter', 'cargo', 'fleet', 'product', 'maintenance', 'operations', 'hr', 'finance'];
+export type Department = 'hr' | 'revenue' | 'network' | 'fleet' | 'maintenance' | 'operations' | 'product' | 'cargo' | 'charter' | 'finance' | 'safety' | 'flightops';
+export const DEPARTMENTS: readonly Department[] = ['network', 'revenue', 'charter', 'cargo', 'fleet', 'product', 'maintenance', 'operations', 'flightops', 'hr', 'finance', 'safety'];
 /** advise = advice only; approve = every decision waits for the CEO's OK; limits = a delegation of authority like real
  * airlines' (2026-12-19: the department's own day-to-day decisions and others up to a limit alone, the rest to the
  * CEO); auto = everything alone. */
@@ -20,7 +20,7 @@ export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
 export const OWN_KINDS: ReadonlySet<string> = new Set([
   'fares', 'flightFares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
   'moveAircraft', 'splitDays', 'specialDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
-  'financePermits', 'financeRepay', 'spareSet', 'spareRelease', 'bufferTime', 'standby', 'payDown',
+  'financePermits', 'financeRepay', 'spareSet', 'spareRelease', 'bufferTime', 'standby', 'payDown', 'closeFindings',
 ]);
 export const CEO_KINDS: ReadonlySet<string> = new Set([
   'arrivalCabin', 'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
@@ -49,6 +49,9 @@ export const SPECIALTIES: Readonly<Record<Department, readonly string[]>> = {
   charter: ['leisure', 'acmi'],
   // Finance (2026-12-13): the treasury (cash, hedging) or the capital markets (loans, bonds, shareholders).
   finance: ['treasury', 'capitalMarkets'],
+  // Safety and flight operations (2026-12-24).
+  safety: ['audits', 'training'],
+  flightops: ['shortHaul', 'longHaul'],
 };
 
 /** Yearly salary (2025 USD, Austrian wage level) by skill 1–5. */

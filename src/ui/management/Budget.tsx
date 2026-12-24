@@ -2,7 +2,7 @@
 // is going, last year's results, and a head's goal on their department's page with a formal warning when far behind.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AMBITIONS, BUDGET, GOALS, MONEY_GOALS, type Ambition } from '../../data/budget';
+import { AMBITIONS, BUDGET, MONEY_GOALS, ruleOf, type Ambition, type GoalKind } from '../../data/budget';
 import type { Department } from '../../data/managers';
 import { currentGoal, farBehind, goalState, goalTarget, isWarned, openBudget, runningCosts } from '../../engine/budget';
 import type { CommandError } from '../../engine/commands';
@@ -20,9 +20,9 @@ import { useMoney } from './ProposalCard';
 
 function useFigure(airline: Airline) {
   const { language } = useSettings();
-  return (dept: Department, x: number) => {
-    const kind = GOALS[dept].kind;
-    if (kind === 'brand') return formatNumber(language, x, 1);
+  return (g: { dept: Department; kind?: GoalKind }, x: number) => {
+    const kind = ruleOf(g).kind;
+    if (kind === 'brand' || kind === 'safety') return formatNumber(language, x, 1);
     if (!MONEY_GOALS.has(kind)) return `${formatNumber(language, x * 100, 1)} %`;
     if (Math.abs(x) < 100) return `${formatNumber(language, x, Math.abs(x) < 2 ? 3 : 2)} ${airline.currency}`;
     return formatMoney(language, { amount: Math.round(x), currency: airline.currency });
@@ -111,7 +111,7 @@ function OpenBudget({ game, world, airline, budget }: { game: GameState; world: 
                 <span className="small muted">{here ? g.name : t('budget.gone', { name: g.name })}</span>
               </p>
               <p className="small">
-                {t(`budget.goal.${GOALS[g.dept].kind}`)}: <span className="mono">{figure(g.dept, g.base)}</span> → <strong className="mono">{figure(g.dept, goalTarget(g))}</strong>
+                {t(`budget.goal.${ruleOf(g).kind}`)}: <span className="mono">{figure(g, g.base)}</span> → <strong className="mono">{figure(g, goalTarget(g))}</strong>
               </p>
               {g.view && <p className="small muted">{t(`budget.view.${g.view}`)}</p>}
               <Segmented<Ambition>
@@ -202,7 +202,7 @@ function RunningYear({ game, airline, budget }: { game: GameState; airline: Airl
                   <td>
                     <a href={hrefFor('management', { dept: g.dept })}>{t(`mgmt.dept.${g.dept}`)}</a>
                     <br />
-                    <span className="small muted">{t(`budget.goal.${GOALS[g.dept].kind}`)}</span>
+                    <span className="small muted">{t(`budget.goal.${ruleOf(g).kind}`)}</span>
                     {s && (
                       <>
                         <br />
@@ -210,8 +210,8 @@ function RunningYear({ game, airline, budget }: { game: GameState; airline: Airl
                       </>
                     )}
                   </td>
-                  <td className="num mono">{figure(g.dept, s?.target ?? goalTarget(g))}</td>
-                  <td className="num mono">{s ? figure(g.dept, s.actual) : '—'}</td>
+                  <td className="num mono">{figure(g, s?.target ?? goalTarget(g))}</td>
+                  <td className="num mono">{s ? figure(g, s.actual) : '—'}</td>
                 </tr>
               );
             })}
@@ -268,12 +268,12 @@ export function DeptGoal({ game, airline, dept }: { game: GameState; airline: Ai
       {now && (
         <>
           <p>
-            {t(`budget.goal.${GOALS[dept].kind}`)}: <strong className="mono">{figure(dept, s?.target ?? goalTarget(now.goal))}</strong> {s && <GoalChip score={s.score} />}
+            {t(`budget.goal.${ruleOf(now.goal).kind}`)}: <strong className="mono">{figure(now.goal, s?.target ?? goalTarget(now.goal))}</strong> {s && <GoalChip score={s.score} />}
           </p>
           {s && (
             <>
               <ScoreBar score={s.score} label={t(`budget.tone.${goalTone(s.score)}`)} />
-              <p className="small">{t('budget.deptSoFar', { actual: figure(dept, s.actual), before: figure(dept, s.before), count: s.months })}</p>
+              <p className="small">{t('budget.deptSoFar', { actual: figure(now.goal, s.actual), before: figure(now.goal, s.before), count: s.months })}</p>
             </>
           )}
           <p className="small muted">{t('budget.fairNote')}</p>

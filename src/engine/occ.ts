@@ -7,6 +7,7 @@
 // of operations ranks them by value; a duty team only covers the out-of-service aircraft's own lines) or wet-leased with
 // crew (ACMI) when that costs less than cancelling. During the day it swaps in a free aircraft when one runs very late or
 // breaks down. Revenue, maintenance hours, the map and the flight pages follow the aircraft that really flies.
+import { headAt } from "./posts";
 import { leant } from "./directions";
 import { LEAN } from "../data/directions";
 import { getAircraftType } from "../data/aircraft";
@@ -40,12 +41,12 @@ export const subfleetOf = (airline: Airline | undefined, a: Aircraft): string =>
 
 /** Head of operations' skill (0 = no head: a duty team does the basics). */
 const opsSkill = (airline: Airline | undefined): number =>
-  airline?.mgmt?.heads.operations?.skill ?? 0;
+  headAt(airline, "operations")?.skill ?? 0;
 
 /** Minutes an aircraft must be late before ops control swaps in a free one (a better head acts sooner). */
 export const swapThresholdMin = (airline: Airline | undefined): number => {
   const s = opsSkill(airline);
-  return Math.round((s ? 120 - 18 * s : 120) + ((airline?.mgmt?.heads.operations?.team ?? 1) - 1) * 60 + leant(airline, "operations", 0, { punctual: -Math.min(LEAN.swapMin, 6 * s), thrifty: LEAN.swapMin }));
+  return Math.round((s ? 120 - 18 * s : 120) + ((headAt(airline, "operations")?.team ?? 1) - 1) * 60 + leant(airline, "operations", 0, { punctual: -Math.min(LEAN.swapMin, 6 * s), thrifty: LEAN.swapMin }));
 };
 
 /** The day's record of a rotation, if ops control planned the day. */

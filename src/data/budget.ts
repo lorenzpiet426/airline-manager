@@ -5,7 +5,7 @@
 // remuneration reports of European airlines (variable pay of managers below the board: roughly 10–40 % of salary).
 import type { Department } from './managers';
 
-export type GoalKind = 'routeMargin' | 'rask' | 'charter' | 'cargoPerFlight' | 'aircraftCost' | 'brand' | 'maintPerHour' | 'onTime' | 'crewPerHour' | 'margin';
+export type GoalKind = 'routeMargin' | 'rask' | 'charter' | 'cargoPerFlight' | 'aircraftCost' | 'brand' | 'maintPerHour' | 'onTime' | 'crewPerHour' | 'margin' | 'crewShare' | 'safety';
 export type Ambition = 'safe' | 'agreed' | 'stretch';
 export const AMBITIONS: readonly Ambition[] = ['safe', 'agreed', 'stretch'];
 
@@ -27,9 +27,15 @@ export const GOALS: Readonly<Record<Department, GoalRule>> = {
   product: { kind: 'brand', up: true, scale: 'abs', step: 1.5 },
   maintenance: { kind: 'maintPerHour', up: false, scale: 'rel', step: 0.04 },
   operations: { kind: 'onTime', up: true, scale: 'abs', step: 0.02 },
-  hr: { kind: 'crewPerHour', up: false, scale: 'rel', step: 0.03 },
+  // The chief pilot answers for how well crews are used, HR for what they cost the airline (since 2026-12-24).
+  flightops: { kind: 'crewPerHour', up: false, scale: 'rel', step: 0.03 },
+  hr: { kind: 'crewShare', up: false, scale: 'abs', step: 0.005 },
+  safety: { kind: 'safety', up: true, scale: 'abs', step: 3 },
   finance: { kind: 'margin', up: true, scale: 'abs', step: 0.02 },
 };
+
+/** The rule of a goal: HR's goals agreed before 2026-12-24 were the crew cost per flight hour. */
+export const ruleOf = (g: { dept: Department; kind?: GoalKind }): GoalRule => (g.dept === 'hr' && !g.kind ? GOALS.flightops : GOALS[g.dept]);
 
 export const BUDGET = {
   /** Heads hand in their goals (month 0–11, day), the CEO approves by, else they count as they stand. */

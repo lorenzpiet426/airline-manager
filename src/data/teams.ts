@@ -22,6 +22,8 @@ export const TEAM_NEED: Readonly<Record<Department, readonly [number, number, nu
   operations: [3, 0.6, 0],
   hr: [1, 0.25, 0],
   finance: [2, 0.3, 0],
+  flightops: [1, 0.25, 0],
+  safety: [1, 0.1, 0],
 };
 /** A lean head office (business model) works with simpler processes and fewer people. */
 export const TEAM_OFFICE: Readonly<Record<Levers['overhead'], number>> = { full: 1, lean: 0.8, minimal: 0.65 };

@@ -5,6 +5,9 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { POSTS } from '../data/safety';
+import { headAt, postsDailyStep, tidyPosts } from './posts';
+import { auditReview, flyingReview, measureReview } from './safety';
 import { crewsFit, crewsReady } from './routeStart';
 import { MEETING_DAY, onTable, release, schedule } from './agenda';
 import { bufferReview, costReport, extraPayReview, hushkitReview, ipoReview, seasonalCrewReview, spareReview, standbyReview } from './deptWork';
@@ -116,7 +119,7 @@ function h01(text: string): number {
 export const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
 
 /** How far off a manager's estimates are (share of the effect). */
-export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1) * (m.grudge ? DIRECTION.grudge : 1) * careerNoise(m);
+export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1) * (m.grudge ? DIRECTION.grudge : 1) * careerNoise(m) * (1 + POSTS.noise * (m.posts ?? 0));
 
 const hubCountry = (world: EngineWorld, airline: Airline) => world.airportById.get(airline.hubId)?.country ?? 'AT';
 const usdPerBook = (state: GameState, currency: string) => (state.fx.USD ?? 1) / (state.fx[currency] ?? 1);
@@ -261,7 +264,7 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
     if (airline.controller !== 'human' || airline.mgmt) continue;
     airline.mgmt = {
       heads: {},
-      delegation: { network: 'limits', revenue: 'limits', fleet: 'limits', maintenance: 'limits', operations: 'auto', product: 'limits', cargo: 'limits', charter: 'limits', finance: 'limits', hr: airline.crew?.auto === false ? 'approve' : 'limits' },
+      delegation: { network: 'limits', revenue: 'limits', fleet: 'limits', maintenance: 'limits', operations: 'auto', product: 'limits', cargo: 'limits', charter: 'limits', finance: 'limits', safety: 'limits', hr: 'limits', flightops: airline.crew?.auto === false ? 'approve' : 'limits' },
       authorityV: 1,
       candidates: [],
       proposals: [],
@@ -273,6 +276,9 @@ export function ensureMgmt(state: GameState, world: EngineWorld): void {
   }
 }
 
+/** Crews are planned, hired and trained without asking at these levels. */
+const plansAlone = (level: Delegation) => level === 'auto' || level === 'limits';
+
 /** A taken-over airline comes with its heads of department (experienced, skill 3–4). */
 export function appointHeads(state: GameState, world: EngineWorld, airlineId: string, delegation: Partial<Record<Department, Delegation>>): void {
   ensureMgmt(state, world);
@@ -282,7 +288,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
     airline.mgmt!.heads[dept] = { ...makeManager(world, airline, dept, seed, h01(`${seed}|level`) < 0.5 ? 3 : 4), hiredAt: state.time, known: true };
   }
   Object.assign(airline.mgmt!.delegation, delegation);
-  if (airline.crew) airline.crew.auto = airline.mgmt!.delegation.hr === 'auto';
+  if (airline.crew) airline.crew.auto = plansAlone(airline.mgmt!.delegation.flightops);
 }
 
 /**
@@ -292,14 +298,17 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
 export const GROUP_DEPARTMENTS: ReadonlySet<Department> = new Set<Department>(['network', 'revenue', 'fleet', 'cargo', 'charter']);
 export function headsOf(state: GameState, airline: Airline): Partial<Record<Department, Manager>> {
   const parent = airline.parentId ? state.airlines[airline.parentId] : undefined;
-  const own = Object.fromEntries(Object.entries(airline.mgmt?.heads ?? {}).filter(([, m]) => m)) as Partial<Record<Department, Manager>>;
-  // Crews and unions, maintenance and the day's operation stay with each airline (own certificate, own staff).
-  const group = Object.fromEntries(Object.entries(parent?.mgmt?.heads ?? {}).filter(([d, m]) => m && GROUP_DEPARTMENTS.has(d as Department)));
-  return { ...group, ...own };
+  const out: Partial<Record<Department, Manager>> = {};
+  for (const d of DEPARTMENTS) {
+    // Crews and unions, maintenance, safety and the day's operation stay with each airline (own certificate, own staff).
+    const m = headAt(airline, d) ?? (GROUP_DEPARTMENTS.has(d) ? headAt(parent, d) : undefined);
+    if (m) out[d] = m;
+  }
+  return out;
 }
 
 /** A manager's yearly salary in USD of the day (hub country's wage level, prices of the year). */
-export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, time: SimTime) => m.salaryUsd * wageFactor(world, hubCountry(world, airline)) * priceLevelAt(time);
+export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, time: SimTime) => m.salaryUsd * (1 + POSTS.pay * (m.posts ?? 0)) * wageFactor(world, hubCountry(world, airline)) * priceLevelAt(time);
 
 export type ManagerError = 'candidateUnknown' | 'noManager' | 'proposalUnknown' | 'adviceOnly' | 'delegationInvalid' | 'searchRunning';
 
@@ -325,6 +334,7 @@ export function hireManager(state: GameState, world: EngineWorld, airlineId: str
   noteCareer(mg.heads[c.dept]!, state.time, 'hired', { dept: c.dept });
   mg.alumni = mg.alumni?.filter((a) => a.id !== c.id);
   delete mg.left?.[c.dept];
+  tidyPosts(mg);
   newHeadFromOutside(state, airline, c.dept, old, c.skill);
   mg.candidates = mg.candidates.filter((x) => x.id !== candidateId);
   postMessage(state, { airlineId, kind: 'managerHired', level: 'info', params: { name: c.name, dept: c.dept, skill: c.skill } });
@@ -341,6 +351,7 @@ export function fireManager(state: GameState, world: EngineWorld, airlineId: str
   // Someone who only stood in goes back to the team; otherwise the deputy steps up.
   if (m.acting) stepBack(airline, dept, m);
   else stepUp(state, airline, dept);
+  tidyPosts(airline.mgmt!);
   return null;
 }
 
@@ -350,7 +361,7 @@ export function setDelegation(state: GameState, airlineId: string, dept: Departm
   if (limit !== undefined && !(limit in AUTHORITY_SHARE)) return 'delegationInvalid';
   airline.mgmt!.delegation[dept] = level;
   if (limit !== undefined) (airline.mgmt!.limits ??= {})[dept] = limit;
-  if (dept === 'hr' && airline.crew) airline.crew.auto = level === 'auto' || level === 'limits';
+  if (dept === 'flightops' && airline.crew) airline.crew.auto = plansAlone(level);
   // Waiting proposals follow the new level (advice can't be approved; nothing waits when the head decides alone).
   for (const p of airline.mgmt!.proposals) if (p.dept === dept) p.advice = level === 'advise';
   return null;
@@ -360,21 +371,21 @@ export function setDelegation(state: GameState, airlineId: string, dept: Departm
 
 /** Technical failures happen this much more or less often (a good head of maintenance: reliability engineering). */
 export function reliabilityFactor(airline: Airline | undefined, wide: boolean): number {
-  const m = airline?.mgmt?.heads.maintenance;
+  const m = headAt(airline, 'maintenance');
   if (!m) return 1;
   return (1.1 - 0.05 * m.skill - (m.specialty === (wide ? 'widebody' : 'narrowbody') ? 0.03 : 0)) * leant(airline, 'maintenance', 1, { reliable: LEAN.reliableFailures, lean: LEAN.leanFailures }) * (1 + ((m.team ?? 1) - 1) * 0.35);
 }
 
 /** Candidates the job market offers (a good head of HR finds more). */
 export function recruitingFactor(airline: Airline | undefined): number {
-  const m = airline?.mgmt?.heads.hr;
+  const m = headAt(airline, 'hr');
   if (!m) return 1;
   return 0.9 + 0.05 * m.skill + (m.specialty === 'recruiting' ? 0.05 : 0) - ((m.team ?? 1) - 1) * 0.3;
 }
 
 /** Lease extensions at this share of the market rent (a good head of fleet negotiates). */
 export function leaseRentFactor(airline: Airline | undefined): number {
-  const m = airline?.mgmt?.heads.fleet;
+  const m = headAt(airline, 'fleet');
   if (!m) return 1;
   return 1.04 - 0.02 * m.skill - (m.specialty === 'leasing' ? 0.01 : 0);
 }
@@ -1910,10 +1921,10 @@ function maintenanceReview(state: GameState, world: EngineWorld, airline: Airlin
 // ─── HR: crew plans and wage offers ─────────────────────────────────────────────
 
 function hrReview(state: GameState, world: EngineWorld, airline: Airline): void {
-  if (airline.mgmt!.delegation.hr === 'auto' || airline.mgmt!.delegation.hr === 'limits') return; // crews.ts plans every Monday
+  if (plansAlone(airline.mgmt!.delegation.flightops)) return; // crews.ts plans every Monday
   const short = crewShortfall(state, world, airline.id);
   if (short.pilots + short.cabin <= 0) return;
-  propose(state, world, airline, 'hr', {
+  propose(state, world, airline, 'flightops', {
     kind: 'crewPlan',
     target: 'crewPlan',
     params: { pilots: short.pilots, cabin: short.cabin },
@@ -1988,10 +1999,20 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     mg.delegation.cargo ??= 'approve';
     mg.delegation.charter ??= 'approve';
     mg.delegation.finance ??= 'approve';
+    if (!mg.delegation.flightops) {
+      // Flight operations and safety (2026-12-24): crew planning moves from HR to the new department, with its directions.
+      mg.delegation.flightops = mg.delegation.hr;
+      mg.delegation.safety ??= 'limits';
+      for (const list of [mg.directions, mg.objections]) {
+        const d = list?.hr;
+        if (d && (d.to === 'reserve' || d.to === 'slim')) { list!.flightops = d; delete list!.hr; }
+      }
+      if (airline.crew && plansAlone(mg.delegation.flightops)) airline.crew.auto = true;
+    }
     // Delegation of authority (2026-12-19): departments that waited for every OK now decide within limits.
     if ((mg.authorityV ?? 0) < 1) {
       for (const d of DEPARTMENTS) if (mg.delegation[d] === 'approve') mg.delegation[d] = 'limits';
-      if (airline.crew && mg.delegation.hr === 'limits') airline.crew.auto = true;
+      if (airline.crew && mg.delegation.flightops === 'limits') airline.crew.auto = true;
       mg.authorityV = 1;
     }
     actedToday = proposedToday = 0;
@@ -2007,6 +2028,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     finishSearches(state, world, airline);
     careersDailyStep(state, world, airline);
     teamsDailyStep(state, world, airline);
+    postsDailyStep(state, airline);
     const h = headsOf(state, airline);
     // Each regular task leaves a line in the department's work list: when, and what came of it (2026-12-24).
     const job = (id: string, run: () => number | void) => {
@@ -2024,11 +2046,11 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
       job('charter', () => charterReview(state, world, airline));
       job('cargoBids', () => charterReview(state, world, airline, true));
-      if (h.hr) {
+      if (h.flightops) {
         job('crewPlan', () => hrReview(state, world, airline));
-        job('surplus', () => crewSurplusReview(state, world, airline, hr!));
         job('standby', () => standbyReview(state, world, airline));
       }
+      if (h.hr) job('surplus', () => crewSurplusReview(state, world, airline, hr!));
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
     if (day === 5 && (network ?? revenue)) job('model', () => modelReview(state, world, airline, (network ?? revenue)!));
@@ -2055,6 +2077,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       job('spares', () => spareReview(state, world, airline));
       job('buffers', () => bufferReview(state, world, airline, operations));
     }
+    // Safety and flight operations (2026-12-24).
+    if (date.getUTCDay() === 2 && h.safety) job('findings', () => auditReview(state, world, airline));
+    if (day === 16 && date.getUTCMonth() % 3 === 0 && h.safety) job('measures', () => measureReview(state, world, airline, h.safety!));
+    if (day === 17 && date.getUTCMonth() % 3 === 1 && h.flightops) job('flying', () => flyingReview(state, world, airline, h.flightops!));
     if (day === 14 && hr) {
       job('pay', () => extraPayReview(state, world, airline));
       if (date.getUTCMonth() === 8) job('seasonalCrew', () => seasonalCrewReview(state, world, airline));

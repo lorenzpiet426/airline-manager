@@ -4748,3 +4748,10 @@ button.short-row__line:hover {
   gap: 12px 24px;
   margin-block: 8px;
 }
+
+/* Safety measures and shared posts (2026-12-24) */
+.safety-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.safety-list li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.safety-list li > span:first-child { flex: 1 1 260px; }
+.posts { margin: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.safety-factors .dbars__label { white-space: normal; overflow: visible; }

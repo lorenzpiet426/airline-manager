@@ -24,7 +24,7 @@ const KINDS: Partial<Record<StopKind, string[]>> = {
 };
 /** Warnings that are part of daily operations: ops control covers technical failures, and a strike's cancellations
  * follow its announcement (which stops the game itself); the meeting is its own stop. */
-const ROUTINE = new Set(['failure', 'strikeCancellations', 'managementMeeting']);
+const ROUTINE = new Set(['failure', 'safetyEvent', 'strikeCancellations', 'managementMeeting']);
 /** A tender that closes within this many days without a bid. */
 const DEADLINE_DAYS = 3;
 /** A lease that ends within this many days. */

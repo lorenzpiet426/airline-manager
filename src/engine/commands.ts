@@ -1,5 +1,8 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { shareAllPosts, sharePost, type PostError } from './posts';
+import { closeFindings, startEfficientFlying, startMeasure, type SafetyError } from './safety';
+import type { SafetyMeasure } from '../data/safety';
 import type { TeamSize, TeamTraining } from '../data/teams';
 import { confirmHead, setTeam, trainDeputy, type TeamError } from './teams';
 import { answerHead, moveHead, promoteHead, trainHead, type CareerError, type HeadAnswer } from './careers';
@@ -799,7 +802,13 @@ export interface DropPlannedRoute {
   airlineId: string;
   payload: { aircraftId: string; destinationId: string };
 }
-export type Command = CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+/** Shared posts, safety and flight operations (2026-12-24). holder null = give the post up; auto = fill all open ones. */
+export interface SharePost { type: 'SharePost'; airlineId: string; payload: { post: Department; holder: Department | null } | { auto: true } }
+export interface StartSafetyMeasure { type: 'SafetyMeasure'; airlineId: string; payload: { measure: SafetyMeasure } }
+export interface CloseFindings { type: 'CloseFindings'; airlineId: string; payload: Record<string, never> }
+export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: string; payload: Record<string, never> }
+
+export type Command = SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -811,6 +820,8 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | 'noSeasonPlan'
+  | PostError
+  | SafetyError
   | BudgetError
   | DirectionError
   | CareerError
@@ -1390,7 +1401,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
               : command.type === 'SetCrewPay'
                 ? setCrewPay(state, command.airlineId, command.payload.station, command.payload.pay)
                 : ((airline.crew!.auto = command.payload.auto),
-                  airline.mgmt && (airline.mgmt.delegation.hr = command.payload.auto ? 'auto' : 'approve'),
+                  airline.mgmt && (airline.mgmt.delegation.flightops = command.payload.auto ? 'auto' : 'approve'),
                   command.payload.auto && planCrew(state, world, command.airlineId),
                   null);
       return error ? fail(error) : { ok: true };
@@ -1445,6 +1456,25 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       recheckInbox(state, world, airline);
       return { ok: true };
     }
+    case 'SharePost':
+    case 'SafetyMeasure':
+    case 'CloseFindings':
+    case 'EfficientFlying': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      ensureMgmt(state, world);
+      const error =
+        command.type === 'SharePost'
+          ? 'auto' in command.payload
+            ? (shareAllPosts(state, airline), null)
+            : sharePost(state, airline, command.payload.post, command.payload.holder)
+          : command.type === 'SafetyMeasure'
+            ? startMeasure(state, airline, command.payload.measure)
+            : command.type === 'CloseFindings'
+              ? closeFindings(state, airline)
+              : startEfficientFlying(state, airline);
+      return error ? fail(error) : { ok: true };
+    }
     case 'HireManager':
     case 'Headhunt':
     case 'FireManager':
@@ -1467,7 +1497,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
             ? fireManager(state, world, command.airlineId, command.payload.dept)
             : command.type === 'SetDelegation'
               ? (setDelegation(state, command.airlineId, command.payload.dept, command.payload.level, command.payload.limit) ??
-                (command.payload.dept === 'hr' && (command.payload.level === 'auto' || command.payload.level === 'limits') && airline.crew ? (planCrew(state, world, command.airlineId), null) : null))
+                (command.payload.dept === 'flightops' && (command.payload.level === 'auto' || command.payload.level === 'limits') && airline.crew ? (planCrew(state, world, command.airlineId), null) : null))
               : declineProposal(state, command.airlineId, command.payload.id);
       return error ? fail(error) : { ok: true };
     }

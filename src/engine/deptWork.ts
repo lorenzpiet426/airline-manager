@@ -131,7 +131,7 @@ export function standbyReview(state: GameState, world: EngineWorld, airline: Air
     if (n < 2 || state.time - (seen[`standby|${key}`] ?? -Infinity) < 56 * DAY) continue;
     seen[`standby|${key}`] = state.time;
     const [station, family] = key.split('|') as [string, string];
-    propose(state, world, airline, 'hr', {
+    propose(state, world, airline, 'flightops', {
       kind: 'standby',
       target: `standby|${key}`,
       params: { airport: world.airportById.get(station)?.iata ?? station, family, from: have, to: have + 1, lost: n },
@@ -279,6 +279,7 @@ export function dailyWork(state: GameState, world: EngineWorld, airline: Airline
     case 'checks': return fleet.filter((a) => a.maint?.plan).length;
     case 'arrivalCabin': return fleet.filter((a) => a.status === 'delivering').length;
     case 'aircraftAsked': return fleet.filter((a) => a.status === 'delivering' && a.plan).length;
+    case 'reports': return (airline.safety?.log ?? []).filter((x) => state.time - x.at < 365 * DAY).length;
     case 'crewPlan': return Object.values(airline.crew?.stations ?? {}).reduce((n, s) => n + s.pipeline.reduce((k, b) => k + b.count, 0), 0);
     case 'wages': return Object.values(airline.labour ?? {}).filter((a) => a.talks).length;
     default: return null;

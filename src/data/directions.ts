@@ -12,7 +12,9 @@ export type Direction =
   | 'reliable' | 'lean'
   | 'punctual' | 'thrifty'
   | 'reserve' | 'slim'
-  | 'safety' | 'invest';
+  | 'safety' | 'invest'
+  | 'generous' | 'firm'
+  | 'vigilant' | 'minimum';
 
 export const DIRECTIONS: Readonly<Record<Department, readonly Direction[]>> = {
   network: ['grow', 'profit', 'hub'],
@@ -23,15 +25,17 @@ export const DIRECTIONS: Readonly<Record<Department, readonly Direction[]>> = {
   product: ['premium', 'save'],
   maintenance: ['reliable', 'lean'],
   operations: ['punctual', 'thrifty'],
-  hr: ['reserve', 'slim'],
+  flightops: ['reserve', 'slim'],
+  hr: ['generous', 'firm'],
+  safety: ['vigilant', 'minimum'],
   finance: ['safety', 'invest'],
 };
 
 /** Directions that pull against the department's own yearly goal (data/budget.ts): the goal is eased by one step. */
-export const AGAINST_GOAL: ReadonlySet<string> = new Set(['network|grow', 'revenue|fill', 'cargo|volume', 'fleet|young', 'product|save', 'maintenance|reliable', 'operations|thrifty', 'hr|reserve']);
+export const AGAINST_GOAL: ReadonlySet<string> = new Set(['network|grow', 'revenue|fill', 'cargo|volume', 'fleet|young', 'product|save', 'maintenance|reliable', 'operations|thrifty', 'flightops|reserve', 'hr|generous', 'safety|minimum']);
 
 /** The figure that shows whether a direction works. */
-export type WatchKind = 'pax' | 'routeMargin' | 'transfer' | 'load' | 'rask' | 'charter' | 'cargoT' | 'cargoRate' | 'fleetAge' | 'aircraftCost' | 'brand' | 'onTime' | 'maintPerHour' | 'handling' | 'crewPerHour' | 'disruption' | 'cashMonths';
+export type WatchKind = 'pax' | 'routeMargin' | 'transfer' | 'load' | 'rask' | 'charter' | 'cargoT' | 'cargoRate' | 'fleetAge' | 'aircraftCost' | 'brand' | 'onTime' | 'maintPerHour' | 'handling' | 'crewPerHour' | 'disruption' | 'cashMonths' | 'safety' | 'crewMood';
 export const WATCH: Readonly<Record<string, { kind: WatchKind; up: boolean }>> = {
   'network|grow': { kind: 'pax', up: true },
   'network|profit': { kind: 'routeMargin', up: true },
@@ -50,8 +54,12 @@ export const WATCH: Readonly<Record<string, { kind: WatchKind; up: boolean }>> =
   'maintenance|lean': { kind: 'maintPerHour', up: false },
   'operations|punctual': { kind: 'onTime', up: true },
   'operations|thrifty': { kind: 'handling', up: false },
-  'hr|reserve': { kind: 'disruption', up: false },
-  'hr|slim': { kind: 'crewPerHour', up: false },
+  'flightops|reserve': { kind: 'disruption', up: false },
+  'flightops|slim': { kind: 'crewPerHour', up: false },
+  'hr|generous': { kind: 'crewMood', up: true },
+  'hr|firm': { kind: 'crewPerHour', up: false },
+  'safety|vigilant': { kind: 'safety', up: true },
+  'safety|minimum': { kind: 'safety', up: true },
   'finance|safety': { kind: 'cashMonths', up: true },
   'finance|invest': { kind: 'cashMonths', up: false },
 };
@@ -86,7 +94,9 @@ export const LEAN = {
   reliableFailures: 0.82, reliableCost: 1.06, leanFailures: 1.2, leanCost: 0.95,
   /** Operations: ground staff and buffers: airline-caused delays, handling cost, minutes until a swap. */
   punctualDelays: 0.8, punctualCost: 1.05, thriftyDelays: 1.18, thriftyCost: 0.96, swapMin: 25,
-  /** HR: crew reserve added (or cut) on top of the usual 6 %. */
+  /** HR: what the head offers the unions against their own guess (points of pay), and the crews' mood a month. */
+  generousOffer: 0.004, firmOffer: -0.004, generousMood: 0.03, firmMood: -0.03,
+  /** Flight operations: crew reserve added (or cut) on top of the usual 6 %. */
   reserve: 0.04, slim: -0.03,
   /** Finance: months of costs kept (factor on the treasury's limits and on the reserve kept when buying aircraft). */
   safety: 1.6, invest: 0.65,

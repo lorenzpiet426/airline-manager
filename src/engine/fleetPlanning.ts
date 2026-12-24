@@ -1534,9 +1534,9 @@ export function aircraftParts(state: GameState, world: EngineWorld, airline: Air
   // HR: pilots of the family at the station, those flying now, and what this aircraft adds.
   const { family, have, needed } = pilotsForOneMore(state, airline, o.type.id, plan.station, need.old?.typeId);
   const ready = MONTHS(Math.max(o.arrival, state.time + (HIRE_WEEKS + TYPE_RATING_WEEKS) * 7 * DAY));
-  if (!needed) parts.push(part('hr', 'crewsThere', { family }));
-  else if (!have) parts.push(part('hr', 'newFamily', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, cost: Math.round(needed * TYPE_RATING_USD * priceLevelAt(state.time)), ready }));
-  else parts.push(part('hr', 'hire', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, ready }));
+  if (!needed) parts.push(part('flightops', 'crewsThere', { family }));
+  else if (!have) parts.push(part('flightops', 'newFamily', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, cost: Math.round(needed * TYPE_RATING_USD * priceLevelAt(state.time)), ready }));
+  else parts.push(part('flightops', 'hire', { family, pilots: needed, weeks: HIRE_WEEKS + TYPE_RATING_WEEKS, ready }));
   return parts;
 }
 

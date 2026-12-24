@@ -49,6 +49,8 @@ import { convert, money } from "./money";
 import { priceLevelAt } from "./era";
 import { random } from "./rng";
 import { addExperience } from "./reputation";
+import { SAFETY } from "../data/safety";
+import { rollDamage } from "./safety";
 import { aogCancels, busyIntervals, grounded, pairBlocks, pairDepartureUtc, pairsOfAircraft, datedPairsOfAircraft } from "./schedule";
 import type {
   Aircraft,
@@ -764,6 +766,13 @@ function rollFailure(state: GameState, world: EngineWorld, a: Aircraft): void {
     if (dep !== null && dep >= state.time) departures.push(dep);
   }
   if (!departures.length) return;
+  // Damage on the ground, a hard landing, a bird … (2026-12-24, engine/safety.ts).
+  const hit = rollDamage(state, a, departures);
+  if (hit) {
+    m.aog = { from: hit.from, until: hit.from + hit.hours * 60, hours: hit.hours, cause: hit.cause };
+    schedule(state, { at: hit.from, kind: "failure", aircraftId: a.id });
+    return;
+  }
   const type = getAircraftType(a.typeId);
   const p = PROGRAMME[type.category];
   // How far into its check cycle the aircraft is (0 = just checked, 1 = due).
@@ -836,7 +845,7 @@ export function failureStarts(
         eur +=
           people *
           (careEur(aog.hours) +
-            (covered && aog.from >= EU261_FROM
+            (covered && aog.from >= EU261_FROM && !(aog.cause && SAFETY.natural.has(aog.cause))
               ? CLAIM_SHARE * eu261Eur(route.distanceKm)
               : 0)) *
           level;
@@ -845,7 +854,7 @@ export function failureStarts(
   }
   const repairUsd =
     Math.round(
-      (REPAIR_USD[type.category] * (1 + aog.hours / 24) * level) / 100,
+      (REPAIR_USD[type.category] * (aog.cause ? SAFETY.events[aog.cause].repair : 1) * (1 + aog.hours / 24) * level) / 100,
     ) * 100;
   const repair = -book(
     state,
@@ -872,6 +881,8 @@ export function failureStarts(
     addExperience(rep, {
       Y: { pax, product: 0, age: 0, value: 0, crowd: 0, disruption: -40 * pax },
     });
+  if (aog.cause && airline.safety)
+    airline.safety.log = [...airline.safety.log, { at: aog.from, kind: aog.cause, registration: a.registration, hours: aog.hours }].slice(-SAFETY.log);
   if (cover)
     postMessage(state, {
       airlineId: a.airlineId,
@@ -884,9 +895,10 @@ export function failureStarts(
     });
   postMessage(state, {
     airlineId: a.airlineId,
-    kind: "failure",
+    kind: aog.cause ? "safetyEvent" : "failure",
     level: "warning",
     params: {
+      ...(aog.cause ? { cause: aog.cause } : {}),
       registration: a.registration,
       hours: aog.hours,
       until: aog.until,

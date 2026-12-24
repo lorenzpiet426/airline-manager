@@ -486,7 +486,18 @@
       "acting": "{{name}} (deputy, {{stars}} stars) now runs {{deptName}} for the time being. Confirm them or hire someone.",
       "confirmed": "{{name}} is now head of {{deptName}} for good.",
       "deputyLeft": "{{name}}, deputy in {{deptName}}, has left for a job elsewhere."
-    }
+    },
+    "safetyEvent_one": "{{registration}}: {{what}}. Nobody was hurt. Grounded for about {{hours}} hours (until {{date}}), {{count}} flight cancelled, {{pax}} passengers affected; repair and compensation {{amount}}.",
+    "safetyEvent_other": "{{registration}}: {{what}}. Nobody was hurt. Grounded for about {{hours}} hours (until {{date}}), {{count}} flights cancelled, {{pax}} passengers affected; repair and compensation {{amount}}.",
+    "safetyAudit_one": "The aviation authority’s yearly audit found {{count}} thing to fix by {{date}} (Management → Safety and compliance).",
+    "safetyAudit_other": "The aviation authority’s yearly audit found {{count}} things to fix by {{date}} (Management → Safety and compliance).",
+    "safetyAuditClean": "The aviation authority’s yearly audit found nothing to fix.",
+    "auditLate_one": "{{count}} audit finding wasn’t closed in time: the authority had it fixed by outside experts at a much higher cost.",
+    "auditLate_other": "{{count}} audit findings weren’t closed in time: the authority had them fixed by outside experts at a much higher cost.",
+    "postsOutgrown_one": "With {{aircraft}} aircraft the airline is too big for one person to run so many departments: {{count}} needs its own head by {{date}}.",
+    "postsOutgrown_other": "With {{aircraft}} aircraft the airline is too big for one person to run so many departments: {{count}} need their own head by {{date}}.",
+    "postsEnded_one": "{{count}} shared department now has no head.",
+    "postsEnded_other": "{{count}} shared departments now have no head."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -916,7 +927,14 @@
     "departmentTaken": "That department has a head already.",
     "onlyActing": "They are only standing in. Make them head first.",
     "teamInvalid": "This department has no team.",
-    "notActing": "This department already has a permanent head."
+    "notActing": "This department already has a permanent head.",
+    "chiefIndependent": "The head of safety stays independent.",
+    "postNotShareable": "These two jobs can’t be done by one person. Safety always needs its own head.",
+    "postTaken": "This department already has a head, or nobody shares it.",
+    "postsFull": "This head can’t take on another department at an airline of this size.",
+    "measureInvalid": "Unknown measure.",
+    "measureRunning": "This is already running.",
+    "noFindings": "There are no open findings."
   },
   "fleet": {
     "title": "Fleet",
@@ -1739,7 +1757,9 @@
       "operations": "Operations control (OCC)",
       "product": "Product (cabins)",
       "cargo": "Cargo",
-      "finance": "Finance"
+      "finance": "Finance",
+      "flightops": "Flight operations",
+      "safety": "Safety and compliance"
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours. Also asks for slots for full routes before each season's allocation, warns about slots used too little, and each quarter looks at alliances and codeshares.",
@@ -1747,14 +1767,16 @@
       "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices. Each quarter also checks whether an own frequent-flyer programme would pay.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
-      "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign. Also sees that enough crews are on standby, raises extra pay where people are missing and plans summer contracts.",
+      "hr": "Negotiates with the unions and looks after pay, contracts and numbers of staff. A good head finds more recruits and guesses better where a union will sign.",
       "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once. Each month also checks the gates at the hub and bases: more contact gates where many flights board by bus, or giving back gates no longer needed. Also keeps spare aircraft for larger fleets, gives flights that are always late more time on the ground.",
       "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly. Plans the cabin before an aircraft is ordered, so it arrives ready.",
       "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report.",
-      "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend. Writes a monthly cost report and says when the airline is ready for the stock market."
+      "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend. Writes a monthly cost report and says when the airline is ready for the stock market.",
+      "flightops": "Led by the [[chiefPilot|chief pilot]]: plans the crews (hiring, upgrades, type ratings, standby) and how the aircraft are flown.",
+      "safety": "Keeps aircraft and people safe: reports, audits, training. Answers only to you, so no other department can push safety aside."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
-    "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
+    "noHeadHr": "No head: the HR staff make simple wage offers. A head negotiates better and finds more recruits.",
     "effect": {
       "maintenance": "Technical failures {{value}}",
       "hr": "Recruits from the job market {{value}}",
@@ -1805,7 +1827,9 @@
       "pharma": "pharma and perishables",
       "ecommerce": "e-commerce",
       "treasury": "treasury",
-      "capitalMarkets": "capital markets"
+      "capitalMarkets": "capital markets",
+      "audits": "audits",
+      "training": "training"
     },
     "size": {
       "narrow": "narrow-body",
@@ -1936,7 +1960,11 @@
       "payDown": "Extra pay for crews at {{airport}} back from {{from}} to {{to}} % of the agreement: nobody is missing any more.",
       "seasonalCrew": "Summer contracts for {{to}} % of the crews (now {{from}} %): the winter timetable has {{drop}} % less flying, so fewer people are paid while they aren't needed.",
       "hushkit": "Hush kit for {{registration}} ({{type}}): {{amount}}, {{days}} days in the shop. A noise ban will otherwise keep it out of airports it flies to.",
-      "financeIpo": "Go public: sell {{share}} % of the airline on the stock market for about {{amount}}. That is money we never pay back, but shareholders will expect profits."
+      "financeIpo": "Go public: sell {{share}} % of the airline on the stock market for about {{amount}}. That is money we never pay back, but shareholders will expect profits.",
+      "closeFindings_one": "Close {{count}} finding of the authority’s audit: {{amount}}. Due by {{date}}; later it gets dearer and hurts the safety level.",
+      "closeFindings_other": "Close {{count}} findings of the authority’s audit: {{amount}}. Due by {{date}}; later it gets dearer and hurts the safety level.",
+      "safetyMeasure": "{{name}} for two years, {{amount}}: {{does}} (safety level now {{level}}, about +{{points}})",
+      "efficientFlying": "Fly to save fuel: software and training for {{amount}}, then about {{pct}} % less fuel (one-engine taxiing, gliding descents, less extra fuel)."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2125,8 +2153,10 @@
         "product": "Decides alone: cabin refits with the next heavy check; service changes up to the limit.",
         "maintenance": "Decides alone: planning checks within the maintenance programme.",
         "operations": "Decides alone: everything on the day (ops control).",
-        "hr": "Decides alone: crew planning, hiring and training within the plan.",
-        "finance": "Decides alone: hedging within the policy, permits, repaying expensive loans early."
+        "hr": "Decides alone: extra pay and summer contracts up to the limit.",
+        "finance": "Decides alone: hedging within the policy, permits, repaying expensive loans early.",
+        "flightops": "Decides alone: crew planning, hiring, training and standby crews.",
+        "safety": "Decides alone: closing the findings of an audit."
       },
       "ceo": {
         "network": "Comes to you: new routes, closing routes, new bases, freighter routes.",
@@ -2138,7 +2168,9 @@
         "maintenance": "Comes to you: building a hangar.",
         "operations": "Comes to you: nothing; ops control decides on the day.",
         "hr": "Comes to you: wage offers to the unions.",
-        "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends, going public."
+        "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends, going public.",
+        "flightops": "Comes to you: a new way of flying that needs an investment above the limit.",
+        "safety": "Comes to you: safety programmes above the limit."
       }
     },
     "brandPart": {
@@ -2149,7 +2181,11 @@
       "disruption": "delays and cancellations",
       "ground": "at the airport"
     },
-    "dropRest": "Drop the rest"
+    "dropRest": "Drop the rest",
+    "noHeadOf": {
+      "flightops": "No head: crew planners do the basic plan, nobody looks for better ways.",
+      "safety": "No head: an outside consultant does the legal minimum. The safety level sinks, and audits find more."
+    }
   },
   "board": {
     "title": "Departures today",
@@ -2832,7 +2868,10 @@
       "agenda_quarterly_one": "Quarterly meeting of {{date}}: {{count}} decision for you.",
       "agenda_quarterly_other": "Quarterly meeting of {{date}}: {{count}} decisions for you.",
       "agenda_extra_one": "Extraordinary meeting of {{date}}: {{count}} decision for you.",
-      "agenda_extra_other": "Extraordinary meeting of {{date}}: {{count}} decisions for you."
+      "agenda_extra_other": "Extraordinary meeting of {{date}}: {{count}} decisions for you.",
+      "auditFindings_one": "{{count}} audit finding to close within {{days}} days.",
+      "auditFindings_other": "{{count}} audit findings to close within {{days}} days.",
+      "postsOutgrown": "The airline has outgrown shared posts: hire heads within {{days}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -4382,7 +4421,11 @@
       "morePilots": "we fly the {{family}} family, but need {{count}} more pilots: hiring and training take about 13 weeks",
       "cashFine": "leaves cash for {{months}} months of costs",
       "cashLow": "leaves cash for only {{months}} months of costs",
-      "cashTooLow": "would leave cash for only {{months}} months of costs: too little"
+      "cashTooLow": "would leave cash for only {{months}} months of costs: too little",
+      "safetyNewType": "a type nobody here has flown: the first year needs extra care",
+      "safetyFindings": "{{count}} audit findings are still open: close them before growing",
+      "safetyBetter": "it makes flying safer",
+      "safetyHurry": "shorter turnarounds mean more damage on the ground"
     },
     "item": {
       "charter": {
@@ -4432,11 +4475,10 @@
         "quiet": "no flights last month yet"
       },
       "hr": {
-        "noHead": "no head: the HR staff plan crews",
-        "crewsShort": "{{count}} crew members short today",
+        "noHead": "no head: the HR staff make simple wage offers",
         "talks_one": "wage talks with {{count}} union",
         "talks_other": "wage talks with {{count}} unions",
-        "fine": "crews and unions are fine"
+        "fine": "the unions are quiet"
       },
       "cargo": {
         "noHead": "no head: {{name}} sells the freight space for a commission",
@@ -4449,6 +4491,19 @@
         "cash": "cash covers {{months}} months of costs",
         "cashLow": "cash covers only {{months}} months of costs",
         "quiet": "no costs yet"
+      },
+      "flightops": {
+        "noHead": "no head: crew planners do the basic plan",
+        "hrCovers": "no chief pilot: the head of HR plans the crews",
+        "crewsShort": "{{count}} crew members short today",
+        "fine": "enough crews for the timetable"
+      },
+      "safety": {
+        "noHead": "no head: a consultant does the legal minimum",
+        "findings_one": "{{count}} audit finding still open",
+        "findings_other": "{{count}} audit findings still open",
+        "level_one": "safety level {{level}} of 100, {{count}} aircraft damaged last month",
+        "level_other": "safety level {{level}} of 100, {{count}} aircraft damaged last month"
       }
     },
     "plan": {
@@ -4483,15 +4538,7 @@
         "newLayout": "arrives in a new standard cabin “{{name}}” ({{cabin}}), chosen for what it will fly and fitted free before delivery"
       },
       "hr": {
-        "crewsThere": "pilots of the {{family}} family are there",
-        "hire_one": "hires {{count}} more {{family}} pilot, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
-        "hire_other": "hires {{count}} more {{family}} pilots, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
-        "newFamily_one": "a new pilot family ({{family}}): {{count}} pilot to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
-        "newFamily_other": "a new pilot family ({{family}}): {{count}} pilots to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
-        "modelCrew": "crew pay {{pay}} %, flying hours per crew member {{hours}} %: expect hard wage talks",
-        "seasonCrews": "crews are there for the season",
-        "seasonCrewsShort_one": "{{count}} crew member short when the season starts: HR hires or books agency crews",
-        "seasonCrewsShort_other": "{{count}} crew members short when the season starts: HR hires or books agency crews"
+        "modelCrew": "crew pay {{pay}} %, flying hours per crew member {{hours}} %: expect hard wage talks"
       },
       "fleet": {
         "stationed": "leases a {{type}} ({{seats}} seats) stationed at {{airport}}",
@@ -4500,6 +4547,16 @@
       "maintenance": {
         "seasonChecks_one": "{{count}} heavy check falls in the season",
         "seasonChecks_other": "{{count}} heavy checks fall in the season"
+      },
+      "flightops": {
+        "crewsThere": "pilots of the {{family}} family are there",
+        "hire_one": "hires {{count}} more {{family}} pilot, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
+        "hire_other": "hires {{count}} more {{family}} pilots, ready by {{ready}} (≈ {{weeks}} weeks with type rating)",
+        "newFamily_one": "a new pilot family ({{family}}): {{count}} pilot to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
+        "newFamily_other": "a new pilot family ({{family}}): {{count}} pilots to hire and train, ≈ {{cost}} for type ratings, ready by {{ready}}",
+        "seasonCrews": "crews are there for the season",
+        "seasonCrewsShort_one": "{{count}} crew member short when the season starts: we hire or book agency crews",
+        "seasonCrewsShort_other": "{{count}} crew members short when the season starts: we hire or book agency crews"
       }
     }
   },
@@ -5743,6 +5800,21 @@
         "name": "Head office",
         "short": "The people who plan and run the airline from desks: planners, analysts, engineers, controllers.",
         "real": "A mid-size European airline has a few hundred of them; an operations control centre alone needs 40 to 80 people to work around the clock."
+      },
+      "chiefPilot": {
+        "name": "Chief pilot",
+        "short": "The head of flight operations: responsible for pilots, their training and how the aircraft are flown.",
+        "real": "Usually an active captain who still flies. The authority has to accept the person, and an airline without one may not fly."
+      },
+      "safetyLevel": {
+        "name": "Safety level",
+        "short": "How well the airline prevents mistakes, from 0 to 100 (made for this game; most airlines are near 70).",
+        "real": "Real airlines run a safety management system: staff report near misses without fear, the data show risks early, and the authority audits it regularly. Vehicles and loaders damage far more aircraft than anything in flight."
+      },
+      "sharedPosts": {
+        "name": "Shared posts",
+        "short": "One person runs several departments at a small airline: up to 4 extra with 5 aircraft, 2 with 10, 1 with 25.",
+        "real": "European rules let one person hold several posts if the size and kind of the operation allow it; whoever audits must stay independent."
       }
     },
     "screen": {
@@ -5782,7 +5854,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]].",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]]. A small airline can let one head run several departments ([[sharedPosts]]); safety always has its own ([[safetyLevel]]).",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6602,8 +6674,10 @@
       "onTime": "On time (within 15 min)",
       "crew": "Crew costs",
       "perBlockHour": "Crew cost per block hour",
-      "interest": "Interest and hedging"
-    }
+      "interest": "Interest and hedging",
+      "crewShare": "Crew costs (share of revenue)"
+    },
+    "noHeadSafety": "no head: only the legal minimum"
   },
   "charts": {
     "whereMoney": "Where the money went",
@@ -6946,7 +7020,7 @@
       "order": "factory airbus boeing delivery future options",
       "maintenance": "checks hangar repair technical A-check C-check",
       "crews": "pilots cabin crew hire training union strike wages salaries standby",
-      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning direction priorities strategy raise salary personality career promotion course retirement",
+      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning direction priorities strategy raise salary personality career promotion course retirement safety audit findings chief pilot flight operations shared posts",
       "livery": "paint colours tail logo design",
       "business": "low-cost network leisure regional levers bags fees strategy",
       "cabins": "seats layout business class economy refit seat map",
@@ -7115,16 +7189,6 @@
           "fewerHours": "We flew {{hours}} % fewer hours, but much of the cost stays the same."
         }
       },
-      "hr": {
-        "first": "Crews cost {{per}} per flight hour. We employ {{staff}} pilots and cabin crew.",
-        "same": "Crews cost {{per}} per flight hour, about as before. We employ {{staff}} pilots and cabin crew.",
-        "up": "Crews cost {{per}} per flight hour, {{change}} % more than before. We employ {{staff}} pilots and cabin crew.",
-        "down": "Crews cost {{per}} per flight hour, {{change}} % less than before. We employ {{staff}} pilots and cabin crew.",
-        "cause": {
-          "moreHours": "We flew {{hours}} % more hours, so fixed costs are spread more thinly.",
-          "fewerHours": "We flew {{hours}} % fewer hours, but much of the cost stays the same."
-        }
-      },
       "cargo": {
         "first": "Freight brought in {{revenue}} ({{share}} % of revenue).",
         "up": "Freight brought in {{revenue}}, {{change}} % more than before ({{share}} % of revenue).",
@@ -7134,6 +7198,34 @@
         "first": "Charter and wet leases brought in {{revenue}} ({{share}} % of revenue).",
         "up": "Charter and wet leases brought in {{revenue}}, {{change}} % more than before ({{share}} % of revenue).",
         "down": "Charter and wet leases brought in {{revenue}}, {{change}} % less than before ({{share}} % of revenue)."
+      },
+      "flightops": {
+        "first": "Crews cost {{per}} per flight hour. We employ {{staff}} pilots and cabin crew.",
+        "same": "Crews cost {{per}} per flight hour, about as before. We employ {{staff}} pilots and cabin crew.",
+        "up": "Crews cost {{per}} per flight hour, {{change}} % more than before. We employ {{staff}} pilots and cabin crew.",
+        "down": "Crews cost {{per}} per flight hour, {{change}} % less than before. We employ {{staff}} pilots and cabin crew.",
+        "cause": {
+          "moreHours": "We flew {{hours}} % more hours, so fixed costs are spread more thinly.",
+          "fewerHours": "We flew {{hours}} % fewer hours, but much of the cost stays the same."
+        }
+      },
+      "hr": {
+        "first": "Crews cost {{share}} % of our revenue. We employ {{staff}} pilots and cabin crew.",
+        "same": "Crews cost {{share}} % of our revenue, about as before. We employ {{staff}} pilots and cabin crew.",
+        "up": "Crews cost {{share}} % of our revenue, up from {{before}} %. We employ {{staff}} pilots and cabin crew.",
+        "down": "Crews cost {{share}} % of our revenue, down from {{before}} %. We employ {{staff}} pilots and cabin crew."
+      },
+      "safety": {
+        "same_one": "The safety level is steady at {{level}} of 100; {{count}} aircraft was damaged.",
+        "same_other": "The safety level is steady at {{level}} of 100; {{count}} aircraft were damaged.",
+        "up_one": "The safety level rose from {{before}} to {{level}} of 100; {{count}} aircraft was damaged.",
+        "up_other": "The safety level rose from {{before}} to {{level}} of 100; {{count}} aircraft were damaged.",
+        "down_one": "The safety level fell from {{before}} to {{level}} of 100; {{count}} aircraft was damaged.",
+        "down_other": "The safety level fell from {{before}} to {{level}} of 100; {{count}} aircraft were damaged.",
+        "next": {
+          "findings_one": "{{count}} finding of the last audit is still open.",
+          "findings_other": "{{count}} findings of the last audit are still open."
+        }
       }
     }
   },
@@ -7371,7 +7463,9 @@
       "maintPerHour": "Maintenance per flight hour",
       "onTime": "On-time arrivals",
       "crewPerHour": "Crew cost per flight hour",
-      "margin": "Company margin (without one-offs)"
+      "margin": "Company margin (without one-offs)",
+      "crewShare": "Crew costs, share of revenue",
+      "safety": "Safety level"
     },
     "tooNew": "The first goals come in October, once the airline has four months of accounts.",
     "none": "The next goals are handed in on 15 October.",
@@ -7476,16 +7570,6 @@
         "does": "4 % lower handling costs, more own delays."
       }
     },
-    "hr": {
-      "reserve": {
-        "name": "More reserve crews",
-        "does": "10 % crews in reserve instead of 6 %: safer in summer, higher payroll."
-      },
-      "slim": {
-        "name": "Tight crewing",
-        "does": "3 % reserve instead of 6 %: cheaper, but gaps show at once."
-      }
-    },
     "finance": {
       "safety": {
         "name": "Safety first",
@@ -7534,7 +7618,12 @@
       "tooSoon_one": "We only changed course a week ago; that hasn’t had time to work.",
       "myWay": "That’s how I would run it anyway.",
       "tooRisky": "That is too risky for my taste.",
-      "tooTimid": "That is too timid for my taste."
+      "tooTimid": "That is too timid for my taste.",
+      "crewsUnhappy": "The crews are already unhappy.",
+      "strikeRisk": "The unions will notice, and strikes cost more than wages.",
+      "safetyLow": "Our safety level is only {{level}} of 100.",
+      "safetyHigh": "Our safety level is already {{level}} of 100.",
+      "safetyFirst": "I can’t save on safety with a clear conscience."
     },
     "suggest": "I’d rather do this: {{name}}.",
     "asked": "You asked for: {{name}}.",
@@ -7577,7 +7666,39 @@
       "handling": "ground handling per flight",
       "crewPerHour": "crew cost per flight hour",
       "disruption": "disruption costs (share of revenue)",
-      "cashMonths": "months of costs in cash"
+      "cashMonths": "months of costs in cash",
+      "safety": "safety level",
+      "crewMood": "mood of the crews (0–100)"
+    },
+    "flightops": {
+      "reserve": {
+        "name": "More reserve crews",
+        "does": "10 % crews in reserve instead of 6 %: safer in summer, higher payroll."
+      },
+      "slim": {
+        "name": "Tight crewing",
+        "does": "3 % reserve instead of 6 %: cheaper, but gaps show at once."
+      }
+    },
+    "hr": {
+      "generous": {
+        "name": "A fair employer",
+        "does": "Offers unions a little more: better mood, fewer strikes, higher pay."
+      },
+      "firm": {
+        "name": "Hard on pay",
+        "does": "Offers unions less: lower pay, worse mood, more risk of strikes."
+      }
+    },
+    "safety": {
+      "vigilant": {
+        "name": "Safer than required",
+        "does": "More checks and training: the safety level rises, for about $9,000 per aircraft a year."
+      },
+      "minimum": {
+        "name": "Only what the law asks",
+        "does": "Saves about $5,000 per aircraft a year; more damage and more audit findings."
+      }
     }
   },
   "career": {
@@ -7659,7 +7780,8 @@
     "promoteNote": "On the board they earn 30 % more, rarely leave, and help the other heads in their area judge better.",
     "promoteNot": {
       "chiefNotReady": "The board takes three stars and a year in office.",
-      "chiefTaken": "There already is a {{chief}}."
+      "chiefTaken": "There already is a {{chief}}.",
+      "chiefIndependent": "The head of safety answers to you alone and joins no board area, so nobody can overrule them."
     },
     "passedOver": "{{names}} would feel passed over.",
     "move": "Move",
@@ -7801,7 +7923,9 @@
       "crewPlan_one": "{{count}} person being hired or trained",
       "crewPlan_other": "{{count}} people being hired or trained",
       "wages_one": "{{count}} wage talk running",
-      "wages_other": "{{count}} wage talks running"
+      "wages_other": "{{count}} wage talks running",
+      "reports_one": "{{count}} aircraft damaged in the last 12 months",
+      "reports_other": "{{count}} aircraft damaged in the last 12 months"
     },
     "item": {
       "network": "Timetable of the routes that need it most, routes to close or fly only in one season, next season's schedule",
@@ -7845,7 +7969,11 @@
       "costs": "Cost report: which costs run away",
       "treasury": "Cash, loans, hedging, emission permits",
       "dividend": "Dividend for the owners",
-      "ipo": "Is the airline ready for the stock market?"
+      "ipo": "Is the airline ready for the stock market?",
+      "flying": "Could we fly with less fuel?",
+      "reports": "Reading the crews’ safety reports",
+      "findings": "Closing the findings of audits in time",
+      "measures": "Which safety programme would help most?"
     }
   },
   "agenda": {
@@ -7897,5 +8025,81 @@
     "missing_other": "{{count}} crew members are missing for these flights, ready about {{date}}.",
     "wait": "Start the route when its crews are there (recommended). Otherwise it opens tomorrow and flights without crews are cancelled.",
     "cancelled": "Until then, flights without crews are cancelled and passengers compensated."
+  },
+  "posts": {
+    "also": "Also runs: {{names}}. Costs {{pay}} % more salary, looks at fewer things and judges less exactly.",
+    "end": "End this",
+    "offer": "Small airline: one of your heads can also run this department ([[sharedPosts|shared posts]]). Cheaper than a new head, but less thorough.",
+    "outgrown": "Your airline has grown: shared posts end on {{date}}. Hire heads for those departments.",
+    "open_one": "{{count}} department has no head. At your size one person can run several.",
+    "open_other": "{{count}} departments have no head. At your size one person can run several.",
+    "fill": "Let my heads share them",
+    "short": "also: {{dept}}",
+    "inHouse": "{{name}} ({{dept}}) also runs this department.",
+    "standsIn": "No head of its own: {{name}} ({{dept}}) stands in and plans the crews."
+  },
+  "safety": {
+    "title": "Safety",
+    "soon": "Shown after the first day.",
+    "intro": "The [[safetyLevel|safety level]] decides how often aircraft are damaged by mistakes and what the authority finds in its yearly audit. Most airlines are near 70.",
+    "steady": "steady",
+    "heading": "heading for {{target}}",
+    "factors": "What moves it away from {{usual}}",
+    "audit": "Audit by the authority",
+    "findings_one": "{{count}} finding open, to be closed by {{date}}. After that outside experts do it for {{late}}, and the safety level falls.",
+    "findings_other": "{{count}} findings open, to be closed by {{date}}. After that outside experts do it for {{late}}, and the safety level falls.",
+    "fix": "Close them ({{cost}})",
+    "lastAudit_one": "Last audit {{date}}: {{count}} finding.",
+    "lastAudit_other": "Last audit {{date}}: {{count}} findings.",
+    "nextAudit": "Next audit about {{date}}.",
+    "measures": "Safety programmes (two years each)",
+    "until": "runs until {{date}}",
+    "start": "Start ({{cost}})",
+    "events": "Damaged aircraft",
+    "noEvents": "None so far.",
+    "hours_one": "{{count}} hour out of service",
+    "hours_other": "{{count}} hours out of service",
+    "factor": {
+      "head": "Head of safety",
+      "noHead": "No head of safety",
+      "flightOps": "Own chief pilot",
+      "measure_ramp": "Ground crew training",
+      "measure_flightData": "Flight data checks",
+      "measure_simulator": "Extra simulator training",
+      "vigilant": "Safer than required",
+      "minimum": "Only the minimum",
+      "leanMaintenance": "Saving on maintenance",
+      "rushed": "Saving on the ground",
+      "crewsShort": "Crews are short",
+      "tiredCrews": "Crews at their duty limits",
+      "newFamily": "New aircraft type"
+    },
+    "measure": {
+      "ramp": {
+        "name": "Ground crew training",
+        "does": "About a third less damage from vehicles and loading."
+      },
+      "flightData": {
+        "name": "Flight data checks",
+        "does": "Recordings of every flight show hard landings early: almost half as many."
+      },
+      "simulator": {
+        "name": "Extra simulator training",
+        "does": "Crews practise rare situations more often than required."
+      }
+    },
+    "event": {
+      "ground": "hit by a vehicle on the ground",
+      "hardLanding": "hard landing, aircraft must be inspected",
+      "tailstrike": "tail touched the runway",
+      "bird": "bird strike",
+      "lightning": "struck by lightning, being inspected"
+    }
+  },
+  "flying": {
+    "title": "Flying to save fuel",
+    "does": "Taxiing on one engine, gliding descents, less extra fuel and the best cruise speed. Needs software and training; how much it saves depends on the chief pilot.",
+    "runs": "Since {{date}}: about {{pct}} % less fuel.",
+    "start": "Introduce it ({{cost}})"
   }
 }

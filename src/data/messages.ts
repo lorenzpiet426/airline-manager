@@ -8,7 +8,7 @@ type Kind = GameMessage['kind'];
 const GROUPS: Readonly<Record<RoutineGroup, readonly Kind[]>> = {
   rivals: ['aiFare', 'aiFrequency'],
   world: ['aiNewRoute', 'aiExit', 'rivalOrder', 'rivalLastOf', 'startupFounded'],
-  operations: ['occDay', 'occCover', 'failure', 'flightDiverted', 'eventCancellations', 'strikeCancellations', 'extraCancelled', 'scheduleChanged'],
+  operations: ['occDay', 'occCover', 'failure', 'safetyEvent', 'flightDiverted', 'eventCancellations', 'strikeCancellations', 'extraCancelled', 'scheduleChanged'],
   fleet: [
     'checkPlanned', 'checkStarted', 'checkDone', 'aCheckGrounded', 'refitStarted', 'refitDone', 'layoutRefit', 'cabinChanged', 'cabinRefurbished', 'onboardFitted',
     'upgradeFitted', 'repaintStarted', 'repaintDone', 'orderPayment', 'winterBack',

@@ -68,6 +68,9 @@ export const TERMS: Record<string, TermGroup> = {
   personality: 'people',
   chiefOfficer: 'people',
   headOffice: 'people',
+  chiefPilot: 'people',
+  safetyLevel: 'rules',
+  sharedPosts: 'people',
   // Selling.
   fareBuckets: 'sales',
   bookingCurve: 'sales',

@@ -18,8 +18,8 @@ export const ATTITUDE_ODDS: readonly (readonly [Attitude, number])[] = [['loyal'
 /** Which way someone leans without being told to (see data/directions.ts), and how far (1 = as if directed). */
 export const TEMPER_STRENGTH = 0.3;
 export const TEMPER: Readonly<Record<'bold' | 'careful', Partial<Record<Department, Direction>>>> = {
-  bold: { network: 'grow', revenue: 'yield', charter: 'volume', cargo: 'volume', fleet: 'young', product: 'premium', maintenance: 'lean', hr: 'slim', finance: 'invest' },
-  careful: { network: 'profit', revenue: 'fill', charter: 'margin', cargo: 'margin', fleet: 'cheap', product: 'save', maintenance: 'reliable', operations: 'punctual', hr: 'reserve', finance: 'safety' },
+  bold: { network: 'grow', revenue: 'yield', charter: 'volume', cargo: 'volume', fleet: 'young', product: 'premium', maintenance: 'lean', flightops: 'slim', hr: 'firm', finance: 'invest' },
+  careful: { network: 'profit', revenue: 'fill', charter: 'margin', cargo: 'margin', fleet: 'cheap', product: 'save', maintenance: 'reliable', operations: 'punctual', flightops: 'reserve', hr: 'generous', safety: 'vigilant', finance: 'safety' },
 };
 /** Forecasts coloured by temperament (share of the effect); the track record shows it. */
 export const FORECAST_BIAS: Readonly<Record<Style, number>> = { bold: 0.15, careful: -0.12, thorough: 0 };
@@ -28,9 +28,10 @@ export const THOROUGH_NOISE = 0.8;
 
 /** Members of the executive board: one of the heads in the area leads the others as well as their own department. */
 export type Chief = 'commercial' | 'operations' | 'finance';
-export const CHIEF_AREA: Readonly<Record<Department, Chief>> = {
+/** Safety answers to the CEO alone and belongs to no area. */
+export const CHIEF_AREA: Readonly<Record<Department, Chief | null>> = {
   network: 'commercial', revenue: 'commercial', charter: 'commercial', cargo: 'commercial', product: 'commercial',
-  maintenance: 'operations', operations: 'operations', hr: 'operations',
+  maintenance: 'operations', operations: 'operations', flightops: 'operations', hr: 'operations', safety: null,
   finance: 'finance', fleet: 'finance',
 };
 

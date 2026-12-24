@@ -17,7 +17,7 @@ export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
   fleet: ['fleet'],
   acquire: ['fleet'],
   maintenance: ['maintenance'],
-  crews: ['hr'],
+  crews: ['flightops', 'hr'],
   product: ['product'],
   charter: ['charter'],
   cargo: ['cargo'],
@@ -37,6 +37,8 @@ export const DEPT_SCREENS: Record<Department, { route: Route; query?: Record<str
   maintenance: [{ route: 'maintenance' }],
   operations: [{ route: 'ops', query: { tab: 'today' } }, { route: 'timetable' }],
   hr: [{ route: 'crews' }],
+  flightops: [{ route: 'crews' }, { route: 'timetable' }],
+  safety: [{ route: 'management', query: { dept: 'safety' } }],
   finance: [{ route: 'finance' }],
 };
 
@@ -113,7 +115,11 @@ export function deptFigures(game: GameState, airline: Airline, dept: Department)
       return [fig('maintenance', 'money', line((w) => w.lines.maintenance), false), fig('disruption', 'money', line((w) => w.lines.disruption), false)];
     case 'operations':
       return [fig('onTime', 'pct', s.map((x) => ratio(x.onTime, x.ops))), fig('disruption', 'money', line((w) => w.lines.disruption), false)];
+    case 'safety':
+      return [];
     case 'hr':
+      return [fig('crewShare', 'pct', weeks.map((w) => ratio(w.lines.crew, w.lines.revenue)), false), fig('crew', 'money', line((w) => w.lines.crew), false)];
+    case 'flightops':
       return [fig('crew', 'money', line((w) => w.lines.crew), false), fig('perBlockHour', 'money', s.map((x, i) => ratio(weeks[i]!.lines.crew, x.blockHours)), false)];
     case 'finance':
       return [fig('result', 'money', result), fig('interest', 'money', line((w) => (w.lines.interest ?? 0) + (w.lines.hedging ?? 0)), false)];

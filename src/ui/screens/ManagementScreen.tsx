@@ -15,6 +15,7 @@ import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { RichText } from '../help/Term';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -24,6 +25,8 @@ import { hrefFor, navItem, useRouteParam } from '../navigation';
 import { MANAGER_SEVERANCE_MONTHS } from '../../data/managers';
 import { severanceMonths } from '../../engine/budget';
 import { CareerChip, PersonPanel, RequestsPanel, TraitChips } from '../management/Career';
+import { PostsRow, PostsSummary } from '../management/Posts';
+import { FlyingPanel, SafetyPanel } from '../management/Safety';
 import { TasksPanel } from '../management/TasksPanel';
 import { TeamPanel } from '../management/TeamPanel';
 import { DirectionChip, DirectionPanel } from '../management/Directions';
@@ -80,6 +83,7 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
   return (
     <Panel title={t('dept.gridTitle')} code="DEPT" className="panel--wide">
       <p className="small muted">{t('dept.gridIntro')}</p>
+      <PostsSummary game={game} airline={airline} />
       <ul className="dept-grid">
         {DEPARTMENTS.map((dept) => {
           const head = heads[dept];
@@ -94,10 +98,10 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
                   {head ? (
                     <>
                       {head.name} <span className="mono text--caution">{stars(head.skill)}</span>
-                      {!own && <span className="muted"> · {t('dept.group')}</span>}
+                      {!own && <span className="muted"> · {head.alsoOf && mg.heads[head.alsoOf]?.id === head.id ? t('posts.short', { dept: t(`mgmt.dept.${head.alsoOf}`) }) : t('dept.group')}</span>}
                     </>
                   ) : (
-                    <span className="text--caution">{t('dept.noHead')}</span>
+                    <span className="text--caution">{t(dept === 'safety' ? 'dept.noHeadSafety' : 'dept.noHead')}</span>
                   )}
                 </span>
                 <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
@@ -146,6 +150,8 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       </div>
       {waiting && <AgendaPanel game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      {dept === 'safety' && <SafetyPanel game={game} world={world} airline={airline} fmt={fmt} />}
+      {dept === 'flightops' && <FlyingPanel game={game} airline={airline} fmt={fmt} />}
       <TasksPanel game={game} world={world} airline={airline} dept={dept} />
       <PersonPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
       <TeamPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
@@ -166,7 +172,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
         </p>
       </Panel>
       <LastSaid game={game} world={world} airline={airline} dept={dept} />
-      <Figures game={game} airline={airline} dept={dept} />
+      {dept !== 'safety' && <Figures game={game} airline={airline} dept={dept} />}
       <TrackRecord game={game} airline={airline} dept={dept} />
     </div>
   );
@@ -282,6 +288,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
   // A subsidiary without its own head: the parent's head plans for it (group department).
   const parent = airline.parentId ? game.airlines[airline.parentId] : undefined;
   const groupHead = !head ? headsOf(game, airline)[dept] : undefined;
+  const inHouse = !!groupHead?.alsoOf && mg.heads[groupHead.alsoOf]?.id === groupHead.id;
   const candidates = mg.candidates.filter((c) => c.dept === dept);
   const search = mg.searches?.find((x) => x.dept === dept);
   const salary = (m: Manager) => fmt(salaryUsdNow(world, airline, m, game.time));
@@ -306,7 +313,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
 
   return (
     <Panel title={t(`mgmt.dept.${dept}`)} code={dept.slice(0, 4).toUpperCase()}>
-      <p className="muted small">{t(`mgmt.does.${dept}`)}</p>
+      <p className="muted small"><RichText text={t(`mgmt.does.${dept}`)} /></p>
       {head ? (
         <ManagerCard
           m={head}
@@ -324,10 +331,14 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
         />
       ) : (
         <p className="small">
-          {groupHead && parent
+          {inHouse
+            ? t(mg.shared?.[dept] ? 'posts.inHouse' : 'posts.standsIn', { name: groupHead!.name, dept: t(`mgmt.dept.${groupHead!.alsoOf!}`) })
+            : groupHead && parent
             ? t('mgmt.groupHead', { name: groupHead.name, skill: groupHead.skill, parent: parent.name })
             : dept === 'hr'
               ? t('mgmt.noHeadHr')
+              : dept === 'safety' || dept === 'flightops'
+                ? t(`mgmt.noHeadOf.${dept}`)
               : dept === 'operations'
                 ? t('mgmt.noHeadOps')
                 : dept === 'charter'
@@ -338,6 +349,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
         </p>
       )}
       {!head && effect && <p className="small text--normal">{effect}</p>}
+      <PostsRow game={game} airline={airline} dept={dept} />
       {/* Ops control always acts at once (there is no time to wait for an OK on the day). */}
       {dept !== 'operations' && (
         <>

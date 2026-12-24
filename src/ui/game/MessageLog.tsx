@@ -369,6 +369,16 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.aCheckGrounded', p);
       case 'failure':
         return t('msg.failure', { ...p, count: Number(p.flights), date: `${date(p.until)} ${formatZulu(toDate(Number(p.until)))}`, amount: money(p) });
+      case 'safetyEvent':
+        return t('msg.safetyEvent', { ...p, what: t(`safety.event.${p.cause}`), count: Number(p.flights), date: `${date(p.until)} ${formatZulu(toDate(Number(p.until)))}`, amount: money(p) });
+      case 'safetyAudit':
+        return Number(p.count) ? t('msg.safetyAudit', { count: Number(p.count), date: date(p.due) }) : t('msg.safetyAuditClean');
+      case 'auditLate':
+        return t('msg.auditLate', { count: Number(p.count) });
+      case 'postsOutgrown':
+        return t('msg.postsOutgrown', { count: Number(p.count), aircraft: p.aircraft, date: date(p.until) });
+      case 'postsEnded':
+        return t('msg.postsEnded', { count: Number(p.count) });
       case 'hangarOrdered': {
         const airport = world?.airportById.get(String(p.airport));
         return t('msg.hangarOrdered', { ...p, size: t(`maint.size.${p.size}`), airport: airport?.iata ?? p.airport, date: date(p.readyAt), amount: money(p) });

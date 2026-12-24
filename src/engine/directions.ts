@@ -13,10 +13,12 @@ import { effectiveModel, setupOf } from './businessModel';
 import type { FlightResult } from './economics';
 import { unit } from './hash';
 import { headsOf } from './managers';
+import { headAt } from './posts';
 import { pairsOfAircraft } from './schedule';
 import { pnlCosts, type Airline, type DirectionAnswer, type DirectionState, type GameState, type PnlWeek } from './state';
 import { MINUTES_PER_DAY, yearOf } from './time';
 import { cashMonths } from './treasury';
+import { flyingFactor } from './safety';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -28,7 +30,7 @@ const WEEK = 7 * DAY;
 export function leaning(airline: Airline | undefined, dept: Department, to: Direction): number {
   const d = airline?.mgmt?.directions?.[dept];
   // Without a direction the head's own temperament shows a little (2026-12-24).
-  if (!d || d.status === 'objected') return temper(airline?.mgmt?.heads[dept], dept, to);
+  if (!d || d.status === 'objected') return temper(headAt(airline, dept), dept, to);
   return d.to === to ? DIRECTION.strength[d.status] : 0;
 }
 /** A factor or amount moved from its usual value towards the values of the two directions. */
@@ -47,8 +49,9 @@ export function fareLean(airline: Airline, dept: 'revenue' | 'cargo', from: numb
 export function directedCosts<W extends { costs: FlightResult['costs']; byFlight?: Map<string, FlightResult> | FlightResult[] | Record<string, FlightResult> }>(airline: Airline | undefined, week: W): W {
   const mt = leant(airline, 'maintenance', 1, { reliable: LEAN.reliableCost, lean: LEAN.leanCost });
   const h = leant(airline, 'operations', 1, { punctual: LEAN.punctualCost, thrifty: LEAN.thriftyCost });
-  if (mt === 1 && h === 1) return week;
-  const scaled = (c: FlightResult['costs']) => ({ ...c, maintenance: c.maintenance * mt, handling: c.handling * h });
+  const fuel = flyingFactor(airline);
+  if (mt === 1 && h === 1 && fuel === 1) return week;
+  const scaled = (c: FlightResult['costs']) => ({ ...c, maintenance: c.maintenance * mt, handling: c.handling * h, fuel: c.fuel * fuel });
   const one = (f: FlightResult): FlightResult => ({ ...f, costs: scaled(f.costs) });
   const by = week.byFlight;
   const flights = by instanceof Map ? new Map([...by].map(([k, f]) => [k, one(f)])) : Array.isArray(by) ? by.map(one) : by ? Object.fromEntries(Object.entries(by).map(([k, f]) => [k, one(f)])) : undefined;
@@ -71,6 +74,9 @@ export function watched(state: GameState, airline: Airline, kind: WatchKind, wee
   }
   if (kind === 'cashMonths') return cashMonths(state, airline);
   if (kind === 'brand') return state.reputation[airline.id]?.score ?? null;
+  if (kind === 'safety') return airline.safety?.level ?? null;
+  // From 0 (angry) over 50 (neutral) to 100 (content).
+  if (kind === 'crewMood') { const l = Object.values(airline.labour ?? {}); return per(l.reduce((n, x) => n + 50 + 50 * x.mood, 0), l.length); }
   if (!weeks.length) return null;
   const s = { pax: 0, seats: 0, revenue: 0, direct: 0, ask: 0, transfer: 0, ops: 0, onTime: 0, block: 0, flights: 0, cargoT: 0, cargo: 0 };
   const l = { revenue: 0, charter: 0, cargo: 0, aircraft: 0, maintenance: 0, crew: 0, handling: 0, disruption: 0 };
@@ -219,11 +225,33 @@ export function reasonsFor(state: GameState, world: EngineWorld, airline: Airlin
       if (onTime !== null && onTime < 0.74) add(2, 'late', { share: pct(onTime) });
       if (onTime !== null && onTime >= 0.83) add(-1, 'onTimeAlready', { share: pct(onTime) });
       break;
-    case 'hr|reserve':
+    case 'hr|generous': {
+      const mood = watched(state, airline, 'crewMood', []);
+      if (margin !== null && margin < 0) add(2, 'losing', { margin: Math.round(margin * 1000) / 10 });
+      if (mood !== null && mood < 45) add(-1, 'crewsUnhappy');
+      if (short) add(-1, 'crewsShort', { count: short });
+      break;
+    }
+    case 'hr|firm': {
+      const mood = watched(state, airline, 'crewMood', []);
+      if (mood !== null && mood < 45) add(2, 'crewsUnhappy');
+      else add(1, 'strikeRisk');
+      if (margin !== null && margin < 0) add(-1, 'losing', { margin: Math.round(margin * 1000) / 10 });
+      break;
+    }
+    case 'safety|vigilant':
+      if (airline.safety && airline.safety.level < 66) add(-1, 'safetyLow', { level: Math.round(airline.safety.level) });
+      if (airline.safety && airline.safety.level >= 84) add(1, 'safetyHigh', { level: Math.round(airline.safety.level) });
+      break;
+    // No head of safety signs off the bare minimum gladly.
+    case 'safety|minimum':
+      add(2, 'safetyFirst');
+      break;
+    case 'flightops|reserve':
       if (short) add(-1, 'crewsShort', { count: short });
       if (margin !== null && margin < -0.03) add(1, 'losing', { margin: Math.round(margin * 1000) / 10 });
       break;
-    case 'hr|slim':
+    case 'flightops|slim':
       if (short) add(2, 'crewsShort', { count: short });
       else add(1, 'noSlack');
       break;
@@ -346,7 +374,7 @@ export function directionsDailyStep(state: GameState): void {
       const after = watched(state, airline, kind, lastWeeks(state, airline, n));
       if (after === null) continue;
       // The same two quarters a year earlier show what the season alone does.
-      const snapshot = kind === 'brand' || kind === 'fleetAge' || kind === 'cashMonths';
+      const snapshot = kind === 'safety' || kind === 'crewMood' || kind === 'brand' || kind === 'fleetAge' || kind === 'cashMonths';
       const hist = state.finance[airline.id]?.history.length ?? 0;
       const [yearAgo, yearBefore] = !snapshot && hist >= 52 + 2 * n ? [watched(state, airline, kind, lastWeeks(state, airline, n, 52)), watched(state, airline, kind, lastWeeks(state, airline, n, 52 + n))] : [null, null];
       const season = yearAgo !== null && yearBefore ? yearAgo / yearBefore : 1;

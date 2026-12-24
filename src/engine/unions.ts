@@ -34,6 +34,9 @@ import { pairDepartureUtc, datedPairs } from './schedule';
 import { pnlCosts, type Agreement, type Airline, type FlightPair, type GameState, type Route } from './state';
 import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { managerWageOffer, propose } from './managers';
+import { headAt } from './posts';
+import { leant } from './directions';
+import { LEAN } from '../data/directions';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -295,7 +298,7 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
         a.step = undefined;
       }
       a.strikes = a.strikes.filter((s) => s.until > state.time - 2 * DAY);
-      if (date.getUTCDate() === 1) a.mood = round3(a.mood * 0.97);
+      if (date.getUTCDate() === 1) a.mood = round3(Math.max(-1, Math.min(1, a.mood * 0.97 + leant(airline, 'hr', 0, { generous: LEAN.generousMood, firm: LEAN.firmMood }))));
       if (!a.talks) {
         if (state.time >= a.until - TALKS_WEEKS_BEFORE * WEEK) openTalks(state, airline, a);
         continue;
@@ -317,9 +320,10 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
         continue;
       }
       // With a head of HR (Phase 8.3) the head's own guess of what the union will sign: done at once, or proposed.
-      const head = airline.mgmt?.heads.hr;
+      const head = headAt(airline, 'hr');
       if (head && t.mediationUntil === undefined && state.time >= t.nextRound + 2 * DAY) {
-        const offer = managerWageOffer(head, t, `${airline.id}|${key}|${t.round}|${t.opened}`);
+        const lean = leant(airline, 'hr', 0, { generous: LEAN.generousOffer, firm: LEAN.firmOffer });
+        const offer = Math.max(0, Math.min(t.demand, Math.round((managerWageOffer(head, t, `${airline.id}|${key}|${t.round}|${t.opened}`) + lean) * 1000) / 1000));
         if (airline.mgmt!.delegation.hr === 'auto') {
           offerWage(state, airline.id, key, offer, true);
           if (!a.talks) continue;

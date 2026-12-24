@@ -1,9 +1,10 @@
 // The complete game state: everything a save game contains. Plain data only (no classes, no Maps),
 // so it can be sent to the screen thread, saved as JSON and compared in tests.
+import type { SafetyEvent, SafetyMeasure } from '../data/safety';
 import type { TeamSize, TeamTraining } from '../data/teams';
 import type { Chief, Traits } from '../data/careers';
 import type { Direction } from '../data/directions';
-import type { Ambition } from '../data/budget';
+import type { Ambition, GoalKind } from '../data/budget';
 import type { WxKind } from '../data/weather';
 import type { StartupAirline } from './startups';
 import type { FlightSpec } from './schedule';
@@ -67,6 +68,9 @@ export interface Airline {
   icao: string;
   controller: Controller;
   hubId: string;
+  /** Safety and compliance, and since when the airline flies the fuel-saving way (2026-12-24, engine/safety.ts). */
+  safety?: SafetyState;
+  efficientFlying?: SimTime;
   /** Purchase options from fleet-plan orders. */
   purchaseOptions?: PurchaseOption[];
   colors: { primary: string; secondary: string };
@@ -462,6 +466,9 @@ export interface Manager {
   /** What the team does to their judgement (error factor) and to how much they look at (refreshed daily). */
   team?: number;
   reach?: number;
+  /** Extra posts this head fills; in a second post: their own department. */
+  posts?: number;
+  alsoOf?: Department;
   notice?: { at: SimTime; why: 'offer' | 'resigned' | 'retired'; to?: string };
   career?: CareerEvent[];
 }
@@ -506,6 +513,8 @@ export interface Alumnus extends Pick<Manager, 'id' | 'dept' | 'name' | 'skill' 
  * how ambitious the CEO made it. */
 export interface BudgetGoal {
   dept: Department;
+  /** What is measured (absent: goals agreed before 2026-12-24). */
+  kind?: GoalKind;
   managerId: string;
   name: string;
   base: number;
@@ -728,7 +737,25 @@ export interface DirectionState {
   report?: { at: SimTime; after: number; expected: number; seasonal: boolean; verdict: 'helped' | 'little' | 'hurt' };
 }
 
+export interface SafetyState {
+  /** 0–100, about 70 at a usual airline. */
+  level: number;
+  /** Measures and until when they run. */
+  measures: Partial<Record<SafetyMeasure, SimTime>>;
+  nextAudit: SimTime;
+  lastAudit?: { at: SimTime; count: number };
+  /** Open findings of the last audit. */
+  findings?: { count: number; due: SimTime };
+  /** The last events that damaged an aircraft (newest last), and the level at the start of each month. */
+  log: { at: SimTime; kind: SafetyEvent; registration: string; hours: number }[];
+  months: { start: SimTime; level: number }[];
+}
+
 export interface Management {
+  /** Posts filled by the head of another department (post → that department), and when that ends for an airline that
+   * outgrew it (2026-12-24, engine/posts.ts). */
+  shared?: Partial<Record<Department, Department>>;
+  postsUntil?: SimTime;
   /** Directions in force, and objections waiting for the CEO's word (2026-12-24). */
   directions?: Partial<Record<Department, DirectionState>>;
   objections?: Partial<Record<Department, DirectionState>>;
@@ -952,7 +979,7 @@ export interface MaintState {
   /** In a check until `until` (flights are cancelled). */
   inCheck?: { kind: 'A' | 'C' | 'D'; until: SimTime; where: 'mro' | 'hangar' };
   /** Grounded by a technical failure (flights departing in this window are cancelled). */
-  aog?: { from: SimTime; until: SimTime; hours: number };
+  aog?: { from: SimTime; until: SimTime; hours: number; cause?: SafetyEvent };
   /** Heavy-check costs written off day by day until the next check of the kind (book currency). */
   amort?: { perDay: number; until: SimTime };
   /** Leased aircraft: maintenance reserves the lessor holds for this aircraft (USD). */
@@ -1673,7 +1700,7 @@ export interface GameMessage {
   at: SimTime;
   airlineId: string | null;
   kind:
-    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
+    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'investmentIncome' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
     | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt'

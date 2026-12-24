@@ -97,7 +97,7 @@ describe('fleet planning (head of fleet)', () => {
     expect(p!.expiresAt - p!.at).toBeGreaterThanOrEqual(42 * 24 * 60);
     // A joint plan (2026-12-09): each department's part travels with the aircraft.
     const parts = (p!.options?.[0] ?? p!).parts ?? [];
-    expect(parts.map((x) => x.dept)).toEqual(expect.arrayContaining(['network', 'revenue', 'product', 'hr']));
+    expect(parts.map((x) => x.dept)).toEqual(expect.arrayContaining(['network', 'revenue', 'product', 'flightops']));
     expect(parts.find((x) => x.dept === 'network')?.key).toBe('routes');
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id } }).ok).toBe(true);
     const a = Object.values(state.aircraft).find((x) => x.plan)!;

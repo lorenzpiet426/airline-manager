@@ -1,6 +1,7 @@
 // Personality and careers of the heads of department (2026-12-24). Who someone is follows from their id (so people in
 // older games have a personality too); what happens to them (raises, offers, promotions, notice) is kept on the manager.
 import { TEAM } from '../data/teams';
+import { tidyPosts } from './posts';
 import { stepUp } from './teams';
 import { ATTITUDE_ODDS, CAREER, CHIEF_AREA, FORECAST_BIAS, STYLE_ODDS, TEMPER, TEMPER_STRENGTH, THOROUGH_NOISE, type Chief, type Traits } from '../data/careers';
 import type { Direction } from '../data/directions';
@@ -99,7 +100,7 @@ function giveNotice(state: GameState, airline: Airline, m: Manager, why: 'offer'
   refresh(state, airline.mgmt!);
 }
 
-export type CareerError = 'noManager' | 'requestUnknown' | 'onNotice' | 'courseTooSoon' | 'chiefNotReady' | 'chiefTaken' | 'departmentTaken' | 'onlyActing';
+export type CareerError = 'noManager' | 'requestUnknown' | 'onNotice' | 'courseTooSoon' | 'chiefNotReady' | 'chiefTaken' | 'chiefIndependent' | 'departmentTaken' | 'onlyActing';
 
 export type HeadAnswer = 'agree' | 'half' | 'refuse';
 /** The CEO's answer to a head who asks for a raise or has another airline's offer. */
@@ -200,6 +201,7 @@ export function careersDailyStep(state: GameState, world: EngineWorld, airline: 
     if (m.notice.why === 'retired') tell(state, airline, m, 'retired', 'warning');
     else postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'warning', params: { name: m.name, dept, skill: m.skill } });
     stepUp(state, airline, dept);
+    tidyPosts(mg);
   }
   const date = toDate(state.time);
   if (date.getUTCDate() === 1) {
@@ -250,6 +252,7 @@ export function trainHead(state: GameState, airline: Airline, dept: Department):
 export function chiefProblem(state: GameState, airline: Airline, m: Manager): CareerError | null {
   if (m.notice) return 'onNotice';
   if (m.acting) return 'chiefNotReady';
+  if (!CHIEF_AREA[m.dept]) return 'chiefIndependent';
   if (Object.values(airline.mgmt!.heads).some((x) => x?.chief === CHIEF_AREA[m.dept])) return 'chiefTaken';
   return m.skill < CAREER.chiefSkill || state.time - (m.hiredAt ?? state.time) < CAREER.chiefTenureDays * DAY ? 'chiefNotReady' : null;
 }
@@ -265,7 +268,7 @@ export function promoteHead(state: GameState, airline: Airline, dept: Department
     x.slightedAt = state.time;
     note(x, state.time, 'passedOver', { name: m.name });
   }
-  const chief: Chief = CHIEF_AREA[dept];
+  const chief: Chief = CHIEF_AREA[dept]!;
   m.chief = chief;
   m.salaryUsd = round(m.salaryUsd * CAREER.chiefPay);
   delete m.slightedAt;
@@ -301,6 +304,7 @@ export function moveHead(state: GameState, airline: Airline, dept: Department, t
   note(m, state.time, 'moved', { from: dept, to });
   tell(state, airline, m, 'moved', 'info', { from: dept });
   stepUp(state, airline, dept);
+  tidyPosts(mg);
   refresh(state, mg);
   return null;
 }

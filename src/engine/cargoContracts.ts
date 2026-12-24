@@ -9,6 +9,7 @@
 //   it and pays fuel and fees). The airline needs the type on its certificate (an aircraft of that family) and pilots for it.
 // Whoever sells the airline's freight space (its GSA, the group's cargo company or its own head of cargo) bids for
 // block requests the player leaves alone.
+import { headAt } from './posts';
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { CARGO_ACMI_PROVIDERS, CARGO_AIRLINES, CARGO_CONTRACTS, FORWARDERS, INTEGRATORS, MAX_LOAD, type Integrator } from '../data/cargo';
 import { CHARTER } from '../data/charter';
@@ -298,7 +299,7 @@ export function autoCargoBids(state: GameState, world: EngineWorld): void {
     const airline = state.airlines[t.airlineId];
     if (!airline || checkCargoBid(state, world, t)) continue;
     const channel = cargoChannel(state, airline);
-    const skill = channel.kind === 'own' ? (airline.mgmt?.heads.cargo?.skill ?? 1) : 0;
+    const skill = channel.kind === 'own' ? (headAt(airline, 'cargo')?.skill ?? 1) : 0;
     const priceUsd = Math.round(t.refUsd * (1 - 0.02 * skill) * 100) / 100;
     t.bid = { airlineId: airline.id, priceUsd, at: state.time, by: channel.kind };
   }

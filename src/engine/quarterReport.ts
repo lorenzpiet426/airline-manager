@@ -219,9 +219,28 @@ function comment(state: GameState, airline: Airline, dept: Department, v: Report
       const before = baseReport?.facts.brand ?? brandAt(state, airline, v.basePeriod ? endOf(v.basePeriod) : null);
       return { key: before === null ? 'first' : facts.brand - before >= 1 ? 'up' : facts.brand - before <= -1 ? 'down' : 'same', tone: before === null ? 'flat' : toneOf(facts.brand - before), params: { score: Math.round(facts.brand), before: Math.round(before ?? 0) } };
     }
-    case 'maintenance':
+    case 'safety': {
+      const from = startOf(v.period);
+      const events = (airline.safety?.log ?? []).filter((x) => x.at >= from && x.at < endOf(v.period)).length;
+      if (!airline.safety) return null;
+      const then = airline.safety.months.filter((m) => m.start <= from).at(-1);
+      const diff = then ? airline.safety.level - then.level : null;
+      return {
+        key: diff === null || Math.abs(diff) < 1 ? 'same' : diff > 0 ? 'up' : 'down',
+        tone: toneOf(diff),
+        params: { level: Math.round(airline.safety.level), before: Math.round(then?.level ?? airline.safety.level), count: events },
+        ...(airline.safety.findings ? { next: { key: 'findings', params: { count: airline.safety.findings.count } } } : {}),
+      };
+    }
     case 'hr': {
-      const line = dept === 'hr' ? 'crew' : 'maintenance';
+      if (now.lines.revenue <= 0 || now.lines.crew <= 0) return null;
+      const share = (p: PnlPeriod) => Math.round((p.lines.crew / p.lines.revenue) * 1000) / 10;
+      const [a, b0] = [share(now), old && old.lines.revenue > 0 ? share(old) : null];
+      return { key: b0 === null ? 'first' : Math.abs(a - b0) < 0.3 ? 'same' : a > b0 ? 'up' : 'down', tone: toneOf(b0 === null ? null : b0 - a, 0.3), params: { share: a, before: b0 ?? 0, staff: facts?.staff ?? 0 } };
+    }
+    case 'maintenance':
+    case 'flightops': {
+      const line = dept === 'flightops' ? 'crew' : 'maintenance';
       if (!k.blockHours || now.lines[line] <= 0) return null;
       const per = now.lines[line] / k.blockHours;
       const c = old && b?.blockHours ? change(per, old.lines[line] / b.blockHours) : null;

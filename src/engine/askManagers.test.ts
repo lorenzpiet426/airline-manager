@@ -56,7 +56,7 @@ describe('asking the managers', () => {
     expect(mine.reasons!.length).toBeGreaterThan(1);
     expect(mine.reasons![0]!.key).toMatch(/^(pays|paysLittle|loses)$/);
     if (!/^A(19|20|21|32)/.test(offer.typeId)) expect(mine.reasons!.some((x) => x.key === 'newFamily')).toBe(true);
-    expect(mine.parts?.some((x) => x.dept === 'hr')).toBe(true);
+    expect(mine.parts?.some((x) => x.dept === 'flightops')).toBe(true);
     // Carry it out (whatever the verdict): the aircraft is leased.
     const before = Object.values(state.aircraft).filter((x) => x.airlineId === id).length;
     if (!mine.unavailable) {

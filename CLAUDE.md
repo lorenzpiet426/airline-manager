@@ -742,6 +742,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | **Less confusing management**: cabins are planned **before** aircraft are ordered (head of product's best cabin travels with every lease, purchase and order; hand-made orders make the chosen cabin the type's standard); a choice closes once one option is taken; no two aircraft planned for one route; **routine reports in one line a week**; the to-do list leaves out what a head is already working on; **every department has a list of regular tasks** with what came of them, and new work for operations (spares, ground time), HR (standby, extra pay, summer contracts), maintenance (hush kits) and finance (cost report, going public) | Owner: "why does the product manager not suggest cabin layouts before ordering the aircraft … proposals that don't work … a lot of notifications … check that they all have tasks"; details chosen by Claude |
 | 2026-12-24 | **Decisions come in meetings**, not one by one: day-to-day matters on Mondays, routes, aircraft and cabins at the monthly management meeting (2nd), big orders, bases, alliances and the business model at the quarterly one (February, May, August, November); in between only what can't wait, with the reason; young airlines (first route under 3 months old) decide weekly; the player can call an extraordinary meeting; decisions taken alone are reported once a week | Owner: "is it realistic for managers to randomly send messages on what to do?"; chose the realistic option |
 | 2026-12-24 | **Routes start when their crews are there**: a route can be decided for an aircraft still on its way or without crews; HR counts it at once, contract crews are booked, and it opens by itself (Network → Routes "Starting soon"); the head of network plans work for arriving aircraft up to 10 weeks ahead; opening a route by hand waits for crews by default (switch) | Owner: "often times i had aircraft idle, or not enough crew"; network waited for crews and HR waited for a route, so neither moved |
+| 2026-12-24 | **Three missing management posts**: a **head of safety** (answers to the CEO only; safety level 0–100, damage to aircraft without injuries about once in 6,000 departures, yearly audit by the authority with findings to close, safety programmes), a **head of flight operations / chief pilot** (crew planning, standby and reserve move there from HR; fuel-saving flying) and **shared posts** at small airlines (one head runs up to 4 / 2 / 1 extra neighbouring departments with up to 5 / 10 / 25 aircraft: + 8 % pay each, rougher estimates, half a year to hire once outgrown; safety is never shared). Without a chief pilot the head of HR plans the crews as before | Owner: "Yes, add them" after "are all the managers realistic?"; details chosen by Claude, following EASA and FAA rules on required posts |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2101,6 +2102,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-24 — Session 178 (heads of safety and flight operations, shared posts) ✅
+- Departments `safety` and `flightops` (12 in all). `src/data/safety.ts` (all numbers), `src/engine/safety.ts` (`Airline.safety`: level moves weekly to
+  `safetyTarget(safetyFactors())`; `rollDamage` uses the failure machinery with `aog.cause`; audits; `CloseFindings`, `SafetyMeasure`, `EfficientFlying` =
+  `Airline.efficientFlying`, factor in `directedCosts`). Chances from stable hashes. No fatal accidents, on purpose.
+- `src/engine/posts.ts`: `Management.shared` (post → holder's department), `headAt(airline, dept)`; command `SharePost`. **Code that asks who runs a department
+  must use `headAt` / `headsOf`, never `mgmt.heads[dept]`** (that is only the own head).
+- Moved from HR to flight operations: crewPlan, standby, directions reserve/slim, goal crewPerHour, `crew.auto` ↔ delegation (old games migrate in
+  `managersDailyStep`). HR has new directions (generous / firm) and the goal `crewShare`; goals carry their `kind`, **read them with `ruleOf(goal)`**.
+- Fixed on the way: a taken-over airline never planned crews by itself (`crew.auto` was false although HR stood on "within limits"): 0 people in training
+  after five weeks, crew cancellations later.
+- UI `Safety.tsx`, `Posts.tsx` in `src/ui/management/`; to-dos `auditFindings`, `postsOutgrown`; glossary chiefPilot, safetyLevel, sharedPosts. Test `safety.test.ts`;
+  comparison in DATA_SOURCES.
 
 ### 2026-12-24 — Session 177 (idle aircraft and missing crews) ✅
 - `src/engine/routeStart.ts`: `crewsFit`, `crewsReady`, `planRoute`, `waitingRoutes`; `AircraftPlan.open` (exact planned routes, parallel to

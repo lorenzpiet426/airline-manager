@@ -12,6 +12,7 @@ import { priceLevelAt } from './era';
 import { bookPnl } from './fleet';
 import { groupIds } from './group';
 import { unit } from './hash';
+import { POSTS } from '../data/safety';
 import { GROUP_DEPARTMENTS, makeManager } from './managers';
 import { money } from './money';
 import type { Airline, GameState, Manager, Team } from './state';
@@ -43,7 +44,7 @@ export function teamNoise(t: Team): number {
   return (c < 1 ? 1 + (1 - c) * TEAM.noiseShort : 1 - (c - 1) * TEAM.noiseSpare) * (1 + (0.5 - t.experience) * TEAM.noiseExperience) * (t.mood < TEAM.low ? TEAM.noiseMood : 1);
 }
 /** How many things a head can look at with this team, from the usual number. */
-export const looks = (m: Pick<Manager, 'reach'>, usual: number): number => Math.max(1, Math.round(usual * (m.reach ?? 1)));
+export const looks = (m: Pick<Manager, 'reach' | 'posts'>, usual: number): number => Math.max(1, Math.round((usual * (m.reach ?? 1)) / (1 + POSTS.reach * (m.posts ?? 0))));
 
 /** A year's cost of the team beyond a usual one (USD of the day; negative = saved). */
 export function teamCostUsd(state: GameState, world: EngineWorld, airline: Airline, t: Pick<Team, 'staff' | 'need' | 'training'>): number {

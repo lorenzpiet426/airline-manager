@@ -327,7 +327,7 @@ export function grantCrewForNeeds(state: GameState, world: EngineWorld, airlineI
 }
 
 /** Crews kept for sickness and leave on top of the timetable's need (more or fewer when HR was told so). */
-const reserveOf = (airline: Airline | undefined): number => leant(airline, 'hr', CREW_RESERVE, { reserve: CREW_RESERVE + LEAN.reserve, slim: CREW_RESERVE + LEAN.slim });
+const reserveOf = (airline: Airline | undefined): number => leant(airline, 'flightops', CREW_RESERVE, { reserve: CREW_RESERVE + LEAN.reserve, slim: CREW_RESERVE + LEAN.slim });
 
 /** How many of the flights of a station and family can't be crewed (0 = all can, 1 = none). */
 export function crewShortages(state: GameState, world: EngineWorld, airlineId: string): Map<string, number> {

@@ -59,7 +59,18 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
   const routeId = p.routeId as string | undefined;
   const route = routeId ? state.routes[routeId] : undefined;
   switch (dept) {
-    case 'hr': {
+    case 'safety': {
+      const typeId = (p.typeId as string | undefined) ?? state.market.offers.find((o) => o.id === p.offerId)?.typeId ?? state.market.sales.find((o) => o.id === p.offerId)?.typeId;
+      const taking = c.type === 'AcquireAircraft' || c.type === 'LeaseAircraft' || c.type === 'BuyAircraft' || c.type === 'OrderFleet' || c.type === 'OrderAircraft';
+      if (taking && typeId && !Object.values(state.aircraft).some((x) => x.airlineId === airline.id && ratingFamily(x.typeId) === ratingFamily(typeId))) return { stance: 'concern', reason: 'safetyNewType' };
+      if ((taking || c.type === 'OpenBase') && airline.safety?.findings) return { stance: 'concern', reason: 'safetyFindings', params: { count: airline.safety.findings.count } };
+      if (c.type === 'SafetyMeasure' || c.type === 'SetStandby') return { stance: 'support', reason: 'safetyBetter' };
+      if (c.type === 'SwitchModel' && ['lowcost', 'ultralowcost'].includes(String(p.model))) return { stance: 'concern', reason: 'safetyHurry' };
+      return null;
+    }
+    case 'hr':
+      return c.type === 'SwitchModel' ? { stance: 'concern', reason: 'modelPay' } : null;
+    case 'flightops': {
       if (c.type === 'OpenRoute' || c.type === 'UpdateTimetable' || c.type === 'UpdateRoute') {
         const short = crewShortWithin(state, world, airline.id, 0);
         if (short > 0) return { stance: 'concern', reason: 'crewsShort', params: { count: short } };
@@ -86,7 +97,6 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
         if (!needed) return { stance: 'support', reason: 'sameFamily', params: { family } };
         return have ? { stance: 'concern', reason: 'morePilots', params: { family, count: needed } } : { stance: 'concern', reason: 'newFamily', params: { family } };
       }
-      if (c.type === 'SwitchModel') return { stance: 'concern', reason: 'modelPay' };
       return null;
     }
     case 'finance': {
@@ -265,10 +275,17 @@ function items(state: GameState, world: EngineWorld, airline: Airline): MeetingI
   // HR: crews short today, wage talks or strikes.
   const short = [...crewShortages(state, world, airline.id).values()].reduce((n, x) => n + Math.max(0, x), 0);
   const talks = Object.values(airline.labour ?? {}).filter((x) => x.talks).length;
+  if (!airline.mgmt?.heads.flightops && !airline.mgmt?.shared?.flightops) add('flightops', heads.flightops ? 'hrCovers' : 'noHead', short > 0 ? 'warning' : 'info', { count: Math.round(short) });
+  else if (short > 0) add('flightops', 'crewsShort', 'warning', { count: Math.round(short) });
+  else add('flightops', 'fine', 'normal');
   if (!heads.hr) add('hr', 'noHead', 'info');
-  else if (short > 0) add('hr', 'crewsShort', 'warning', { count: Math.round(short) });
   else if (talks) add('hr', 'talks', 'caution', { count: talks });
   else add('hr', 'fine', 'normal');
+  // Safety: open findings, else the level and last month's events.
+  const sf = airline.safety;
+  if (sf?.findings) add('safety', 'findings', sf.findings.due - state.time < 45 * DAY ? 'warning' : 'caution', { count: sf.findings.count });
+  else if (!heads.safety) add('safety', 'noHead', 'info');
+  else add('safety', 'level', (sf?.level ?? 70) < 60 ? 'caution' : 'normal', { level: Math.round(sf?.level ?? 70), count: (sf?.log ?? []).filter((x) => state.time - x.at < 31 * DAY).length });
   // Finance (2026-12-13): months of costs the cash covers.
   const months = cashMonths(state, airline);
   if (!heads.finance) add('finance', 'noHead', 'info');
@@ -335,6 +352,6 @@ export function seasonParts(state: GameState, world: EngineWorld, airline: Airli
     partOf(state, airline, 'network', 'season', { station: world.airportById.get(station)?.iata ?? station, flights: changed }),
     partOf(state, airline, 'fleet', 'seasonFleet', { arriving, leaving }),
     partOf(state, airline, 'maintenance', 'seasonChecks', { count: checks }),
-    partOf(state, airline, 'hr', short > 0 ? 'seasonCrewsShort' : 'seasonCrews', { count: Math.round(short) }),
+    partOf(state, airline, 'flightops', short > 0 ? 'seasonCrewsShort' : 'seasonCrews', { count: Math.round(short) }),
   ];
 }

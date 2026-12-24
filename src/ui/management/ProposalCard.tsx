@@ -64,6 +64,9 @@ export function useProposalText() {
       return `${t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) })}${q.fit ? ` ${t('mgmt.proposal.withCabin', q)}` : ''}`;
     }
     if (p.kind === 'arrivalCabin') return t('mgmt.proposal.arrivalCabin', { ...q, count: Number(q.count), date: formatGameDate(language, new Date(String(q.date)), false) });
+    if (p.kind === 'closeFindings') return t('mgmt.proposal.closeFindings', { count: Number(q.count), amount: fmt(Number(q.usd)), date: formatGameDate(language, toDate(Number(q.due)), false) });
+    if (p.kind === 'safetyMeasure') return t('mgmt.proposal.safetyMeasure', { ...q, name: t(`safety.measure.${q.measure}.name`), does: t(`safety.measure.${q.measure}.does`), amount: fmt(Number(q.usd)) });
+    if (p.kind === 'efficientFlying') return t('mgmt.proposal.efficientFlying', { pct: formatNumber(language, Number(q.pct), 1), amount: fmt(Number(q.usd)) });
     if (p.kind === 'hushkit' || p.kind === 'financeIpo') return t(`mgmt.proposal.${p.kind}`, { ...q, amount: fmt(Number(q.usd)) });
     if (p.kind === 'unbundle') return t('mgmt.proposal.unbundle', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });

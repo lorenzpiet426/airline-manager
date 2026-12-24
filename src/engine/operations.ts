@@ -1,5 +1,6 @@
 // Daily operations and accounting: every day at 00:00 UTC each route earns its ticket revenue and
 // pays its costs, crews are paid and lease costs accrue. Monday closes last week's profit-and-loss report.
+import { safetyDailyStep } from './safety';
 import { directedCosts, directionsDailyStep } from './directions';
 import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
@@ -157,6 +158,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   crewDailyStep(state, world);
   labourDailyStep(state, world);
   // Heads of department review, propose and decide (Phase 8.3).
+  safetyDailyStep(state, world);
   managersDailyStep(state, world);
   // Start-up plans for airlines without aircraft; planned routes waiting for crews (fleet planning).
   startupDailyStep(state, world);

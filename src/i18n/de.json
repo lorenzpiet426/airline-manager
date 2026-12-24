@@ -486,7 +486,18 @@
       "acting": "{{name}} (Stellvertretung, {{stars}} Sterne) führt {{deptName}} vorerst. Bestätige die Person, oder stelle jemanden ein.",
       "confirmed": "{{name}} leitet {{deptName}} jetzt fest.",
       "deputyLeft": "{{name}}, Stellvertretung in {{deptName}}, ist anderswohin gegangen."
-    }
+    },
+    "safetyEvent_one": "{{registration}}: {{what}}. Niemand wurde verletzt. Etwa {{hours}} Stunden am Boden (bis {{date}}), {{count}} Flug gestrichen, {{pax}} Passagiere betroffen; Reparatur und Entschädigung {{amount}}.",
+    "safetyEvent_other": "{{registration}}: {{what}}. Niemand wurde verletzt. Etwa {{hours}} Stunden am Boden (bis {{date}}), {{count}} Flüge gestrichen, {{pax}} Passagiere betroffen; Reparatur und Entschädigung {{amount}}.",
+    "safetyAudit_one": "Die jährliche Prüfung der Luftfahrtbehörde fand {{count}} Mangel, zu beheben bis {{date}} (Management → Sicherheit und Compliance).",
+    "safetyAudit_other": "Die jährliche Prüfung der Luftfahrtbehörde fand {{count}} Mängel, zu beheben bis {{date}} (Management → Sicherheit und Compliance).",
+    "safetyAuditClean": "Die jährliche Prüfung der Luftfahrtbehörde fand keine Mängel.",
+    "auditLate_one": "{{count}} Mangel aus der Prüfung wurde nicht rechtzeitig behoben: Die Behörde ließ das durch externe Fachleute erledigen, zu viel höheren Kosten.",
+    "auditLate_other": "{{count}} Mängel aus der Prüfung wurden nicht rechtzeitig behoben: Die Behörde ließ das durch externe Fachleute erledigen, zu viel höheren Kosten.",
+    "postsOutgrown_one": "Mit {{aircraft}} Flugzeugen ist die Airline zu groß, um so viele Abteilungen von einer Person leiten zu lassen: {{count}} braucht bis {{date}} eine eigene Leitung.",
+    "postsOutgrown_other": "Mit {{aircraft}} Flugzeugen ist die Airline zu groß, um so viele Abteilungen von einer Person leiten zu lassen: {{count}} brauchen bis {{date}} eine eigene Leitung.",
+    "postsEnded_one": "{{count}} geteilte Abteilung hat jetzt keine Leitung mehr.",
+    "postsEnded_other": "{{count}} geteilte Abteilungen haben jetzt keine Leitung mehr."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -916,7 +927,14 @@
     "departmentTaken": "Dieser Bereich hat schon eine Leitung.",
     "onlyActing": "Diese Person vertritt nur. Mach sie zuerst fest zur Leitung.",
     "teamInvalid": "Dieser Bereich hat kein Team.",
-    "notActing": "Dieser Bereich hat schon eine feste Leitung."
+    "notActing": "Dieser Bereich hat schon eine feste Leitung.",
+    "chiefIndependent": "Die Sicherheitsleitung bleibt unabhängig.",
+    "postNotShareable": "Diese beiden Aufgaben kann nicht eine Person machen. Sicherheit braucht immer eine eigene Leitung.",
+    "postTaken": "Diese Abteilung hat schon eine Leitung, oder niemand teilt sie.",
+    "postsFull": "Bei einer Airline dieser Größe kann diese Leitung keine weitere Abteilung übernehmen.",
+    "measureInvalid": "Unbekannte Maßnahme.",
+    "measureRunning": "Das läuft bereits.",
+    "noFindings": "Es gibt keine offenen Mängel."
   },
   "fleet": {
     "title": "Flotte",
@@ -1739,7 +1757,9 @@
       "operations": "Einsatzsteuerung (OCC)",
       "product": "Produkt (Kabinen)",
       "cargo": "Fracht",
-      "finance": "Finanzen"
+      "finance": "Finanzen",
+      "flightops": "Flugbetrieb",
+      "safety": "Sicherheit und Compliance"
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden. Beantragt außerdem vor jeder Saisonvergabe Slots für volle Strecken, warnt vor zu wenig genutzten Slots und prüft jedes Quartal Allianzen und Codeshares.",
@@ -1747,14 +1767,16 @@
       "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen. Prüft außerdem jedes Quartal, ob sich ein eigenes Vielfliegerprogramm lohnt.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
-      "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt. Sorgt außerdem für genug Crews in Bereitschaft, erhöht Zulagen, wo Leute fehlen, und plant Sommerverträge.",
+      "hr": "Verhandelt mit den Gewerkschaften und kümmert sich um Gehälter, Verträge und Personalstärke. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
       "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort. Prüft außerdem jeden Monat die Positionen an Drehkreuz und Basen: mehr Fluggastbrücken, wo viele per Bus einsteigen, oder Rückgabe nicht mehr gebrauchter Positionen. Hält außerdem bei größeren Flotten Reserveflugzeuge bereit und gibt ständig verspäteten Flügen mehr Bodenzeit.",
       "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen. Plant die Kabine schon vor der Bestellung, damit das Flugzeug fertig ankommt.",
       "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht.",
-      "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor. Schreibt monatlich einen Kostenbericht und sagt, wann die Airline reif für die Börse ist."
+      "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor. Schreibt monatlich einen Kostenbericht und sagt, wann die Airline reif für die Börse ist.",
+      "flightops": "Geleitet von der [[chiefPilot|Chefpilotin oder dem Chefpiloten]]: plant die Crews (Einstellungen, Kapitänsschulungen, Musterberechtigungen, Bereitschaft) und wie geflogen wird.",
+      "safety": "Hält Flugzeuge und Menschen sicher: Meldungen, Prüfungen, Schulungen. Untersteht nur dir, damit keine andere Abteilung die Sicherheit beiseiteschieben kann."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
-    "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
+    "noHeadHr": "Keine Leitung: Die Personalabteilung macht einfache Lohnangebote. Eine Leitung verhandelt besser und findet mehr Bewerber.",
     "effect": {
       "maintenance": "Technische Störungen {{value}}",
       "hr": "Bewerber vom Arbeitsmarkt {{value}}",
@@ -1805,7 +1827,9 @@
       "pharma": "Pharma und Frischware",
       "ecommerce": "Onlinehandel",
       "treasury": "Treasury",
-      "capitalMarkets": "Kapitalmarkt"
+      "capitalMarkets": "Kapitalmarkt",
+      "audits": "Prüfungen",
+      "training": "Schulung"
     },
     "size": {
       "narrow": "Schmalrumpf",
@@ -1936,7 +1960,11 @@
       "payDown": "Zulage für Crews in {{airport}} zurück von {{from}} auf {{to}} % des Tarifvertrags: Es fehlt niemand mehr.",
       "seasonalCrew": "Sommerverträge für {{to}} % der Crews (jetzt {{from}} %): Im Winterflugplan wird {{drop}} % weniger geflogen, so werden weniger Leute bezahlt, die nicht gebraucht werden.",
       "hushkit": "Hushkit für {{registration}} ({{type}}): {{amount}}, {{days}} Tage in der Werft. Sonst sperrt ein Lärmverbot das Flugzeug an Flughäfen aus, die es anfliegt.",
-      "financeIpo": "An die Börse gehen: {{share}} % der Airline für etwa {{amount}} verkaufen. Das Geld müssen wir nie zurückzahlen, aber die Aktionäre erwarten Gewinne."
+      "financeIpo": "An die Börse gehen: {{share}} % der Airline für etwa {{amount}} verkaufen. Das Geld müssen wir nie zurückzahlen, aber die Aktionäre erwarten Gewinne.",
+      "closeFindings_one": "{{count}} Mangel aus der Prüfung der Behörde beheben: {{amount}}. Frist {{date}}; danach wird es teurer und schadet dem Sicherheitsniveau.",
+      "closeFindings_other": "{{count}} Mängel aus der Prüfung der Behörde beheben: {{amount}}. Frist {{date}}; danach wird es teurer und schadet dem Sicherheitsniveau.",
+      "safetyMeasure": "{{name}} für zwei Jahre, {{amount}}: {{does}} (Sicherheitsniveau jetzt {{level}}, etwa +{{points}})",
+      "efficientFlying": "Treibstoffsparend fliegen: Software und Schulung für {{amount}}, danach etwa {{pct}} % weniger Treibstoff (Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff)."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2125,8 +2153,10 @@
         "product": "Entscheidet allein: Kabinenumbauten mit dem nächsten großen Check; Serviceänderungen bis zur Grenze.",
         "maintenance": "Entscheidet allein: Planung der Checks im Wartungsprogramm.",
         "operations": "Entscheidet allein: alles am Tag selbst (Einsatzsteuerung).",
-        "hr": "Entscheidet allein: Crewplanung, Einstellungen und Schulungen im Rahmen des Plans.",
-        "finance": "Entscheidet allein: Absicherung im Rahmen der Richtlinie, Emissionsrechte, vorzeitige Tilgung teurer Kredite."
+        "hr": "Entscheidet allein: Zulagen und Sommerverträge bis zur Grenze.",
+        "finance": "Entscheidet allein: Absicherung im Rahmen der Richtlinie, Emissionsrechte, vorzeitige Tilgung teurer Kredite.",
+        "flightops": "Entscheidet allein: Crewplanung, Einstellungen, Schulungen und Bereitschaftscrews.",
+        "safety": "Entscheidet allein: Mängel aus einer Prüfung beheben."
       },
       "ceo": {
         "network": "Kommt zu dir: neue Strecken, Streckenschließungen, neue Basen, Frachterstrecken.",
@@ -2138,7 +2168,9 @@
         "maintenance": "Kommt zu dir: Bau eines Hangars.",
         "operations": "Kommt zu dir: nichts; die Einsatzsteuerung entscheidet am Tag selbst.",
         "hr": "Kommt zu dir: Lohnangebote an die Gewerkschaften.",
-        "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden, Börsengang."
+        "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden, Börsengang.",
+        "flightops": "Kommt zu dir: neue Flugverfahren, deren Investition über der Grenze liegt.",
+        "safety": "Kommt zu dir: Sicherheitsprogramme über der Grenze."
       }
     },
     "brandPart": {
@@ -2149,7 +2181,11 @@
       "disruption": "Verspätungen und Ausfälle",
       "ground": "am Flughafen"
     },
-    "dropRest": "Rest verwerfen"
+    "dropRest": "Rest verwerfen",
+    "noHeadOf": {
+      "flightops": "Keine Leitung: Die Crewplanung macht das Nötigste, niemand sucht nach besseren Wegen.",
+      "safety": "Keine Leitung: Ein externes Büro macht das gesetzliche Minimum. Das Sicherheitsniveau sinkt, und Prüfungen finden mehr Mängel."
+    }
   },
   "board": {
     "title": "Abflüge heute",
@@ -2832,7 +2868,10 @@
       "agenda_quarterly_one": "Quartalssitzung vom {{date}}: {{count}} Entscheidung für dich.",
       "agenda_quarterly_other": "Quartalssitzung vom {{date}}: {{count}} Entscheidungen für dich.",
       "agenda_extra_one": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidung für dich.",
-      "agenda_extra_other": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidungen für dich."
+      "agenda_extra_other": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidungen für dich.",
+      "auditFindings_one": "{{count}} Mangel aus der Prüfung innerhalb von {{days}} Tagen beheben.",
+      "auditFindings_other": "{{count}} Mängel aus der Prüfung innerhalb von {{days}} Tagen beheben.",
+      "postsOutgrown": "Die Airline ist zu groß für geteilte Posten: Stell innerhalb von {{days}} Tagen Leitungen ein."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -4382,7 +4421,11 @@
       "morePilots": "wir fliegen die {{family}}-Familie, brauchen aber {{count}} weitere Pilotinnen und Piloten: Einstellung und Ausbildung dauern etwa 13 Wochen",
       "cashFine": "lässt Geld für {{months}} Monate Kosten",
       "cashLow": "lässt Geld für nur {{months}} Monate Kosten",
-      "cashTooLow": "ließe Geld für nur {{months}} Monate Kosten: zu wenig"
+      "cashTooLow": "ließe Geld für nur {{months}} Monate Kosten: zu wenig",
+      "safetyNewType": "ein Typ, den hier noch niemand geflogen hat: das erste Jahr braucht besondere Vorsicht",
+      "safetyFindings": "noch {{count}} offene Mängel aus der Prüfung: erst beheben, dann wachsen",
+      "safetyBetter": "es macht das Fliegen sicherer",
+      "safetyHurry": "kürzere Bodenzeiten bedeuten mehr Schäden am Boden"
     },
     "item": {
       "charter": {
@@ -4432,11 +4475,10 @@
         "quiet": "letzten Monat noch keine Flüge"
       },
       "hr": {
-        "noHead": "keine Leitung: die Personalabteilung plant die Crews",
-        "crewsShort": "heute fehlen {{count}} Crewmitglieder",
+        "noHead": "keine Leitung: die Personalabteilung macht einfache Lohnangebote",
         "talks_one": "Lohnverhandlungen mit {{count}} Gewerkschaft",
         "talks_other": "Lohnverhandlungen mit {{count}} Gewerkschaften",
-        "fine": "Crews und Gewerkschaften sind in Ordnung"
+        "fine": "bei den Gewerkschaften ist es ruhig"
       },
       "cargo": {
         "noHead": "keine Leitung: {{name}} verkauft den Frachtraum gegen Provision",
@@ -4449,6 +4491,19 @@
         "cash": "das Guthaben deckt {{months}} Monate Kosten",
         "cashLow": "das Guthaben deckt nur {{months}} Monate Kosten",
         "quiet": "noch keine Kosten"
+      },
+      "flightops": {
+        "noHead": "keine Leitung: die Crewplanung macht das Nötigste",
+        "hrCovers": "kein Chefpilot: die Personalleitung plant die Crews",
+        "crewsShort": "heute fehlen {{count}} Crewmitglieder",
+        "fine": "genug Crews für den Flugplan"
+      },
+      "safety": {
+        "noHead": "keine Leitung: ein externes Büro macht das gesetzliche Minimum",
+        "findings_one": "{{count}} Mangel aus der Prüfung noch offen",
+        "findings_other": "{{count}} Mängel aus der Prüfung noch offen",
+        "level_one": "Sicherheitsniveau {{level}} von 100, letzten Monat {{count}} Flugzeug beschädigt",
+        "level_other": "Sicherheitsniveau {{level}} von 100, letzten Monat {{count}} Flugzeuge beschädigt"
       }
     },
     "plan": {
@@ -4483,15 +4538,7 @@
         "newLayout": "kommt mit einer neuen Standardkabine „{{name}}“ ({{cabin}}), passend zu ihren Strecken gewählt und vor der Lieferung kostenlos eingebaut"
       },
       "hr": {
-        "crewsThere": "Pilotinnen und Piloten der {{family}}-Familie sind da",
-        "hire_one": "stellt {{count}} weitere {{family}}-Pilotin oder -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
-        "hire_other": "stellt {{count}} weitere {{family}}-Pilotinnen und -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
-        "newFamily_one": "eine neue Pilotenfamilie ({{family}}): {{count}} Person einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
-        "newFamily_other": "eine neue Pilotenfamilie ({{family}}): {{count}} Personen einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
-        "modelCrew": "Crewlohn {{pay}} %, Flugstunden pro Crewmitglied {{hours}} %: harte Lohnverhandlungen zu erwarten",
-        "seasonCrews": "die Crews für die Saison sind da",
-        "seasonCrewsShort_one": "zu Saisonbeginn fehlt {{count}} Crewmitglied: die Personalabteilung stellt ein oder bucht Agentur-Crews",
-        "seasonCrewsShort_other": "zu Saisonbeginn fehlen {{count}} Crewmitglieder: die Personalabteilung stellt ein oder bucht Agentur-Crews"
+        "modelCrew": "Crewlohn {{pay}} %, Flugstunden pro Crewmitglied {{hours}} %: harte Lohnverhandlungen zu erwarten"
       },
       "fleet": {
         "stationed": "least eine {{type}} ({{seats}} Sitze), stationiert in {{airport}}",
@@ -4500,6 +4547,16 @@
       "maintenance": {
         "seasonChecks_one": "{{count}} schwerer Check fällt in die Saison",
         "seasonChecks_other": "{{count}} schwere Checks fallen in die Saison"
+      },
+      "flightops": {
+        "crewsThere": "Pilotinnen und Piloten der {{family}}-Familie sind da",
+        "hire_one": "stellt {{count}} weitere {{family}}-Pilotin oder -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
+        "hire_other": "stellt {{count}} weitere {{family}}-Pilotinnen und -Piloten ein, bereit bis {{ready}} (≈ {{weeks}} Wochen mit Musterberechtigung)",
+        "newFamily_one": "eine neue Pilotenfamilie ({{family}}): {{count}} Person einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
+        "newFamily_other": "eine neue Pilotenfamilie ({{family}}): {{count}} Personen einstellen und ausbilden, ≈ {{cost}} für Musterberechtigungen, bereit bis {{ready}}",
+        "seasonCrews": "die Crews für die Saison sind da",
+        "seasonCrewsShort_one": "zu Saisonbeginn fehlt {{count}} Crewmitglied: wir stellen ein oder buchen Agentur-Crews",
+        "seasonCrewsShort_other": "zu Saisonbeginn fehlen {{count}} Crewmitglieder: wir stellen ein oder buchen Agentur-Crews"
       }
     }
   },
@@ -5743,6 +5800,21 @@
         "name": "Zentrale",
         "short": "Die Leute, die die Airline vom Schreibtisch aus planen und steuern: Planung, Analyse, Technik, Controlling.",
         "real": "Eine mittelgroße europäische Airline hat davon einige hundert; allein ein Operations Control Center braucht 40 bis 80 Leute, um rund um die Uhr zu arbeiten."
+      },
+      "chiefPilot": {
+        "name": "Flugbetriebsleitung (Chefpilot)",
+        "short": "Verantwortlich für die Pilotinnen und Piloten, ihre Ausbildung und wie geflogen wird.",
+        "real": "Meist ein aktiver Kapitän oder eine Kapitänin. Die Behörde muss die Person anerkennen, und ohne sie darf eine Airline nicht fliegen."
+      },
+      "safetyLevel": {
+        "name": "Sicherheitsniveau",
+        "short": "Wie gut die Airline Fehler verhindert, von 0 bis 100 (eigens für dieses Spiel; die meisten Airlines liegen bei etwa 70).",
+        "real": "Echte Airlines haben ein Sicherheitsmanagementsystem: Mitarbeitende melden Beinahefehler ohne Angst, Daten zeigen Risiken früh, und die Behörde prüft es regelmäßig. Fahrzeuge und Beladung beschädigen weit mehr Flugzeuge als alles, was im Flug passiert."
+      },
+      "sharedPosts": {
+        "name": "Geteilte Posten",
+        "short": "Eine Person leitet bei einer kleinen Airline mehrere Abteilungen: bis zu 4 zusätzliche mit 5 Flugzeugen, 2 mit 10, 1 mit 25.",
+        "real": "Europäische Regeln erlauben mehrere Posten in einer Hand, wenn Größe und Art des Betriebs das zulassen; wer prüft, muss unabhängig bleiben."
       }
     },
     "screen": {
@@ -5782,7 +5854,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen. Bei einer kleinen Airline kann eine Leitung mehrere Abteilungen führen ([[sharedPosts|geteilte Posten]]); die Sicherheit hat immer eine eigene ([[safetyLevel|Sicherheitsniveau]]).",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6602,8 +6674,10 @@
       "onTime": "Pünktlich (innerhalb 15 Min.)",
       "crew": "Crewkosten",
       "perBlockHour": "Crewkosten pro Blockstunde",
-      "interest": "Zinsen und Absicherung"
-    }
+      "interest": "Zinsen und Absicherung",
+      "crewShare": "Crewkosten (Anteil am Umsatz)"
+    },
+    "noHeadSafety": "keine Leitung: nur das gesetzliche Minimum"
   },
   "charts": {
     "whereMoney": "Wohin das Geld ging",
@@ -6946,7 +7020,7 @@
       "order": "Werk Airbus Boeing Lieferung Zukunft Optionen",
       "maintenance": "Technik Checks Hangar Reparatur A-Check C-Check",
       "crews": "Piloten Kabinenpersonal einstellen Training Gewerkschaft Streik Gehälter Lohn Bereitschaft",
-      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung Richtung Prioritäten Strategie Gehalt Gehaltserhöhung Persönlichkeit Karriere Beförderung Kurs Pension Vorstand",
+      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung Richtung Prioritäten Strategie Gehalt Gehaltserhöhung Persönlichkeit Karriere Beförderung Kurs Pension Vorstand Sicherheit Prüfung Mängel Chefpilot Flugbetrieb geteilte Posten",
       "livery": "Farben Bemalung Leitwerk Logo Design",
       "business": "Billigflieger Netzwerk Ferien Regional Hebel Gepäck Gebühren Strategie",
       "cabins": "Sitze Bestuhlung Business Class Economy Umbau Sitzplan",
@@ -7115,16 +7189,6 @@
           "fewerHours": "Wir flogen {{hours}} % weniger Stunden, aber viele Kosten bleiben gleich."
         }
       },
-      "hr": {
-        "first": "Das fliegende Personal kostete {{per}} pro Flugstunde. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
-        "same": "Das fliegende Personal kostete {{per}} pro Flugstunde, etwa wie zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
-        "up": "Das fliegende Personal kostete {{per}} pro Flugstunde, {{change}} % mehr als zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
-        "down": "Das fliegende Personal kostete {{per}} pro Flugstunde, {{change}} % weniger als zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
-        "cause": {
-          "moreHours": "Wir flogen {{hours}} % mehr Stunden, dadurch verteilen sich die festen Kosten besser.",
-          "fewerHours": "Wir flogen {{hours}} % weniger Stunden, aber viele Kosten bleiben gleich."
-        }
-      },
       "cargo": {
         "first": "Fracht brachte {{revenue}} ein ({{share}} % des Umsatzes).",
         "up": "Fracht brachte {{revenue}} ein, {{change}} % mehr als zuvor ({{share}} % des Umsatzes).",
@@ -7134,6 +7198,34 @@
         "first": "Charter und Wet-Lease brachten {{revenue}} ein ({{share}} % des Umsatzes).",
         "up": "Charter und Wet-Lease brachten {{revenue}} ein, {{change}} % mehr als zuvor ({{share}} % des Umsatzes).",
         "down": "Charter und Wet-Lease brachten {{revenue}} ein, {{change}} % weniger als zuvor ({{share}} % des Umsatzes)."
+      },
+      "flightops": {
+        "first": "Das fliegende Personal kostete {{per}} pro Flugstunde. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "same": "Das fliegende Personal kostete {{per}} pro Flugstunde, etwa wie zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "up": "Das fliegende Personal kostete {{per}} pro Flugstunde, {{change}} % mehr als zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "down": "Das fliegende Personal kostete {{per}} pro Flugstunde, {{change}} % weniger als zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "cause": {
+          "moreHours": "Wir flogen {{hours}} % mehr Stunden, dadurch verteilen sich die festen Kosten besser.",
+          "fewerHours": "Wir flogen {{hours}} % weniger Stunden, aber viele Kosten bleiben gleich."
+        }
+      },
+      "hr": {
+        "first": "Das fliegende Personal kostete {{share}} % des Umsatzes. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "same": "Das fliegende Personal kostete {{share}} % des Umsatzes, etwa wie zuvor. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "up": "Das fliegende Personal kostete {{share}} % des Umsatzes, vorher {{before}} %. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal.",
+        "down": "Das fliegende Personal kostete nur noch {{share}} % des Umsatzes, vorher {{before}} %. Wir beschäftigen {{staff}} Piloten und Kabinenpersonal."
+      },
+      "safety": {
+        "same_one": "Das Sicherheitsniveau ist stabil bei {{level}} von 100; {{count}} Flugzeug wurde beschädigt.",
+        "same_other": "Das Sicherheitsniveau ist stabil bei {{level}} von 100; {{count}} Flugzeuge wurden beschädigt.",
+        "up_one": "Das Sicherheitsniveau stieg von {{before}} auf {{level}} von 100; {{count}} Flugzeug wurde beschädigt.",
+        "up_other": "Das Sicherheitsniveau stieg von {{before}} auf {{level}} von 100; {{count}} Flugzeuge wurden beschädigt.",
+        "down_one": "Das Sicherheitsniveau fiel von {{before}} auf {{level}} von 100; {{count}} Flugzeug wurde beschädigt.",
+        "down_other": "Das Sicherheitsniveau fiel von {{before}} auf {{level}} von 100; {{count}} Flugzeuge wurden beschädigt.",
+        "next": {
+          "findings_one": "{{count}} Mangel der letzten Prüfung ist noch offen.",
+          "findings_other": "{{count}} Mängel der letzten Prüfung sind noch offen."
+        }
       }
     }
   },
@@ -7371,7 +7463,9 @@
       "maintPerHour": "Wartung pro Flugstunde",
       "onTime": "Pünktliche Ankünfte",
       "crewPerHour": "Crewkosten pro Flugstunde",
-      "margin": "Marge der Airline (ohne Einmaliges)"
+      "margin": "Marge der Airline (ohne Einmaliges)",
+      "crewShare": "Crewkosten, Anteil am Umsatz",
+      "safety": "Sicherheitsniveau"
     },
     "tooNew": "Die ersten Ziele kommen im Oktober, sobald die Airline vier Monate abgerechnet hat.",
     "none": "Die nächsten Ziele werden am 15. Oktober eingereicht.",
@@ -7476,16 +7570,6 @@
         "does": "4 % niedrigere Abfertigungskosten, mehr eigene Verspätungen."
       }
     },
-    "hr": {
-      "reserve": {
-        "name": "Mehr Reservecrews",
-        "does": "10 % Crews in Reserve statt 6 %: sicherer im Sommer, höhere Personalkosten."
-      },
-      "slim": {
-        "name": "Knappe Besetzung",
-        "does": "3 % Reserve statt 6 %: günstiger, aber Lücken zeigen sich sofort."
-      }
-    },
     "finance": {
       "safety": {
         "name": "Sicherheit zuerst",
@@ -7534,7 +7618,12 @@
       "tooSoon_one": "Wir haben erst vor einer Woche den Kurs geändert; das konnte noch nicht wirken.",
       "myWay": "So würde ich es ohnehin machen.",
       "tooRisky": "Das ist mir zu riskant.",
-      "tooTimid": "Das ist mir zu zaghaft."
+      "tooTimid": "Das ist mir zu zaghaft.",
+      "crewsUnhappy": "Die Crews sind schon unzufrieden.",
+      "strikeRisk": "Die Gewerkschaften merken das, und Streiks kosten mehr als Löhne.",
+      "safetyLow": "Unser Sicherheitsniveau liegt nur bei {{level}} von 100.",
+      "safetyHigh": "Unser Sicherheitsniveau liegt schon bei {{level}} von 100.",
+      "safetyFirst": "An der Sicherheit kann ich nicht guten Gewissens sparen."
     },
     "suggest": "Ich würde lieber das machen: {{name}}.",
     "asked": "Dein Wunsch: {{name}}.",
@@ -7577,7 +7666,39 @@
       "handling": "Abfertigung pro Flug",
       "crewPerHour": "Crewkosten pro Flugstunde",
       "disruption": "Kosten durch Störungen (Anteil am Umsatz)",
-      "cashMonths": "Monate Kosten in der Kasse"
+      "cashMonths": "Monate Kosten in der Kasse",
+      "safety": "Sicherheitsniveau",
+      "crewMood": "Stimmung der Crews (0–100)"
+    },
+    "flightops": {
+      "reserve": {
+        "name": "Mehr Reservecrews",
+        "does": "10 % Crews in Reserve statt 6 %: sicherer im Sommer, höhere Personalkosten."
+      },
+      "slim": {
+        "name": "Knappe Besetzung",
+        "does": "3 % Reserve statt 6 %: günstiger, aber Lücken zeigen sich sofort."
+      }
+    },
+    "hr": {
+      "generous": {
+        "name": "Fairer Arbeitgeber",
+        "does": "Bietet den Gewerkschaften etwas mehr: bessere Stimmung, weniger Streiks, höhere Löhne."
+      },
+      "firm": {
+        "name": "Hart beim Lohn",
+        "does": "Bietet den Gewerkschaften weniger: niedrigere Löhne, schlechtere Stimmung, mehr Streikgefahr."
+      }
+    },
+    "safety": {
+      "vigilant": {
+        "name": "Mehr als vorgeschrieben",
+        "does": "Mehr Kontrollen und Schulungen: Das Sicherheitsniveau steigt, für etwa 9.000 $ pro Flugzeug und Jahr."
+      },
+      "minimum": {
+        "name": "Nur das Vorgeschriebene",
+        "does": "Spart etwa 5.000 $ pro Flugzeug und Jahr; mehr Schäden und mehr Mängel bei Prüfungen."
+      }
     }
   },
   "career": {
@@ -7659,7 +7780,8 @@
     "promoteNote": "Im Vorstand gibt es 30 % mehr Gehalt, man geht selten und hilft den anderen Leitungen des Bereichs, besser zu urteilen.",
     "promoteNot": {
       "chiefNotReady": "Für den Vorstand braucht es drei Sterne und ein Jahr im Amt.",
-      "chiefTaken": "Den Posten gibt es schon: {{chief}}."
+      "chiefTaken": "Den Posten gibt es schon: {{chief}}.",
+      "chiefIndependent": "Die Sicherheitsleitung untersteht nur dir und gehört zu keinem Vorstandsbereich, damit niemand sie überstimmen kann."
     },
     "passedOver": "{{names}} würde sich übergangen fühlen.",
     "move": "Versetzen",
@@ -7801,7 +7923,9 @@
       "crewPlan_one": "{{count}} Person wird eingestellt oder geschult",
       "crewPlan_other": "{{count}} Personen werden eingestellt oder geschult",
       "wages_one": "{{count}} Lohnverhandlung läuft",
-      "wages_other": "{{count}} Lohnverhandlungen laufen"
+      "wages_other": "{{count}} Lohnverhandlungen laufen",
+      "reports_one": "{{count}} beschädigtes Flugzeug in den letzten 12 Monaten",
+      "reports_other": "{{count}} beschädigte Flugzeuge in den letzten 12 Monaten"
     },
     "item": {
       "network": "Flugplan der Strecken, die es am nötigsten haben, Strecken schließen oder nur saisonal fliegen, Plan der nächsten Saison",
@@ -7845,7 +7969,11 @@
       "costs": "Kostenbericht: welche Kosten davonlaufen",
       "treasury": "Geld, Kredite, Absicherung, Emissionsrechte",
       "dividend": "Dividende für die Eigentümer",
-      "ipo": "Ist die Airline reif für die Börse?"
+      "ipo": "Ist die Airline reif für die Börse?",
+      "flying": "Können wir mit weniger Treibstoff fliegen?",
+      "reports": "Sicherheitsmeldungen der Crews auswerten",
+      "findings": "Mängel aus Prüfungen rechtzeitig beheben",
+      "measures": "Welches Sicherheitsprogramm hilft am meisten?"
     }
   },
   "agenda": {
@@ -7897,5 +8025,81 @@
     "missing_other": "Für diese Flüge fehlen {{count}} Crewmitglieder, bereit etwa am {{date}}.",
     "wait": "Strecke starten, wenn ihre Crews da sind (empfohlen). Sonst öffnet sie morgen, und Flüge ohne Crews fallen aus.",
     "cancelled": "Bis dahin fallen Flüge ohne Crews aus, und Passagiere werden entschädigt."
+  },
+  "posts": {
+    "also": "Leitet auch: {{names}}. Kostet {{pay}} % mehr Gehalt, prüft weniger und schätzt ungenauer.",
+    "end": "Beenden",
+    "offer": "Kleine Airline: Eine deiner Leitungen kann diese Abteilung mitmachen ([[sharedPosts|geteilte Posten]]). Günstiger als eine neue Leitung, aber weniger gründlich.",
+    "outgrown": "Deine Airline ist gewachsen: Geteilte Posten enden am {{date}}. Stell für diese Abteilungen Leitungen ein.",
+    "open_one": "{{count}} Abteilung hat keine Leitung. Bei deiner Größe kann eine Person mehrere leiten.",
+    "open_other": "{{count}} Abteilungen haben keine Leitung. Bei deiner Größe kann eine Person mehrere leiten.",
+    "fill": "Meine Leitungen übernehmen sie",
+    "short": "auch: {{dept}}",
+    "inHouse": "{{name}} ({{dept}}) leitet diese Abteilung mit.",
+    "standsIn": "Keine eigene Leitung: {{name}} ({{dept}}) springt ein und plant die Crews."
+  },
+  "safety": {
+    "title": "Sicherheit",
+    "soon": "Erscheint nach dem ersten Tag.",
+    "intro": "Das [[safetyLevel|Sicherheitsniveau]] bestimmt, wie oft Flugzeuge durch Fehler beschädigt werden und was die Behörde bei ihrer jährlichen Prüfung findet. Die meisten Airlines liegen bei etwa 70.",
+    "steady": "stabil",
+    "heading": "bewegt sich auf {{target}} zu",
+    "factors": "Was es von {{usual}} wegbewegt",
+    "audit": "Prüfung durch die Behörde",
+    "findings_one": "{{count}} offener Mangel, zu beheben bis {{date}}. Danach machen es externe Fachleute für {{late}}, und das Sicherheitsniveau sinkt.",
+    "findings_other": "{{count}} offene Mängel, zu beheben bis {{date}}. Danach machen es externe Fachleute für {{late}}, und das Sicherheitsniveau sinkt.",
+    "fix": "Beheben ({{cost}})",
+    "lastAudit_one": "Letzte Prüfung {{date}}: {{count}} Mangel.",
+    "lastAudit_other": "Letzte Prüfung {{date}}: {{count}} Mängel.",
+    "nextAudit": "Nächste Prüfung etwa {{date}}.",
+    "measures": "Sicherheitsprogramme (je zwei Jahre)",
+    "until": "läuft bis {{date}}",
+    "start": "Starten ({{cost}})",
+    "events": "Beschädigte Flugzeuge",
+    "noEvents": "Bisher keine.",
+    "hours_one": "{{count}} Stunde außer Dienst",
+    "hours_other": "{{count}} Stunden außer Dienst",
+    "factor": {
+      "head": "Sicherheitsleitung",
+      "noHead": "Keine Sicherheitsleitung",
+      "flightOps": "Eigene Flugbetriebsleitung",
+      "measure_ramp": "Schulung am Boden",
+      "measure_flightData": "Auswertung der Flugdaten",
+      "measure_simulator": "Mehr Simulatortraining",
+      "vigilant": "Mehr als vorgeschrieben",
+      "minimum": "Nur das Minimum",
+      "leanMaintenance": "Sparen bei der Technik",
+      "rushed": "Sparen am Boden",
+      "crewsShort": "Crews fehlen",
+      "tiredCrews": "Crews an der Dienstzeitgrenze",
+      "newFamily": "Neuer Flugzeugtyp"
+    },
+    "measure": {
+      "ramp": {
+        "name": "Schulung am Boden",
+        "does": "Etwa ein Drittel weniger Schäden durch Fahrzeuge und Beladung."
+      },
+      "flightData": {
+        "name": "Auswertung der Flugdaten",
+        "does": "Aufzeichnungen jedes Fluges zeigen harte Landungen früh: fast halb so viele."
+      },
+      "simulator": {
+        "name": "Mehr Simulatortraining",
+        "does": "Crews üben seltene Situationen öfter als vorgeschrieben."
+      }
+    },
+    "event": {
+      "ground": "am Boden von einem Fahrzeug getroffen",
+      "hardLanding": "harte Landung, das Flugzeug muss geprüft werden",
+      "tailstrike": "Heck hat die Piste berührt",
+      "bird": "Vogelschlag",
+      "lightning": "Blitzschlag, wird geprüft"
+    }
+  },
+  "flying": {
+    "title": "Treibstoffsparend fliegen",
+    "does": "Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff und die beste Reisegeschwindigkeit. Braucht Software und Schulung; wie viel es spart, hängt von der Flugbetriebsleitung ab.",
+    "runs": "Seit {{date}}: etwa {{pct}} % weniger Treibstoff.",
+    "start": "Einführen ({{cost}})"
   }
 }

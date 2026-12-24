@@ -4,7 +4,7 @@
 // bonus, nothing, or a missed year. In between the CEO can warn a head who is far behind.
 import { traitsOf } from './careers';
 import { AGAINST_GOAL } from '../data/directions';
-import { BUDGET, GOALS, type Ambition, type GoalKind } from '../data/budget';
+import { BUDGET, GOALS, ruleOf, type GoalRule, type Ambition, type GoalKind } from '../data/budget';
 import { DEPARTMENTS, type Department } from '../data/managers';
 import { book, postMessage } from './core';
 import { priceLevelAt } from './era';
@@ -55,6 +55,13 @@ export function goalFigure(state: GameState, airline: Airline, kind: GoalKind, m
       return per(l.maintenance, sum(p, (r) => r.blockHours));
     case 'crewPerHour':
       return per(l.crew, sum(p, (r) => r.blockHours));
+    case 'crewShare':
+      return per(l.crew, l.revenue);
+    case 'safety': {
+      const to = months.at(-1)!.start + 32 * DAY;
+      const list = (airline.safety?.months ?? []).filter((h) => h.start >= months[0]!.start && h.start < to);
+      return list.length ? list.reduce((n, h) => n + h.level, 0) / list.length : (airline.safety?.level ?? null);
+    }
     case 'onTime':
       return per(sum(p, (r) => r.onTime), sum(p, (r) => r.opsFlights));
     case 'margin':
@@ -102,6 +109,8 @@ function corrected(kind: GoalKind, base: number, o: Outside): number {
     case 'routeMargin':
     case 'margin':
       return base + 0.7 * (revenue - 1);
+    case 'crewShare':
+      return base / revenue / o.fares ** 0.7 / Math.max(1, o.growth) ** 0.1;
     case 'charter':
       return base * o.prices * o.demand;
     case 'cargoPerFlight':
@@ -148,15 +157,14 @@ export interface GoalState {
   score: number;
 }
 
-const shifted = (dept: Department, base: number, steps: number): number => {
-  const r = GOALS[dept];
+const shifted = (r: GoalRule, base: number, steps: number): number => {
   const by = steps * r.step * (r.up ? 1 : -1);
   return r.scale === 'abs' ? base + by : base * (1 + by);
 };
 /** A goal's distance from last year, in steps, with the CEO's ambition. */
 export const stepsOf = (g: Pick<BudgetGoal, 'steps' | 'ambition' | 'eased'>): number => g.steps + BUDGET.shift[g.ambition] - (g.eased ? 1 : 0);
 /** The goal as first agreed: from the last 12 months before the budget. */
-export const goalTarget = (g: BudgetGoal): number => shifted(g.dept, g.base, stepsOf(g));
+export const goalTarget = (g: BudgetGoal): number => shifted(ruleOf(g), g.base, stepsOf(g));
 
 /** Where a head stands: the year's finished months against the same months of last year. */
 export function goalState(state: GameState, airline: Airline, budget: Budget, g: BudgetGoal, until = 12): GoalState | null {
@@ -166,7 +174,7 @@ export function goalState(state: GameState, airline: Airline, budget: Budget, g:
   const from = head?.hiredAt && head.id === g.managerId ? Math.max(monthStart(budget.year, 0), head.hiredAt) : monthStart(budget.year, 0);
   const now = all.filter((m) => m.start >= from && m.start < monthStart(budget.year, until));
   if (!now.length) return null;
-  const { kind, up, scale, step } = GOALS[g.dept];
+  const { kind, up, scale, step } = ruleOf(g);
   const actual = goalFigure(state, airline, kind, now);
   if (actual === null) return null;
   const starts = new Set(now.map((m) => { const d = toDate(m.start); return monthStart(d.getUTCFullYear() - 1, d.getUTCMonth()); }));
@@ -174,12 +182,13 @@ export function goalState(state: GameState, airline: Airline, budget: Budget, g:
   // The brand doesn't change with the seasons; the other figures need the same months.
   // (Nor do months say much in which a young airline was half its size.)
   const [flownNow, flownOld] = [seatKm(state, now), seatKm(state, old)];
-  const last = kind !== 'brand' && old.length === now.length && flownOld >= 0.5 * flownNow ? goalFigure(state, airline, kind, old) : null;
+  const steady = kind === 'brand' || kind === 'safety';
+  const last = !steady && old.length === now.length && flownOld >= 0.5 * flownNow ? goalFigure(state, airline, kind, old) : null;
   const year = all.filter((m) => m.start < budget.proposedAt - 25 * DAY).slice(-12);
   const before = corrected(kind, last ?? g.base, last !== null ? outside(state, airline, now, old) : year.length ? outside(state, airline, now, year) : SAME);
-  const target = shifted(g.dept, before, stepsOf(g));
+  const target = shifted(ruleOf(g), before, stepsOf(g));
   // An airline that changes a lot is harder to plan: more room either way.
-  const size = (scale === 'abs' ? step : Math.abs(before) * step) * (last === null && kind !== 'brand' ? 2.5 : 1 + 2 * Math.min(1, flownOld > 0 ? Math.abs(flownNow / flownOld - 1) : 0));
+  const size = (scale === 'abs' ? step : Math.abs(before) * step) * (last === null && !steady ? 2.5 : 1 + 2 * Math.min(1, flownOld > 0 ? Math.abs(flownNow / flownOld - 1) : 0));
   // A few months say little yet: until half a year is in, the score stays closer to the goal.
   const sure = Math.min(1, now.length / 6);
   const score = size > 0 ? 1 + (clamp(1 + ((actual - target) * (up ? 1 : -1)) / (size * BUDGET.scoreSteps), 0, BUDGET.scoreMax) - 1) * sure : 1;
@@ -206,7 +215,7 @@ function ownGoal(state: GameState, airline: Airline, m: Manager, year: number, b
     view = seen < 0.35 ? 'easy' : seen > 0.75 ? 'hard' : 'fair';
   }
   const to = airline.mgmt!.directions?.[m.dept]?.to;
-  return { dept: m.dept, managerId: m.id, name: m.name, base, steps, ambition: 'agreed', ...(view ? { view } : {}), ...(to && AGAINST_GOAL.has(`${m.dept}|${to}`) ? { eased: true } : {}) };
+  return { dept: m.dept, kind: GOALS[m.dept].kind, managerId: m.id, name: m.name, base, steps, ambition: 'agreed', ...(view ? { view } : {}), ...(to && AGAINST_GOAL.has(`${m.dept}|${to}`) ? { eased: true } : {}) };
 }
 
 export function proposeBudget(state: GameState, airline: Airline, year: number): Budget | null {

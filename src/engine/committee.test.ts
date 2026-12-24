@@ -59,7 +59,7 @@ describe('managers working together', () => {
     // A new airline has no crews: HR has concerns about more flying.
     const open = { type: 'OpenRoute' as const, airlineId, payload: { destinationId: 'LGAV', aircraftId: '', frequency: 0, fareFactor: 1, flights: [{ aircraftId: 'T1', dep: 6 * 60, days: DAYS_ALL, groundMin: 45 }] } };
     const views = opinionsOn(state, world, airline, 'network', open, 'k1');
-    expect(views.find((v) => v.dept === 'hr')).toMatchObject({ stance: 'concern', reason: 'crewsShort' });
+    expect(views.find((v) => v.dept === 'flightops')).toMatchObject({ stance: 'concern', reason: 'crewsShort' });
     expect(views.some((v) => v.dept === 'network')).toBe(false);
     // T2 flown almost all week: operations worries about the buffer.
     delete airline.crew;
@@ -99,7 +99,7 @@ describe('managers working together', () => {
     advance(state, world, simTime(2027, 3, 2) + 60);
     const report = mg.meetings?.at(-1);
     expect(report).toBeDefined();
-    expect(report!.items.length).toBe(10);
+    expect(report!.items.length).toBe(12);
     expect(report!.items.find((i) => i.dept === 'product')?.key).toBe('noHead');
     expect(state.messages.some((m) => m.kind === 'managementMeeting')).toBe(true);
   }, slow(120_000));
@@ -138,7 +138,7 @@ describe('managers working together', () => {
     expect(parts.find((x) => x.dept === 'hr')!.params).toMatchObject({ pay: -10, hours: 10 });
     expect(parts.find((x) => x.dept === 'network')!.name).toBeDefined();
     const season = seasonParts(state, world, airline, 'LOWW', simTime(2027, 3, 28), 12);
-    expect(season.map((x) => x.dept)).toEqual(['network', 'fleet', 'maintenance', 'hr']);
+    expect(season.map((x) => x.dept)).toEqual(['network', 'fleet', 'maintenance', 'flightops']);
   });
 
   it('the heads of fleet and network propose a base with its aircraft as one plan', () => {
@@ -159,7 +159,7 @@ describe('managers working together', () => {
     }
     const first = p.options?.[0] ?? p;
     expect(first.parts!.map((x) => `${x.dept}:${x.key}`)).toEqual(expect.arrayContaining(['network:base', 'fleet:stationed', 'network:routes']));
-    expect(first.parts!.some((x) => x.dept === 'hr')).toBe(true);
+    expect(first.parts!.some((x) => x.dept === 'flightops')).toBe(true);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p.id, ...(p.options ? { optionId: p.options[0]!.id } : {}) } }).ok).toBe(true);
     const base = airline.bases!.at(-1)!;
     const a = Object.values(state.aircraft).find((x) => x.plan?.station === base.airportId)!;

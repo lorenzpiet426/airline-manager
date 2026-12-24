@@ -318,7 +318,7 @@ describe('managers (8.3)', () => {
     hire(state, airlineId, 'hr', 5);
     expect(hiringQuota(state, world, a(), 'LOWW').cabin).toBeGreaterThan(before);
     expect(a().crew!.auto).toBe(true);
-    applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'hr', level: 'approve' } });
+    applyCommand(state, world, { type: 'SetDelegation', airlineId, payload: { dept: 'flightops', level: 'approve' } });
     expect(a().crew!.auto).toBe(false);
   });
 
