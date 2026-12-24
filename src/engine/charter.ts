@@ -589,11 +589,24 @@ function decide(state: GameState, world: EngineWorld, tender: CharterTender): vo
   // Messages give a block's whole value (its price is per kg); other kinds their price per flight, seat or hour.
   const unit = tender.kind === 'cargoBlock' ? contractValueUsd({ ...tender, priceUsd: 1 }) : 1;
   const result = { tenderId: tender.id, kind: tender.kind, client: tender.client, ...(tender.who ? { who: tender.who } : {}), airlineId: airline.id, originId: tender.originId, ...(tender.destinationId ? { destinationId: tender.destinationId } : {}), at: state.time, priceUsd: bid.priceUsd };
-  const invalid = checkBid(state, world, tender, bid);
+  let invalid = checkBid(state, world, tender, bid);
+  // The aircraft got other work since the bid: the same flight a little earlier or later, or another aircraft that can
+  // fly it (2026-12-24).
+  if (invalid && bid.aircraftId) {
+    const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !a.plan).sort((x, y) => Number(y.id === bid.aircraftId) - Number(x.id === bid.aircraftId) || x.seats - y.seats);
+    for (const shift of bid.dep === undefined ? [0] : [0, 60, -60, 120, -120, 180, -180]) {
+      const dep = bid.dep === undefined ? {} : { dep: bid.dep + shift };
+      const other = fleet.find((a) => !checkBid(state, world, tender, { ...bid, aircraftId: a.id, ...dep }));
+      if (!other) continue;
+      Object.assign(bid, { aircraftId: other.id, ...dep });
+      invalid = null;
+      break;
+    }
+  }
   const mine = bid.priceUsd * (1 - CHARTER.trustWeight * (trustOf(state, airline.id, tender.client) - 0.5));
   if (invalid || mine >= rival.seen) {
     ch.results.push({ ...result, won: false, winner, winnerPriceUsd: Math.round(rival.price) });
-    if (invalid) postMessage(state, { airlineId: airline.id, kind: 'charterBidInvalid', level: 'caution', params: { kind: tender.kind, origin: tender.originId, destination: tender.destinationId ?? tender.originId, error: invalid } });
+    if (invalid) postMessage(state, { airlineId: airline.id, kind: 'charterBidInvalid', level: 'info', params: { kind: tender.kind, origin: tender.originId, destination: tender.destinationId ?? tender.originId, error: invalid } });
     else postMessage(state, { airlineId: airline.id, kind: 'charterLost', level: 'info', params: { kind: tender.kind, client: tender.client, who: tender.who ?? '', origin: tender.originId, destination: tender.destinationId ?? tender.originId, winner, amount: inBook(state, airline.id, rival.price * unit), currency: airline.currency } });
   } else {
     ch.results.push({ ...result, won: true, winner: '', winnerPriceUsd: bid.priceUsd });

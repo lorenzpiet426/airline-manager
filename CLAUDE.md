@@ -739,6 +739,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | A renewal must be younger than the aircraft it replaces, and when a chosen offer has gone its substitute may be at most 3 years older | Simulation: a 2017 aircraft was replaced with one from 2010, a chosen newer one arrived as a 2010 one |
 | 2026-12-24 | **Personality and careers of the heads** (step 7, managers): how they decide (bold, careful, thorough, balanced; seen at the interview) and what they are like to work with (loyal, ambitious, outspoken, easygoing; known after 6 months); yearly review (stars can grow, raise requests), offers from other airlines to match, meet halfway or refuse, **3 months' notice instead of leaving overnight**, retirement, management courses, promotion to the executive board (CCO, COO, CFO), moves between departments, former heads who may come back | Owner choice ("personality and careers"); details chosen by Claude |
 | 2026-12-24 | **Teams under the heads** (step 8, managers, the last one): staff that follow the airline's size with a delay, experience and mood; the CEO chooses lean / normal / strong and how much training per department; a normal team is already in the overheads, only more or fewer people cost or save; teams change how much a head looks at and how well they judge; **deputies** (teams of 5+) step up when a head leaves and are confirmed or replaced | Owner choice ("teams under them"); details chosen by Claude |
+| 2026-12-24 | **Less confusing management**: cabins are planned **before** aircraft are ordered (head of product's best cabin travels with every lease, purchase and order; hand-made orders make the chosen cabin the type's standard); a choice closes once one option is taken; no two aircraft planned for one route; **routine reports in one line a week**; the to-do list leaves out what a head is already working on; **every department has a list of regular tasks** with what came of them, and new work for operations (spares, ground time), HR (standby, extra pay, summer contracts), maintenance (hush kits) and finance (cost report, going public) | Owner: "why does the product manager not suggest cabin layouts before ordering the aircraft … proposals that don't work … a lot of notifications … check that they all have tasks"; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2098,6 +2099,21 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-24 — Session 175 (managers: cabins first, fewer messages, tasks for all) ✅
+- Probe `src/probe/audit.probe.test.ts` (not committed): plays airlines week by week, approves everything, counts proposals, failures,
+  messages and to-dos. Before/after in DATA_SOURCES "Managers' work and notifications".
+- Cabins: `arrivingCabin`, `adoptCabin` (layouts.ts), `withCabin`, `plannedCabinWorth` (fleetPlanning.ts; options are valued with the cabin
+  they arrive in), `PlannedCabin` = `fit` on AcquireAircraft/OrderFleet/OrderAircraft, `arrivalCabinReview` (product.ts, daily for aircraft on
+  their way without a standard cabin), `src/ui/fleet/arrivalText.ts`.
+- Proposals: choices are exclusive except winter plans and extras (`Proposal.taken`, "Drop the rest", 7 days); `comingDestinations`; planned
+  routes that fail on arrival → the head of network looks for other work first; charter bids shift time or aircraft before they fail;
+  "no route pays" once a quarter per type.
+- Messages: `src/data/messages.ts` (`routineGroup`: **a new daily-routine message kind belongs there**), `MessageLog grouped`; a full log drops
+  routine first. To-dos: `onIt` in opsSummary.ts (**new to-dos a head handles should ask it**).
+- Tasks: `src/data/tasks.ts` (**a new review needs an entry, a `job('id', …)` in `managersDailyStep` and `tasks.item.<id>` in both languages**),
+  `src/engine/deptWork.ts` (new reviews, `nextDue`, `dailyWork`), `Management.work`, `TasksPanel.tsx`. No save version change. Test `deptWork.test.ts`.
+- Next: the long play-test.
 
 ### 2026-12-24 — Session 174 (teams under the heads) ✅ — managers complete
 - `src/data/teams.ts` (`TEAM_NEED` per department, `TEAM`), `src/engine/teams.ts`: `Management.teams` (one `Team` per department with a head;

@@ -3093,3 +3093,20 @@ already contain normally staffed teams (60 aircraft without routes counted: 146 
 26 weeks at three low-cost airlines (Vienna / Madrid / Gatwick) with all heads deciding alone: real effect ÷ forecast lean 0.77 / 0.93 / 0.75,
 normal 0.83 / 0.91 / 0.80, strong 0.83 / 0.91 / 0.79; result a week (thousand, book currency) lean 562 / 2,577 / 902, normal 644 / 2,674 /
 726, strong 608 / 2,835 / 1,018. The differences in the result are mostly chance.
+
+## Managers' work and notifications (2026-12-24)
+
+No new data. Four new airlines (Vienna network, Barcelona leisure, Gatwick low-cost, New York network) for a year and
+Austrian for a quarter, every proposal approved at the end of each week, before → after:
+
+| | Before | After |
+|---|---|---|
+| Things on the to-do list (average) | 2.5–3.1, Austrian 6.1 | 1.2–1.5, Austrian 4.6 |
+| Aircraft arriving to routes that can't open | 5 (Barcelona 2, Gatwick 3) | 0 |
+| "No route pays" messages, Austrian, 13 weeks | 9 | 1 |
+| Cabin proposals after the aircraft already fly (new airlines) | 7 | 0 |
+
+The number of messages itself fell only a little (14–18 a week for new airlines); most are routine and now share one line
+a week. Rules of thumb used (modelled): one spare aircraft per 15 of a subfleet from 10 flying; 10 more minutes on the
+ground where under 60 % of a route's flights are on time over four weeks, mostly through late aircraft; extra pay in steps
+of 5 % up to 15 %; summer contracts when the winter timetable has at least 10 % less flying.

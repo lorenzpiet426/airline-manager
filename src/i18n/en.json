@@ -1054,7 +1054,17 @@
       "booked": "{{shop}}: in the shop {{start}} – {{until}}",
       "inShop": "In the shop at {{shop}} until {{until}}"
     },
-    "inStudy": "In development, not on sale until the maker launches them:"
+    "inStudy": "In development, not on sale until the maker launches them:",
+    "cabinStandard": "Your standard: {{name}}",
+    "cabinSuggested": "suggested",
+    "cabinHintStandard": "Aircraft of one type should share a cabin, so they can replace each other.",
+    "cabinHintHead": "{{name}} (head of product) suggests “{{style}}” for your business model ({{model}}). Your choice becomes the type's standard cabin.",
+    "cabinHintNoHead": "Usual for your business model ({{model}}): “{{style}}”. Your choice becomes the type's standard cabin.",
+    "cabinDesign": "Design your own",
+    "cabinArrival": "Cabin on arrival",
+    "arrivesStandard": "your standard “{{name}}”, fitted free",
+    "arrivesPlanned": "your head of product suggests one right after signing; fitting it before delivery is free",
+    "arrivesOld": "as it is now; you can change it free before delivery"
   },
   "network": {
     "title": "Network",
@@ -1518,7 +1528,15 @@
     "applyFree": "Use this cabin",
     "applyRefit": "Order refit",
     "cancel": "Close",
-    "barLabel": "Cabin layout: {{layout}}"
+    "barLabel": "Cabin layout: {{layout}}",
+    "styleShort": {
+      "dense": "High density",
+      "single": "Economy",
+      "twoShort": "Europe",
+      "twoLong": "Long-haul",
+      "threeLong": "Long-haul 3-class",
+      "fourLong": "Long-haul 4-class"
+    }
   },
   "reputation": {
     "title": "Reputation",
@@ -1733,11 +1751,11 @@
       "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices. Each quarter also checks whether an own frequent-flyer programme would pay.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
-      "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign.",
-      "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once. Each month also checks the gates at the hub and bases: more contact gates where many flights board by bus, or giving back gates no longer needed.",
-      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly.",
+      "hr": "Plans crews (hiring, upgrades, type ratings) and negotiates with the unions. A good head finds more recruits and guesses better where a union will sign. Also sees that enough crews are on standby, raises extra pay where people are missing and plans summer contracts.",
+      "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once. Each month also checks the gates at the hub and bases: more contact gates where many flights board by bus, or giving back gates no longer needed. Also keeps spare aircraft for larger fleets, gives flights that are always late more time on the ground.",
+      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly. Plans the cabin before an aircraft is ordered, so it arrives ready.",
       "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report.",
-      "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend."
+      "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend. Writes a monthly cost report and says when the airline is ready for the stock market."
     },
     "noHead": "No head: this department makes no proposals. Hire one below.",
     "noHeadHr": "No head: the HR staff plan crews and make simple wage offers (when deciding alone). A head negotiates better and finds more recruits.",
@@ -1910,7 +1928,19 @@
       "upgrade_one": "Fit the {{name}} to {{count}} aircraft with its next heavy check: {{cost}} in all, saves about {{saves}} a year.",
       "upgrade_other": "Fit the {{name}} to {{count}} aircraft with their next heavy checks: {{cost}} in all, saves about {{saves}} a year.",
       "movedNote": "{{registration}} moves to {{airport}} for it: no route pays from where it stands now.",
-      "specialDays": "{{name}} ({{date}}): {{changes}}. One-off gain about {{gain}}."
+      "specialDays": "{{name}} ({{date}}): {{changes}}. One-off gain about {{gain}}.",
+      "arrivalCabin_one": "A cabin for the {{type}} arriving on {{date}}: “{{name}}”, {{cabin}}. Fitted free before delivery; it becomes the type's standard.",
+      "arrivalCabin_other": "A cabin for the {{count}} {{type}} on their way (first on {{date}}): “{{name}}”, {{cabin}}. Fitted free before delivery; it becomes the type's standard.",
+      "withCabin": "Cabin planned by the head of product: “{{fit}}” ({{fitCabin}}).",
+      "spareSet": "Keep {{registration}} ({{type}}) without flights of its own as a spare: {{flying}} aircraft of this kind fly, and a spare covers technical failures and late aircraft.",
+      "spareRelease": "Release the spare {{registration}} ({{type}}): with {{flying}} aircraft of this kind flying, it is worth more on a route.",
+      "bufferTime": "{{minutes}} minutes more on the ground at the destination on {{route}}: only {{onTime}} % of its flights were on time in the last four weeks, mostly because the aircraft came in late.",
+      "standby": "One more standby crew at {{airport}} for the {{family}} family ({{from}} → {{to}}): {{lost}} flights were cancelled last week because crews reached their duty limit.",
+      "payUp": "Extra pay for crews at {{airport}}: {{from}} → {{to}} % of the agreement. {{pilots}} pilots have been missing for weeks, and better pay brings more applicants and keeps people.",
+      "payDown": "Extra pay for crews at {{airport}} back from {{from}} to {{to}} % of the agreement: nobody is missing any more.",
+      "seasonalCrew": "Summer contracts for {{to}} % of the crews (now {{from}} %): the winter timetable has {{drop}} % less flying, so fewer people are paid while they aren't needed.",
+      "hushkit": "Hush kit for {{registration}} ({{type}}): {{amount}}, {{days}} days in the shop. A noise ban will otherwise keep it out of airports it flies to.",
+      "financeIpo": "Go public: sell {{share}} % of the airline on the stock market for about {{amount}}. That is money we never pay back, but shareholders will expect profits."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2111,7 +2141,7 @@
         "maintenance": "Comes to you: building a hangar.",
         "operations": "Comes to you: nothing; ops control decides on the day.",
         "hr": "Comes to you: wage offers to the unions.",
-        "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends."
+        "finance": "Comes to you: loans and bonds, sale-and-leaseback, dividends, going public."
       }
     },
     "brandPart": {
@@ -2121,7 +2151,8 @@
       "crowd": "full flights",
       "disruption": "delays and cancellations",
       "ground": "at the airport"
-    }
+    },
+    "dropRest": "Drop the rest"
   },
   "board": {
     "title": "Departures today",
@@ -2771,20 +2802,20 @@
       "idle_other": "{{count}} aircraft stand idle: give them routes.",
       "arriving_one": "{{count}} aircraft arrives within 3 weeks without routes yet.",
       "arriving_other": "{{count}} aircraft arrive within 3 weeks without routes yet.",
-      "routesLosing_one": "{{count}} route lost money last week.",
-      "routesLosing_other": "{{count}} routes lost money last week.",
+      "routesLosing_one": "{{count}} route has lost money for {{weeks}} weeks in a row.",
+      "routesLosing_other": "{{count}} routes have lost money for {{weeks}} weeks in a row.",
       "charterRequests": "{{count}} charter requests are decided within a week.",
       "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week.",
       "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
       "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
       "headLeft": "{{deptName}} has no head since {{name}} left: nobody plans or proposes anything there. Hire someone.",
-      "weekLoss": "Last week lost {{loss}}.",
+      "weekLoss": "Last week lost {{loss}}, and the last four weeks together lost money too.",
       "routesFull_one": "{{count}} route was over 85 % full last week.",
       "routesFull_other": "{{count}} routes were over 85 % full last week.",
       "advice_one": "{{count}} piece of advice from your managers.",
       "advice_other": "{{count}} pieces of advice from your managers.",
-      "freightLosing_one": "{{count}} freighter route lost money last week.",
-      "freightLosing_other": "{{count}} freighter routes lost money last week.",
+      "freightLosing_one": "{{count}} freighter route has lost money for several weeks.",
+      "freightLosing_other": "{{count}} freighter routes have lost money for several weeks.",
       "seasonDeadline_one": "Slot requests for {{season}} are due tomorrow and nothing is planned yet.",
       "seasonDeadline_other": "Slot requests for {{season}} are due in {{count}} days and nothing is planned yet.",
       "seasonAnswers_one": "{{season}}: an airport moved or refused {{count}} flight. Check the season plan.",
@@ -4441,9 +4472,10 @@
       },
       "product": {
         "layout": "arrives in our standard cabin “{{name}}” ({{cabin}}), fitted free before delivery",
-        "noLayout": "arrives in its previous cabin ({{cabin}}); there is no standard layout for the type yet",
+        "noLayout": "arrives in its previous cabin ({{cabin}}); without a head of product nobody plans one",
         "modelCabin": "cabins stay as they are until you refit them (no head of product)",
-        "modelCabinHead": "the head of product proposes the new model's cabins as refits, with the next checks"
+        "modelCabinHead": "the head of product proposes the new model's cabins as refits, with the next checks",
+        "newLayout": "arrives in a new standard cabin “{{name}}” ({{cabin}}), chosen for what it will fly and fitted free before delivery"
       },
       "hr": {
         "crewsThere": "pilots of the {{family}} family are there",
@@ -7714,5 +7746,101 @@
     "actingText": "{{name}} was the deputy and is running the department for now. Give them the job, or hire someone from outside; then they go back to being the deputy, and an ambitious one may leave.",
     "confirm": "Make them head",
     "asUsual": "as usual"
+  },
+  "msgGroup": {
+    "week": "Week of {{date}}",
+    "routine_one": "{{count}} routine report",
+    "routine_other": "{{count}} routine reports",
+    "rivals": "rivals",
+    "world": "airlines worldwide",
+    "operations": "operations",
+    "fleet": "fleet and checks",
+    "crews": "crews",
+    "office": "office"
+  },
+  "tasks": {
+    "title": "Regular work",
+    "intro": "What this head does without being asked. Only decisions that need you become proposals; the rest is done or found not worth changing.",
+    "introNoHead": "Nobody leads this department: its reviews don't happen. A basic duty team keeps the daily work going.",
+    "task": "Task",
+    "often": "How often",
+    "last": "Last time",
+    "next": "Next",
+    "ongoing": "every day",
+    "notYet": "not yet",
+    "nothing": "looked at, nothing worth changing",
+    "acted_one": "{{count}} decided",
+    "acted_other": "{{count}} decided",
+    "proposed_one": "{{count}} proposed to you",
+    "proposed_other": "{{count}} proposed to you",
+    "costsRose": "{{line}} rose most: +{{pct}} % per seat-km in three months",
+    "costsSteady": "no big cost line rose noticeably",
+    "costsEarly": "needs six months of accounts",
+    "every": {
+      "day": "daily",
+      "week": "weekly",
+      "month": "monthly",
+      "quarter": "each quarter",
+      "half": "twice a year",
+      "year": "once a year"
+    },
+    "now": {
+      "tails_one": "{{count}} aircraft line planned today",
+      "tails_other": "{{count}} aircraft lines planned today",
+      "checks_one": "{{count}} heavy check planned",
+      "checks_other": "{{count}} heavy checks planned",
+      "arrivalCabin_one": "{{count}} aircraft on its way",
+      "arrivalCabin_other": "{{count}} aircraft on their way",
+      "aircraftAsked_one": "{{count}} aircraft on its way with a plan",
+      "aircraftAsked_other": "{{count}} aircraft on their way with a plan",
+      "crewPlan_one": "{{count}} person being hired or trained",
+      "crewPlan_other": "{{count}} people being hired or trained",
+      "wages_one": "{{count}} wage talk running",
+      "wages_other": "{{count}} wage talks running"
+    },
+    "item": {
+      "network": "Timetable of the routes that need it most, routes to close or fly only in one season, next season's schedule",
+      "idle": "Work for aircraft with free hours: new routes",
+      "special": "Extra and resting flights around holidays and big events",
+      "rights": "Applying for traffic rights to big markets",
+      "deals": "Asking airports for start-up deals",
+      "slots": "Slots for full routes, and slots at risk of being lost",
+      "partners": "Alliances and codeshares",
+      "fares": "Fares of the routes in turn, and overbooking",
+      "limits": "How many cheap seats each flight may sell",
+      "flightFares": "Fares per flight (peak and quiet times)",
+      "buckets": "Prices of the fare buckets",
+      "model": "Does the business model still fit?",
+      "loyalty": "Would a frequent-flyer programme pay?",
+      "charter": "Bids for tour operators, groups and wet leases",
+      "cargoBids": "Bids for freighter and crew contracts",
+      "cargoRates": "Freight rates per route",
+      "freighters": "Work for freighters, and whether another would pay",
+      "fleet": "Leases ending, idle aircraft, renewals, aircraft for growth, new bases, winter plans",
+      "aircraftAsked": "Aircraft on order: which routes or aircraft they are for",
+      "arrivalCabin": "A standard cabin for every type before it arrives",
+      "cabins": "Standard cabins that fit the routes, refits of the others",
+      "brand": "Reputation: what pulls it down, cabins to refresh",
+      "onboard": "Meals, Wi-Fi, entertainment, extras",
+      "lounges": "Would an own lounge pay?",
+      "checks": "Planning A, C and D checks in quiet weeks",
+      "hangar": "Would an own hangar pay?",
+      "upgrades": "Upgrade kits that save fuel or maintenance",
+      "noise": "Aircraft facing noise bans",
+      "tails": "Which aircraft flies which line, swaps on the day",
+      "gates": "Gates and stands: enough, or too many?",
+      "spares": "Spare aircraft per fleet",
+      "buffers": "More time on the ground for flights that are always late",
+      "crewPlan": "Hiring, type ratings and upgrades",
+      "surplus": "Too many crews?",
+      "standby": "Enough crews on standby?",
+      "pay": "Extra pay where people are missing",
+      "seasonalCrew": "Summer contracts for the winter gap",
+      "wages": "Wage talks with the unions",
+      "costs": "Cost report: which costs run away",
+      "treasury": "Cash, loans, hedging, emission permits",
+      "dividend": "Dividend for the owners",
+      "ipo": "Is the airline ready for the stock market?"
+    }
   }
 }

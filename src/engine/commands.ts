@@ -21,7 +21,7 @@ import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { iataSeasonAt, seasonProblem } from './seasons';
 import { endWinter, parkForWinter, setSeasonalShare, subleaseForWinter, type WinterError } from './winter';
 import { SUMMER_LEASE_RENT } from '../data/winter';
-import { layoutOnDelivery, layoutsOf, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
+import { adoptCabin, layoutOnDelivery, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
@@ -39,7 +39,7 @@ import { ensureBoard } from './board';
 import type { HedgePolicy } from '../data/hedging';
 import type { Tier } from '../data/loyalty';
 import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
-import { approveProposal, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
+import { approveProposal, comingDestinations, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
 import type { AuthorityLimit, Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
@@ -198,7 +198,8 @@ export interface SetTimeMode {
 export interface OrderAircraft {
   type: 'OrderAircraft';
   airlineId: string;
-  payload: { typeId: string; count: number; cabin: CabinStyle; engine?: string };
+  /** `fit`: the cabin becomes the type's standard; `layoutId`: one of the airline's layouts. */
+  payload: { typeId: string; count: number; cabin: CabinStyle; engine?: string; fit?: PlannedCabin; layoutId?: string };
 }
 export interface CancelOrder {
   type: 'CancelOrder';
@@ -211,13 +212,18 @@ export interface AcquireAircraft {
   type: 'AcquireAircraft';
   airlineId: string;
   /** `option`: firm up a purchase option (`optionId`). */
-  payload: { how: 'lease' | 'buy' | 'order' | 'option'; offerId?: string; typeId?: string; builtYear?: number; cabin?: CabinStyle; optionId?: string; plan?: AircraftPlan };
+  payload: { how: 'lease' | 'buy' | 'order' | 'option'; offerId?: string; typeId?: string; builtYear?: number; cabin?: CabinStyle; optionId?: string; plan?: AircraftPlan; fit?: PlannedCabin };
 }
 /** A fleet-plan order: firm aircraft (each with what it is for) and purchase options of one type. */
 export interface OrderFleet {
   type: 'OrderFleet';
   airlineId: string;
-  payload: { typeId: string; cabin: CabinStyle; firm: number; options: number; plans?: (AircraftPlan | null)[] };
+  payload: { typeId: string; cabin: CabinStyle; firm: number; options: number; plans?: (AircraftPlan | null)[]; fit?: PlannedCabin };
+}
+/** A cabin planned with an aircraft: a standard layout of its type, fitted before delivery (2026-12-24). */
+export interface PlannedCabin {
+  name: string;
+  cabin: CabinLayout;
 }
 /** A start-up plan: several aircraft at once, each with the routes it opens on arrival. */
 export interface StartupPlan {
@@ -1002,19 +1008,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
         if (!a) continue;
         // The model's cabin as the type's standard layout, fitted now (free before delivery).
-        if (item.cabin && !validateCabin(getAircraftType(a.typeId), item.cabin)) {
-          const airline = state.airlines[command.airlineId]!;
-          const code = cabinCode(item.cabin);
-          const have = layoutsOf(airline, a.typeId).find((l) => cabinCode(l.cabin) === code);
-          const id = have?.id ?? (() => {
-            const made = setLayout(state, airline.id, { typeId: a.typeId, name: `${getAircraftType(a.typeId).name} ${code}`.slice(0, 30), cabin: item.cabin! });
-            return 'id' in made ? made.id : undefined;
-          })();
-          if (id) {
-            a.layoutId = id;
-            if (a.status === 'delivering') layoutOnDelivery(state, a);
-          }
-        }
+        if (item.cabin) adoptCabin(state, state.airlines[command.airlineId]!, a, { name: `${getAircraftType(a.typeId).name} ${cabinCode(item.cabin)}`, cabin: item.cabin });
         for (const c of item.charters ?? []) placeBid(state, world, c.tenderId, { airlineId: command.airlineId, aircraftId: a.id, dep: c.dep, priceUsd: c.priceUsd });
       }
       return first;
@@ -1022,6 +1016,14 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'AcquireAircraft': {
       const { how, typeId, cabin, plan } = command.payload;
       let offerId = command.payload.offerId;
+      // Its main route is taken by now — flown, or planned for another aircraft on its way (2026-12-24): the plan no
+      // longer holds, so the proposal goes instead of an aircraft arriving without work.
+      const planner = state.airlines[command.airlineId];
+      const main = plan?.destinations?.[0];
+      if (planner && main && (plan.reason === 'newRoute' || plan.reason === 'growth')) {
+        const from = plan.station ?? planner.hubId;
+        if (comingDestinations(state, planner.id, from).has(main) || Object.values(state.routes).some((r) => r.airlineId === planner.id && !r.charter && !r.freight && r.originId === from && r.destinationId === main)) return fail('routeExists');
+      }
       // The offer has gone since the proposal was made (another airline took it): the same type from another lessor or
       // seller, the cheapest first (2026-12-20), not much older than the one chosen (2026-12-24).
       const list = how === 'lease' ? state.market.offers : how === 'buy' ? state.market.sales : undefined;
@@ -1039,6 +1041,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (how === 'order' && !typeId) return fail('notOrderable');
       const r = applyCommand(state, world, sub);
       const a = r.ok && r.id ? state.aircraft[r.id] : undefined;
+      if (a && command.payload.fit && state.airlines[command.airlineId]) adoptCabin(state, state.airlines[command.airlineId]!, a, command.payload.fit);
       if (a && plan) {
         a.plan = plan;
         // Designations its routes need are asked for now, so the answers come before it arrives (Phase 12.1).
@@ -1646,6 +1649,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (r.ok) (r.ids ?? []).forEach((id, i) => {
         const plan = command.payload.plans?.[i];
         if (plan && state.aircraft[id]) state.aircraft[id]!.plan = plan;
+        if (command.payload.fit && airline && state.aircraft[id]) adoptCabin(state, airline, state.aircraft[id]!, command.payload.fit);
       });
       return planCrewsAhead(state, world, command.airlineId, r.ok ? { ok: true, ...(r.id ? { id: r.id } : {}) } : r);
     }
@@ -1654,12 +1658,23 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const airline = state.airlines[command.airlineId];
       const country = world.airportById.get(airline?.hubId ?? '')?.country ?? 'XX';
       const reg = (c: string) => newRegistration(state, c);
-      return planCrewsAhead(
+      const before = new Set(command.type === 'OrderAircraft' ? Object.keys(state.aircraft) : []);
+      const got = planCrewsAhead(
         state,
         world,
         command.airlineId,
         command.type === 'OrderAircraft' ? orderAircraft(state, command.airlineId, command.payload, reg, country) : buyAircraft(state, command.airlineId, command.payload.offerId, reg, country),
       );
+      if (got.ok && airline && command.type === 'OrderAircraft' && (command.payload.fit || command.payload.layoutId))
+        for (const a of Object.values(state.aircraft)) {
+          if (before.has(a.id) || a.airlineId !== airline.id) continue;
+          if (command.payload.fit) adoptCabin(state, airline, a, command.payload.fit);
+          else if (airline.layouts?.some((l) => l.id === command.payload.layoutId && l.typeId === a.typeId)) {
+            a.layoutId = command.payload.layoutId;
+            layoutOnDelivery(state, a, true);
+          }
+        }
+      return got;
     }
     case 'CancelOrder':
       return cancelOrder(state, world, command.airlineId, command.payload.aircraftId);

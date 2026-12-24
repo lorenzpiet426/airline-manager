@@ -74,7 +74,7 @@ export function AwayReportPanel() {
           {money(report.cashBefore.amount)} → {money(report.cashAfter.amount)}
         </dd>
       </dl>
-      {report.messages.length > 0 && <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} />}
+      {report.messages.length > 0 && <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />}
       <p className="muted small">{t(report.played ? 'playOn.note' : 'away.note')}</p>
       <button type="button" className="button button--primary" onClick={dismissAwayReport}>
         {t('away.close')}

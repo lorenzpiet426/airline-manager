@@ -20,13 +20,13 @@ export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
 export const OWN_KINDS: ReadonlySet<string> = new Set([
   'fares', 'flightFares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
   'moveAircraft', 'splitDays', 'specialDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
-  'financePermits', 'financeRepay',
+  'financePermits', 'financeRepay', 'spareSet', 'spareRelease', 'bufferTime', 'standby', 'payDown',
 ]);
 export const CEO_KINDS: ReadonlySet<string> = new Set([
-  'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
+  'arrivalCabin', 'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
   'sellAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
   'switchModel', 'foundSubsidiary', 'crewReduce', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
-  'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'winterPlan', 'seasonSchedule',
+  'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'financeIpo', 'winterPlan', 'seasonSchedule',
 ]);
 /** The limit per department: a share of the airline's yearly revenue (effect a year, either way), within bounds. A
  * department head at a mid-size European airline signs off roughly €0.5–3 m. */

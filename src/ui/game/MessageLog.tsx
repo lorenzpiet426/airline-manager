@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { routineGroup, type RoutineGroup } from '../../data/messages';
 import { useTranslation } from 'react-i18next';
 import { groundingName } from '../fleet/groundingName';
 import type { GameMessage } from '../../engine/state';
@@ -11,11 +13,12 @@ import type { UnionGroup } from '../../data/unions';
 import { useSettings } from '../../settings/settings';
 
 /** The ops message log (like ACARS messages in a cockpit), newest first. */
-export function MessageLog({ messages, world, limit = 30, tags }: { messages: GameMessage[]; world: World | null; limit?: number; tags?: Record<string, string> }) {
+export function MessageLog({ messages, world, limit = 30, tags, grouped }: { messages: GameMessage[]; world: World | null; limit?: number; tags?: Record<string, string>; /** Routine reports together, one line a week (2026-12-24). */ grouped?: boolean }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const shown = messages.slice(-limit).reverse();
-  if (!shown.length) return <p className="muted">{t('ops.noMessages')}</p>;
+  const single = grouped ? messages.filter((m) => !routineGroup(m)) : messages;
+  const shown = single.slice(-limit).reverse();
+  if (!shown.length && !(grouped && messages.length)) return <p className="muted">{t('ops.noMessages')}</p>;
 
   const money = (p: GameMessage['params']) => formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) });
   const date = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
@@ -491,21 +494,51 @@ export function MessageLog({ messages, world, limit = 30, tags }: { messages: Ga
     }
   };
 
+  const line = (m: GameMessage) => {
+    const at = toDate(m.at);
+    return (
+      <li key={m.id} className={`msglog__item msglog__item--${m.level}`}>
+        <span className="msglog__time mono">
+          {formatGameDate(language, at, false)} {formatZulu(at)}
+        </span>
+        <span className="msglog__text">
+          {tags && m.airlineId && tags[m.airlineId] ? <span className="chip chip--small">{tags[m.airlineId]}</span> : null} {text(m)}
+        </span>
+      </li>
+    );
+  };
+  if (!grouped) return <ol className="msglog">{shown.map(line)}</ol>;
+  // By week, newest first: what matters one by one, then the week's routine reports in a line that opens.
+  const oldest = single.length > limit ? shown.at(-1)!.at : -Infinity;
+  const weeks = new Map<number, GameMessage[]>();
+  for (const m of messages) if (m.at >= oldest) (weeks.get(mondayOf(m.at)) ?? weeks.set(mondayOf(m.at), []).get(mondayOf(m.at))!).push(m);
   return (
-    <ol className="msglog">
-      {shown.map((m) => {
-        const date = toDate(m.at);
+    <ol className="msglog msglog--grouped">
+      {[...weeks].sort((a, b) => b[0] - a[0]).map(([start, list]) => {
+        const routine = list.filter((m) => routineGroup(m)).reverse();
+        const groups = new Map<RoutineGroup, number>();
+        for (const m of routine) groups.set(routineGroup(m)!, (groups.get(routineGroup(m)!) ?? 0) + 1);
         return (
-          <li key={m.id} className={`msglog__item msglog__item--${m.level}`}>
-            <span className="msglog__time mono">
-              {formatGameDate(language, date, false)} {formatZulu(date)}
-            </span>
-            <span className="msglog__text">
-              {tags && m.airlineId && tags[m.airlineId] ? <span className="chip chip--small">{tags[m.airlineId]}</span> : null} {text(m)}
-            </span>
-          </li>
+          <Fragment key={start}>
+            <li className="msglog__week small muted">{t('msgGroup.week', { date: formatGameDate(language, toDate(start), false) })}</li>
+            {list.filter((m) => !routineGroup(m)).reverse().map(line)}
+            {routine.length > 0 && (
+              <li className="msglog__routine">
+                <details>
+                  <summary className="small">
+                    {t('msgGroup.routine', { count: routine.length })}: {[...groups].sort((a, b) => b[1] - a[1]).map(([g, n]) => `${t(`msgGroup.${g}`)} ${n}`).join(' · ')}
+                  </summary>
+                  <ol className="msglog__inner">{routine.map(line)}</ol>
+                </details>
+              </li>
+            )}
+          </Fragment>
         );
       })}
     </ol>
   );
 }
+
+const DAY = 1440;
+/** The Monday a time's week starts on (1 January 1950 was a Sunday). */
+const mondayOf = (time: number) => (Math.floor((time / DAY - 1) / 7) * 7 + 1) * DAY;

@@ -1,5 +1,6 @@
 // Real-clock games (Phase 3): the world keeps running while the app is closed. When the player comes back, the missed
 // time is simulated in one go and summed up in a "While you were away" report.
+import { routineGroup } from '../data/messages';
 import type { Money } from './money';
 import { pnlCosts, type GameMessage, type GameState, type PnlLines } from './state';
 import type { SimTime } from './time';
@@ -28,6 +29,14 @@ export interface AwaySummary {
 }
 
 const MAX_MESSAGES = 40;
+
+/** The newest messages up to the limit, routine ones only where there is room (oldest first). */
+function important(all: GameMessage[]): GameMessage[] {
+  const own = all.filter((m) => !routineGroup(m)).slice(-MAX_MESSAGES);
+  const rest = MAX_MESSAGES - own.length;
+  const keep = new Set([...own, ...(rest > 0 ? all.filter((m) => routineGroup(m)).slice(-rest) : [])]);
+  return all.filter((m) => keep.has(m));
+}
 
 function weekFigures(lines: PnlLines, routes: Record<string, { pax: number; flights: number }>) {
   const r = Object.values(routes);
@@ -65,9 +74,6 @@ export function awaySummary(state: GameState, mark: AwayMark): AwaySummary | nul
     result: revenue - sum('costs'),
     pax: sum('pax'),
     flights: sum('flights'),
-    messages: state.messages
-      .filter((m) => m.id > mark.lastMessageId && m.airlineId === mark.airlineId)
-      .slice(-MAX_MESSAGES)
-      .reverse(),
+    messages: important(state.messages.filter((m) => m.id > mark.lastMessageId && m.airlineId === mark.airlineId)).reverse(),
   };
 }

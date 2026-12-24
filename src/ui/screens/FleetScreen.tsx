@@ -1,3 +1,4 @@
+import { arrivalText } from "../fleet/arrivalText";
 import { useEffect, useMemo, useState } from "react";
 import { AIRLINE_LESSOR } from "../../engine/market";
 import { useTranslation } from "react-i18next";
@@ -277,6 +278,8 @@ function OfferCard({
           <>
             <dt>{t("fleet.cabin")}</dt>
             <dd className="mono">{cabinText(offer.cabin)}</dd>
+            <dt>{t("fleet.cabinArrival")}</dt>
+            <dd>{arrivalText(t, game, airline, offer.typeId)}</dd>
           </>
         )}
         <dt>{t("fleet.range")}</dt>

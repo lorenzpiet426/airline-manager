@@ -3,10 +3,11 @@
 // now, judged with the network department's timetable and the revenue department's fares), and they propose bringing
 // non-standard aircraft into a layout — at the next C- or D-check when it is due within about a year (no extra days out
 // of service), else now.
+import { plannedCabinWorth } from './fleetPlanning';
 import { looks } from './teams';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
-import { getAircraftType, isFreighter } from '../data/aircraft';
+import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
 import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, totalSeats, type CabinStyle } from './cabins';
 import { effectiveModel, setupOf } from './businessModel';
 import { layoutStatus, layoutsOf, refurbishQuote } from './layouts';
@@ -60,7 +61,9 @@ const STYLE_NAME: Record<CabinStyle, string> = { dense: 'High density', single: 
 
 /** Candidate layouts for a type: the cabins flying now, the type's standard styles and the business model's cabin. */
 function candidates(airline: Airline, fleet: Aircraft[]): { name: string; cabin: CabinLayout }[] {
-  const type = getAircraftType(fleet[0]!.typeId);
+  return cabinChoices(airline, getAircraftType(fleet[0]!.typeId), fleet);
+}
+export function cabinChoices(airline: Airline, type: AircraftType, fleet: Aircraft[] = []): { name: string; cabin: CabinLayout }[] {
   const out = new Map<string, { name: string; cabin: CabinLayout }>();
   const add = (name: string, cabin: CabinLayout) => {
     const key = JSON.stringify(cabin);
@@ -78,6 +81,41 @@ function candidates(airline: Airline, fleet: Aircraft[]): { name: string; cabin:
   const model = m === 'lowcost' || m === 'ultralowcost' ? 'lowcost' : m === 'leisure' ? 'charter' : m === 'regional' ? 'regional' : 'legacy';
   add(STYLE_NAME[model === 'lowcost' ? 'dense' : 'single'], modelCabin(type, model, type.category === 'widebody'));
   return [...out.values()];
+}
+
+/**
+ * Aircraft on their way whose type has no standard cabin yet (2026-12-24: ordered, leased or bought by hand): the head of
+ * product proposes one at once, valued on what the aircraft will fly, so it goes in free before delivery.
+ */
+export function arrivalCabinReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const mg = airline.mgmt!;
+  const types = new Map<string, Aircraft[]>();
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'delivering' && !isFreighter(getAircraftType(a.typeId)) && !layoutsOf(airline, a.typeId).length) (types.get(a.typeId) ?? types.set(a.typeId, []).get(a.typeId)!).push(a);
+  for (const [typeId, fleet] of types) {
+    const key = `cabinFor|${typeId}`;
+    if (state.time - (mg.reviewed[key] ?? -Infinity) < 60 * DAY) continue;
+    mg.reviewed[key] = state.time;
+    const type = getAircraftType(typeId);
+    const first = fleet.sort((x, y) => x.deliveryAt - y.deliveryAt)[0]!;
+    const base = plannedCabinWorth(state, world, airline, first, first.cabin);
+    const sigma = noiseOf(m);
+    const ideas: ChoiceIdea[] = [];
+    for (const c of cabinChoices(airline, type, fleet)) {
+      const worth = plannedCabinWorth(state, world, airline, first, c.cabin);
+      const truth = base === null || worth === null ? 0 : (worth - base) * fleet.length;
+      const est = truth + gauss(`cabinFor|${airline.id}|${typeId}|${c.name}|${state.time}`) * sigma * 3000 * fleet.length;
+      ideas.push({
+        kind: 'arrivalCabin',
+        target: `layout|${typeId}`,
+        params: { type: type.name, name: c.name, cabin: cabinCode(c.cabin), count: fleet.length, date: new Date(Date.UTC(1950, 0, 1) + first.deliveryAt * 60_000).toISOString().slice(0, 10) },
+        command: { type: 'SetLayout', airlineId: airline.id, payload: { typeId, name: `${type.name} ${c.name}`.slice(0, 30), cabin: c.cabin } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(truth),
+        memo: { low: Math.round(est - sigma * 5000 * fleet.length), high: Math.round(est + sigma * 5000 * fleet.length), cashNowUsd: 0, startAt: first.deliveryAt, facts: { cabin: cabinCode(c.cabin), seats: totalSeats(c.cabin), refitUsd: 0 } },
+      });
+    }
+    proposeChoice(state, world, airline, 'product', m, ideas, true);
+  }
 }
 
 /** The monthly review of the head of product. */
@@ -110,7 +148,7 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
           memo: { low: Math.round(est - sigma * 0.2 * Math.abs(base)), high: Math.round(est + sigma * 0.2 * Math.abs(base)), cashNowUsd: 0, startAt: state.time, facts: { cabin: cabinCode(c.cabin), seats: totalSeats(c.cabin), refitAllUsd: Math.round(refitUsd) } },
         });
       }
-      proposeChoice(state, world, airline, 'product', m, ideas, false);
+      proposeChoice(state, world, airline, 'product', m, ideas, true);
       continue;
     }
     // Aircraft not (yet) in a layout: the best layout for them, at the next heavy check if due within about a year.

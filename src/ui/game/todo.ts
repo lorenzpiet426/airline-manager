@@ -59,7 +59,9 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
   const week = lastWeek(game, airline);
   if (week) {
     const loss = pnlCosts(week.lines) - week.lines.revenue;
-    if (loss > 0 && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
+    // One bad week is in the week in review; here only when the last four together lost money too (2026-12-24).
+    const month = game.finance[airline.id]!.history.slice(-4).reduce((n, w) => n + pnlCosts(w.lines) - w.lines.revenue, 0);
+    if (loss > 0 && month > 0 && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
     // Full routes are the head of revenue's job; without one, yours.
     const full = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.seats > 0 && r.pax / r.seats >= 0.85).length;
     if (full && !headsOf(game, airline).revenue) actions.push({ level: 'info', key: 'routesFull', params: { count: full }, route: 'fares' });

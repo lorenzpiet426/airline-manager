@@ -219,7 +219,7 @@ export function OpsScreen() {
             {messageKind === 'yours' ? (
               <GroupMessages game={game} airlineId={airline.id} world={world} />
             ) : (
-              <MessageLog messages={game.messages.filter((m) => m.airlineId === null)} world={world} limit={12} />
+              <MessageLog messages={game.messages.filter((m) => m.airlineId === null)} world={world} limit={12} grouped />
             )}
           </Panel>
         )}
@@ -243,5 +243,5 @@ function GroupMessages({ game, airlineId, world }: { game: GameState; airlineId:
   const ids = groupIds(game, airlineId);
   const set = new Set(ids);
   const tags = ids.length > 1 ? Object.fromEntries(ids.map((id) => [id, game.airlines[id]!.iata])) : undefined;
-  return <MessageLog messages={game.messages.filter((m) => m.airlineId !== null && set.has(m.airlineId))} world={world} {...(tags ? { tags } : {})} />;
+  return <MessageLog messages={game.messages.filter((m) => m.airlineId !== null && set.has(m.airlineId))} world={world} grouped {...(tags ? { tags } : {})} />;
 }

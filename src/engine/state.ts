@@ -535,6 +535,8 @@ export interface Budget {
 
 /** Something a manager suggests (or did): the command it runs, the manager's forecast and the true effect. */
 export interface Proposal {
+  /** Options already taken from this choice. */
+  taken?: number;
   id: string;
   dept: Department;
   kind: string;
@@ -746,6 +748,8 @@ export interface Management {
   /** Executive searches running (a headhunter looks for a department's head). */
   searches?: { dept: Department; readyAt: SimTime }[];
   proposals: Proposal[];
+  /** What each regular task of a department came to last time (2026-12-24): when, decisions taken, proposals made. */
+  work?: Record<string, { at: SimTime; acted: number; proposed: number; note?: { key: string; pct: number } }>;
   /** The last decisions (newest last). */
   decisions: Decision[];
   /** When each route's fares were last reviewed; since when aircraft have stood idle. */

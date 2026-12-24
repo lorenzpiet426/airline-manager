@@ -58,7 +58,15 @@ export function setLayout(state: GameState, airlineId: string, p: { id?: string;
   const id = `LY${state.nextId++}`;
   list.push({ id, typeId: p.typeId, name, cabin: clean(p.cabin) });
   // Aircraft of the type without a layout and already in this cabin count as standard at once.
-  for (const a of Object.values(state.aircraft)) if (a.airlineId === airlineId && a.typeId === p.typeId && !a.layoutId && same(clean(a.cabin), clean(p.cabin))) a.layoutId = id;
+  // Aircraft still on their way get it now (free before delivery).
+  for (const a of Object.values(state.aircraft)) {
+    if (a.airlineId !== airlineId || a.typeId !== p.typeId || a.layoutId) continue;
+    if (same(clean(a.cabin), clean(p.cabin))) a.layoutId = id;
+    else if (a.status === 'delivering') {
+      a.layoutId = id;
+      chargeRefit(state, airline, a, p.cabin);
+    }
+  }
   return { id };
 }
 
@@ -123,7 +131,7 @@ export function refitWithCheck(state: GameState, a: Aircraft): number {
  * An aircraft arrives: it gets its standard layout (the one chosen for it, else the type's first) before it flies —
  * free, done with the transition work.
  */
-export function layoutOnDelivery(state: GameState, a: Aircraft): void {
+export function layoutOnDelivery(state: GameState, a: Aircraft, quiet = false): void {
   const airline = state.airlines[a.airlineId];
   const l = layoutOf(airline, a) ?? layoutsOf(airline, a.typeId)[0];
   if (!airline || !l) return;
@@ -131,8 +139,26 @@ export function layoutOnDelivery(state: GameState, a: Aircraft): void {
   // (Called while the aircraft is still being delivered: the refit is free.)
   if (!same(clean(a.cabin), l.cabin)) {
     chargeRefit(state, airline, a, l.cabin);
-    postMessage(state, { airlineId: a.airlineId, kind: 'cabinChanged', level: 'info', params: { registration: a.registration, cabin: cabinCode(l.cabin) } });
+    if (!quiet) postMessage(state, { airlineId: a.airlineId, kind: 'cabinChanged', level: 'info', params: { registration: a.registration, cabin: cabinCode(l.cabin) } });
   }
+}
+
+/** The cabin an aircraft of this type will have when it arrives: the airline's first standard layout, else as offered. */
+export const arrivingCabin = (airline: Airline, typeId: string, offered: CabinLayout): CabinLayout => layoutsOf(airline, typeId)[0]?.cabin ?? offered;
+
+/** A cabin planned together with an aircraft (2026-12-24): it becomes a standard layout of the type (or is one already)
+ * and goes in before delivery, free of charge. */
+export function adoptCabin(state: GameState, airline: Airline, a: Aircraft, fit: { name: string; cabin: CabinLayout }): void {
+  if (validateCabin(getAircraftType(a.typeId), fit.cabin)) return;
+  const code = cabinCode(fit.cabin);
+  let id = layoutsOf(airline, a.typeId).find((l) => cabinCode(l.cabin) === code)?.id;
+  if (!id) {
+    const made = setLayout(state, airline.id, { typeId: a.typeId, name: fit.name.slice(0, 30), cabin: fit.cabin });
+    if ('id' in made) id = made.id;
+  }
+  if (!id) return;
+  a.layoutId = id;
+  if (a.status === 'delivering') layoutOnDelivery(state, a, true);
 }
 
 /** Refit an aircraft to a layout now: out of service for the refit's days. */

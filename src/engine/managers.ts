@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { bufferReview, costReport, extraPayReview, hushkitReview, ipoReview, seasonalCrewReview, spareReview, standbyReview } from './deptWork';
 import { looks, newHeadFromOutside, stepBack, stepUp, teamsDailyStep } from './teams';
 import { careerNoise, careersDailyStep, coloured, noteCareer, remember, returning, traitsOf } from './careers';
 import { fareLean, leaning, leant } from './directions';
@@ -28,7 +29,7 @@ import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
-import { BRAND_SETTLES, brandPointUsd, brandReview, onboardReview, productReview, weeklyPax } from './product';
+import { arrivalCabinReview, BRAND_SETTLES, brandPointUsd, brandReview, onboardReview, productReview, weeklyPax } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
 import { certificateDate, certified, groupExtra, groupStations, subsidiaryCosts } from './group';
@@ -553,7 +554,8 @@ export function approveProposal(state: GameState, world: EngineWorld, airlineId:
     else {
       recheckAfter.add(id);
       const next = left[0]!;
-      Object.assign(p, { options: left, kind: next.kind, params: next.params, command: next.command, forecastUsd: next.forecastUsd, actualUsd: next.actualUsd });
+      // The rest may be taken too, but not for ever: a week, then they go (2026-12-24).
+      Object.assign(p, { taken: (p.taken ?? 0) + 1, expiresAt: Math.min(p.expiresAt, state.time + 7 * DAY), options: left, kind: next.kind, params: next.params, command: next.command, forecastUsd: next.forecastUsd, actualUsd: next.actualUsd });
       if (next.changes) p.changes = next.changes;
       else delete p.changes;
       if (next.effectiveAt !== undefined) p.effectiveAt = next.effectiveAt;
@@ -1484,6 +1486,14 @@ export function entryFares(state: GameState, from: { country: string }, to: { co
 }
 
 /** Open: the aircraft with the most unused hours gets the most promising new destination from its station. */
+/** Destinations from a station that aircraft on their way (or waiting for crews or rights) are planned to open. */
+export function comingDestinations(state: GameState, airlineId: string, stationId: string): Set<string> {
+  const out = new Set<string>();
+  const airline = state.airlines[airlineId];
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airlineId && a.plan?.destinations && (a.plan.station ?? airline?.hubId) === stationId) for (const d of a.plan.destinations) out.add(d);
+  return out;
+}
+
 /** What the head of network needs to value destinations for one aircraft (built once per look). */
 export interface DestinationContext {
   a: Aircraft;
@@ -1622,6 +1632,8 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const origin = world.airportById.get(originId);
   if (!origin) return 'skipped';
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === originId).map((r) => r.destinationId));
+  // Destinations an aircraft on its way will open are taken (2026-12-24: two aircraft were planned for one route).
+  for (const id of comingDestinations(state, airline.id, originId)) if (id !== prefer?.destinationId) served.add(id);
   // Destinations already offered for another aircraft wait for the player's answer there.
   for (const p of airline.mgmt!.proposals) {
     for (const o of (p.options ?? [p]) as { command: Command; unavailable?: string }[]) {
@@ -1677,10 +1689,11 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   // Nothing pays for this aircraft: the head says so (once a month per aircraft) with the best of the bad options,
   // instead of leaving it idle without a word (2026-12-08).
   if (!ranked.length) {
-    const key = `noroute|${a.id}`;
+    // Said once a quarter per type, not for every aircraft of it (2026-12-24).
+    const key = `noroute|${a.typeId}|${originId}`;
     const mgm = airline.mgmt!;
     const tell = () => {
-      if (!closest || state.time - (mgm.reviewed[key] ?? -Infinity) < 28 * DAY) return;
+      if (!closest || state.time - (mgm.reviewed[key] ?? -Infinity) < 91 * DAY) return;
       mgm.reviewed[key] = state.time;
       postMessage(state, { airlineId: airline.id, kind: 'noProfitableRoute', level: 'caution', params: { registration: a.registration, route: `${code(world, originId)}–${code(world, closest.d.id)}`, frequency: closest.freq, loss: Math.round(-closest.result * ((state.fx[airline.currency] ?? 1) / (state.fx.USD ?? 1))), currency: airline.currency, wide: getAircraftType(a.typeId).category === 'widebody' ? 1 : 0 } });
     };
@@ -1754,7 +1767,8 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     }
     return crewBlocked ? 'crew' : 'none';
   }
-  proposeChoice(state, world, airline, 'network', m, ideas, false);
+  // One route at a time: the head looks at what is left the next day, with the new route in the timetable.
+  proposeChoice(state, world, airline, 'network', m, ideas, true);
   return 'proposed';
 }
 
@@ -1848,8 +1862,6 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
 // ─── Maintenance: an own hangar ─────────────────────────────────────────────────
 
 function maintenanceReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
-  // Upgrade kits every quarter (2026-12-22).
-  if (toDate(state.time).getUTCMonth() % 3 === 1) upgradeReview(state, world, airline, m);
   const level = priceLevelAt(state.time);
   for (const size of ['narrow', 'wide'] as HangarSize[]) {
     if (Object.values(state.hangars ?? {}).some((h) => h.airlineId === airline.id && h.size === size)) continue;
@@ -1988,55 +2000,84 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     careersDailyStep(state, world, airline);
     teamsDailyStep(state, world, airline);
     const h = headsOf(state, airline);
+    // Each regular task leaves a line in the department's work list: when, and what came of it (2026-12-24).
+    const job = (id: string, run: () => number | void) => {
+      const [a, p] = [actedToday, proposedToday];
+      const extra = run() ?? 0;
+      (mg.work ??= {})[id] = { at: state.time, acted: actedToday - a + extra, proposed: proposedToday - p };
+    };
+    const { revenue, network, fleet, maintenance, operations, hr, finance, product, cargo } = h;
     if (date.getUTCDay() === 1) {
       if (h.revenue) {
-        revenueReview(state, world, airline, h.revenue);
-        limitReview(state, world, airline, h.revenue);
-        flightFareReview(state, world, airline, h.revenue);
+        job('fares', () => revenueReview(state, world, airline, revenue!));
+        job('limits', () => limitReview(state, world, airline, revenue!));
+        job('flightFares', () => flightFareReview(state, world, airline, revenue!));
       }
       // Charter and wet-lease requests (2026-12-13): the head of charter, or the head of revenue standing in.
-      charterReview(state, world, airline);
-      charterReview(state, world, airline, true);
+      job('charter', () => charterReview(state, world, airline));
+      job('cargoBids', () => charterReview(state, world, airline, true));
       if (h.hr) {
-        hrReview(state, world, airline);
-        crewSurplusReview(state, world, airline, h.hr);
+        job('crewPlan', () => hrReview(state, world, airline));
+        job('surplus', () => crewSurplusReview(state, world, airline, hr!));
+        job('standby', () => standbyReview(state, world, airline));
       }
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
-    if (day === 5 && (h.network ?? h.revenue)) modelReview(state, world, airline, (h.network ?? h.revenue)!);
+    if (day === 5 && (network ?? revenue)) job('model', () => modelReview(state, world, airline, (network ?? revenue)!));
     // Traffic rights: the head of network applies for designations where the biggest markets need one (Phase 12.1).
-    if (day === 4 && h.network) designationReview(state, world, airline, h.network);
+    if (day === 4 && network) job('rights', () => designationReview(state, world, airline, network));
     // Airport incentives: the head of network asks keen airports in range for deals (2026-12-13).
-    if (day === 6 && h.network) dealReview(state, world, airline, h.network);
+    if (day === 6 && network) job('deals', () => dealReview(state, world, airline, network));
     // Holidays and big events: extra flights and flights that rest (2026-12-23).
-    if (date.getUTCDay() === 1 && h.network) specialDaysReview(state, world, airline, h.network);
-    if (day === 3 && h.network) networkReview(state, world, airline, h.network);
+    if (date.getUTCDay() === 1 && network) job('special', () => specialDaysReview(state, world, airline, network));
+    if (day === 3 && network) job('network', () => networkReview(state, world, airline, network));
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
       delete mg.recheckOpen;
-      idleAircraftIdeas(state, world, airline, h.network);
+      job('idle', () => idleAircraftIdeas(state, world, airline, network!));
     }
-    if (day === 12 && h.revenue) bucketPriceReview(state, world, airline, h.revenue);
-    if (day === 10 && h.fleet) fleetReview(state, world, airline, h.fleet);
-    if (day === 17 && h.maintenance) maintenanceReview(state, world, airline, h.maintenance);
+    if (day === 12 && date.getUTCMonth() % 3 === 0 && revenue) job('buckets', () => bucketPriceReview(state, world, airline, revenue));
+    if (day === 10 && fleet) job('fleet', () => fleetReview(state, world, airline, fleet));
+    if (day === 17 && maintenance) {
+      if (date.getUTCMonth() % 3 === 1) job('upgrades', () => upgradeReview(state, world, airline, maintenance));
+      job('hangar', () => maintenanceReview(state, world, airline, maintenance));
+      job('noise', () => hushkitReview(state, world, airline));
+    }
+    if (day === 11 && operations) {
+      job('spares', () => spareReview(state, world, airline));
+      job('buffers', () => bufferReview(state, world, airline, operations));
+    }
+    if (day === 14 && hr) {
+      job('pay', () => extraPayReview(state, world, airline));
+      if (date.getUTCMonth() === 8) job('seasonalCrew', () => seasonalCrewReview(state, world, airline));
+    }
     // The hub and the partners (2026-12-13): gates, lounges, slots, loyalty, alliances and codeshares.
-    if (certified(airline, state.time)) hubDailyStep(state, world, airline, h);
+    if (certified(airline, state.time)) hubDailyStep(state, world, airline, h, job);
     // The treasury (2026-12-13): cash, loans, hedging, permits, dividends.
-    if (day === 15 && h.finance) treasuryReview(state, world, airline, h.finance);
+    if (day === 15 && finance) {
+      job('treasury', () => treasuryReview(state, world, airline, finance));
+      job('costs', () => {});
+      const note = costReport(state, airline);
+      if (note) mg.work!.costs!.note = note;
+      if (date.getUTCMonth() === 3) mg.work!.dividend = { ...mg.work!.treasury! };
+      if (date.getUTCMonth() % 6 === 3) job('ipo', () => ipoReview(state, world, airline));
+    }
     // The monthly management meeting (2026-12-08), once last month is filed.
     if (day === 2 && Object.values(h).some(Boolean)) {
       const report = holdMeeting(state, world, airline);
       if (report) postMessage(state, { airlineId: airline.id, kind: 'managementMeeting', level: report.items.some((i) => i.level === 'warning') ? 'caution' : 'info', params: { waiting: report.waiting, issues: report.items.filter((i) => i.level === 'caution' || i.level === 'warning').length } });
     }
+    // Aircraft on their way without a standard cabin: the head of product has one ready before they arrive (2026-12-24).
+    if (h.product) arrivalCabinReview(state, world, airline, h.product);
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
     if (day === 20 && h.product && certified(airline, state.time)) {
-      productReview(state, world, airline, h.product);
-      brandReview(state, world, airline, h.product);
-      onboardReview(state, world, airline, h.product);
+      job('cabins', () => productReview(state, world, airline, product!));
+      job('brand', () => brandReview(state, world, airline, product!));
+      job('onboard', () => onboardReview(state, world, airline, product!));
     }
-    if (day === 24 && h.cargo && certified(airline, state.time)) cargoReview(state, world, airline, h.cargo);
+    if (day === 24 && cargo && certified(airline, state.time)) job('cargoRates', () => cargoReview(state, world, airline, cargo));
     // Freighters and the sales agent's report (2026-12-13).
-    if (day === 24 && certified(airline, state.time)) cargoFleetReview(state, world, airline);
+    if (day === 24 && certified(airline, state.time)) job('freighters', () => cargoFleetReview(state, world, airline));
     flushMessages(state, airline);
   }
 }
@@ -2044,7 +2085,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
 /** One line in the log for what the managers did or suggested today. */
 export function flushMessages(state: GameState, airline: Airline): void {
   if (actedToday) postMessage(state, { airlineId: airline.id, kind: 'managerActions', level: 'info', params: { count: actedToday } });
-  if (proposedToday) postMessage(state, { airlineId: airline.id, kind: 'proposalsWaiting', level: 'info', params: { count: proposedToday } });
+  // New proposals stand on the to-do list one by one: no extra message (2026-12-24).
   actedToday = proposedToday = 0;
 }
 
@@ -2082,7 +2123,7 @@ function specialDaysReview(state: GameState, world: EngineWorld, airline: Airlin
 /** Below this one-off gain a holiday isn't worth a plan (USD). */
 const SPECIAL_MIN_USD = 5000;
 
-function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): number | void {
   const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId))).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
   if (!range) return;
   const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id).flatMap((r) => [r.originId, r.destinationId]));
@@ -2100,13 +2141,15 @@ function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: M
       ideas.push({ station: stationId, d: d.id, score: e * Math.sqrt(d.marketPop) });
     }
   }
-  let left = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  const most = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  let left = most;
   for (const w of ideas.sort((a, b) => b.score - a.score)) {
     if (left <= 0) break;
     if (askIncentive(state, world, airline.id, w.d, w.station)) continue;
     postMessage(state, { airlineId: airline.id, kind: 'incentiveAsked', level: 'info', params: { airport: world.airportById.get(w.d)?.iata ?? w.d, other: world.airportById.get(w.station)?.iata ?? w.station, by: m.name } });
     left--;
   }
+  return most - left;
 }
 
 /**
@@ -2114,7 +2157,7 @@ function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: M
  * bilateral agreements of the biggest markets the fleet can reach from the airline's stations, one per star a month at
  * most two, where a place is free.
  */
-function designationReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+function designationReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): number | void {
   const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
   if (!range) return;
   const sides = designatingSides(world, airline, state.time);
@@ -2134,7 +2177,8 @@ function designationReview(state: GameState, world: EngineWorld, airline: Airlin
       wanted.set(k, w);
     }
   }
-  let left = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  const most = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
+  let left = most;
   for (const w of [...wanted.values()].sort((a, b) => b.pop - a.pop)) {
     if (left <= 0) break;
     const v = bilateralView(state, world, airline, w.side, w.other);
@@ -2143,4 +2187,5 @@ function designationReview(state: GameState, world: EngineWorld, airline: Airlin
     postMessage(state, { airlineId: airline.id, kind: 'designationApplied', level: 'info', params: { side: w.side, other: w.other, by: m.name } });
     left--;
   }
+  return most - left;
 }

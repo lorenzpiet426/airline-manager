@@ -14,6 +14,7 @@ import { MINUTES_PER_DAY, simTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
 import { stationsOf } from '../../engine/bases';
+import { headsOf } from '../../engine/managers';
 import { forecast } from '../../engine/weather';
 import { weekOps } from '../../engine/weekOps';
 
@@ -33,7 +34,15 @@ export const routeCode = (world: EngineWorld | null, r: { originId: string; dest
 /** The last completed week's accounts. */
 export const lastWeek = (game: GameState, airline: Airline) => game.finance[airline.id]?.history.at(-1);
 
-/** Everything waiting for the player, most urgent first. */
+/** A head of the department (own or the group's) is on it and acts or proposes; one that only advises leaves it to you. */
+const onIt = (game: GameState, airline: Airline, dept: Department) => !!headsOf(game, airline)[dept] && airline.mgmt?.delegation[dept] !== 'advise';
+/** A head at work gets this long before an idle aircraft or an ending lease comes to you as well (2026-12-24). */
+const IDLE_DAYS = 42;
+/** Weeks in a row a route loses money before it counts: with a head of network, without one. */
+const LOSING_WEEKS = [4, 2] as const;
+
+/** Everything waiting for the player, most urgent first. What a head of department is already working on stays out until
+ * it lasts (2026-12-24): the list is for what needs the player. */
 export function actionItems(game: GameState, world: EngineWorld | null, airline: Airline): ActionItem[] {
   const items: ActionItem[] = [];
   const add = (level: ActionItem['level'], key: string, params: ActionItem['params'], route: NavRoute, query?: Record<string, string>) =>
@@ -82,7 +91,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.
   const budget = openBudget(airline);
-  if (budget) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });
+  if (budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time < 31 * DAY) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });
   for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department)) add('caution', 'headBehind', { name: m.name, dept }, 'management', { dept });
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
@@ -92,35 +101,42 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Charter requests deciding within a week without a bid (Phase 11.4).
   const soon = Object.values(game.charter?.tenders ?? {}).filter((x) => x.airlineId === airline.id && !x.bid && x.closesAt - game.time <= 7 * DAY);
   const tenders = soon.filter((x) => !isCargoKind(x.kind)).length;
-  if (tenders) add('info', 'charterRequests', { count: tenders }, 'charter');
+  if (tenders && !onIt(game, airline, 'charter')) add('info', 'charterRequests', { count: tenders }, 'charter');
   // Cargo blocks get a bid from whoever sells the space; freighter and crew requests need the player.
   const cargo = soon.filter((x) => x.kind === 'cargoAcmi' || x.kind === 'cmi').length;
-  if (cargo) add('info', 'cargoRequests', { count: cargo }, 'cargo');
+  if (cargo && !onIt(game, airline, 'cargo')) add('info', 'cargoRequests', { count: cargo }, 'cargo');
   // Fleet.
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
-  const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < 90 * DAY && a.lease.endAt > game.time).length;
+  const leaseDays = onIt(game, airline, 'fleet') ? 30 : 90;
+  const leases = fleet.filter((a) => a.status === 'active' && a.lease && a.lease.endAt - game.time < leaseDays * DAY && a.lease.endAt > game.time).length;
   if (leases) add('caution', 'leasesEnding', { count: leases }, 'fleet', { show: 'lease' });
   // Fleet groundings and engine inspections (2026-12-13).
   const groundedNow = fleet.filter((a) => a.status === 'active' && a.grounding).length;
   if (groundedNow) add('warning', 'fleetGrounded', { count: groundedNow }, 'fleet', { show: 'out' });
-  const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length;
+  // Not those with a plan (routes waiting for crews or rights) or away for the winter; with a head of network or fleet
+  // on it only after six weeks without work.
+  const planned = onIt(game, airline, 'network');
+  const since = (id: string) => airline.mgmt?.idleSince[id] ?? game.time;
+  const idle = fleet.filter((a) => a.status === 'active' && !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare && !a.plan && !a.winter && !(planned && onIt(game, airline, 'fleet') && game.time - since(a.id) < IDLE_DAYS * DAY)).length;
   if (idle) add('caution', 'idle', { count: idle }, 'fleet', { show: 'idle' });
-  const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !pairsOfAircraft(game, a.id).length).length;
-  if (arriving) add('info', 'arriving', { count: arriving }, 'fleet', { show: 'coming' });
+  const arriving = fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 21 * DAY && !a.plan && !pairsOfAircraft(game, a.id).length).length;
+  if (arriving && !planned) add('info', 'arriving', { count: arriving }, 'fleet', { show: 'coming' });
   // The next season (2026-12-23): slot requests are due soon and nothing is planned; airports answered.
   if (game.options.scheduling === 'detailed' && Object.values(game.flights).some((p) => p.airlineId === airline.id)) {
     const start = seasonsOpen(game.time).at(-1)!;
     const plan = planOf(airline, start);
     const { deadline } = seasonDates(start);
-    if (!plan && deadline > game.time && deadline - game.time <= 21 * DAY) add('info', 'seasonDeadline', { season: seasonCode(start), count: Math.ceil((deadline - game.time) / DAY) }, 'timetable', { tab: 'season' });
+    if (!plan && !planned && deadline > game.time && deadline - game.time <= 21 * DAY) add('info', 'seasonDeadline', { season: seasonCode(start), count: Math.ceil((deadline - game.time) / DAY) }, 'timetable', { tab: 'season' });
     if (plan?.answeredAt !== undefined && plan.publishedAt === undefined && plan.answers?.length) add('caution', 'seasonAnswers', { season: seasonCode(start), count: plan.answers.length }, 'timetable', { tab: 'season' });
   }
   // Network: routes that lost money last week.
   if (week) {
     // Charter flights are paid by contract and freighters have their own screen, so the count fits the Routes screen.
-    const lost = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.revenue - r.directCosts < 0);
+    const weeks = LOSING_WEEKS[planned ? 0 : 1];
+    const lately = game.finance[airline.id]!.history.slice(-weeks);
+    const lost = lately.length < weeks ? [] : Object.entries(week.routes).filter(([id]) => game.routes[id] && !game.routes[id]!.charter && lately.every((w) => w.routes[id] && w.routes[id]!.revenue < w.routes[id]!.directCosts));
     const freight = lost.filter(([id]) => game.routes[id]!.freight).length;
-    if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight }, 'network', { show: 'losing' });
+    if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight, weeks }, 'network', { show: 'losing' });
     if (freight) add('caution', 'freightLosing', { count: freight }, 'cargo');
   }
   const order = { warning: 0, caution: 1, info: 2 };

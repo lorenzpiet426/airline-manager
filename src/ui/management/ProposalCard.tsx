@@ -57,12 +57,14 @@ export function useProposalText() {
     }
     if (p.kind === 'growthOrder') {
       const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
-      return t('mgmt.proposal.growthOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
+      return `${t('mgmt.proposal.growthOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) })}${q.fit ? ` ${t('mgmt.proposal.withCabin', q)}` : ''}`;
     }
     if (p.kind === 'fleetOrder') {
       const fmtDate = (v: string | number) => formatGameDate(language, new Date(String(v)), false);
-      return t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) });
+      return `${t('mgmt.proposal.fleetOrder', { ...q, first: fmtDate(q.first!), last: fmtDate(q.last!) })}${q.fit ? ` ${t('mgmt.proposal.withCabin', q)}` : ''}`;
     }
+    if (p.kind === 'arrivalCabin') return t('mgmt.proposal.arrivalCabin', { ...q, count: Number(q.count), date: formatGameDate(language, new Date(String(q.date)), false) });
+    if (p.kind === 'hushkit' || p.kind === 'financeIpo') return t(`mgmt.proposal.${p.kind}`, { ...q, amount: fmt(Number(q.usd)) });
     if (p.kind === 'unbundle') return t('mgmt.proposal.unbundle', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'foundSubsidiary') return t('mgmt.proposal.foundSubsidiary', { model: t(`business.model.${q.model}`), count: Number(q.routes), loss: fmt(Number(q.loss)) });
@@ -154,7 +156,7 @@ export function ProposalCard({ p, game, airline, run }: { p: Proposal; game: Gam
           <div className="toolbar-row">
             {p.advice && <span className="small muted">{t('mgmt.adviceOnly')}</span>}
             <button type="button" className="button button--small" onClick={() => void run({ type: 'DeclineProposal', airlineId: airline.id, payload: { id: p.id } })}>
-              {p.advice ? t('mgmt.dismiss') : t('mgmt.declineAll')}
+              {p.advice ? t('mgmt.dismiss') : t(p.taken ? 'mgmt.dropRest' : 'mgmt.declineAll')}
             </button>
           </div>
         ) : p.advice ? (

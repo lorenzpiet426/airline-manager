@@ -1529,6 +1529,23 @@ a.button {
 .msglog__item--warning { border-left-color: var(--red); }
 .msglog__item--warning .msglog__text { color: var(--red); }
 
+.msglog--grouped { max-height: 460px; }
+.msglog__week { margin-top: 6px; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.msglog__routine { padding-left: 10px; border-left: 3px solid var(--line); }
+.msglog__routine summary { cursor: pointer; color: var(--text-dim); padding: 4px 0; }
+.msglog__inner { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+
+.dept-tasks { width: 100%; }
+.dept-tasks td { vertical-align: top; }
+@media (max-width: 767px) {
+  .table.dept-tasks thead { display: none; }
+  .table.dept-tasks tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .table.dept-tasks td { display: block; padding: 0; border: 0; }
+  .table.dept-tasks td:nth-child(2), .table.dept-tasks td:nth-child(4) { display: inline-block; width: auto; margin-right: 10px; }
+  .table.dept-tasks td:nth-child(3) { color: var(--text-dim); }
+  .table.dept-tasks td:nth-child(4)::before { content: '→ '; }
+}
+
 .msglog__time {
   color: var(--text-faint);
   font-size: 0.8rem;

@@ -1,4 +1,10 @@
 import { useMemo, useState } from 'react';
+import { setupOf } from '../../engine/businessModel';
+import { layoutsOf } from '../../engine/layouts';
+import { headsOf } from '../../engine/managers';
+import { modelCabinStyle } from '../../engine/modelPlans';
+import { hrefFor } from '../navigation';
+import { arrivalText } from './arrivalText';
 import { engineOptions } from '../../engine/groundings';
 import { AIRLINE_LESSOR } from '../../engine/market';
 import { useTranslation } from 'react-i18next';
@@ -102,6 +108,8 @@ function SaleCard({
           <>
             <dt>{t('fleet.cabin')}</dt>
             <dd className="mono">{cabinText(offer.cabin)}</dd>
+            <dt>{t('fleet.cabinArrival')}</dt>
+            <dd>{arrivalText(t, game, airline, offer.typeId)}</dd>
           </>
         )}
         <dt>{t('fleet.range')}</dt>
@@ -222,7 +230,13 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   const styles = stylesFor(type);
   // Typical new-aircraft layouts: wide-bodies with three classes, narrow-bodies with European business, small types all economy.
   const preferred: CabinStyle = type.category === 'widebody' ? 'threeLong' : type.category === 'narrowbody' ? 'twoShort' : 'single';
-  const [style, setStyle] = useState<CabinStyle>(styles.includes(preferred) ? preferred : 'single');
+  // What the business model wants (the head of product's rule), and the airline's own standard cabins of the type.
+  const suggested = type.payloadT === undefined ? modelCabinStyle(airline, type) : preferred;
+  const own = layoutsOf(airline, type.id);
+  const [choice, setChoice] = useState<string>(own[0]?.id ?? suggested);
+  const layout = own.find((l) => l.id === choice);
+  const style = (layout ? suggested : choice) as CabinStyle;
+  const product = headsOf(game, airline).product;
   const [asking, setAsking] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   // Engines (2026-12-13): types with a choice; default the one the airline's aircraft of the type already have.
@@ -236,11 +250,11 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
   const date = (time: number) => formatGameDate(language, toDate(time), false);
   const deposit = PAYMENT_PLAN.find((p) => p.monthsBefore === 'signing')!.share;
   const atDelivery = PAYMENT_PLAN.find((p) => p.monthsBefore === 'delivery')!.share;
-  const cabin = standardCabin(type, style);
+  const cabin = layout?.cabin ?? standardCabin(type, style);
   const dueNow = convert(money(price * deposit * count, 'USD'), airline.currency, game.fx).amount;
 
   const order = async () => {
-    const r = await sendCommand({ type: 'OrderAircraft', airlineId: airline.id, payload: { typeId: type.id, count, cabin: style, ...(engines.length > 1 ? { engine } : {}) } });
+    const r = await sendCommand({ type: 'OrderAircraft', airlineId: airline.id, payload: { typeId: type.id, count, cabin: style, ...(layout ? { layoutId: layout.id } : type.payloadT === undefined && !own.length ? { fit: { name: `${type.name} ${t(`cabin.styleShort.${style}`)}`.slice(0, 30), cabin } } : {}), ...(engines.length > 1 ? { engine } : {}) } });
     setAsking(false);
     setResult(r.ok ? { ok: true, text: t('fleet.orderedNotice', { count, type: type.name }) } : { ok: false, text: t(`errors.${r.error as CommandError}`) });
   };
@@ -288,10 +302,16 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
         </div>
         {type.payloadT === undefined && <label className="field">
           <span className="field__label">{t('fleet.orderCabin', { seats: totalSeats(cabin) })}</span>
-          <select className="input" value={style} onChange={(e) => setStyle(e.target.value as CabinStyle)}>
+          <select className="input" value={choice} onChange={(e) => setChoice(e.target.value)}>
+            {own.map((l) => (
+              <option key={l.id} value={l.id}>
+                {t('fleet.cabinStandard', { name: l.name })}
+              </option>
+            ))}
             {styles.map((s) => (
               <option key={s} value={s}>
                 {t(`cabin.style.${s}`)}
+                {s === suggested && !own.length ? ` · ${t('fleet.cabinSuggested')}` : ''}
               </option>
             ))}
           </select>
@@ -309,6 +329,12 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
           </label>
         )}
       </div>
+      {type.payloadT === undefined && (
+        <p className="muted small">
+          {t(own.length ? 'fleet.cabinHintStandard' : product ? 'fleet.cabinHintHead' : 'fleet.cabinHintNoHead', { name: product?.name, model: t(`business.model.${setupOf(airline).model}`), style: t(`cabin.style.${suggested}`) })}{' '}
+          <a href={hrefFor('product', { tab: 'cabins' })}>{t('fleet.cabinDesign')}</a>
+        </p>
+      )}
       {engines.length > 1 && <p className="muted small">{t('grounding.engineHint')}</p>}
       <p className="muted small">
         {t('fleet.paymentPlan', {

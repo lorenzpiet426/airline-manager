@@ -23,6 +23,7 @@ import { hrefFor, navItem, useRouteParam } from '../navigation';
 import { MANAGER_SEVERANCE_MONTHS } from '../../data/managers';
 import { severanceMonths } from '../../engine/budget';
 import { CareerChip, PersonPanel, RequestsPanel, TraitChips } from '../management/Career';
+import { TasksPanel } from '../management/TasksPanel';
 import { TeamPanel } from '../management/TeamPanel';
 import { DirectionChip, DirectionPanel } from '../management/Directions';
 import { BudgetPanel, DeptGoal, DeptGoalChip } from '../management/Budget';
@@ -144,6 +145,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       </div>
       {waiting && <Inbox game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      <TasksPanel game={game} world={world} airline={airline} dept={dept} />
       <PersonPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
       <TeamPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
       <DirectionPanel game={game} airline={airline} dept={dept} />

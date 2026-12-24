@@ -1054,7 +1054,17 @@
       "booked": "{{shop}}: in der Werft {{start}} – {{until}}",
       "inShop": "Im Umbau bei {{shop}} bis {{until}}"
     },
-    "inStudy": "In Entwicklung, erst bestellbar, wenn der Hersteller sie startet:"
+    "inStudy": "In Entwicklung, erst bestellbar, wenn der Hersteller sie startet:",
+    "cabinStandard": "Dein Standard: {{name}}",
+    "cabinSuggested": "Vorschlag",
+    "cabinHintStandard": "Flugzeuge eines Typs sollten dieselbe Kabine haben, damit sie sich gegenseitig ersetzen können.",
+    "cabinHintHead": "{{name}} (Leitung Produkt) empfiehlt „{{style}}“ für dein Geschäftsmodell ({{model}}). Deine Wahl wird die Standardkabine des Typs.",
+    "cabinHintNoHead": "Üblich bei deinem Geschäftsmodell ({{model}}): „{{style}}“. Deine Wahl wird die Standardkabine des Typs.",
+    "cabinDesign": "Selbst entwerfen",
+    "cabinArrival": "Kabine bei Ankunft",
+    "arrivesStandard": "dein Standard „{{name}}“, kostenlos eingebaut",
+    "arrivesPlanned": "deine Leitung Produkt schlägt gleich nach der Unterschrift eine vor; der Einbau vor der Lieferung ist kostenlos",
+    "arrivesOld": "wie jetzt; vor der Lieferung kannst du sie kostenlos ändern"
   },
   "network": {
     "title": "Netz",
@@ -1518,7 +1528,15 @@
     "applyFree": "Diese Kabine nehmen",
     "applyRefit": "Umbau beauftragen",
     "cancel": "Schließen",
-    "barLabel": "Kabinenaufteilung: {{layout}}"
+    "barLabel": "Kabinenaufteilung: {{layout}}",
+    "styleShort": {
+      "dense": "Dicht",
+      "single": "Economy",
+      "twoShort": "Europa",
+      "twoLong": "Langstrecke",
+      "threeLong": "Langstrecke 3 Klassen",
+      "fourLong": "Langstrecke 4 Klassen"
+    }
   },
   "reputation": {
     "title": "Ruf",
@@ -1733,11 +1751,11 @@
       "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen. Prüft außerdem jedes Quartal, ob sich ein eigenes Vielfliegerprogramm lohnt.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
-      "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
-      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort. Prüft außerdem jeden Monat die Positionen an Drehkreuz und Basen: mehr Fluggastbrücken, wo viele per Bus einsteigen, oder Rückgabe nicht mehr gebrauchter Positionen.",
-      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen.",
+      "hr": "Plant die Crews (Einstellen, Kapitänsschulungen, Musterberechtigungen) und verhandelt mit den Gewerkschaften. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt. Sorgt außerdem für genug Crews in Bereitschaft, erhöht Zulagen, wo Leute fehlen, und plant Sommerverträge.",
+      "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort. Prüft außerdem jeden Monat die Positionen an Drehkreuz und Basen: mehr Fluggastbrücken, wo viele per Bus einsteigen, oder Rückgabe nicht mehr gebrauchter Positionen. Hält außerdem bei größeren Flotten Reserveflugzeuge bereit und gibt ständig verspäteten Flügen mehr Bodenzeit.",
+      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen. Plant die Kabine schon vor der Bestellung, damit das Flugzeug fertig ankommt.",
       "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht.",
-      "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor."
+      "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor. Schreibt monatlich einen Kostenbericht und sagt, wann die Airline reif für die Börse ist."
     },
     "noHead": "Keine Leitung: Diese Abteilung macht keine Vorschläge. Stell unten jemanden ein.",
     "noHeadHr": "Keine Leitung: Die Personalabteilung plant die Crews und macht einfache Lohnangebote (wenn sie selbst entscheidet). Eine Leitung verhandelt besser und findet mehr Bewerber.",
@@ -1910,7 +1928,19 @@
       "upgrade_one": "{{name}} in {{count}} Flugzeug beim nächsten großen Check einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
       "upgrade_other": "{{name}} in {{count}} Flugzeuge bei ihren nächsten großen Checks einbauen: insgesamt {{cost}}, spart etwa {{saves}} im Jahr.",
       "movedNote": "{{registration}} zieht dafür nach {{airport}} um: Am jetzigen Standort lohnt sich keine Strecke.",
-      "specialDays": "{{name}} ({{date}}): {{changes}}. Einmaliger Gewinn etwa {{gain}}."
+      "specialDays": "{{name}} ({{date}}): {{changes}}. Einmaliger Gewinn etwa {{gain}}.",
+      "arrivalCabin_one": "Eine Kabine für die {{type}}, die am {{date}} kommt: „{{name}}“, {{cabin}}. Einbau vor der Lieferung kostenlos; sie wird der Standard des Typs.",
+      "arrivalCabin_other": "Eine Kabine für die {{count}} bestellten {{type}} (erste am {{date}}): „{{name}}“, {{cabin}}. Einbau vor der Lieferung kostenlos; sie wird der Standard des Typs.",
+      "withCabin": "Kabine, geplant von der Leitung Produkt: „{{fit}}“ ({{fitCabin}}).",
+      "spareSet": "{{registration}} ({{type}}) ohne eigene Flüge als Reserve behalten: {{flying}} Flugzeuge dieser Art fliegen, und eine Reserve fängt technische Ausfälle und verspätete Flugzeuge auf.",
+      "spareRelease": "Das Reserveflugzeug {{registration}} ({{type}}) freigeben: Bei {{flying}} fliegenden Flugzeugen dieser Art ist es auf einer Strecke mehr wert.",
+      "bufferTime": "{{minutes}} Minuten mehr am Boden am Zielort auf {{route}}: In den letzten vier Wochen waren nur {{onTime}} % der Flüge pünktlich, meist weil das Flugzeug verspätet kam.",
+      "standby": "Eine Bereitschaftscrew mehr in {{airport}} für die Familie {{family}} ({{from}} → {{to}}): Letzte Woche fielen {{lost}} Flüge aus, weil Crews ihre Dienstzeitgrenze erreichten.",
+      "payUp": "Zulage für Crews in {{airport}}: {{from}} → {{to}} % des Tarifvertrags. Seit Wochen fehlen {{pilots}} Piloten; bessere Bezahlung bringt mehr Bewerbungen und hält die Leute.",
+      "payDown": "Zulage für Crews in {{airport}} zurück von {{from}} auf {{to}} % des Tarifvertrags: Es fehlt niemand mehr.",
+      "seasonalCrew": "Sommerverträge für {{to}} % der Crews (jetzt {{from}} %): Im Winterflugplan wird {{drop}} % weniger geflogen, so werden weniger Leute bezahlt, die nicht gebraucht werden.",
+      "hushkit": "Hushkit für {{registration}} ({{type}}): {{amount}}, {{days}} Tage in der Werft. Sonst sperrt ein Lärmverbot das Flugzeug an Flughäfen aus, die es anfliegt.",
+      "financeIpo": "An die Börse gehen: {{share}} % der Airline für etwa {{amount}} verkaufen. Das Geld müssen wir nie zurückzahlen, aber die Aktionäre erwarten Gewinne."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2111,7 +2141,7 @@
         "maintenance": "Kommt zu dir: Bau eines Hangars.",
         "operations": "Kommt zu dir: nichts; die Einsatzsteuerung entscheidet am Tag selbst.",
         "hr": "Kommt zu dir: Lohnangebote an die Gewerkschaften.",
-        "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden."
+        "finance": "Kommt zu dir: Kredite und Anleihen, Sale-and-Leaseback, Dividenden, Börsengang."
       }
     },
     "brandPart": {
@@ -2121,7 +2151,8 @@
       "crowd": "volle Flüge",
       "disruption": "Verspätungen und Ausfälle",
       "ground": "am Flughafen"
-    }
+    },
+    "dropRest": "Rest verwerfen"
   },
   "board": {
     "title": "Abflüge heute",
@@ -2771,20 +2802,20 @@
       "idle_other": "{{count}} Flugzeuge stehen ungenutzt: Gib ihnen Strecken.",
       "arriving_one": "{{count}} Flugzeug kommt in 3 Wochen und hat noch keine Strecken.",
       "arriving_other": "{{count}} Flugzeuge kommen in 3 Wochen und haben noch keine Strecken.",
-      "routesLosing_one": "{{count}} Strecke hat letzte Woche Verlust gemacht.",
-      "routesLosing_other": "{{count}} Strecken haben letzte Woche Verlust gemacht.",
+      "routesLosing_one": "{{count}} Strecke macht seit {{weeks}} Wochen Verlust.",
+      "routesLosing_other": "{{count}} Strecken machen seit {{weeks}} Wochen Verlust.",
       "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
       "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
       "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
       "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
       "headLeft": "{{deptName}} ist ohne Leitung, seit {{name}} gegangen ist: Dort plant niemand und schlägt niemand etwas vor. Stelle jemanden ein.",
-      "weekLoss": "Letzte Woche {{loss}} Verlust.",
+      "weekLoss": "Letzte Woche {{loss}} Verlust, und auch die letzten vier Wochen zusammen waren im Minus.",
       "routesFull_one": "{{count}} Strecke war letzte Woche über 85 % voll.",
       "routesFull_other": "{{count}} Strecken waren letzte Woche über 85 % voll.",
       "advice_one": "{{count}} Rat deiner Manager.",
       "advice_other": "{{count}} Ratschläge deiner Manager.",
-      "freightLosing_one": "{{count}} Frachterstrecke hat letzte Woche Verlust gemacht.",
-      "freightLosing_other": "{{count}} Frachterstrecken haben letzte Woche Verlust gemacht.",
+      "freightLosing_one": "{{count}} Frachterstrecke macht seit mehreren Wochen Verlust.",
+      "freightLosing_other": "{{count}} Frachterstrecken machen seit mehreren Wochen Verlust.",
       "seasonDeadline_one": "Slotanträge für {{season}} sind morgen fällig, und noch ist nichts geplant.",
       "seasonDeadline_other": "Slotanträge für {{season}} sind in {{count}} Tagen fällig, und noch ist nichts geplant.",
       "seasonAnswers_one": "{{season}}: Ein Flughafen hat {{count}} Flug verschoben oder abgelehnt. Sieh dir den Saisonplan an.",
@@ -4441,9 +4472,10 @@
       },
       "product": {
         "layout": "kommt in unserer Standard-Kabine „{{name}}“ ({{cabin}}), vor der Auslieferung gratis eingebaut",
-        "noLayout": "kommt in ihrer bisherigen Kabine ({{cabin}}); für den Typ gibt es noch keine Standard-Kabine",
+        "noLayout": "kommt mit der bisherigen Kabine ({{cabin}}); ohne Leitung Produkt plant niemand eine",
         "modelCabin": "die Kabinen bleiben, bis du sie umbaust (keine Produktleitung)",
-        "modelCabinHead": "die Produktleitung schlägt die Kabinen des neuen Modells als Umbauten mit den nächsten Checks vor"
+        "modelCabinHead": "die Produktleitung schlägt die Kabinen des neuen Modells als Umbauten mit den nächsten Checks vor",
+        "newLayout": "kommt mit einer neuen Standardkabine „{{name}}“ ({{cabin}}), passend zu ihren Strecken gewählt und vor der Lieferung kostenlos eingebaut"
       },
       "hr": {
         "crewsThere": "Pilotinnen und Piloten der {{family}}-Familie sind da",
@@ -7714,5 +7746,101 @@
     "actingText": "{{name}} war Stellvertretung und führt den Bereich vorerst. Gib die Stelle fest, oder hole jemanden von außen; dann geht es zurück in die Stellvertretung, und wer ehrgeizig ist, geht vielleicht ganz.",
     "confirm": "Fest zur Leitung machen",
     "asUsual": "wie üblich"
+  },
+  "msgGroup": {
+    "week": "Woche ab {{date}}",
+    "routine_one": "{{count}} Routinemeldung",
+    "routine_other": "{{count}} Routinemeldungen",
+    "rivals": "Konkurrenz",
+    "world": "Airlines weltweit",
+    "operations": "Flugbetrieb",
+    "fleet": "Flotte und Checks",
+    "crews": "Crews",
+    "office": "Büro"
+  },
+  "tasks": {
+    "title": "Regelmäßige Arbeit",
+    "intro": "Was diese Leitung von sich aus erledigt. Nur Entscheidungen, die dich brauchen, werden Vorschläge; der Rest ist erledigt oder keine Änderung wert.",
+    "introNoHead": "Niemand leitet diese Abteilung: Die Prüfungen finden nicht statt. Ein Bereitschaftsteam hält das Tagesgeschäft am Laufen.",
+    "task": "Aufgabe",
+    "often": "Wie oft",
+    "last": "Zuletzt",
+    "next": "Nächstes Mal",
+    "ongoing": "jeden Tag",
+    "notYet": "noch nicht",
+    "nothing": "geprüft, keine Änderung lohnt sich",
+    "acted_one": "{{count}} entschieden",
+    "acted_other": "{{count}} entschieden",
+    "proposed_one": "{{count}} dir vorgeschlagen",
+    "proposed_other": "{{count}} dir vorgeschlagen",
+    "costsRose": "{{line}} stieg am meisten: +{{pct}} % je Sitzkilometer in drei Monaten",
+    "costsSteady": "kein großer Kostenblock ist spürbar gestiegen",
+    "costsEarly": "braucht sechs Monate Buchhaltung",
+    "every": {
+      "day": "täglich",
+      "week": "wöchentlich",
+      "month": "monatlich",
+      "quarter": "jedes Quartal",
+      "half": "zweimal im Jahr",
+      "year": "einmal im Jahr"
+    },
+    "now": {
+      "tails_one": "heute {{count}} Umlauf geplant",
+      "tails_other": "heute {{count}} Umläufe geplant",
+      "checks_one": "{{count}} großer Check geplant",
+      "checks_other": "{{count}} große Checks geplant",
+      "arrivalCabin_one": "{{count}} Flugzeug unterwegs",
+      "arrivalCabin_other": "{{count}} Flugzeuge unterwegs",
+      "aircraftAsked_one": "{{count}} Flugzeug mit Plan unterwegs",
+      "aircraftAsked_other": "{{count}} Flugzeuge mit Plan unterwegs",
+      "crewPlan_one": "{{count}} Person wird eingestellt oder geschult",
+      "crewPlan_other": "{{count}} Personen werden eingestellt oder geschult",
+      "wages_one": "{{count}} Lohnverhandlung läuft",
+      "wages_other": "{{count}} Lohnverhandlungen laufen"
+    },
+    "item": {
+      "network": "Flugplan der Strecken, die es am nötigsten haben, Strecken schließen oder nur saisonal fliegen, Plan der nächsten Saison",
+      "idle": "Arbeit für Flugzeuge mit freien Stunden: neue Strecken",
+      "special": "Zusätzliche und ruhende Flüge rund um Feiertage und große Ereignisse",
+      "rights": "Verkehrsrechte für große Märkte beantragen",
+      "deals": "Flughäfen um Startangebote bitten",
+      "slots": "Slots für volle Strecken und Slots, die verloren gehen könnten",
+      "partners": "Allianzen und Codeshares",
+      "fares": "Preise der Strecken reihum und Überbuchung",
+      "limits": "Wie viele günstige Plätze jeder Flug verkaufen darf",
+      "flightFares": "Preise je Flug (Stoß- und ruhige Zeiten)",
+      "buckets": "Preise der Buchungsklassen",
+      "model": "Passt das Geschäftsmodell noch?",
+      "loyalty": "Würde sich ein Vielfliegerprogramm lohnen?",
+      "charter": "Angebote für Reiseveranstalter, Gruppen und Wet-Lease",
+      "cargoBids": "Angebote für Frachter- und Crewverträge",
+      "cargoRates": "Frachtraten je Strecke",
+      "freighters": "Arbeit für Frachter und ob sich ein weiterer lohnt",
+      "fleet": "Auslaufende Leasingverträge, Flugzeuge ohne Arbeit, Erneuerung, Wachstum, neue Basen, Winterpläne",
+      "aircraftAsked": "Bestellte Flugzeuge: für welche Strecken oder welchen Ersatz sie sind",
+      "arrivalCabin": "Eine Standardkabine für jeden Typ, bevor er ankommt",
+      "cabins": "Standardkabinen passend zu den Strecken, Umbau der übrigen",
+      "brand": "Ruf: was ihn drückt, welche Kabinen aufgefrischt werden",
+      "onboard": "Essen, WLAN, Unterhaltung, Extras",
+      "lounges": "Würde sich eine eigene Lounge lohnen?",
+      "checks": "A-, C- und D-Checks in ruhige Wochen legen",
+      "hangar": "Würde sich ein eigener Hangar lohnen?",
+      "upgrades": "Nachrüstungen, die Treibstoff oder Wartung sparen",
+      "noise": "Flugzeuge, denen ein Lärmverbot droht",
+      "tails": "Welches Flugzeug welchen Umlauf fliegt, Tausch am selben Tag",
+      "gates": "Gates und Positionen: genug oder zu viele?",
+      "spares": "Reserveflugzeuge je Flotte",
+      "buffers": "Mehr Bodenzeit für ständig verspätete Flüge",
+      "crewPlan": "Einstellungen, Musterberechtigungen und Beförderungen",
+      "surplus": "Zu viele Crews?",
+      "standby": "Genug Crews in Bereitschaft?",
+      "pay": "Zulagen, wo Leute fehlen",
+      "seasonalCrew": "Sommerverträge für die Winterlücke",
+      "wages": "Lohnverhandlungen mit den Gewerkschaften",
+      "costs": "Kostenbericht: welche Kosten davonlaufen",
+      "treasury": "Geld, Kredite, Absicherung, Emissionsrechte",
+      "dividend": "Dividende für die Eigentümer",
+      "ipo": "Ist die Airline reif für die Börse?"
+    }
   }
 }

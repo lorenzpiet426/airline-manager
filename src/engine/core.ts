@@ -1,5 +1,6 @@
 // Small building blocks shared by all engine systems: ids, the event queue, messages and bookings.
 import { convert, type Money } from './money';
+import { routineGroup } from '../data/messages';
 import { MAX_MESSAGES, type GameMessage, type GameState, type LedgerKind, type ScheduledEvent } from './state';
 import type { SimTime } from './time';
 
@@ -20,7 +21,11 @@ export function postMessage(
   message: Omit<GameMessage, 'id' | 'at'> & { at?: SimTime },
 ): void {
   state.messages.push({ ...message, id: state.nextId++, at: message.at ?? state.time });
-  if (state.messages.length > MAX_MESSAGES) state.messages.splice(0, state.messages.length - MAX_MESSAGES);
+  // Full: the oldest routine report goes first, so what matters stays readable for longer (2026-12-24).
+  while (state.messages.length > MAX_MESSAGES) {
+    const i = state.messages.findIndex((m) => routineGroup(m));
+    state.messages.splice(i >= 0 && i < state.messages.length - 40 ? i : 0, 1);
+  }
 }
 
 /**

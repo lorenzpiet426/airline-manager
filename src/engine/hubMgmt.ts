@@ -340,18 +340,18 @@ export function partnersReview(state: GameState, world: EngineWorld, airline: Ai
       memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: {} },
     });
   }
-  // Codeshares aren't exclusive: the player may sign one or more.
-  proposeChoice(state, world, airline, 'network', m, ideas, false);
+  // One partner at a time: the next is looked at with this one's passengers counted (2026-12-24).
+  proposeChoice(state, world, airline, 'network', m, ideas, true);
 }
 
 /** The hub and partner reviews by day of the month. */
-export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airline, heads: Partial<Record<string, Manager>>): void {
+export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airline, heads: Partial<Record<string, Manager>>, job: (id: string, run: () => number | void) => void): void {
   const date = toDate(state.time);
   const day = date.getUTCDate();
   const month = date.getUTCMonth();
-  if (day === 8 && heads.operations) gatesReview(state, world, airline, heads.operations);
-  if (day === 9 && heads.network) slotsReview(state, world, airline, heads.network);
-  if (day === 13 && month % 3 === 1 && heads.revenue) loyaltyReview(state, world, airline, heads.revenue);
-  if (day === 7 && month % 3 === 2 && heads.network) partnersReview(state, world, airline, heads.network);
-  if (day === 21 && month % 3 === 0 && heads.product) loungeReview(state, world, airline, heads.product);
+  if (day === 8 && heads.operations) job('gates', () => gatesReview(state, world, airline, heads.operations!));
+  if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
+  if (day === 13 && month % 3 === 1 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
+  if (day === 7 && month % 3 === 2 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));
+  if (day === 21 && month % 3 === 0 && heads.product) job('lounges', () => loungeReview(state, world, airline, heads.product!));
 }
