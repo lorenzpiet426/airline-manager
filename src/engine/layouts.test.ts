@@ -132,7 +132,7 @@ describe('standard cabin layouts', () => {
     c.skill = 4;
     expect(hireManager(state, world, airlineId, c.id)).toBeNull();
     mg.delegation.product = 'approve';
-    advance(state, world, simTime(2027, 2, 20) + 60);
+    advance(state, world, simTime(2027, 2, 25) + 60);
     const p = mg.proposals.find((x) => x.kind === 'refurbish' || (x.options ?? []).some((o) => o.kind === 'refurbish'));
     expect(p).toBeDefined();
     const o = (p!.options ?? [p!])[0]!;
@@ -153,15 +153,15 @@ describe('standard cabin layouts', () => {
     const c = mg.candidates.find((x) => x.dept === 'product') ?? addCandidate(state, world, state.airlines[airlineId]!, 'product');
     c.skill = 3;
     expect(hireManager(state, world, airlineId, c.id)).toBeNull();
-    // To the 20th of the month.
-    advance(state, world, simTime(2027, 2, 20) + 60);
+    // To the 25th of the month (the head of product's review before the management meeting).
+    advance(state, world, simTime(2027, 2, 25) + 60);
     const p = mg.proposals.find((x) => x.kind === 'createLayout');
     expect(p).toBeDefined();
     expect(p!.options!.length).toBeGreaterThanOrEqual(2);
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, optionId: p!.options![0]!.id } }).ok).toBe(true);
     expect(state.airlines[airlineId]!.layouts!.length).toBe(1);
     // A month later: refits for the aircraft not in it.
-    advance(state, world, simTime(2027, 3, 20) + 60);
+    advance(state, world, simTime(2027, 3, 25) + 60);
     expect(mg.proposals.some((x) => x.kind === 'refitAtCheck' || x.kind === 'refitNow')).toBe(true);
   }, slow(120_000));
 });

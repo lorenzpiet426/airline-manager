@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { MEETING_DAY, onTable, release, schedule } from './agenda';
 import { bufferReview, costReport, extraPayReview, hushkitReview, ipoReview, seasonalCrewReview, spareReview, standbyReview } from './deptWork';
 import { looks, newHeadFromOutside, stepBack, stepUp, teamsDailyStep } from './teams';
 import { careerNoise, careersDailyStep, coloured, noteCareer, remember, returning, traitsOf } from './careers';
@@ -400,7 +401,8 @@ function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | '
 /** A manager's idea: done at once if the department decides alone, else waiting in the inbox (or as advice). */
 export function propose(state: GameState, world: EngineWorld, airline: Airline, dept: Department, idea: Idea): void {
   const mg = airline.mgmt!;
-  if (mg.proposals.some((p) => p.target === idea.target)) return;
+  // What is on the table stays; a paper still being prepared for a meeting is replaced by the newer one (2026-12-24).
+  if (mg.proposals.some((p) => p.target === idea.target && !p.held)) return;
   // Bold heads promise a little more than they expect, careful ones less (2026-12-24).
   const head = headsOf(state, airline)[dept];
   const tone = <T extends { forecastUsd: number | null }>(x: T): T => (x.forecastUsd ? { ...x, forecastUsd: coloured(head, x.forecastUsd) } : x);
@@ -441,6 +443,8 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
     }
     return;
   }
+  schedule(state, airline, p);
+  mg.proposals = mg.proposals.filter((x) => x.target !== p.target);
   mg.proposals.push(p);
   proposedToday++;
 }
@@ -1287,6 +1291,8 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     if (route.airlineId !== airline.id || route.charter || route.freight || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
     const past = recentResultUsd(state, airline, route.id, 8);
     if (past === null || past >= 0) continue;
+    // A timetable just reworked (or on the table) gets its chance first (2026-12-24).
+    if (protectedRoute(state, airline, route, 'timetable') || airline.mgmt!.proposals.some((p) => p.target === `tt|${route.id}`)) continue;
     // Judged over the whole year (a January and a July week) with the connecting passengers it brings to the other
     // routes (2026-12-20: a two-year play-test closed 44 of Austrian's routes, most after a winter of losses; real
     // network airlines keep feeder routes that lose in winter).
@@ -2030,15 +2036,15 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 6 && network) job('deals', () => dealReview(state, world, airline, network));
     // Holidays and big events: extra flights and flights that rest (2026-12-23).
     if (date.getUTCDay() === 1 && network) job('special', () => specialDaysReview(state, world, airline, network));
-    if (day === 3 && network) job('network', () => networkReview(state, world, airline, network));
+    if (day === 28 && network) job('network', () => networkReview(state, world, airline, network));
     else if (h.network && ((mg.recheckOpen && mg.recheckOpen <= state.time) || date.getUTCDay() === 4)) {
       // Every Thursday, and when crews or a taken route proposal leave hours free: work for idle aircraft.
       delete mg.recheckOpen;
       job('idle', () => idleAircraftIdeas(state, world, airline, network!));
     }
     if (day === 12 && date.getUTCMonth() % 3 === 0 && revenue) job('buckets', () => bucketPriceReview(state, world, airline, revenue));
-    if (day === 10 && fleet) job('fleet', () => fleetReview(state, world, airline, fleet));
-    if (day === 17 && maintenance) {
+    if (day === MEETING_DAY && fleet) job('fleet', () => fleetReview(state, world, airline, fleet));
+    if (day === 26 && maintenance) {
       if (date.getUTCMonth() % 3 === 1) job('upgrades', () => upgradeReview(state, world, airline, maintenance));
       job('hangar', () => maintenanceReview(state, world, airline, maintenance));
       job('noise', () => hushkitReview(state, world, airline));
@@ -2054,7 +2060,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     // The hub and the partners (2026-12-13): gates, lounges, slots, loyalty, alliances and codeshares.
     if (certified(airline, state.time)) hubDailyStep(state, world, airline, h, job);
     // The treasury (2026-12-13): cash, loans, hedging, permits, dividends.
-    if (day === 15 && finance) {
+    if (day === 27 && finance) {
       job('treasury', () => treasuryReview(state, world, airline, finance));
       job('costs', () => {});
       const note = costReport(state, airline);
@@ -2062,15 +2068,10 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       if (date.getUTCMonth() === 3) mg.work!.dividend = { ...mg.work!.treasury! };
       if (date.getUTCMonth() % 6 === 3) job('ipo', () => ipoReview(state, world, airline));
     }
-    // The monthly management meeting (2026-12-08), once last month is filed.
-    if (day === 2 && Object.values(h).some(Boolean)) {
-      const report = holdMeeting(state, world, airline);
-      if (report) postMessage(state, { airlineId: airline.id, kind: 'managementMeeting', level: report.items.some((i) => i.level === 'warning') ? 'caution' : 'info', params: { waiting: report.waiting, issues: report.items.filter((i) => i.level === 'caution' || i.level === 'warning').length } });
-    }
     // Aircraft on their way without a standard cabin: the head of product has one ready before they arrive (2026-12-24).
     if (h.product) arrivalCabinReview(state, world, airline, h.product);
     // Cabins (2026-12-08): standard layouts per type and refits of non-standard aircraft.
-    if (day === 20 && h.product && certified(airline, state.time)) {
+    if (day === 25 && h.product && certified(airline, state.time)) {
       job('cabins', () => productReview(state, world, airline, product!));
       job('brand', () => brandReview(state, world, airline, product!));
       job('onboard', () => onboardReview(state, world, airline, product!));
@@ -2078,19 +2079,32 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 24 && cargo && certified(airline, state.time)) job('cargoRates', () => cargoReview(state, world, airline, cargo));
     // Freighters and the sales agent's report (2026-12-13).
     if (day === 24 && certified(airline, state.time)) job('freighters', () => cargoFleetReview(state, world, airline));
+    // Today's meetings put their decisions on the table, checked once more against what can happen (2026-12-24).
+    if (release(state, airline)) recheckInbox(state, world, airline);
+    // The monthly management meeting (2026-12-08), once last month is filed and the heads' papers are ready.
+    if (day === MEETING_DAY && Object.values(h).some(Boolean)) {
+      const report = holdMeeting(state, world, airline);
+      if (report) postMessage(state, { airlineId: airline.id, kind: 'managementMeeting', level: report.items.some((i) => i.level === 'warning') ? 'caution' : 'info', params: { waiting: report.waiting, issues: report.items.filter((i) => i.level === 'caution' || i.level === 'warning').length } });
+    }
     flushMessages(state, airline);
   }
 }
 
 /** One line in the log for what the managers did or suggested today. */
 export function flushMessages(state: GameState, airline: Airline): void {
-  if (actedToday) postMessage(state, { airlineId: airline.id, kind: 'managerActions', level: 'info', params: { count: actedToday } });
+  // What they decided alone is reported once a week, on Mondays (2026-12-24).
+  const mg = airline.mgmt!;
+  mg.weekActed = (mg.weekActed ?? 0) + actedToday;
+  if (mg.weekActed && weekdayOf(state.time) === 0) {
+    postMessage(state, { airlineId: airline.id, kind: 'managerActions', level: 'info', params: { count: mg.weekActed } });
+    mg.weekActed = 0;
+  }
   // New proposals stand on the to-do list one by one: no extra message (2026-12-24).
   actedToday = proposedToday = 0;
 }
 
 /** Waiting proposals, for the screens. */
-export const openProposals = (airline: Airline): Proposal[] => airline.mgmt?.proposals ?? [];
+export const openProposals = (airline: Airline): Proposal[] => (airline.mgmt?.proposals ?? []).filter(onTable);
 
 /**
  * Airport incentives (2026-12-13): once a month the head of network asks the keenest smaller airports within the fleet's

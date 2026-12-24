@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
-import { formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { toDate } from '../../engine/time';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
@@ -18,6 +19,7 @@ export function useActionText() {
       ...it.params,
       ...(it.params.group ? { group: t(`overview.group.${it.params.group}`) } : {}),
       ...(it.params.dept ? { deptName: t(`mgmt.dept.${it.params.dept}`) } : {}),
+      ...(it.params.at !== undefined ? { date: formatGameDate(language, toDate(Number(it.params.at)), false) } : {}),
       ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}),
       ...(it.params.loss ? { loss: formatMoney(language, { amount: Number(it.params.loss), currency }, false) } : {}),
     });

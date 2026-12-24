@@ -39,7 +39,8 @@ import { ensureBoard } from './board';
 import type { HedgePolicy } from '../data/hedging';
 import type { Tier } from '../data/loyalty';
 import { FLIGHT_FARE_RANGE, type FareBucket } from '../data/fares';
-import { approveProposal, comingDestinations, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
+import { release } from './agenda';
+import { approveProposal, recheckInbox, comingDestinations, declineProposal, ensureMgmt, fireManager, hireManager, setDelegation, startHeadhunt, type ManagerError } from './managers';
 import type { AuthorityLimit, Delegation, Department } from '../data/managers';
 import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, type UnionError } from './unions';
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
@@ -784,7 +785,13 @@ export interface AskManagers {
   payload: { idea: AskIdea };
 }
 
-export type Command = SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+/** An extraordinary management meeting (2026-12-24): the heads bring everything they have prepared today. */
+export interface CallMeeting {
+  type: 'CallMeeting';
+  airlineId: string;
+  payload: Record<string, never>;
+}
+export type Command = CallMeeting | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -1393,6 +1400,13 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       if (!airline) return fail('airlineUnknown');
       const error = command.type === 'SetAmbition' ? setAmbition(airline, command.payload.dept, command.payload.ambition) : command.type === 'ApproveBudget' ? approveBudget(state, airline) : warnManager(state, airline, command.payload.dept);
       return error ? fail(error) : { ok: true };
+    }
+    case 'CallMeeting': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      release(state, airline, true);
+      recheckInbox(state, world, airline);
+      return { ok: true };
     }
     case 'HireManager':
     case 'Headhunt':

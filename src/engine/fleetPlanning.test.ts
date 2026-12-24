@@ -78,9 +78,9 @@ describe('fleet planning (head of fleet)', () => {
     hire(state, airlineId, 'fleet', 4);
     hire(state, airlineId, 'network', 4);
     // Heads add aircraft only while the airline makes money (the last eight weeks): made profitable for the test.
-    advance(state, world, simTime(2026, 7, 9));
+    advance(state, world, simTime(2026, 7, 1));
     for (const w of state.finance[airlineId]!.history.slice(-8)) w.lines.revenue += 1_000_000;
-    advance(state, world, simTime(2026, 7, 12));
+    advance(state, world, simTime(2026, 7, 3));
     // Full routes may also bring a proposal for more flights on them (2026-12-10: rivals' overflow fills them); the
     // aircraft for new routes is the one looked at here.
     const p = mg().proposals.find((x) => x.kind === 'acquire' && x.params.reason === 'newRoute');
@@ -93,8 +93,8 @@ describe('fleet planning (head of fleet)', () => {
     // The review is reported on the Management screen.
     expect(mg().fleetReport!.needs).toBeGreaterThan(0);
     expect(mg().fleetReport!.proposed).toBeGreaterThan(0);
-    // Fleet proposals wait six weeks for an answer.
-    expect(p!.expiresAt - p!.at).toBe(42 * 24 * 60);
+    // Fleet proposals wait at least six weeks for an answer.
+    expect(p!.expiresAt - p!.at).toBeGreaterThanOrEqual(42 * 24 * 60);
     // A joint plan (2026-12-09): each department's part travels with the aircraft.
     const parts = (p!.options?.[0] ?? p!).parts ?? [];
     expect(parts.map((x) => x.dept)).toEqual(expect.arrayContaining(['network', 'revenue', 'product', 'hr']));
@@ -199,8 +199,8 @@ describe('fleet planning (head of fleet)', () => {
     hire(state, airlineId, 'fleet', 5);
     // Owned old aircraft: a credit rating good enough to order (a new airline's own rating would only allow leases).
     state.airlines[airlineId]!.parentRating = 'A';
-    // The fleet review on the 10th of the month.
-    advance(state, world, simTime(2026, 5, 11));
+    // The fleet review on the 2nd of the month, before the management meeting.
+    advance(state, world, simTime(2026, 6, 3));
     const p = mg().proposals.find((x) => x.kind === 'fleetOrder');
     expect(p).toBeDefined();
     expect(p!.exclusive || !p!.options).toBeTruthy();
@@ -263,12 +263,12 @@ describe('fleet planning (head of fleet)', () => {
     // A low-cost airline (crews paid less and flying more): its new routes pay for new aircraft, a network airline's at
     // Vienna don't (2026-12-08, crews costed as the accounts pay them).
     startModel(state.airlines[airlineId]!, 'lowcost');
-    advance(state, world, simTime(2026, 8, 9));
+    advance(state, world, simTime(2026, 8, 1));
     // Twelve good weeks (made profitable for the test: a young airline's first weeks rarely are); the head looks at
-    // growth on the 10th.
+    // growth on the 2nd.
     for (const w of state.finance[airlineId]!.history.slice(-12)) w.lines.revenue += 1_000_000;
     hire(state, airlineId, 'fleet', 5);
-    advance(state, world, simTime(2026, 8, 11));
+    advance(state, world, simTime(2026, 8, 3));
     // The head looks at growth (twice a year per category). Whether brand-new aircraft pay for the extra routes depends on
     // the market: at Vienna, next to Austrian, a used lease for one more route usually beats a factory order
     // (2026-12-08 calibration). A growth order, when proposed, is firm aircraft plus options for growth.

@@ -80,7 +80,7 @@ export function concerns(p: Proposal, id: string): boolean {
   });
 }
 
-export const proposalsAbout = (airline: Airline, id: string): Proposal[] => (airline.mgmt?.proposals ?? []).filter((p) => concerns(p, id));
+export const proposalsAbout = (airline: Airline, id: string): Proposal[] => (airline.mgmt?.proposals ?? []).filter((p) => !p.held && concerns(p, id));
 /** Decisions about it, newest first. */
 export const decisionsAbout = (airline: Airline, id: string, limit = 8): Decision[] => (airline.mgmt?.decisions ?? []).filter((p) => concerns(p, id)).slice(-limit).reverse();
 

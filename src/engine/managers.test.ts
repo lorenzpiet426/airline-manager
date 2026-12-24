@@ -183,8 +183,9 @@ describe('managers (8.3)', () => {
     // Crews on hand for the idle aircraft (the head only opens routes with people who are there).
     a().crew = { stations: { LOWW: { pilots: { A320: { captains: 40, firstOfficers: 40 } }, cabin: 120, pay: 1, pipeline: [] } }, auto: false, hired: {} };
     advance(state, world, simTime(2026, 4, 4));
-    const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute');
+    const p = a().mgmt!.proposals.find((x) => x.kind === 'openRoute' && x.target === 'open|T2');
     expect(p).toBeDefined();
+    expect(p!.urgent?.reason).toBe('idle');
     expect(p!.params.registration).toBe('OE-LT2');
     // The timetable is chosen by the forecast (days, times, once or twice a day), shown in the proposal.
     const flights = (p!.command as { payload: { flights?: { dep: number; days: number }[] } }).payload.flights!;
@@ -272,9 +273,13 @@ describe('managers (8.3)', () => {
     pair.dep = 21 * 60 + 30;
     route.openedAt -= 60 * DAY;
     hire(state, airlineId, 'network', 5);
-    advance(state, world, simTime(2026, 4, 4));
+    a().mgmt!.delegation.network = 'approve';
+    // The review on 28 April: until the summer season starts (29 March) the route's own timetable is left alone.
+    advance(state, world, simTime(2026, 4, 29));
     const p = a().mgmt!.proposals.find((x) => x.target === `tt|${route.id}`);
     expect(p).toBeDefined();
+    // Not a better timetable and a closure for the same route on one day (2026-12-24).
+    expect(a().mgmt!.proposals.some((x) => x.kind === 'closeRoute')).toBe(false);
     // A package with a preview of every flight that changes, and a positive effect.
     expect(p!.changes!.length).toBeGreaterThan(0);
     expect(p!.changes!.some((c) => c.before.startsWith('21:30'))).toBe(true);

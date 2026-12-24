@@ -740,6 +740,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | **Personality and careers of the heads** (step 7, managers): how they decide (bold, careful, thorough, balanced; seen at the interview) and what they are like to work with (loyal, ambitious, outspoken, easygoing; known after 6 months); yearly review (stars can grow, raise requests), offers from other airlines to match, meet halfway or refuse, **3 months' notice instead of leaving overnight**, retirement, management courses, promotion to the executive board (CCO, COO, CFO), moves between departments, former heads who may come back | Owner choice ("personality and careers"); details chosen by Claude |
 | 2026-12-24 | **Teams under the heads** (step 8, managers, the last one): staff that follow the airline's size with a delay, experience and mood; the CEO chooses lean / normal / strong and how much training per department; a normal team is already in the overheads, only more or fewer people cost or save; teams change how much a head looks at and how well they judge; **deputies** (teams of 5+) step up when a head leaves and are confirmed or replaced | Owner choice ("teams under them"); details chosen by Claude |
 | 2026-12-24 | **Less confusing management**: cabins are planned **before** aircraft are ordered (head of product's best cabin travels with every lease, purchase and order; hand-made orders make the chosen cabin the type's standard); a choice closes once one option is taken; no two aircraft planned for one route; **routine reports in one line a week**; the to-do list leaves out what a head is already working on; **every department has a list of regular tasks** with what came of them, and new work for operations (spares, ground time), HR (standby, extra pay, summer contracts), maintenance (hush kits) and finance (cost report, going public) | Owner: "why does the product manager not suggest cabin layouts before ordering the aircraft … proposals that don't work … a lot of notifications … check that they all have tasks"; details chosen by Claude |
+| 2026-12-24 | **Decisions come in meetings**, not one by one: day-to-day matters on Mondays, routes, aircraft and cabins at the monthly management meeting (2nd), big orders, bases, alliances and the business model at the quarterly one (February, May, August, November); in between only what can't wait, with the reason; young airlines (first route under 3 months old) decide weekly; the player can call an extraordinary meeting; decisions taken alone are reported once a week | Owner: "is it realistic for managers to randomly send messages on what to do?"; chose the realistic option |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2099,6 +2100,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-24 — Session 176 (decisions in weekly, monthly and quarterly meetings) ✅
+- `src/engine/agenda.ts`: `meetingKind` (young → weekly; `OWN_KINDS` weekly; its `QUARTERLY` list; the rest monthly), `urgency` (reasons: startup,
+  talks, crews, cash, date, closes, leaseEnds, arrives, idle, slots), `schedule` (called by `propose`), `release` (end of `managersDailyStep`, then
+  `recheckInbox`). `Proposal.meeting/held/urgent`, command `CallMeeting`. No save version change; proposals open in old games stay on the table.
+- **A held proposal is not before the player yet: anything that shows or counts proposals must skip `p.held`** (`openNow`, `openProposals`).
+  A newer paper with the same target replaces a held one. **A new quarterly kind goes into `QUARTERLY`, a new deadline into `urgency`.**
+- Review days moved close to the meeting: product 25, maintenance 26, finance 27, network 28, fleet on the 2nd (before the meeting is held).
+- `managerActions` is one message a week (Mondays, `Management.weekActed`).
+- Found on the way: a head could retime a losing route and propose closing it the same day; a route whose timetable was just reworked now gets its
+  chance first (`networkReview`).
+- UI `src/ui/management/Agenda.tsx` (replaces the inbox; also on department pages), `ProposalRow.tsx` (one line, shared with the to-do list); the
+  to-do list shows a meeting's decisions as one matter. Texts `agenda.*`. Test `agenda.test.ts`; numbers in DATA_SOURCES.
 
 ### 2026-12-24 — Session 175 (managers: cabins first, fewer messages, tasks for all) ✅
 - Probe `src/probe/audit.probe.test.ts` (not committed): plays airlines week by week, approves everything, counts proposals, failures,

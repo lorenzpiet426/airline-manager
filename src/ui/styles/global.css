@@ -1535,6 +1535,11 @@ a.button {
 .msglog__routine summary { cursor: pointer; color: var(--text-dim); padding: 4px 0; }
 .msglog__inner { display: flex; flex-direction: column; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
 
+.agenda__name { display: flex; align-items: center; gap: 6px; margin: 12px 0 6px; font-size: 0.95rem; }
+.agenda__later { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.agenda__later summary { cursor: pointer; color: var(--text-dim); }
+.agenda__later li { margin: 6px 0; }
+
 .dept-tasks { width: 100%; }
 .dept-tasks td { vertical-align: top; }
 @media (max-width: 767px) {

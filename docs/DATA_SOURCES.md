@@ -3110,3 +3110,18 @@ The number of messages itself fell only a little (14–18 a week for new airline
 a week. Rules of thumb used (modelled): one spare aircraft per 15 of a subfleet from 10 flying; 10 more minutes on the
 ground where under 60 % of a route's flights are on time over four weeks, mostly through late aircraft; extra pay in steps
 of 5 % up to 15 %; summer contracts when the winter timetable has at least 10 % less flying.
+
+## Decisions in meetings (2026-12-24, modelled)
+How often heads bring decisions to the CEO follows the usual rhythm of airline management (weekly commercial and operations meetings, monthly
+management meeting, quarterly review with the results). Five airlines played with every decision approved: weeks in which something waited for the
+player, and weeks with something that couldn't wait for a meeting:
+
+| Airline | Weeks played | With decisions | With urgent ones |
+|---|---|---|---|
+| Vienna, network | 52 | 15 | 3 |
+| Barcelona, leisure | 52 | 20 | 8 |
+| London Gatwick, low-cost | 52 | 16 | 4 |
+| New York, network | 52 | 14 | 2 |
+| Austrian takeover | 13 | 7 | 4 |
+
+No approved decision failed. The rhythm and the reasons for urgent matters are modelled, not taken from a source.

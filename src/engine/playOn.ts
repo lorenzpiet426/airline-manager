@@ -46,7 +46,7 @@ export interface StopReason {
 }
 
 function waiting(state: GameState, ids: string[]): string[] {
-  return ids.flatMap((id) => (state.airlines[id]?.mgmt?.proposals ?? []).filter((p) => !p.advice && p.expiresAt > state.time).map((p) => p.id));
+  return ids.flatMap((id) => (state.airlines[id]?.mgmt?.proposals ?? []).filter((p) => !p.advice && !p.held && p.expiresAt > state.time).map((p) => p.id));
 }
 
 function closing(state: GameState, ids: Set<string>): string[] {

@@ -3,8 +3,9 @@ import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgendaPanel } from '../management/Agenda';
 import { AskPanel } from '../management/AskPanel';
-import { ProposalCard, useMoney, useProposalText } from '../management/ProposalCard';
+import { useMoney, useProposalText } from '../management/ProposalCard';
 import { DEPARTMENTS, type AuthorityLimit, type Delegation, type Department } from '../../data/managers';
 import type { Command, CommandError } from '../../engine/commands';
 import { authorityLimitUsd, candidateOutlook, headhuntFeeUsd, leaseRentFactor, recruitingFactor, reliabilityFactor, salaryUsdNow } from '../../engine/managers';
@@ -57,15 +58,15 @@ export function ManagementScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <RequestsPanel game={game} world={world} airline={airline} />
-      <Inbox game={game} airline={airline} />
+      <Anchor name="meeting">
+        <AgendaPanel game={game} airline={airline} />
+      </Anchor>
+      <MeetingPanel airline={airline} />
       <Anchor name="budget">
         <BudgetPanel game={game} world={world} airline={airline} />
       </Anchor>
       <DepartmentGrid game={game} airline={airline} />
       <AskPanel game={game} airline={airline} />
-      <Anchor name="meeting">
-        <MeetingPanel airline={airline} />
-      </Anchor>
       <TrackRecord game={game} airline={airline} />
     </div>
   );
@@ -83,7 +84,7 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
         {DEPARTMENTS.map((dept) => {
           const head = heads[dept];
           const own = mg.heads[dept];
-          const waiting = mg.proposals.filter((p) => p.dept === dept).length;
+          const waiting = mg.proposals.filter((p) => p.dept === dept && !p.held).length;
           const hit = hitRate(game, airline, dept);
           return (
             <li key={dept}>
@@ -143,7 +144,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
           ← {t('mgmt.title')}
         </a>
       </div>
-      {waiting && <Inbox game={game} airline={airline} dept={dept} />}
+      {waiting && <AgendaPanel game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
       <TasksPanel game={game} world={world} airline={airline} dept={dept} />
       <PersonPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
@@ -230,30 +231,6 @@ function FigureTile({ airline, f }: { airline: Airline; f: Figure }) {
       </span>
       <Sparkline values={f.values} hover={hover} onHover={setHover} />
     </div>
-  );
-}
-
-function Inbox({ game, airline, dept }: { game: GameState; airline: Airline; dept?: Department }) {
-  const { t } = useTranslation();
-  const [error, setError] = useState<CommandError | null>(null);
-  const proposals = [...airline.mgmt!.proposals].filter((p) => !dept || p.dept === dept).sort((a, b) => b.at - a.at);
-  const run = async (command: Parameters<typeof sendCommand>[0]) => {
-    const r = await sendCommand(command);
-    setError(r.ok ? null : r.error);
-  };
-  return (
-    <Panel title={t('mgmt.inbox', { count: proposals.length })} code="INBOX" guide="inbox">
-      <p className="muted small">{t('mgmt.inboxIntro')}</p>
-      {proposals.length === 0 && <p className="muted">{t('mgmt.inboxEmpty')}</p>}
-      <ul className="plain-list">
-        {proposals.map((p) => (
-          <li key={p.id} className="notice">
-            <ProposalCard p={p} game={game} airline={airline} run={run} />
-          </li>
-        ))}
-      </ul>
-      {error && <p className="notice notice--error">{t(`errors.${error}`, { defaultValue: t('mgmt.notPossible') })}</p>}
-    </Panel>
   );
 }
 

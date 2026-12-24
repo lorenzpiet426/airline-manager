@@ -170,7 +170,7 @@ function factsOf(
     }
     case 'fleet': {
       const f = fleetSummary(game, airline);
-      const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;
+      const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice && !p.held).length;
       return [
         [t('areas.f.flying'), num(f.active)],
         [t('areas.f.idle'), num(f.idle), f.idle > 0 ? 'text--caution' : ''],

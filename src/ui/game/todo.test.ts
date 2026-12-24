@@ -36,11 +36,16 @@ describe('to-do list', () => {
       { ...base, id: 'P1', advice: false, expiresAt: state.time + 9 },
       { ...base, id: 'P2', advice: false, expiresAt: state.time + 5 },
       { ...base, id: 'P3', advice: true, expiresAt: state.time + 5 },
+      // A meeting's decisions are one line; papers for a later meeting don't show yet (2026-12-24).
+      { ...base, id: 'P4', advice: false, expiresAt: state.time + 5, meeting: { kind: 'monthly', at: state.time } },
+      { ...base, id: 'P5', advice: false, expiresAt: state.time + 5, meeting: { kind: 'monthly', at: state.time } },
+      { ...base, id: 'P6', advice: false, expiresAt: state.time + 5, held: true, meeting: { kind: 'monthly', at: state.time + 9 } },
     ];
     airline.cash.amount = -1;
     const { open } = todoItems(state, world, airline);
     expect(open[0]!.action!.key).toBe('cashNegative');
     expect(open.filter((i) => i.proposal).map((i) => i.proposal!.id)).toEqual(['P2', 'P1']);
+    expect(open.find((i) => i.action?.key === 'agenda_monthly')!.amount).toBe(2);
     expect(open.some((i) => i.action?.key === 'proposals')).toBe(false);
     expect(open.find((i) => i.action?.key === 'advice')!.amount).toBe(1);
     expect(new Set(open.map((i) => i.id)).size).toBe(open.length);

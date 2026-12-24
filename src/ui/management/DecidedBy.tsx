@@ -17,7 +17,7 @@ export function DecidedBy({ route }: { route: Route }) {
       <span className="decided-by__lead">{t('dept.decidedBy')}</span>
       {depts.map((dept, i) => {
         const head = heads[dept];
-        const waiting = airline.mgmt!.proposals.filter((p) => p.dept === dept).length;
+        const waiting = airline.mgmt!.proposals.filter((p) => p.dept === dept && !p.held).length;
         const level = airline.mgmt!.delegation[dept] ?? 'approve';
         return (
           <a key={dept} className="decided-by__dept" href={hrefFor('management', { dept })}>

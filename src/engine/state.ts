@@ -537,6 +537,11 @@ export interface Budget {
 export interface Proposal {
   /** Options already taken from this choice. */
   taken?: number;
+  /** The meeting it belongs to (2026-12-24); `held` until that meeting puts it on the table. */
+  meeting?: { kind: 'weekly' | 'monthly' | 'quarterly' | 'extra'; at: SimTime };
+  held?: boolean;
+  /** Why it couldn't wait for a meeting. */
+  urgent?: { reason: string; at?: SimTime };
   id: string;
   dept: Department;
   kind: string;
@@ -748,6 +753,8 @@ export interface Management {
   /** Executive searches running (a headhunter looks for a department's head). */
   searches?: { dept: Department; readyAt: SimTime }[];
   proposals: Proposal[];
+  /** Decisions the heads took alone since Monday (one message a week). */
+  weekActed?: number;
   /** What each regular task of a department came to last time (2026-12-24): when, decisions taken, proposals made. */
   work?: Record<string, { at: SimTime; acted: number; proposed: number; note?: { key: string; pct: number } }>;
   /** The last decisions (newest last). */

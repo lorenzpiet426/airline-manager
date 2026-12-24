@@ -93,7 +93,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const budget = openBudget(airline);
   if (budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time < 31 * DAY) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });
   for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department)) add('caution', 'headBehind', { name: m.name, dept }, 'management', { dept });
-  const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;
+  const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice && !p.held).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
   // Partners and other airlines.
   if (airline.allianceMembership?.status === 'invited') add('info', 'allianceInvited', {}, 'alliances');

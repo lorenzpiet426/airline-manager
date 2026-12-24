@@ -292,8 +292,8 @@
     "mediationRejected_airline": "You turned down the mediator's proposal. The {{group}} are not pleased; the talks go on.",
     "managerHired": "{{name}} is your new head of {{deptName}}.",
     "managerLeft": "{{name}}, head of {{deptName}}, has left for another airline.",
-    "managerActions_one": "Your managers made {{count}} decision today (see Management).",
-    "managerActions_other": "Your managers made {{count}} decisions today (see Management).",
+    "managerActions_one": "Your managers decided {{count}} thing on their own in the past week (see Management).",
+    "managerActions_other": "Your managers decided {{count}} things on their own in the past week (see Management).",
     "proposalsWaiting_one": "{{count}} new proposal from your managers is waiting for your OK (see Management).",
     "proposalsWaiting_other": "{{count}} new proposals from your managers are waiting for your OK (see Management).",
     "flightDiverted": "Flight {{flight}} {{from}}–{{to}} diverted to {{alt}} ({{cause}}). Passengers continue by bus; the aircraft returns the next morning.",
@@ -1721,10 +1721,6 @@
   },
   "mgmt": {
     "title": "Management",
-    "inbox_one": "Inbox ({{count}})",
-    "inbox_other": "Inbox ({{count}})",
-    "inboxIntro": "What your heads of department propose. Each proposal shows the effect the manager expects; managers can be wrong, the weaker ones more often. Proposals expire after two weeks.",
-    "inboxEmpty": "Nothing waiting.",
     "expected": "Manager expects {{value}} a week",
     "actual": "real effect {{value}} a week",
     "actualLater": "real effect known from {{date}}",
@@ -1782,7 +1778,7 @@
     },
     "levelNote": {
       "advise": "Proposals appear as advice only. You make every change yourself.",
-      "approve": "Every proposal waits in the inbox until you approve or decline it, even small fare changes (also while you are away).",
+      "approve": "Every decision comes to you, even small fare changes: day-to-day ones at Monday's meeting, bigger ones at the monthly or quarterly one.",
       "auto": "The head decides alone and reports it, also while you are away in real-clock games.",
       "limits": "Like a real airline's delegation of authority: the head makes the department's day-to-day decisions and others up to a limit alone and reports them (week in review, management meeting); big and hard-to-undo decisions wait for you."
     },
@@ -2827,7 +2823,15 @@
       "headRaise": "{{deptName}}: {{name}} asks for a raise ({{days}} days left to answer).",
       "headOffer": "{{deptName}}: {{name}} has another airline’s offer ({{days}} days left to answer).",
       "headLeaving": "{{deptName}}: {{name}} leaves in {{days}} days. Look for a successor.",
-      "actingHead": "{{deptName}}: {{name}} is only standing in. Confirm them or hire a head."
+      "actingHead": "{{deptName}}: {{name}} is only standing in. Confirm them or hire a head.",
+      "agenda_weekly_one": "Weekly meeting of {{date}}: {{count}} decision for you.",
+      "agenda_weekly_other": "Weekly meeting of {{date}}: {{count}} decisions for you.",
+      "agenda_monthly_one": "Management meeting of {{date}}: {{count}} decision for you.",
+      "agenda_monthly_other": "Management meeting of {{date}}: {{count}} decisions for you.",
+      "agenda_quarterly_one": "Quarterly meeting of {{date}}: {{count}} decision for you.",
+      "agenda_quarterly_other": "Quarterly meeting of {{date}}: {{count}} decisions for you.",
+      "agenda_extra_one": "Extraordinary meeting of {{date}}: {{count}} decision for you.",
+      "agenda_extra_other": "Extraordinary meeting of {{date}}: {{count}} decisions for you."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5777,7 +5781,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]].",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]].",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -5960,7 +5964,7 @@
     "step": {
       "plans": {
         "title": "Read the founding team's plans",
-        "text": "Your founding team has put start-up plans in the Management inbox: which aircraft, which routes, what they should earn. You can take one, or do it yourself.",
+        "text": "Your founding team has put start-up plans under Management: which aircraft, which routes, what they should earn. You can take one, or do it yourself.",
         "why": "A plan is a good start: it was worked out with the same market model the game uses."
       },
       "aircraft": {
@@ -6143,7 +6147,7 @@
   },
   "ask": {
     "title": "Ask your managers",
-    "intro": "Have an idea of your own? Describe it and the heads who would plan it answer in the inbox: what it would do and earn, their verdict and why, what each department would have to do, the other heads' views, and anything they think works better. You decide whether to carry it out.",
+    "intro": "Have an idea of your own? Describe it and the heads who would plan it answer at once: what it would do and earn, their verdict and why, what each department would have to do, the other heads' views, and anything they think works better. You decide whether to carry it out.",
     "kind": "Your idea",
     "kindName": {
       "aircraft": "An aircraft",
@@ -6172,7 +6176,7 @@
     "anyAircraft": "The best one free (managers choose)",
     "ask": "Ask",
     "thinking": "Working it out…",
-    "done": "The answer is at the top of the inbox.",
+    "done": "The answer is at the top of this page.",
     "offerLease": "{{type}} · built {{built}} · {{seats}} seats · {{rent}} a month",
     "offerBuy": "{{type}} · built {{built}} · {{seats}} seats · {{price}}",
     "answer": "Your idea, as your managers see it.",
@@ -7841,6 +7845,45 @@
       "treasury": "Cash, loans, hedging, emission permits",
       "dividend": "Dividend for the owners",
       "ipo": "Is the airline ready for the stock market?"
+    }
+  },
+  "agenda": {
+    "title": "Decisions for you ({{count}})",
+    "intro": "Your heads collect decisions for meetings, as in a real airline: day-to-day matters on Mondays, routes, aircraft and cabins on the 2nd of each month, big orders, bases and the business model once a quarter. Only what can't wait comes in between.",
+    "introYoung": "While your airline is young, the team meets every Monday and decides everything there. After three months of flying, bigger decisions move to monthly and quarterly meetings.",
+    "nextMonthly": "Next management meeting: {{date}}.",
+    "nextQuarterly": "Next management meeting: {{date}}, with the quarter's big decisions.",
+    "empty": "Nothing to decide now.",
+    "now": "Can't wait for a meeting",
+    "left_one": "{{count}} decision left",
+    "left_other": "{{count}} decisions left",
+    "meeting": {
+      "weekly": "Weekly meeting of {{date}}",
+      "monthly": "Management meeting of {{date}}",
+      "quarterly": "Quarterly meeting of {{date}}",
+      "extra": "Extraordinary meeting of {{date}}"
+    },
+    "kind": {
+      "weekly": "weekly",
+      "monthly": "monthly",
+      "quarterly": "quarterly",
+      "extra": "extraordinary"
+    },
+    "prepared_one": "Being prepared for the next meetings: {{count}}",
+    "prepared_other": "Being prepared for the next meetings: {{count}}",
+    "call": "Call the meeting now",
+    "callNote": "You can also call an extraordinary meeting: the heads bring what they have today. Their figures are fresher if you wait for the regular one.",
+    "urgent": {
+      "startup": "founding plan",
+      "talks": "the union waits for an answer",
+      "crews": "crews are missing now",
+      "cash": "cash is running low",
+      "date": "must be decided for {{date}}",
+      "closes": "closes on {{date}}",
+      "leaseEnds": "lease ends on {{date}}",
+      "arrives": "aircraft arrives on {{date}}",
+      "idle": "aircraft stands idle",
+      "slots": "slot requests are due by {{date}}"
     }
   }
 }

@@ -292,8 +292,8 @@
     "mediationRejected_airline": "Du hast den Schlichterspruch abgelehnt. Die {{group}} sind verärgert; die Verhandlungen gehen weiter.",
     "managerHired": "{{name}} leitet ab jetzt: {{deptName}}.",
     "managerLeft": "{{name}} (Leitung {{deptName}}) ist zu einer anderen Airline gewechselt.",
-    "managerActions_one": "Deine Manager haben heute {{count}} Entscheidung getroffen (siehe Management).",
-    "managerActions_other": "Deine Manager haben heute {{count}} Entscheidungen getroffen (siehe Management).",
+    "managerActions_one": "Deine Manager haben in der letzten Woche {{count}} Sache selbst entschieden (siehe Management).",
+    "managerActions_other": "Deine Manager haben in der letzten Woche {{count}} Dinge selbst entschieden (siehe Management).",
     "proposalsWaiting_one": "{{count}} neuer Vorschlag deiner Manager wartet auf dein OK (siehe Management).",
     "proposalsWaiting_other": "{{count}} neue Vorschläge deiner Manager warten auf dein OK (siehe Management).",
     "flightDiverted": "Flug {{flight}} {{from}}–{{to}} nach {{alt}} umgeleitet ({{cause}}). Die Passagiere fahren mit dem Bus weiter; das Flugzeug kommt am nächsten Morgen zurück.",
@@ -1721,10 +1721,6 @@
   },
   "mgmt": {
     "title": "Management",
-    "inbox_one": "Posteingang ({{count}})",
-    "inbox_other": "Posteingang ({{count}})",
-    "inboxIntro": "Was deine Abteilungsleitungen vorschlagen. Jeder Vorschlag zeigt die Wirkung, die die Leitung erwartet; Manager können sich irren, die schwächeren öfter. Vorschläge verfallen nach zwei Wochen.",
-    "inboxEmpty": "Nichts offen.",
     "expected": "Erwartet {{value}} pro Woche",
     "actual": "tatsächlich {{value}} pro Woche",
     "actualLater": "tatsächliche Wirkung ab {{date}} bekannt",
@@ -1782,7 +1778,7 @@
     },
     "levelNote": {
       "advise": "Vorschläge erscheinen nur als Rat. Jede Änderung machst du selbst.",
-      "approve": "Jeder Vorschlag wartet im Posteingang, bis du ihn genehmigst oder ablehnst, auch kleine Tarifänderungen (auch während du weg bist).",
+      "approve": "Jede Entscheidung kommt zu dir, auch kleine Tarifänderungen: Tagesgeschäft in der Montagssitzung, Größeres in der Monats- oder Quartalssitzung.",
       "auto": "Die Leitung entscheidet selbst und meldet es, auch während du in Echtzeit-Spielen weg bist.",
       "limits": "Wie die Zeichnungsbefugnisse einer echten Airline: die Leitung trifft die laufenden Entscheidungen der Abteilung und andere bis zu einer Grenze allein und berichtet darüber (Wochenrückblick, Managementbesprechung); große und schwer umkehrbare Entscheidungen warten auf dich."
     },
@@ -2827,7 +2823,15 @@
       "headRaise": "{{deptName}}: {{name}} möchte mehr Gehalt (noch {{days}} Tage für die Antwort).",
       "headOffer": "{{deptName}}: {{name}} hat ein Angebot einer anderen Airline (noch {{days}} Tage für die Antwort).",
       "headLeaving": "{{deptName}}: {{name}} geht in {{days}} Tagen. Such eine Nachfolge.",
-      "actingHead": "{{deptName}}: {{name}} vertritt nur. Bestätige die Person, oder stelle eine Leitung ein."
+      "actingHead": "{{deptName}}: {{name}} vertritt nur. Bestätige die Person, oder stelle eine Leitung ein.",
+      "agenda_weekly_one": "Wochensitzung vom {{date}}: {{count}} Entscheidung für dich.",
+      "agenda_weekly_other": "Wochensitzung vom {{date}}: {{count}} Entscheidungen für dich.",
+      "agenda_monthly_one": "Managementsitzung vom {{date}}: {{count}} Entscheidung für dich.",
+      "agenda_monthly_other": "Managementsitzung vom {{date}}: {{count}} Entscheidungen für dich.",
+      "agenda_quarterly_one": "Quartalssitzung vom {{date}}: {{count}} Entscheidung für dich.",
+      "agenda_quarterly_other": "Quartalssitzung vom {{date}}: {{count}} Entscheidungen für dich.",
+      "agenda_extra_one": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidung für dich.",
+      "agenda_extra_other": "Außerordentliche Sitzung vom {{date}}: {{count}} Entscheidungen für dich."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5777,7 +5781,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6143,7 +6147,7 @@
   },
   "ask": {
     "title": "Frag deine Manager",
-    "intro": "Hast du eine eigene Idee? Beschreib sie, und die Abteilungsleiter, die sie planen würden, antworten im Posteingang: was sie bringen und kosten würde, ihr Urteil und warum, was jede Abteilung tun müsste, die Sicht der anderen Leiter und was sie für besser halten. Du entscheidest, ob du sie umsetzt.",
+    "intro": "Hast du eine eigene Idee? Beschreib sie, und die Abteilungsleiter, die sie planen würden, antworten sofort: was sie bringen und kosten würde, ihr Urteil und warum, was jede Abteilung tun müsste, die Sicht der anderen Leiter und was sie für besser halten. Du entscheidest, ob du sie umsetzt.",
     "kind": "Deine Idee",
     "kindName": {
       "aircraft": "Ein Flugzeug",
@@ -6172,7 +6176,7 @@
     "anyAircraft": "Das beste freie (die Manager wählen)",
     "ask": "Fragen",
     "thinking": "Wird durchgerechnet…",
-    "done": "Die Antwort steht oben im Posteingang.",
+    "done": "Die Antwort steht oben auf dieser Seite.",
     "offerLease": "{{type}} · Baujahr {{built}} · {{seats}} Sitze · {{rent}} im Monat",
     "offerBuy": "{{type}} · Baujahr {{built}} · {{seats}} Sitze · {{price}}",
     "answer": "Deine Idee, wie deine Manager sie sehen.",
@@ -7841,6 +7845,45 @@
       "treasury": "Geld, Kredite, Absicherung, Emissionsrechte",
       "dividend": "Dividende für die Eigentümer",
       "ipo": "Ist die Airline reif für die Börse?"
+    }
+  },
+  "agenda": {
+    "title": "Entscheidungen für dich ({{count}})",
+    "intro": "Deine Leitungen sammeln Entscheidungen für Sitzungen, wie in einer echten Airline: Tagesgeschäft montags, Strecken, Flugzeuge und Kabinen am 2. jedes Monats, große Bestellungen, Basen und das Geschäftsmodell einmal im Quartal. Nur was nicht warten kann, kommt dazwischen.",
+    "introYoung": "Solange deine Airline jung ist, trifft sich das Team jeden Montag und entscheidet dort alles. Nach drei Monaten Flugbetrieb wandern größere Entscheidungen in Monats- und Quartalssitzungen.",
+    "nextMonthly": "Nächste Managementsitzung: {{date}}.",
+    "nextQuarterly": "Nächste Managementsitzung: {{date}}, mit den großen Entscheidungen des Quartals.",
+    "empty": "Im Moment nichts zu entscheiden.",
+    "now": "Kann nicht bis zur Sitzung warten",
+    "left_one": "noch {{count}} Entscheidung",
+    "left_other": "noch {{count}} Entscheidungen",
+    "meeting": {
+      "weekly": "Wochensitzung vom {{date}}",
+      "monthly": "Managementsitzung vom {{date}}",
+      "quarterly": "Quartalssitzung vom {{date}}",
+      "extra": "Außerordentliche Sitzung vom {{date}}"
+    },
+    "kind": {
+      "weekly": "wöchentlich",
+      "monthly": "monatlich",
+      "quarterly": "im Quartal",
+      "extra": "außerordentlich"
+    },
+    "prepared_one": "In Vorbereitung für die nächsten Sitzungen: {{count}}",
+    "prepared_other": "In Vorbereitung für die nächsten Sitzungen: {{count}}",
+    "call": "Sitzung jetzt einberufen",
+    "callNote": "Du kannst auch eine außerordentliche Sitzung einberufen: Die Leitungen bringen mit, was sie heute haben. In der regulären Sitzung sind ihre Zahlen frischer.",
+    "urgent": {
+      "startup": "Gründungsplan",
+      "talks": "die Gewerkschaft wartet auf Antwort",
+      "crews": "Crews fehlen jetzt",
+      "cash": "das Geld wird knapp",
+      "date": "muss für den {{date}} entschieden werden",
+      "closes": "endet am {{date}}",
+      "leaseEnds": "Leasing endet am {{date}}",
+      "arrives": "Flugzeug kommt am {{date}}",
+      "idle": "Flugzeug steht ohne Arbeit",
+      "slots": "Slots bis {{date}} beantragen"
     }
   }
 }

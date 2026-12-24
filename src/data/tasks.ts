@@ -15,13 +15,13 @@ const quarter = (on: number, first: 0 | 1 | 2) => ({ every: 'months' as const, o
 
 export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
   network: [
-    { id: 'network', every: 'month', on: 3 },
+    { id: 'network', every: 'month', on: 28 },
     { id: 'idle', every: 'week', on: 4 },
     { id: 'special', every: 'week', on: 1 },
     { id: 'rights', every: 'month', on: 4 },
     { id: 'deals', every: 'month', on: 6 },
     { id: 'slots', every: 'month', on: 9 },
-    { id: 'partners', ...quarter(7, 2) },
+    { id: 'partners', ...quarter(7, 0) },
   ],
   revenue: [
     { id: 'fares', every: 'week', on: 1 },
@@ -29,7 +29,7 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'flightFares', every: 'week', on: 1 },
     { id: 'buckets', ...quarter(12, 0) },
     { id: 'model', every: 'month', on: 5 },
-    { id: 'loyalty', ...quarter(13, 1) },
+    { id: 'loyalty', ...quarter(13, 0) },
   ],
   charter: [{ id: 'charter', every: 'week', on: 1 }],
   cargo: [
@@ -38,21 +38,21 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'freighters', every: 'month', on: 24 },
   ],
   fleet: [
-    { id: 'fleet', every: 'month', on: 10 },
+    { id: 'fleet', every: 'month', on: 2 },
     { id: 'aircraftAsked', every: 'day' },
   ],
   product: [
     { id: 'arrivalCabin', every: 'day' },
-    { id: 'cabins', every: 'month', on: 20 },
-    { id: 'brand', every: 'month', on: 20 },
-    { id: 'onboard', every: 'month', on: 20 },
+    { id: 'cabins', every: 'month', on: 25 },
+    { id: 'brand', every: 'month', on: 25 },
+    { id: 'onboard', every: 'month', on: 25 },
     { id: 'lounges', ...quarter(21, 0) },
   ],
   maintenance: [
     { id: 'checks', every: 'day' },
-    { id: 'hangar', every: 'month', on: 17 },
-    { id: 'upgrades', ...quarter(17, 1) },
-    { id: 'noise', every: 'month', on: 17 },
+    { id: 'hangar', every: 'month', on: 26 },
+    { id: 'upgrades', ...quarter(26, 1) },
+    { id: 'noise', every: 'month', on: 26 },
   ],
   operations: [
     { id: 'tails', every: 'day' },
@@ -69,9 +69,9 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'wages', every: 'day' },
   ],
   finance: [
-    { id: 'costs', every: 'month', on: 15 },
-    { id: 'treasury', every: 'month', on: 15 },
-    { id: 'dividend', every: 'months', on: 15, months: [3] },
-    { id: 'ipo', every: 'months', on: 15, months: [3, 9] },
+    { id: 'costs', every: 'month', on: 27 },
+    { id: 'treasury', every: 'month', on: 27 },
+    { id: 'dividend', every: 'months', on: 27, months: [3] },
+    { id: 'ipo', every: 'months', on: 27, months: [3, 9] },
   ],
 };

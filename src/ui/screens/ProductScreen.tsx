@@ -103,7 +103,7 @@ function Overview({ game, airline, onTab }: { game: GameState; airline: Airline;
   const nonStandard = fleet.filter((a) => layoutStatus(airline, a) !== 'standard').length;
   const lounges = airline.lounges?.length ?? 0;
   const head = airline.mgmt?.heads.product;
-  const waiting = airline.mgmt?.proposals.filter((p) => p.dept === 'product').length ?? 0;
+  const waiting = airline.mgmt?.proposals.filter((p) => p.dept === 'product' && !p.held).length ?? 0;
   const rows: [string, string, Tab][] = [
     [t('product.row.cabins'), t('product.row.cabinsValue', { layouts: airline.layouts?.length ?? 0, other: nonStandard }), 'cabins'],
     [t('product.row.onboard'), c.onboard ? t('product.row.changes', { count: c.onboard }) : t('product.row.usual'), 'onboard'],

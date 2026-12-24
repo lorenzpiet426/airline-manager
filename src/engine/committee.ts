@@ -299,7 +299,7 @@ export function plan(state: GameState, airline: Airline, days = 92): { at: SimTi
 export function holdMeeting(state: GameState, world: EngineWorld, airline: Airline): MeetingReport | null {
   const mg = airline.mgmt;
   if (!mg) return null;
-  const report: MeetingReport = { at: state.time, items: items(state, world, airline), plan: plan(state, airline), waiting: mg.proposals.filter((p) => !p.advice).length };
+  const report: MeetingReport = { at: state.time, items: items(state, world, airline), plan: plan(state, airline), waiting: mg.proposals.filter((p) => !p.advice && !p.held).length };
   mg.meetings = [...(mg.meetings ?? []), report].slice(-MAX_MEETINGS);
   return report;
 }

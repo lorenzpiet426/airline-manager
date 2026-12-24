@@ -351,7 +351,7 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   const month = date.getUTCMonth();
   if (day === 8 && heads.operations) job('gates', () => gatesReview(state, world, airline, heads.operations!));
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
-  if (day === 13 && month % 3 === 1 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
-  if (day === 7 && month % 3 === 2 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));
+  if (day === 13 && month % 3 === 0 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
+  if (day === 7 && month % 3 === 0 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));
   if (day === 21 && month % 3 === 0 && heads.product) job('lounges', () => loungeReview(state, world, airline, heads.product!));
 }

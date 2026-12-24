@@ -47,7 +47,7 @@ describe('regular work', () => {
   it('a review leaves a line in the work list even when it changes nothing', () => {
     const s = start();
     headFor(s, 'finance');
-    s.state.time = simTime(2027, 3, 15);
+    s.state.time = simTime(2027, 3, 27);
     managersDailyStep(s.state, world);
     expect(s.airline.mgmt!.work!.treasury).toMatchObject({ at: s.state.time, acted: 0 });
     expect(s.airline.mgmt!.work!.costs).toBeDefined();

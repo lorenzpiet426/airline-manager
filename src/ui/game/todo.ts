@@ -3,6 +3,7 @@
 // to check. Pure functions of the game state; what was set aside is kept by todoStore.ts.
 import { crewShortages } from '../../engine/crews';
 import { groupIds } from '../../engine/group';
+import { openNow } from '../../engine/agenda';
 import { headsOf } from '../../engine/managers';
 import { pnlCosts, type Airline, type GameState, type Proposal, type QuarterReport } from '../../engine/state';
 import { MINUTES_PER_DAY } from '../../engine/time';
@@ -66,7 +67,7 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
     const full = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.seats > 0 && r.pax / r.seats >= 0.85).length;
     if (full && !headsOf(game, airline).revenue) actions.push({ level: 'info', key: 'routesFull', params: { count: full }, route: 'fares' });
   }
-  const advice = (airline.mgmt?.proposals ?? []).filter((p) => p.advice).length;
+  const advice = (airline.mgmt?.proposals ?? []).filter((p) => p.advice && !p.held).length;
   if (advice) actions.push({ level: 'info', key: 'advice', params: { count: advice }, route: 'management' });
 
   for (const a of actions) {
@@ -79,7 +80,14 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
       action: a,
     });
   }
-  for (const p of airline.mgmt?.proposals ?? []) if (!p.advice) items.push({ id: `${airline.id}|proposal|${p.id}`, group: 'decide', level: 'info', amount: 0, proposal: p });
+  // A meeting's decisions are one matter (its agenda is in Management); what couldn't wait stands on its own.
+  const table = openNow(airline).filter((p) => !p.advice);
+  const agenda = table.filter((p) => p.meeting);
+  if (agenda.length) {
+    const last = agenda.reduce((a, b) => (b.meeting!.at > a.meeting!.at ? b : a)).meeting!;
+    items.push({ id: `${airline.id}|agenda`, group: 'decide', level: 'info', amount: agenda.length, action: { level: 'info', key: `agenda_${last.kind}`, params: { count: agenda.length, at: last.at }, route: 'management' } });
+  }
+  for (const p of table) if (!p.meeting) items.push({ id: `${airline.id}|proposal|${p.id}`, group: 'decide', level: 'info', amount: 0, proposal: p });
   return items;
 }
 
