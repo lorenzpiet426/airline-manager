@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { severanceMonths } from './budget';
 import { CHANGE } from '../data/seasonPlan';
 import { beforeSeason, seasonToPlan } from './seasonPlan';
 import { changeOf, suggestDates } from './dateFlights';
@@ -110,7 +111,7 @@ function h01(text: string): number {
 export const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
 
 /** How far off a manager's estimates are (share of the effect). */
-export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1);
+export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1);
 
 const monthKey = (time: SimTime) => toDate(time).toISOString().slice(0, 7);
 const hubCountry = (world: EngineWorld, airline: Airline) => world.airportById.get(airline.hubId)?.country ?? 'AT';
@@ -297,7 +298,7 @@ export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, t
 export type ManagerError = 'candidateUnknown' | 'noManager' | 'proposalUnknown' | 'adviceOnly' | 'delegationInvalid' | 'searchRunning';
 
 function payOff(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
-  const usd = (salaryUsdNow(world, airline, m, state.time) * MANAGER_SEVERANCE_MONTHS) / 12;
+  const usd = (salaryUsdNow(world, airline, m, state.time) * severanceMonths(state, airline, m, MANAGER_SEVERANCE_MONTHS)) / 12;
   const paid = -book(state, airline.id, 'management', money(-Math.round(usd), 'USD')).amount;
   bookPnl(state, airline.id, 'overhead', paid);
 }
@@ -1786,7 +1787,12 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     if (a.lease) {
       const weeksLeft = Math.max(1, (a.lease.endAt - state.time) / WEEK);
       const rentWeek = (convert(a.lease.monthlyRent, 'USD', state.fx).amount * 12) / 52;
-      truth = rentWeek - earlyReturnFeeUsd(a, state.time) / weeksLeft;
+      const fee = earlyReturnFeeUsd(a, state.time);
+      truth = rentWeek - fee / weeksLeft;
+      // A long lease costs years of rent to end: before that, the aircraft gets time to find work (2026-12-24: the head
+      // had paid € 31–37 m each to give back young long-haul jets after six quiet weeks).
+      const affordable = fee <= 0.1 * airline.cash.amount * usdPerBook(state, airline.currency);
+      if (fee > 26 * rentWeek && !(state.time - since >= 26 * WEEK && affordable)) continue;
       command = { type: 'ReturnLease', airlineId: airline.id, payload: { aircraftId: a.id } };
     } else if (a.owned) {
       truth = dailyDepreciation(a.owned, state.time) * 7 * usdPerBook(state, airline.currency);
@@ -1951,7 +1957,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     finishSearches(state, world, airline);
     if (day === 1) {
       for (const [dept, m] of Object.entries(mg.heads)) {
-        if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) continue;
+        if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= (MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) * (m.restless ?? 1)) continue;
         delete mg.heads[dept as Department];
         (mg.left ??= {})[dept as Department] = m.name;
         mg.proposals = mg.proposals.filter((p) => p.dept !== dept);

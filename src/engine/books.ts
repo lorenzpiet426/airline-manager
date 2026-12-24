@@ -2,6 +2,7 @@
 // later for newer members) and re-based currencies (new Turkish lira 2005 …). Like real companies, the airline restates
 // everything — cash, assets and its past accounts — at the fixed conversion rate, so the history stays comparable.
 import { nextCurrencyChange } from '../data/fxHistory';
+import { GOALS, MONEY_GOALS } from '../data/budget';
 import { postMessage } from './core';
 import type { GameState, PnlWeek } from './state';
 import { toDate } from './time';
@@ -43,6 +44,16 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
     r.facts.equity = scale(r.facts.equity);
     for (const n of [...r.notes, ...(r.annualNotes ?? [])]) {
       for (const x of [n.params, n.cause?.params, n.next?.params]) for (const k of MONEY_PARAMS) if (typeof x?.[k] === 'number') x[k] = Math.round(scale(x[k] as number));
+    }
+  }
+  for (const b of airline.mgmt?.budgets ?? []) {
+    b.plan = { revenue: b.plan.revenue.map(scale), costs: b.plan.costs.map(scale) };
+    for (const g of b.goals) {
+      if (g.bonus) g.bonus = scale(g.bonus);
+      if (!MONEY_GOALS.has(GOALS[g.dept].kind)) continue;
+      g.base = scale(g.base);
+      if (g.actual !== undefined) g.actual = scale(g.actual);
+      if (g.target !== undefined) g.target = scale(g.target);
     }
   }
   const fin = state.finance[airlineId];

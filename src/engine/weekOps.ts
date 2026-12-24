@@ -1,5 +1,6 @@
 // Weekly view for turn-based games (2026-12-19): after "End week" the screens show the last seven days, not
 // yesterday, and what is coming in the next seven. Pure: reads the save, changes nothing.
+import { BUDGET } from '../data/budget';
 import { ON_TIME_MIN, type DelayCause } from '../data/delays';
 import { plan } from './committee';
 import type { GameState, OpsFlight } from './state';
@@ -148,6 +149,9 @@ export function weekAhead(state: GameState, airlineId: string, days = 7): AheadI
   const heads = airline.mgmt && Object.values(airline.mgmt.heads ?? {}).some(Boolean);
   if (heads && meeting < until) out.push({ at: meeting, key: 'meeting', params: {} });
   for (const r of airline.reports ?? []) if (!r.ready && r.readyAt >= state.time && r.readyAt < until) out.push({ at: r.readyAt, key: 'report', params: {} });
+  const budget = airline.mgmt?.budgets?.find((b) => b.approvedAt === undefined);
+  const due = budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day);
+  if (due && due >= state.time && due < until) out.push({ at: due, key: 'budget', params: { year: budget.year } });
   // The board reviews on the first day of each quarter (no board in the sandbox).
   if (airline.board && !state.options.sandbox) {
     const d = toDate(state.time);

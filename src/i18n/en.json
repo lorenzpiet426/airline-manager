@@ -461,7 +461,10 @@
     "seasonAnswers": "The airports answered for {{season}}: your plan fits as requested.",
     "seasonAnswersMixed": "The airports answered for {{season}}: {{offered}} flights got another time, {{refused}} got no slot.",
     "seasonOnSale_one": "Tickets for {{season}} are on sale with your new timetable ({{count}} route changed), first day {{date}}.",
-    "seasonOnSale_other": "Tickets for {{season}} are on sale with your new timetable ({{count}} routes changed), first day {{date}}."
+    "seasonOnSale_other": "Tickets for {{season}} are on sale with your new timetable ({{count}} routes changed), first day {{date}}.",
+    "budgetProposed": "The heads of department have handed in their goals for {{year}} ({{count}}). Look at them and approve by {{date}} (Management).",
+    "budgetApproved": "The goals for {{year}} now count as the heads offered them or as you set them.",
+    "yearReview": "Goals {{year}}: {{met}} of {{count}} met, {{missed}} clearly missed. Bonuses paid: {{amount}} (Management)."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -878,7 +881,10 @@
     "extraNoSlot": "One of the airports has no free slot at that time on this day.",
     "extraAircraft": "This aircraft is not available on that day (check, lease end, another base …).",
     "noSeasonPlan": "There is no season plan left to put on sale: nothing differs from today.",
-    "seasonClash": "This collides with flights of the next season that are already on sale. Change the season plan first."
+    "seasonClash": "This collides with flights of the next season that are already on sale. Change the season plan first.",
+    "noBudget": "There is no budget to decide right now.",
+    "warnedAlready": "This head has been warned already.",
+    "warnNoReason": "There is no reason for a warning: the goal isn’t far away."
   },
   "fleet": {
     "title": "Fleet",
@@ -1714,7 +1720,7 @@
         "gsa": "Sold by the agent {{name}} ({{value}} % reach)"
       }
     },
-    "fire": "Let go (6 months' salary)",
+    "fire": "Let go ({{count}} months' salary)",
     "hire": "Hire",
     "replace": "Hire instead",
     "delegation": "What the head may do",
@@ -2750,7 +2756,10 @@
       "seasonDeadline_one": "Slot requests for {{season}} are due tomorrow and nothing is planned yet.",
       "seasonDeadline_other": "Slot requests for {{season}} are due in {{count}} days and nothing is planned yet.",
       "seasonAnswers_one": "{{season}}: an airport moved or refused {{count}} flight. Check the season plan.",
-      "seasonAnswers_other": "{{season}}: airports moved or refused {{count}} flights. Check the season plan."
+      "seasonAnswers_other": "{{season}}: airports moved or refused {{count}} flights. Check the season plan.",
+      "budgetOpen_one": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} day left).",
+      "budgetOpen_other": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} days left).",
+      "headBehind": "{{deptName}}: {{name}} is far behind the goal for the year."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5635,6 +5644,11 @@
         "name": "Business and leisure passengers",
         "short": "Why people fly. Business travellers book late, pay more and want flexible tickets and good times; holidaymakers and people visiting family book early and choose by price; connecting passengers change planes at a hub and pay part of a through fare.",
         "real": "On European short-haul routes about 25–35 % of passengers travel on business, on holiday routes under 10 %; business travellers often bring a third or more of a network airline's ticket revenue."
+      },
+      "budget": {
+        "name": "Goals and budget",
+        "short": "A goal for each department for the coming year and a plan of revenue and costs, agreed each autumn.",
+        "real": "Airlines plan the next calendar year from September to December. Part of a manager’s pay, often 10 to 40 % of salary, depends on whether the goals are met."
       }
     },
     "screen": {
@@ -5674,7 +5688,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6341,7 +6355,8 @@
       "strike": "strike by the {{group}} ({{country}})",
       "meeting": "monthly management meeting",
       "boardReview": "the board's quarterly review",
-      "report": "quarterly report ready"
+      "report": "quarterly report ready",
+      "budget": "deadline for the {{year}} budget"
     }
   },
   "playOn": {
@@ -6837,7 +6852,7 @@
       "order": "factory airbus boeing delivery future options",
       "maintenance": "checks hangar repair technical A-check C-check",
       "crews": "pilots cabin crew hire training union strike wages salaries standby",
-      "management": "managers proposals inbox delegation hire staff meeting",
+      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning",
       "livery": "paint colours tail logo design",
       "business": "low-cost network leisure regional levers bags fees strategy",
       "cabins": "seats layout business class economy refit seat map",
@@ -7205,5 +7220,75 @@
     "closeBooked_one": "{{count}} passenger has already booked; rebooking and compensation cost about {{amount}}. Closing with notice costs much less.",
     "closeBooked_other": "{{count}} passengers have already booked; rebooking and compensation cost about {{amount}}. Closing with notice costs much less.",
     "chip": "Season plan: other flights from {{date}}"
+  },
+  "budget": {
+    "title": "Goals and budgets",
+    "intro": "Every autumn each head of department hands in a goal for the coming year and finance a plan. You decide how demanding the goals are. With the annual report in February the heads are judged: a bonus for good years, a warning or a replacement for bad ones is up to you.",
+    "openTitle": "Budget {{year}}: your decision",
+    "openIntro": "Set how demanding each goal is, then approve. Without your approval the goals count as shown from {{date}}.",
+    "gone": "{{name}} (has left; the successor takes the goal over)",
+    "ambition": "How demanding",
+    "level": {
+      "safe": "Cautious",
+      "agreed": "As offered",
+      "stretch": "Ambitious"
+    },
+    "view": {
+      "easy": "Finance: an easy goal.",
+      "fair": "Finance: a fair goal.",
+      "hard": "Finance: a demanding goal."
+    },
+    "bonusNote": "Bonus if the goal is met: about {{amount}}.",
+    "approve": "Approve budget {{year}}",
+    "approved": "The goals for {{year}} are agreed.",
+    "planTitle": "Finance's plan: like the last 12 months, adjusted for growth; without one-offs such as aircraft sales",
+    "quarter": "Quarter",
+    "revenue": "Revenue",
+    "costs": "Costs",
+    "result": "Result",
+    "really": "Really",
+    "runningTitle": "{{year}} so far",
+    "firstMonth": "The first figures come when January is closed.",
+    "dept": "Department",
+    "target": "Goal",
+    "soFar": "So far",
+    "fairNote": "Compared with the same months last year and adjusted for fuel prices, demand and inflation, which no head can influence. While the airline changes size quickly, the comparison is more generous.",
+    "lastTitle": "Results {{year}}",
+    "bonusPaid": "bonus {{amount}}",
+    "outcome": {
+      "met": "goal met",
+      "partly": "goal nearly met",
+      "below": "below the goal",
+      "missed": "goal clearly missed"
+    },
+    "tone": {
+      "ahead": "Ahead of goal",
+      "onTrack": "On track",
+      "behind": "Slightly behind",
+      "far": "Far behind"
+    },
+    "goal": {
+      "routeMargin": "Route margin",
+      "rask": "Revenue per 100 seat-km",
+      "charter": "Charter revenue a month",
+      "cargoPerFlight": "Freight revenue per flight",
+      "aircraftCost": "Aircraft cost per 100 seat-km",
+      "brand": "Brand score",
+      "maintPerHour": "Maintenance per flight hour",
+      "onTime": "On-time arrivals",
+      "crewPerHour": "Crew cost per flight hour",
+      "margin": "Company margin (without one-offs)"
+    },
+    "tooNew": "The first goals come in October, once the airline has four months of accounts.",
+    "none": "The next goals are handed in on 15 October.",
+    "deptTitle": "Goal for the year",
+    "waiting": "Next year's goal ({{year}}) waits for your approval.",
+    "deptSoFar_one": "So far {{actual}} after {{count}} month; comparable last year: {{before}}.",
+    "deptSoFar_other": "So far {{actual}} after {{count}} months; comparable last year: {{before}}.",
+    "warned": "Formally warned on {{date}}. If the goal is still far away after {{until}}, letting them go costs 3 months of salary instead of 6.",
+    "behindNote": "{{name}} is far behind the goal. You can leave it, warn them, or look for someone else below.",
+    "warn": "Give a formal warning",
+    "warnNote": "They work more carefully for a while, but are also more likely to leave. A good year clears the warning.",
+    "ambitionNote": "Heads with ambitious goals try harder, but are more likely to miss them."
   }
 }

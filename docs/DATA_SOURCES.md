@@ -3016,3 +3016,20 @@ many flights each day already has: about 260–325 legs a day, the most on Monda
 **Real totals.** With flights spread better, a takeover reaches the real airline's weekly round trips (May 2027: 1,128 of
 1,128 wanted, before 984). The extra flights for idle aircraft now stop at that total for today's airlines (December: 862,
 without the limit 975); in past years, whose modelled networks are thin, the fleet still decides.
+
+## Goals of the heads of department (2026-12-24, modelled)
+
+Each head's yearly goal is measured on the airline's own monthly accounts against the same months of the year before
+(for an airline less than half its size then: the 12 months before the budget). Corrections for what no head decides:
+fares follow the fuel price (the game's own fare index, exponent 0.7), demand on the airline's routes (exponent 0.6),
+the price level, average flight length (unit revenue with the square root, as airlines compare it) and growth (new
+flights fill at lower fares; crews' overheads spread). One-offs (aircraft sales, stakes, manufacturers' payments) don't
+count. Bonus shares (10/20/35 % of salary) and the severance rule are modelled, not taken from a dataset.
+
+Checked on two simulated years (Dec 2026 - Apr 2029, skill-3 heads deciding alone): Vienna network, Madrid low-cost and
+Gatwick leisure start-ups. Goals for 2028 scored 0.55-1.5 at year end, none "clearly missed".
+
+Austrian takeover (another random world, January - June 2028): six heads 0.8-1.5, network 0.67; revenue 0.21, fleet and
+finance 0. Aircraft cost per seat-km had risen by a quarter (the group's new leased aircraft replacing written-off ones)
+and the margin fell from about 0 to -8 %. The fleet head is judged on that although the first deliveries were decided
+before: known and kept, since the player decides what follows from a missed goal.

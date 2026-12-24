@@ -7,7 +7,10 @@ import { ON_TIME_MIN } from '../../data/delays';
 import { crewShortages } from '../../engine/crews';
 import { pairsOfAircraft, grounded } from '../../engine/schedule';
 import { pnlCosts, type Airline, type GameState, type RouteStats } from '../../engine/state';
-import { MINUTES_PER_DAY } from '../../engine/time';
+import { BUDGET } from '../../data/budget';
+import type { Department } from '../../data/managers';
+import { farBehind, isWarned, openBudget } from '../../engine/budget';
+import { MINUTES_PER_DAY, simTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
 import { stationsOf } from '../../engine/bases';
@@ -70,6 +73,10 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   }
   // Managers.
   for (const [dept, name] of Object.entries(airline.mgmt?.left ?? {})) add('caution', 'headLeft', { name, dept }, 'management', { dept });
+  // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.
+  const budget = openBudget(airline);
+  if (budget) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });
+  for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department)) add('caution', 'headBehind', { name: m.name, dept }, 'management', { dept });
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
   // Partners and other airlines.

@@ -20,6 +20,9 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { NoteText } from '../report/ReportScreen';
 import { hrefFor, navItem, useRouteParam } from '../navigation';
+import { MANAGER_SEVERANCE_MONTHS } from '../../data/managers';
+import { severanceMonths } from '../../engine/budget';
+import { BudgetPanel, DeptGoal, DeptGoalChip } from '../management/Budget';
 import { ForecastBars } from '../charts/Bars';
 import { Sparkline } from '../game/Dashboard';
 import { DEPT_SCREENS, deptFigures, type Figure } from '../management/departments';
@@ -50,11 +53,14 @@ export function ManagementScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <Inbox game={game} airline={airline} />
+      <Anchor name="budget">
+        <BudgetPanel game={game} world={world} airline={airline} />
+      </Anchor>
       <DepartmentGrid game={game} airline={airline} />
       <AskPanel game={game} airline={airline} />
-      <MeetingAnchor>
+      <Anchor name="meeting">
         <MeetingPanel airline={airline} />
-      </MeetingAnchor>
+      </Anchor>
       <TrackRecord game={game} airline={airline} />
     </div>
   );
@@ -91,6 +97,7 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
                 <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
                 <span className="small">
                   {waiting > 0 && <span className="chip chip--caution">{t('dept.waiting', { count: waiting })}</span>}
+                  {own && <DeptGoalChip game={game} airline={airline} dept={dept} />}
                   {hit && <span className={`chip ${hit.share >= 0.8 ? 'chip--normal' : hit.share >= 0.5 ? 'chip--caution' : 'chip--warning'}`}>{t('dept.hitChip', { pct: Math.round(hit.share * 100) })}</span>}
                 </span>
               </a>
@@ -130,6 +137,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       </div>
       {waiting && <Inbox game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      <DeptGoal game={game} airline={airline} dept={dept} />
       <Panel title={t('dept.decidesTitle')} code="DOA">
         <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
         {dept !== 'operations' && <p className="small">{t(`mgmt.authority.ceo.${dept}`)}</p>}
@@ -318,7 +326,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
               {effect && <p className="small text--normal">{effect}</p>}
               {dept === 'fleet' && mg.fleetReport && <FleetReport game={game} airline={airline} />}
               <button type="button" className="button button--small" onClick={() => void run({ type: 'FireManager', airlineId: airline.id, payload: { dept } })}>
-                {t('mgmt.fire')}
+                {t('mgmt.fire', { count: severanceMonths(game, airline, head, MANAGER_SEVERANCE_MONTHS) })}
               </button>
             </>
           }
@@ -481,12 +489,13 @@ function AuthorityLimits({ game, airline, dept, run }: { game: GameState; airlin
 }
 
 /** "Meeting ▸▸" in turn-based games opens this screen at the meeting's report (#/management?show=meeting). */
-function MeetingAnchor({ children }: { children: ReactNode }) {
+/** A part of the page a link can jump to (?show=…). */
+function Anchor({ name, children }: { name: string; children: ReactNode }) {
   const show = useRouteParam('show');
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (show === 'meeting') ref.current?.scrollIntoView({ block: 'start' });
-  }, [show]);
+    if (show === name) ref.current?.scrollIntoView({ block: 'start' });
+  }, [show, name]);
   return (
     <div ref={ref} style={{ scrollMarginTop: 96 }}>
       {children}

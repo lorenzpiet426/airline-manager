@@ -461,7 +461,10 @@
     "seasonAnswers": "Die Flughäfen haben für {{season}} geantwortet: Dein Plan passt wie beantragt.",
     "seasonAnswersMixed": "Die Flughäfen haben für {{season}} geantwortet: {{offered}} Flüge bekamen eine andere Zeit, {{refused}} keinen Slot.",
     "seasonOnSale_one": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecke geändert), erster Tag {{date}}.",
-    "seasonOnSale_other": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecken geändert), erster Tag {{date}}."
+    "seasonOnSale_other": "Tickets für {{season}} sind mit deinem neuen Flugplan im Verkauf ({{count}} Strecken geändert), erster Tag {{date}}.",
+    "budgetProposed": "Die Bereichsleitungen haben ihre Ziele für {{year}} eingereicht ({{count}}). Sieh sie dir an und genehmige sie bis {{date}} (Management).",
+    "budgetApproved": "Die Ziele für {{year}} gelten jetzt so, wie sie angeboten oder von dir festgelegt wurden.",
+    "yearReview": "Ziele {{year}}: {{met}} von {{count}} erreicht, {{missed}} klar verfehlt. Ausgezahlte Boni: {{amount}} (Management)."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -878,7 +881,10 @@
     "extraNoSlot": "Einer der Flughäfen hat an diesem Tag zu dieser Zeit keinen freien Slot.",
     "extraAircraft": "Dieses Flugzeug ist an dem Tag nicht verfügbar (Check, Leasingende, andere Basis …).",
     "noSeasonPlan": "Es gibt keinen Saisonplan mehr zu verkaufen: Nichts ist anders als bisher.",
-    "seasonClash": "Das überschneidet sich mit Flügen der nächsten Saison, die schon verkauft werden. Ändere zuerst den Saisonplan."
+    "seasonClash": "Das überschneidet sich mit Flügen der nächsten Saison, die schon verkauft werden. Ändere zuerst den Saisonplan.",
+    "noBudget": "Im Moment gibt es kein Budget zu entscheiden.",
+    "warnedAlready": "Diese Leitung ist bereits verwarnt.",
+    "warnNoReason": "Es gibt keinen Grund für eine Verwarnung: Das Ziel ist nicht weit weg."
   },
   "fleet": {
     "title": "Flotte",
@@ -1714,7 +1720,7 @@
         "gsa": "Verkauft vom Vertreter {{name}} ({{value}} % Reichweite)"
       }
     },
-    "fire": "Kündigen (6 Monatsgehälter)",
+    "fire": "Kündigen ({{count}} Monatsgehälter)",
     "hire": "Einstellen",
     "replace": "Stattdessen einstellen",
     "delegation": "Was die Leitung darf",
@@ -2750,7 +2756,10 @@
       "seasonDeadline_one": "Slotanträge für {{season}} sind morgen fällig, und noch ist nichts geplant.",
       "seasonDeadline_other": "Slotanträge für {{season}} sind in {{count}} Tagen fällig, und noch ist nichts geplant.",
       "seasonAnswers_one": "{{season}}: Ein Flughafen hat {{count}} Flug verschoben oder abgelehnt. Sieh dir den Saisonplan an.",
-      "seasonAnswers_other": "{{season}}: Flughäfen haben {{count}} Flüge verschoben oder abgelehnt. Sieh dir den Saisonplan an."
+      "seasonAnswers_other": "{{season}}: Flughäfen haben {{count}} Flüge verschoben oder abgelehnt. Sieh dir den Saisonplan an.",
+      "budgetOpen_one": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tag).",
+      "budgetOpen_other": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tage).",
+      "headBehind": "{{deptName}}: {{name}} liegt weit hinter dem Jahresziel."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5635,6 +5644,11 @@
         "name": "Geschäfts- und Privatreisende",
         "short": "Warum Menschen fliegen. Geschäftsreisende buchen spät, zahlen mehr und wollen flexible Tickets und gute Zeiten; Urlauber und Familienbesuche buchen früh und wählen nach Preis; Umsteiger wechseln an einem Drehkreuz das Flugzeug und zahlen einen Teil eines Gesamtpreises.",
         "real": "Auf europäischen Kurzstrecken reisen etwa 25–35 % geschäftlich, auf Urlaubsstrecken unter 10 %; Geschäftsreisende bringen einer Netzwerkairline oft ein Drittel oder mehr der Ticketerlöse."
+      },
+      "budget": {
+        "name": "Ziele und Budget",
+        "short": "Ein Ziel für jeden Bereich fürs kommende Jahr und ein Plan für Umsatz und Kosten, jeden Herbst vereinbart.",
+        "real": "Airlines planen das nächste Kalenderjahr von September bis Dezember. Ein Teil des Gehalts von Führungskräften, oft 10 bis 40 %, hängt davon ab, ob die Ziele erreicht werden."
       }
     },
     "screen": {
@@ -5674,7 +5688,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6341,7 +6355,8 @@
       "strike": "Streik der {{group}} ({{country}})",
       "meeting": "monatliche Managementbesprechung",
       "boardReview": "Quartalsprüfung durch den Aufsichtsrat",
-      "report": "Quartalsbericht fertig"
+      "report": "Quartalsbericht fertig",
+      "budget": "Frist für das Budget {{year}}"
     }
   },
   "playOn": {
@@ -6837,7 +6852,7 @@
       "order": "Werk Airbus Boeing Lieferung Zukunft Optionen",
       "maintenance": "Technik Checks Hangar Reparatur A-Check C-Check",
       "crews": "Piloten Kabinenpersonal einstellen Training Gewerkschaft Streik Gehälter Lohn Bereitschaft",
-      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung",
+      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung",
       "livery": "Farben Bemalung Leitwerk Logo Design",
       "business": "Billigflieger Netzwerk Ferien Regional Hebel Gepäck Gebühren Strategie",
       "cabins": "Sitze Bestuhlung Business Class Economy Umbau Sitzplan",
@@ -7205,5 +7220,75 @@
     "closeBooked_one": "{{count}} Passagier hat schon gebucht; Umbuchung und Entschädigung kosten etwa {{amount}}. Mit Ankündigung ist es viel billiger.",
     "closeBooked_other": "{{count}} Passagiere haben schon gebucht; Umbuchung und Entschädigung kosten etwa {{amount}}. Mit Ankündigung ist es viel billiger.",
     "chip": "Saisonplan: andere Flüge ab {{date}}"
+  },
+  "budget": {
+    "title": "Ziele und Budgets",
+    "intro": "Jeden Herbst reicht jede Bereichsleitung ein Ziel für das kommende Jahr ein, die Finanzabteilung einen Plan. Du entscheidest, wie anspruchsvoll die Ziele sind. Mit dem Jahresbericht im Februar wird abgerechnet: Für gute Jahre gibt es einen Bonus; ob du nach schlechten verwarnst oder jemanden ersetzt, entscheidest du.",
+    "openTitle": "Budget {{year}}: deine Entscheidung",
+    "openIntro": "Lege fest, wie anspruchsvoll jedes Ziel ist, und genehmige dann. Ohne deine Genehmigung gelten die Ziele ab {{date}} so, wie sie hier stehen.",
+    "gone": "{{name}} (nicht mehr da; die Nachfolge übernimmt das Ziel)",
+    "ambition": "Wie anspruchsvoll",
+    "level": {
+      "safe": "Vorsichtig",
+      "agreed": "Wie angeboten",
+      "stretch": "Ehrgeizig"
+    },
+    "view": {
+      "easy": "Finanzen: ein leichtes Ziel.",
+      "fair": "Finanzen: ein faires Ziel.",
+      "hard": "Finanzen: ein anspruchsvolles Ziel."
+    },
+    "bonusNote": "Bonus bei erreichtem Ziel: etwa {{amount}}.",
+    "approve": "Budget {{year}} genehmigen",
+    "approved": "Die Ziele für {{year}} sind vereinbart.",
+    "planTitle": "Plan der Finanzabteilung: wie die letzten 12 Monate, angepasst ans Wachstum; ohne Einmaliges wie Flugzeugverkäufe",
+    "quarter": "Quartal",
+    "revenue": "Umsatz",
+    "costs": "Kosten",
+    "result": "Ergebnis",
+    "really": "Tatsächlich",
+    "runningTitle": "{{year}} bisher",
+    "firstMonth": "Die ersten Zahlen kommen, wenn der Januar abgeschlossen ist.",
+    "dept": "Bereich",
+    "target": "Ziel",
+    "soFar": "Bisher",
+    "fairNote": "Verglichen mit denselben Monaten des Vorjahres und bereinigt um Treibstoffpreis, Nachfrage und Inflation, auf die keine Leitung Einfluss hat. Solange die Airline schnell wächst oder schrumpft, ist der Vergleich großzügiger.",
+    "lastTitle": "Ergebnisse {{year}}",
+    "bonusPaid": "Bonus {{amount}}",
+    "outcome": {
+      "met": "Ziel erreicht",
+      "partly": "Ziel fast erreicht",
+      "below": "unter dem Ziel",
+      "missed": "Ziel klar verfehlt"
+    },
+    "tone": {
+      "ahead": "Besser als das Ziel",
+      "onTrack": "Auf Kurs",
+      "behind": "Etwas zurück",
+      "far": "Weit zurück"
+    },
+    "goal": {
+      "routeMargin": "Streckenmarge",
+      "rask": "Umsatz pro 100 Sitz-km",
+      "charter": "Charterumsatz pro Monat",
+      "cargoPerFlight": "Frachtumsatz pro Flug",
+      "aircraftCost": "Flugzeugkosten pro 100 Sitz-km",
+      "brand": "Markenwert",
+      "maintPerHour": "Wartung pro Flugstunde",
+      "onTime": "Pünktliche Ankünfte",
+      "crewPerHour": "Crewkosten pro Flugstunde",
+      "margin": "Marge der Airline (ohne Einmaliges)"
+    },
+    "tooNew": "Die ersten Ziele kommen im Oktober, sobald die Airline vier Monate abgerechnet hat.",
+    "none": "Die nächsten Ziele werden am 15. Oktober eingereicht.",
+    "deptTitle": "Ziel für das Jahr",
+    "waiting": "Das Ziel für {{year}} wartet auf deine Genehmigung.",
+    "deptSoFar_one": "Bisher {{actual}} nach {{count}} Monat; vergleichbar im Vorjahr: {{before}}.",
+    "deptSoFar_other": "Bisher {{actual}} nach {{count}} Monaten; vergleichbar im Vorjahr: {{before}}.",
+    "warned": "Am {{date}} förmlich verwarnt. Ist das Ziel nach dem {{until}} noch immer weit weg, kostet eine Kündigung 3 statt 6 Monatsgehälter.",
+    "behindNote": "{{name}} liegt weit hinter dem Ziel. Du kannst abwarten, verwarnen oder unten jemand anderen suchen.",
+    "warn": "Förmlich verwarnen",
+    "warnNote": "Danach wird eine Zeit lang sorgfältiger gearbeitet, aber auch eher gekündigt. Ein gutes Jahr hebt die Verwarnung auf.",
+    "ambitionNote": "Wer ein ehrgeiziges Ziel hat, strengt sich mehr an, verfehlt es aber auch eher."
   }
 }

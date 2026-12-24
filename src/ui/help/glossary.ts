@@ -63,6 +63,7 @@ export const TERMS: Record<string, TermGroup> = {
   agencyCrew: 'people',
   union: 'people',
   delegation: 'people',
+  budget: 'people',
   // Selling.
   fareBuckets: 'sales',
   bookingCurve: 'sales',
