@@ -4,6 +4,7 @@
 // whether they support it or have concerns, and why. They may be wrong: a head misjudges more often the lower their
 // skill. Once a month the heads meet: each brings the most pressing matter of their department, and the report lists
 // what is planned for the coming months and what waits for the CEO.
+import { traitsOf } from './careers';
 import { isCargoKind } from './charter';
 import { cargoChannel } from './cargo';
 import { getAircraftType } from '../data/aircraft';
@@ -194,7 +195,7 @@ export function opinionsOn(state: GameState, world: EngineWorld, airline: Airlin
     const raw = steps.map((x) => view(state, world, airline, dept, x)).filter((x): x is Raw => !!x).sort((x, y) => rank[x.stance] - rank[y.stance])[0] ?? null;
     if (!raw) continue;
     // A misjudgement: support where there is reason for concern, or the other way round.
-    const wrong = h01(`${m.id}|${key}`) < JUDGEMENT_NOISE[Math.min(5, Math.max(1, m.skill)) - 1]! * 0.5;
+    const wrong = h01(`${m.id}|${key}`) < JUDGEMENT_NOISE[Math.min(5, Math.max(1, m.skill)) - 1]! * (traitsOf(m).style === 'thorough' ? 0.3 : 0.5);
     const stance: Opinion['stance'] = wrong ? (raw.stance === 'support' ? 'concern' : 'support') : raw.stance;
     out.push({ dept, name: m.name, skill: m.skill, stance, reason: raw.reason, ...(raw.params ? { params: raw.params } : {}), ...(wrong ? { misjudged: true } : {}) });
   }

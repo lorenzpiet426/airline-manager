@@ -22,6 +22,7 @@ import { NoteText } from '../report/ReportScreen';
 import { hrefFor, navItem, useRouteParam } from '../navigation';
 import { MANAGER_SEVERANCE_MONTHS } from '../../data/managers';
 import { severanceMonths } from '../../engine/budget';
+import { CareerChip, PersonPanel, RequestsPanel, TraitChips } from '../management/Career';
 import { DirectionChip, DirectionPanel } from '../management/Directions';
 import { BudgetPanel, DeptGoal, DeptGoalChip } from '../management/Budget';
 import { ForecastBars } from '../charts/Bars';
@@ -53,6 +54,7 @@ export function ManagementScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
+      <RequestsPanel game={game} world={world} airline={airline} />
       <Inbox game={game} airline={airline} />
       <Anchor name="budget">
         <BudgetPanel game={game} world={world} airline={airline} />
@@ -98,6 +100,7 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
                 <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
                 <span className="small">
                   {waiting > 0 && <span className="chip chip--caution">{t('dept.waiting', { count: waiting })}</span>}
+                  {own && <CareerChip airline={airline} m={own} />}
                   <DirectionChip airline={airline} dept={dept} />
                   {own && <DeptGoalChip game={game} airline={airline} dept={dept} />}
                   {hit && <span className={`chip ${hit.share >= 0.8 ? 'chip--normal' : hit.share >= 0.5 ? 'chip--caution' : 'chip--warning'}`}>{t('dept.hitChip', { pct: Math.round(hit.share * 100) })}</span>}
@@ -128,6 +131,7 @@ function hitRate(game: GameState, airline: Airline, dept: Department): { share: 
 /** A department's own page (2026-12-22): its head and delegation, what it decides, its figures, proposals and record. */
 function DepartmentPage({ game, world, airline, dept }: { game: GameState; world: EngineWorld; airline: Airline; dept: Department }) {
   const { t } = useTranslation();
+  const { fmt } = useMoney(game, airline);
   const waiting = airline.mgmt!.proposals.some((p) => p.dept === dept);
   return (
     <div className="screen">
@@ -139,6 +143,7 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       </div>
       {waiting && <Inbox game={game} airline={airline} dept={dept} />}
       <DepartmentPanel game={game} world={world} airline={airline} dept={dept} />
+      <PersonPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
       <DirectionPanel game={game} airline={airline} dept={dept} />
       <DeptGoal game={game} airline={airline} dept={dept} />
       <Panel title={t('dept.decidesTitle')} code="DOA">
@@ -268,12 +273,13 @@ function FleetReport({ game, airline }: { game: GameState; airline: Airline }) {
   return <p className="small muted">{text}</p>;
 }
 
-function ManagerCard({ m, salary, extra }: { m: Manager; salary: string; extra?: ReactNode }) {
+function ManagerCard({ m, salary, extra, time }: { m: Manager; salary: string; extra?: ReactNode; time: number }) {
   const { t } = useTranslation();
   return (
     <div className="notice">
       <p>
-        <strong>{m.name}</strong> <span className="mono text--caution" aria-label={t('mgmt.skillLabel', { count: m.skill })}>{stars(m.skill)}</span>
+        <strong>{m.name}</strong> <span className="mono text--caution" aria-label={t('mgmt.skillLabel', { count: m.skill })}>{stars(m.skill)}</span> <TraitChips m={m} time={time} />
+        {m.returning && !m.hiredAt && <span className="chip chip--normal">{t('career.returning')}</span>}
       </p>
       <p className="small muted">
         {t('mgmt.experience', { count: m.experience })}
@@ -323,6 +329,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
       {head ? (
         <ManagerCard
           m={head}
+          time={game.time}
           salary={salary(head)}
           extra={
             <>
@@ -375,6 +382,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
             <ManagerCard
               key={c.id}
               m={c}
+              time={game.time}
               salary={salary(c)}
               extra={
                 <>

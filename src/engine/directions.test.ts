@@ -30,6 +30,7 @@ function setup(load = 0.78, onTime = 0.78, margin = 0.06) {
   for (const dept of DEPARTMENTS) {
     const c = addCandidate(state, world, airline, dept);
     c.skill = 5;
+    c.traits = { style: null, attitude: null };
     hireManager(state, world, id, c.id);
   }
   weeks(state, id, 13, load, onTime, margin);

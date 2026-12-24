@@ -2,6 +2,7 @@
 // finance a plan of revenue and costs; the CEO sets how ambitious each goal is and approves by mid-December. Through the
 // year the goals are measured against the same months of the year before; with the annual report the heads are judged:
 // bonus, nothing, or a missed year. In between the CEO can warn a head who is far behind.
+import { traitsOf } from './careers';
 import { AGAINST_GOAL } from '../data/directions';
 import { BUDGET, GOALS, type Ambition, type GoalKind } from '../data/budget';
 import { DEPARTMENTS, type Department } from '../data/managers';
@@ -194,7 +195,9 @@ export const openBudget = (airline: Airline): Budget | undefined => airline.mgmt
 /** What a head would sign for: about half a normal year's step, some careful, some optimistic. */
 function ownGoal(state: GameState, airline: Airline, m: Manager, year: number, base: number): BudgetGoal {
   const seed = `${state.seed}|budget|${airline.id}|${year}|${m.id}`;
-  const steps = Math.round(clamp(0.1 + 0.9 * (unit(seed) + unit(`${seed}|b`)) / 2 + (unit(`${seed}|c`) - 0.5) * 0.5, 0, 1.2) * 20) / 20;
+  const { style, attitude } = traitsOf(m);
+  const drive = (attitude === 'ambitious' ? 0.2 : 0) + (style === 'bold' ? 0.12 : style === 'careful' ? -0.15 : 0);
+  const steps = Math.round(clamp(drive + 0.1 + 0.9 * (unit(seed) + unit(`${seed}|b`)) / 2 + (unit(`${seed}|c`) - 0.5) * 0.5, 0, 1.2) * 20) / 20;
   const finance = airline.mgmt!.heads.finance;
   // Finance says how demanding that is; a weak head of finance is sometimes wrong.
   let view: BudgetGoal['view'];
@@ -298,6 +301,7 @@ export function warnManager(state: GameState, airline: Airline, dept: Department
 
 /** Months of salary owed on dismissal: fewer for a head who was warned and is still far behind. */
 export function severanceMonths(state: GameState, airline: Airline, m: Manager, usual: number): number {
+  if (m.notice) return 0;
   return isWarned(m, state.time) && state.time - m.warnedAt! >= BUDGET.warning.graceDays * DAY && farBehind(state, airline, m.dept) ? BUDGET.warning.severanceMonths : usual;
 }
 

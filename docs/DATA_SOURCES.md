@@ -3054,3 +3054,24 @@ result itself is too noisy to compare: a single aircraft more or less moves it b
 "Better product" and "Save on product" only decide close calls (Austrian: snack instead of buy-on-board, free instead of paid Wi-Fi).
 "Build the hub" is slow: at Austrian one more route in 26 weeks, connecting passengers 43.5 → 43.8 %; "Better product" there: brand 62.1 → 62.4.
 "Win business", "Fill the holds" and "Put money to work" changed little or nothing in these 26 weeks.
+
+## Personality and careers of the heads (2026-12-24, modelled)
+Shares of personalities, chances and pay steps are modelled (`src/data/careers.ts`); airlines don't publish them. Average turnover is
+unchanged (about 7 % a year, 19 % for heads with four or five stars, before personality).
+Ten years with ten heads, 12 random worlds, per airline and year (answers always the same):
+
+| Answer | Outside offers | Raise requests | Heads leaving | Stars after 10 years | Average salary (2025 USD) |
+|---|---|---|---|---|---|
+| Always agree | 1.0 | 1.6 | 0.2 | 3.4 | 339,000 |
+| Always halfway | 1.0 | 3.4 | 0.6 | 3.3 | 261,000 |
+| Always refuse | 1.0 | 4.9 | 1.2 | 3.1 | 199,000 |
+
+26 weeks with all heads deciding alone, every head of one kind (low-cost airlines at Vienna / Madrid / Gatwick):
+
+| Heads | Real effect ÷ forecast | Routes | Result a week (thousand, book currency) |
+|---|---|---|---|
+| Balanced | 0.84 / 0.91 / 0.80 | 22 / 43 / 37 | 643 / 2,689 / 726 |
+| Bold | 0.72 / 0.79 / 0.67 | 22 / 48 / 37 | 634 / 2,551 / 918 |
+| Careful | 0.94 / 1.01 / 0.89 | 22 / 44 / 37 | 731 / 2,773 / 620 |
+
+Neither kind earns more everywhere; the weekly results differ mostly by chance (single aircraft more or less).

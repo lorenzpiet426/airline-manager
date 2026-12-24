@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { careerNoise, careersDailyStep, coloured, noteCareer, remember, returning, traitsOf } from './careers';
 import { fareLean, leaning, leant } from './directions';
 import { DIRECTION, LEAN } from '../data/directions';
 import { severanceMonths } from './budget';
@@ -44,10 +45,8 @@ import {
   MAX_CANDIDATES,
   STAY_WEEKS,
   JUDGEMENT_NOISE,
-  MANAGER_QUIT,
   MANAGER_SEVERANCE_MONTHS,
   managerName,
-  POACHED,
   PROPOSAL_DAYS,
   REVEAL_DAYS,
   SALARY_USD,
@@ -113,9 +112,8 @@ function h01(text: string): number {
 export const gauss = (text: string) => Math.sqrt(-2 * Math.log(Math.max(1e-9, h01(`${text}|a`)))) * Math.cos(2 * Math.PI * h01(`${text}|b`));
 
 /** How far off a manager's estimates are (share of the effect). */
-export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1) * (m.grudge ? DIRECTION.grudge : 1);
+export const noiseOf = (m: Manager, matches = false) => JUDGEMENT_NOISE[clamp(m.skill, 1, 5) - 1]! * (matches ? SPECIALTY_NOISE : 1) * (m.focus ?? 1) * (m.grudge ? DIRECTION.grudge : 1) * careerNoise(m);
 
-const monthKey = (time: SimTime) => toDate(time).toISOString().slice(0, 7);
 const hubCountry = (world: EngineWorld, airline: Airline) => world.airportById.get(airline.hubId)?.country ?? 'AT';
 const usdPerBook = (state: GameState, currency: string) => (state.fx.USD ?? 1) / (state.fx[currency] ?? 1);
 
@@ -188,6 +186,7 @@ function candidateMarket(state: GameState, world: EngineWorld, airline: Airline,
   // Candidates from games before 2026-12-09 have no end date: they stay a few more weeks.
   for (const c of mg.candidates) c.until ??= now + Math.round(1 + h01(`${state.seed}|${c.id}|left`) * 5) * WEEK;
   mg.candidates = mg.candidates.filter((c) => c.until! > now);
+  if (!start) mg.candidates.push(...returning(state, airline));
   const pull = employerPull(state, airline);
   const mean = ARRIVALS_PER_WEEK * pull * jobMarket(state);
   for (const week of start ? Array.from({ length: 12 }, (_, i) => thisWeek - 11 + i) : [thisWeek]) {
@@ -243,6 +242,7 @@ function finishSearches(state: GameState, world: EngineWorld, airline: Airline):
       // Headhunters look among people in work: better ones than the open market brings.
       const c = candidate(world, airline, s.dept, `${seed}|${i}`, undefined, employerPull(state, airline) * 2.5);
       c.headhunted = true;
+      c.known = true;
       c.until = state.time + Math.round(HEADHUNT.stayWeeks[0] + h01(`${seed}|${i}|stay`) * (HEADHUNT.stayWeeks[1] - HEADHUNT.stayWeeks[0])) * WEEK;
       mg.candidates.push(c);
     }
@@ -275,7 +275,7 @@ export function appointHeads(state: GameState, world: EngineWorld, airlineId: st
   const airline = state.airlines[airlineId]!;
   for (const dept of DEPARTMENTS) {
     const seed = `${state.seed}|${airlineId}|takeover|${dept}`;
-    airline.mgmt!.heads[dept] = { ...candidate(world, airline, dept, seed, h01(`${seed}|level`) < 0.5 ? 3 : 4), hiredAt: state.time };
+    airline.mgmt!.heads[dept] = { ...candidate(world, airline, dept, seed, h01(`${seed}|level`) < 0.5 ? 3 : 4), hiredAt: state.time, known: true };
   }
   Object.assign(airline.mgmt!.delegation, delegation);
   if (airline.crew) airline.crew.auto = airline.mgmt!.delegation.hr === 'auto';
@@ -300,6 +300,9 @@ export const salaryUsdNow = (world: EngineWorld, airline: Airline, m: Manager, t
 export type ManagerError = 'candidateUnknown' | 'noManager' | 'proposalUnknown' | 'adviceOnly' | 'delegationInvalid' | 'searchRunning';
 
 function payOff(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // On notice anyway: they go a little earlier, nothing is owed.
+  if (m.notice) return remember(state, airline.mgmt!, m, m.notice.why, m.notice.to);
+  remember(state, airline.mgmt!, m, 'letGo');
   const usd = (salaryUsdNow(world, airline, m, state.time) * severanceMonths(state, airline, m, MANAGER_SEVERANCE_MONTHS)) / 12;
   const paid = -book(state, airline.id, 'management', money(-Math.round(usd), 'USD')).amount;
   bookPnl(state, airline.id, 'overhead', paid);
@@ -313,6 +316,8 @@ export function hireManager(state: GameState, world: EngineWorld, airlineId: str
   const old = mg.heads[c.dept];
   if (old) payOff(state, world, airline, old);
   mg.heads[c.dept] = { ...c, hiredAt: state.time };
+  noteCareer(mg.heads[c.dept]!, state.time, 'hired', { dept: c.dept });
+  mg.alumni = mg.alumni?.filter((a) => a.id !== c.id);
   delete mg.left?.[c.dept];
   mg.candidates = mg.candidates.filter((x) => x.id !== candidateId);
   postMessage(state, { airlineId, kind: 'managerHired', level: 'info', params: { name: c.name, dept: c.dept, skill: c.skill } });
@@ -388,6 +393,10 @@ function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | '
 export function propose(state: GameState, world: EngineWorld, airline: Airline, dept: Department, idea: Idea): void {
   const mg = airline.mgmt!;
   if (mg.proposals.some((p) => p.target === idea.target)) return;
+  // Bold heads promise a little more than they expect, careful ones less (2026-12-24).
+  const head = headsOf(state, airline)[dept];
+  const tone = <T extends { forecastUsd: number | null }>(x: T): T => (x.forecastUsd ? { ...x, forecastUsd: coloured(head, x.forecastUsd) } : x);
+  idea = { ...tone(idea), ...(idea.options ? { options: idea.options.map((o) => ({ ...tone(o), memo: { ...o.memo, low: coloured(head, o.memo.low), high: coloured(head, o.memo.high) } })) } : {}) };
   // The department's authority (2026-12-19): within it the head decides alone, the rest waits for the CEO.
   const alone = decidesAlone(state, airline, dept, idea.kind, idea.forecastUsd);
   // Checked against what can really happen before the player sees it (2026-12-13): options that fail now are left out.
@@ -468,7 +477,7 @@ export type ChoiceIdea = Idea & {
 };
 
 /** How many options a head puts in front of the player: better heads find more good ones (2 for 1 star … 5). */
-export const optionCount = (m: Manager) => clamp(m.skill + 1, 2, 5);
+export const optionCount = (m: Manager) => clamp(m.skill + 1 - (traitsOf(m).style === 'thorough' ? 1 : 0), 2, 5);
 
 /**
  * A choice: the head's best options (by their estimate, best first). A department deciding alone takes the first and
@@ -1969,15 +1978,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       recheckInbox(state, world, airline);
     }
     finishSearches(state, world, airline);
-    if (day === 1) {
-      for (const [dept, m] of Object.entries(mg.heads)) {
-        if (!m || h01(`quit|${m.id}|${monthKey(state.time)}`) >= (MANAGER_QUIT + (m.skill >= 4 ? POACHED : 0)) * (m.restless ?? 1) * (m.grudge ? DIRECTION.grudgeRestless : 1)) continue;
-        delete mg.heads[dept as Department];
-        (mg.left ??= {})[dept as Department] = m.name;
-        mg.proposals = mg.proposals.filter((p) => p.dept !== dept);
-        postMessage(state, { airlineId: airline.id, kind: 'managerLeft', level: 'warning', params: { name: m.name, dept, skill: m.skill } });
-      }
-    }
+    careersDailyStep(state, world, airline);
     const h = headsOf(state, airline);
     if (date.getUTCDay() === 1) {
       if (h.revenue) {

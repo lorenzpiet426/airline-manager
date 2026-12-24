@@ -469,6 +469,20 @@
       "helped": "{{dept}}: a quarter with the direction “{{name}}”: it helped (Management → {{dept}}).",
       "little": "{{dept}}: a quarter with the direction “{{name}}”: it changed little so far.",
       "hurt": "{{dept}}: a quarter with the direction “{{name}}”: the figure got worse. Take a look (Management → {{dept}})."
+    },
+    "head": {
+      "asksRaise": "{{name}} (head of {{deptName}}) asks for a raise of {{pct}} %. Answer by {{date}}.",
+      "offerFrom": "{{name}} (head of {{deptName}}) has an offer from {{from}}, {{pct}} % better paid. Answer by {{date}}.",
+      "offer": "{{name}} (head of {{deptName}}) has another airline’s offer, {{pct}} % better paid. Answer by {{date}}.",
+      "stayed": "{{name}} (head of {{deptName}}) turned the other airline down and stays.",
+      "notice": "{{name}} (head of {{deptName}}) has resigned and leaves on {{date}}.",
+      "noticeTo": "{{name}} (head of {{deptName}}) leaves for {{to}} on {{date}}.",
+      "retiring": "{{name}} (head of {{deptName}}) retires on {{date}}.",
+      "retired": "{{name}}, head of {{deptName}}, has retired.",
+      "star": "{{name}} (head of {{deptName}}) has grown: now {{stars}} stars.",
+      "settledIn": "{{name}} has settled in as head of {{deptName}}: {{stars}} stars again.",
+      "promoted": "{{name}} is now {{chiefName}}.",
+      "moved": "{{name}} moved from {{fromDept}} to {{deptName}}."
     }
   },
   "newGame": {
@@ -890,7 +904,13 @@
     "noBudget": "There is no budget to decide right now.",
     "warnedAlready": "This head has been warned already.",
     "warnNoReason": "There is no reason for a warning: the goal isn’t far away.",
-    "directionInvalid": "That direction isn’t possible here."
+    "directionInvalid": "That direction isn’t possible here.",
+    "requestUnknown": "That request has already been settled.",
+    "onNotice": "They are leaving already.",
+    "courseTooSoon": "One course a year is enough.",
+    "chiefNotReady": "The board takes three stars and a year in office.",
+    "chiefTaken": "Someone already holds that seat on the board.",
+    "departmentTaken": "That department has a head already."
   },
   "fleet": {
     "title": "Fleet",
@@ -2766,7 +2786,10 @@
       "budgetOpen_one": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} day left).",
       "budgetOpen_other": "Budget {{year}}: the heads’ goals wait for your approval ({{count}} days left).",
       "headBehind": "{{deptName}}: {{name}} is far behind the goal for the year.",
-      "objection": "{{deptName}}: {{name}} objects to your direction and waits for your word."
+      "objection": "{{deptName}}: {{name}} objects to your direction and waits for your word.",
+      "headRaise": "{{deptName}}: {{name}} asks for a raise ({{days}} days left to answer).",
+      "headOffer": "{{deptName}}: {{name}} has another airline’s offer ({{days}} days left to answer).",
+      "headLeaving": "{{deptName}}: {{name}} leaves in {{days}} days. Look for a successor."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5661,6 +5684,16 @@
         "name": "Direction",
         "short": "What you ask a department to pay more attention to, for example punctuality or fuller aircraft.",
         "real": "CEOs steer by priorities rather than single decisions: “punctuality first” or “growth before margin”. Each has a price, and good executives say so before they start."
+      },
+      "personality": {
+        "name": "Personality",
+        "short": "How a head of department decides (bold, careful, thorough) and what they are like to work with (loyal, ambitious, outspoken).",
+        "real": "Airlines choose executives for character as well as skill: a careful finance chief next to a bold network planner is a common mix."
+      },
+      "chiefOfficer": {
+        "name": "Chief officer (CCO, COO, CFO)",
+        "short": "A member of the executive board who leads several departments: commercial, operations or finance.",
+        "real": "Most airlines have a CEO plus a chief commercial, operating and financial officer. Often a head of department moves up."
       }
     },
     "screen": {
@@ -5700,7 +5733,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the inbox: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]].",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6864,7 +6897,7 @@
       "order": "factory airbus boeing delivery future options",
       "maintenance": "checks hangar repair technical A-check C-check",
       "crews": "pilots cabin crew hire training union strike wages salaries standby",
-      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning direction priorities strategy",
+      "management": "managers proposals inbox delegation hire staff meeting goals budget targets bonus warning direction priorities strategy raise salary personality career promotion course retirement",
       "livery": "paint colours tail logo design",
       "business": "low-cost network leisure regional levers bags fees strategy",
       "cabins": "seats layout business class economy refit seat map",
@@ -7449,7 +7482,10 @@
       "crewsShort_one": "Crews are already short in one place.",
       "idle_one": "One aircraft has no work.",
       "losers_one": "One route loses money.",
-      "tooSoon_one": "We only changed course a week ago; that hasn’t had time to work."
+      "tooSoon_one": "We only changed course a week ago; that hasn’t had time to work.",
+      "myWay": "That’s how I would run it anyway.",
+      "tooRisky": "That is too risky for my taste.",
+      "tooTimid": "That is too timid for my taste."
     },
     "suggest": "I’d rather do this: {{name}}.",
     "asked": "You asked for: {{name}}.",
@@ -7493,6 +7529,115 @@
       "crewPerHour": "crew cost per flight hour",
       "disruption": "disruption costs (share of revenue)",
       "cashMonths": "months of costs in cash"
+    }
+  },
+  "career": {
+    "title": "The person",
+    "requests": "Your heads have a request",
+    "unknown": "What they are like to work with shows after about half a year.",
+    "asks": "Has a request",
+    "leavesOn": "Leaves {{date}}",
+    "returning": "Worked here before",
+    "style": {
+      "bold": {
+        "name": "Bold",
+        "does": "Likes growth and risk. Promises a little more than comes true."
+      },
+      "careful": {
+        "name": "Careful",
+        "does": "Avoids risk and saves. Promises a little less than comes true."
+      },
+      "thorough": {
+        "name": "Thorough",
+        "does": "Estimates about a fifth more accurately, but brings one option fewer."
+      },
+      "balanced": {
+        "name": "Balanced",
+        "does": "No strong leaning either way."
+      }
+    },
+    "attitude": {
+      "loyal": {
+        "name": "Loyal",
+        "does": "Rarely leaves, seldom asks for more money, and seldom objects."
+      },
+      "ambitious": {
+        "name": "Ambitious",
+        "does": "Learns faster and offers higher goals, but wants more pay and a promotion, or leaves."
+      },
+      "outspoken": {
+        "name": "Outspoken",
+        "does": "Says every doubt and objects sooner. If you insist, they get on with it without a grudge."
+      },
+      "easygoing": {
+        "name": "Easygoing",
+        "does": "No special wishes, no trouble."
+      }
+    },
+    "chief": {
+      "commercial": "Chief Commercial Officer",
+      "operations": "Chief Operating Officer",
+      "finance": "Chief Financial Officer"
+    },
+    "asksRaise": "asks for a raise from {{now}} to {{pay}} a year (+{{pct}} %).",
+    "hasOfferFrom": "has an offer from {{from}}: {{pay}} a year (+{{pct}} %).",
+    "hasOffer": "has an offer from another airline: {{pay}} a year (+{{pct}} %).",
+    "answer": {
+      "raise": {
+        "agree": "Agree",
+        "half": "Offer {{pay}}",
+        "refuse": "Say no"
+      },
+      "offer": {
+        "agree": "Match it",
+        "half": "Offer {{pay}}",
+        "refuse": "Let them go"
+      }
+    },
+    "answerNote": {
+      "raise": "Someone who hears no is dissatisfied for a year and much more likely to leave. No answer by {{date}} counts as a no.",
+      "offer": "Matching usually keeps them, meeting halfway about every second time. If they leave, they work three more months. No answer by {{date}} counts as a no."
+    },
+    "retires": "{{name}} retires on {{date}}. Look for a successor; hiring one now costs no severance.",
+    "leavesTo": "{{name}} leaves for {{to}} on {{date}}. Look for a successor; hiring one now costs no severance.",
+    "leaves": "{{name}} leaves on {{date}}. Look for a successor; hiring one now costs no severance.",
+    "sour": "{{name}} is dissatisfied: a little less careful and more likely to leave, for up to a year.",
+    "isChief": "{{chief}}: also leads {{area}}. From 3 stars, colleagues there judge better.",
+    "train": "Management course ({{cost}})",
+    "trained": "Course taken {{date}}",
+    "trainNote": "A course doubles the chance to gain a star at the next yearly review and shows appreciation.",
+    "promote": "Promote to {{chief}}",
+    "promoteNote": "On the board they earn 30 % more, rarely leave, and help the other heads in their area judge better.",
+    "promoteNot": {
+      "chiefNotReady": "The board takes three stars and a year in office.",
+      "chiefTaken": "There already is a {{chief}}."
+    },
+    "passedOver": "{{names}} would feel passed over.",
+    "move": "Move",
+    "moveTo": "Move to an empty department …",
+    "moveNote": "One star less for the first year.",
+    "former": "Former heads",
+    "event": {
+      "hired": "Joined",
+      "star": "Now {{stars}} stars",
+      "raiseNo": "Raise refused",
+      "stayed": "Turned down another airline (+{{pct}} %)",
+      "notice": "Handed in their notice",
+      "noticeTo": "Handed in their notice, going to {{toName}}",
+      "retiring": "Announced retirement",
+      "trained": "Management course",
+      "promoted": "Promoted to {{chiefName}}",
+      "passedOver": "Passed over for {{name}}",
+      "moved": "Moved from {{fromName}} to {{toName}}",
+      "raise": "Raise of {{pct}} %"
+    },
+    "why": {
+      "offer": "left for another airline",
+      "offerTo": "left for {{to}}",
+      "resigned": "resigned",
+      "resignedTo": "left for {{to}}",
+      "retired": "retired",
+      "letGo": "let go"
     }
   }
 }

@@ -469,6 +469,20 @@
       "helped": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Es hat geholfen (Management → {{dept}}).",
       "little": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Bisher hat sich wenig geändert.",
       "hurt": "{{dept}}: ein Quartal mit der Richtung „{{name}}“: Die Zahl wurde schlechter. Sieh es dir an (Management → {{dept}})."
+    },
+    "head": {
+      "asksRaise": "{{name}} (Leitung {{deptName}}) möchte {{pct}} % mehr Gehalt. Antworte bis {{date}}.",
+      "offerFrom": "{{name}} (Leitung {{deptName}}) hat ein um {{pct}} % besser bezahltes Angebot von {{from}}. Antworte bis {{date}}.",
+      "offer": "{{name}} (Leitung {{deptName}}) hat ein um {{pct}} % besser bezahltes Angebot einer anderen Airline. Antworte bis {{date}}.",
+      "stayed": "{{name}} (Leitung {{deptName}}) hat der anderen Airline abgesagt und bleibt.",
+      "notice": "{{name}} (Leitung {{deptName}}) hat gekündigt und geht am {{date}}.",
+      "noticeTo": "{{name}} (Leitung {{deptName}}) wechselt am {{date}} zu {{to}}.",
+      "retiring": "{{name}} (Leitung {{deptName}}) geht am {{date}} in Pension.",
+      "retired": "{{name}}, Leitung {{deptName}}, ist in Pension gegangen.",
+      "star": "{{name}} (Leitung {{deptName}}) hat dazugelernt: jetzt {{stars}} Sterne.",
+      "settledIn": "{{name}} hat sich in der Leitung {{deptName}} eingearbeitet: wieder {{stars}} Sterne.",
+      "promoted": "{{name}}: {{chiefName}}.",
+      "moved": "{{name}} ist von {{fromDept}} zu {{deptName}} gewechselt."
     }
   },
   "newGame": {
@@ -890,7 +904,13 @@
     "noBudget": "Im Moment gibt es kein Budget zu entscheiden.",
     "warnedAlready": "Diese Leitung ist bereits verwarnt.",
     "warnNoReason": "Es gibt keinen Grund für eine Verwarnung: Das Ziel ist nicht weit weg.",
-    "directionInvalid": "Diese Richtung ist hier nicht möglich."
+    "directionInvalid": "Diese Richtung ist hier nicht möglich.",
+    "requestUnknown": "Dieses Anliegen ist schon erledigt.",
+    "onNotice": "Diese Person geht ohnehin schon.",
+    "courseTooSoon": "Ein Kurs im Jahr reicht.",
+    "chiefNotReady": "Für den Vorstand braucht es drei Sterne und ein Jahr im Amt.",
+    "chiefTaken": "Dieser Vorstandsposten ist schon besetzt.",
+    "departmentTaken": "Dieser Bereich hat schon eine Leitung."
   },
   "fleet": {
     "title": "Flotte",
@@ -2766,7 +2786,10 @@
       "budgetOpen_one": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tag).",
       "budgetOpen_other": "Budget {{year}}: Die Ziele der Bereiche warten auf deine Genehmigung (noch {{count}} Tage).",
       "headBehind": "{{deptName}}: {{name}} liegt weit hinter dem Jahresziel.",
-      "objection": "{{deptName}}: {{name}} widerspricht deiner Richtung und wartet auf dein Wort."
+      "objection": "{{deptName}}: {{name}} widerspricht deiner Richtung und wartet auf dein Wort.",
+      "headRaise": "{{deptName}}: {{name}} möchte mehr Gehalt (noch {{days}} Tage für die Antwort).",
+      "headOffer": "{{deptName}}: {{name}} hat ein Angebot einer anderen Airline (noch {{days}} Tage für die Antwort).",
+      "headLeaving": "{{deptName}}: {{name}} geht in {{days}} Tagen. Such eine Nachfolge."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5661,6 +5684,16 @@
         "name": "Richtung",
         "short": "Worauf ein Bereich mehr achten soll, zum Beispiel auf Pünktlichkeit oder vollere Flugzeuge.",
         "real": "Airline-Chefs führen über Prioritäten statt über einzelne Entscheidungen: „Pünktlichkeit zuerst“ oder „Wachstum vor Marge“. Jede hat ihren Preis, und gute Führungskräfte sagen das vorher."
+      },
+      "personality": {
+        "name": "Persönlichkeit",
+        "short": "Wie eine Bereichsleitung entscheidet (mutig, vorsichtig, gründlich) und wie die Zusammenarbeit ist (loyal, ehrgeizig, direkt).",
+        "real": "Airlines wählen Führungskräfte auch nach Charakter: ein vorsichtiger Finanzchef neben einer mutigen Netzplanung ist eine häufige Mischung."
+      },
+      "chiefOfficer": {
+        "name": "Vorstand (CCO, COO, CFO)",
+        "short": "Ein Mitglied des Vorstands, das mehrere Bereiche leitet: Vertrieb und Netz, Betrieb oder Finanzen.",
+        "real": "Die meisten Airlines haben neben dem CEO je einen Vorstand für Vertrieb, Betrieb und Finanzen. Oft steigt eine Bereichsleitung auf."
       }
     },
     "screen": {
@@ -5700,7 +5733,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter dem Posteingang: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6864,7 +6897,7 @@
       "order": "Werk Airbus Boeing Lieferung Zukunft Optionen",
       "maintenance": "Technik Checks Hangar Reparatur A-Check C-Check",
       "crews": "Piloten Kabinenpersonal einstellen Training Gewerkschaft Streik Gehälter Lohn Bereitschaft",
-      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung Richtung Prioritäten Strategie",
+      "management": "Manager Vorschläge Delegieren einstellen Personal Sitzung Ziele Budget Bonus Verwarnung Richtung Prioritäten Strategie Gehalt Gehaltserhöhung Persönlichkeit Karriere Beförderung Kurs Pension Vorstand",
       "livery": "Farben Bemalung Leitwerk Logo Design",
       "business": "Billigflieger Netzwerk Ferien Regional Hebel Gepäck Gebühren Strategie",
       "cabins": "Sitze Bestuhlung Business Class Economy Umbau Sitzplan",
@@ -7449,7 +7482,10 @@
       "crewsShort_one": "An einer Stelle fehlen schon jetzt Crews.",
       "idle_one": "Ein Flugzeug hat nichts zu tun.",
       "losers_one": "Eine Strecke macht Verlust.",
-      "tooSoon_one": "Wir haben erst vor einer Woche den Kurs geändert; das konnte noch nicht wirken."
+      "tooSoon_one": "Wir haben erst vor einer Woche den Kurs geändert; das konnte noch nicht wirken.",
+      "myWay": "So würde ich es ohnehin machen.",
+      "tooRisky": "Das ist mir zu riskant.",
+      "tooTimid": "Das ist mir zu zaghaft."
     },
     "suggest": "Ich würde lieber das machen: {{name}}.",
     "asked": "Dein Wunsch: {{name}}.",
@@ -7493,6 +7529,115 @@
       "crewPerHour": "Crewkosten pro Flugstunde",
       "disruption": "Kosten durch Störungen (Anteil am Umsatz)",
       "cashMonths": "Monate Kosten in der Kasse"
+    }
+  },
+  "career": {
+    "title": "Die Person",
+    "requests": "Deine Leitungen haben ein Anliegen",
+    "unknown": "Wie die Zusammenarbeit ist, zeigt sich nach etwa einem halben Jahr.",
+    "asks": "Hat ein Anliegen",
+    "leavesOn": "Geht am {{date}}",
+    "returning": "War schon mal hier",
+    "style": {
+      "bold": {
+        "name": "Mutig",
+        "does": "Mag Wachstum und Risiko. Verspricht etwas mehr, als eintrifft."
+      },
+      "careful": {
+        "name": "Vorsichtig",
+        "does": "Meidet Risiken und spart. Verspricht etwas weniger, als eintrifft."
+      },
+      "thorough": {
+        "name": "Gründlich",
+        "does": "Schätzt rund ein Fünftel genauer, bringt aber eine Option weniger."
+      },
+      "balanced": {
+        "name": "Ausgewogen",
+        "does": "Keine starke Neigung in eine Richtung."
+      }
+    },
+    "attitude": {
+      "loyal": {
+        "name": "Loyal",
+        "does": "Geht selten, will selten mehr Geld und widerspricht selten."
+      },
+      "ambitious": {
+        "name": "Ehrgeizig",
+        "does": "Lernt schneller und bietet höhere Ziele an, will aber mehr Gehalt und eine Beförderung, sonst geht es woanders weiter."
+      },
+      "outspoken": {
+        "name": "Direkt",
+        "does": "Spricht jeden Zweifel aus und widerspricht eher. Bestehst du darauf, wird es ohne Groll umgesetzt."
+      },
+      "easygoing": {
+        "name": "Unkompliziert",
+        "does": "Keine besonderen Wünsche, kein Ärger."
+      }
+    },
+    "chief": {
+      "commercial": "Vorstand Vertrieb und Netz (CCO)",
+      "operations": "Vorstand Betrieb (COO)",
+      "finance": "Finanzvorstand (CFO)"
+    },
+    "asksRaise": "möchte statt {{now}} künftig {{pay}} im Jahr (+{{pct}} %).",
+    "hasOfferFrom": "hat ein Angebot von {{from}}: {{pay}} im Jahr (+{{pct}} %).",
+    "hasOffer": "hat ein Angebot einer anderen Airline: {{pay}} im Jahr (+{{pct}} %).",
+    "answer": {
+      "raise": {
+        "agree": "Zustimmen",
+        "half": "{{pay}} anbieten",
+        "refuse": "Ablehnen"
+      },
+      "offer": {
+        "agree": "Mithalten",
+        "half": "{{pay}} anbieten",
+        "refuse": "Ziehen lassen"
+      }
+    },
+    "answerNote": {
+      "raise": "Nach einem Nein ist man ein Jahr lang unzufrieden und geht viel eher. Keine Antwort bis {{date}} zählt als Nein.",
+      "offer": "Wer mithält, behält die Person meistens, mit einem Kompromiss etwa jedes zweite Mal. Wer geht, arbeitet noch drei Monate. Keine Antwort bis {{date}} zählt als Nein."
+    },
+    "retires": "{{name}} geht am {{date}} in Pension. Such eine Nachfolge; sie jetzt einzustellen kostet keine Abfindung.",
+    "leavesTo": "{{name}} wechselt am {{date}} zu {{to}}. Such eine Nachfolge; sie jetzt einzustellen kostet keine Abfindung.",
+    "leaves": "{{name}} geht am {{date}}. Such eine Nachfolge; sie jetzt einzustellen kostet keine Abfindung.",
+    "sour": "{{name}} ist unzufrieden: bis zu ein Jahr lang etwas weniger sorgfältig und eher bereit zu gehen.",
+    "isChief": "{{chief}}: leitet auch {{area}}. Ab 3 Sternen urteilen die anderen dort besser.",
+    "train": "Führungskurs ({{cost}})",
+    "trained": "Kurs gemacht am {{date}}",
+    "trainNote": "Ein Kurs verdoppelt die Chance auf einen Stern beim nächsten Jahresgespräch und zeigt Wertschätzung.",
+    "promote": "Befördern: {{chief}}",
+    "promoteNote": "Im Vorstand gibt es 30 % mehr Gehalt, man geht selten und hilft den anderen Leitungen des Bereichs, besser zu urteilen.",
+    "promoteNot": {
+      "chiefNotReady": "Für den Vorstand braucht es drei Sterne und ein Jahr im Amt.",
+      "chiefTaken": "Den Posten gibt es schon: {{chief}}."
+    },
+    "passedOver": "{{names}} würde sich übergangen fühlen.",
+    "move": "Versetzen",
+    "moveTo": "In einen freien Bereich versetzen …",
+    "moveNote": "Im ersten Jahr ein Stern weniger.",
+    "former": "Frühere Leitungen",
+    "event": {
+      "hired": "Eingestellt",
+      "star": "Jetzt {{stars}} Sterne",
+      "raiseNo": "Gehaltserhöhung abgelehnt",
+      "stayed": "Hat einer anderen Airline abgesagt (+{{pct}} %)",
+      "notice": "Hat gekündigt",
+      "noticeTo": "Hat gekündigt, geht zu {{toName}}",
+      "retiring": "Hat die Pensionierung angekündigt",
+      "trained": "Führungskurs",
+      "promoted": "Befördert: {{chiefName}}",
+      "passedOver": "Übergangen zugunsten von {{name}}",
+      "moved": "Von {{fromName}} zu {{toName}} gewechselt",
+      "raise": "Gehaltserhöhung um {{pct}} %"
+    },
+    "why": {
+      "offer": "zu einer anderen Airline",
+      "offerTo": "zu {{to}}",
+      "resigned": "hat gekündigt",
+      "resignedTo": "zu {{to}}",
+      "retired": "in Pension",
+      "letGo": "entlassen"
     }
   }
 }

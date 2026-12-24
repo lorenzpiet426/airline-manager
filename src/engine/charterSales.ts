@@ -156,7 +156,7 @@ export function charterReview(state: GameState, world: EngineWorld, airline: Air
       if (est <= 0) continue;
       // Told to win business: the chance counts more; told to look at the margin: the profit does (directions, 2026-12-24).
       const lean = leaning(airline, cargo ? 'cargo' : 'charter', 'volume') - leaning(airline, cargo ? 'cargo' : 'charter', 'margin');
-      if (lean < 0 && share < 1 + 0.02 * lean) continue;
+      if (lean < 0 && share < 1 - 0.12 * (1 + lean)) continue;
       const won = priceUsd * myTrust < rival.seen;
       const value = contractValueUsd({ ...t, priceUsd });
       ideas.push({

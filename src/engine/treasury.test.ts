@@ -35,6 +35,7 @@ function airline(start: number, revenue: number, costs: number, cashEur: number)
   for (let i = 12; i >= 1; i--) fin.months.push({ start: start - i * 30 * 1440, lines: { ...emptyPnl(), revenue, fuel: costs * 0.3, crew: costs * 0.2, overhead: costs * 0.5 }, routes: {} });
   ensureMgmt(state, world);
   const c = addCandidate(state, world, a, 'finance');
+  c.traits = { style: null, attitude: null };
   c.skill = 4;
   expect(applyCommand(state, world, { type: 'HireManager', airlineId: id, payload: { candidateId: c.id } }).ok).toBe(true);
   // Every decision waits for the OK here, so the proposals can be checked (within limits, repaying and hedging are the treasury's own).

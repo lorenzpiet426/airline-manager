@@ -2,6 +2,8 @@
 // from the airline's figures (agrees, has doubts, or objects), and the CEO insists, settles halfway or drops it. A
 // direction in force changes how the head decides (the reviews ask `leaning`); after a quarter the head reports whether
 // the figure it was about moved.
+import { TEMPER } from '../data/careers';
+import { temper, traitsOf } from './careers';
 import { AGAINST_GOAL, DIRECTION, DIRECTIONS, LEAN, WATCH, type Direction, type WatchKind } from '../data/directions';
 import { DEPARTMENTS, JUDGEMENT_NOISE, type Department } from '../data/managers';
 import { currentGoal } from './budget';
@@ -25,7 +27,9 @@ const WEEK = 7 * DAY;
 /** How far the department leans this way now (0 = not at all, 1 = convinced). */
 export function leaning(airline: Airline | undefined, dept: Department, to: Direction): number {
   const d = airline?.mgmt?.directions?.[dept];
-  return d && d.to === to && d.status !== 'objected' ? DIRECTION.strength[d.status] : 0;
+  // Without a direction the head's own temperament shows a little (2026-12-24).
+  if (!d || d.status === 'objected') return temper(airline?.mgmt?.heads[dept], dept, to);
+  return d.to === to ? DIRECTION.strength[d.status] : 0;
 }
 /** A factor or amount moved from its usual value towards the values of the two directions. */
 export const leant = (airline: Airline | undefined, dept: Department, usual: number, values: Partial<Record<Direction, number>>): number =>
@@ -233,6 +237,11 @@ export function reasonsFor(state: GameState, world: EngineWorld, airline: Airlin
       if (cash !== null && cash >= 8) add(-1, 'cashPlenty', { months: Math.round(cash * 10) / 10 });
       break;
   }
+  const style = traitsOf(headsOf(state, airline)[dept] ?? { id: '', traits: { style: null, attitude: null } }).style;
+  if (style === 'bold' || style === 'careful') {
+    if (TEMPER[style][dept] === to) add(-1, 'myWay');
+    else if (TEMPER[style === 'bold' ? 'careful' : 'bold'][dept] === to) add(1, style === 'bold' ? 'tooTimid' : 'tooRisky');
+  }
   if (AGAINST_GOAL.has(`${dept}|${to}`) && airline.mgmt?.heads[dept] && currentGoal(state, airline, dept)) add(1, 'againstGoal');
   const last = airline.mgmt?.directions?.[dept];
   if (last && last.status !== 'objected' && last.to !== to && state.time - last.since < DIRECTION.settleDays * DAY) add(1, 'tooSoon', { count: Math.max(1, Math.round((state.time - last.since) / WEEK)) });
@@ -245,12 +254,14 @@ export function answerTo(state: GameState, world: EngineWorld, airline: Airline,
   const all = reasonsFor(state, world, airline, dept, to);
   // A top head misses nothing; plain facts (weight 2) are overlooked half as often as the finer points.
   const skill = Math.min(5, Math.max(1, m?.skill ?? 3));
-  const blind = skill === 5 ? 0 : JUDGEMENT_NOISE[skill - 1]!;
+  // Outspoken people say everything they see and object sooner; loyal ones go along unless a lot speaks against it.
+  const attitude = m ? traitsOf(m).attitude : null;
+  const blind = skill === 5 || attitude === 'outspoken' ? 0 : JUDGEMENT_NOISE[skill - 1]!;
   const seen = all.filter((r, i) => r.weight < 0 || r.key === 'tooSoon' || r.key === 'againstGoal' || unit(`${state.seed}|direct|${m?.id}|${dept}|${to}|${Math.floor(state.time / (28 * DAY))}|${i}`) >= blind / Math.max(1, r.weight));
   const cons = seen.filter((r) => r.weight > 0).sort((a, b) => b.weight - a.weight);
   const pros = seen.filter((r) => r.weight < 0);
   const against = cons.reduce((n, r) => n + r.weight, 0) - pros.length * 0.5;
-  const stance = cons[0]?.weight === 2 || against >= 2 ? 'objects' : cons.length ? 'doubts' : 'agrees';
+  const stance = (cons[0]?.weight === 2 && attitude !== 'loyal') || against >= (attitude === 'loyal' ? 3 : attitude === 'outspoken' ? 1.5 : 2) ? 'objects' : cons.length ? 'doubts' : 'agrees';
   // Something better: the department's other direction that has more speaking for it than against.
   const better =
     stance === 'objects'
@@ -299,7 +310,8 @@ export function settleObjection(state: GameState, airline: Airline, dept: Depart
   if (how !== 'insist' && how !== 'halfway') return 'directionInvalid';
   start(state, airline, dept, { ...o, since: state.time, status: how === 'insist' ? 'insisted' : 'halfway' });
   const m = headsOf(state, airline)[dept];
-  if (m && how === 'insist') m.grudge = true;
+  // Outspoken people have said their piece and get on with it.
+  if (m && how === 'insist' && traitsOf(m).attitude !== 'outspoken') m.grudge = true;
   return null;
 }
 
