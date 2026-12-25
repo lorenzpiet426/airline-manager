@@ -13,6 +13,7 @@ import { buildFuelFactor } from '../data/upgrades';
 import { curfewAtTime } from '../data/curfews';
 import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
 import { getAircraftType, TURNAROUND_MIN, type AircraftCategory, type AircraftType } from '../data/aircraft';
+import { RECAPTURE } from '../data/specialDays';
 import { fuelUsdPerKg, INTO_PLANE_USD_PER_GAL, jetFuelSpot, KG_PER_GALLON } from '../data/fuel';
 import type { Conditions } from './worldEvents';
 import type { Airport } from '../data/types';
@@ -1531,6 +1532,58 @@ function nearestClass(cabin: readonly CabinSection[], wanted: CabinClass): Cabin
 
 const NEUTRAL_BRAND: Brand = { reputation: START_REPUTATION, awareness: 1 };
 
+/** A flight takes passengers from the airline's full ones up to this load. */
+const RECAPTURE_LOAD = 0.92;
+const RECAPTURE_MAX_MIN = 12 * 60;
+/**
+ * Travellers whose flight is full take another flight of the same airline that day (2026-12-25): RECAPTURE of them, fewer
+ * the further away it leaves, as far as it has seats in their class. Before, they were lost even with an empty flight an
+ * hour later: a taken-over Austrian turned away a fifth of its summer travellers and flew 70 % full. Connecting
+ * passengers stay on the flights that connect. The real airlines' own sums (ctx.exclude) were fitted without it.
+ */
+function recapture(timetable: readonly PlannedFlight[], demand: number[][][], transfer: readonly number[][][], business: number[][][]): void {
+  if (timetable.length < 3) return;
+  const seats = timetable.map((f) => CLASSES.map((c) => f.cabin.reduce((n, s) => n + (s.cls === c ? s.seats : 0), 0)));
+  for (const dir of [0, 1] as const) {
+    for (let day = 0; day < 7; day++) {
+      const today: number[] = [];
+      timetable.forEach((f, i) => { if (f.dir === dir && hasDay(f.days, day)) today.push(i); });
+      if (today.length < 2) continue;
+      for (const cls of CLASSES) {
+        const c = CLASS_INDEX[cls];
+        const k = CLASSES.indexOf(cls);
+        const room = today.map((i) => Math.max(0, RECAPTURE_LOAD * seats[i]![k]! - demand[i]![day]![c]!));
+        if (!room.some((r) => r > 0)) continue;
+        const gain = today.map(() => 0);
+        const gainBusiness = today.map(() => 0);
+        for (const i of today) {
+          const d = demand[i]![day]![c]!;
+          const n = seats[i]![k]!;
+          const over = n > 0 ? d - Math.min(carried(d, n), n) : 0;
+          if (over <= 0) continue;
+          const local = over * (1 - transfer[i]![day]![c]! / d);
+          const near = today.map((j) => (j === i ? 0 : Math.max(0, 1 - Math.abs(timetable[j]!.dep - timetable[i]!.dep) / RECAPTURE_MAX_MIN)));
+          const weight = near.map((x, j) => x * room[j]!);
+          const sum = weight.reduce((x, y) => x + y, 0);
+          if (sum <= 0) continue;
+          const moved = local * RECAPTURE * Math.max(...near.filter((_, j) => room[j]! > 0));
+          const share = business[i]![day]![c]! / Math.max(1e-9, d - transfer[i]![day]![c]!);
+          weight.forEach((w, j) => {
+            gain[j]! += (moved * w) / sum;
+            gainBusiness[j]! += (moved * share * w) / sum;
+          });
+        }
+        today.forEach((i, j) => {
+          if (gain[j]! <= 0) return;
+          const fits = Math.min(1, room[j]! / gain[j]!);
+          demand[i]![day]![c]! += gain[j]! * fits;
+          business[i]![day]![c]! += gainBusiness[j]! * fits;
+        });
+      }
+    }
+  }
+}
+
 /** Forecast of one week on a route (both directions), in USD, flight by flight and class by class. */
 export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: RoutePlan, date: Date, ctx: RouteContext = {}): RouteWeek {
   const m = market(world, from, to);
@@ -1817,6 +1870,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       }
     }
   }
+
+  if (!ctx.exclude && !ctx.charter) recapture(timetable, demand, transferDemand, businessDemand);
 
   // Passengers, revenue and costs flight by flight.
   const costs: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0, climate: 0 };

@@ -1218,11 +1218,17 @@ export function modelReview(state: GameState, world: EngineWorld, airline: Airli
     return pax > 0 ? transfer / pax : 0;
   })();
   const subsidiaryWay = active >= MODEL_SUBSIDIARY_FLEET || transferShare >= MODEL_SUBSIDIARY_TRANSFER;
+  const flies = new Set(Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').map((a) => getAircraftType(a.typeId).category));
+  const inGroup = (airline.equity?.holders ?? []).some((h) => h.kind === 'group' && h.shares * 2 > (airline.equity?.shares ?? 1));
   for (const model of MODELS) {
     if (model === current) continue;
     const lowFare = model === 'lowcost' || model === 'ultralowcost' || model === 'leisure';
     const asSubsidiary = lowFare && (subsidiaryWay || ownerRefuses(airline, model));
     if (!asSubsidiary && ownerRefuses(airline, model)) continue;
+    // A hub airline doesn't become a regional one (2026-12-25: Austrian, 73 aircraft with 777s, was advised to in a recession).
+    if (model === 'regional' && (subsidiaryWay || flies.has('widebody'))) continue;
+    // An airline of a group leaves low-cost flying to the group's own brand (Austrian: Eurowings).
+    if (asSubsidiary && inGroup) continue;
     if (asSubsidiary && airline.parentId) continue;
     const who = withModel(airline, model);
     const next = [1, 1.15, 0.85, 0.7].map((mult) => ({ mult, ...routesWith(who, mult) })).reduce((x, y) => (y.res > x.res ? y : x));

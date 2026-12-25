@@ -3250,3 +3250,25 @@ step up at the end of March never came: Bangkok stayed at 3 a week instead of 6,
 Start-ups in the same replay: Vienna low-cost +8, +5 %, New York network +10, +11 %. A surplus is modelled as: the busier season's hours fit on one aircraft less at 60 % (long haul), 50 %
 (narrow-body) or 45 % (regional) of the possible hours. After this replay one more rule was added (no aircraft bought while one of its size stands empty).
 Known: a newly leased 787 waited 12 weeks for work in one of the two worlds; Austrian's result depends strongly on the random world.
+
+## Austrian's losses (2026-12-25)
+
+Real Austrian: 2024 adjusted EBIT 76 m €, 14.6 m passengers, load factor 81.3 % (https://www.austrianairlines.ag/en/?p=9126); 2025 81 m € on 2,541 m € revenue, 15.0 m passengers, 81.6 %
+(https://www.austrianairlines.ag/en/?p=9503).
+
+Takeover on 1 December 2026, heads within limits, every proposal approved. Calm world = no events, fuel price fixed:
+
+| Calendar 2027 | Before | After |
+|---|---|---|
+| Calm, fuel US$ 2.30 | -5.9 %, 11.5 m passengers | +0.1 %, 12.0 m |
+| Calm, fuel US$ 3.30 | -2.5 %, 11.5 m | +3.0 %, 12.1 m |
+
+| Random worlds, after | 2027 | 2028 (11 months) |
+|---|---|---|
+| Seed 7 (recession from March 2028) | +0.6 % | -5.7 % |
+| Seed 11 (recession from November 2027, pandemic in Asia, fuel hedged before it got cheaper) | +6.4 % | -11.7 % (-15.2 % when it turned regional on its head's advice) |
+
+- July 2027, player's Austrian against the AI's with the same flights, per week: passengers 289,000 -> 315,000 (AI 372,000), connecting 81,000 -> 107,000, revenue 60.2 -> 65.7 m US$;
+  Newark 53 -> 81 % full, Chicago 54 -> 69 %. Connecting share over the year about 40-47 % (real about 46 %).
+- 83,000 of 391,000 travellers a week found their flight full; now some of them take another flight that day (modelled: 60 %, falling to none at 12 hours, up to 92 % full).
+- Known: load factor about 71 % (real 81.6 %) at fares above the real ones; cash after the two years 5 and 73 m €.

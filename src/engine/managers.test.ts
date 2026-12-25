@@ -15,7 +15,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { crewShortages, ensureCrew, hiringQuota } from './crews';
 import { createGame } from './game';
-import { addCandidate, managerWageOffer, propose, protectedRoute, reliabilityFactor, rivalsSettle, setDelegation, tryCommand } from './managers';
+import { addCandidate, managerWageOffer, propose, protectedRoute, reliabilityFactor, rivalsSettle, setDelegation, tryCommand, modelReview } from './managers';
 import { competitorsOn } from './economics';
 import { aircraftHours } from './schedule';
 import { schedule } from './core';
@@ -445,11 +445,17 @@ describe('managers (8.3)', () => {
     a().foundedAt = state.time - 60 * 7 * DAY;
     if (a().board) a().board!.since = a().foundedAt;
     hire(state, airlineId, 'network', 5);
+    // Owned by a group, it leaves low-cost flying to the group's own brand (2026-12-25).
+    const owned = structuredClone(state);
+    const o = owned.airlines[airlineId]!;
+    o.equity = { ...o.equity!, holders: [{ ...o.equity!.holders[0]!, kind: 'group', shares: o.equity!.shares }] };
+    modelReview(owned, world, o, o.mgmt!.heads.network!);
+    expect(JSON.stringify(o.mgmt!.proposals).includes('foundSubsidiary')).toBe(false);
     advance(state, world, simTime(2026, 6, 6));
     const p = a().mgmt!.proposals.find((x) => x.target === 'model');
     expect(p).toBeDefined();
     const opts = p!.options ?? [p!];
-    expect(opts.some((o) => o.kind === 'switchModel' && ['lowcost', 'ultralowcost', 'leisure'].includes(String(o.params.model)))).toBe(false);
+    expect(opts.some((o) => o.kind === 'switchModel' && ['lowcost', 'ultralowcost', 'leisure', 'regional'].includes(String(o.params.model)))).toBe(false);
     const subOpt = opts.find((o) => o.kind === 'foundSubsidiary');
     expect(subOpt).toBeDefined();
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, ...(p!.options ? { optionId: subOpt!.id } : {}) } }).ok).toBe(true);

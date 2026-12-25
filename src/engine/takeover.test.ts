@@ -14,13 +14,13 @@ import winterJson from '../data/generated/routes-eurostat-winter.json';
 import type { Airport, Country } from '../data/types';
 import { advance } from './advance';
 import { applyCommand } from './commands';
-import { aiRouteKey, competitorsOn } from './economics';
+import { aiRouteKey, competitorsOn, routeWeek, type PlannedFlight } from './economics';
 import { createGame, migrate } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { aircraftHours, pairsOfRoute, validateSpecs } from './schedule';
 import { freightersFit } from './cargoMgmt';
 import { retireReview, surplusOf, swapPackage } from './fleetPlanning';
-import { ensureMgmt } from './managers';
+import { ensureMgmt, routeOutlook } from './managers';
 import { applyPackage, seasonSchedule } from './networkPlanning';
 import { nextSeasonStart } from './slots';
 import { dayCount } from './timetable';
@@ -149,6 +149,36 @@ describe('taking over Austrian Airlines (6.2)', () => {
     expect(pax).toBeGreaterThan(600_000); // real: ≈ 1 m passengers in November
     expect(transfer / pax).toBeGreaterThan(0.25);
   }, slow(60_000));
+
+  it('carries the connecting passengers its real routes are known to have (2026-12-25)', () => {
+    const { state, id } = austrian(simTime(2027, 7, 11), worldW);
+    let pax = 0;
+    let transfer = 0;
+    for (const r of Object.values(state.routes)) {
+      if (r.airlineId !== id) continue;
+      const w = routeOutlook(state, worldW, r, 1, 1)?.week;
+      if (!w) continue;
+      pax += w.pax;
+      transfer += w.transferPax;
+      // Long-haul flights live from them: New York was half empty.
+      if (r.destinationId === 'KJFK') expect(w.pax / w.seats).toBeGreaterThan(0.7);
+    }
+    // Vienna Airport 2024: ≈ 46 % of Austrian's passengers change planes; the model was at 28 %.
+    expect(transfer / pax).toBeGreaterThan(0.32);
+    expect(transfer / pax).toBeLessThan(0.5);
+  }, slow(60_000));
+
+  it('travellers whose flight is full take another flight that day (2026-12-25)', () => {
+    const flight = (seats: number, dep: number): PlannedFlight => ({ dir: 0, days: 127, dep, type: getAircraftType('A320'), seats, cabin: [{ cls: 'Y', product: 'economy', pitch: 30, seats }], ageYears: 5 } as PlannedFlight);
+    const midday = (morning: number, own = false) => {
+      const flights = [flight(morning, 7 * 60), flight(180, 11 * 60), { ...flight(180, 18 * 60), dir: 1 as const }];
+      const plan = { type: getAircraftType('A320'), seats: 180, cabin: flights[1]!.cabin, frequency: 14, fareFactor: 1, ageYears: 5, rampUp: 1, flights };
+      return routeWeek(world, ap('LOWW'), ap('LSZH'), plan, new Date(Date.UTC(2027, 5, 15)), own ? { exclude: 'AUA' } : {}).byFlight[1]!.pax;
+    };
+    expect(midday(20)).toBeGreaterThan(midday(220) * 1.01);
+    // The real airlines' own sums stay as they were fitted.
+    expect(midday(20, true)).toBeCloseTo(midday(220, true), 5);
+  });
 
   it('group partners leave the player alone', () => {
     const { state, id } = austrian();

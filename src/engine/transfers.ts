@@ -247,6 +247,25 @@ function cityAirports(world: EngineWorld, e: Airport): string[] {
 const cityNonstop = (world: EngineWorld, E: Airport, D: Airport) =>
   cityAirports(world, E).some((a) => cityAirports(world, D).some((b) => nonstopExists(world, a, b)));
 
+const servedCache = new WeakMap<EngineWorld, Map<string, ReadonlySet<string>>>();
+const NOWHERE: ReadonlySet<string> = new Set();
+/**
+ * The airports a taken-over airline really serves from this hub (2026-12-25). Between two of them its connecting
+ * passengers follow the model fitted to the real airline: the same one that splits the measured passengers of its routes
+ * into local and connecting ones. With the strict rules there too, passengers counted out of the local market as
+ * connecting never appeared (Austrian: 21–28 % connecting instead of ≈ 46 %, a quarter fewer passengers than in reality).
+ */
+function reallyServed(world: EngineWorld, realId: string | undefined, hubId: string): ReadonlySet<string> {
+  const airline = realId ? world.realAirlines?.byId.get(realId) : undefined;
+  if (!airline || !connectsAt(airline, hubId)) return NOWHERE;
+  let cache = servedCache.get(world);
+  if (!cache) servedCache.set(world, (cache = new Map()));
+  const key = `${realId}@${hubId}`;
+  let set = cache.get(key);
+  if (!set) cache.set(key, (set = new Set(realHubLegs(world, airline, hubId).keys())));
+  return set;
+}
+
 interface PairData {
   /** Travellers per week in each direction who would connect at this hub if it were the only one. */
   flow: number;
@@ -522,8 +541,12 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
   // Only the pairs through the new route (the whole table would be rebuilt for every destination tried).
   const index = hubsServing(world);
   const selfTag = `${airline.realId ?? airlineId}@${station}`;
+  const served = reallyServed(world, airline.realId, station);
   const others = new Map<string, Map<string, number>>();
-  const otherHubsOf = (e: Airport) => others.get(e.id) ?? others.set(e.id, otherHubsAt(world, index, e, selfTag, true)).get(e.id)!;
+  const otherHubsOf = (e: Airport, strict: boolean) => {
+    const k = `${strict ? 's' : ''}${e.id}`;
+    return others.get(k) ?? others.set(k, otherHubsAt(world, index, e, selfTag, strict)).get(k)!;
+  };
   const dD = Math.max(50, distanceKm(D, H));
   const fare = marketFareUsd(world, H, D, fareRef, 2.2);
   // The feeder flights' seats for connecting passengers (TRANSFER_SEAT_SHARE): a new destination gets its share of them.
@@ -543,8 +566,9 @@ export function plannedTransfers(world: EngineWorld, state: GameState, airlineId
     const E = world.airportById.get(id);
     if (!E || E.id === station || E.id === destination) return;
     const dE = Math.max(50, distanceKm(E, H));
-    const map = new Map([[E.id, otherHubsOf(E)], [D.id, otherHubsOf(D)]]);
-    const pair = pairData(world, selfTag, E, D, dE, dD, map, true);
+    const strict = !(served.has(E.id) && served.has(D.id));
+    const map = new Map([[E.id, otherHubsOf(E, strict)], [D.id, otherHubsOf(D, strict)]]);
+    const pair = pairData(world, selfTag, E, D, dE, dD, map, strict);
     if (!pair) return;
     const mine = pair.detour * connectivity(Math.min(theirs, weekly));
     const wanted = (pair.flow * mine) / (mine + pair.others);
@@ -796,6 +820,12 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     const all = [...dests, ...feeders];
     const toHub = new Map(all.map((e) => [e.id, Math.max(50, distanceKm(e, H))]));
     const otherHubs = new Map(all.map((e) => [e.id, otherHubsAt(world, index, e, selfTag, true)]));
+    const served = reallyServed(world, parent?.realId, hubId);
+    const servedHubs = new Map(all.filter((e) => served.has(e.id)).map((e) => [e.id, otherHubsAt(world, index, e, selfTag, false)]));
+    const pairOf = (E: Airport, D: Airport) => {
+      const fitted = served.has(E.id) && served.has(D.id);
+      return pairData(world, selfTag, E, D, toHub.get(E.id)!, toHub.get(D.id)!, fitted ? servedHubs : otherHubs, !fitted);
+    };
     const legFare = new Map(dests.map((e) => [e.id, marketFareUsd(world, H, e, fareRef, 2.2)]));
     // Departures per destination in order of their minute of the week (ties kept in timetable order).
     const byTime = new Map([...flights.out].map(([id, list]) => [id, [...list].sort((x, y) => x.at - y.at)]));
@@ -806,7 +836,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
         if (D.id === E.id) continue;
         const departures = flights.out.get(D.id) ?? [];
         if (!arrivals.length || !departures.length) continue;
-        const pair = pairData(world, selfTag, E, D, toHub.get(E.id)!, toHub.get(D.id)!, otherHubs, true);
+        const pair = pairOf(E, D);
         if (!pair) continue;
         const km = distanceKm(E, D);
         // Each arrival from E with its best departure to D: the first one it can make (a connection's quality only
@@ -851,7 +881,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
       for (const F of feeders) {
         const dF = toHub.get(F.id)!;
         const dE = toHub.get(E.id)!;
-        const pair = pairData(world, selfTag, F, E, dF, dE, otherHubs, true);
+        const pair = pairOf(F, E);
         if (!pair) continue;
         const weeklyE = (flights.out.get(E.id)?.length ?? 0);
         const mine = pair.detour * connectivity(Math.min(feed.get(F.id)!, weeklyE));

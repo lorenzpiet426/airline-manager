@@ -747,6 +747,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-25 | **Play-test fixes**: a margin below its goal shrinks what punctuality and cash count for at the board, and counts up to double (state owners as before); airlines with 10+ aircraft add aircraft only after a profitable year; a replacement of another type waits up to 3 months for its crews while the old aircraft flies on; idle owned aircraft cost interest and parking, so they are sold; codeshares: none for low-cost airlines, one per five routes for others | Owner: "Start play-test". 19 airlines (17 flew; no plan at São Paulo and Johannesburg): a leisure start-up losing 22 % had the board's full trust, Austrian cancelled flights for weeks for want of CRJ and A330 crews, every start-up had 11 partners |
 | 2026-12-25 | **Realism and playability round**: one-class cabins on short-haul aircraft of low-cost and leisure airlines, business class always at network airlines; established airlines (20+ routes older than a year) open ≈ 7 % new destinations a year and give up at most 4 %, never a partner's hub; one airport per city for network airlines; Austrian's 17 new Airbuses replace Embraers and old Airbuses one for one; fleets renewed within their families; crews for another company's freighters (CMI) only from 10 aircraft; start-up investors want more once the airline earns more; "Destinations worth a look" in the route planner; fewer repeated messages; real city names of airports | Owner: "I want more that maybe doesnt fit real life to be fixed or playability"; found in the play-test logs and by playing a new game by hand; details chosen by Claude |
 | 2026-12-25 | **Work for every aircraft**: a season's schedule goes ahead without the flights that no longer fit (before, one clash threw all of it away); an aircraft without a paying new destination adds flights on own full routes (long haul 2, 3 or 7 a week, after crews, over the year); from May to November an airline with more aircraft than work hands the oldest one's flights to the others and sells it; no aircraft is bought or replaced while one of its size stands empty or the size has a surplus | Owner: "Yes, fix that" (two of Austrian's 777s stood idle for about 45 weeks in two years); details chosen by Claude |
+| 2026-12-25 | **Austrian's losses**: between airports the real airline serves, a takeover's connecting passengers follow the model fitted to that airline (the strict one only for new destinations); travellers whose flight is full take another own flight that day (60 %, fewer the further away); hub airlines aren't advised to turn regional, group airlines leave low-cost brands to the group | Owner: "Yes, check losses". Even without any crisis Austrian lost 6 % a year (real +3 %): a quarter fewer passengers than in reality; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2106,6 +2107,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-25 — Session 183 (Austrian's losses) ✅
+- Probe `src/probe/loss.probe.test.ts` (scratchpad): the player's Austrian next to the AI's, route by route; play-test with `CALM=<fuel price>` (no events, fixed fuel): **use a calm world to
+  tell model errors from bad luck**.
+- transfers.ts `reallyServed`: `strict` is off between two airports in the real airline's network at that hub (`playerConnections`, `plannedTransfers`). The measured
+  passengers of a route are split into local + connecting with the fitted model, so the strict one there lost passengers.
+- economics.ts `recapture` (`RECAPTURE` from specialDays.ts, `RECAPTURE_LOAD`), not in the real airlines' own sums (`ctx.exclude`).
+- managers.ts `modelReview`: no 'regional' for hub airlines or ones with wide-bodies, no subsidiary when a group owns the airline.
+- Tried and dropped: a finer time grid and another placing order in the takeover timetable (tidier, but no more passengers). In July seven of nine daily Zurich flights still leave between 20:25 and 21:15.
+- Tests in takeover.test.ts, managers.test.ts; numbers in DATA_SOURCES "Austrian's losses". Open: load factor 71 % (real 81.6 %), cash nearly gone after two years with a recession.
 
 ### 2026-12-25 — Session 182 (idle long-haul aircraft) ✅
 - Root cause: the summer schedule (`seasonSchedule`, 40 routes in one package) failed as a whole when a route approved before it clashed with one flight, and
