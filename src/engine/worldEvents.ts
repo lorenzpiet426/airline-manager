@@ -581,3 +581,22 @@ function announce(state: GameState, world: EngineWorld, e: WorldEvent): void {
     if (touched) postMessage(state, { airlineId: airline.id, kind: 'eventAffects', level: 'caution', params });
   }
 }
+
+const fuelRatios = new WeakMap<GameState, { at: SimTime; v: number }>();
+/** Jet fuel now against its average over the last year (cached per moment). */
+export function fuelRatio(state: GameState, world: EngineWorld): number {
+  const hit = fuelRatios.get(state);
+  if (hit?.at === state.time) return hit.v;
+  // (The simulated price isn't kept week by week in the conditions: its own history is.)
+  const past = state.world?.fuelHistory?.slice(-52).map((x) => (Array.isArray(x) ? x[1] : x)) as number[] | undefined;
+  let avg: number;
+  if (past && past.length >= 26) avg = past.reduce((n, x) => n + x, 0) / past.length;
+  else {
+    let sum = 0;
+    for (let w = 4; w <= 52; w += 4) sum += conditionsOf(state, world, state.time - w * 7 * DAY).fuelSpot;
+    avg = sum / 13;
+  }
+  const v = avg > 0 ? conditionsOf(state, world).fuelSpot / avg : 1;
+  fuelRatios.set(state, { at: state.time, v });
+  return v;
+}

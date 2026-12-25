@@ -750,6 +750,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-25 | **Austrian's losses**: between airports the real airline serves, a takeover's connecting passengers follow the model fitted to that airline (the strict one only for new destinations); travellers whose flight is full take another own flight that day (60 %, fewer the further away); hub airlines aren't advised to turn regional, group airlines leave low-cost brands to the group | Owner: "Yes, check losses". Even without any crisis Austrian lost 6 % a year (real +3 %): a quarter fewer passengers than in reality; details chosen by Claude |
 | 2026-12-25 | **Crisis plan**: when travellers on the airline's own routes fall 5 % below normal, fuel gets a quarter dearer than its yearly average or half a year of losses eats the cash, the heads warn; when it hurts they bring one joint plan with three options (careful / firm / drastic: weakest flights rest and their aircraft are parked, hiring stops, leave or short-time work, new aircraft later, money from the owners); when travellers come back they propose bringing aircraft and flights back, then ending the plan; for every airline, always the CEO's decision | Owner: "Yes, crisis plan" (after Austrian lost 12 % in a recession year without anybody reacting); details chosen by Claude after 2001, 2009 and 2020 |
 | 2026-12-25 | **Rivals cut flights in a slump**: every other airline's flights on a route follow the travellers there some weeks to months late (in a collapse within weeks), down and up again; low-cost airlines cut half as much in mild recessions, as much as the others in a collapse; while cutting they open no routes and add no flights | Owner: "Yes, build it"; before, rivals flew their full schedule through a pandemic and the player's planes were 45 % full (real 2020: 65 %); details chosen by Claude after 2009 and 2020 |
+| 2026-12-26 | **Airlines fail, more often in a crisis**: about 2 % a year normally, twice as many in a recession or fuel shock; big ones go into court protection, shrink and fly on; when travel collapses rich countries save most of theirs (poor ones few); rivals take over most of a closed airline's flights within a year, its slots come free, codeshares end, shares become worthless; only after October 2026 (earlier: real closing days) | Owner: "Yes, build it"; before, no real airline ever closed; details chosen by Claude after 2001, 2008 and 2020 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2109,6 +2110,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-26 — Session 186 (airlines fail, more often in a crisis) ✅
+- `src/data/rivalFailures.ts` (numbers), `src/engine/rivalFailures.ts` (`failureReview` once a month per airline from ai.ts `reviewAirline`, `finances`, `inTrouble`, `refill`,
+  `startupStrain`). State `AiAirlineState.strain/court/cut/safeUntil/aided/refilled`; no save version change. Chances from stable hashes. `fuelRatio` moved to worldEvents.ts.
+- `competitorsOn`: flights cut in court, and a closed airline's flights handed to the others on its routes. slots.ts `aiExtraMovements(state, world, airport)` frees its slots.
+  **A check for "does this rival fly?" must look at `status === 'active'`; an airline in court is active.** Protected: airlines the player controls and the own group's.
+- Startups fail more and are founded less in bad times. Stakes: `stakeDiluted` (court −90 %, closed worthless).
+- UI: Airlines page (finances solid / strained / in danger, court, state aid), Ops → World "Airlines in trouble", messages `aiCourt`, `aiCourtOut`, `aiRescued`, glossary
+  `courtProtection`. Test `rivalFailures.test.ts` (quick tests). Numbers in DATA_SOURCES "Airlines that fail".
 
 ### 2026-12-25 — Session 185 (rivals cut flights in a slump) ✅
 - `src/data/rivalCuts.ts` (numbers), `Conditions.capacity(a, b, model)` in worldEvents.ts: worked out from the demand of the last months, so nothing is in the save and it

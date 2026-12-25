@@ -78,6 +78,7 @@ export const TERMS: Record<string, TermGroup> = {
   dripPricing: 'sales',
   ffp: 'sales',
   codeshare: 'sales',
+  courtProtection: 'company',
   alliance: 'sales',
   charter: 'sales',
   belly: 'sales',

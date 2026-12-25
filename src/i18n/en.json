@@ -517,7 +517,17 @@
     "ordersDeferred_one": "Delivery of {{count}} aircraft put off by a year, now {{date}}.",
     "ordersDeferred_other": "Deliveries of {{count}} aircraft put off by a year, the first now {{date}}.",
     "rivalsCut": "Other airlines are cutting flights: on your routes they now fly {{value}} % less than usual.",
-    "rivalsBack": "Other airlines fly their normal schedules again on your routes."
+    "rivalsBack": "Other airlines fly their normal schedules again on your routes.",
+    "aiCourt": "{{airline}} has run out of money and is in court protection from its creditors: it flies on with about {{percent}} % fewer flights and fewer aircraft.",
+    "aiCourtOut": "{{airline}} leaves court protection: its debts are cut, and its flights come back bit by bit.",
+    "aiRescued": "{{airline}} ran out of money and was saved by the state ({{country}}).",
+    "aiShared_one": "It flies {{count}} of your routes.",
+    "aiShared_other": "It flies {{count}} of your routes.",
+    "aiSharedGone_one": "It flew {{count}} of your routes: its travellers are looking for other flights, but the others there will add some within a year.",
+    "aiSharedGone_other": "It flew {{count}} of your routes: its travellers are looking for other flights, but the others there will add some within a year.",
+    "aiPartner": "It is one of your partners, so expect fewer connecting passengers from it.",
+    "stakeWorthless": "{{company}} has closed: your shares are worthless.",
+    "stakeDiluted": "{{company}} is in court protection: its creditors get new shares, and your stake shrinks by {{percent}} %."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1327,7 +1337,18 @@
       "from": "from {{year}}",
       "note": "Solid bar: flying now; striped: on order. Fleet and orders of October 2026 are real (Wikipedia; build years partly estimated). Deliveries, retirements and later orders are modelled for your game."
     },
-    "cutting": "Fewer people travel: this airline now flies about {{percent}} % of its normal flights."
+    "cutting": "Fewer people travel: this airline now flies about {{percent}} % of its normal flights.",
+    "statusCourt": "court protection",
+    "court": "In court protection from its creditors since {{from}}: it keeps flying, but gave up aircraft and flights.",
+    "aided": "Saved by the state on {{date}}.",
+    "cuttingCourt": "This airline now flies about {{percent}} % of its normal flights.",
+    "finances": "Finances",
+    "finance": {
+      "solid": "solid",
+      "strained": "strained",
+      "danger": "in danger"
+    },
+    "fleetGone": "Its aircraft went back to the lessors and banks."
   },
   "sources": {
     "title": "Data sources",
@@ -3376,7 +3397,17 @@
     "trafficToday": "Air travel compared with today",
     "trafficTodayHint": "How many people flew then, compared with 2024 (from each country's population and wealth, calibrated on the World Bank's passenger figures). Markets and your competitors' flights are this much smaller.",
     "rivals": "Other airlines on your routes",
-    "rivalsHint": "Their flights compared with normal times. In a slump they cut flights weeks to months after travellers stay away (in a pandemic faster), low-cost airlines less than others, and bring them back just as late."
+    "rivalsHint": "Their flights compared with normal times. In a slump they cut flights weeks to months after travellers stay away (in a pandemic faster), low-cost airlines less than others, and bring them back just as late.",
+    "trouble": {
+      "title": "Airlines in trouble (last twelve months)",
+      "count": "{{closed}} closed · {{court}} in court protection · {{rescued}} saved by the state",
+      "closed": "closed",
+      "court": "in court protection",
+      "rescued": "saved by the state",
+      "shared_one": "on {{count}} of your routes",
+      "shared_other": "on {{count}} of your routes",
+      "hint": "In a normal year about 2 % of airlines close, mostly small ones; in a recession or a fuel shock about twice as many. Big airlines usually shrink under court protection and fly on, and when travel collapses rich countries save most of theirs."
+    }
   },
   "history": {
     "title": "World history",
@@ -5910,6 +5941,11 @@
         "name": "Short-time work",
         "short": "Staff work and earn less for a while instead of losing their jobs.",
         "real": "In Austria and Germany the state pays most of the wages lost (Kurzarbeit). Airlines used it widely in 2009 and 2020 to keep trained crews. In the US, airlines send crews on furlough: unpaid, with the right to come back."
+      },
+      "courtProtection": {
+        "name": "Court protection (Chapter 11)",
+        "short": "A court shields an airline that has run out of money from its creditors: it keeps flying while it cuts debts, gives up aircraft and renegotiates contracts.",
+        "real": "Delta, United and American all went through it after 2001, LATAM, Avianca and Aeroméxico in 2020–22. The old shareholders usually lose nearly everything; the creditors own the airline afterwards."
       }
     },
     "screen": {

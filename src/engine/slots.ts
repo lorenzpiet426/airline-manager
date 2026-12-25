@@ -73,7 +73,7 @@ const DAY_HOURS_OF_WEEK = 17 * 7;
  * the game started from none. Cached per game day.
  */
 const extraCache = new WeakMap<GameState, { at: number; map: Map<string, number> }>();
-export function aiExtraMovements(state: GameState, airportId: string): number {
+export function aiExtraMovements(state: GameState, world: EngineWorld, airportId: string): number {
   if (!slotAirport(airportId)) return 0;
   const day = Math.floor(state.time / MINUTES_PER_DAY);
   let c = extraCache.get(state);
@@ -82,11 +82,20 @@ export function aiExtraMovements(state: GameState, airportId: string): number {
     for (const [key, r] of Object.entries(state.ai?.routes ?? {})) {
       const base = r.base ?? (r.added ? 0 : null);
       if (base === null) continue;
-      const now = r.closed ? 0 : r.weeklyAB + r.weeklyBA;
+      const parts = key.split('|');
+      const now = r.closed || state.ai.airlines[parts[0]!]?.status === 'bankrupt' ? 0 : r.weeklyAB + r.weeklyBA;
       const extra = now - base;
       if (!extra) continue;
-      const parts = key.split('|');
       for (const id of [parts[1]!, parts[2]!]) if (slotAirport(id)) map.set(id, (map.get(id) ?? 0) + extra);
+    }
+    // Slots of airlines that closed go back to the pool, less those the others have taken (2026-12-26).
+    for (const [airline, s] of Object.entries(state.ai?.airlines ?? {})) {
+      if (s.status !== 'bankrupt') continue;
+      for (const r of world.realAirlines?.routesOf(airline) ?? []) {
+        if (state.ai.routes[`${airline}|${r.a < r.b ? `${r.a}|${r.b}` : `${r.b}|${r.a}`}`]?.base !== undefined) continue;
+        const free = ((r.weeklyAB ?? 3) + (r.weeklyBA ?? 3)) * (1 - (s.refilled ?? 0));
+        for (const id of [r.a, r.b]) if (slotAirport(id)) map.set(id, (map.get(id) ?? 0) - free);
+      }
     }
     extraCache.set(state, (c = { at: day, map }));
   }
@@ -105,7 +114,7 @@ export function freeSlots(state: GameState, world: EngineWorld, airportId: strin
   // A yearly movement cap other than today's scales the capacity (Phase 12.3).
   const cap = capFactor(airportId, state.time);
   const h = hourOfWeek % 24;
-  const rivals = h >= 6 && h < 23 ? aiExtraMovements(state, airportId) / DAY_HOURS_OF_WEEK : 0;
+  const rivals = h >= 6 && h < 23 ? aiExtraMovements(state, world, airportId) / DAY_HOURS_OF_WEEK : 0;
   const total = Math.floor(a.capacity * cap - a.capacity * slotUse(world, airportId, state.time) * hourFill(a.use, h) - rivals);
   return Math.max(0, total - (state.slots?.[airportId]?.held[hourOfWeek] ?? 0));
 }

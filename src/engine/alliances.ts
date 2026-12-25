@@ -323,6 +323,8 @@ export function composePartners(state: GameState, world: EngineWorld, airline: A
   for (const x of airline.ownAlliance?.members ?? []) ids.add(x.id);
   // A codeshare with an airline that is now a closer partner (group, alliance) is part of that partnership.
   if (airline.codeshares?.some((c) => ids.has(c.partnerId))) airline.codeshares = airline.codeshares.filter((c) => !ids.has(c.partnerId));
+  // Codeshares end with a partner that stopped flying.
+  if (airline.codeshares?.some((c) => !flying(state, world, c.partnerId))) airline.codeshares = airline.codeshares.filter((c) => flying(state, world, c.partnerId));
   for (const c of airline.codeshares ?? []) ids.add(c.partnerId);
   if (airline.realId) ids.delete(airline.realId);
   airline.partners = [...ids].filter((id) => flying(state, world, id)).sort();

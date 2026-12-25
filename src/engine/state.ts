@@ -1668,6 +1668,17 @@ export interface AiAirlineState {
   /** Block hours a week of extra flying started this month (limited by the pilots it can hire). */
   grown?: { month: number; hours: number };
   since?: SimTime;
+  /** In trouble (engine/rivalFailures.ts, 2026-12-26). Money worries built up over the last months (0…1). */
+  strain?: number;
+  /** In court protection from its creditors, and until when. */
+  court?: { since: SimTime; until: SimTime };
+  /** Share of its flights it has given up. */
+  cut?: number;
+  /** Out of danger until (new money from the state or the court's plan), and when the state last saved it. */
+  safeUntil?: SimTime;
+  aided?: SimTime;
+  /** Closed: share of its flights the others on its routes have taken over. */
+  refilled?: number;
 }
 
 /** Slots held at one coordinated airport (Phase 7.2), per hour of the week (local time, Monday 00–01 = 0). */
@@ -1793,7 +1804,7 @@ export interface GameMessage {
     | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
-    | 'rivalsCut' | 'rivalsBack' | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt'
+    | 'rivalsCut' | 'rivalsBack' | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt' | 'aiCourt' | 'aiCourtOut' | 'aiRescued' | 'stakeDiluted'
     // Cabins (Phase 2).
     | 'cabinChanged' | 'refitStarted' | 'refitDone' | 'cabinRefurbished' | 'brandFalling'
     // Buying and selling (Phase 4.1).

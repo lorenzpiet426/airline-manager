@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { FAILURES } from '../data/rivalFailures';
 import { extraFuelKgPerHour, productAppeal, productDelta, rivalProduct, type Hardware, type OnboardContext, type ProductDelta } from './onboard';
 import { PUNCTUAL_REPUTATION, rivalPunctual } from './rivalLimits';
 import { airportCharges, enRouteUsd, fuelFactor, localFactorAt, payloadShare, type HardcoreContext } from './hardcore';
@@ -938,14 +939,22 @@ export function competitorsOn(
     return Math.max(1, Math.min(unmeasured ? THIN_ROUTE_WEEKLY : Infinity, Math.round(w * 2) / 2));
   };
   const result: Competitor[] = [];
+  let orphaned = 0;
   for (const c of list) {
-    // Bankrupt, or taken over by the player (whose own flights are the supply then).
-    if (ai?.airlines[c.airline.id] && ai.airlines[c.airline.id]!.status !== 'active') continue;
+    const status = ai?.airlines[c.airline.id];
     const change = ai?.routes[aiRouteKey(c.airline.id, from.id, to.id)];
     if (change?.closed) continue;
+    // Bankrupt (the others take over part of its flights in time, 2026-12-26), or taken over by the player (whose own
+    // flights are the supply then).
+    if (status && status.status !== 'active' && !(status.status === 'bankrupt' && status.refilled)) continue;
     const full = change ? (forward ? change.weeklyAB : change.weeklyBA) : (c.weekly ?? modelled(c.airline, c.seasonal, c.charter));
     // Part of its fleet grounded (2026-12-13): fewer flights while it lasts.
-    const down = ai?.grounded?.[c.airline.id] ?? 0;
+    // In court protection: flights given up (2026-12-26).
+    const down = 1 - (1 - (ai?.grounded?.[c.airline.id] ?? 0)) * (1 - (status?.cut ?? 0));
+    if (status?.status === 'bankrupt') {
+      orphaned += full * status.refilled!;
+      continue;
+    }
     const weekly = down > 0 ? Math.round(full * (1 - down) * 2) / 2 : full;
     if (weekly <= 0) continue;
     result.push({
@@ -959,6 +968,10 @@ export function competitorsOn(
       seasonal: c.seasonal,
       changed: !!change,
     });
+  }
+  if (orphaned > 0 && result.length) {
+    const more = Math.min(FAILURES.refillMost, 1 + orphaned / result.reduce((n, c) => n + c.weekly, 0));
+    for (const c of result) Object.assign(c, { weekly: Math.round(c.weekly * more * 2) / 2, source: 'modelled', changed: true });
   }
   return result;
 }

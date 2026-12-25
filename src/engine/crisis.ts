@@ -32,7 +32,7 @@ import { MINUTES_PER_DAY, startOfDay, weekdayOf, yearOf, type SimTime } from './
 import { dayCount } from './timetable';
 import { monthlyCash } from './treasury';
 import { parkUsdMonth } from './winter';
-import { conditionsOf } from './worldEvents';
+import { conditionsOf, fuelRatio } from './worldEvents';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -69,15 +69,6 @@ function margin(state: GameState, airline: Airline, weeks: number, back = 0): nu
   const revenue = list.reduce((n, w) => n + w.lines.revenue, 0);
   return revenue > 0 ? list.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) / revenue : null;
 }
-
-const fuelRatio = (state: GameState, world: EngineWorld): number => {
-  let sum = 0;
-  for (let w = 4; w <= 52; w += 4) sum += conditionsOf(state, world, state.time - w * WEEK).fuelSpot;
-  // (The simulated price isn't kept week by week in the conditions: its own history is.)
-  const past = state.world?.fuelHistory?.slice(-52).map((x) => (Array.isArray(x) ? x[1] : x)) as number[] | undefined;
-  const avg = past && past.length >= 26 ? past.reduce((n, x) => n + x, 0) / past.length : sum / 13;
-  return avg > 0 ? conditionsOf(state, world).fuelSpot / avg : 1;
-};
 
 /** What is behind serious trouble now; null when a plan isn't needed. */
 export function planDue(state: GameState, world: EngineWorld, airline: Airline, index: number): CrisisCause | null {

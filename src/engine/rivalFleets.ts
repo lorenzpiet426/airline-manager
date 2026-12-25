@@ -423,7 +423,7 @@ export function rivalFleetsDailyStep(state: GameState, world: EngineWorld): void
     const hub = world.airportById.get(airline.hubs[0] ?? airline.bases[0] ?? '');
     demand ??= conditionsOf(state, world).demand;
     const news: News[] = [];
-    fleets[airline.id] = f = quarterStep({ seed: state.seed, time: state.time, world, mood: hub ? demand(hub, hub, 'leisure') : 1, health: status?.health ?? 0 }, airline, f, news);
+    fleets[airline.id] = f = quarterStep({ seed: state.seed, time: state.time, world, mood: hub ? demand(hub, hub, 'leisure') : 1, health: status?.court ? -1 : (status?.health ?? 0) }, airline, f, news);
     // The most telling piece of news, from big airlines and those based where the player is.
     const near = [...airline.hubs, ...airline.bases].some((h) => stations.has(h));
     if (!news.length || said >= NEWS_PER_DAY || !(near || size(f.fleet) >= NEWS_FLEET)) continue;

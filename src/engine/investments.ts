@@ -138,7 +138,9 @@ export function marginNow(state: GameState, world: EngineWorld, x: ListedAirline
   const health = members.reduce((n, r) => n + (state.ai.airlines[r.id]?.health ?? 0), 0) / members.length;
   const hub = world.airportById.get(members[0]!.hubs[0] ?? '');
   const economy = hub ? conditionsOf(state, world).demand(hub, hub, 'business') : 1;
-  return clamp(x.margin + health + 0.8 * (economy - 1), -0.4, 0.35);
+  // In court protection the market doubts there will be much left (2026-12-26).
+  const court = members.filter((r) => state.ai.airlines[r.id]?.court).length / members.length;
+  return clamp(x.margin + health + 0.8 * (economy - 1) - 0.12 * court, -0.4, 0.35);
 }
 
 /** Enterprise value from revenue and margin: earnings before depreciation and rent times a multiple rising with margin. */
@@ -534,6 +536,12 @@ function delistings(state: GameState, world: EngineWorld, airline: Airline): voi
     const x = listedById.get(id);
     if (!x || isListed(state, world, x) || h.share > 0.5 || h.merged?.length) continue;
     const ls = state.stocks?.listed?.[id];
+    // Closed for good: the shares are worthless (its stake was cut to nothing on that day).
+    if (h.share <= 0) {
+      bookPnl(state, airline.id, 'investments', h.cost);
+      delete airline.holdings![id];
+      continue;
+    }
     const value = Math.round(h.share * shareCount(x) * (ls?.price ?? 0) * 1.25 * eurToBook(state, airline.currency));
     book(state, airline.id, 'investment', money(value, airline.currency), id);
     bookPnl(state, airline.id, 'investments', h.cost - value);

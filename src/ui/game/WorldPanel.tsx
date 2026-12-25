@@ -4,6 +4,8 @@ import { JET_FUEL_SPOT_USD_PER_GAL } from '../../data/fuel';
 import type { Airline, GameState, WorldEvent } from '../../engine/state';
 import { fromDate, MINUTES_PER_DAY, toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
+import { inTrouble } from '../../engine/rivalFailures';
+import { hrefFor } from '../navigation';
 import { CLOSING, conditionsOf, rivalFlightsShare, eventsOf, intensity, REAL_DATA_END } from '../../engine/worldEvents';
 import { countryName, formatGameDate, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
@@ -111,6 +113,7 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
           ))}
         </ul>
       )}
+      <TroubledAirlines game={game} world={world} />
       {recent.length > 0 && (
         <>
           <h3 className="world-panel__title">{t('world.recent')}</h3>
@@ -124,5 +127,30 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
         </>
       )}
     </div>
+  );
+}
+
+/** Airlines that closed, went to court or were saved by the state in the last twelve months (2026-12-26). */
+function TroubledAirlines({ game, world }: { game: GameState; world: EngineWorld }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const list = inTrouble(game, world);
+  if (!list.length) return null;
+  const count = (what: string) => list.filter((x) => x.what === what).length;
+  return (
+    <>
+      <h3 className="world-panel__title">{t('world.trouble.title')}</h3>
+      <p className="muted small">{t('world.trouble.count', { closed: count('closed'), court: count('court'), rescued: count('rescued') })}</p>
+      <ul className="world-recent small">
+        {list.slice(0, 8).map((x) => (
+          <li key={x.airline.id}>
+            <span className="mono muted">{formatGameDate(language, toDate(x.at), false)}</span> <a href={hrefFor('airlines', { id: x.airline.id })}>{x.airline.name}</a> ·{' '}
+            <span className={x.what === 'closed' ? 'text--warning' : x.what === 'court' ? 'text--caution' : ''}>{t(`world.trouble.${x.what}`)}</span>
+            {x.shared > 0 && ` · ${t('world.trouble.shared', { count: x.shared })}`}
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">{t('world.trouble.hint')}</p>
+    </>
   );
 }

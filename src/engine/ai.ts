@@ -38,6 +38,7 @@ import { networkChanged, realLegTransfers } from './transfers';
 import { plannedFlights } from './schedule';
 import type { AiRouteState, CabinLayout, GameState } from './state';
 import { costAge, withFleet } from './rivalFleets';
+import { failureReview, refill } from './rivalFailures';
 import { allowExtra, markBase, noiseBanned } from './rivalLimits';
 import { MINUTES_PER_DAY, toDate, yearOf } from './time';
 import type { EngineWorld } from './world';
@@ -545,6 +546,7 @@ function settledTurn(key: string): number {
 function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   const { state, world } = ctx;
   const status = (state.ai.airlines[airline.id] ??= { status: 'active', health: 0 });
+  refill(status);
   if (status.status !== 'active') return;
   const b = behaviourOf(airline, ctx.playerHubs);
   const bases = new Set([...airline.hubs, ...airline.bases]);
@@ -701,7 +703,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   status.health = 0.6 * (Number.isFinite(status.health) ? status.health : 0) + 0.4 * Math.max(-1, Math.min(1, delta / networkRevenue(world, airline)));
 
   // e) Growth: open a new route from a hub or base.
-  if (random(state) < b.growChance && !(home && slump(home, home))) openNewRoute(ctx, airline);
+  if (random(state) < b.growChance && !(home && slump(home, home)) && !status.court && !status.cut) openNewRoute(ctx, airline);
 
   // e) Bankruptcy: a network that became clearly worse than at the start (small airlines only), or — rarely — a
   //    small airline whose changed routes keep losing a lot.
@@ -712,7 +714,10 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     status.status = 'bankrupt';
     status.since = state.time;
     message(ctx, 'aiBankrupt', currentRoutesShared(ctx, airline), { airline: airline.name, routes: ctx.world.realAirlines!.routesOf(airline.id).length });
+    return;
   }
+  // f) Money worries of its own, in recessions and fuel shocks more often (2026-12-26).
+  failureReview(state, world, airline, status);
 }
 
 function currentRoutesShared(ctx: Ctx, airline: RealAirline): boolean {

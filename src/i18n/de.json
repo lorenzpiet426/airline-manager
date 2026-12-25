@@ -517,7 +517,17 @@
     "ordersDeferred_one": "Lieferung von {{count}} Flugzeug um ein Jahr verschoben, jetzt {{date}}.",
     "ordersDeferred_other": "Lieferungen von {{count}} Flugzeugen um ein Jahr verschoben, die erste jetzt {{date}}.",
     "rivalsCut": "Andere Airlines streichen Flüge: Auf deinen Strecken fliegen sie jetzt {{value}} % weniger als sonst.",
-    "rivalsBack": "Andere Airlines fliegen auf deinen Strecken wieder ihren normalen Flugplan."
+    "rivalsBack": "Andere Airlines fliegen auf deinen Strecken wieder ihren normalen Flugplan.",
+    "aiCourt": "{{airline}} ist das Geld ausgegangen und steht unter Gläubigerschutz: Sie fliegt weiter, mit etwa {{percent}} % weniger Flügen und weniger Flugzeugen.",
+    "aiCourtOut": "{{airline}} verlässt den Gläubigerschutz: Die Schulden sind gekürzt, die Flüge kommen nach und nach zurück.",
+    "aiRescued": "{{airline}} ist das Geld ausgegangen, der Staat hat sie gerettet ({{country}}).",
+    "aiShared_one": "Sie fliegt {{count}} deiner Strecken.",
+    "aiShared_other": "Sie fliegt {{count}} deiner Strecken.",
+    "aiSharedGone_one": "Sie flog {{count}} deiner Strecken: Ihre Reisenden suchen andere Flüge, aber die anderen dort stocken innerhalb eines Jahres auf.",
+    "aiSharedGone_other": "Sie flog {{count}} deiner Strecken: Ihre Reisenden suchen andere Flüge, aber die anderen dort stocken innerhalb eines Jahres auf.",
+    "aiPartner": "Sie ist einer deiner Partner: Rechne mit weniger Umsteigern von ihr.",
+    "stakeWorthless": "{{company}} hat zugemacht: Deine Aktien sind wertlos.",
+    "stakeDiluted": "{{company}} steht unter Gläubigerschutz: Die Gläubiger bekommen neue Aktien, dein Anteil schrumpft um {{percent}} %."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1327,7 +1337,18 @@
       "from": "ab {{year}}",
       "note": "Voller Balken: fliegt jetzt; gestreift: bestellt. Flotte und Bestellungen von Oktober 2026 sind echt (Wikipedia; Baujahre teils geschätzt). Auslieferungen, Ausmusterungen und spätere Bestellungen sind für dein Spiel modelliert."
     },
-    "cutting": "Es reisen weniger Menschen: Diese Airline fliegt jetzt etwa {{percent}} % ihrer normalen Flüge."
+    "cutting": "Es reisen weniger Menschen: Diese Airline fliegt jetzt etwa {{percent}} % ihrer normalen Flüge.",
+    "statusCourt": "Gläubigerschutz",
+    "court": "Seit {{from}} unter Gläubigerschutz: Sie fliegt weiter, hat aber Flugzeuge und Flüge abgegeben.",
+    "aided": "Am {{date}} vom Staat gerettet.",
+    "cuttingCourt": "Diese Airline fliegt jetzt etwa {{percent}} % ihrer normalen Flüge.",
+    "finances": "Finanzen",
+    "finance": {
+      "solid": "solide",
+      "strained": "angespannt",
+      "danger": "in Gefahr"
+    },
+    "fleetGone": "Ihre Flugzeuge gingen an die Leasingfirmen und Banken zurück."
   },
   "sources": {
     "title": "Datenquellen",
@@ -3376,7 +3397,17 @@
     "trafficToday": "Flugverkehr im Vergleich zu heute",
     "trafficTodayHint": "Wie viele Menschen damals flogen, verglichen mit 2024 (aus Bevölkerung und Wohlstand jedes Landes, abgestimmt auf die Passagierzahlen der Weltbank). Märkte und die Flüge deiner Konkurrenz sind entsprechend kleiner.",
     "rivals": "Andere Airlines auf deinen Strecken",
-    "rivalsHint": "Ihre Flüge im Vergleich zu normalen Zeiten. In einer Flaute streichen sie Flüge einige Wochen bis Monate, nachdem die Reisenden ausbleiben (in einer Pandemie schneller), Billigflieger weniger als andere, und holen sie ebenso spät zurück."
+    "rivalsHint": "Ihre Flüge im Vergleich zu normalen Zeiten. In einer Flaute streichen sie Flüge einige Wochen bis Monate, nachdem die Reisenden ausbleiben (in einer Pandemie schneller), Billigflieger weniger als andere, und holen sie ebenso spät zurück.",
+    "trouble": {
+      "title": "Airlines in Not (letzte zwölf Monate)",
+      "count": "{{closed}} geschlossen · {{court}} unter Gläubigerschutz · {{rescued}} vom Staat gerettet",
+      "closed": "geschlossen",
+      "court": "unter Gläubigerschutz",
+      "rescued": "vom Staat gerettet",
+      "shared_one": "auf {{count}} deiner Strecken",
+      "shared_other": "auf {{count}} deiner Strecken",
+      "hint": "In einem normalen Jahr schließen etwa 2 % der Airlines, meist kleine; in einer Rezession oder bei einem Treibstoffschock etwa doppelt so viele. Große schrumpfen meist unter Gläubigerschutz und fliegen weiter, und wenn das Reisen einbricht, retten reiche Länder die meisten der ihren."
+    }
   },
   "history": {
     "title": "Weltgeschichte",
@@ -5910,6 +5941,11 @@
         "name": "Kurzarbeit",
         "short": "Beschäftigte arbeiten und verdienen eine Zeit lang weniger, statt ihre Stelle zu verlieren.",
         "real": "In Österreich und Deutschland zahlt der Staat den größten Teil des Lohnausfalls. Airlines nutzten das 2009 und 2020 stark, um ausgebildete Crews zu halten. In den USA schicken Airlines Crews in den „Furlough“: unbezahlt, mit Recht auf Rückkehr."
+      },
+      "courtProtection": {
+        "name": "Gläubigerschutz (Chapter 11)",
+        "short": "Ein Gericht schützt eine Airline, der das Geld ausgegangen ist, vor ihren Gläubigern: Sie fliegt weiter, während sie Schulden kürzt, Flugzeuge abgibt und Verträge neu verhandelt.",
+        "real": "Delta, United und American machten das nach 2001 durch, LATAM, Avianca und Aeroméxico 2020–22. Die alten Aktionäre verlieren meist fast alles; danach gehört die Airline den Gläubigern."
       }
     },
     "screen": {

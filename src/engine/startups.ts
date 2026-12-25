@@ -11,6 +11,9 @@ import { postMessage } from './core';
 import { aiRouteKey, competitorsOn, market, MODEL_FARE } from './economics';
 import { LOW_COST_FROM } from './era';
 import type { BusinessModel, RealAirline, RealAirlines } from './realAirlines';
+import { startupStrain } from './rivalFailures';
+import { conditionsOf } from './worldEvents';
+import { unit } from './hash';
 import { random } from './rng';
 import type { GameState } from './state';
 import { MINUTES_PER_DAY, toDate, yearOf, type SimTime } from './time';
@@ -94,7 +97,7 @@ export function withStartups(world: EngineWorld, state: GameState): EngineWorld 
 export function startupsMonthly(state: GameState, world: EngineWorld): void {
   const real = world.realAirlines;
   if (!real) return;
-  failStartups(state);
+  failStartups(state, world);
   const date = toDate(state.time);
   const day = date.toISOString().slice(0, 10);
   const player = Object.values(state.airlines).find((a) => a.controller === 'human');
@@ -111,6 +114,8 @@ export function startupsMonthly(state: GameState, world: EngineWorld): void {
   if (!free || random(state) >= (STARTUPS_PER_YEAR / 12) * Math.min(1, free / Math.max(1, all))) return;
   let pick = random(state) * free;
   const base = candidates.find(([, w]) => (pick -= w) < 0)?.[0] ?? candidates[0]![0];
+  // Hardly anybody founds an airline while people stay at home (2026-12-26).
+  if (unit(`${state.seed}|found|${state.time}`) >= conditionsOf(state, world).demand(base, base, 'leisure') ** 3) return;
   found(state, world, base);
 }
 
@@ -159,7 +164,7 @@ function found(state: GameState, world: EngineWorld, base: Airport): void {
   postMessage(state, { airlineId: null, kind: 'startupFounded', level: 'info', params: { airline: startup.name, base: base.iata ?? base.id, routes: first.length } });
 }
 
-function failStartups(state: GameState): void {
+function failStartups(state: GameState, world: EngineWorld): void {
   const playerPairs = new Set(Object.values(state.routes).map((r) => aiRouteKey('', r.originId, r.destinationId)));
   for (const s of Object.values(startupsOf(state))) {
     const status = state.ai.airlines[s.id];
@@ -167,7 +172,7 @@ function failStartups(state: GameState): void {
     const routes = Object.entries(state.ai.routes).filter(([k, r]) => k.startsWith(`${s.id}|`) && !r.closed);
     const young = state.time - s.founded < YOUNG_YEARS * 365 * MINUTES_PER_DAY;
     const losing = routes.some(([, r]) => r.badReviews > 0);
-    const odds = !routes.length ? 1 : (young ? YOUNG_FAILURE : 0) + (losing ? LOSING_FAILURE : 0);
+    const odds = !routes.length ? 1 : ((young ? YOUNG_FAILURE : 0) + (losing ? LOSING_FAILURE : 0)) * startupStrain(state, world, s.base);
     if (odds > 0 && random(state) < odds) {
       status.status = 'bankrupt';
       status.since = state.time;

@@ -3317,3 +3317,37 @@ Same saved game played on, with and without the cuts:
 |---|---|---|---|---|
 | Vienna low-cost, pandemic (travellers at 21 %), 10 weeks | 48 -> 30 % | 45 -> 63 % | +43 % | -210 -> -136 % |
 | Austrian, recession of 15 %, 8 weeks | 87 % | 65.2 -> 66.0 % | +0.6 % | -13.7 -> -13.7 % |
+
+## Airlines that fail (2026-12-26)
+
+**Before:** no real airline ever closed after October 2026 (0 of 824 in two simulated years, even in a pandemic), only
+made-up startups did.
+
+**What really happened.** Own count from our Wikidata set (`airline-history.json`, CC0): airlines that closed in a year,
+as a share of those flying: 1.6 % in 2000, 2.8 % in 2001; 2.8 % in 2007, **6.0 % in 2008** (92), 4.2 % in 2009; 1.9 % in
+2019, **2.1 % in 2020**, 1.2 % in 2021. Cirium's count (via the press): 56 in 2018, 46 in 2019, a little over 40 in 2020.
+The pandemic closed so few because states paid: about US$ 123 bn by May 2020, 25 % of a year's revenue in North America,
+15 % in Europe, 10 % in Asia-Pacific, hardly any for emerging markets ([IATA](https://www.iata.org/en/iata-repository/publications/economic-reports/airlines-got-usd-123bn-of-government-aid-but-usd-67bn-to-be-repaid)).
+Those that failed were mostly small ([Skift](https://skift.com/2021/09/04/the-airline-failures-and-bankruptcies-so-far-in-the-pandemic/amp/),
+[FlightGlobal](https://www.flightglobal.com/airline-collapses-still-relatively-few-after-benign-winter/152733.article)); big ones went through court protection
+(LATAM, Avianca: 37 aircraft fewer, Aeroméxico). 2008's wave came with fuel at its peak
+([Cranky Flier's list](https://crankyflier.com/2008/12/31/airlines-we-lost-in-2008/)).
+
+**Model** (`src/data/rivalFailures.ts`, `src/engine/rivalFailures.ts`): each airline has its own solidity (stable per
+game); missing travellers on its routes and fuel dearer than its yearly average build up strain over about half a year.
+Out of money: small ones close; from 30 aircraft mostly court protection (22 % fewer flights, a fifth of the fleet, 10–26
+months, flights back within a year; one in eight is wound up); flag carriers are saved half of the time; in a collapse of
+travel governments save airlines by the country's wealth, few in Latin America. The others on its routes take over three
+quarters of a closed airline's flights within ten months; its slots return to the pool. Chances, sizes and shares are
+modelled.
+
+Simulated (8 random worlds, 824 airlines, closed a year; the shock starts in year 2):
+
+| | year 1 | year 2 | year 3 | year 4 | saved by states (years 2–3) |
+|---|---|---|---|---|---|
+| calm | 13 | 14 | 15 | 13 | 3 |
+| recession (13 %) | 13 | 30 | 23 | 12 | 6 |
+| fuel +100 % in half a year | 13 | 23 | 16 | 13 | 4 |
+| pandemic | 13 | 22 | 25 | 20 | 24 |
+
+Not modelled: takeovers of a failed airline's brand or aircraft by another, and unpaid tickets of partners.

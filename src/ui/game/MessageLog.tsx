@@ -30,6 +30,9 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
           .split(',')
           .map((x) => (area === 'continents' ? t(`world.continent.${x}`) : area === 'countries' ? countryName(language, x, world?.countries[x]?.name ?? x) : x))
           .join(', ');
+  // Another airline's troubles: what they mean for the player.
+  const touched = (p: GameMessage['params'], gone = false) =>
+    `${Number(p.shared) > 0 ? ` ${t(gone ? 'msg.aiSharedGone' : 'msg.aiShared', { count: Number(p.shared) })}` : ''}${p.partner ? ` ${t('msg.aiPartner')}` : ''}`;
   const text = (m: GameMessage) => {
     // Modelled carriers of historical games are named in the player's language.
     const p = typeof m.params.airline === 'string' ? { ...m.params, airline: airlineName(t, language, m.params.airline) } : m.params;
@@ -77,7 +80,15 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'aiNewRoute':
         return t('msg.aiNewRoute', { ...p, count: Number(p.value) });
       case 'aiBankrupt':
-        return t('msg.aiBankrupt', { ...p, count: Number(p.routes) });
+        return `${t('msg.aiBankrupt', { ...p, count: Number(p.routes) })}${touched(p, true)}`;
+      case 'aiCourt':
+        return `${t('msg.aiCourt', p)}${touched(p)}`;
+      case 'aiCourtOut':
+        return t('msg.aiCourtOut', p);
+      case 'aiRescued':
+        return t('msg.aiRescued', { ...p, country: countryName(language, String(p.country), String(p.country)) });
+      case 'stakeDiluted':
+        return t(Number(p.percent) >= 100 ? 'msg.stakeWorthless' : 'msg.stakeDiluted', p);
       case 'currencyChanged':
         return t('msg.currencyChanged', { ...p, rate: formatNumber(language, Number(p.rate), 6) });
       case 'airportMoved':

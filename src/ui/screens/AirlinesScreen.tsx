@@ -10,6 +10,7 @@ import { fleetNow, fleetRows, type FleetRow } from '../../engine/rivalFleets';
 import { currentRoutes } from '../../engine/ai';
 import { competitorsOn } from '../../engine/economics';
 import { toDate } from '../../engine/time';
+import { finances } from '../../engine/rivalFailures';
 import { conditionsOf, networkShareNow } from '../../engine/worldEvents';
 import { FORMER_STATE_CODES } from '../../data/eras';
 import { formatGameDate } from '../../i18n/format';
@@ -77,6 +78,7 @@ function AirlineList({ real }: { real: RealAirlines }) {
               <span className="airline-row__name">
                 {nameOf(a.name)}
                 {game?.ai.airlines[a.id]?.status === 'bankrupt' && <span className="chip chip--warning"> {t('airlines.statusBankrupt')}</span>}
+                {game?.ai.airlines[a.id]?.court && <span className="chip chip--caution"> {t('airlines.statusCourt')}</span>}
                 {game?.ai.airlines[a.id]?.status === 'player' && <span className="chip chip--normal"> {t('airlines.statusPlayer')}</span>}
                 <span className="muted small">
                   {' '}
@@ -127,7 +129,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
   const year = game ? toDate(game.time).getUTCFullYear() : new Date().getUTCFullYear();
   const dateOf = (day: string) => formatGameDate(language, new Date(`${day}T12:00:00Z`), false);
   // In a slump it flies less than normal (2026-12-25).
-  const flying = game && engineWorld && (status?.status ?? 'active') === 'active' ? networkShareNow(game, engineWorld, a) : null;
+  const flying = game && engineWorld && (status?.status ?? 'active') === 'active' ? networkShareNow(game, engineWorld, a) * (1 - (status?.cut ?? 0)) : null;
   // Historical games: today's measured frequencies scaled to the air travel of the time, as the engine does.
   const growth = game && engineWorld && game.options.startYear !== undefined ? conditionsOf(game, engineWorld).growth : null;
   // Their frequencies are the demand model's share of that time's market (as the engine computes them).
@@ -158,7 +160,11 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
         ← {t('airlines.back')}
       </a>
       {status?.status === 'player' && <p className="notice">{t('airlines.playerRuns')}</p>}
-      {flying !== null && flying < 0.97 && <p className="notice">{t('airlines.cutting', { percent: Math.round(flying * 100) })}</p>}
+      {status?.court && <p className="notice">{t('airlines.court', { from: formatGameDate(language, toDate(status.court.since), false) })}</p>}
+      {status?.aided !== undefined && status.status === 'active' && game && game.time - status.aided < 730 * 1440 && (
+        <p className="notice">{t('airlines.aided', { date: formatGameDate(language, toDate(status.aided), false) })}</p>
+      )}
+      {flying !== null && flying < 0.97 && <p className="notice">{t(status?.cut ? 'airlines.cuttingCourt' : 'airlines.cutting', { percent: Math.round(flying * 100) })}</p>}
       {status?.status === 'bankrupt' && (
         <p className="notice notice--error">{t('airlines.bankrupt', { date: formatGameDate(language, toDate(status.since ?? 0), false) })}</p>
       )}
@@ -183,6 +189,12 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
                 <dd className={status.punctual < 0 ? 'text--caution' : 'text--normal'}>
                   {t(status.punctual < 0 ? 'airlines.punctualWorse' : 'airlines.punctualBetter', { points: Math.abs(Math.round(status.punctual * 1000) / 10) })}
                 </dd>
+              </>
+            )}
+            {game && finances(game, a) && (
+              <>
+                <dt>{t('airlines.finances')}</dt>
+                <dd className={{ solid: 'text--normal', strained: 'text--caution', danger: 'text--warning' }[finances(game, a)!]}>{t(`airlines.finance.${finances(game, a)!}`)}</dd>
               </>
             )}
             <dt>{t('airlines.bases')}</dt>
@@ -239,8 +251,10 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
           </a>
         </Panel>
 
-        <Panel title={t('airlines.fleet')} code={t('airlines.aircraftShort', { count: fleetNow(game?.ai, a) })}>
-          {rows ? (
+        <Panel title={t('airlines.fleet')} code={status?.status === 'bankrupt' ? undefined : t('airlines.aircraftShort', { count: fleetNow(game?.ai, a) })}>
+          {status?.status === 'bankrupt' ? (
+            <p className="muted">{t('airlines.fleetGone')}</p>
+          ) : rows ? (
             <LiveFleet rows={rows} start={a} />
           ) : fleetTypes.length ? (
             <table className="table">
