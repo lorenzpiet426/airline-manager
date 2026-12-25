@@ -106,9 +106,12 @@ describe('fleet planning (head of fleet)', () => {
     expect(a.plan!.reason).toBe('newRoute');
     expect(a.plan!.destinations!.length).toBeGreaterThan(0);
     advance(state, world, a.deliveryAt + 2 * 24 * 60);
-    // Approved together: its routes open on arrival (or as soon as its crews are there) without a second proposal.
-    const flying = Object.values(state.flights).some((f) => f.aircraftId === a.id);
-    expect(flying || state.messages.some((m) => m.kind === 'planWaitsCrews')).toBe(true);
+    // Approved together: its routes open on arrival (or as soon as its crews or the traffic rights are there) without a
+    // second proposal.
+    const flying = () => Object.values(state.flights).some((f) => f.aircraftId === a.id);
+    expect(flying() || state.messages.some((m) => m.kind === 'planWaitsCrews' || m.kind === 'planWaitsRights')).toBe(true);
+    for (let w = 0; w < 12 && !flying(); w++) advance(state, world, state.time + 7 * 24 * 60);
+    expect(flying()).toBe(true);
   }, slow(300_000));
 
   it('too big for its route: a smaller aircraft takes over all its flights and the old one leaves the fleet', () => {

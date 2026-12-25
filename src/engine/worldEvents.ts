@@ -11,6 +11,7 @@ import { HISTORIC_EVENTS } from '../data/history';
 import { LEGACY_CURRENCIES, OLD_UNITS } from '../data/currencyHistory';
 import { ratesPerEurAt } from '../data/fxHistory';
 import { eraLevels } from '../data/eras';
+import { RIVAL_CUTS } from '../data/rivalCuts';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
 import { airlineChangesToday } from './eraAirlines';
@@ -272,6 +273,9 @@ export interface Conditions {
   growth: (a: Airport, b: Airport) => number;
   /** Demand multiplier for travellers between two airports (recessions, pandemics). */
   demand: (a: Airport, b: Airport, segment: 'business' | 'leisure') => number;
+  /** Share of its normal flights an airline of this kind flies between two airports now (2026-12-25): in recessions and
+   * pandemics rivals cut too, some weeks to months after the travellers stay away, and return as late. */
+  capacity: (a: Airport, b: Airport, model: string) => number;
   /** Money of the time (Phase 5.3), as multipliers for amounts in 2025 dollars: consumer prices, fares, the airline's
    * own operating costs (all 1 from 2025 on). */
   levels: { prices: number; fares: number; costs: number };
@@ -287,10 +291,120 @@ const fractionalYear = (time: SimTime) => {
   return d.getUTCFullYear() + (d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / (365.25 * 86_400_000);
 };
 
+type Demand = (a: Airport, b: Airport, segment: 'business' | 'leisure') => number;
+
+/** Demand multiplier between two airports at `time`; null while no recession, pandemic or crisis is going on. */
+function demandAt(state: GameState, world: EngineWorld, time: SimTime): Demand | null {
+  const active = eventsOf(state).filter((e) => GRADUAL.has(e.kind) && e.start <= time && e.end > time && e.kind !== 'fuelShock');
+  if (!active.length) return null;
+  return (a, b, segment) => {
+    let f = 1;
+    const international = a.country !== b.country;
+    for (const e of active) {
+      const i = intensity(e, time) * e.depth;
+      const where = (inArea(e, a, world) ? 0.5 : 0) + (inArea(e, b, world) ? 0.5 : 0);
+      // Random outbreaks and pandemics spread everywhere; everything else stays where it happens.
+      const spreads = !e.local && (e.kind === 'pandemic' || e.kind === 'pandemicSevere');
+      if (!where && !spreads) continue;
+      if (e.kind === 'recession') f *= 1 - i * where * (segment === 'business' ? 1.4 : 0.8);
+      else if (e.kind === 'pandemic') f *= 1 - i * (e.local ? where : Math.max(0.5, where)) * (international ? 1 : 0.5);
+      else if (e.kind === 'pandemicSevere') f *= 1 - i * (e.local ? where : 1) * (international ? 1 : 0.75);
+      else if (e.kind === 'crisis') f *= 1 - i * where * (international ? 1 : 0.6);
+    }
+    return Math.max(0.03, f);
+  };
+}
+
+const ramp = (x: number, from: number, to: number) => Math.max(0, Math.min(1, (from - x) / (from - to)));
+
+/** Flights airlines keep when they plan for `d` of the normal travellers (0…1). */
+export function capacityFor(d: number, model: string): number {
+  const C = RIVAL_CUTS;
+  if (d >= 1) return 1;
+  const cut = 1 - d ** (C.mild + (C.deep - C.mild) * ramp(d, C.mildFrom, C.deepFrom));
+  return 1 - cut * (model === 'lowcost' ? C.lowcostShare + (1 - C.lowcostShare) * ramp(d, C.lowcostMild, C.lowcostDeep) : 1);
+}
+
+/** See `Conditions.capacity`. It needs nothing in the save: today's flights follow from the travellers of the last months. */
+function capacityAt(state: GameState, world: EngineWorld, time: SimTime): Conditions['capacity'] {
+  const C = RIVAL_CUTS;
+  let past: { slow: (Demand | null)[]; fast: (Demand | null)[]; any: boolean } | undefined;
+  const cache = new Map<string, number>();
+  return (a, b, model) => {
+    if (!past) {
+      const of = (weeks: readonly number[]) => weeks.map((w) => demandAt(state, world, time - w * 7 * DAY));
+      const slow = of(C.slowWeeks);
+      const fast = of(C.fastWeeks);
+      past = { slow, fast, any: [...slow, ...fast].some(Boolean) };
+    }
+    if (!past.any) return 1;
+    const key = `${a.id}|${b.id}|${model === 'lowcost'}`;
+    let v = cache.get(key);
+    if (v === undefined) {
+      const mean = (list: (Demand | null)[]) => list.reduce((s, d) => s + (d ? C.business * d(a, b, 'business') + (1 - C.business) * d(a, b, 'leisure') : 1), 0) / list.length;
+      const quick = mean(past.fast);
+      const k = ramp(quick, C.fastFrom, C.fastFull);
+      v = Math.round(capacityFor(quick * k + mean(past.slow) * (1 - k), model) * 100) / 100;
+      cache.set(key, v);
+    }
+    return v;
+  };
+}
+
+/** A rival's round trips a week now, and what it flies in normal times if it has cut flights. */
+export function flightsNow(c: Conditions, a: Airport, b: Airport, rival: { weekly: number; model: string }): { weekly: number; normally?: number } {
+  const full = Math.max(1, Math.round(rival.weekly * c.growth(a, b)));
+  const weekly = Math.max(1, Math.round(rival.weekly * c.growth(a, b) * c.capacity(a, b, rival.model)));
+  return weekly < full ? { weekly, normally: full } : { weekly };
+}
+
+/** How much the other airlines still fly on the airline's routes (1 = as usual), each route by its flights. */
+export function rivalFlightsShare(state: GameState, world: EngineWorld, airlineId: string, time = state.time): number {
+  const { capacity } = conditionsOf(state, world, time);
+  let flights = 0;
+  let sum = 0;
+  for (const r of Object.values(state.routes)) {
+    const a = world.airportById.get(r.originId);
+    const b = world.airportById.get(r.destinationId);
+    if (r.airlineId !== airlineId || !a || !b) continue;
+    flights += r.frequency;
+    sum += r.frequency * capacity(a, b, 'legacy');
+  }
+  return flights > 0 ? sum / flights : 1;
+}
+
+/** Share of its normal flights a real airline flies over its whole network. */
+export function networkShareNow(state: GameState, world: EngineWorld, airline: { id: string; model: string }): number {
+  const { capacity } = conditionsOf(state, world);
+  let n = 0;
+  let sum = 0;
+  for (const r of world.realAirlines?.routesOf(airline.id) ?? []) {
+    const a = world.airportById.get(r.a);
+    const b = world.airportById.get(r.b);
+    if (!a || !b) continue;
+    n++;
+    sum += capacity(a, b, airline.model);
+  }
+  return n ? sum / n : 1;
+}
+
+/** Mondays: the player hears when the other airlines on their routes cut further, and when they are back. */
+function rivalCutNews(state: GameState, world: EngineWorld): void {
+  if (toDate(state.time).getUTCDay() !== 1) return;
+  const step = (share: number) => RIVAL_CUTS.news.filter((x) => share < x).length;
+  for (const airline of Object.values(state.airlines)) {
+    if (airline.controller !== 'human' || airline.parentId) continue;
+    const share = rivalFlightsShare(state, world, airline.id);
+    const now = step(share);
+    const before = step(rivalFlightsShare(state, world, airline.id, state.time - 7 * DAY));
+    if (now > before) postMessage(state, { airlineId: airline.id, kind: 'rivalsCut', level: 'info', params: { value: Math.round((1 - share) * 100) } });
+    else if (now === 0 && before > 0) postMessage(state, { airlineId: airline.id, kind: 'rivalsBack', level: 'info', params: {} });
+  }
+}
+
 /** The world's conditions at `time` (the real fuel price until the real data ends, then the simulated one). */
 export function conditionsOf(state: GameState, world: EngineWorld, time = state.time): Conditions {
   const w = state.world;
-  const active = eventsOf(state).filter((e) => GRADUAL.has(e.kind) && e.start <= time && e.end > time && e.kind !== 'fuelShock');
   const after = (1 + TRAFFIC_GROWTH) ** Math.max(0, (time - REAL_DATA_END) / YEAR);
   const year = fractionalYear(time);
   const past = year < 2025;
@@ -302,24 +416,8 @@ export function conditionsOf(state: GameState, world: EngineWorld, time = state.
     levels: eraLevels(year),
     trend: past ? worldDemandIndex(year) : after,
     growth: past ? (a, b) => Math.sqrt(demandIndex(a.country, year) * demandIndex(b.country, year)) : () => after,
-    demand: active.length
-      ? (a, b, segment) => {
-          let f = 1;
-          const international = a.country !== b.country;
-          for (const e of active) {
-            const i = intensity(e, time) * e.depth;
-            const where = (inArea(e, a, world) ? 0.5 : 0) + (inArea(e, b, world) ? 0.5 : 0);
-            // Random outbreaks and pandemics spread everywhere; everything else stays where it happens.
-            const spreads = !e.local && (e.kind === 'pandemic' || e.kind === 'pandemicSevere');
-            if (!where && !spreads) continue;
-            if (e.kind === 'recession') f *= 1 - i * where * (segment === 'business' ? 1.4 : 0.8);
-            else if (e.kind === 'pandemic') f *= 1 - i * (e.local ? where : Math.max(0.5, where)) * (international ? 1 : 0.5);
-            else if (e.kind === 'pandemicSevere') f *= 1 - i * (e.local ? where : 1) * (international ? 1 : 0.75);
-            else if (e.kind === 'crisis') f *= 1 - i * where * (international ? 1 : 0.6);
-          }
-          return Math.max(0.03, f);
-        }
-      : () => 1,
+    demand: demandAt(state, world, time) ?? (() => 1),
+    capacity: capacityAt(state, world, time),
   };
 }
 
@@ -360,6 +458,7 @@ export function worldDailyStep(state: GameState, world: EngineWorld): void {
   // Real events starting today are in the news.
   for (const e of historicEvents(state.seed)) if (e.start <= state.time && e.start > state.time - DAY && e.kind !== 'milestone') announce(state, world, e);
   announceAirlineChanges(state, world);
+  rivalCutNews(state, world);
   if (state.time < REAL_DATA_END) {
     spawnEvents(state, world, true);
     w.events = w.events.filter((e) => e.end > state.time - 2 * YEAR);

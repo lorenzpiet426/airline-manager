@@ -11,7 +11,8 @@ import { RouteList, signedPercent as signed } from '../network/RouteList';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
 import { airlineName } from '../game/airlineName';
-import { conditionsOf } from '../../engine/worldEvents';
+import { conditionsOf, flightsNow } from '../../engine/worldEvents';
+import { NormalFlights } from '../network/NormalFlights';
 import { faresFreeFrom } from '../../data/eras';
 import { Segmented } from '../components/Segmented';
 import { DeparturesBoard } from '../network/DeparturesBoard';
@@ -465,7 +466,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
       // Competitors' flights grow with the market (historical games: far fewer flights than today).
       // Flights between the same cities from their other airports (Paris CDG for an Orly route …).
       nearby: nearbyCounted(engineWorld, hub, dest, game.ai),
-      competitors: competitorsOn(engineWorld, hub, dest, undefined, game.ai)?.map((c) => ({ ...c, weekly: Math.max(1, Math.round(c.weekly * conditions.growth(hub, dest))) })) ?? null,
+      competitors: competitorsOn(engineWorld, hub, dest, undefined, game.ai)?.map((c) => ({ ...c, ...flightsNow(conditions, hub, dest, c) })) ?? null,
       marketFare: marketFareUsd(engineWorld, hub, dest, date, conditions.fuelSpot / conditions.levels.prices) * conditions.levels.fares,
       week,
       flightNumbers: week.timetable.map((f, i) => pairs[i >> 1]!.flightNumber + f.dir),
@@ -765,6 +766,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                           {airlineName(t, language, c.name)}
                         </a>
                         <span className="mono">{t('network.perWeek', { count: c.weekly })}</span>
+                        <NormalFlights normally={c.normally} />
                         <span className="muted small">
                           {t(`airlines.model.${c.model}`)} · {competitorCabin(c.model, forecast.market.distanceKm > 3250).map((x) => t(`cabin.productName.${x.product}`)).join(' + ')}
                         </span>
@@ -803,7 +805,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                           {n.from.iata ?? n.from.id}–{n.to.iata ?? n.to.id}
                         </span>{' '}
                         <span className="muted">{t('network.nearbyWeight', { percent: Math.round(n.s * 100) })}</span>:{' '}
-                        {n.competitors.map((c) => `${airlineName(t, language, c.name)} ${t('network.perWeek', { count: Math.round(c.weekly) })}`).join(' · ')}
+                        {n.competitors.map((c) => `${airlineName(t, language, c.name)} ${t('network.perWeek', { count: flightsNow(conditionsOf(game, engineWorld!), n.from, n.to, c).weekly })}`).join(' · ')}
                       </li>
                     ))}
                   </ul>

@@ -515,7 +515,9 @@
     "ownerHelp_new": "The owners put {{amount}} of fresh money into the airline and get new shares for it.",
     "ownerHelp_group": "{{owner}} puts {{amount}} of fresh capital into the airline to carry it through the crisis.",
     "ordersDeferred_one": "Delivery of {{count}} aircraft put off by a year, now {{date}}.",
-    "ordersDeferred_other": "Deliveries of {{count}} aircraft put off by a year, the first now {{date}}."
+    "ordersDeferred_other": "Deliveries of {{count}} aircraft put off by a year, the first now {{date}}.",
+    "rivalsCut": "Other airlines are cutting flights: on your routes they now fly {{value}} % less than usual.",
+    "rivalsBack": "Other airlines fly their normal schedules again on your routes."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1161,7 +1163,8 @@
     "regulatedFares": "Regulated route: until {{date}} governments and the IATA tariff fix the fares here, so you can only charge ±10 % around the official fare. No price wars.",
     "nearbyTitle": "From the same cities' other airports",
     "nearbyWeight": "counts {{percent}} %",
-    "atClassFares": "(at the class fares; real flights sell through your fare buckets, see Fares)"
+    "atClassFares": "(at the class fares; real flights sell through your fare buckets, see Fares)",
+    "normally": "(normally {{count}})"
   },
   "finance": {
     "title": "Finance",
@@ -1323,7 +1326,8 @@
       "age": "Avg. age",
       "from": "from {{year}}",
       "note": "Solid bar: flying now; striped: on order. Fleet and orders of October 2026 are real (Wikipedia; build years partly estimated). Deliveries, retirements and later orders are modelled for your game."
-    }
+    },
+    "cutting": "Fewer people travel: this airline now flies about {{percent}} % of its normal flights."
   },
   "sources": {
     "title": "Data sources",
@@ -3370,7 +3374,9 @@
     "openEnd": "no end in sight",
     "openClosureLine": "{{share}} % of flights cancelled · no end in sight",
     "trafficToday": "Air travel compared with today",
-    "trafficTodayHint": "How many people flew then, compared with 2024 (from each country's population and wealth, calibrated on the World Bank's passenger figures). Markets and your competitors' flights are this much smaller."
+    "trafficTodayHint": "How many people flew then, compared with 2024 (from each country's population and wealth, calibrated on the World Bank's passenger figures). Markets and your competitors' flights are this much smaller.",
+    "rivals": "Other airlines on your routes",
+    "rivalsHint": "Their flights compared with normal times. In a slump they cut flights weeks to months after travellers stay away (in a pandemic faster), low-cost airlines less than others, and bring them back just as late."
   },
   "history": {
     "title": "World history",
@@ -8322,6 +8328,7 @@
       "careful": "careful",
       "firm": "firm",
       "drastic": "drastic"
-    }
+    },
+    "rivals": "Other airlines' flights there"
   }
 }

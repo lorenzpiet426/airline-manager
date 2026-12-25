@@ -2,6 +2,8 @@
 // who else flies it, with links to change it or see its flights.
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
+import { conditionsOf, flightsNow } from '../../engine/worldEvents';
+import { NormalFlights } from '../network/NormalFlights';
 import { competitorsOn } from '../../engine/economics';
 import type { EngineWorld } from '../../engine/world';
 import { distanceKm } from '../../engine/geo';
@@ -26,7 +28,7 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
   const weekly = pairs.reduce((n, p) => n + countDays(p.days), 0);
   const result = st ? st.revenue - st.directCosts : null;
   const lf = st && st.seats > 0 ? st.pax / st.seats : null;
-  const rivals = world && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).sort((a, b) => b.weekly - a.weekly) : [];
+  const rivals = world && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).map((c) => ({ ...c, ...flightsNow(conditionsOf(game, world), from, to, c) })).sort((a, b) => b.weekly - a.weekly) : [];
   const money = (n: number) => formatMoney(language, { amount: Math.round(n), currency: airline.currency });
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
 
@@ -96,7 +98,7 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
         <ul className="plain-list small">
           {rivals.slice(0, 6).map((c) => (
             <li key={c.airlineId}>
-              <a href={hrefFor('airlines', { id: c.airlineId })}>{airlineName(t, language, c.name)}</a> <span className="mono muted">{t('network.perWeek', { count: Math.round(c.weekly) })}</span>
+              <a href={hrefFor('airlines', { id: c.airlineId })}>{airlineName(t, language, c.name)}</a> <span className="mono muted">{t('network.perWeek', { count: Math.round(c.weekly) })}</span> <NormalFlights normally={c.normally} />
             </li>
           ))}
         </ul>

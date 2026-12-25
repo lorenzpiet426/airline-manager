@@ -1684,8 +1684,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       for (const c of competitors) {
         const cabin = competitorCabin(c.model, longHaul);
         const brand = { reputation: MODEL_REPUTATION[c.model] + PUNCTUAL_REPUTATION * rivalPunctual(ctx, c.airlineId) + youthPoints(ctx.ai, c.airlineId), awareness: 1 };
-        // Competitors' capacity grows with the market over the years and follows the seasons.
-        const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * capSeason * (ctx.anticipateWeekly ? ctx.anticipateWeekly(c, A, B) : 1);
+        // Competitors' capacity grows with the market over the years, follows the seasons and is cut in a slump.
+        const weekly = c.weekly * (cond?.growth(A, B) ?? 1) * (cond?.capacity(A, B, c.model) ?? 1) * capSeason * (ctx.anticipateWeekly ? ctx.anticipateWeekly(c, A, B) : 1);
         const cf = ctx.anticipate ? ctx.anticipate(c, plan.fareFactor, A, B) : c.fareFactor;
         const extras = rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * cf);
         const rival = world.realAirlines?.byId.get(c.airlineId);
@@ -1698,7 +1698,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
           if (c.airlineId === ctx.exclude) continue;
           const cabin = competitorCabin(c.model, longHaul);
           const brand = { reputation: MODEL_REPUTATION[c.model] + PUNCTUAL_REPUTATION * rivalPunctual(ctx, c.airlineId) + youthPoints(ctx.ai, c.airlineId), awareness: 1 };
-          const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * seasonCapacity(world, n.from, n.to, date);
+          const weekly = c.weekly * (cond?.growth(n.from, n.to) ?? 1) * (cond?.capacity(n.from, n.to, c.model) ?? 1) * seasonCapacity(world, n.from, n.to, date);
           for (const d of competitorDepartures(world, c.airlineId, n.from, n.to, weekly, time)) {
             others.push({ ...d, fare: () => c.fareFactor, speed: 1, group: `${c.airlineId}@${n.from.id}${n.to.id}`, cabin, brand, pf: n.from, pt: n.to, extras: rivalExtrasUsd(c.model, longHaul, lv.fares) / Math.max(1, marketFare('Y') * c.fareFactor), model: c.model });
           }
@@ -1706,7 +1706,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       }
     } else {
       const cabin = competitorCabin('legacy', longHaul);
-      for (const d of competitorDepartures(world, 'incumbent', A, B, m.incumbentFlights * (cond?.growth(A, B) ?? 1), time)) {
+      for (const d of competitorDepartures(world, 'incumbent', A, B, m.incumbentFlights * (cond?.growth(A, B) ?? 1) * (cond?.capacity(A, B, 'legacy') ?? 1), time)) {
         others.push({ ...d, fare: () => 1, speed: 1, group: 'incumbent', cabin, brand: NEUTRAL_BRAND });
       }
     }

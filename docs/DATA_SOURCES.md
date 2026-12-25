@@ -3297,3 +3297,23 @@ Two-year games, every proposal approved (in a choice the head's pick, else the f
   Gatwick low-cost start-up in the same world, not hit in that time: no warning, +18 %.
 - Known: rivals don't cut capacity in a recession, so prices and loads recover less than in reality.
 
+
+## Rivals in a crisis (2026-12-25)
+
+What airlines did (IATA):
+
+- February 2009: travellers -10.1 %, seats -5.9 %, planes 69.9 % full (https://www.iata.org/contentassets/fe03accaef9745fbb87f46b748af0e8c/chinese20release_2009-03-26-01.pdf);
+  by October planes were as full as before the recession
+  (https://aviationweek.com/air-transport/airports-networks/iata-two-years-lost-growth-slow-improvement-trend).
+- 2020: travellers -65.9 %, seats -56.5 %, planes 64.8 % full; international -75.6 % / -68.1 %
+  (https://www.flightglobal.com/networks/airline-passenger-traffic-saw-sharpest-decline-in-history-during-2020/142271.article).
+
+Model: seats = travellers ^ 0.9 in a mild slump, ^ 0.77 in a collapse (0.341 ^ 0.77 = 0.436); travellers of 4-16 weeks ago count, in a collapse of 1-6 weeks ago.
+Low-cost airlines cutting half as much in mild recessions is an estimate (some of them kept growing in 2009).
+
+Same saved game played on, with and without the cuts:
+
+| Game | Rivals' flights | Load factor without -> with | Revenue | Margin |
+|---|---|---|---|---|
+| Vienna low-cost, pandemic (travellers at 21 %), 10 weeks | 48 -> 30 % | 45 -> 63 % | +43 % | -210 -> -136 % |
+| Austrian, recession of 15 %, 8 weeks | 87 % | 65.2 -> 66.0 % | +0.6 % | -13.7 -> -13.7 % |

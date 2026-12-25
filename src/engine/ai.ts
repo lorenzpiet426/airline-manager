@@ -11,6 +11,7 @@ import { conditionsOf } from './worldEvents';
 import { regulatedRange } from '../data/eras';
 import { AIRCRAFT_TYPES, getAircraftType, isFreighter, isInService, type AircraftType } from '../data/aircraft';
 import { FUTURE_TYPE_IDS } from '../data/programmes';
+import { RIVAL_CUTS } from '../data/rivalCuts';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
 import {
@@ -369,7 +370,7 @@ export function evaluate(world: EngineWorld, state: GameState, airline: RealAirl
   const conditions = conditionsOf(state, world);
   if (!ac || weekly <= 0) return null;
   // The frequencies are the summer schedule; quiet months see fewer flights.
-  weekly *= seasonCapacity(world, A, B, date);
+  weekly *= seasonCapacity(world, A, B, date) * conditions.capacity(A, B, airline.model);
   // Out of season (a summer-only route in winter): nothing to judge this month.
   if (weekly < 0.25) return null;
   const cabin = airlineCabin(ac.type, airline.model, km, ac.seats);
@@ -547,6 +548,10 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   if (status.status !== 'active') return;
   const b = behaviourOf(airline, ctx.playerHubs);
   const bases = new Set([...airline.hubs, ...airline.bases]);
+  // In a slump airlines cut flights (worldEvents.ts, 2026-12-25): they neither open routes nor add flights.
+  const { capacity } = conditionsOf(state, world);
+  const slump = (x: Airport, y: Airport) => capacity(x, y, airline.model) < RIVAL_CUTS.noGrowth;
+  const home = world.airportById.get(airline.hubs[0] ?? airline.bases[0] ?? '');
   let delta = 0; // profit change against the real starting point, on affected routes
   let affectedRevenue = 0;
   let affectedProfit = 0;
@@ -629,7 +634,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
         }
       }
       // b) Defend a hub/base route with more flights (once).
-      if (b.defend > 0 && !change?.defended && (bases.has(r.a) || bases.has(r.b))) {
+      if (!slump(A, B) && b.defend > 0 && !change?.defended && (bases.has(r.a) || bases.has(r.b))) {
         // Without slots or pilots this month the airline tries again at its next review.
         const more = extra(Math.max(1, Math.round(weekly * b.defend)));
         if (more > 0) {
@@ -643,7 +648,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
       // c) A full route that earns well draws more flights (2026-12-11): rivals keep adding capacity while a route they
       //    share with the player stays full and profitable, until the extra profit is gone (at most GROW_CAP × the
       //    flights before). Without it a start-up's best routes stayed 40–60 % above their flying costs for good.
-      else if (now.loadFactor >= GROW_LOAD && now.margin >= GROW_MARGIN && random(state) < Math.min(1, b.growChance * GROW_CHANCE)) {
+      else if (!slump(A, B) && now.loadFactor >= GROW_LOAD && now.margin >= GROW_MARGIN && random(state) < Math.min(1, b.growChance * GROW_CHANCE)) {
         const e = edit();
         const from0 = (e.grownFrom ??= weekly);
         const cap = from0 * GROW_CAP;
@@ -696,7 +701,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
   status.health = 0.6 * (Number.isFinite(status.health) ? status.health : 0) + 0.4 * Math.max(-1, Math.min(1, delta / networkRevenue(world, airline)));
 
   // e) Growth: open a new route from a hub or base.
-  if (random(state) < b.growChance) openNewRoute(ctx, airline);
+  if (random(state) < b.growChance && !(home && slump(home, home))) openNewRoute(ctx, airline);
 
   // e) Bankruptcy: a network that became clearly worse than at the start (small airlines only), or — rarely — a
   //    small airline whose changed routes keep losing a lot.
@@ -768,6 +773,7 @@ function watchPlayerRoutes(ctx: Ctx): void {
   const { world, state } = ctx;
   const real = world.realAirlines!;
   if (!ctx.playerId) return;
+  const conditions = conditionsOf(state, world);
   for (const route of Object.values(state.routes)) {
     if (route.charter || route.freight) continue;
     const stats = state.finance[route.airlineId]?.history.at(-1)?.routes[route.id];
@@ -775,6 +781,8 @@ function watchPlayerRoutes(ctx: Ctx): void {
     const A = world.airportById.get(route.originId);
     const B = world.airportById.get(route.destinationId);
     if (!A || !B) continue;
+    // Nobody opens routes while travel is down and they are cutting flights themselves.
+    if (conditions.capacity(A, B, 'legacy') < RIVAL_CUTS.noGrowth) continue;
     const present = new Set((competitorsOn(world, A, B, undefined, state.ai) ?? []).map((c) => c.airlineId));
     const candidates = [...real.byId.values()]
       .filter((a) => !present.has(a.id) && (state.ai.airlines[a.id]?.status ?? 'active') === 'active' && !ctx.partners.has(a.id))

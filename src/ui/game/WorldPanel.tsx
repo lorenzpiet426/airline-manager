@@ -4,7 +4,7 @@ import { JET_FUEL_SPOT_USD_PER_GAL } from '../../data/fuel';
 import type { Airline, GameState, WorldEvent } from '../../engine/state';
 import { fromDate, MINUTES_PER_DAY, toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
-import { CLOSING, conditionsOf, eventsOf, intensity, REAL_DATA_END } from '../../engine/worldEvents';
+import { CLOSING, conditionsOf, rivalFlightsShare, eventsOf, intensity, REAL_DATA_END } from '../../engine/worldEvents';
 import { countryName, formatGameDate, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Sparkline } from './Dashboard';
@@ -35,6 +35,7 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
   // Demand on a typical trip within the hub's continent.
   const biz = hub ? c.demand(hub, hub, 'business') : 1;
   const leisure = hub ? c.demand(hub, hub, 'leisure') : 1;
+  const rivals = rivalFlightsShare(game, world, airline.id);
   const currency = airline.currency === 'USD' ? 'EUR' : airline.currency;
   const perUsd = (fx: Record<string, number>) => (currency === 'EUR' ? (fx.USD ?? 1) : (fx[currency] ?? 1) / (fx.USD ?? 1));
   const fxSeries = game.world.fxHistory.slice(-24).map(([, usdPerEur]) => (currency === 'EUR' ? usdPerEur : null));
@@ -72,6 +73,11 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
             {biz >= 0.995 && leisure >= 0.995 ? t('world.normal') : `${pct(language, biz - 1)} / ${pct(language, leisure - 1)}`}
           </span>
           <span className="kpi__hint">{t('world.demandHint')}</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi__label">{t('world.rivals')}</span>
+          <span className={`kpi__value mono ${rivals < 0.97 ? 'text--caution' : ''}`}>{rivals >= 0.995 ? t('world.normal') : pct(language, rivals - 1)}</span>
+          <span className="kpi__hint">{t('world.rivalsHint')}</span>
         </div>
         <div className="kpi">
           {/* Before today: how much air travel there was compared with today (1975: about a tenth). */}

@@ -240,14 +240,16 @@ export interface CargoRival {
 export function cargoRivals(state: GameState, world: EngineWorld, a: Airport, b: Airport, time = state.time): CargoRival[] {
   const km = distanceKm(a, b);
   const out: CargoRival[] = [];
+  // Fewer passenger flights, less belly space (2020: freight rates doubled).
+  const { capacity } = conditionsOf(state, world, time);
   for (const c of competitorsOn(world, a, b, market(world, a, b), state.ai) ?? []) {
     const per = km > 4000 ? RIVAL_BELLY_T.long : km > 2000 ? RIVAL_BELLY_T.medium : c.model === 'regional' ? RIVAL_BELLY_T.regional : RIVAL_BELLY_T.short;
     out.push({
       id: c.airlineId,
       name: c.name,
       kind: 'belly',
-      weekly: c.weekly,
-      tonnes: c.weekly * per,
+      weekly: c.weekly * capacity(a, b, c.model),
+      tonnes: c.weekly * capacity(a, b, c.model) * per,
     });
   }
   for (const r of cargoNetworks_(world, yearOf(time)).get(`${a.id}|${b.id}`) ?? []) {

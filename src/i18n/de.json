@@ -515,7 +515,9 @@
     "ownerHelp_new": "Die Eigentümer stecken {{amount}} frisches Geld in die Airline und bekommen dafür neue Aktien.",
     "ownerHelp_group": "{{owner}} gibt der Airline {{amount}} frisches Kapital, um sie durch die Krise zu bringen.",
     "ordersDeferred_one": "Lieferung von {{count}} Flugzeug um ein Jahr verschoben, jetzt {{date}}.",
-    "ordersDeferred_other": "Lieferungen von {{count}} Flugzeugen um ein Jahr verschoben, die erste jetzt {{date}}."
+    "ordersDeferred_other": "Lieferungen von {{count}} Flugzeugen um ein Jahr verschoben, die erste jetzt {{date}}.",
+    "rivalsCut": "Andere Airlines streichen Flüge: Auf deinen Strecken fliegen sie jetzt {{value}} % weniger als sonst.",
+    "rivalsBack": "Andere Airlines fliegen auf deinen Strecken wieder ihren normalen Flugplan."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1161,7 +1163,8 @@
     "regulatedFares": "Regulierte Strecke: Bis {{date}} legen Regierungen und der IATA-Tarif die Preise hier fest, du kannst nur ±10 % um den offiziellen Tarif verlangen. Keine Preiskriege.",
     "nearbyTitle": "Von den anderen Flughäfen derselben Städte",
     "nearbyWeight": "zählt {{percent}} %",
-    "atClassFares": "(zu den Kabinentarifen; echte Flüge verkaufen über deine Buchungsklassen, siehe Tarife)"
+    "atClassFares": "(zu den Kabinentarifen; echte Flüge verkaufen über deine Buchungsklassen, siehe Tarife)",
+    "normally": "(normal {{count}})"
   },
   "finance": {
     "title": "Finanzen",
@@ -1323,7 +1326,8 @@
       "age": "Ø Alter",
       "from": "ab {{year}}",
       "note": "Voller Balken: fliegt jetzt; gestreift: bestellt. Flotte und Bestellungen von Oktober 2026 sind echt (Wikipedia; Baujahre teils geschätzt). Auslieferungen, Ausmusterungen und spätere Bestellungen sind für dein Spiel modelliert."
-    }
+    },
+    "cutting": "Es reisen weniger Menschen: Diese Airline fliegt jetzt etwa {{percent}} % ihrer normalen Flüge."
   },
   "sources": {
     "title": "Datenquellen",
@@ -3370,7 +3374,9 @@
     "openEnd": "kein Ende absehbar",
     "openClosureLine": "{{share}} % der Flüge fallen aus · kein Ende absehbar",
     "trafficToday": "Flugverkehr im Vergleich zu heute",
-    "trafficTodayHint": "Wie viele Menschen damals flogen, verglichen mit 2024 (aus Bevölkerung und Wohlstand jedes Landes, abgestimmt auf die Passagierzahlen der Weltbank). Märkte und die Flüge deiner Konkurrenz sind entsprechend kleiner."
+    "trafficTodayHint": "Wie viele Menschen damals flogen, verglichen mit 2024 (aus Bevölkerung und Wohlstand jedes Landes, abgestimmt auf die Passagierzahlen der Weltbank). Märkte und die Flüge deiner Konkurrenz sind entsprechend kleiner.",
+    "rivals": "Andere Airlines auf deinen Strecken",
+    "rivalsHint": "Ihre Flüge im Vergleich zu normalen Zeiten. In einer Flaute streichen sie Flüge einige Wochen bis Monate, nachdem die Reisenden ausbleiben (in einer Pandemie schneller), Billigflieger weniger als andere, und holen sie ebenso spät zurück."
   },
   "history": {
     "title": "Weltgeschichte",
@@ -8322,6 +8328,7 @@
       "careful": "vorsichtig",
       "firm": "entschlossen",
       "drastic": "hart"
-    }
+    },
+    "rivals": "Flüge der anderen Airlines dort"
   }
 }

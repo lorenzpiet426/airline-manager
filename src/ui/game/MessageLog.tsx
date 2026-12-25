@@ -62,6 +62,10 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         });
       }
       // AI airlines (2.1b)
+      case 'rivalsCut':
+        return t('msg.rivalsCut', p);
+      case 'rivalsBack':
+        return t('msg.rivalsBack');
       case 'aiFare':
         return t('msg.aiFare', { ...p, value: Math.abs(Number(p.value)) });
       case 'aiFrequency':

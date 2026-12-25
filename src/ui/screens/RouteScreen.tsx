@@ -12,7 +12,8 @@ import { toDate } from '../../engine/time';
 import { routeCharacter } from '../../engine/travellerMix';
 import { weekRoutes } from '../../engine/weekReview';
 import type { EngineWorld } from '../../engine/world';
-import { conditionsOf } from '../../engine/worldEvents';
+import { conditionsOf, flightsNow } from '../../engine/worldEvents';
+import { NormalFlights } from '../network/NormalFlights';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { ShareBar } from '../charts/Bars';
@@ -90,8 +91,8 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
   const pairs = pairsOfRoute(game, route.id).sort((a, b) => a.dep - b.dep);
   const ahead = bookedAhead(game, route.id);
   const messages = messagesAbout(game, airline.id, 'route', name(route));
-  const growth = from && to ? conditionsOf(game, world).growth(from, to) : 1;
-  const rivals = plain && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).map((c) => ({ ...c, weekly: Math.max(1, Math.round(c.weekly * growth)) })).sort((a, b) => b.weekly - a.weekly) : [];
+  const conditions = conditionsOf(game, world);
+  const rivals = plain && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).map((c) => ({ ...c, ...flightsNow(conditions, from, to, c) })).sort((a, b) => b.weekly - a.weekly) : [];
   const was = (v: string | null) => (v === null ? undefined : t('detail.weekBefore', { value: v }));
   const beforeResult = routeResult(before);
   const beforeLf = routeLoad(before);
@@ -308,7 +309,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
                 <ul className="plain-list small">
                   {rivals.map((c) => (
                     <li key={c.airlineId}>
-                      <a href={hrefFor('airlines', { id: c.airlineId })}>{airlineName(t, language, c.name)}</a> <span className="mono">{t('network.perWeek', { count: c.weekly })}</span>{' '}
+                      <a href={hrefFor('airlines', { id: c.airlineId })}>{airlineName(t, language, c.name)}</a> <span className="mono">{t('network.perWeek', { count: c.weekly })}</span> <NormalFlights normally={c.normally} />{' '}
                       <span className="muted">
                         {t(`airlines.model.${c.model}`)} · {t('network.fareLevel', { value: signedPercent(c.fareFactor) })}
                       </span>

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CRISIS } from '../../data/crisis';
 import type { Airline, CrisisState, GameState } from '../../engine/state';
+import type { EngineWorld } from '../../engine/world';
+import { rivalFlightsShare } from '../../engine/worldEvents';
 import { toDate } from '../../engine/time';
 import { headsOf } from '../../engine/managers';
 import { sendCommand } from '../../game/store';
@@ -12,7 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { Panel } from '../components/Panel';
 
-export function CrisisPanel({ game, airline }: { game: GameState; airline: Airline }) {
+export function CrisisPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const [ask, setAsk] = useState(false);
@@ -23,6 +25,7 @@ export function CrisisPanel({ game, airline }: { game: GameState; airline: Airli
   const pct = (x: number) => Math.round(x * 100);
   const now = c.index.at(-1)?.[1] ?? 1;
   const plan = c.plan;
+  const rivals = rivalFlightsShare(game, world, airline.id);
   const waiting = airline.mgmt?.proposals.some((p) => p.kind === 'crisisPlan');
   const h = headsOf(game, airline);
   const end = async () => {
@@ -42,6 +45,12 @@ export function CrisisPanel({ game, airline }: { game: GameState; airline: Airli
           <span className={`mono ${now >= CRISIS.overIndex ? 'text--normal' : now > CRISIS.planIndex ? 'text--caution' : 'text--warning'}`}>{t('crisis.ofNormal', { pct: pct(now) })}</span>{' '}
           <span className="small muted">({t('crisis.lowest', { pct: pct(c.low) })})</span>
         </dd>
+        {rivals < 0.995 && (
+          <>
+            <dt>{t('crisis.rivals')}</dt>
+            <dd className="mono">{t('crisis.ofNormal', { pct: pct(rivals) })}</dd>
+          </>
+        )}
         {plan && (
           <>
             <dt>{t('crisis.plan')}</dt>

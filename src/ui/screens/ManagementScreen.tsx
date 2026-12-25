@@ -63,7 +63,7 @@ export function ManagementScreen() {
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <RequestsPanel game={game} world={world} airline={airline} />
       <Anchor name="crisis">
-        <CrisisPanel game={game} airline={airline} />
+        <CrisisPanel game={game} world={world} airline={airline} />
       </Anchor>
       <Anchor name="meeting">
         <AgendaPanel game={game} airline={airline} />

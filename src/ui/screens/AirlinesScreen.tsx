@@ -10,7 +10,7 @@ import { fleetNow, fleetRows, type FleetRow } from '../../engine/rivalFleets';
 import { currentRoutes } from '../../engine/ai';
 import { competitorsOn } from '../../engine/economics';
 import { toDate } from '../../engine/time';
-import { conditionsOf } from '../../engine/worldEvents';
+import { conditionsOf, networkShareNow } from '../../engine/worldEvents';
 import { FORMER_STATE_CODES } from '../../data/eras';
 import { formatGameDate } from '../../i18n/format';
 import { hrefFor, useRouteParam } from '../navigation';
@@ -126,6 +126,8 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
   const fleetTypes = [...new Set([...a.fleet.map((f) => f.type), ...registeredBy.keys()])];
   const year = game ? toDate(game.time).getUTCFullYear() : new Date().getUTCFullYear();
   const dateOf = (day: string) => formatGameDate(language, new Date(`${day}T12:00:00Z`), false);
+  // In a slump it flies less than normal (2026-12-25).
+  const flying = game && engineWorld && (status?.status ?? 'active') === 'active' ? networkShareNow(game, engineWorld, a) : null;
   // Historical games: today's measured frequencies scaled to the air travel of the time, as the engine does.
   const growth = game && engineWorld && game.options.startYear !== undefined ? conditionsOf(game, engineWorld).growth : null;
   // Their frequencies are the demand model's share of that time's market (as the engine computes them).
@@ -156,6 +158,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
         ← {t('airlines.back')}
       </a>
       {status?.status === 'player' && <p className="notice">{t('airlines.playerRuns')}</p>}
+      {flying !== null && flying < 0.97 && <p className="notice">{t('airlines.cutting', { percent: Math.round(flying * 100) })}</p>}
       {status?.status === 'bankrupt' && (
         <p className="notice notice--error">{t('airlines.bankrupt', { date: formatGameDate(language, toDate(status.since ?? 0), false) })}</p>
       )}
