@@ -748,6 +748,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-25 | **Realism and playability round**: one-class cabins on short-haul aircraft of low-cost and leisure airlines, business class always at network airlines; established airlines (20+ routes older than a year) open ≈ 7 % new destinations a year and give up at most 4 %, never a partner's hub; one airport per city for network airlines; Austrian's 17 new Airbuses replace Embraers and old Airbuses one for one; fleets renewed within their families; crews for another company's freighters (CMI) only from 10 aircraft; start-up investors want more once the airline earns more; "Destinations worth a look" in the route planner; fewer repeated messages; real city names of airports | Owner: "I want more that maybe doesnt fit real life to be fixed or playability"; found in the play-test logs and by playing a new game by hand; details chosen by Claude |
 | 2026-12-25 | **Work for every aircraft**: a season's schedule goes ahead without the flights that no longer fit (before, one clash threw all of it away); an aircraft without a paying new destination adds flights on own full routes (long haul 2, 3 or 7 a week, after crews, over the year); from May to November an airline with more aircraft than work hands the oldest one's flights to the others and sells it; no aircraft is bought or replaced while one of its size stands empty or the size has a surplus | Owner: "Yes, fix that" (two of Austrian's 777s stood idle for about 45 weeks in two years); details chosen by Claude |
 | 2026-12-25 | **Austrian's losses**: between airports the real airline serves, a takeover's connecting passengers follow the model fitted to that airline (the strict one only for new destinations); travellers whose flight is full take another own flight that day (60 %, fewer the further away); hub airlines aren't advised to turn regional, group airlines leave low-cost brands to the group | Owner: "Yes, check losses". Even without any crisis Austrian lost 6 % a year (real +3 %): a quarter fewer passengers than in reality; details chosen by Claude |
+| 2026-12-25 | **Crisis plan**: when travellers on the airline's own routes fall 5 % below normal, fuel gets a quarter dearer than its yearly average or half a year of losses eats the cash, the heads warn; when it hurts they bring one joint plan with three options (careful / firm / drastic: weakest flights rest and their aircraft are parked, hiring stops, leave or short-time work, new aircraft later, money from the owners); when travellers come back they propose bringing aircraft and flights back, then ending the plan; for every airline, always the CEO's decision | Owner: "Yes, crisis plan" (after Austrian lost 12 % in a recession year without anybody reacting); details chosen by Claude after 2001, 2009 and 2020 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2107,6 +2108,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-25 — Session 184 (crisis plan) ✅
+- `src/data/crisis.ts` (all numbers), `src/engine/crisis.ts`: `crisisDailyStep` (weekly index of travellers on own routes, warning, parking on the start day),
+  `crisisReview` (Mondays: plan, harder plan, way back), `findCuts` (aircraft handed out of the timetable one by one on a light copy; 3–16 s for Austrian on the
+  day a plan is worked out). State `Airline.crisis`, `Aircraft.winter.crisis` (parked), commands `StartCrisisPlan`, `ReturnFromCrisis`. No save version change.
+- Under a plan: no hiring beyond the timetable, no new routes or aircraft from the heads, season schedules only cut, unused slots are safe from 15 % fewer travellers.
+  **A new planner that adds flying or people must ask `crisisFreeze`.** The business-model advice pauses only in a slump (cause 'market').
+- Below 80 % of normal travellers the cuts follow the depth (`deep`); a further fall of 7 points brings the heads back at once. Seasonal routes rest too (leaving them
+  out had kept most aircraft from being parked).
+- UI `src/ui/management/Crisis.tsx` (`#/management?show=crisis`), to-dos, fleet chips and calendar, glossary `shortTimeWork`. Test `crisis.test.ts` (long tests);
+  numbers in DATA_SOURCES "Crisis plan". Known: rivals don't cut capacity in recessions.
 
 ### 2026-12-25 — Session 183 (Austrian's losses) ✅
 - Probe `src/probe/loss.probe.test.ts` (scratchpad): the player's Austrian next to the AI's, route by route; play-test with `CALM=<fuel price>` (no events, fixed fuel): **use a calm world to

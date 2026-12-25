@@ -38,6 +38,7 @@ import { repayLoan, saleLeaseback, takeLoan, type DebtError } from './debt';
 import { hedgeDeal, setHedgePolicy, type HedgeError } from './hedging';
 import { acceptInvitation, applyToAlliance, endCodeshare, foundAlliance, inviteToAlliance, leaveAlliance, removeFromAlliance, signCodeshare, type AllianceError } from './alliances';
 import { applyPackage } from './networkPlanning';
+import { returnFromCrisis, startCrisisPlan, type CrisisError, type CrisisProposal } from './crisis';
 import { answerBid, mergeAirline, offerTakeover, tradeStake, type InvestError } from './investments';
 import { buyBack, ensureEquity, goPublic, issueShares, payDividend, tradeOwnShares, type ShareError } from './shares';
 import { ensureBoard } from './board';
@@ -822,7 +823,11 @@ export interface StartSafetyMeasure { type: 'SafetyMeasure'; airlineId: string; 
 export interface CloseFindings { type: 'CloseFindings'; airlineId: string; payload: Record<string, never> }
 export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: string; payload: Record<string, never> }
 
-export type Command = PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+/** The crisis plan (2026-12-25): the plan the CEO chose, and parked aircraft coming back (or the plan's end). */
+export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
+export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
+
+export type Command = StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -833,6 +838,7 @@ export function fareRange(state: GameState, from: { country: string }, to: { cou
 export const MAX_FREQUENCY = 84;
 
 export type CommandError =
+  | CrisisError
   | 'noSeasonPlan'
   | PostError
   | SafetyError
@@ -1222,6 +1228,10 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         false,
       );
     }
+    case 'StartCrisisPlan':
+      return startCrisisPlan(state, world, command.airlineId, command.payload);
+    case 'ReturnFromCrisis':
+      return returnFromCrisis(state, world, command.airlineId, command.payload.aircraft, command.payload.end);
     case 'PlanSeason':
       return planSeason(state, world, command.airlineId, command.payload.routes, false, command.payload.start);
     case 'PublishSeason':

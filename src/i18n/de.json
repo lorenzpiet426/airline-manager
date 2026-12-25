@@ -502,7 +502,20 @@
     "outlookRaised": "Prognose für {{year}} erhöht: ein Ergebnis von {{range}}.",
     "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}.",
     "replacementWaits": "{{registration}} ist da und soll {{old}} ersetzen, aber die Crews sind auf diesem Typ noch nicht ausgebildet: {{old}} fliegt bis etwa {{date}} weiter.",
-    "optionLapsed": "{{count}} Kaufoptionen für die {{type}} sind verfallen: Sie wurden nicht rechtzeitig fest bestellt."
+    "optionLapsed": "{{count}} Kaufoptionen für die {{type}} sind verfallen: Sie wurden nicht rechtzeitig fest bestellt.",
+    "crisisWarning_market": "Frühwarnung: Auf unseren Strecken reisen {{drop}} % weniger Menschen als in normalen Zeiten. Die Abteilungsleiter prüfen die Zahlen jede Woche und bereiten für den Fall, dass es schlimmer wird, einen Krisenplan vor.",
+    "crisisWarning_fuel": "Frühwarnung: Treibstoff ist viel teurer geworden, und die Airline macht Verlust. Die Abteilungsleiter bereiten einen Krisenplan vor.",
+    "crisisWarning_cash": "Frühwarnung: Die Airline macht seit einem halben Jahr Verlust, und das Geld wird knapp. Die Abteilungsleiter bereiten einen Krisenplan vor.",
+    "crisisStarted": "Krisenplan ({{level}}) beschlossen: ab {{date}} wöchentlich {{cut}} Umläufe weniger und {{parked}} abgestellte Flugzeuge.",
+    "crisisParked_one": "{{count}} Flugzeug ist im Rahmen des Krisenplans abgestellt.",
+    "crisisParked_other": "{{count}} Flugzeuge sind im Rahmen des Krisenplans abgestellt.",
+    "crisisReturned_one": "{{count}} abgestelltes Flugzeug fliegt wieder, mit {{flights}} Umläufen pro Woche.",
+    "crisisReturned_other": "{{count}} abgestellte Flugzeuge fliegen wieder, mit {{flights}} Umläufen pro Woche.",
+    "crisisOver": "Der Krisenplan ist beendet: Einstellungen, neue Strecken und neue Flugzeuge sind wieder möglich.",
+    "ownerHelp_new": "Die Eigentümer stecken {{amount}} frisches Geld in die Airline und bekommen dafür neue Aktien.",
+    "ownerHelp_group": "{{owner}} gibt der Airline {{amount}} frisches Kapital, um sie durch die Krise zu bringen.",
+    "ordersDeferred_one": "Lieferung von {{count}} Flugzeug um ein Jahr verschoben, jetzt {{date}}.",
+    "ordersDeferred_other": "Lieferungen von {{count}} Flugzeugen um ein Jahr verschoben, die erste jetzt {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -941,7 +954,9 @@
     "measureRunning": "Das läuft bereits.",
     "noFindings": "Es gibt keine offenen Mängel.",
     "noOutlook": "Es gibt gerade keine Prognose zu entscheiden.",
-    "stanceInvalid": "Wähle, wie mutig die Prognose ist."
+    "stanceInvalid": "Wähle, wie mutig die Prognose ist.",
+    "noCrisisPlan": "Es gibt keinen laufenden Krisenplan.",
+    "levelInvalid": "Unbekannter Plan."
   },
   "fleet": {
     "title": "Flotte",
@@ -1972,7 +1987,12 @@
       "closeFindings_other": "{{count}} Mängel aus der Prüfung der Behörde beheben: {{amount}}. Frist {{date}}; danach wird es teurer und schadet dem Sicherheitsniveau.",
       "safetyMeasure": "{{name}} für zwei Jahre, {{amount}}: {{does}} (Sicherheitsniveau jetzt {{level}}, etwa +{{points}})",
       "efficientFlying": "Treibstoffsparend fliegen: Software und Schulung für {{amount}}, danach etwa {{pct}} % weniger Treibstoff (Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff).",
-      "retireAircraft": "{{registration}} ({{type}}, {{age}} Jahre alt) für etwa {{price}} verkaufen: Es gibt mehr Flugzeuge dieser Größe als Arbeit, und die anderen übernehmen seine Flüge."
+      "retireAircraft": "{{registration}} ({{type}}, {{age}} Jahre alt) für etwa {{price}} verkaufen: Es gibt mehr Flugzeuge dieser Größe als Arbeit, und die anderen übernehmen seine Flüge.",
+      "crisisReturn_one": "{{count}} abgestelltes Flugzeug zurückholen ({{list}}), mit {{flights}} Umläufen pro Woche: Es reisen wieder {{level}} % der normalen Zahl, und diese Flüge würden wieder Geld verdienen. {{left}} bleiben abgestellt.",
+      "crisisReturn_other": "{{count}} abgestellte Flugzeuge zurückholen ({{list}}), mit {{flights}} Umläufen pro Woche: Es reisen wieder {{level}} % der normalen Zahl, und diese Flüge würden wieder Geld verdienen. {{left}} bleiben abgestellt.",
+      "crisisEnd_zero": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
+      "crisisEnd_one": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Das letzte abgestellte Flugzeug kommt zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
+      "crisisEnd_other": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Alle {{count}} abgestellten Flugzeuge kommen zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2094,7 +2114,13 @@
       "pointWeekUsd": "Ein Markenpunkt ist wert (pro Woche)",
       "brandUsd": "Wirkung auf die Marke pro Woche (Preis-Leistungs-Urteil)",
       "cashInUsd": "Geld, das hereinkommt",
-      "crewToHire": "Crews zuerst zu finden"
+      "crewToHire": "Crews zuerst zu finden",
+      "flightsUsd": "Gestrichene Flüge pro Woche",
+      "crewSavedUsd": "Gesparte Gehälter pro Woche",
+      "overheadSavedUsd": "Gesparte Verwaltung pro Woche",
+      "ownersUsd": "Geld von den Eigentümern",
+      "flightsBack": "Umläufe zurück pro Woche",
+      "stillParked": "Weiter abgestellt"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -2638,7 +2664,8 @@
       "forecastMissed": "Prognose verfehlt",
       "forecastLowered": "Gewinnwarnung",
       "forecastCautious": "Vorsichtige Prognose",
-      "forecastBold": "Mutige Prognose"
+      "forecastBold": "Mutige Prognose",
+      "ownerHelp": "Rechtzeitig um frisches Geld gebeten"
     },
     "members": "Aufsichtsrat",
     "seat": {
@@ -2892,7 +2919,10 @@
       "outlookLower_one": "Prognose {{year}}: Die Finanzleitung rät zu einer Gewinnwarnung (noch {{count}} Tag).",
       "outlookLower_other": "Prognose {{year}}: Die Finanzleitung rät zu einer Gewinnwarnung (noch {{count}} Tage).",
       "outlookRaise_one": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tag).",
-      "outlookRaise_other": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tage)."
+      "outlookRaise_other": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tage).",
+      "crisis_market": "Auf unseren Strecken reisen {{pct}} % der normalen Zahl: Sieh dir die Krisenzahlen an.",
+      "crisis_fuel": "Treibstoff ist viel teurer, und die Airline macht Verlust: Sieh dir die Krisenzahlen an.",
+      "crisis_cash": "Ein halbes Jahr Verlust und wenig Geld übrig: Sieh dir die Krisenzahlen an."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -4446,7 +4476,10 @@
       "safetyNewType": "ein Typ, den hier noch niemand geflogen hat: das erste Jahr braucht besondere Vorsicht",
       "safetyFindings": "noch {{count}} offene Mängel aus der Prüfung: erst beheben, dann wachsen",
       "safetyBetter": "es macht das Fliegen sicherer",
-      "safetyHurry": "kürzere Bodenzeiten bedeuten mehr Schäden am Boden"
+      "safetyHurry": "kürzere Bodenzeiten bedeuten mehr Schäden am Boden",
+      "crisisPeople": "Die Gewerkschaften werden lange verärgert sein.",
+      "crisisJobs": "Alle behalten ihre Stelle, also sind die Crews da, wenn es wieder aufwärts geht.",
+      "crisisConnections": "Wenn so viele Flüge wegfallen, werden die Anschlüsse am Hub schlechter."
     },
     "item": {
       "charter": {
@@ -4545,7 +4578,12 @@
         "modelRoutes_one": "behält seine {{count}} Strecke und den Flugplan",
         "modelRoutes_other": "behält seine {{count}} Strecken und den Flugplan",
         "season_one": "{{station}}: {{flights}} Flug bekommt ab dem ersten Tag der Saison eine neue Zeit",
-        "season_other": "{{station}}: {{flights}} Flüge bekommen ab dem ersten Tag der Saison neue Zeiten"
+        "season_other": "{{station}}: {{flights}} Flüge bekommen ab dem ersten Tag der Saison neue Zeiten",
+        "crisisCut_one": "{{count}} Umlauf pro Woche ruht ({{share}} % des Flugplans); gute Flüge der abgestellten Flugzeuge übernehmen andere.",
+        "crisisCut_other": "{{count}} Umläufe pro Woche ruhen ({{share}} % des Flugplans); gute Flüge der abgestellten Flugzeuge übernehmen andere.",
+        "crisisNoCut": "Der Flugplan bleibt: Jeder Flug bringt noch mehr, als sein Wegfall spart.",
+        "crisisRest_one": "{{count}} Strecke ruht, bis die Reisenden zurück sind: {{routes}}.",
+        "crisisRest_other": "{{count}} Strecken ruhen, bis die Reisenden zurück sind: {{routes}}."
       },
       "revenue": {
         "fares": "Einstiegstarife (vom Marktpreis): {{fares}}",
@@ -4559,11 +4597,19 @@
         "newLayout": "kommt mit einer neuen Standardkabine „{{name}}“ ({{cabin}}), passend zu ihren Strecken gewählt und vor der Lieferung kostenlos eingebaut"
       },
       "hr": {
-        "modelCrew": "Crewlohn {{pay}} %, Flugstunden pro Crewmitglied {{hours}} %: harte Lohnverhandlungen zu erwarten"
+        "modelCrew": "Crewlohn {{pay}} %, Flugstunden pro Crewmitglied {{hours}} %: harte Lohnverhandlungen zu erwarten",
+        "crisisLeave": "Einstellungsstopp; Crews wird unbezahlter Urlaub und Teilzeit angeboten.",
+        "crisisShortTime": "Einstellungsstopp; die Crews gehen in Kurzarbeit. Der Staat zahlt den größten Teil des Lohnausfalls, alle behalten ihre Stelle.",
+        "crisisFurlough": "Einstellungsstopp; nicht gebrauchte Crews gehen in unbezahlten Urlaub und kommen zurück, wenn wieder mehr geflogen wird.",
+        "crisisPay": "Die Gewerkschaften akzeptieren {{pct}} % weniger Gehalt, solange der Plan läuft, dafür gibt es keine Kündigungen. Die Stimmung leidet."
       },
       "fleet": {
         "stationed": "least eine {{type}} ({{seats}} Sitze), stationiert in {{airport}}",
-        "seasonFleet": "in der Saison kommen {{arriving}} Flugzeuge und enden {{leaving}} Leasings"
+        "seasonFleet": "in der Saison kommen {{arriving}} Flugzeuge und enden {{leaving}} Leasings",
+        "crisisPark_one": "{{count}} Flugzeug wird abgestellt: {{list}}. Solange kommt kein neues dazu.",
+        "crisisPark_other": "{{count}} Flugzeuge werden abgestellt: {{list}}. Solange kommen keine neuen dazu.",
+        "crisisDefer_one": "{{count}} Lieferung wird um ein Jahr verschoben.",
+        "crisisDefer_other": "{{count}} Lieferungen werden um ein Jahr verschoben."
       },
       "maintenance": {
         "seasonChecks_one": "{{count}} schwerer Check fällt in die Saison",
@@ -4578,6 +4624,13 @@
         "seasonCrews": "die Crews für die Saison sind da",
         "seasonCrewsShort_one": "zu Saisonbeginn fehlt {{count}} Crewmitglied: wir stellen ein oder buchen Agentur-Crews",
         "seasonCrewsShort_other": "zu Saisonbeginn fehlen {{count}} Crewmitglieder: wir stellen ein oder buchen Agentur-Crews"
+      },
+      "finance": {
+        "crisisOverhead": "Die Verwaltungskosten sinken um {{pct}} % (Reisen, Berater, Werbung, offene Bürostellen).",
+        "crisisHelp_group": "Der Konzern gibt etwa {{cost}}. Das kostet weniger Vertrauen, als wenn das Geld ausgeht.",
+        "crisisHelp_state": "Der Staat gibt etwa {{cost}}. Das kostet weniger Vertrauen, als wenn das Geld ausgeht.",
+        "crisisHelp_investors": "Die Investoren geben etwa {{cost}} für neue Aktien; dein eigener Anteil an der Airline wird kleiner.",
+        "crisisHelp_public": "Neue Aktien bringen etwa {{cost}}; dein eigener Anteil an der Airline wird kleiner."
       }
     }
   },
@@ -5846,6 +5899,11 @@
         "name": "Gewinnwarnung",
         "short": "Die öffentliche Mitteilung, dass das Jahresergebnis niedriger wird als erwartet.",
         "real": "Börsennotierte Unternehmen müssen das sofort mitteilen. Im Juli 2024 senkte Lufthansa ihre Prognose von etwa 2,2 auf 1,4–1,8 Milliarden Euro; die Aktie verlor an dem Tag 2–4 %."
+      },
+      "shortTimeWork": {
+        "name": "Kurzarbeit",
+        "short": "Beschäftigte arbeiten und verdienen eine Zeit lang weniger, statt ihre Stelle zu verlieren.",
+        "real": "In Österreich und Deutschland zahlt der Staat den größten Teil des Lohnausfalls. Airlines nutzten das 2009 und 2020 stark, um ausgebildete Crews zu halten. In den USA schicken Airlines Crews in den „Furlough“: unbezahlt, mit Recht auf Rückkehr."
       }
     },
     "screen": {
@@ -5885,7 +5943,7 @@
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen. Bei einer kleinen Airline kann eine Leitung mehrere Abteilungen führen ([[sharedPosts|geteilte Posten]]); die Sicherheit hat immer eine eigene ([[safetyLevel|Sicherheitsniveau]]).",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen. Bei einer kleinen Airline kann eine Leitung mehrere Abteilungen führen ([[sharedPosts|geteilte Posten]]); die Sicherheit hat immer eine eigene ([[safetyLevel|Sicherheitsniveau]]). Wenn viel weniger Menschen reisen, Treibstoff sehr teuer wird oder das Geld knapp wird, erscheint hier die Krise: Die Leitungen warnen, bringen dann drei Pläne von vorsichtig bis hart (abgestellte Flugzeuge, [[shortTimeWork|Kurzarbeit]], verschobene Lieferungen, Geld von den Eigentümern) und schlagen später den Weg zurück vor.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6249,7 +6307,8 @@
     "crewIntro": "Ferienairlines beschäftigen einen Teil ihrer Piloten und Flugbegleiter mit Saisonverträgen (oder im Winter in Teilzeit): Sie werden nur bezahlt, solange der Flugplan sie braucht. Der Anteil, den du hier wählst, wird im IATA-Winter nicht bezahlt, soweit dann weniger Crews gebraucht werden (Flugzeuge abgestellt, untervermietet oder Sommerstrecken in Pause).",
     "crewShare": "Anteil der Crews mit Saisonvertrag",
     "crewDefault": "Standard für dein Geschäftsmodell.",
-    "crewNow": "Heute werden {{pct}} % der Crews nicht bezahlt (in diesem Winter nicht gebraucht)."
+    "crewNow": "Heute werden {{pct}} % der Crews nicht bezahlt (in diesem Winter nicht gebraucht).",
+    "crisisParked": "Abgestellt seit {{from}} (Krisenplan)"
   },
   "fleetMix": {
     "line": "{{count}} [[commonality|Flugzeugfamilien]]: Jede Familie über die Hauptfamilie hinaus kostet zusammen etwa {{cost}} im Jahr (Ersatzteile, Technik, eigene Pilotenpools und Schulung)."
@@ -6774,7 +6833,8 @@
     "conversion": "Frachterumbau {{from}} – {{date}}",
     "winter": {
       "park": "im Winter abgestellt {{from}} – {{date}}",
-      "sublease": "im Winter untervermietet {{from}} – {{date}}"
+      "sublease": "im Winter untervermietet {{from}} – {{date}}",
+      "crisis": "abgestellt seit {{from}} (Krisenplan)"
     }
   },
   "mapRoute": {
@@ -8010,7 +8070,8 @@
       "flying": "Können wir mit weniger Treibstoff fliegen?",
       "reports": "Sicherheitsmeldungen der Crews auswerten",
       "findings": "Mängel aus Prüfungen rechtzeitig beheben",
-      "measures": "Welches Sicherheitsprogramm hilft am meisten?"
+      "measures": "Welches Sicherheitsprogramm hilft am meisten?",
+      "crisis": "Krisen im Blick behalten; Krisenplan und Rückkehr"
     }
   },
   "agenda": {
@@ -8049,7 +8110,8 @@
       "leaseEnds": "Leasing endet am {{date}}",
       "arrives": "Flugzeug kommt am {{date}}",
       "idle": "Flugzeug steht ohne Arbeit",
-      "slots": "Slots bis {{date}} beantragen"
+      "slots": "Slots bis {{date}} beantragen",
+      "crisis": "eine Krise kann nicht warten"
     }
   },
   "routeStart": {
@@ -8215,5 +8277,51 @@
     },
     "note": "Grobe Schätzung pro Woche, wenn die Strecke bekannt ist: nach Treibstoff, Gebühren und Crews, aber vor der Miete des Flugzeugs. Tippe eine an und ändere dann, was du möchtest.",
     "noHours": "Dieses Flugzeug hat keine Zeit mehr für drei Hin- und Rückflüge pro Woche: Wähle ein anderes oder streiche woanders Flüge."
+  },
+  "crisis": {
+    "waiting": "Es reisen {{drop}} % weniger Menschen als in normalen Zeiten. Die Abteilungsleiter haben Pläne ausgearbeitet: Wähle unten einen aus.",
+    "sinceShort": "seit {{date}}",
+    "title": "Krise",
+    "watch": {
+      "market": "Es reisen weniger Menschen als in normalen Zeiten. Die Abteilungsleiter prüfen die Zahlen jeden Montag und bringen einen Plan, wenn die Airline darunter leidet.",
+      "fuel": "Treibstoff ist viel teurer als im letzten Jahr, und die Airline macht Verlust. Bleibt es so, bringen die Abteilungsleiter einen Plan.",
+      "cash": "Die Airline macht seit einem halben Jahr Verlust, und das Geld wird knapp."
+    },
+    "nobody": "Niemand bereitet einen Plan vor: Stelle jemanden für Finanzen, Netzwerk, Flotte oder Erlöse ein.",
+    "index": "Reisende auf unseren Strecken",
+    "ofNormal": "{{pct}} % von normal",
+    "lowest": "Tiefststand bisher {{pct}} %",
+    "since": "Seit {{date}}",
+    "level": {
+      "careful": "Vorsichtiger Plan",
+      "firm": "Entschlossener Plan",
+      "drastic": "Harter Plan"
+    },
+    "why": {
+      "market": "Auf unseren Strecken reisen {{drop}} % weniger Menschen als normal.",
+      "fuel": "Treibstoff ist viel teurer als im letzten Jahr, und wir machen Verlust.",
+      "cash": "Wir machen seit einem halben Jahr Verlust, und das Geld wird knapp."
+    },
+    "does": {
+      "careful": "Sparen ohne Streit: Die schwächsten Flüge ruhen, Einstellungen und Wachstum stoppen, Crews können unbezahlten Urlaub nehmen.",
+      "firm": "Deutlich mehr sparen: Nicht gebrauchte Crews arbeiten weniger, Lieferungen warten ein Jahr, und die Eigentümer werden um Geld gebeten, bevor es ausgeht.",
+      "drastic": "Eine lange Krise überstehen: die stärksten Kürzungen bei Flugplan und Verwaltung und eine mit den Gewerkschaften vereinbarte Gehaltskürzung."
+    },
+    "plan": "Laufender Plan",
+    "from": "beginnt {{date}}",
+    "parked": "Abgestellte Flugzeuge",
+    "cut": "Ruhende Umläufe pro Woche",
+    "ofBefore": "{{cut}} von {{before}}",
+    "frozen": "Bis der Plan endet, stellen die Abteilungsleiter nur ein, was der Flugplan braucht, und schlagen keine neuen Strecken oder Flugzeuge vor. Jeden Monat prüfen sie, welche abgestellten Flugzeuge wieder Geld verdienen würden.",
+    "end": "Plan jetzt beenden",
+    "endAsk": "Alle abgestellten Flugzeuge kommen mit ihren alten Flügen zurück. Beenden?",
+    "endYes": "Ja, beenden",
+    "endNo": "Weiterführen",
+    "chart": "Reisende Woche für Woche (gestrichelte Linie: normale Zeiten)",
+    "levelShort": {
+      "careful": "vorsichtig",
+      "firm": "entschlossen",
+      "drastic": "hart"
+    }
   }
 }

@@ -92,6 +92,9 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const findings = airline.safety?.findings;
   if (findings) add(findings.due - game.time < 30 * DAY ? 'warning' : 'caution', 'auditFindings', { count: findings.count, days: Math.max(0, Math.ceil((findings.due - game.time) / DAY)) }, 'management', { dept: 'safety' });
   if (airline.mgmt?.postsUntil !== undefined) add('info', 'postsOutgrown', { days: Math.max(0, Math.ceil((airline.mgmt.postsUntil - game.time) / DAY)) }, 'management');
+  // Fewer travellers than normal, no plan yet: the figures are on Management (2026-12-25).
+  const crisis = airline.crisis;
+  if (crisis && !crisis.plan && !(airline.mgmt?.proposals ?? []).some((p) => p.kind === 'crisisPlan')) add(crisis.cause === 'market' ? 'info' : 'caution', `crisis_${crisis.cause}`, { pct: Math.round((crisis.index.at(-1)?.[1] ?? 1) * 100) }, 'management', { show: 'crisis' });
   // A head objected to a direction and waits for your word (2026-12-24).
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // The year's forecast, or a change finance wants, waits for the CEO (2026-12-24).

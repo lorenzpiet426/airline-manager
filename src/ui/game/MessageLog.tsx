@@ -426,6 +426,19 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t(`msg.${m.kind}`, p);
       case 'optionFirmed':
         return t('msg.optionFirmed', { type: p.type, date: date(p.date) });
+      case 'crisisWarning':
+        return t(`msg.crisisWarning_${p.cause}`, p);
+      case 'crisisStarted':
+        return t('msg.crisisStarted', { ...p, level: t(`crisis.levelShort.${p.level}`), date: date(p.date) });
+      case 'crisisParked':
+      case 'crisisReturned':
+        return t(`msg.${m.kind}`, { ...p, count: Number(p.count) });
+      case 'crisisOver':
+        return t('msg.crisisOver');
+      case 'ownerHelp':
+        return t(p.ownerKind === 'investors' || p.ownerKind === 'public' ? 'msg.ownerHelp_new' : 'msg.ownerHelp_group', { amount: money(p), owner: p.owner });
+      case 'ordersDeferred':
+        return t('msg.ordersDeferred', { count: Number(p.count), date: date(p.first) });
       case 'winterParked':
         return t('msg.winterParked', { registration: p.registration, from: date(p.from), until: date(p.until) });
       case 'winterSubleased':

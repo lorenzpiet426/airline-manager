@@ -3,6 +3,7 @@ import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CrisisPanel } from '../management/Crisis';
 import { AgendaPanel } from '../management/Agenda';
 import { AskPanel } from '../management/AskPanel';
 import { useMoney, useProposalText } from '../management/ProposalCard';
@@ -61,6 +62,9 @@ export function ManagementScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
       <RequestsPanel game={game} world={world} airline={airline} />
+      <Anchor name="crisis">
+        <CrisisPanel game={game} airline={airline} />
+      </Anchor>
       <Anchor name="meeting">
         <AgendaPanel game={game} airline={airline} />
       </Anchor>

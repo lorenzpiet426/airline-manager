@@ -35,6 +35,7 @@ export const TERMS: Record<string, TermGroup> = {
   deicing: 'network',
   noShow: 'sales',
   commonality: 'fleet',
+  shortTimeWork: 'people',
   overbooking: 'sales',
   travellerMix: 'sales',
   deniedBoarding: 'sales',

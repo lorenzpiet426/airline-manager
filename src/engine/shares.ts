@@ -156,7 +156,7 @@ function updatePrice(state: GameState, airline: Airline): void {
 }
 
 /** Issues new shares to a holder (dilutes the others). */
-function issue(e: Equity, kind: HolderKind, name: string, shares: number): void {
+export function issue(e: Equity, kind: HolderKind, name: string, shares: number): void {
   const h = holder(e, kind) ?? (e.holders.push({ kind, name, shares: 0 }), e.holders.at(-1)!);
   h.shares += shares;
   e.shares += shares;

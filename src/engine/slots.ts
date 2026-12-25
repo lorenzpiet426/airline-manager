@@ -25,6 +25,7 @@ import { MINUTES_PER_DAY, simTime, toDate, type SimTime } from './time';
 import { hasDay } from './timetable';
 import { REAL_DATA_END } from './worldEvents';
 import type { EngineWorld } from './world';
+import { CRISIS } from '../data/crisis';
 
 export const HOURS_OF_WEEK = 168;
 /** Use it or lose it: the share of a season's weeks a slot series must be used. */
@@ -292,9 +293,11 @@ export function recordSlotUse(state: GameState, world: EngineWorld): void {
   const player = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId);
   if (!player) return;
   const needs = slotNeeds(state, world, player.id);
+  const waived = !!player.crisis?.plan && (player.crisis.index.at(-1)?.[1] ?? 1) <= CRISIS.slotWaiver;
   for (const [airportId, h] of Object.entries(state.slots)) {
     const need = needs.get(airportId);
-    h.held.forEach((n, i) => (h.used[i]! += Math.min(n, need?.[i] ?? 0)));
+    // In a severe crisis the airports waive the rule (as in 2001, 2009 and 2020): slots of parked flights are kept.
+    h.held.forEach((n, i) => (h.used[i]! += waived ? n : Math.min(n, need?.[i] ?? 0)));
     h.weeks++;
   }
 }

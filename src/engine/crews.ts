@@ -67,6 +67,7 @@ import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { dayCount, hasDay } from './timetable';
 import { agreementKey, groupMood, groupPay } from './unions';
 import { recruitingFactor } from './managers';
+import { crisisCrewSaving, crisisFreeze } from './crisis';
 import type { EngineWorld } from './world';
 
 const WEEK = 7 * MINUTES_PER_DAY;
@@ -418,6 +419,8 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
 export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: Airline): number {
   let total = 0;
   const seasonal = seasonalSaving(state, world, airline);
+  // Short-time work or unpaid leave under a crisis plan (2026-12-25).
+  const crisis = crisisCrewSaving(state, world, airline);
   for (const [station, s] of Object.entries(airline.crew?.stations ?? {})) {
     const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
     const pilotPay = groupPay(world, airline, station, 'pilots');
@@ -437,7 +440,7 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
       }
     }
     // Crews on seasonal contracts aren't paid while the timetable doesn't need them (winter, 2026-12-12).
-    total += (yearly * wageFactor(world, country) * (1 - (seasonal.get(station) ?? 0))) / 365;
+    total += (yearly * wageFactor(world, country) * (1 - Math.max(seasonal.get(station) ?? 0, crisis.get(station) ?? 0))) / 365;
   }
   // Hotel nights of crews away from base: night stops and slip crews (crew duty limits, 2026-12-12).
   if (airline.crew) {
@@ -818,6 +821,8 @@ export function crewShortWithin(state: GameState, world: EngineWorld, airlineId:
 export function planCrew(state: GameState, world: EngineWorld, airlineId: string): void {
   const airline = state.airlines[airlineId];
   if (!airline?.crew) return;
+  // Hiring freeze under a crisis plan, as long as the smaller timetable has its crews.
+  if (crisisFreeze(airline) && crewShortWithin(state, world, airlineId, PLAN_AHEAD_DAYS * MINUTES_PER_DAY) <= 0) return;
   // First the timetable (with upgrades and retraining of the crews there are).
   for (const [station, need] of crewNeeds(state, airlineId, world, true, false)) {
     const s = stationCrew(airline.crew, station);

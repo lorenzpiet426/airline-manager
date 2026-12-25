@@ -13,6 +13,7 @@ import { postMessage } from './core';
 import { DRAFT_LOAD } from '../data/seasonPlan';
 import { demandSeason, market, marketFareUsd, WEEKLY_AVAILABLE_HOURS, roundTripHours } from './economics';
 import { routeOutlook } from './managers';
+import { trimPackage } from './seasonPlan';
 import { weeklyNow } from './takeover';
 import { conditionsOf } from './worldEvents';
 import { crewShortWithin } from './crews';
@@ -283,7 +284,8 @@ export function plannedTimetablesDailyStep(state: GameState, world: EngineWorld)
     airline.plannedTimetables = airline.plannedTimetables.filter((p) => p.at > state.time);
     for (const p of due) {
       // Routes closed meanwhile drop out of the package.
-      const routes = p.routes.filter((r) => state.routes[r.routeId]);
+      let routes = p.routes.filter((r) => state.routes[r.routeId]);
+      if (p.partial) routes = trimPackage(state, world, airline.id, routes as { routeId: string; flights: FlightPair[] }[]);
       const r = routes.length ? applyCommand(state, world, { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes, ...(p.historic ? { historic: true } : {}) } }) : { ok: false };
       postMessage(state, { airlineId: airline.id, kind: r.ok ? 'timetableApplied' : 'timetableFailed', level: r.ok ? 'info' : 'caution', params: { label: p.label, routes: routes.length } });
     }
@@ -598,8 +600,10 @@ function frequencies(state: GameState, world: EngineWorld, airline: Airline, sta
       if (pkg.size >= SEASON_ROUTES) break;
       const specs = specsOf(state, route.id);
       const now = specs.reduce((n, x) => n + dayCount(x.days), 0);
-      const target = targetOf(route, now);
-      if (target === null) continue;
+      const wanted = targetOf(route, now);
+      if (wanted === null) continue;
+      // Under a crisis plan a new season only takes flights off.
+      const target = airline.crisis?.plan ? Math.min(wanted, now) : wanted;
       if (Math.abs(target - now) < SEASON_MIN_CHANGE || !specs.length) continue;
       let next = specs.map((x) => ({ ...x }));
       let count = now;

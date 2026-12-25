@@ -94,12 +94,14 @@ import { fleetPlanReview, moreOnOwnRoutes, retireReview, idleCostUsdWeek, unflow
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
+import { crisisFreeze, crisisReview } from './crisis';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, waveRebuild, draftSeason, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
 import { upgradeReview } from './upgrades';
 import { loyaltyPull } from './loyalty';
 import { ratingOf } from './reputation';
+import { CRISIS } from '../data/crisis';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -1480,6 +1482,8 @@ const IDLE_PER_CHECK = 4;
 export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   // A new subsidiary can't fly before its certificate (Phase 11.3).
   if (!certified(airline, state.time)) return;
+  // No new flying while a crisis plan is in force.
+  if (crisisFreeze(airline)) return;
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const idle = Object.values(state.aircraft)
     // Also an aircraft on its way without a plan (2026-12-24): its routes are planned, and crews hired, before it lands.
@@ -1885,7 +1889,7 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     const wide = getAircraftType(a.typeId).category === 'widebody';
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (wide ? 'widebody' : 'narrowbody'));
     // Charter contracts and ACMI keep an aircraft busy too (Phase 11.4).
-    const flying = pairsOfAircraft(state, a.id).length > 0 || !!a.spare || !!acmiContractOf(state, a.id) || Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && c.status === 'upcoming');
+    const flying = pairsOfAircraft(state, a.id).length > 0 || !!a.spare || !!acmiContractOf(state, a.id) || (!!a.winter?.crisis && yearOf(state.time) - a.builtYear < CRISIS.retireAge) || Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && c.status === 'upcoming');
     // Waiting for crews in training doesn't make an aircraft idle: it is needed once they are there. Only a new aircraft or one
     // with routes planned waits for crews, though (2026-12-25: at a big airline somebody is always in training, so an
     // aircraft without work never counted as idle and two 777s stood for most of two years).
@@ -2116,6 +2120,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     };
     const { revenue, network, fleet, maintenance, operations, hr, finance, product, cargo } = h;
     if (date.getUTCDay() === 1) {
+      job('crisis', () => crisisReview(state, world, airline, h));
       if (h.revenue) {
         job('fares', () => revenueReview(state, world, airline, revenue!));
         job('limits', () => limitReview(state, world, airline, revenue!));
@@ -2128,10 +2133,12 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
         job('crewPlan', () => hrReview(state, world, airline));
         job('standby', () => standbyReview(state, world, airline));
       }
-      if (h.hr) job('surplus', () => crewSurplusReview(state, world, airline, hr!));
+      // (A crisis plan keeps the crews on short-time work for the upturn.)
+      if (h.hr && !crisisFreeze(airline)) job('surplus', () => crewSurplusReview(state, world, airline, hr!));
     }
     // The business model, monthly when the airline loses money (on its own: not part of the network chain below).
-    if (day === 5 && (network ?? revenue)) job('model', () => modelReview(state, world, airline, (network ?? revenue)!));
+    // (Not in a slump from outside, which passes; an airline losing money for other reasons may need another model.)
+    if (day === 5 && airline.crisis?.cause !== 'market' && (network ?? revenue)) job('model', () => modelReview(state, world, airline, (network ?? revenue)!));
     // Traffic rights: the head of network applies for designations where the biggest markets need one (Phase 12.1).
     if (day === 4 && network) job('rights', () => designationReview(state, world, airline, network));
     // Airport incentives: the head of network asks keen airports in range for deals (2026-12-13).

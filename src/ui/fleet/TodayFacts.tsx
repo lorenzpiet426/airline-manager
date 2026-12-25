@@ -82,11 +82,13 @@ export function WinterActions({ game, airline, aircraft }: { game: GameState; ai
     return (
       <>
         <span className="chip">
-          {w.kind === "park"
+          {w.crisis
+            ? t("winter.crisisParked", { from: formatGameDate(language, toDate(w.from), false) })
+            : w.kind === "park"
             ? t("winter.parked", { from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })
             : t("winter.subleased", { lessee: w.lessee ?? "", from: formatGameDate(language, toDate(w.from), false), until: formatGameDate(language, toDate(w.until), false) })}
         </span>
-        {w.kind === "park" && (
+        {w.kind === "park" && !w.crisis && (
           <button type="button" className="button button--small" onClick={() => void send("end")}>
             {t("winter.endPark")}
           </button>

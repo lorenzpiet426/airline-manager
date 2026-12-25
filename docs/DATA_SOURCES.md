@@ -3272,3 +3272,28 @@ Takeover on 1 December 2026, heads within limits, every proposal approved. Calm 
   Newark 53 -> 81 % full, Chicago 54 -> 69 %. Connecting share over the year about 40-47 % (real about 46 %).
 - 83,000 of 391,000 travellers a week found their flight full; now some of them take another flight that day (modelled: 60 %, falling to none at 12 hours, up to 92 % full).
 - Known: load factor about 71 % (real 81.6 %) at fares above the real ones; cash after the two years 5 and 73 m €.
+
+## Crisis plan (2026-12-25)
+
+What airlines did, used as the model for the measures (the game's numbers are modelled):
+
+- Austrian 2009: 5 % more capacity cut, 10 % in all that year, about 115 m EUR of variable costs saved
+  (https://centreforaviation.com/analysis/european-carriers-shed-excess-weight---austrian-sas-and-lufthansa-cargo-announce-cuts-5178).
+- Lufthansa 2009: short-time work for about 1,000 ground staff (https://www.tagesspiegel.de/wirtschaft/lufthansa-schickt-bodenpersonal-in-kurzarbeit-3788032.html).
+- Austrian 2020: 600 m EUR package = 150 m equity from Lufthansa, 150 m state grant, 300 m bank loans with a state guarantee; staff contributed through pay cuts
+  (https://flightglobal.com/airlines/lufthansa-secures-600-million-state-aid-package-for-austrian/138737.article,
+  https://ec.europa.eu/competition/state_aid/cases1/202040/286797_2192360_134_2.pdf).
+- Not confirmed by a source here, general industry knowledge: delivery deferrals and the waiver of the 80/20 slot rule in 2020.
+
+Two-year games, every proposal approved (in a choice the head's pick, else the first option):
+
+| Game | 2028 without a crisis plan | 2028 with it | Cash at the end |
+|---|---|---|---|
+| Austrian, seed 7 (recession from March 2028) | -5.7 % | +2.0 % | 5 -> 488 m EUR (with the owners' money) |
+| Austrian, seed 11 (recession from November 2027) | -11.7 % | -3.9 % | 73 -> 600 m EUR (with the owners' money) |
+
+- Passengers fell only 2-8 %: mostly weak flights rest (seed 11: 109 of 1,080 round trips a week, 3 aircraft parked), and fewer people are hired.
+- Vienna low-cost start-up, pandemic from October 2028: five plans within three months as travellers fell to 32 %, 7 of 11 aircraft parked, 126 of 205 round trips resting.
+  Gatwick low-cost start-up in the same world, not hit in that time: no warning, +18 %.
+- Known: rivals don't cut capacity in a recession, so prices and loads recover less than in reality.
+

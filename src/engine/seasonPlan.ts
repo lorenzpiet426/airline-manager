@@ -114,12 +114,12 @@ const numbersPlanned = (airline: Airline): Set<number> =>
   new Set([...(airline.seasonPlans ?? []).flatMap((p) => Object.values(p.routes).flat()), ...(airline.plannedTimetables ?? []).flatMap((p) => p.routes.flatMap((r) => r.flights))].flatMap((p) => p.flightNumber ?? []));
 
 /** A timetable change announced for a later day: checked now, sold from that day on, flown from it. */
-export function planPackage(state: GameState, world: EngineWorld, airlineId: string, p: { at: SimTime; routes: { routeId: string; flights: FlightSpec[] }[]; label: string; historic?: boolean }): CommandResult {
+export function planPackage(state: GameState, world: EngineWorld, airlineId: string, p: { at: SimTime; routes: { routeId: string; flights: FlightSpec[] }[]; label: string; historic?: boolean; partial?: boolean }): CommandResult {
   const airline = state.airlines[airlineId]!;
   const used = numbersPlanned(airline);
   const routes = p.routes.map(({ routeId, flights }) => ({ routeId, flights: numbered(state, state.routes[routeId]!, flights, pairsOfRoute(state, routeId), used) }));
   const later = { ...inSeason(state, airlineId, { start: p.at, routes: Object.fromEntries(routes.map((r) => [r.routeId, r.flights])) }), time: p.at };
-  for (const r of routes) {
+  if (!p.partial) for (const r of routes) {
     const problem = validateSpecs(later, world, state.routes[r.routeId]!, r.flights);
     if (problem) return { ok: false, error: problem.error };
   }
@@ -371,6 +371,13 @@ function trimToFit(state: GameState, world: EngineWorld, airlineId: string, plan
     lost++;
   }
   return lost;
+}
+
+/** A package over many routes on the day it starts, without the days that clash with what was decided meanwhile. */
+export function trimPackage(state: GameState, world: EngineWorld, airlineId: string, routes: { routeId: string; flights: FlightPair[] }[]): { routeId: string; flights: FlightPair[] }[] {
+  const plan: SeasonPlan = { start: state.time, routes: Object.fromEntries(routes.map((r) => [r.routeId, r.flights])) };
+  trimToFit(state, world, airlineId, plan);
+  return Object.entries(plan.routes).map(([routeId, flights]) => ({ routeId, flights }));
 }
 
 /** 00:00 UTC (after the season's slots changed hands): deadline, answers, sales, first day. */

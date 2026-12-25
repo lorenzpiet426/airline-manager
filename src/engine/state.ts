@@ -61,6 +61,8 @@ export interface PurchaseOption {
 }
 
 export interface Airline {
+  /** A crisis the heads watch, and the plan against it (2026-12-25, engine/crisis.ts). */
+  crisis?: CrisisState;
   id: string;
   name: string;
   /** Two-character airline designator, IATA style (e.g. OS). */
@@ -122,7 +124,7 @@ export interface Airline {
   /** Timetable packages approved for a later day (the next season): applied on that day. */
   /** Timetables of the coming seasons, planned ahead (2026-12-23), by first day. */
   seasonPlans?: SeasonPlan[];
-  plannedTimetables?: { at: SimTime; routes: { routeId: string; flights: (FlightSpec | FlightPair)[] }[]; label: string; historic?: boolean }[];
+  plannedTimetables?: { at: SimTime; routes: { routeId: string; flights: (FlightSpec | FlightPair)[] }[]; label: string; historic?: boolean; partial?: boolean }[];
   /** Subsidiaries at the hub whose aircraft and routes became this airline's (Phase 6.4). */
   absorbed?: string[];
   /** Gates rented at the hub (Phase 7.3): contact gates (jet bridge) and remote stands (bus). */
@@ -210,7 +212,7 @@ export interface Board {
   warnedAt?: SimTime;
   reviews: BoardReview[];
   /** Events between reviews that changed the confidence (strikes, cash below zero). */
-  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold'; delta: number }[];
+  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'ownerHelp' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold'; delta: number }[];
   dismissedAt?: SimTime;
 }
 
@@ -329,6 +331,43 @@ export interface ListedState {
   /** Taken over by another company (listed id) or by the player's airline (airline id), and when. */
   ownedBy?: string;
   ownedAt?: SimTime;
+}
+
+/** A flight of the weekly timetable the crisis plan took out, to be flown again later. */
+export interface CrisisFlight { dep: number; days: number; groundMin: number }
+/** An aircraft the crisis plan parks: the flights it gave up, and routes that rest because only it flew them. */
+export interface CrisisParked {
+  aircraftId: string;
+  flights: ({ routeId: string } & CrisisFlight)[];
+  suspended: { originId: string; destinationId: string; fareFactor: number; classFares?: ClassFares; flights: CrisisFlight[]; openedAt: SimTime; season?: RouteSeason }[];
+}
+/** The crisis plan in force (2026-12-25, engine/crisis.ts). */
+export interface CrisisPlan {
+  level: import('../data/crisis').CrisisLevel;
+  at: SimTime;
+  /** The day the smaller timetable starts and its aircraft are parked. */
+  start: SimTime;
+  /** An earlier plan has been in force since then (its savings go on until the harder one starts). */
+  since?: SimTime;
+  /** Travellers against normal times when it was decided. */
+  index: number;
+  /** Aircraft leaving service on `start`. */
+  parking?: string[];
+  parked: CrisisParked[];
+  /** Flights a week before the plan, and taken out by it. */
+  before: number;
+  cut: number;
+}
+/** A crisis the heads have warned of, with the plan against it once the CEO has chosen one. */
+export interface CrisisState {
+  cause: import('../data/crisis').CrisisCause;
+  since: SimTime;
+  /** Travellers on the airline's routes against normal times, week by week (the last year), and the lowest so far. */
+  index: [SimTime, number][];
+  low: number;
+  /** When the heads last worked out a plan or the way back. */
+  lookedAt?: SimTime;
+  plan?: CrisisPlan;
 }
 
 export interface Equity {
@@ -1200,7 +1239,7 @@ export interface Aircraft {
   /** On the ground by an authority's order or an engine inspection since a day (2026-12-13). */
   grounding?: { id: string; since: SimTime };
   /** Winter work (2026-12-12): parked or sub-leased to another airline for the IATA winter (rent USD a month). */
-  winter?: { kind: 'park' | 'sublease'; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
+  winter?: { kind: 'park' | 'sublease'; crisis?: boolean; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
   /** Wi-Fi and entertainment fitted by the player (2026-12-13; absent = typical for the airline's model and year). */
   onboard?: import('./onboard').Hardware;
   /** Wi-Fi/entertainment to be fitted at the next heavy check. */
@@ -1769,7 +1808,7 @@ export interface GameMessage {
     // Liveries (Phase 4.3).
     | 'liveryChanged' | 'repaintStarted' | 'repaintDone'
     // Charter and tour operators (Phase 11.4).
-    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders' | 'cargoAgentReport' | 'slotsAtRisk' | 'winterParked' | 'winterSubleased' | 'winterBack'
+    | 'charterTenders' | 'charterWon' | 'charterLost' | 'charterBidInvalid' | 'charterStarted' | 'charterEnded' | 'charterCancelled' | 'charterBroken' | 'acmiGrounded' | 'cmiShort' | 'cargoTenders' | 'cargoAgentReport' | 'slotsAtRisk' | 'winterParked' | 'winterSubleased' | 'winterBack' | 'crisisWarning' | 'crisisStarted' | 'crisisParked' | 'crisisReturned' | 'crisisOver' | 'ownerHelp' | 'ordersDeferred'
     // Traffic rights (Phase 12.1).
     | 'designationGranted' | 'designationRefused' | 'designationApplied'
     // Ops control (2026-12-08).

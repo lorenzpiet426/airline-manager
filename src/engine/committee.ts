@@ -69,6 +69,7 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
       return null;
     }
     case 'hr':
+      if (c.type === 'StartCrisisPlan') return p.level === 'drastic' ? { stance: 'concern', reason: 'crisisPeople' } : { stance: 'support', reason: 'crisisJobs' };
       return c.type === 'SwitchModel' ? { stance: 'concern', reason: 'modelPay' } : null;
     case 'flightops': {
       if (c.type === 'OpenRoute' || c.type === 'UpdateTimetable' || c.type === 'UpdateRoute') {
@@ -163,6 +164,7 @@ function view(state: GameState, world: EngineWorld, airline: Airline, dept: Depa
       return null;
     }
     case 'network': {
+      if (c.type === 'StartCrisisPlan') return Number(p.cut) > 0.1 * Object.values(state.routes).filter((x) => x.airlineId === airline.id && !x.charter && !x.freight).reduce((n, x) => n + x.frequency, 0) ? { stance: 'concern', reason: 'crisisConnections' } : null;
       if (c.type === 'SetFares' && route) {
         const r = recent(state, airline, route.id);
         const mult = (p.fareFactor as number | undefined) ?? route.fareFactor;

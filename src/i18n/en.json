@@ -502,7 +502,20 @@
     "outlookRaised": "Forecast for {{year}} raised: a result of {{range}}.",
     "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}.",
     "replacementWaits": "{{registration}} is here to replace {{old}}, but its crews aren’t trained on this type yet: {{old}} keeps flying until about {{date}}.",
-    "optionLapsed": "{{count}} purchase options for the {{type}} have lapsed: they weren’t firmed up in time."
+    "optionLapsed": "{{count}} purchase options for the {{type}} have lapsed: they weren’t firmed up in time.",
+    "crisisWarning_market": "Early warning: travellers on our routes are down {{drop}} % on normal times. The heads watch the figures every week and prepare a crisis plan in case it gets worse.",
+    "crisisWarning_fuel": "Early warning: fuel has become much dearer and the airline is losing money. The heads prepare a crisis plan.",
+    "crisisWarning_cash": "Early warning: the airline has been losing money for half a year and the cash is running low. The heads prepare a crisis plan.",
+    "crisisStarted": "Crisis plan ({{level}}) decided: from {{date}}, {{cut}} fewer round trips a week and {{parked}} aircraft parked.",
+    "crisisParked_one": "{{count}} aircraft is parked under the crisis plan.",
+    "crisisParked_other": "{{count}} aircraft are parked under the crisis plan.",
+    "crisisReturned_one": "{{count}} parked aircraft is back in service, with {{flights}} round trips a week.",
+    "crisisReturned_other": "{{count}} parked aircraft are back in service, with {{flights}} round trips a week.",
+    "crisisOver": "The crisis plan has ended: hiring, new routes and new aircraft are possible again.",
+    "ownerHelp_new": "The owners put {{amount}} of fresh money into the airline and get new shares for it.",
+    "ownerHelp_group": "{{owner}} puts {{amount}} of fresh capital into the airline to carry it through the crisis.",
+    "ordersDeferred_one": "Delivery of {{count}} aircraft put off by a year, now {{date}}.",
+    "ordersDeferred_other": "Deliveries of {{count}} aircraft put off by a year, the first now {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -941,7 +954,9 @@
     "measureRunning": "This is already running.",
     "noFindings": "There are no open findings.",
     "noOutlook": "There is no forecast to decide right now.",
-    "stanceInvalid": "Choose how bold the forecast is."
+    "stanceInvalid": "Choose how bold the forecast is.",
+    "noCrisisPlan": "There is no crisis plan in force.",
+    "levelInvalid": "Unknown plan."
   },
   "fleet": {
     "title": "Fleet",
@@ -1972,7 +1987,12 @@
       "closeFindings_other": "Close {{count}} findings of the authority’s audit: {{amount}}. Due by {{date}}; later it gets dearer and hurts the safety level.",
       "safetyMeasure": "{{name}} for two years, {{amount}}: {{does}} (safety level now {{level}}, about +{{points}})",
       "efficientFlying": "Fly to save fuel: software and training for {{amount}}, then about {{pct}} % less fuel (one-engine taxiing, gliding descents, less extra fuel).",
-      "retireAircraft": "Sell {{registration}} ({{type}}, {{age}} years old) for about {{price}}: there are more aircraft of this size than work, and the others take over its flights."
+      "retireAircraft": "Sell {{registration}} ({{type}}, {{age}} years old) for about {{price}}: there are more aircraft of this size than work, and the others take over its flights.",
+      "crisisReturn_one": "Bring {{count}} parked aircraft back ({{list}}) with {{flights}} round trips a week: travellers are at {{level}} % of normal and these flights would earn money again. {{left}} stay parked.",
+      "crisisReturn_other": "Bring {{count}} parked aircraft back ({{list}}) with {{flights}} round trips a week: travellers are at {{level}} % of normal and these flights would earn money again. {{left}} stay parked.",
+      "crisisEnd_zero": "End the crisis plan: travellers are back at {{level}} % of normal. Hiring, new routes and new aircraft become possible again.",
+      "crisisEnd_one": "End the crisis plan: travellers are back at {{level}} % of normal. The last parked aircraft returns, and hiring, new routes and new aircraft become possible again.",
+      "crisisEnd_other": "End the crisis plan: travellers are back at {{level}} % of normal. All {{count}} parked aircraft return, and hiring, new routes and new aircraft become possible again."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2094,7 +2114,13 @@
       "pointWeekUsd": "One brand point is worth (a week)",
       "brandUsd": "Brand effect a week (ratings for value)",
       "cashInUsd": "Cash coming in",
-      "crewToHire": "Crew to find first"
+      "crewToHire": "Crew to find first",
+      "flightsUsd": "Flights left out, a week",
+      "crewSavedUsd": "Crew pay saved a week",
+      "overheadSavedUsd": "Overheads saved a week",
+      "ownersUsd": "Money from the owners",
+      "flightsBack": "Round trips back a week",
+      "stillParked": "Aircraft still parked"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -2638,7 +2664,8 @@
       "forecastMissed": "Forecast missed",
       "forecastLowered": "Profit warning",
       "forecastCautious": "Careful forecast",
-      "forecastBold": "Bold forecast"
+      "forecastBold": "Bold forecast",
+      "ownerHelp": "Fresh money asked for in time"
     },
     "members": "Supervisory board",
     "seat": {
@@ -2892,7 +2919,10 @@
       "outlookLower_one": "Forecast {{year}}: finance advises a profit warning ({{count}} day left).",
       "outlookLower_other": "Forecast {{year}}: finance advises a profit warning ({{count}} days left).",
       "outlookRaise_one": "Forecast {{year}}: finance advises raising it ({{count}} day left).",
-      "outlookRaise_other": "Forecast {{year}}: finance advises raising it ({{count}} days left)."
+      "outlookRaise_other": "Forecast {{year}}: finance advises raising it ({{count}} days left).",
+      "crisis_market": "Travellers on our routes are at {{pct}} % of normal: look at the crisis figures.",
+      "crisis_fuel": "Fuel is much dearer and the airline loses money: look at the crisis figures.",
+      "crisis_cash": "Half a year of losses and little cash left: look at the crisis figures."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -4446,7 +4476,10 @@
       "safetyNewType": "a type nobody here has flown: the first year needs extra care",
       "safetyFindings": "{{count}} audit findings are still open: close them before growing",
       "safetyBetter": "it makes flying safer",
-      "safetyHurry": "shorter turnarounds mean more damage on the ground"
+      "safetyHurry": "shorter turnarounds mean more damage on the ground",
+      "crisisPeople": "The unions will be angry for a long time.",
+      "crisisJobs": "Everybody keeps their job, so the crews are there when it picks up.",
+      "crisisConnections": "With this many flights gone, connections at the hub get worse."
     },
     "item": {
       "charter": {
@@ -4545,7 +4578,12 @@
         "modelRoutes_one": "keeps its {{count}} route and the timetable",
         "modelRoutes_other": "keeps its {{count}} routes and the timetable",
         "season_one": "{{station}}: {{flights}} flight moves to new times from the season's first day",
-        "season_other": "{{station}}: {{flights}} flights move to new times from the season's first day"
+        "season_other": "{{station}}: {{flights}} flights move to new times from the season's first day",
+        "crisisCut_one": "{{count}} round trip a week rests ({{share}} % of the timetable); good flights of the parked aircraft move to others.",
+        "crisisCut_other": "{{count}} round trips a week rest ({{share}} % of the timetable); good flights of the parked aircraft move to others.",
+        "crisisNoCut": "The timetable stays: every flight still earns more than it saves.",
+        "crisisRest_one": "{{count}} route rests until travellers are back: {{routes}}.",
+        "crisisRest_other": "{{count}} routes rest until travellers are back: {{routes}}."
       },
       "revenue": {
         "fares": "entry fares (of the market fare): {{fares}}",
@@ -4559,11 +4597,19 @@
         "newLayout": "arrives in a new standard cabin “{{name}}” ({{cabin}}), chosen for what it will fly and fitted free before delivery"
       },
       "hr": {
-        "modelCrew": "crew pay {{pay}} %, flying hours per crew member {{hours}} %: expect hard wage talks"
+        "modelCrew": "crew pay {{pay}} %, flying hours per crew member {{hours}} %: expect hard wage talks",
+        "crisisLeave": "Hiring stops; crews are offered unpaid leave and part-time work.",
+        "crisisShortTime": "Hiring stops; crews go on short-time work. The state pays most of the lost wages, everybody keeps the job.",
+        "crisisFurlough": "Hiring stops; crews not needed go on unpaid leave and come back when flying returns.",
+        "crisisPay": "The unions accept {{pct}} % less pay while the plan runs, in return for no redundancies. Their mood suffers."
       },
       "fleet": {
         "stationed": "leases a {{type}} ({{seats}} seats) stationed at {{airport}}",
-        "seasonFleet": "in the season {{arriving}} aircraft arrive and {{leaving}} leases end"
+        "seasonFleet": "in the season {{arriving}} aircraft arrive and {{leaving}} leases end",
+        "crisisPark_one": "{{count}} aircraft is parked: {{list}}. No new aircraft meanwhile.",
+        "crisisPark_other": "{{count}} aircraft are parked: {{list}}. No new aircraft meanwhile.",
+        "crisisDefer_one": "{{count}} delivery is put off by a year.",
+        "crisisDefer_other": "{{count}} deliveries are put off by a year."
       },
       "maintenance": {
         "seasonChecks_one": "{{count}} heavy check falls in the season",
@@ -4578,6 +4624,13 @@
         "seasonCrews": "crews are there for the season",
         "seasonCrewsShort_one": "{{count}} crew member short when the season starts: we hire or book agency crews",
         "seasonCrewsShort_other": "{{count}} crew members short when the season starts: we hire or book agency crews"
+      },
+      "finance": {
+        "crisisOverhead": "Overheads are cut by {{pct}} % (travel, consultants, advertising, open office jobs).",
+        "crisisHelp_group": "The group puts in about {{cost}}. It costs less trust than running out of money.",
+        "crisisHelp_state": "The state puts in about {{cost}}. It costs less trust than running out of money.",
+        "crisisHelp_investors": "The investors put in about {{cost}} for new shares; your own share of the airline shrinks.",
+        "crisisHelp_public": "New shares bring in about {{cost}}; your own share of the airline shrinks."
       }
     }
   },
@@ -5846,6 +5899,11 @@
         "name": "Profit warning",
         "short": "A public notice that the year’s result will be lower than forecast.",
         "real": "Listed companies must tell the market at once. In July 2024 Lufthansa cut its forecast from about €2.2 billion to €1.4–1.8 billion; its shares lost 2–4 % that day."
+      },
+      "shortTimeWork": {
+        "name": "Short-time work",
+        "short": "Staff work and earn less for a while instead of losing their jobs.",
+        "real": "In Austria and Germany the state pays most of the wages lost (Kurzarbeit). Airlines used it widely in 2009 and 2020 to keep trained crews. In the US, airlines send crews on furlough: unpaid, with the right to come back."
       }
     },
     "screen": {
@@ -5885,7 +5943,7 @@
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]]. A small airline can let one head run several departments ([[sharedPosts]]); safety always has its own ([[safetyLevel]]).",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]]. A small airline can let one head run several departments ([[sharedPosts]]); safety always has its own ([[safetyLevel]]). When far fewer people travel, fuel gets very dear or the cash runs low, a crisis panel appears here: the heads warn, then bring three plans from careful to drastic (parked aircraft, [[shortTimeWork]], delayed deliveries, money from the owners) and later propose the way back.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6249,7 +6307,8 @@
     "crewIntro": "Leisure airlines employ part of their pilots and cabin crew on seasonal contracts (or part-time in winter): they are only paid while the timetable needs them. The share you choose here is not paid in the IATA winter, as far as fewer crews are needed then (aircraft parked, sub-leased or resting summer routes).",
     "crewShare": "Share of crews on seasonal contracts",
     "crewDefault": "Default for your business model.",
-    "crewNow": "Today {{pct}} % of the crews aren't paid (not needed this winter)."
+    "crewNow": "Today {{pct}} % of the crews aren't paid (not needed this winter).",
+    "crisisParked": "Parked since {{from}} (crisis plan)"
   },
   "fleetMix": {
     "line": "{{count}} aircraft [[commonality|families]]: every family beyond the main one costs about {{cost}} a year in all (spares, engineering, separate pilot pools and training)."
@@ -6774,7 +6833,8 @@
     "conversion": "freighter conversion {{from}} – {{date}}",
     "winter": {
       "park": "parked for the winter {{from}} – {{date}}",
-      "sublease": "sub-leased for the winter {{from}} – {{date}}"
+      "sublease": "sub-leased for the winter {{from}} – {{date}}",
+      "crisis": "parked since {{from}} (crisis plan)"
     }
   },
   "mapRoute": {
@@ -8010,7 +8070,8 @@
       "flying": "Could we fly with less fuel?",
       "reports": "Reading the crews’ safety reports",
       "findings": "Closing the findings of audits in time",
-      "measures": "Which safety programme would help most?"
+      "measures": "Which safety programme would help most?",
+      "crisis": "Watch for a crisis; crisis plan and the way back"
     }
   },
   "agenda": {
@@ -8049,7 +8110,8 @@
       "leaseEnds": "lease ends on {{date}}",
       "arrives": "aircraft arrives on {{date}}",
       "idle": "aircraft stands idle",
-      "slots": "slot requests are due by {{date}}"
+      "slots": "slot requests are due by {{date}}",
+      "crisis": "a crisis can't wait"
     }
   },
   "routeStart": {
@@ -8215,5 +8277,51 @@
     },
     "note": "Rough estimate per week once the route is known, after fuel, fees and crews but before the aircraft’s rent. Tap one to start from it, then change what you like.",
     "noHours": "This aircraft has no time left for three round trips a week: choose another one or cut flights elsewhere."
+  },
+  "crisis": {
+    "waiting": "Travellers are {{drop}} % below normal times. The heads have worked out plans: choose one below.",
+    "sinceShort": "since {{date}}",
+    "title": "Crisis",
+    "watch": {
+      "market": "Travellers are down on normal times. The heads look at the figures every Monday and bring a plan if the airline starts to suffer.",
+      "fuel": "Fuel is much dearer than last year and the airline loses money. The heads bring a plan if it stays that way.",
+      "cash": "The airline has been losing money for half a year and the cash is running low."
+    },
+    "nobody": "Nobody prepares a plan: hire a head of finance, network, fleet or revenue.",
+    "index": "Travellers on our routes",
+    "ofNormal": "{{pct}} % of normal",
+    "lowest": "lowest so far {{pct}} %",
+    "since": "Since {{date}}",
+    "level": {
+      "careful": "Careful plan",
+      "firm": "Firm plan",
+      "drastic": "Drastic plan"
+    },
+    "why": {
+      "market": "Travellers on our routes are down {{drop}} % on normal times.",
+      "fuel": "Fuel is much dearer than last year and we lose money.",
+      "cash": "We have been losing money for half a year and the cash is running low."
+    },
+    "does": {
+      "careful": "Save without a conflict: the weakest flights rest, hiring and growth stop, crews can take unpaid leave.",
+      "firm": "Save clearly more: crews not needed work less, deliveries wait a year and the owners are asked for money before it runs out.",
+      "drastic": "Survive a long crisis: the deepest cuts to timetable and offices, and a pay cut agreed with the unions."
+    },
+    "plan": "Plan in force",
+    "from": "starts {{date}}",
+    "parked": "Aircraft parked",
+    "cut": "Round trips resting a week",
+    "ofBefore": "{{cut}} of {{before}}",
+    "frozen": "No hiring beyond what the timetable needs, no new routes and no new aircraft from the heads until the plan ends. They check every month which parked aircraft would earn money again.",
+    "end": "End the plan now",
+    "endAsk": "All parked aircraft return with their old flights. End it?",
+    "endYes": "Yes, end it",
+    "endNo": "Keep it",
+    "chart": "Travellers week by week (dashed line: normal times)",
+    "levelShort": {
+      "careful": "careful",
+      "firm": "firm",
+      "drastic": "drastic"
+    }
   }
 }

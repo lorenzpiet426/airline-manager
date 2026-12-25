@@ -69,7 +69,7 @@ export function FleetCalendar({ game, airline }: { game: GameState; airline: Air
     ] as const)
       if (until && until > start) out.push({ kind: 'shop', from: start, until, note: t(`calendar.${key}`, { date: date(until) }) });
     if (a.conversion && a.conversion.until > start) out.push({ kind: 'shop', from: a.conversion.startAt, until: a.conversion.until, note: t('calendar.conversion', { from: date(a.conversion.startAt), date: date(a.conversion.until) }) });
-    if (a.winter && a.winter.until > start) out.push({ kind: 'winter', from: a.winter.from, until: a.winter.until, note: t(`calendar.winter.${a.winter.kind}`, { from: date(a.winter.from), date: date(a.winter.until) }) });
+    if (a.winter && a.winter.until > start) out.push({ kind: 'winter', from: a.winter.from, until: a.winter.until, note: t(`calendar.winter.${a.winter.crisis ? 'crisis' : a.winter.kind}`, { from: date(a.winter.from), date: date(a.winter.until) }) });
     return out.filter((p) => p.until > start && p.from < end && p.until > p.from);
   };
 

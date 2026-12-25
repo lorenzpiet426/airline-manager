@@ -10,6 +10,7 @@
 import { leaning, leant } from './directions';
 import { LEAN } from '../data/directions';
 import { climateOf } from './climate';
+import { crisisFreeze } from './crisis';
 import { applyForRoutes, rightsAllow } from './trafficRights';
 import { acmiContractOf, operatingDays, tripCosts } from './charter';
 import { certified } from './group';
@@ -366,6 +367,7 @@ const REPLACE_WAIT_DAYS = 90;
 
 /** The airline made money over the last weeks (all costs; a young airline with fewer weeks: not yet). */
 export function earning(state: GameState, airline: Airline): boolean {
+  if (crisisFreeze(airline)) return false;
   const weeks = state.finance[airline.id]?.history.slice(-EARNING_WEEKS) ?? [];
   if (weeks.length < EARNING_WEEKS) return false;
   const result = (list: typeof weeks) => list.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0);
@@ -466,6 +468,7 @@ const RETIRE_TRIES = 6;
  * one a month at most per size, as airlines do when new aircraft have come on top of the old ones.
  */
 export function retireReview(state: GameState, world: EngineWorld, airline: Airline): void {
+  if (crisisFreeze(airline)) return;
   if (!RETIRE_MONTHS.includes(toDate(state.time).getUTCMonth())) return;
   const mg = airline.mgmt!;
   for (const category of ['widebody', 'narrowbody', 'regional', 'turboprop'] as AircraftCategory[]) {
@@ -891,6 +894,8 @@ const millions = (usd: number) => `US$ ${(usd / 1e6).toFixed(usd >= 1e7 ? 0 : us
 
 /** The head of fleet's monthly look at the fleet's future (part of the fleet review). */
 export function fleetPlanReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  // A crisis plan stops new aircraft: the fleet has more than it needs.
+  if (crisisFreeze(airline)) return;
   // A few needs a month, taking turns: the ones looked at longest ago first (urgency breaks ties).
   const seen = airline.mgmt!.reviewed;
   const needs = findNeeds(state, world, airline)

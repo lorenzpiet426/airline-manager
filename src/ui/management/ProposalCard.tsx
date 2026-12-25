@@ -72,6 +72,7 @@ export function useProposalText() {
     if (p.kind === 'switchModel') return t('mgmt.proposal.switchModel', { model: t(`business.model.${q.model}`), loss: fmt(Number(q.loss)) });
     if (p.kind === 'foundSubsidiary') return t('mgmt.proposal.foundSubsidiary', { model: t(`business.model.${q.model}`), count: Number(q.routes), loss: fmt(Number(q.loss)) });
     if (p.kind === 'buildHangar') return t('mgmt.proposal.buildHangar', { size: t(`mgmt.size.${q.size}`), cost: fmt(Number(q.usd)) });
+    if (p.kind === 'crisisPlan') return `${t(`crisis.level.${q.level}`)}: ${t(`crisis.does.${q.level}`)} ${t(`crisis.why.${q.cause}`, q)}`;
     if (p.kind === 'winterPlan') {
       const d = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
       return t('mgmt.proposal.winterPlan', { count: Number(q.count), from: d(q.from), until: d(q.until) });

@@ -55,6 +55,7 @@ const steps = (c: Command): Command[] => (c.type === 'ApplyPlan' ? c.payload.com
 /** Why a matter can't wait until `until`, with the day it is about; null when it can. */
 export function urgency(state: GameState, airline: Airline, p: Matter, until: SimTime): { reason: string; at?: SimTime } | null {
   if (p.kind === 'startupPlan') return { reason: 'startup' };
+  if (p.kind === 'crisisPlan') return { reason: 'crisis' };
   if (p.kind === 'wageOffer') return { reason: 'talks' };
   if (p.kind === 'closeFindings') return { reason: 'date', at: Number(p.params.due) };
   if (p.kind === 'crewPlan' || p.kind === 'payUp') return { reason: 'crews' };
