@@ -410,7 +410,7 @@
     "achievements_one": "{{count}} achievement reached – see Achievements.",
     "achievements_other": "{{count}} achievements reached – see Achievements.",
     "winterParked": "{{registration}} will be parked for the winter from {{from}} to {{until}}.",
-    "winterSubleased": "{{registration}} is sub-leased to {{lessee}} for the winter ({{rent}} {{currency}} a month).",
+    "winterSubleased": "{{registration}} is sub-leased to {{lessee}} for the winter ({{rent}} a month).",
     "winterBack": "{{registration}} is back from its winter and ready for the summer timetable.",
     "groundingNews": "{{name}}: aircraft of this kind must stay on the ground.",
     "groundingOverNews": "{{name}} is over: the aircraft are flying again.",
@@ -426,7 +426,7 @@
     "incentiveEnded": "The incentive at {{airport}} has run its full term: full charges from now on.",
     "incentiveWarning": "{{airport}}: last week only {{flights}} flights each way, the deal needs {{minWeekly}}. Four weeks below and it ends with a payback.",
     "onboardFitted": "{{registration}}: Wi-Fi and entertainment changed ({{wifi}}, {{ife}}).",
-    "slotsAtRisk": "{{name}} (head of network): {{count}} slots at {{airport}} are used too little to keep at the season change (80/20 rule).",
+    "slotsAtRisk": "{{name}} (head of network): {{count}} slots a week ({{airport}}) are used too little to keep at the season change (80/20 rule).",
     "subsidiaryHandover": "{{name}} has its certificate and takes over {{count}} of our routes with their aircraft and crews.",
     "subsidiaryHandoverKept": " Staying with us (their aircraft also fly other routes): {{kept}}.",
     "cabinRefurbished": "{{registration}}: cabin refurbished with its heavy check (new seats, carpets, panels): {{amount}}. Passengers see it as new again.",
@@ -501,7 +501,8 @@
     "outlookPublished": "Forecast for {{year}}: a result of {{range}}.",
     "outlookRaised": "Forecast for {{year}} raised: a result of {{range}}.",
     "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}.",
-    "replacementWaits": "{{registration}} is here to replace {{old}}, but its crews aren’t trained on this type yet: {{old}} keeps flying until about {{date}}."
+    "replacementWaits": "{{registration}} is here to replace {{old}}, but its crews aren’t trained on this type yet: {{old}} keeps flying until about {{date}}.",
+    "optionLapsed": "{{count}} purchase options for the {{type}} have lapsed: they weren’t firmed up in time."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1125,7 +1126,7 @@
     "competition": "Competition",
     "noCompetition": "no airline flies this route non-stop",
     "passengers": "Passengers",
-    "revenue": "Ticket revenue",
+    "revenue": "Revenue (tickets and extras)",
     "contribution": "Route result",
     "fixedNote": "Not included: crew salaries and lease for {{registration}} ({{cost}} per week), which all routes of this aircraft share, and the airline's overheads. The route uses {{hours}} block hours per week.",
     "forecastNote": "Forecast for this month's season once the route is known; new routes start with about 60 % of these passengers and grow over 8 weeks. Summer is busier than winter, and fuel prices change every week. Other airlines react to your prices and timetable within about a month.",
@@ -6086,7 +6087,7 @@
       },
       "arrive": {
         "title": "Let time run until the aircraft arrives",
-        "text": "Press 'End week' (turn-based) or start the clock. The route starts flying when the aircraft and its crews are there.",
+        "text": "Press 'Play on' (turn-based: it stops when the aircraft arrives) or start the clock. The route starts flying when the aircraft and its crews are there.",
         "why": "A new route needs about 8 weeks to reach its full number of passengers."
       },
       "week": {
@@ -6098,6 +6099,11 @@
         "title": "Read your first weekly result",
         "text": "Open Finance: the [[pnl|profit and loss]] shows revenue and every cost; the route table shows which routes earn.",
         "why": "Next, the guide turns into a weekly routine of what to check."
+      },
+      "heads": {
+        "title": "Hire your first managers",
+        "text": "Under Management each department can get a head. They watch routes, fares, crews and aircraft and bring you proposals. For a small airline two are enough: network planning and revenue; one person can run several neighbouring departments.",
+        "why": "Prefer to decide everything yourself? Then skip this and hide the guide: heads cost a salary, and nothing stops working without them."
       }
     },
     "routine": {
@@ -8193,5 +8199,20 @@
     "growth": "Revenue vs. last year",
     "sharedRoutes": "On your routes",
     "rivalsNote": "Airline groups on the stock exchange, first those flying on your routes. Modelled from their real size, their season and how they do in this game."
+  },
+  "ideas": {
+    "title": "Destinations worth a look for {{registration}}",
+    "working": "Looking at the busiest routes …",
+    "travellers": "{{value}} travellers a week",
+    "rivals_one": "{{count}} rival flight a week",
+    "rivals_other": "{{count}} rival flights a week",
+    "noRivals": "nobody flies it non-stop",
+    "plan": {
+      "all": "{{frequency}}× a week at {{fare}} % of the usual fare",
+      "summer": "summer only, {{frequency}}× a week at {{fare}} % of the usual fare",
+      "winter": "winter only, {{frequency}}× a week at {{fare}} % of the usual fare"
+    },
+    "note": "Rough estimate per week once the route is known, after fuel, fees and crews but before the aircraft’s rent. Tap one to start from it, then change what you like.",
+    "noHours": "This aircraft has no time left for three round trips a week: choose another one or cut flights elsewhere."
   }
 }

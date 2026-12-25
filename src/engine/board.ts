@@ -29,7 +29,7 @@ import {
   SCALE,
   SHAREHOLDER_SEATS,
   START_CONFIDENCE,
-  STARTUP_MARGIN,
+  STARTUP_MARGIN, STARTUP_SLACK,
   STRIKE_POINTS,
   WARNING_BELOW,
   WARNING_LIFTED,
@@ -122,7 +122,12 @@ function goalFor(state: GameState, airline: Airline, board: Board, t: BoardTarge
     case 'margin': {
       if (board.owner === 'investors' && !airline.realId) {
         const year = Math.floor(companyMonths(state, airline) / 12);
-        if (year < STARTUP_MARGIN.length) return STARTUP_MARGIN[year]!;
+        if (year < STARTUP_MARGIN.length) {
+          // Once the startup earns money, the investors want most of it again (2026-12-25: they had accepted −8 % from an
+          // airline earning 15 %).
+          const last = tenureMonths(state, airline, board, 12, until).length >= 6 ? measure(state, airline, board, t, until) : null;
+          return Math.max(STARTUP_MARGIN[year]!, last === null ? -1 : Math.min(MARGIN_RULE.investors.max, last - STARTUP_SLACK));
+        }
       }
       if (tenureMonths(state, airline, board, 12, until).length < 3) return null;
       const last = measure(state, airline, board, t, until);

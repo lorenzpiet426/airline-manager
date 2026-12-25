@@ -2,6 +2,7 @@
 // one, what other screens need, last week's review and the group's other airlines — sorted into urgent, to decide and
 // to check. Pure functions of the game state; what was set aside is kept by todoStore.ts.
 import { crewShortages } from '../../engine/crews';
+import { hasFlown } from '../../engine/weekReview';
 import { groupIds } from '../../engine/group';
 import { openNow } from '../../engine/agenda';
 import { headsOf } from '../../engine/managers';
@@ -62,7 +63,7 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
     const loss = pnlCosts(week.lines) - week.lines.revenue;
     // One bad week is in the week in review; here only when the last four together lost money too (2026-12-24).
     const month = game.finance[airline.id]!.history.slice(-4).reduce((n, w) => n + pnlCosts(w.lines) - w.lines.revenue, 0);
-    if (loss > 0 && month > 0 && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
+    if (loss > 0 && month > 0 && hasFlown(game, airline.id) && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
     // Full routes are the head of revenue's job; without one, yours.
     const full = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.seats > 0 && r.pax / r.seats >= 0.85).length;
     if (full && !headsOf(game, airline).revenue) actions.push({ level: 'info', key: 'routesFull', params: { count: full }, route: 'fares' });

@@ -4768,3 +4768,9 @@ button.short-row__line:hover {
 .outlook h3 { margin: 0 0 8px; }
 .outlook .row-actions { margin: 12px 0; }
 .outlook .segmented { margin: 10px 0; }
+
+/* Destinations worth a look (route planner) */
+.ideas { display: grid; gap: var(--space-2, 8px); margin-top: 12px; }
+.ideas .choice__title { display: flex; gap: 8px; align-items: baseline; }
+.ideas .choices--list { max-height: none; overflow: visible; }
+.ideas__value { margin-left: auto; }

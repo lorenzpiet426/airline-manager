@@ -8,7 +8,9 @@ import { looks } from './teams';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
 import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
-import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, totalSeats, type CabinStyle } from './cabins';
+import { planOf } from './modelPlans';
+import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, rowsOf, totalSeats, type CabinStyle } from './cabins';
+import { withRows } from './seatMap';
 import { effectiveModel, setupOf } from './businessModel';
 import { layoutStatus, layoutsOf, refurbishQuote } from './layouts';
 import { dueOf } from './maintenance';
@@ -80,7 +82,20 @@ export function cabinChoices(airline: Airline, type: AircraftType, fleet: Aircra
   const m = effectiveModel(setup.levers, setup.model);
   const model = m === 'lowcost' || m === 'ultralowcost' ? 'lowcost' : m === 'leisure' ? 'charter' : m === 'regional' ? 'regional' : 'legacy';
   add(STYLE_NAME[model === 'lowcost' ? 'dense' : 'single'], modelCabin(type, model, type.category === 'widebody'));
-  return [...out.values()];
+  const all = [...out.values()];
+  // Low-cost, leisure and regional airlines fly one class on short- and medium-haul aircraft (2026-12-25: a low-cost airline
+  // ended up with business seats in all ten of its 737s). The player can still design any cabin by hand.
+  // Network airlines always sell business (their A320neos had come all-economy).
+  if (type.category === 'widebody') return all;
+  const business = planOf(airline).cabin === 'two';
+  // The real alternative at a network airline: fewer business rows, more economy.
+  if (business) {
+    const j = standardCabin(type, 'twoShort').find((s) => s.cls === 'J');
+    const rows = j ? Math.round(rowsOf(type, j)) : 0;
+    if (rows >= 2) all.push({ name: 'Small business class', cabin: withRows(type, standardCabin(type, 'twoShort'), 'J', Math.floor(rows / 2)) });
+  }
+  const fitting = all.filter((c) => c.cabin.some((x) => x.cls !== 'Y') === business);
+  return fitting.length ? fitting : all;
 }
 
 /**

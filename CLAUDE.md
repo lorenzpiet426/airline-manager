@@ -745,6 +745,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-24 | **Three missing management posts**: a **head of safety** (answers to the CEO only; safety level 0–100, damage to aircraft without injuries about once in 6,000 departures, yearly audit by the authority with findings to close, safety programmes), a **head of flight operations / chief pilot** (crew planning, standby and reserve move there from HR; fuel-saving flying) and **shared posts** at small airlines (one head runs up to 4 / 2 / 1 extra neighbouring departments with up to 5 / 10 / 25 aircraft: + 8 % pay each, rougher estimates, half a year to hire once outgrown; safety is never shared). Without a chief pilot the head of HR plans the crews as before | Owner: "Yes, add them" after "are all the managers realistic?"; details chosen by Claude, following EASA and FAA rules on required posts |
 | 2026-12-24 | **Quarterly reports finished**: with the annual report finance suggests a **forecast range** for the year's result, the CEO decides how bold (careful / as suggested / bold; 14 days, else finance's figures count), each quarter it is confirmed, raised or cut (profit warning; the CEO may keep the old one, missing it then costs more); **trust in the forecasts** 0–100; a listed airline's **share price moves mostly on report day** and with forecasts; the **board meets on report day** (was: the 1st of the quarter, before figures existed) and sets the year's targets with the annual report; no trading in own shares 30 days before a report; **listed rivals' figures** beside the player's | Owner: "Finish quarterly reports"; details chosen by Claude, after Lufthansa's and Delta's 2024 results and the EU Market Abuse Regulation |
 | 2026-12-25 | **Play-test fixes**: a margin below its goal shrinks what punctuality and cash count for at the board, and counts up to double (state owners as before); airlines with 10+ aircraft add aircraft only after a profitable year; a replacement of another type waits up to 3 months for its crews while the old aircraft flies on; idle owned aircraft cost interest and parking, so they are sold; codeshares: none for low-cost airlines, one per five routes for others | Owner: "Start play-test". 19 airlines (17 flew; no plan at São Paulo and Johannesburg): a leisure start-up losing 22 % had the board's full trust, Austrian cancelled flights for weeks for want of CRJ and A330 crews, every start-up had 11 partners |
+| 2026-12-25 | **Realism and playability round**: one-class cabins on short-haul aircraft of low-cost and leisure airlines, business class always at network airlines; established airlines (20+ routes older than a year) open ≈ 7 % new destinations a year and give up at most 4 %, never a partner's hub; one airport per city for network airlines; Austrian's 17 new Airbuses replace Embraers and old Airbuses one for one; fleets renewed within their families; crews for another company's freighters (CMI) only from 10 aircraft; start-up investors want more once the airline earns more; "Destinations worth a look" in the route planner; fewer repeated messages; real city names of airports | Owner: "I want more that maybe doesnt fit real life to be fixed or playability"; found in the play-test logs and by playing a new game by hand; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2104,6 +2105,22 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-25 — Session 181 (what didn't fit real life, and playability) ✅
+- fleetPlanning.ts `swapPackage` (`fitsTimetable`): a replacement takes over the old aircraft's flights moved by up to 2 h where the bigger one needs
+  longer on the ground (≤ 20 % may drop out); before, 9 of 11 Embraer → A320neo swaps failed and both kept flying. `inFleet`: airlines with
+  `ESTABLISHED_FLEET` aircraft stay in their families while those are built. Same lessor = no early-return fee. Base plans of group airlines only at home.
+- managers.ts `newRoutesLeft`, `closuresLeft`, `partnerHub`, `otherAirportOfCity` (counts network airlines' routes only: Stansted is almost as busy as
+  Heathrow); when the year's new routes are used up the head adds flights on own full routes (`moreOnOwnRoutes`). takeovers.ts `replaces`.
+- product.ts `cabinChoices` by business model; fleetPlanning.ts `withCabin` refits a previous airline's cabin that doesn't suit.
+- board.ts `STARTUP_SLACK`; cargoContracts.ts `cmiMinFleet`, home market only; routeStart.ts `crewsReady` counts people in training.
+- Messages: 10 kinds had no text (blank lines); **MessageLog.tsx no longer compiles when a kind has no text**. Margin calls only from 3 % of the cash and
+  when half as much again is needed; slots at risk once a season in one message; a check moved earlier gets two weeks of room (was moved by a day every day).
+- UI: `routeIdeas.ts` + `RouteIdeas.tsx` (planner; only those that would earn something), planner starts with the aircraft that has most free time and its
+  forecast includes the business model's extras; Finance shows only cost lines in use; guide step "Hire your first managers"; `src/data/cityNames.ts`
+  (`cityOf`: Athens, not Spata-Artemida); no week review before the first flight.
+- cargoMgmt.ts `freightersFit`: no own freighters for airlines whose group has a cargo company.
+- Test `realism.test.ts`; numbers in DATA_SOURCES "Realism and playability round".
 
 ### 2026-12-25 — Session 180 (long play-test) ✅
 - Probe `src/probe/playtest4.probe.test.ts` (not committed; `zsh p4.sh`): 19 airlines (17 flew), 2–4 years, small airlines share posts, three without any head; also

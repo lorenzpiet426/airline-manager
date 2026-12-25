@@ -236,7 +236,8 @@ export function FinanceScreen() {
               <dd className="mono">{m(lines.revenue)}</dd>
               {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {lines.cargo ? <FactLine label={t('finance.ofWhichCargo')} value={m(lines.cargo)} /> : null}
-              {COST_LINES.map((k) => (
+              {/* Only the lines there are (2026-12-25: a dozen "− €0"). */}
+              {COST_LINES.filter((k) => Math.round(lines[k] ?? 0) !== 0).map((k) => (
                 <Fragment key={k}>
                   {/* Negative costs are income (manufacturers' compensation, interest earned). */}
                   <FactLine label={t(`finance.line.${k}`)} value={(lines[k] ?? 0) < 0 ? `+ ${m(-(lines[k] ?? 0))}` : `− ${m(lines[k] ?? 0)}`} />

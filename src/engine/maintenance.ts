@@ -695,7 +695,8 @@ export function maintenanceDailyStep(
       if (m.plan.start > due.next.due) {
         m.plan = {
           ...m.plan,
-          start: Math.max(startOfDay(state.time), startOfDay(due.next.due)),
+          // Two weeks of room, so a busy aircraft's check isn't moved (and announced) by a day every day.
+          start: Math.max(startOfDay(state.time), startOfDay(due.next.due) - 14 * DAY),
           bookedAt: state.time,
         };
         postMessage(state, {

@@ -191,6 +191,13 @@ describe('cargo contracts (11.5c)', () => {
     const results = state.charter!.results.filter((r) => r.kind === 'cargoBlock');
     expect(kinds.has('cargoBlock')).toBe(true);
     expect(kinds.has('cargoAcmi')).toBe(true);
+    // Two aircraft are too few to be trusted with another company's freighter (2026-12-25); with ten they ask.
+    expect(kinds.has('cmi')).toBe(false);
+    for (let i = 0; i < 10; i++) addAircraft(state, airlineId, `N${i}`, 'B738');
+    while (!kinds.has('cmi') && state.time < simTime(2028, 9, 1)) {
+      advance(state, world, state.time + 7 * DAY);
+      for (const t of Object.values(state.charter?.tenders ?? {})) kinds.add(t.kind);
+    }
     expect(kinds.has('cmi')).toBe(true);
     // Block requests the player left alone got a bid from the GSA.
     const blocks = results.filter((r) => r.kind === 'cargoBlock');

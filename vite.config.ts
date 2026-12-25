@@ -29,6 +29,7 @@ const LONG_TESTS = [
   'src/engine/crews.test.ts',
   'src/engine/group.test.ts',
   'src/engine/board.test.ts',
+  'src/engine/realism.test.ts',
   'src/engine/hedging.test.ts',
   'src/engine/debt.test.ts',
   'src/engine/investments.test.ts',

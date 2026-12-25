@@ -148,6 +148,8 @@ const FREIGHTER_MIN_FLEET = 20;
 export function freightersFit(state: GameState, airline: Airline): boolean {
   const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active');
   if (own.some((a) => isFreighter(getAircraftType(a.typeId)))) return true;
+  // In a group, its cargo company flies the freighters (Austrian: Lufthansa Cargo; 2026-12-25: it had leased two 747Fs).
+  if (cargoChannel(state, airline).kind === 'group') return false;
   const setup = setupOf(airline);
   return effectiveModel(setup.levers, setup.model) === 'network' && own.length >= FREIGHTER_MIN_FLEET;
 }

@@ -174,11 +174,18 @@ export function slotsReview(state: GameState, world: EngineWorld, airline: Airli
   const next = nextSeasonStart(state.time);
   const days = (next - state.time) / DAY;
   if (days < 40 || days > 75) return;
-  // Slots used too little this season (lost at the season change).
+  // Slots used too little this season (lost at the season change): one message a season for all airports.
+  const risks: { airport: string; count: number }[] = [];
   for (const [airportId, h] of Object.entries(state.slots ?? {})) {
     if (!h.weeks) continue;
     const atRisk = h.held.reduce((n, held, i) => n + (held > 0 && h.used[i]! / h.weeks < held * USE_IT_OR_LOSE_IT ? held - Math.round(h.used[i]! / h.weeks) : 0), 0);
-    if (atRisk > 0) postMessage(state, { airlineId: airline.id, kind: 'slotsAtRisk', level: 'caution', params: { airport: world.airportById.get(airportId)?.iata ?? airportId, count: atRisk, name: m.name } });
+    if (atRisk > 0) risks.push({ airport: world.airportById.get(airportId)?.iata ?? airportId, count: atRisk });
+  }
+  const told = airline.mgmt!.reviewed.slotsAtRisk;
+  if (risks.length && (told === undefined || state.time - told > 90 * DAY)) {
+    airline.mgmt!.reviewed.slotsAtRisk = state.time;
+    risks.sort((a, b) => b.count - a.count);
+    postMessage(state, { airlineId: airline.id, kind: 'slotsAtRisk', level: 'caution', params: { airport: risks.map((r) => `${r.airport} ${r.count}`).join(', '), count: risks.reduce((n, r) => n + r.count, 0), name: m.name } });
   }
   // Full, profitable routes touching a coordinated airport.
   const rows = state.finance[airline.id]?.history.slice(-4) ?? [];

@@ -15,7 +15,7 @@ const GROUPS: Readonly<Record<RoutineGroup, readonly Kind[]>> = {
   ],
   crews: ['crewReady', 'crewLeft', 'hrOffer'],
   office: [
-    'managerActions', 'proposalsWaiting', 'rentPaid', 'weekReport', 'hedgeSettled', 'investmentIncome', 'charterTenders', 'charterBidInvalid', 'cargoTenders', 'designationApplied',
+    'managerActions', 'proposalsWaiting', 'rentPaid', 'weekReport', 'hedgeSettled', 'charterTenders', 'charterBidInvalid', 'cargoTenders', 'designationApplied',
     'incentiveAsked', 'incentiveRefused', 'gatesRented', 'groundingCompensation', 'groupTransfer', 'leverChanged', 'timetableApplied',
     'slotSeason', 'designationGranted', 'incentiveOffer', 'charterStarted', 'charterEnded', 'cargoAgentReport',
   ],

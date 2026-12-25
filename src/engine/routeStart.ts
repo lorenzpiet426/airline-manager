@@ -5,7 +5,7 @@ import type { OpenRoute } from './commands';
 import { agencyQuota, crewGaps, crewShortages } from './crews';
 import type { EngineWorld } from './world';
 import type { Aircraft, Airline, GameState } from './state';
-import { MINUTES_PER_DAY, type SimTime } from './time';
+import { addMonths, MINUTES_PER_DAY, startOfMonth, type SimTime } from './time';
 
 const DAY = MINUTES_PER_DAY;
 /** Contract crews from an agency are there after two weeks; own pilots need about ten (hiring, some type ratings). */
@@ -22,10 +22,36 @@ export function crewsFit(state: GameState, after: GameState, world: EngineWorld,
 
 /** How many people are missing for a change (tried on `after`), and about when they can be there. */
 export function crewsReady(state: GameState, after: GameState, world: EngineWorld, airline: Airline): { missing: number; at: SimTime } {
+  const first = missingWithin(state, after, world, airline, 2, () => false);
+  if (!first.missing) return { missing: 0, at: state.time + DAY };
+  // The first day on which those in training by then, and contract crews within what the agencies supply each month, are
+  // enough (2026-12-25: "about 19 April" was told for crews who finished training in February).
+  for (let days = AGENCY_DAYS; days < HIRE_DAYS; days += 5) {
+    const booked = state.time + (days - AGENCY_DAYS) * DAY;
+    if (missingWithin(state, after, world, airline, days, (station, gap) => covered(airline, station, gap, state.time, booked)).missing === 0) return { missing: first.missing, at: state.time + days * DAY };
+  }
+  return { missing: first.missing, at: state.time + HIRE_DAYS * DAY };
+}
+
+type Gap = { captains: number; pilots: number; cabin: number };
+
+/** Can the agencies supply this many people, booked between now and `until`? */
+function covered(airline: Airline, station: string, gap: Gap, now: SimTime, until: SimTime): boolean {
+  const sum = { ...agencyQuota(airline, station, now) };
+  for (let t = startOfMonth(addMonths(now, 1)); t <= until; t = startOfMonth(addMonths(t, 1))) {
+    const q = agencyQuota(airline, station, t);
+    sum.pilots += q.pilots;
+    sum.captains += q.captains;
+    sum.cabin += q.cabin;
+  }
+  return gap.cabin <= sum.cabin && gap.pilots <= sum.pilots && gap.captains <= sum.captains;
+}
+
+/** People a change still misses in `days` days, leaving out stations where `ok` says the rest can be had. */
+function missingWithin(state: GameState, after: GameState, world: EngineWorld, airline: Airline, days: number, ok: (station: string, gap: Gap) => boolean): { missing: number } {
   let missing = 0;
-  let slow = false;
-  const now = crewGaps(state, world, airline.id, 2 * DAY);
-  for (const [station, gap] of crewGaps(after, world, airline.id, 2 * DAY)) {
+  const now = crewGaps(state, world, airline.id, days * DAY);
+  for (const [station, gap] of crewGaps(after, world, airline.id, days * DAY)) {
     const was = now.get(station);
     const cabin = Math.max(0, gap.cabin - (was?.cabin ?? 0));
     let captains = 0;
@@ -35,11 +61,9 @@ export function crewsReady(state: GameState, after: GameState, world: EngineWorl
       captains += Math.max(0, g.captains - (w?.captains ?? 0));
       pilots += Math.max(0, g.captains + g.firstOfficers - (w?.captains ?? 0) - (w?.firstOfficers ?? 0));
     }
-    const q = agencyQuota(airline, station, state.time);
-    if (cabin > q.cabin || pilots > q.pilots || captains > q.captains) slow = true;
-    missing += cabin + pilots;
+    if (!ok(station, { cabin, pilots, captains })) missing += cabin + pilots;
   }
-  return { missing, at: state.time + (missing ? (slow ? HIRE_DAYS : AGENCY_DAYS) : 1) * DAY };
+  return { missing };
 }
 
 /** Puts a route on an aircraft's plan: it opens when the aircraft and its crews are there. */

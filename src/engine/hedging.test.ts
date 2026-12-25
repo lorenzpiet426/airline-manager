@@ -83,7 +83,17 @@ describe('fuel and currency hedging (10.2)', () => {
     advance(state, world, state.time + 8 * DAY);
     expect(a().hedging!.collateral).toBeGreaterThan(0);
     expect(a().cash.amount).toBeLessThan(cash);
-    expect(state.messages.some((m) => m.kind === 'marginCall')).toBe(true);
+    // Small against the airline's cash: paid without a message (2026-12-25).
+    const called = () => state.messages.filter((m) => m.kind === 'marginCall').length;
+    expect(a().hedging!.collateral).toBeLessThan(0.03 * a().cash.amount);
+    expect(called()).toBe(0);
+    // Three times as much, for an airline with little cash: announced once, not again every week.
+    for (const c of a().hedging!.contracts) if (c.kind === 'fuelSwap') c.price *= 3;
+    a().cash.amount = 5_000_000;
+    advance(state, world, state.time + 8 * DAY);
+    expect(called()).toBe(1);
+    advance(state, world, state.time + 7 * DAY);
+    expect(called()).toBe(1);
     expect(a().hedging!.value).toBeLessThan(0);
   }, slow(120_000));
 

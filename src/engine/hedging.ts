@@ -227,6 +227,11 @@ function margin(state: GameState, world: EngineWorld, airline: Airline): void {
   if (Math.abs(change) < 1) return;
   book(state, airline.id, 'collateral', money(-change, airline.currency));
   h.collateral = needed;
+  // The first call and each time half as much again is needed (2026-12-25: every week's few thousand had been a message).
+  if (needed < (h.called ?? 0) / 2) delete h.called;
+  // Only what matters to the airline: 3 % of its cash or more.
+  if (needed <= 1.5 * (h.called ?? 0) || needed < 0.03 * airline.cash.amount) return;
+  h.called = needed;
   if (change > 0) postMessage(state, { airlineId: airline.id, kind: 'marginCall', level: 'caution', params: { amount: change, total: needed, currency: airline.currency } });
 }
 

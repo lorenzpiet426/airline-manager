@@ -200,3 +200,10 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
     world: newestOnce(messages.filter((m) => (WORLD_KINDS.has(m.kind) && m.airlineId !== null && group.has(m.airlineId)) || (m.kind === 'worldEvent' && m.airlineId === null))).slice(-5),
   };
 }
+
+/** Has the airline flown yet? Before its first flight the weekly result is only start-up costs (2026-12-25). */
+export function hasFlown(state: GameState, airlineId: string): boolean {
+  const f = state.finance[airlineId];
+  const flew = (w: { routes: Record<string, { seats: number }> }) => Object.values(w.routes).some((r) => r.seats > 0);
+  return !!f && (f.history.some(flew) || flew(f.week));
+}

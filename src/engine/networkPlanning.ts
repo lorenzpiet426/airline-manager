@@ -88,6 +88,16 @@ function valid(state: GameState, world: EngineWorld, pkg: Package): boolean {
   return pkg.size > 0;
 }
 
+/** Would the timetable hold with the package? Routes left without flights in it are not looked at. Nothing is changed. */
+export function fitsTimetable(state: GameState, world: EngineWorld, pkg: Package): boolean {
+  const undo = put(state, pkg);
+  try {
+    return [...pkg].every(([routeId, specs]) => !specs.length || !validateSpecs(state, world, state.routes[routeId]!, specsOf(state, routeId)));
+  } finally {
+    undo();
+  }
+}
+
 /** The package also fits the airports: slots at coordinated airports, enough stands at the stations (a proposal that
  * would be refused when approved is not made). */
 function fitsAirports(state: GameState, world: EngineWorld, airline: Airline, pkg: Package, needed?: SlotNeeds): boolean {

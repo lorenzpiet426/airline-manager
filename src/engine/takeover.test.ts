@@ -18,7 +18,9 @@ import { aiRouteKey, competitorsOn } from './economics';
 import { createGame, migrate } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfRoute, validateSpecs } from './schedule';
-import { seasonSchedule } from './networkPlanning';
+import { freightersFit } from './cargoMgmt';
+import { swapPackage } from './fleetPlanning';
+import { applyPackage, seasonSchedule } from './networkPlanning';
 import { nextSeasonStart } from './slots';
 import { dayCount } from './timetable';
 import { simTime } from './time';
@@ -51,7 +53,20 @@ describe('taking over Austrian Airlines (6.2)', () => {
     // The official register's 68 aircraft fly now; 17 group allocations are still to come.
     expect(fleet.filter((a) => a.status === 'active')).toHaveLength(real.byId.get('AUA')!.registered.length);
     expect(fleet.filter((a) => a.status === 'delivering')).toHaveLength(17);
+    // One for one: each takes the place of an old aircraft, all Embraers among them (2026-12-25).
+    const gone = fleet.flatMap((a) => (a.plan?.replaces ? [state.aircraft[a.plan.replaces]!] : []));
+    expect(new Set(gone.map((a) => a.id)).size).toBe(17);
+    expect(gone.filter((a) => a.typeId === 'E195').length).toBeGreaterThanOrEqual(11);
+    // Each new one really can take over the old one's flights (nine of eleven had failed on a few minutes' overlap).
+    for (const a of fleet.filter((x) => x.plan?.replaces)) {
+      const sim = structuredClone(state);
+      sim.aircraft[a.id]!.status = 'active';
+      const pkg = swapPackage(sim, world, a.plan!.replaces!, a.id, getAircraftType(a.typeId));
+      expect(applyPackage(sim, world, id, [...pkg].map(([routeId, flights]) => ({ routeId, flights }))).ok, a.registration).toBe(true);
+    }
     expect(fleet.some((a) => a.registration === 'OE-LBI')).toBe(true);
+    // Freighters are Lufthansa Cargo's business in the group.
+    expect(freightersFit(state, airline)).toBe(false);
     // Every cabin fits its aircraft, with about Austrian's real seat counts (Austrian A320: 174 incl. blocked business seats).
     for (const a of fleet) expect(validateCabin(getAircraftType(a.typeId), a.cabin), `${a.registration} ${a.typeId}`).toBeNull();
     // Real A320: 174 seats, of which ~10 middle seats are blocked in business → ~164 to sell.

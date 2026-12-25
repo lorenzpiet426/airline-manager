@@ -27,6 +27,8 @@ export const MARGIN_RULE: Record<OwnerKind, { step: number; floor: number; max: 
 };
 /** Venture investors' plan for a startup: margin by year of the company (then the stock-market rule). */
 export const STARTUP_MARGIN = [-0.3, -0.08, 0.01];
+/** What a startup's margin may fall by from one year to the next before its investors object. */
+export const STARTUP_SLACK = 0.05;
 
 /** Fixed goals: staff and destinations kept (change since the start of the year), months of costs in cash. */
 export const JOBS_GOAL = -0.03;

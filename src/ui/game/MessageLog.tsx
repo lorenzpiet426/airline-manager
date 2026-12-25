@@ -416,6 +416,20 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         // The best route earns a little, but too little to propose (shown as "earns only", not as a negative loss).
         if (Number(p.loss) < 0) return t('msg.noProfitableRouteThin', { registration: p.registration, route: p.route, frequency: p.frequency, earn: formatMoney(language, { amount: -Number(p.loss), currency: String(p.currency) }) });
         return t(Number(p.wide) ? 'msg.noProfitableRouteWide' : 'msg.noProfitableRoute', { registration: p.registration, route: p.route, frequency: p.frequency, loss: formatMoney(language, { amount: Number(p.loss), currency: String(p.currency) }) });
+      case 'planArrived':
+      case 'planRoutesOpened':
+      case 'replacementDone':
+      case 'replacementFailed':
+      case 'fleetOrdered':
+      case 'optionLapsed':
+      case 'winterBack':
+        return t(`msg.${m.kind}`, p);
+      case 'optionFirmed':
+        return t('msg.optionFirmed', { type: p.type, date: date(p.date) });
+      case 'winterParked':
+        return t('msg.winterParked', { registration: p.registration, from: date(p.from), until: date(p.until) });
+      case 'winterSubleased':
+        return t('msg.winterSubleased', { registration: p.registration, lessee: p.lessee, rent: formatMoney(language, { amount: Number(p.rent), currency: String(p.currency) }) });
       case 'planPartMissing':
         return t('msg.planPartMissing', { type: p.type, routes: p.routes });
       case 'planRoutesFailed':
@@ -507,6 +521,11 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'hangarReady': {
         const airport = world?.airportById.get(String(p.airport));
         return t('msg.hangarReady', { size: t(`maint.size.${p.size}`), airport: airport?.iata ?? p.airport });
+      }
+      default: {
+        // A new kind of message without a text here doesn't compile (2026-12-25: ten kinds had shown empty lines).
+        const missing: never = m.kind;
+        return missing;
       }
     }
   };

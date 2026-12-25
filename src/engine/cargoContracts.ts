@@ -37,9 +37,10 @@ import { crewCostPerBlockHourUsd, crewShortages } from './crews';
 import { pairsOfRoute, plannedFlights } from './schedule';
 import { nextSeasonStart } from './slots';
 import type { Airline, CharterContract, CharterTender, GameState, Route } from './state';
-import { addMonths, MINUTES_PER_DAY, startOfDay, startOfMonth, weekdayOf, yearOf, type SimTime } from './time';
+import { addMonths, MINUTES_PER_DAY, startOfDay, startOfMonth, toDate, weekdayOf, yearOf, type SimTime } from './time';
 import { dayCount, hasDay } from './timetable';
 import { conditionsOf } from './worldEvents';
+import { inSingleMarket } from '../data/aviationMarkets';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -237,12 +238,14 @@ function integratorTenders(state: GameState, world: EngineWorld, airline: Airlin
   );
   const crewed = Object.values(ch.contracts).filter((c) => c.kind === 'cmi' && c.airlineId === airline.id && (c.status === 'live' || c.status === 'upcoming')).length;
   const active = fleet.filter((a) => a.status === 'active').length;
-  if (options.length && crewed < 1 + Math.floor(active / C.cmiPerFleet)) {
+  if (options.length && active >= C.cmiMinFleet && crewed < Math.floor(active / C.cmiPerFleet)) {
     const n = Math.floor(C.cmiPerMonth + h01(state, `${key}|cmi`));
     for (let i = 0; i < n; i++) {
       const k = `${key}|c${i}`;
       const o = pickWeighted(state, `${k}|who`, options)!;
-      const hub = world.airportById.get(pick(state, `${k}|hub`, hubsOf(o.it, year)));
+      // Only from hubs where the airline may fly at home: its own country or single market.
+      const near = hubsOf(o.it, year).filter((id) => homeMarket(world, airline, id, state.time));
+      const hub = near.length ? world.airportById.get(pick(state, `${k}|hub`, near)) : undefined;
       if (!hub) continue;
       const from = startOfMonth(addMonths(state.time, 2 + Math.floor(h01(state, `${k}|start`) * 3)));
       const until = startOfMonth(addMonths(from, Math.round(between(state, `${k}|len`, C.cmiMonths) / 6) * 6));
@@ -257,6 +260,14 @@ function integratorTenders(state: GameState, world: EngineWorld, airline: Airlin
     }
   }
   return made;
+}
+
+/** Is an airport in the airline's own country or its single aviation market? */
+function homeMarket(world: EngineWorld, airline: Airline, airportId: string, time: SimTime): boolean {
+  const home = world.airportById.get(airline.hubId)?.country;
+  const there = world.airportById.get(airportId)?.country;
+  const day = toDate(time).toISOString().slice(0, 10);
+  return !!home && !!there && (home === there || (inSingleMarket(home, day) && inSingleMarket(there, day)));
 }
 
 /** New cargo requests for an airline (called daily by charter.ts). */

@@ -15,7 +15,7 @@ export interface GuideLink {
 }
 
 export interface FirstStep extends GuideLink {
-  id: 'plans' | 'aircraft' | 'crews' | 'route' | 'arrive' | 'week' | 'result';
+  id: 'plans' | 'aircraft' | 'crews' | 'route' | 'arrive' | 'week' | 'result' | 'heads';
   done: boolean;
 }
 
@@ -45,6 +45,8 @@ export function firstSteps(game: GameState, airline: Airline, seen: Seen): First
     { id: 'arrive', route: 'ops', target: 'time', done: f.active > 0 && routes.length > 0 },
     { id: 'week', route: 'ops', target: 'time', done: flown !== null },
     { id: 'result', route: 'finance', target: 'pnl', done: flown !== null && (seen.finance ?? -Infinity) >= flown + WEEK },
+    // Without heads of department nobody proposes anything (2026-12-25: the guide ended before saying so).
+    { id: 'heads', route: 'management', done: Object.values(airline.mgmt?.heads ?? {}).some(Boolean) },
   ];
 }
 

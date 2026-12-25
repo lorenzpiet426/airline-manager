@@ -196,7 +196,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-const getState = () => snapshot.state;
+export const getState = () => snapshot.state;
 const getSpeed = () => snapshot.speed;
 const getBooting = () => booting;
 const getSlots = () => slots;

@@ -23,7 +23,8 @@ import { orderBlockIn } from './programmes';
 import { FLEET_PLAN as P } from '../data/fleetPlanning';
 import type { Airport } from '../data/types';
 import { baseRight, BASE_RUN_USD_YEAR, BASE_SETUP_USD, stationOf, stationsOf } from './bases';
-import { overheadFactor, setupOf } from './businessModel';
+import { cityOf } from '../data/cityNames';
+import { minTurn, overheadFactor, setupOf } from './businessModel';
 import { cabinCode, standardCabin, totalSeats, type CabinLayout, type CabinStyle } from './cabins';
 import { arrivingCabin, layoutsOf } from './layouts';
 import { cabinChoices } from './product';
@@ -46,7 +47,7 @@ import { applyCommand, draftRoute } from './commands';
 import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, hiringQuota, pilotsForOneMore } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
-import { applyPackage, specsOf, tryPackage, type Package } from './networkPlanning';
+import { applyPackage, fitsTimetable, specsOf, tryPackage, type Package } from './networkPlanning';
 import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
 import { plannedTransfers } from './transfers';
 import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PackagePart, type PlanReason, type Route, type AskReason } from './state';
@@ -151,13 +152,17 @@ function withCabin(state: GameState, world: EngineWorld, airline: Airline, need:
   if (!head || layoutsOf(airline, o.type.id).length) return w;
   const sigma = noiseOf(head);
   const seen = (x: Weighed) => x.truth + gauss(`cabin|${airline.id}|${need.key}|${cabinCode(x.o.cabin)}`) * sigma * 0.05 * o.weeklyUsd;
-  let best = w;
-  for (const c of cabinChoices(airline, o.type)) {
+  const choices = cabinChoices(airline, o.type);
+  // The previous airline's cabin only where it suits this one (no business class at a low-cost airline).
+  let best = choices.some((c) => cabinCode(c.cabin) === cabinCode(o.cabin)) ? w : null;
+  for (const c of choices) {
     if (cabinCode(c.cabin) === cabinCode(o.cabin)) continue;
     const x = weigh(state, world, airline, need, { ...o, cabin: c.cabin, seats: totalSeats(c.cabin) }, dests);
-    if (x && seen(x) > seen(best)) best = x;
+    if (x && (!best || seen(x) > seen(best))) best = x;
   }
-  const name = cabinChoices(airline, o.type).find((c) => cabinCode(c.cabin) === cabinCode(best.o.cabin))?.name ?? cabinCode(best.o.cabin);
+  if (!best) return w;
+  const cabin = best.o.cabin;
+  const name = choices.find((c) => cabinCode(c.cabin) === cabinCode(cabin))?.name ?? cabinCode(cabin);
   return { ...best, o: { ...best.o, fit: { name: `${o.type.name} ${name}`.slice(0, 30), cabin: best.o.cabin } } };
 }
 
@@ -182,8 +187,13 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
   const own = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.id !== TEMP && !isFreighter(getAircraftType(a.typeId)));
   const ownCats = new Set(own.map((a) => getAircraftType(a.typeId).category));
   const ownFamilies = new Set(own.map((a) => ratingFamily(a.typeId)));
+  // An established airline renews within its families (2026-12-25: Austrian's head of fleet bought 737s, Dash 8s and an A330
+  // for an airline of A320s and 787s): no new category, and no second family where its own is still built.
+  const established = own.length >= ESTABLISHED_FLEET;
+  const stillBuilt = (category: AircraftCategory) => own.filter((a) => getAircraftType(a.typeId).category === category && !orderBlockIn(state, getAircraftType(a.typeId))).length >= 3;
+  const inFleet = (type: AircraftType) => !established || ownFamilies.has(ratingFamily(type.id)) || (ownCats.has(type.category) && !stillBuilt(type.category));
   const modelFits = (type: AircraftType) =>
-    (profile.categories.includes(type.category) || ownCats.has(type.category) || !!need.old) && (!profile.singleFamily || !ownFamilies.size || ownFamilies.has(ratingFamily(type.id)));
+    inFleet(type) && (profile.categories.includes(type.category) || ownCats.has(type.category) || !!need.old) && (!profile.singleFamily || !ownFamilies.size || ownFamilies.has(ratingFamily(type.id)));
   const fits = (type: AircraftType, seats: number, arrival: SimTime) =>
     !isFreighter(type) &&
     modelFits(type) &&
@@ -289,12 +299,45 @@ function withTemp<T>(state: GameState, airline: Airline, o: FleetOption, station
 }
 
 /** The routes an aircraft flies, with its flights handed to `to`. */
-function handOver(state: GameState, from: string, to: string): Package {
+function handOver(state: GameState, from: string, to: string, type: AircraftType): Package {
   const pkg: Package = new Map();
+  // A bigger aircraft needs longer on the ground at the destination.
+  const ground = Math.ceil(minTurn(state, state.aircraft[from]?.airlineId, type.category) / 5) * 5;
   for (const routeId of new Set(pairsOfAircraft(state, from).map((p) => p.routeId))) {
-    pkg.set(routeId, specsOf(state, routeId).map((s) => (s.aircraftId === from ? { ...s, aircraftId: to } : s)));
+    pkg.set(routeId, specsOf(state, routeId).map((s) => (s.aircraftId === from ? { ...s, aircraftId: to, groundMin: Math.max(s.groundMin, ground) } : s)));
   }
   return pkg;
+}
+
+/** Minutes a flight may move when a bigger aircraft takes over, and the share of flights that may drop out. */
+const SWAP_SHIFTS = [0, 5, 10, 15, 20, 30, 40, 50, 60, -10, -20, -30, 75, 90, 120];
+const SWAP_LOST = 0.2;
+
+/**
+ * The flights of an aircraft handed to another one, moved by a few minutes where the new one needs longer on the ground
+ * (2026-12-25: nine of eleven swaps of an Embraer for an A320 failed on five-minute overlaps, so both kept flying). A flight
+ * that fits nowhere drops out, at most a fifth of them.
+ */
+export function swapPackage(state: GameState, world: EngineWorld, from: string, to: string, type: AircraftType): Package {
+  const plain = handOver(state, from, to, type);
+  if (!plain.size || fitsTimetable(state, world, plain)) return plain;
+  const placed: Package = new Map([...plain].map(([id, specs]) => [id, specs.filter((s) => s.aircraftId !== to)]));
+  const mine = [...plain].flatMap(([routeId, specs]) => specs.filter((s) => s.aircraftId === to).map((s) => ({ routeId, s }))).sort((x, y) => x.s.dep - y.s.dep);
+  let days = 0;
+  let lost = 0;
+  for (const { routeId, s } of mine) {
+    days += dayCount(s.days);
+    const before = placed.get(routeId)!;
+    const shift = SWAP_SHIFTS.find((min) => {
+      const dep = s.dep + min;
+      if (dep < 0 || dep >= 24 * 60) return false;
+      return fitsTimetable(state, world, new Map([...placed].map(([id, specs]) => [id, id === routeId ? [...before, { ...s, dep }] : specs])));
+    });
+    if (shift === undefined) lost += dayCount(s.days);
+    else placed.set(routeId, [...before, { ...s, dep: s.dep + shift }]);
+  }
+  // Too much would be lost, or a route would end: as before (the swap is refused).
+  return lost > SWAP_LOST * days || [...placed.values()].some((specs) => !specs.length) ? plain : placed;
 }
 
 /** Shortest runway at the airports an aircraft flies to, and its longest route. */
@@ -664,14 +707,14 @@ function weigh(state: GameState, world: EngineWorld, airline: Airline, need: Nee
     // A replacement: the new aircraft flies the old one's flights, the old one leaves (its costs end, a lease returned
     // early costs a fee).
     const old = need.old;
-    const pkg = handOver(state, old.id, TEMP);
-    const gain = withTemp(state, airline, o, need.station, () => tryPackage(state, world, airline, pkg, new Map(), { ignoreCrew: true }));
+    const pkg = handOver(state, old.id, TEMP, o.type);
+    const gain = withTemp(state, airline, o, need.station, () => tryPackage(state, world, airline, pkg, new Map(), { ignoreCrew: true }) ?? tryPackage(state, world, airline, swapPackage(state, world, old.id, TEMP, o.type), new Map(), { ignoreCrew: true }));
     // Against a copy of the old aircraft flying the same flights (so a check or repair it is in today doesn't count).
     const refKey = `${need.key}|${state.time}`;
     let ref = twinCache.get(refKey);
     if (ref === undefined) {
       const twin: FleetOption = { ...o, type: getAircraftType(old.typeId), seats: old.seats, cabin: old.cabin, builtYear: old.builtYear };
-      ref = withTemp(state, airline, twin, need.station, () => tryPackage(state, world, airline, handOver(state, old.id, TEMP), new Map(), { ignoreCrew: true }));
+      ref = withTemp(state, airline, twin, need.station, () => tryPackage(state, world, airline, handOver(state, old.id, TEMP, twin.type), new Map(), { ignoreCrew: true }));
       if (twinCache.size > 50) twinCache.clear();
       twinCache.set(refKey, ref);
     }
@@ -1464,7 +1507,7 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
       postMessage(state, { airlineId: airline.id, kind: 'planArrived', level: 'info', params });
       return;
     }
-    const pkg = handOver(state, old.id, aircraft.id);
+    const pkg = swapPackage(state, world, old.id, aircraft.id, getAircraftType(aircraft.typeId));
     // The new type's crews first (2026-12-24: a regional jet took over flights weeks before anybody was trained on it,
     // so they were cancelled): until then the old aircraft keeps flying, at most three months.
     if (airline.crew && pkg.size && state.time < (plan.waitUntil ??= state.time + REPLACE_WAIT_DAYS * DAY)) {
@@ -1484,7 +1527,7 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
       if (head) openRouteIdea(state, world, airline, head, { aircraftId: aircraft.id });
       return;
     }
-    if (old.lease) returnLeased(state, world, airline.id, old.id, old.lease.endAt > state.time);
+    if (old.lease) returnLeased(state, world, airline.id, old.id, old.lease.endAt > state.time && old.lease.lessor !== aircraft.lease?.lessor); // (no fee when the same owner swaps aircraft)
     else if (old.owned) disposeAircraft(state, world, airline.id, old.id, 'sell');
     postMessage(state, { airlineId: airline.id, kind: 'replacementDone', level: 'info', params: { ...params, old: old.registration } });
     return;
@@ -1503,17 +1546,55 @@ export function plannedArrival(state: GameState, world: EngineWorld, aircraft: A
   else if (plan.reason === 'more' && plan.routeId) moreFlightsIdea(state, world, airline, head, aircraft, plan.routeId);
 }
 
+/** Routes looked at for more flights with one aircraft. */
+const MORE_ROUTES = 5;
+
+/**
+ * More flights on the airline's own full routes with an aircraft that has time (2026-12-25): what a big network airline does
+ * with a spare aircraft before it opens one new destination after another.
+ */
+export function moreOnOwnRoutes(state: GameState, world: EngineWorld, airline: Airline, m: Manager, aircraft: Aircraft): 'proposed' | 'none' {
+  const type = getAircraftType(aircraft.typeId);
+  const station = stationOf(airline, aircraft);
+  const weeks = state.finance[airline.id]?.history.slice(-4) ?? [];
+  const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
+  const full = Object.values(state.routes)
+    .filter((r) => r.airlineId === airline.id && r.originId === station && !r.charter && !r.freight && !r.season && !waiting.has(`tt|${r.id}`))
+    .filter((r) => r.distanceKm <= type.rangeKm * 0.9 && (world.airportById.get(r.destinationId)?.longestRunwayM ?? 0) >= type.takeoffM && (type.category !== 'widebody' || r.distanceKm > 3000))
+    .map((r) => {
+      const sum = weeks.reduce((n, w) => ({ pax: n.pax + (w.routes[r.id]?.pax ?? 0), seats: n.seats + (w.routes[r.id]?.seats ?? 0) }), { pax: 0, seats: 0 });
+      return { r, lf: sum.seats ? sum.pax / sum.seats : 0 };
+    })
+    .filter((x) => x.lf >= 0.75)
+    .sort((x, y) => y.lf - x.lf)
+    .slice(0, MORE_ROUTES);
+  let best: { routeId: string; gain: number } | null = null;
+  for (const { r } of full) {
+    const b = bestExtra(state, world, airline, aircraft, r.id);
+    if (b && b.gain > 0 && (!best || b.gain > best.gain)) best = { routeId: r.id, gain: b.gain };
+  }
+  if (!best) return 'none';
+  moreFlightsIdea(state, world, airline, m, aircraft, best.routeId);
+  return 'proposed';
+}
+
+/** The best one to three daily round trips more on a route with an aircraft. */
+function bestExtra(state: GameState, world: EngineWorld, airline: Airline, aircraft: Aircraft, routeId: string) {
+  const ground = pairsOfRoute(state, routeId)[0]?.groundMin ?? 45;
+  let best: { specs: ReturnType<typeof specsOf>; gain: number; count: number } | null = null;
+  for (const deps of [[7 * 60], [7 * 60, 13 * 60], [7 * 60, 13 * 60, 19 * 60], [13 * 60], [19 * 60]]) {
+    const specs = [...specsOf(state, routeId), ...deps.map((dep) => ({ aircraftId: aircraft.id, dep, days: DAYS_ALL, groundMin: ground }))];
+    const gain = tryPackage(state, world, airline, new Map([[routeId, specs]]));
+    if (gain !== null && (!best || gain > best.gain)) best = { specs, gain, count: deps.length * 7 };
+  }
+  return best;
+}
+
 /** The head of network puts the new aircraft on its full route: the best one to three daily round trips. */
 function moreFlightsIdea(state: GameState, world: EngineWorld, airline: Airline, m: Manager, aircraft: Aircraft, routeId: string): void {
   const route = state.routes[routeId];
   if (!route) return;
-  const ground = pairsOfRoute(state, route.id)[0]?.groundMin ?? 45;
-  let best: { specs: ReturnType<typeof specsOf>; gain: number; count: number } | null = null;
-  for (const deps of [[7 * 60], [7 * 60, 13 * 60], [7 * 60, 13 * 60, 19 * 60], [13 * 60], [19 * 60]]) {
-    const specs = [...specsOf(state, route.id), ...deps.map((dep) => ({ aircraftId: aircraft.id, dep, days: DAYS_ALL, groundMin: ground }))];
-    const gain = tryPackage(state, world, airline, new Map([[route.id, specs]]));
-    if (gain !== null && (!best || gain > best.gain)) best = { specs, gain, count: deps.length * 7 };
-  }
+  const best = bestExtra(state, world, airline, aircraft, route.id);
   if (!best) return;
   const outlook = routeOutlook(state, world, route);
   const est = best.gain + gauss(`more|${aircraft.id}|${state.time}`) * noiseOf(m) * 0.04 * (outlook?.revenue ?? best.gain);
@@ -1588,8 +1669,10 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
   const counts = new Map<AircraftCategory, number>();
   for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) counts.set(getAircraftType(a.typeId).category, (counts.get(getAircraftType(a.typeId).category) ?? 0) + 1);
   const category = [...counts].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 'narrowbody';
+  // A group keeps its airlines to their own hubs: Lufthansa wouldn't let Austrian open a base in Berlin (2026-12-25).
+  const ownGroupHubs = airline.board?.owner === 'group';
   const allowed = [...world.airportById.values()].filter(
-    (a) => !stations.has(a.id) && (a.size === 'large' || a.size === 'medium') && a.marketPop >= 800_000 && distanceKm(a, hub) >= 300 && !baseRight(state, world, airline, a.id),
+    (a) => !stations.has(a.id) && (!ownGroupHubs || a.country === hub.country) && (a.size === 'large' || a.size === 'medium') && a.marketPop >= 800_000 && distanceKm(a, hub) >= 300 && !baseRight(state, world, airline, a.id),
   );
   // The biggest markets, and big markets with few routes today (where real airlines open bases: less competition).
   const routesAt = (a: Airport) => world.realAirlines?.routesAt(a.id).length ?? 0;
@@ -1621,7 +1704,7 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
     ideas.push({
       kind: 'basePlan',
       target: 'base',
-      params: { airport: base.iata ?? base.id, city: base.city, type: best.o.type.name, routes: best.routes.length },
+      params: { airport: base.iata ?? base.id, city: cityOf(base.iata, base.city), type: best.o.type.name, routes: best.routes.length },
       command: {
         type: 'ApplyPlan',
         airlineId: airline.id,

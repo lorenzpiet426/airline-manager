@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { dataFile } from './dataFile';
+import { cityOf } from './cityNames';
 import airportsUrl from './generated/airports.json?url';
 import countriesUrl from './generated/countries.json?url';
 import basemapUrl from './generated/basemap.json?url';
@@ -32,6 +33,7 @@ export function loadWorld(): Promise<World> {
     dataFile<Basemap>(basemapUrl),
     dataFile<Climate>(weatherUrl).then(setClimate),
   ]).then(([list, countries, basemap]) => {
+    for (const a of list) a.city = cityOf(a.iata, a.city);
     return {
       airports: list,
       airportById: new Map(list.map((a) => [a.id, a])),

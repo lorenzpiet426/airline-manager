@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
+import { hasFlown } from '../../engine/weekReview';
 import { useSettings } from '../../settings/settings';
 import { reportSeenKey, useWeekSeen, weekKey } from '../week/weekSeen';
 import { restWeeks, todoItems, weekOf, type Aside, type TodoItem } from './todo';
@@ -62,7 +63,7 @@ export function useTodo(game: GameState | null, world: EngineWorld | null, airli
   return useMemo(() => {
     if (!game || !airline) return { open: [], aside: [] };
     const last = game.finance[airline.id]?.history.at(-1)?.start;
-    const unseen = weekReview && last !== undefined && (seen === null || seen < last) ? last : undefined;
+    const unseen = weekReview && last !== undefined && hasFlown(game, airline.id) && (seen === null || seen < last) ? last : undefined;
     const report = airline.reports?.filter((r) => r.ready).at(-1);
     return todoItems(game, world, airline, aside, unseen, report && (seenReport === null || seenReport < report.closedAt) ? report : undefined);
   }, [game, world, airline, aside, seen, seenReport, weekReview]);

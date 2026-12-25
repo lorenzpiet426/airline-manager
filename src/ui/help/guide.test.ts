@@ -25,7 +25,7 @@ describe('guided game', () => {
     const airline = state.airlines[r.id]!;
     expect(guideByDefault(state, airline)).toBe(true);
     let steps = firstSteps(state, airline, {});
-    expect(steps.map((s) => s.done)).toEqual([false, false, false, false, false, false, false]);
+    expect(steps.map((s) => s.done)).toEqual([false, false, false, false, false, false, false, false]);
     // Opening Management ticks the founders' plans.
     expect(firstSteps(state, airline, { management: state.time })[0]!.done).toBe(true);
     // Leasing an aircraft ticks the plans and the aircraft; HR plans crews for it ahead of delivery.

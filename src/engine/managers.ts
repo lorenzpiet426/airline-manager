@@ -75,7 +75,7 @@ import { book, postMessage } from './core';
 import { crewCostPerBlockHourUsd, crewPayPerDayUsd, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { aircraftMarketValueUsd, bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -90,7 +90,7 @@ import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type S
 import { availability } from './marketCycle';
 import { dayCount } from './timetable';
 import { plannedTransfers, playerConnections, routeTransfers } from './transfers';
-import { fleetPlanReview, unflown } from './fleetPlanning';
+import { fleetPlanReview, moreOnOwnRoutes, unflown } from './fleetPlanning';
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
@@ -1299,12 +1299,16 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
   const seasonal = seasonalReview(state, world, airline, m);
   // Close: routes that have lost money for two months and still look bad.
   let closes = 0;
+  let left = closuresLeft(state, airline);
   for (const route of Object.values(state.routes)) {
+    if (left <= 0) break;
     if (route.airlineId !== airline.id || route.charter || route.freight || seasonal.has(route.id) || outOfSeason(route, state.time) || state.time - route.openedAt < 12 * WEEK || closes >= 2) continue;
     const past = recentResultUsd(state, airline, route.id, 8);
     if (past === null || past >= 0) continue;
     // A timetable just reworked (or on the table) gets its chance first (2026-12-24).
     if (protectedRoute(state, airline, route, 'timetable') || airline.mgmt!.proposals.some((p) => p.target === `tt|${route.id}`)) continue;
+    // Not to a partner's hub: Zurich or Munich carry the partners' passengers too.
+    if (partnerHub(world, airline, route.destinationId)) continue;
     // Judged over the whole year (a January and a July week) with the connecting passengers it brings to the other
     // routes (2026-12-20: a two-year play-test closed 44 of Austrian's routes, most after a winter of losses; real
     // network airlines keep feeder routes that lose in winter).
@@ -1314,6 +1318,8 @@ function networkReview(state: GameState, world: EngineWorld, airline: Airline, m
     const est = o.result + gauss(`close|${route.id}|${state.time}`) * sigma * 0.1 * o.revenue;
     if (est > leant(airline, 'network', -0.02, { grow: LEAN.growClose, profit: LEAN.profitClose }) * o.revenue) continue;
     closes++;
+    left--;
+    airline.mgmt!.reviewed[`${CLOSED}${route.id}`] = state.time;
     propose(state, world, airline, 'network', {
       kind: 'closeRoute',
       target: `route|${route.id}`,
@@ -1408,6 +1414,54 @@ export function seasonalReview(state: GameState, world: EngineWorld, airline: Ai
     });
   }
   return proposed;
+}
+
+/**
+ * New destinations an established airline opens in a year, as a share of its network (2026-12-25: Austrian's heads opened
+ * about 30 a year; the real Austrian adds a handful, big low-cost airlines grow by about a quarter).
+ */
+const NEW_ROUTES_SHARE = { network: 0.07, other: 0.3 };
+const NEW_ROUTES_MIN = 8;
+
+/** Closures a head proposes in a year: 4 % of an established network, at least 3 (2026-12-25: Austrian's heads gave up two routes
+ * every month, Zurich, Rome and Nice among them). */
+const CLOSURES_SHARE = 0.04;
+const CLOSED = 'closing|';
+
+export function closuresLeft(state: GameState, airline: Airline): number {
+  const reviewed = airline.mgmt!.reviewed;
+  for (const k of Object.keys(reviewed)) if (k.startsWith(CLOSED) && state.time - reviewed[k]! > 365 * DAY) delete reviewed[k];
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).length;
+  if (routes < 40) return Infinity;
+  return Math.max(3, Math.round(CLOSURES_SHARE * routes)) - Object.keys(reviewed).filter((k) => k.startsWith(CLOSED)).length;
+}
+
+/** Is the airport a hub of one of the airline's partners? */
+const partnerHub = (world: EngineWorld, airline: Airline, airportId: string): boolean => !!airline.partners?.some((id) => world.realAirlines?.byId.get(id)?.hubs.includes(airportId));
+
+/** New routes the airline still opens this year. */
+export function newRoutesLeft(state: GameState, airline: Airline): number {
+  const routes = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
+  const recent = routes.filter((r) => state.time - r.openedAt < 365 * DAY).length;
+  // An airline still in its first two years builds its network at its own pace.
+  const old = routes.filter((r) => state.time - r.openedAt >= 365 * DAY).length;
+  if (old < 20) return Infinity;
+  const share = planOf(airline).cabin === 'dense' ? NEW_ROUTES_SHARE.other : NEW_ROUTES_SHARE.network;
+  return Math.max(NEW_ROUTES_MIN, Math.round(share * old)) - recent;
+}
+
+/**
+ * Network and regional airlines fly to a city's main airport, and to one airport per city (2026-12-25: Austrian's head of
+ * network opened Charleroi, Beauvais and Stansted next to Brussels, Paris and Heathrow). Low-cost and leisure airlines go
+ * where it is cheap.
+ */
+function otherAirportOfCity(world: EngineWorld, airline: Airline, d: Airport, served: ReadonlySet<string>): boolean {
+  if (planOf(airline).cabin === 'dense') return false;
+  // Where network airlines go, not how busy it is: Stansted has nearly as many routes as Heathrow, all of low-cost airlines.
+  const real = world.realAirlines;
+  const routes = (x: Airport) => real?.routesAt(x.id).filter((r) => ['legacy', 'regional'].includes(real.byId.get(r.airline)?.model ?? '')).length ?? 0;
+  const own = Math.max(1, routes(d));
+  return nearbyAirports(world, d).some((n) => served.has(n.airport.id) || (n.airport.size === 'large' && routes(n.airport) >= 2 * own));
 }
 
 /** Aircraft looked at per check for new routes (each costs a market forecast of many destinations). */
@@ -1651,6 +1705,12 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const originId = stationOf(airline, a);
   const origin = world.airportById.get(originId);
   if (!origin) return 'skipped';
+  // Enough new destinations this year: more flights where the airline's own flights are full, else the aircraft waits (and
+  // the head of fleet gives it back if it stays idle).
+  if (!prefer?.destinationId && newRoutesLeft(state, airline) <= 0) {
+    if (a.status !== 'active' || state.options.scheduling !== 'detailed') return 'skipped';
+    return moreOnOwnRoutes(state, world, airline, m, a);
+  }
   const served = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && r.originId === originId).map((r) => r.destinationId));
   // Destinations an aircraft on its way will open are taken (2026-12-24: two aircraft were planned for one route).
   for (const id of comingDestinations(state, airline.id, originId)) if (id !== prefer?.destinationId) served.add(id);
@@ -1666,7 +1726,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
     // An aircraft the head of fleet got for a particular destination: that one first.
     .filter((d) => !prefer?.destinationId || d.id === prefer.destinationId)
     .map((d) => ({ d, km: distanceKm(origin, d) }))
-    .filter((x) => x.km >= 300 && x.km <= type.rangeKm * 0.9)
+    .filter((x) => x.km >= 300 && x.km <= type.rangeKm * 0.9 && !otherAirportOfCity(world, airline, x.d, served))
     // Not where flights are banned or airports closed now (e.g. EU–Russia since 2022).
     .filter((x) => closureAt(state, x.d, state.time, origin).share < 0.5 && closureAt(state, origin, state.time, x.d).share < 0.5)
     // Only where the airline has (or needs no) traffic rights (Phase 12.1).
@@ -1688,7 +1748,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   // low-cost, thin routes for a regional, long haul for a network airline's wide-bodies.
   const near = new Map(reachable.map((x) => [x.d.id, x]));
   const byModel = modelDestinations(state, world, airline, origin, planOf(airline).destinations, 15)
-    .map((d) => near.get(d.id) ?? (d.longestRunwayM >= type.takeoffM && distanceKm(origin, d) <= type.rangeKm * 0.9 && !served.has(d.id) && (!prefer?.destinationId || d.id === prefer.destinationId) ? { d, km: distanceKm(origin, d) } : null))
+    .map((d) => near.get(d.id) ?? (!otherAirportOfCity(world, airline, d, served) && d.longestRunwayM >= type.takeoffM && distanceKm(origin, d) <= type.rangeKm * 0.9 && !served.has(d.id) && (!prefer?.destinationId || d.id === prefer.destinationId) ? { d, km: distanceKm(origin, d) } : null))
     .filter((x): x is { d: Airport; km: number } => !!x);
   // And airports that offered a deal for a route from here (airport incentives, 2026-12-13).
   const byDeal = (airline.incentives?.offers ?? [])

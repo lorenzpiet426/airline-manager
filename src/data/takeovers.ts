@@ -32,6 +32,10 @@ export interface TakeoverScenario {
   incoming: { typeId: string; count: number; seats: number }[];
   /** Months from the start until the first incoming aircraft arrives. */
   firstIncomingMonths: number;
+  /** Months between them (default 1). */
+  incomingEveryMonths?: number;
+  /** The types each incoming type takes the place of (the aircraft whose lease ends first, then the oldest). */
+  replaces?: Readonly<Record<string, readonly string[]>>;
   /** The group whose airlines are partners (by the `parent` field), plus partners outside that field. */
   group: string;
   extraPartners: string[];
@@ -87,6 +91,10 @@ export const TAKEOVERS: Record<string, TakeoverScenario> = {
       { typeId: 'A21N', count: 6, seats: 215 },
     ],
     firstIncomingMonths: 2,
+    // One for one: the Embraers leave by the end of 2028 (most to Air Dolomiti) and Airbuses fly their routes; the oldest
+    // A320s and A321s go next (austrianairlines.ag, "Fleet rollover of Austrian Airlines' short- and medium-haul fleet").
+    incomingEveryMonths: 1.5,
+    replaces: { A20N: ['E195', 'A320'], A21N: ['A321', 'E195', 'A320'] },
     group: 'Lufthansa Group',
     // Lufthansa City Airlines (2024) and ITA Airways (Lufthansa share since 2025); Edelweiss via SWISS.
     extraPartners: ['LHX', 'ITY'],

@@ -410,7 +410,7 @@
     "achievements_one": "{{count}} Erfolg erreicht – siehe Erfolge.",
     "achievements_other": "{{count}} Erfolge erreicht – siehe Erfolge.",
     "winterParked": "{{registration}} wird über den Winter von {{from}} bis {{until}} abgestellt.",
-    "winterSubleased": "{{registration}} ist für den Winter an {{lessee}} untervermietet ({{rent}} {{currency}} im Monat).",
+    "winterSubleased": "{{registration}} ist für den Winter an {{lessee}} untervermietet ({{rent}} im Monat).",
     "winterBack": "{{registration}} ist aus dem Winter zurück und bereit für den Sommerflugplan.",
     "groundingNews": "{{name}}: Flugzeuge dieser Art müssen am Boden bleiben.",
     "groundingOverNews": "{{name}} ist vorbei: Die Flugzeuge fliegen wieder.",
@@ -426,7 +426,7 @@
     "incentiveEnded": "Der Anreiz in {{airport}} ist ausgelaufen: ab jetzt volle Gebühren.",
     "incentiveWarning": "{{airport}}: letzte Woche nur {{flights}} Flüge pro Richtung, der Deal verlangt {{minWeekly}}. Vier Wochen darunter und er endet mit einer Rückzahlung.",
     "onboardFitted": "{{registration}}: WLAN und Unterhaltung geändert ({{wifi}}, {{ife}}).",
-    "slotsAtRisk": "{{name}} (Leitung Netzplanung): {{count}} Slots in {{airport}} werden zu wenig genutzt, um sie beim Saisonwechsel zu behalten (80/20-Regel).",
+    "slotsAtRisk": "{{name}} (Leitung Netzplanung): {{count}} Slots pro Woche ({{airport}}) werden zu wenig genutzt, um sie beim Saisonwechsel zu behalten (80/20-Regel).",
     "subsidiaryHandover": "{{name}} hat das Zertifikat und übernimmt {{count}} unserer Strecken mit Flugzeugen und Crews.",
     "subsidiaryHandoverKept": " Bei uns bleiben (ihre Flugzeuge fliegen auch andere Strecken): {{kept}}.",
     "cabinRefurbished": "{{registration}}: Kabine beim großen Check erneuert (neue Sitze, Teppiche, Verkleidungen): {{amount}}. Für die Passagiere wirkt sie wieder neu.",
@@ -501,7 +501,8 @@
     "outlookPublished": "Prognose für {{year}}: ein Ergebnis von {{range}}.",
     "outlookRaised": "Prognose für {{year}} erhöht: ein Ergebnis von {{range}}.",
     "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}.",
-    "replacementWaits": "{{registration}} ist da und soll {{old}} ersetzen, aber die Crews sind auf diesem Typ noch nicht ausgebildet: {{old}} fliegt bis etwa {{date}} weiter."
+    "replacementWaits": "{{registration}} ist da und soll {{old}} ersetzen, aber die Crews sind auf diesem Typ noch nicht ausgebildet: {{old}} fliegt bis etwa {{date}} weiter.",
+    "optionLapsed": "{{count}} Kaufoptionen für die {{type}} sind verfallen: Sie wurden nicht rechtzeitig fest bestellt."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1125,7 +1126,7 @@
     "competition": "Konkurrenz",
     "noCompetition": "keine Airline fliegt diese Strecke nonstop",
     "passengers": "Passagiere",
-    "revenue": "Ticketerlöse",
+    "revenue": "Erlös (Tickets und Extras)",
     "contribution": "Streckenergebnis",
     "fixedNote": "Nicht enthalten: Crew-Gehälter und Leasing für {{registration}} ({{cost}} pro Woche), die sich alle Strecken dieses Flugzeugs teilen, sowie die Gemeinkosten der Airline. Die Strecke braucht {{hours}} Blockstunden pro Woche.",
     "forecastNote": "Prognose für die Saison dieses Monats, sobald die Strecke bekannt ist; neue Strecken starten mit etwa 60 % dieser Passagiere und wachsen über 8 Wochen. Der Sommer ist stärker als der Winter, der Treibstoffpreis ändert sich jede Woche. Andere Airlines reagieren innerhalb von etwa einem Monat auf deine Preise und deinen Flugplan.",
@@ -6086,7 +6087,7 @@
       },
       "arrive": {
         "title": "Lass die Zeit laufen, bis das Flugzeug kommt",
-        "text": "Drück 'Woche beenden' (rundenbasiert) oder starte die Uhr. Die Strecke beginnt, sobald Flugzeug und Crews da sind.",
+        "text": "Drücke „Weiterspielen“ (rundenbasiert: hält an, wenn das Flugzeug da ist) oder starte die Uhr. Die Strecke wird geflogen, sobald Flugzeug und Crews da sind.",
         "why": "Eine neue Strecke braucht etwa 8 Wochen, bis sie ihre volle Passagierzahl erreicht."
       },
       "week": {
@@ -6098,6 +6099,11 @@
         "title": "Lies dein erstes Wochenergebnis",
         "text": "Öffne Finanzen: die [[pnl|Gewinn- und Verlustrechnung]] zeigt Umsatz und jede Kostenzeile; die Streckentabelle zeigt, welche Strecken verdienen.",
         "why": "Danach wird die Anleitung zur Wochenroutine, was zu prüfen ist."
+      },
+      "heads": {
+        "title": "Stell deine ersten Manager ein",
+        "text": "Unter Management kann jede Abteilung eine Leitung bekommen. Sie achten auf Strecken, Preise, Crews und Flugzeuge und machen dir Vorschläge. Für eine kleine Airline reichen zwei: Netzplanung und Revenue Management; eine Person kann mehrere benachbarte Abteilungen leiten.",
+        "why": "Du willst alles selbst entscheiden? Dann überspring das und blende die Hilfe aus: Leitungen kosten Gehalt, und ohne sie läuft trotzdem alles weiter."
       }
     },
     "routine": {
@@ -8193,5 +8199,20 @@
     "growth": "Umsatz gegenüber Vorjahr",
     "sharedRoutes": "Auf deinen Strecken",
     "rivalsNote": "Airline-Konzerne an der Börse, zuerst die auf deinen Strecken. Modelliert aus ihrer echten Größe, ihrer Saison und wie es ihnen in diesem Spiel geht."
+  },
+  "ideas": {
+    "title": "Ziele, die sich für {{registration}} lohnen könnten",
+    "working": "Die meistgeflogenen Strecken werden durchgerechnet …",
+    "travellers": "{{value}} Reisende pro Woche",
+    "rivals_one": "{{count}} Flug pro Woche der Konkurrenz",
+    "rivals_other": "{{count}} Flüge pro Woche der Konkurrenz",
+    "noRivals": "niemand fliegt nonstop",
+    "plan": {
+      "all": "{{frequency}}× pro Woche zu {{fare}} % des üblichen Preises",
+      "summer": "nur im Sommer, {{frequency}}× pro Woche zu {{fare}} % des üblichen Preises",
+      "winter": "nur im Winter, {{frequency}}× pro Woche zu {{fare}} % des üblichen Preises"
+    },
+    "note": "Grobe Schätzung pro Woche, wenn die Strecke bekannt ist: nach Treibstoff, Gebühren und Crews, aber vor der Miete des Flugzeugs. Tippe eine an und ändere dann, was du möchtest.",
+    "noHours": "Dieses Flugzeug hat keine Zeit mehr für drei Hin- und Rückflüge pro Woche: Wähle ein anderes oder streiche woanders Flüge."
   }
 }

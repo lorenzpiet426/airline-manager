@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { endWeek, playerAirlineId, playOn, setSpeed, toMeeting, useGame, useSpeed } from '../../game/store';
+import { endWeek, getState, playerAirlineId, playOn, setSpeed, toMeeting, useGame, useSpeed } from '../../game/store';
 import { nextMeetingAt } from '../../engine/weekOps';
+import { hasFlown } from '../../engine/weekReview';
 import { toDate } from '../../engine/time';
 import { localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
@@ -52,12 +53,15 @@ export function SimControls() {
             await endWeek();
             setBusy(false);
             // The week in review opens after each week (switchable in Settings).
-            if (getSettings().weekReview) window.location.hash = hrefFor('week');
+            // Before the first flight there is nothing to review: back to Ops instead.
+            const now = getState();
+            if (getSettings().weekReview && now && hasFlown(now, playerAirlineId(now) ?? '')) window.location.hash = hrefFor('week');
           }}
         >
           {busy === 'week' ? t('sim.playing') : t('sim.endWeek')}
         </button>
-        <button
+        {/* Without heads of department there is no meeting to play on to. */}
+        {heads && <button
           type="button"
           className="button sim-endweek"
           disabled={busy !== false}
@@ -71,7 +75,7 @@ export function SimControls() {
           }}
         >
           {busy === 'meeting' ? t('sim.playing') : t(heads ? 'sim.toMeeting' : 'sim.toMonth', { date: day })}
-        </button>
+        </button>}
         <button
           type="button"
           className="button sim-endweek"

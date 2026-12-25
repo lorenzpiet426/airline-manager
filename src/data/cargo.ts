@@ -826,7 +826,10 @@ export const CARGO_CONTRACTS = {
   cmiMonths: [12, 36] as [number, number],
   /** CMI freighters crewed at once: one, plus one per this many own aircraft (2026-12-23: a 13-aircraft airline crewed nine
    * of the integrators' freighters; none would rest its network on such a small operator). */
-  cmiPerFleet: 5,
+  cmiPerFleet: 10,
+  /** Aircraft in service before an integrator asks at all (2026-12-25: real CMI operators, e.g. Sun Country for Amazon,
+   * ASL for DHL, are established airlines; one-aircraft start-ups had been asked too). */
+  cmiMinFleet: 10,
   /** The operator's share of maintenance in CMI (line maintenance; heavy checks are the owner's). */
   cmiMaintShare: 0.5,
   openDays: [14, 30] as [number, number],

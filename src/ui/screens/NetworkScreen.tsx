@@ -1,3 +1,6 @@
+import { RouteIdeas } from '../network/RouteIdeas';
+import { modelContext } from '../../engine/businessModel';
+import { isFreighter } from '../../data/aircraft';
 import { SubfleetTable } from '../game/OccPanel';
 import { CHANGE } from '../../data/seasonPlan';
 import { priceLevelAt } from '../../engine/era';
@@ -333,7 +336,13 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
 
   const [destinationId, setDestinationId] = useState<string | null>(route?.destinationId ?? initialDestination ?? null);
-  const [aircraftId, setAircraftId] = useState(route?.aircraftId ?? fleet[0]?.id ?? '');
+  const [aircraftId, setAircraftId] = useState(() => {
+    if (route) return route.aircraftId;
+    if (planned) return planned.id;
+    // A new route starts with the aircraft that has the most time left.
+    const free = (a: (typeof fleet)[number]) => WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category] - aircraftHours(game, a.id);
+    return [...fleet].sort((x, y) => free(y) - free(x))[0]?.id ?? '';
+  });
   const [frequency, setFrequency] = useState(route?.frequency ?? 7);
   const [fareFactor, setFareFactor] = useState(route?.fareFactor ?? 1);
   const [classFares, setClassFares] = useState<ClassFares>(route?.classFares ?? DEFAULT_CLASS_FARES);
@@ -430,6 +439,8 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     const transfer = routeTransfers(engineWorld, sim, simRoute);
     const ground = groundContext(sim, engineWorld, airline.id);
     const loyalty = loyaltyPull(sim, sim.airlines[airline.id]);
+    // Paid extras, sales channels and airport deals of the business model (missing here until 2026-12-25).
+    const model = modelContext(sim, engineWorld, sim.airlines[airline.id]);
     const week = routeWeek(engineWorld, hub, dest, { ...plan, rampUp: 1 }, date, {
       transfer,
       ai: game.ai,
@@ -438,6 +449,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
       conditions,
       ...(ground ? { ground } : {}),
       ...(loyalty ? { loyalty } : {}),
+      ...(model ? { model } : {}),
       // Your other group airline's flights on the same route share its travellers (Phase 11.3).
       ...groupExtra(sim, engineWorld, airline.id, hub.id, dest.id),
       // Free permits and voluntary SAF (Phase 12.2).
@@ -588,7 +600,27 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
             )}
           </div>
         ) : (
-          world && <AirportSearch world={world} onPick={(a) => pickDestination(a.id)} />
+          world && (
+            <>
+              <AirportSearch world={world} onPick={(a) => pickDestination(a.id)} />
+              {engineWorld && aircraft && !isFreighter(getAircraftType(aircraft.typeId)) && (
+                <RouteIdeas
+                  game={game}
+                  world={engineWorld}
+                  airline={airline}
+                  aircraft={aircraft}
+                  originId={originId}
+                  onPick={(x) => {
+                    pickDestination(x.airport.id);
+                    if (!x.plan) return;
+                    setFrequency(x.plan.frequency);
+                    setFareFactor(x.plan.fare);
+                    setSeason(x.plan.season ? { kind: x.plan.season } : null);
+                  }}
+                />
+              )}
+            </>
+          )
         )}
 
         <SeasonPicker value={season} onChange={setSeason} />
@@ -631,7 +663,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                   +
                 </button>
               </div>
-              <span className="muted small">{t('network.maxFrequency', { count: maxFrequency })}</span>
+              {forecast && <span className="muted small">{t('network.maxFrequency', { count: maxFrequency })}</span>}
             </div>
           )}
           {regulated && <p className="muted small">{t('network.regulatedFares', { date: formatGameDate(language, new Date(`${faresFreeFrom(hub!.country, dest!.country)}T00:00:00Z`), false) })}</p>}

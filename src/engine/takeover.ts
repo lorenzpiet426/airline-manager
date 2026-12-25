@@ -321,9 +321,11 @@ function addFleet(state: GameState, airlineId: string, real: RealAirline, scenar
   // Group allocations still to come: leased from the group from their delivery day.
   // The types arrive in turn throughout the renewal, one aircraft a month.
   let month = scenario.firstIncomingMonths;
+  const gone = new Set<string>();
   for (const x of interleave(scenario.incoming)) {
     const type = getAircraftType(x.typeId);
-    const at = startOfDay(addMonths(state.time, month++)) + 9 * 60;
+    const at = startOfDay(addMonths(state.time, Math.round(month))) + 9 * 60;
+    month += scenario.incomingEveryMonths ?? 1;
     const cabin = airlineCabin(type, real.model, 1000, x.seats);
     const rent = typicalRentUsd(type, 0, yearOf(at));
     const aircraftId = nextId(state, 'AC');
@@ -347,6 +349,15 @@ function addFleet(state: GameState, airlineId: string, real: RealAirline, scenar
         endAt: simTime(d.getUTCFullYear() + 12, d.getUTCMonth() + 1, d.getUTCDate()),
       },
     };
+    const old = (scenario.replaces?.[x.typeId] ?? []).flatMap((typeId) =>
+      Object.values(state.aircraft)
+        .filter((a) => a.airlineId === airlineId && a.typeId === typeId && a.status === 'active' && !gone.has(a.id))
+        .sort((p, q) => (p.lease?.endAt ?? Infinity) - (q.lease?.endAt ?? Infinity) || p.builtYear - q.builtYear),
+    )[0];
+    if (old) {
+      gone.add(old.id);
+      state.aircraft[aircraftId]!.plan = { reason: 'renewal', station: hub.id, replaces: old.id };
+    }
     schedule(state, { at, kind: 'delivery', aircraftId });
   }
 }

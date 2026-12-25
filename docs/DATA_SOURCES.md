@@ -3215,3 +3215,24 @@ third year and dismissed in the fourth; before the fix the board trusted them fu
 
 Austrian's winter months (−20 … −30 %) are close to the real airline's first quarters (2023: −73 m € on 400 m € of revenue, −18 %; 2024 with strikes: −122 m € on 403 m €, −30 %;
 https://www.austrianairlines.ag/en/?p=8605); its hedging cost 4 % of revenue in both runs because fuel fell from 4.6 to about 2–3 US$.
+
+## Realism and playability round (2026-12-25)
+
+Found in the logs of the long play-test and by playing a new Vienna low-cost airline by hand. Austrian for two years (takeover December 2026, seed 7, heads within limits, every
+proposal approved):
+
+| Austrian | First replay | With the fixes |
+|---|---|---|
+| Embraer 195 left (17 at the start) | 12 (most swaps failed) | 4 |
+| Routes given up | 24, Zurich, Rome and Nice among them | 11 |
+| Aircraft of types it doesn't fly | 737, Dash 8, A330 | none |
+| New A320neos | all economy | with business |
+| Margin | −5.5, −11.4 % | +1.8, −4.2 % |
+
+- Austrian's real plan: the 17 Embraer 195 leave by the end of 2028, replaced by Airbuses (https://www.austrianairlines.ag/en/?p=9423,
+  https://airlinegeeks.com/2025/08/05/austrian-to-phase-out-embraer-e195s/). In the game the 17 group Airbuses arrive every six weeks and replace 11 or more Embraers and the oldest Airbuses.
+- Modelled: new destinations a year 7 % of an established network (30 % for other models, at least 8), closures 4 % (at least 3); crews for other companies' freighters
+  (CMI) one contract per 10 active aircraft; start-up investors ask for the last margin less 5 points, at most 5 %.
+- Start-ups in the same replay (2027, 2028): Vienna low-cost +6, +9 %; Barcelona low-cost +16, +2 %; Dublin low-cost +9, +2 %; New York network −3, +6 %; Frankfurt network −2, −10 %; Gatwick
+  leisure −6, −10 %. After that replay one more rule was added: in a group, freighters belong to its cargo company (Austrian had leased two 747 freighters).
+- Known: two of Austrian's long-haul aircraft still stood without work for about 45 weeks in two years; the cash of Austrian falls to € 44 m.

@@ -288,7 +288,7 @@ export function NewGameScreen() {
       {step === 'type' && (
         <>
           <p className="muted">{t('newGame.intro')}</p>
-          <Panel title={t('newGame.typeOwn')} code="1">
+          <Panel title={t('newGame.typeOwn')}>
             <div className="choices">
               <button type="button" className="choice" onClick={() => pickType('startup')}>
                 <span className="choice__title">{t('newGame.scenarioStartupTitle')}</span>
@@ -303,7 +303,7 @@ export function NewGameScreen() {
             </div>
           </Panel>
           {Object.values(TAKEOVERS).some((x) => !x.rescueOnly && (!offers || offers.includes(x.realId))) && (
-            <Panel title={t('newGame.typeTakeover')} code="2">
+            <Panel title={t('newGame.typeTakeover')}>
               <div className="choices">
                 {Object.values(TAKEOVERS)
                   .filter((x) => !x.rescueOnly && (!offers || offers.includes(x.realId)))
@@ -317,7 +317,7 @@ export function NewGameScreen() {
             </Panel>
           )}
           {!careerGame && (
-            <Panel title={t('newGame.typeGoals')} code="3">
+            <Panel title={t('newGame.typeGoals')}>
               <div className="choices">
                 {GOAL_SCENARIOS.filter((g) => g.kind !== 'sandbox').map((g) => (
                   <button key={g.id} type="button" className="choice" onClick={() => pickType(g.id)}>
@@ -338,7 +338,7 @@ export function NewGameScreen() {
       )}
 
       {step === 'year' && (
-        <Panel title={t('newGame.era')} code="2">
+        <Panel title={t('newGame.era')}>
           <div className="choices choices--years" role="radiogroup" aria-label={t('newGame.era')}>
             {[...YEAR_PRESETS, REAL_AIRLINES_FROM].map((y) => (
               <button key={y} type="button" role="radio" aria-checked={startYear === y} className="choice" onClick={() => setStartYear(y)}>
@@ -369,7 +369,7 @@ export function NewGameScreen() {
 
       {step === 'airline' &&
         (takeover ? (
-        <Panel title={real?.name ?? takeover.realId} code="3">
+        <Panel title={real?.name ?? takeover.realId}>
           {real ? (
             <>
               <div className="identity">
@@ -412,7 +412,7 @@ export function NewGameScreen() {
         </Panel>
         ) : (
           <>
-      <Panel title={t('newGame.identity')} code="3">
+      <Panel title={t('newGame.identity')}>
         <div className="identity">
           <TailFin primary={colors[0]} secondary={colors[1]} code={iata || '··'} size={96} />
           <div className="identity__fields">
@@ -483,7 +483,7 @@ export function NewGameScreen() {
       </Panel>
 
       {!goal?.model && (
-      <Panel title={t('business.wizardTitle')} code="5b">
+      <Panel title={t('business.wizardTitle')}>
         <div className="choices" role="radiogroup" aria-label={t('business.wizardTitle')}>
           {MODELS.map((m) => (
             <button key={m} type="button" role="radio" aria-checked={model === m} className="choice" onClick={() => setModel(m)}>
@@ -501,7 +501,7 @@ export function NewGameScreen() {
       {step === 'setup' && (
         <>
       {goal?.kind !== 'sandbox' && (
-      <Panel title={t('newGame.capital')} code="5">
+      <Panel title={t('newGame.capital')}>
         <div className="choices" role="radiogroup" aria-label={t('newGame.capital')}>
           {CAPITAL_OPTIONS_EUR.map((eur, i) => (
             <button
@@ -521,7 +521,7 @@ export function NewGameScreen() {
       </Panel>
       )}
 
-      <Panel title={t('newGame.mode')} code={takeover ? '4' : '6'}>
+      <Panel title={t('newGame.mode')}>
         <span className="field__label">{t('newGame.timeMode')}</span>
         <Segmented
           label={t('newGame.timeMode')}
