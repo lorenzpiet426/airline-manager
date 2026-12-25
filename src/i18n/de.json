@@ -1971,7 +1971,8 @@
       "closeFindings_one": "{{count}} Mangel aus der Prüfung der Behörde beheben: {{amount}}. Frist {{date}}; danach wird es teurer und schadet dem Sicherheitsniveau.",
       "closeFindings_other": "{{count}} Mängel aus der Prüfung der Behörde beheben: {{amount}}. Frist {{date}}; danach wird es teurer und schadet dem Sicherheitsniveau.",
       "safetyMeasure": "{{name}} für zwei Jahre, {{amount}}: {{does}} (Sicherheitsniveau jetzt {{level}}, etwa +{{points}})",
-      "efficientFlying": "Treibstoffsparend fliegen: Software und Schulung für {{amount}}, danach etwa {{pct}} % weniger Treibstoff (Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff)."
+      "efficientFlying": "Treibstoffsparend fliegen: Software und Schulung für {{amount}}, danach etwa {{pct}} % weniger Treibstoff (Rollen mit einem Triebwerk, Sinken im Gleitflug, weniger Zusatztreibstoff).",
+      "retireAircraft": "{{registration}} ({{type}}, {{age}} Jahre alt) für etwa {{price}} verkaufen: Es gibt mehr Flugzeuge dieser Größe als Arbeit, und die anderen übernehmen seine Flüge."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",

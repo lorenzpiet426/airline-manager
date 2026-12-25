@@ -17,9 +17,10 @@ import { applyCommand } from './commands';
 import { aiRouteKey, competitorsOn } from './economics';
 import { createGame, migrate } from './game';
 import { buildRealAirlines } from './realAirlines';
-import { pairsOfRoute, validateSpecs } from './schedule';
+import { aircraftHours, pairsOfRoute, validateSpecs } from './schedule';
 import { freightersFit } from './cargoMgmt';
-import { swapPackage } from './fleetPlanning';
+import { retireReview, surplusOf, swapPackage } from './fleetPlanning';
+import { ensureMgmt } from './managers';
 import { applyPackage, seasonSchedule } from './networkPlanning';
 import { nextSeasonStart } from './slots';
 import { dayCount } from './timetable';
@@ -35,9 +36,13 @@ const real = buildRealAirlines(airlinesJson as never, networksJson as never, det
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
 const ap = (id: string) => world.airportById.get(id)!;
 
-function austrian(start = simTime(2026, 10, 29)) {
-  const state = createGame({ seed: 3, startYear: 2026, startTime: start, timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, world);
-  const result = applyCommand(state, world, { type: 'TakeOverAirline', payload: { realId: 'AUA' } });
+/** The same with the measured winter schedules, as in the game. */
+const realW = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, undefined, undefined, winterJson as never);
+const worldW = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, realW);
+
+function austrian(start = simTime(2026, 10, 29), w = world) {
+  const state = createGame({ seed: 3, startYear: 2026, startTime: start, timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, w);
+  const result = applyCommand(state, w, { type: 'TakeOverAirline', payload: { realId: 'AUA' } });
   expect(result.ok).toBe(true);
   return { state, id: (result as { id: string }).id };
 }
@@ -86,8 +91,6 @@ describe('taking over Austrian Airlines (6.2)', () => {
 
   it('a winter takeover plans the next summer routes too: summer-only routes fly from the summer season on the same aircraft', () => {
     // With the measured winter schedule, as in the game.
-    const realW = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, undefined, undefined, winterJson as never);
-    const worldW = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, realW);
     const state = createGame({ seed: 3, startYear: 2026, startTime: simTime(2026, 10, 29), timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed' }, worldW);
     const res = applyCommand(state, worldW, { type: 'TakeOverAirline', payload: { realId: 'AUA' } });
     expect(res.ok).toBe(true);
@@ -225,5 +228,71 @@ describe('taking over Austrian Airlines in past years (6.4)', () => {
     // Real: a small profit (≈ 3 % over 1985); the model's whole year 1985: ≈ +3 %, March alone a little more.
     expect(margin).toBeGreaterThan(-0.15);
     expect(margin).toBeLessThan(0.2);
+  }, slow(120_000));
+
+  it('the summer schedule goes ahead without the flights a newer route has taken the aircraft for', () => {
+    const { state, id } = austrian(simTime(2026, 12, 20), worldW);
+    const airline = state.airlines[id]!;
+    const start = simTime(2027, 3, 28);
+    const o = seasonSchedule(state, worldW, airline, start)!;
+    const routes = [...o.pkg].map(([routeId, flights]) => ({ routeId, flights }));
+    const long = routes.filter((r) => state.routes[r.routeId]!.distanceKm > 5000);
+    expect(long.length).toBeGreaterThanOrEqual(3);
+    // One of the added flights' times is taken by another route meanwhile, and one of the routes is closed.
+    const added = long.flatMap((r) => r.flights.map((f) => ({ r, f, was: f.id ? state.flights[f.id]?.days ?? 0 : 0 }))).find((x) => x.f.days & ~x.was)!;
+    const free = added.f.days & ~added.was;
+    state.slots!.LOWW!.held = state.slots!.LOWW!.held.map((n) => n + 2);
+    const taken = [0, 1, 2, 3, 4, 5, 6].filter((d) => free & (1 << d)).flatMap((d) => ['EGPF', 'LFBD', 'EFHK'].map((destinationId) => ({ d, destinationId }))).some(({ d, destinationId }) =>
+      applyCommand(state, worldW, { type: 'OpenRoute', airlineId: id, payload: { destinationId, originId: 'LOWW', aircraftId: added.f.aircraftId, frequency: 0, fareFactor: 1, flights: [{ aircraftId: added.f.aircraftId, dep: added.f.dep, days: 1 << d, groundMin: 90 }] } }).ok,
+    );
+    expect(taken).toBe(true);
+    const command = (partial: boolean) => ({ type: 'UpdateTimetable' as const, airlineId: id, payload: { routes, effectiveAt: start, historic: true, ...(partial ? { partial } : {}) } });
+    expect(applyCommand(structuredClone(state), worldW, command(false)).ok).toBe(false);
+    expect(applyCommand(state, worldW, command(true)).ok).toBe(true);
+    const plan = airline.seasonPlans!.find((p) => p.start === start)!;
+    expect(Object.keys(plan.routes).length).toBeGreaterThanOrEqual(routes.length - 2);
+    // The clashing route keeps the rest of its summer flights.
+    const days = (l: { days: number }[]) => l.reduce((n, p) => n + dayCount(p.days), 0);
+    expect(days(plan.routes[added.r.routeId]!)).toBeGreaterThan(days(pairsOfRoute(state, added.r.routeId)));
+    expect(days(plan.routes[added.r.routeId]!)).toBeLessThan(days(added.r.flights));
+  }, slow(120_000));
+
+  it('more aircraft than work: the oldest hands its flights to the others and is sold', () => {
+    const { state, id } = austrian(simTime(2026, 12, 1), worldW);
+    const airline = state.airlines[id]!;
+    const wide = () => Object.values(state.aircraft).filter((a) => a.airlineId === id && a.status === 'active' && getAircraftType(a.typeId).category === 'widebody');
+    const flown = () => Object.values(state.flights).reduce<Record<string, number>>((n, p) => ({ ...n, [p.routeId]: (n[p.routeId] ?? 0) + dayCount(p.days) }), {});
+    // As if the summer had stayed as thin as the winter.
+    expect(surplusOf(state, airline, 'widebody')).toBe(true);
+    ensureMgmt(state, worldW);
+    airline.mgmt!.delegation.fleet = 'approve';
+    retireReview(state, worldW, airline);
+    // Not decided in winter, when the summer's work isn't there yet.
+    expect(airline.mgmt!.proposals.some((x) => x.kind === 'retireAircraft')).toBe(false);
+    state.time = simTime(2027, 6, 2);
+    const before = flown();
+    const count = wide().length;
+    retireReview(state, worldW, airline);
+    const p = airline.mgmt!.proposals.find((x) => x.kind === 'retireAircraft')!;
+    expect(p).toBeDefined();
+    // The oldest ones first: a 767 or 777, not a 787.
+    expect(['B763', 'B772']).toContain(wide().find((a) => a.registration === p.params.registration)!.typeId);
+    expect(applyCommand(state, worldW, p.command)).toMatchObject({ ok: true });
+    expect(wide()).toHaveLength(count - 1);
+    // Every route keeps its flights.
+    expect(flown()).toEqual(before);
+  }, slow(120_000));
+
+  it('a fleet with enough work keeps its size', () => {
+    const { state, id } = austrian(simTime(2027, 5, 31));
+    const airline = state.airlines[id]!;
+    // The least busy long-haul aircraft gone, the rest have work.
+    for (let n = 0; n < 12 && surplusOf(state, airline, 'widebody'); n++) {
+      const a = Object.values(state.aircraft).filter((x) => x.airlineId === id && x.status === 'active' && getAircraftType(x.typeId).category === 'widebody').sort((x, y) => aircraftHours(state, x.id) - aircraftHours(state, y.id))[0]!;
+      a.spare = true;
+    }
+    expect(surplusOf(state, airline, 'widebody')).toBe(false);
+    retireReview(state, world, airline);
+    expect(airline.mgmt!.proposals.some((p) => p.kind === 'retireAircraft' && /7[678]7/.test(String(p.params.type)))).toBe(false);
   }, slow(120_000));
 });

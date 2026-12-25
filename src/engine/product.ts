@@ -171,7 +171,8 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
     for (const a of fleet) {
       if (refits <= 0) break;
       const status = layoutStatus(airline, a);
-      if (status === 'standard' || a.refitAtCheck) continue;
+      // (No new seats for an aircraft without work: it may be sold.)
+      if (status === 'standard' || a.refitAtCheck || !pairsOfAircraft(state, a.id).length) continue;
       const due = dueOf(state, world, a);
       const atCheck = !!due && due.next.due - state.time < WAIT_FOR_CHECK_DAYS * DAY;
       const ideas: ChoiceIdea[] = scores.map(({ l, gain }) => {

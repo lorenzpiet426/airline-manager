@@ -141,7 +141,7 @@ export function clashesWithPlan(state: GameState, world: EngineWorld, airline: A
 }
 
 /** Puts complete new flights of some routes into the plan (flights as today: the route leaves the plan). */
-export function planSeason(state: GameState, world: EngineWorld, airlineId: string, routes: { routeId: string; flights: FlightSpec[] }[], historic = false, start = seasonToPlan(state.time)): CommandResult {
+export function planSeason(state: GameState, world: EngineWorld, airlineId: string, routes: { routeId: string; flights: FlightSpec[] }[], historic = false, start = seasonToPlan(state.time), partial = false): CommandResult {
   const airline = state.airlines[airlineId];
   if (!airline) return { ok: false, error: 'airlineUnknown' };
   if (state.options.scheduling !== 'detailed') return { ok: false, error: 'notDetailed' };
@@ -157,6 +157,10 @@ export function planSeason(state: GameState, world: EngineWorld, airlineId: stri
     else plan.routes[routeId] = pairs;
   }
   // Every route must be flyable with all the others as planned.
+  if (partial) {
+    trimToFit(state, world, airlineId, plan);
+    if (!routes.some((r) => plan.routes[r.routeId])) return { ok: false, error: 'overlap' };
+  }
   const later = inSeason(state, airlineId, plan);
   for (const { routeId } of routes) {
     const problem = validateSpecs(later, world, state.routes[routeId]!, plan.routes[routeId] ?? flightsBefore(state, state.routes[routeId]!, start));
@@ -320,7 +324,6 @@ const answersOf = (a: Allocation): NonNullable<SeasonPlan['answers']> => [...a.o
 /** Routes closed meanwhile, aircraft that have left (their flights go to the aircraft flying them now) and flights that
  * no longer fit are taken out of the plan. Returns how many routes were lost. */
 function dropBroken(state: GameState, world: EngineWorld, airline: Airline, plan: SeasonPlan): number {
-  let lost = 0;
   for (const [routeId, pairs] of Object.entries(plan.routes)) {
     if (!state.routes[routeId]) {
       delete plan.routes[routeId];
@@ -328,8 +331,42 @@ function dropBroken(state: GameState, world: EngineWorld, airline: Airline, plan
     }
     plan.routes[routeId] = pairs.map((p) => (state.aircraft[p.aircraftId] ? p : { ...p, aircraftId: state.flights[p.id]?.aircraftId ?? pairsOfRoute(state, routeId)[0]?.aircraftId ?? p.aircraftId }));
   }
+  return trimToFit(state, world, airline.id, plan);
+}
+
+/**
+ * Takes out of a season's plan what no longer fits: first only the days that clash (another route now has the aircraft then),
+ * and where even the rest doesn't fit, the route's whole change. Before (2026-12-25), one new route approved first made
+ * Austrian's whole summer schedule of 40 routes impossible, and its long-haul aircraft stood half idle all summer.
+ * Returns how many routes lost their whole change.
+ */
+function trimToFit(state: GameState, world: EngineWorld, airlineId: string, plan: SeasonPlan): number {
+  let lost = 0;
   for (const routeId of Object.keys(plan.routes)) {
-    if (!validateSpecs(inSeason(state, airline.id, plan), world, state.routes[routeId]!, plan.routes[routeId]!)) continue;
+    const route = state.routes[routeId]!;
+    const wanted = plan.routes[routeId]!;
+    const fits = (pairs: FlightPair[]) => pairs.length > 0 && !validateSpecs(inSeason(state, airlineId, { ...plan, routes: { ...plan.routes, [routeId]: pairs } }), world, route, pairs);
+    if (fits(wanted)) continue;
+    const before = new Map(flightsBefore(state, route, plan.start).map((p) => [p.id, p]));
+    // The flights that stay as they are, then the new days one by one.
+    const stays = (p: FlightPair) => {
+      const was = before.get(p.id);
+      return was && was.aircraftId === p.aircraftId && was.dep === p.dep ? was.days & p.days : 0;
+    };
+    let kept = wanted.map((p) => ({ ...p, days: stays(p) })).filter((p) => p.days);
+    if (fits(kept)) {
+      for (const p of wanted) {
+        for (let d = 0; d < 7; d++) {
+          if (!(p.days & (1 << d)) || stays(p) & (1 << d)) continue;
+          const next = kept.some((k) => k.id === p.id) ? kept.map((k) => (k.id === p.id ? { ...k, days: k.days | (1 << d) } : k)) : [...kept, { ...p, days: 1 << d }];
+          if (fits(next)) kept = next;
+        }
+      }
+      if (!sameFlights(kept, [...before.values()])) {
+        plan.routes[routeId] = kept;
+        continue;
+      }
+    }
     delete plan.routes[routeId];
     lost++;
   }

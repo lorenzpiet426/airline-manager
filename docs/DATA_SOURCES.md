@@ -3235,4 +3235,18 @@ proposal approved):
   (CMI) one contract per 10 active aircraft; start-up investors ask for the last margin less 5 points, at most 5 %.
 - Start-ups in the same replay (2027, 2028): Vienna low-cost +6, +9 %; Barcelona low-cost +16, +2 %; Dublin low-cost +9, +2 %; New York network −3, +6 %; Frankfurt network −2, −10 %; Gatwick
   leisure −6, −10 %. After that replay one more rule was added: in a group, freighters belong to its cargo company (Austrian had leased two 747 freighters).
-- Known: two of Austrian's long-haul aircraft still stood without work for about 45 weeks in two years; the cash of Austrian falls to € 44 m.
+- Known then: two of Austrian's long-haul aircraft stood without work for about 45 weeks in two years (fixed, next section); its cash fell to € 44 m.
+
+## Work for long-haul aircraft (2026-12-25)
+
+Austrian taken over in December 2026 has 13 long-haul aircraft with 983 h a week of flying (76 h each); with the real summer frequencies (Eurostat S24) 1,440 h (111 h each). The
+step up at the end of March never came: Bangkok stayed at 3 a week instead of 6, New York 3 instead of 6, Shanghai 2 instead of 5.
+
+| Two years, every proposal approved | Before | After, seed 7 | After, seed 11 |
+|---|---|---|---|
+| Weeks without work, OE-LPE / OE-LPF (777) | 45 / 47 | 0 / 11, then sold | 0 / 9 |
+| Margin 2027, 2028 | +1.8, −4.2 % | −2.4, −3.8 % | −4.1, −13.7 % |
+
+Start-ups in the same replay: Vienna low-cost +8, +5 %, New York network +10, +11 %. A surplus is modelled as: the busier season's hours fit on one aircraft less at 60 % (long haul), 50 %
+(narrow-body) or 45 % (regional) of the possible hours. After this replay one more rule was added (no aircraft bought while one of its size stands empty).
+Known: a newly leased 787 waited 12 weeks for work in one of the two worlds; Austrian's result depends strongly on the random world.

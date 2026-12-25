@@ -47,8 +47,10 @@ import { applyCommand, draftRoute } from './commands';
 import { agencyQuota, bookAgency, crewCostPerBlockHourUsd, crewGaps, hiringQuota, pilotsForOneMore } from './crews';
 import { modelContext } from './businessModel';
 import { convert } from './money';
-import { applyPackage, fitsTimetable, specsOf, tryPackage, type Package } from './networkPlanning';
-import { aircraftHours, pairsOfAircraft, pairsOfRoute } from './schedule';
+import { longDepartures } from './flightTimes';
+import { outOfSeason } from './seasons';
+import { applyPackage, fitsTimetable, preview, specsOf, tryPackage, type Package } from './networkPlanning';
+import { aircraftHours, pairsOfAircraft, pairsOfRoute, tripShape } from './schedule';
 import { plannedTransfers } from './transfers';
 import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PackagePart, type PlanReason, type Route, type AskReason } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
@@ -385,6 +387,136 @@ const renewal = (airline: Airline) => {
 const fleetLean = (airline: Airline, state: GameState, o: FleetOption): number =>
   -leaning(airline, 'fleet', 'young') * LEAN.ageWeight * Math.max(0, yearOf(state.time) - o.builtYear) * o.weeklyUsd - leaning(airline, 'fleet', 'cheap') * 0.15 * o.weeklyUsd;
 
+/** Average hours a week (share of the possible) a fleet should reach before it keeps its size; modelled on what network
+ * airlines fly: about 13–14 h a day long haul, 9 h short haul. */
+const FULL_WORK: Readonly<Record<AircraftCategory, number>> = { widebody: 0.6, narrowbody: 0.5, regional: 0.45, turboprop: 0.45 };
+const KEEP = 'keep|';
+/** An aircraft whose flights the others couldn't take over is left alone this long. */
+const KEEP_DAYS = 365;
+/** Aircraft of a size an airline keeps at least before it looks for a surplus. */
+const SURPLUS_MIN_FLEET = 5;
+
+const workers = (state: GameState, airline: Airline, category: AircraftCategory): Aircraft[] =>
+  Object.values(state.aircraft).filter(
+    (a) => a.airlineId === airline.id && a.status === 'active' && a.id !== TEMP && !a.spare && !acmiContractOf(state, a.id) && !isFreighter(getAircraftType(a.typeId)) && getAircraftType(a.typeId).category === category,
+  );
+
+/** Could the airline fly its timetable of this aircraft size with one aircraft less and still have room (the busier season)? */
+export function surplusOf(state: GameState, airline: Airline, category: AircraftCategory): boolean {
+  if (state.options.scheduling !== 'detailed') return false;
+  const fleet = workers(state, airline, category);
+  if (fleet.length < SURPLUS_MIN_FLEET) return false;
+  const hours = Math.max(...(['summer', 'winter'] as const).map((kind) => fleet.reduce((n, a) => n + aircraftHours(state, a.id, undefined, { kind }), 0)));
+  return hours <= (fleet.length - 1) * FULL_WORK[category] * WEEKLY_AVAILABLE_HOURS[category];
+}
+
+/** An aircraft of this size without any flights (not away for the winter or just arrived): it takes over flights before another is bought. */
+const emptyOne = (state: GameState, airline: Airline, category: AircraftCategory): boolean =>
+  state.options.scheduling === 'detailed' && workers(state, airline, category).some((a) => !a.winter && !a.plan && state.time - a.deliveryAt > 28 * DAY && !pairsOfAircraft(state, a.id).length);
+
+/** An aircraft's flights shared out among the others of its size at its station, as whole flights or day by day; null when
+ * one finds no place. Same family first (its crews are there). */
+export function shareOut(state: GameState, world: EngineWorld, airline: Airline, a: Aircraft): Package | null {
+  const type = getAircraftType(a.typeId);
+  const station = stationOf(airline, a);
+  const receivers = workers(state, airline, type.category)
+    .filter((x) => x.id !== a.id && stationOf(airline, x) === station && !x.winter && x.seats >= a.seats * 0.75)
+    .sort((x, y) => Number(ratingFamily(y.typeId) === ratingFamily(a.typeId)) - Number(ratingFamily(x.typeId) === ratingFamily(a.typeId)) || aircraftHours(state, x.id) - aircraftHours(state, y.id));
+  const mine = pairsOfAircraft(state, a.id);
+  if (!mine.length || mine.some((p) => state.routes[p.routeId]?.charter || state.routes[p.routeId]?.freight)) return null;
+  const placed: Package = new Map([...new Set(mine.map((p) => p.routeId))].map((id) => [id, specsOf(state, id).filter((s) => s.aircraftId !== a.id)]));
+  const place = (routeId: string, s: ReturnType<typeof specsOf>[number]): boolean => {
+    const route = state.routes[routeId]!;
+    const runway = Math.min(...[route.originId, route.destinationId].map((id) => world.airportById.get(id)?.longestRunwayM ?? 4000));
+    for (const x of receivers) {
+      const t = getAircraftType(x.typeId);
+      if (route.distanceKm > t.rangeKm * 0.9 || t.takeoffM > runway) continue;
+      const groundMin = Math.max(s.groundMin, minTurn(state, airline.id, t.category));
+      for (const min of SWAP_SHIFTS) {
+        const dep = s.dep + min;
+        if (dep < 0 || dep >= 24 * 60) continue;
+        const next = [...placed.get(routeId)!, { ...s, aircraftId: x.id, dep, groundMin }];
+        if (!fitsTimetable(state, world, new Map([...placed].map(([id, specs]) => [id, id === routeId ? next : specs])))) continue;
+        placed.set(routeId, next);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const { routeId, s } of [...placed.keys()].flatMap((routeId) => specsOf(state, routeId).filter((s) => s.aircraftId === a.id).map((s) => ({ routeId, s })))) {
+    if (place(routeId, s)) continue;
+    // Day by day, each to whoever has time (the first keeps the flight's number).
+    let first = true;
+    for (let day = 0; day < 7; day++) {
+      if (!(s.days & (1 << day))) continue;
+      const { id, ...rest } = s;
+      if (!place(routeId, { ...rest, ...(first && id ? { id } : {}), days: 1 << day })) return null;
+      first = false;
+    }
+  }
+  return placed;
+}
+
+/** Months (0 = January) in which a surplus is looked for: from May the summer timetable shows what the year needs. */
+const RETIRE_MONTHS = [4, 5, 6, 7, 8, 9, 10];
+const RETIRE_TRIES = 6;
+
+/**
+ * More aircraft than work (2026-12-25): the oldest owned aircraft of that size hands its flights to the others and is sold,
+ * one a month at most per size, as airlines do when new aircraft have come on top of the old ones.
+ */
+export function retireReview(state: GameState, world: EngineWorld, airline: Airline): void {
+  if (!RETIRE_MONTHS.includes(toDate(state.time).getUTCMonth())) return;
+  const mg = airline.mgmt!;
+  for (const category of ['widebody', 'narrowbody', 'regional', 'turboprop'] as AircraftCategory[]) {
+    if (!surplusOf(state, airline, category)) continue;
+    // Aircraft standing without any flights go first (the idle rule sells them).
+    const fleet = workers(state, airline, category);
+    if (fleet.some((a) => !pairsOfAircraft(state, a.id).length)) continue;
+    const old = fleet
+      .filter((a) => a.owned && !a.winter && !((a.maint?.inCheck?.until ?? 0) > state.time) && !((a.refitUntil ?? 0) > state.time) && !Object.values(state.aircraft).some((x) => x.plan?.replaces === a.id))
+      .filter((a) => !(state.time - (mg.reviewed[`${KEEP}${a.id}`] ?? -Infinity) < KEEP_DAYS * DAY))
+      .sort((x, y) => x.builtYear - y.builtYear || aircraftHours(state, x.id) - aircraftHours(state, y.id))
+      .slice(0, RETIRE_TRIES);
+    for (const a of old) {
+      const pkg = shareOut(state, world, airline, a);
+      const gain = pkg && tryPackage(state, world, airline, pkg);
+      const usd = 1 / ((state.fx[airline.currency] ?? 1) / (state.fx.USD ?? 1));
+      const saved = a.owned ? idleCostUsdWeek(state, a, a.owned, usd) : 0;
+      if (!pkg || gain === null || gain + saved <= 0) {
+        mg.reviewed[`${KEEP}${a.id}`] = state.time;
+        continue;
+      }
+      propose(state, world, airline, 'fleet', {
+        kind: 'retireAircraft',
+        target: `aircraft|${a.id}`,
+        params: { registration: a.registration, type: getAircraftType(a.typeId).name, age: yearOf(state.time) - a.builtYear, price: `US$ ${((aircraftMarketValueUsd(a, state.time) * 0.97) / 1e6).toFixed(1)} m` },
+        changes: preview(state, world, airline, pkg),
+        command: {
+          type: 'ApplyPlan',
+          airlineId: airline.id,
+          payload: {
+            commands: [
+              { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: [...pkg].map(([routeId, flights]) => ({ routeId, flights })) } },
+              { type: 'SellAircraft', airlineId: airline.id, payload: { aircraftId: a.id } },
+            ],
+          },
+        },
+        forecastUsd: Math.round(gain + saved),
+        actualUsd: Math.round(gain + saved),
+      });
+      break;
+    }
+  }
+}
+
+/** What an owned aircraft costs a week just by being there: its loss of value, the money tied up and insurance (8 % a year),
+ * parking and storage care (modelled). */
+export function idleCostUsdWeek(state: GameState, a: Aircraft, owned: NonNullable<Aircraft['owned']>, usdPerBook: number): number {
+  const wide = getAircraftType(a.typeId).category === 'widebody';
+  return dailyDepreciation(owned, state.time) * 7 * usdPerBook + (aircraftMarketValueUsd(a, state.time) * 0.08) / 52 + (wide ? 3500 : 1500) * priceLevelAt(state.time);
+}
+
 function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need[] {
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
@@ -400,6 +532,9 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   for (const a of active) {
     if (replacing.has(a.id) || !pairsOfAircraft(state, a.id).length) continue;
     const type = getAircraftType(a.typeId);
+    // More aircraft of this size than work: none is replaced or resized until the surplus is gone, except one whose flights the
+    // others can't take over (2026-12-25: Austrian bought a 787 while three long-haul aircraft had next to no work).
+    if ((surplusOf(state, airline, type.category) || emptyOne(state, airline, type.category)) && state.time - (airline.mgmt?.reviewed[`${KEEP}${a.id}`] ?? -Infinity) > KEEP_DAYS * DAY) continue;
     const { km, runway } = routeNeeds(state, world, a);
     const base = { station: stationOf(airline, a), old: a, rangeKm: km, runwayM: runway };
     // Renewal: owned aircraft reaching their age limit (orders years ahead), leases ending.
@@ -1559,7 +1694,7 @@ export function moreOnOwnRoutes(state: GameState, world: EngineWorld, airline: A
   const weeks = state.finance[airline.id]?.history.slice(-4) ?? [];
   const waiting = new Set(airline.mgmt!.proposals.map((p) => p.target));
   const full = Object.values(state.routes)
-    .filter((r) => r.airlineId === airline.id && r.originId === station && !r.charter && !r.freight && !r.season && !waiting.has(`tt|${r.id}`))
+    .filter((r) => r.airlineId === airline.id && r.originId === station && !r.charter && !r.freight && !outOfSeason(r, state.time) && !waiting.has(`tt|${r.id}`))
     .filter((r) => r.distanceKm <= type.rangeKm * 0.9 && (world.airportById.get(r.destinationId)?.longestRunwayM ?? 0) >= type.takeoffM && (type.category !== 'widebody' || r.distanceKm > 3000))
     .map((r) => {
       const sum = weeks.reduce((n, w) => ({ pax: n.pax + (w.routes[r.id]?.pax ?? 0), seats: n.seats + (w.routes[r.id]?.seats ?? 0) }), { pax: 0, seats: 0 });
@@ -1578,14 +1713,32 @@ export function moreOnOwnRoutes(state: GameState, world: EngineWorld, airline: A
   return 'proposed';
 }
 
-/** The best one to three daily round trips more on a route with an aircraft. */
+/** From here a flight counts as long haul in planning. */
+const LONG_HAUL_KM = 3000;
+/** Day patterns for a few more long flights a week (Monday = bit 0). */
+const THREE_DAYS = [0b0010101, 0b0101010, 0b1010010];
+const TWO_DAYS = [0b0010001, 0b0100010, 0b1000100, 0b0001001];
+
+/** The best one to three daily round trips more on a route with an aircraft (long haul: two to seven a week). */
 function bestExtra(state: GameState, world: EngineWorld, airline: Airline, aircraft: Aircraft, routeId: string) {
   const ground = pairsOfRoute(state, routeId)[0]?.groundMin ?? 45;
   let best: { specs: ReturnType<typeof specsOf>; gain: number; count: number } | null = null;
-  for (const deps of [[7 * 60], [7 * 60, 13 * 60], [7 * 60, 13 * 60, 19 * 60], [13 * 60], [19 * 60]]) {
-    const specs = [...specsOf(state, routeId), ...deps.map((dep) => ({ aircraftId: aircraft.id, dep, days: DAYS_ALL, groundMin: ground }))];
-    const gain = tryPackage(state, world, airline, new Map([[routeId, specs]]));
-    if (gain !== null && (!best || gain > best.gain)) best = { specs, gain, count: deps.length * 7 };
+  const route = state.routes[routeId]!;
+  const added: { dep: number; days: number; groundMin: number }[][] = [];
+  if (route.distanceKm > LONG_HAUL_KM) {
+    // Long haul: two, three or seven more a week, at the hours such flights leave (2026-12-25).
+    for (const t of longDepartures(tripShape(world, aircraft.typeId, route, state.time), 2, minTurn(state, airline.id, getAircraftType(aircraft.typeId).category)))
+      for (const days of [DAYS_ALL, ...THREE_DAYS, ...TWO_DAYS]) added.push([{ dep: t.dep, days, groundMin: t.ground }]);
+  } else for (const deps of [[7 * 60], [7 * 60, 13 * 60], [7 * 60, 13 * 60, 19 * 60], [13 * 60], [19 * 60]]) added.push(deps.map((dep) => ({ dep, days: DAYS_ALL, groundMin: ground })));
+  // Over the year, and after the crews who fly them (2026-12-25: extra flights had been valued without crews).
+  const type = getAircraftType(aircraft.typeId);
+  const tripCrew = crewCostPerBlockHourUsd(world, airline, type, aircraft.seats, aircraft.cabin, route.originId) * conditionsOf(state, world).levels.costs * roundTripHours(type, route.distanceKm);
+  const year = route.season ? 1 : yearFactor(state, world, [routeId]);
+  for (const extra of added) {
+    const specs = [...specsOf(state, routeId), ...extra.map((x) => ({ aircraftId: aircraft.id, ...x }))];
+    const week = tryPackage(state, world, airline, new Map([[routeId, specs]]));
+    const gain = week === null ? null : week * year - tripCrew * extra.reduce((n, x) => n + dayCount(x.days), 0);
+    if (gain !== null && (!best || gain > best.gain)) best = { specs, gain, count: extra.reduce((n, x) => n + dayCount(x.days), 0) };
   }
   return best;
 }

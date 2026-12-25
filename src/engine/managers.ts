@@ -77,7 +77,7 @@ import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
-import { aircraftMarketValueUsd, bookPnl, dailyDepreciation, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
+import { bookPnl, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { checkOffer } from './maintenance';
@@ -90,7 +90,7 @@ import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type S
 import { availability } from './marketCycle';
 import { dayCount } from './timetable';
 import { plannedTransfers, playerConnections, routeTransfers } from './transfers';
-import { fleetPlanReview, moreOnOwnRoutes, unflown } from './fleetPlanning';
+import { fleetPlanReview, moreOnOwnRoutes, retireReview, idleCostUsdWeek, unflown } from './fleetPlanning';
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
@@ -1066,7 +1066,7 @@ function timetableReview(state: GameState, world: EngineWorld, airline: Airline,
       kind: o.kind,
       target: pick.target,
       params: o.params,
-      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}), ...(o.kind === 'seasonSchedule' && airline.realId ? { historic: true } : {}) } },
+      command: { type: 'UpdateTimetable', airlineId: airline.id, payload: { routes: routesOf, ...(pick.effectiveAt ? { effectiveAt: pick.effectiveAt, label: String(o.params.station ?? o.params.route ?? '') } : {}), ...(o.kind === 'seasonSchedule' ? { partial: true } : {}), ...(o.kind === 'seasonSchedule' && airline.realId ? { historic: true } : {}) } },
       forecastUsd: Math.round(pick.est),
       actualUsd: Math.round(o.gain),
       changes: preview(from, world, airline, o.pkg),
@@ -1489,6 +1489,9 @@ export function idleAircraftIdeas(state: GameState, world: EngineWorld, airline:
     const key = idleKey(state, a);
     let tell: (() => void) | null = null;
     let outcome = openRouteIdea(state, world, airline, m, { aircraftId: a.id, onNone: (f) => (tell = f) });
+    // No new destination pays: more flights on the airline's own full routes (2026-12-25; before, only once the year's new
+    // destinations were used up).
+    if (outcome === 'none' && a.status === 'active' && state.options.scheduling === 'detailed') outcome = moreOnOwnRoutes(state, world, airline, m, a);
     if (outcome === 'none' && a.status === 'active' && !pairsOfAircraft(state, a.id).length) {
       const elsewhere = otherStationIdea(state, world, airline, m, a);
       if (elsewhere !== 'none') outcome = elsewhere;
@@ -1866,9 +1869,8 @@ function aircraftContributionUsd(state: GameState, airline: Airline, a: Aircraft
   return sum;
 }
 
-/** Yearly cost of an idle owned aircraft: interest on its value and insurance; plus parking and storage care a week (modelled). */
-const IDLE_COST_SHARE = 0.08;
-const PARKING_USD_WEEK = { narrow: 1500, wide: 3500 };
+/** An aircraft without flights waits for its crews at most this long after it arrived. */
+const CREW_WAIT_DAYS = 182;
 
 function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const mg = airline.mgmt!;
@@ -1878,9 +1880,11 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     const sigma = noiseOf(m, m.specialty === 'leasing' || m.specialty === (wide ? 'widebody' : 'narrowbody'));
     // Charter contracts and ACMI keep an aircraft busy too (Phase 11.4).
     const flying = pairsOfAircraft(state, a.id).length > 0 || !!a.spare || !!acmiContractOf(state, a.id) || Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && c.status === 'upcoming');
-    // Waiting for crews in training doesn't make an aircraft idle: it is needed once they are there.
+    // Waiting for crews in training doesn't make an aircraft idle: it is needed once they are there. Only a new aircraft or one
+    // with routes planned waits for crews, though (2026-12-25: at a big airline somebody is always in training, so an
+    // aircraft without work never counted as idle and two 777s stood for most of two years).
     const family = ratingFamily(a.typeId);
-    const crewComing = Object.values(airline.crew?.stations ?? {}).some((st) => st.pipeline.some((b) => b.family === family || (b.role === 'cabin' && !flying)));
+    const crewComing = (!!a.plan?.destinations?.length || state.time - a.deliveryAt < CREW_WAIT_DAYS * DAY) && Object.values(airline.crew?.stations ?? {}).some((st) => st.pipeline.some((b) => b.family === family || (b.role === 'cabin' && !flying)));
     if (flying || crewComing) delete mg.idleSince[a.id];
     else mg.idleSince[a.id] ??= state.time;
 
@@ -1924,8 +1928,7 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     } else if (a.owned) {
       // The money tied up in it and its parking, storage care and insurance too (2026-12-24: old, written-off aircraft
       // stood idle for over a year, as selling them seemed to save nothing).
-      const value = aircraftMarketValueUsd(a, state.time);
-      truth = dailyDepreciation(a.owned, state.time) * 7 * usdPerBook(state, airline.currency) + (value * IDLE_COST_SHARE) / 52 + PARKING_USD_WEEK[getAircraftType(a.typeId).category === 'widebody' ? 'wide' : 'narrow'] * priceLevelAt(state.time);
+      truth = idleCostUsdWeek(state, a, a.owned, usdPerBook(state, airline.currency));
       command = { type: 'SellAircraft', airlineId: airline.id, payload: { aircraftId: a.id } };
     } else continue;
     const est = truth + gauss(`idle|${a.id}|${state.time}`) * sigma * 0.3 * Math.abs(truth);
@@ -1939,6 +1942,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       actualUsd: Math.round(truth),
     });
   }
+  // More aircraft than work: the oldest one's flights go to the others and it is sold (2026-12-25).
+  retireReview(state, world, airline);
   // The fleet's future: aircraft to add, resize or renew (fleetPlanning.ts).
   fleetPlanReview(state, world, airline, m);
   // Winter work for aircraft idle in the coming winter (2026-12-12).

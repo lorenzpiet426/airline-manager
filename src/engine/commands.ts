@@ -643,8 +643,9 @@ export interface AllianceCommand {
 export interface UpdateTimetable {
   type: 'UpdateTimetable';
   airlineId: string;
-  /** historic: a taken-over real airline's own season schedule (its slots are historic rights, granted). */
-  payload: { routes: { routeId: string; flights: FlightSpec[] }[]; effectiveAt?: SimTime; label?: string; historic?: boolean };
+  /** historic: a taken-over real airline's own season schedule (its slots are historic rights, granted). partial: a whole
+   * season's schedule goes ahead without the flights that no longer fit (2026-12-25), instead of failing altogether. */
+  payload: { routes: { routeId: string; flights: FlightSpec[] }[]; effectiveAt?: SimTime; label?: string; historic?: boolean; partial?: boolean };
 }
 /** Extra flights on single dates and regular ones resting (2026-12-23). */
 export interface SetDates {
@@ -1197,13 +1198,15 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     case 'UpdateTimetable': {
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');
-      const { routes, effectiveAt, label } = command.payload;
+      const { effectiveAt, label } = command.payload;
+      const partial = !!command.payload.partial;
+      const routes = partial ? command.payload.routes.filter((r) => state.routes[r.routeId]) : command.payload.routes;
       const historic = !!command.payload.historic && !!airline.realId;
       if (effectiveAt !== undefined && effectiveAt > state.time) {
         if (routes.some((r) => state.routes[r.routeId]?.airlineId !== airline.id)) return fail('routeUnknown');
         if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');
         // For the next season: into the season plan (2026-12-23).
-        if (seasonsOpen(state.time).includes(effectiveAt)) return planSeason(state, world, airline.id, routes, historic, effectiveAt);
+        if (seasonsOpen(state.time).includes(effectiveAt)) return planSeason(state, world, airline.id, routes, historic, effectiveAt, partial);
         return planPackage(state, world, airline.id, { at: effectiveAt, routes, label: label ?? '', ...(historic ? { historic } : {}) });
       }
       if (routes.some((r) => state.routes[r.routeId]?.charter)) return fail('charterRoute');

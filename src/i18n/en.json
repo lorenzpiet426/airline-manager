@@ -1971,7 +1971,8 @@
       "closeFindings_one": "Close {{count}} finding of the authority’s audit: {{amount}}. Due by {{date}}; later it gets dearer and hurts the safety level.",
       "closeFindings_other": "Close {{count}} findings of the authority’s audit: {{amount}}. Due by {{date}}; later it gets dearer and hurts the safety level.",
       "safetyMeasure": "{{name}} for two years, {{amount}}: {{does}} (safety level now {{level}}, about +{{points}})",
-      "efficientFlying": "Fly to save fuel: software and training for {{amount}}, then about {{pct}} % less fuel (one-engine taxiing, gliding descents, less extra fuel)."
+      "efficientFlying": "Fly to save fuel: software and training for {{amount}}, then about {{pct}} % less fuel (one-engine taxiing, gliding descents, less extra fuel).",
+      "retireAircraft": "Sell {{registration}} ({{type}}, {{age}} years old) for about {{price}}: there are more aircraft of this size than work, and the others take over its flights."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
