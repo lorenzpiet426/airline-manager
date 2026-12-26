@@ -4868,3 +4868,8 @@ button.short-row__line:hover {
 .look__form .choice__title { margin: 0.35rem 0 0; }
 .choice__option.caterer { cursor: default; grid-template: none; }
 @media (max-width: 760px) { .look { grid-template-columns: minmax(0, 1fr); } }
+
+/* Lounge rooms (2026-12-26) */
+.lounge-rooms { display: flex; flex-wrap: wrap; gap: 6px; }
+.lounge-rooms__one { min-height: 36px; }
+.lounge-rooms__one[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }

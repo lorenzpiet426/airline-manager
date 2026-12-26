@@ -6,21 +6,14 @@ import {
   gatesAt,
   gatesOf,
   hubGatesCached,
-  LOUNGE_BUILD_MONTHS,
-  LOUNGE_BUILD_USD_PER_SEAT,
-  LOUNGE_QUALITIES,
-  LOUNGE_RUN_USD_PER_SEAT_YEAR,
-  LOUNGE_SEATS,
-  loungeCrowding,
   REMOTE_STAND_USD_YEAR,
 } from '../../engine/hub';
 import { priceLevelAt } from '../../engine/era';
 import { convert, money } from '../../engine/money';
-import type { Airline, GameState, LoungeQuality } from '../../engine/state';
-import { toDate } from '../../engine/time';
+import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { weekdayNames } from '../game/timetableText';
@@ -127,83 +120,5 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         {t('hub.loungeMoved')} <a href={hrefFor('product', { tab: 'lounges' })}>{t('nav.product')} →</a>
       </p>
     </>
-  );
-}
-
-/** Your own lounge at a station (Phase 7.3; shown on the Product screen since 2026-12-22). */
-export function LoungePanel({ game, world, airline, airportId }: { game: GameState; world: EngineWorld; airline: Airline; airportId: string }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const hub = world.airportById.get(airportId);
-  const [seats, setSeats] = useState(200);
-  const [quality, setQuality] = useState<LoungeQuality>('premium');
-  const [error, setError] = useState<CommandError | null>(null);
-  const level = priceLevelAt(game.time);
-  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
-  const lounge = airline.lounges?.find((l) => l.airportId === airportId);
-  const crowd = lounge ? loungeCrowding(game, airline.id, lounge) : null;
-  const run = async (command: Parameters<typeof sendCommand>[0]) => {
-    const r = await sendCommand(command);
-    setError(r.ok ? null : r.error);
-  };
-  return (
-    <Panel title={t('hub.loungeTitle', { hub: hub?.iata ?? airportId })} code="LNG">
-        <p className="muted small">{t('hub.loungeIntro')}</p>
-        {lounge ? (
-          <>
-            <dl className="facts facts--compact">
-              <dt>{t('hub.lounge')}</dt>
-              <dd>{t('hub.loungeValue', { seats: lounge.seats, quality: t(`hub.quality.${lounge.quality}`) })}</dd>
-              <dt>{t('hub.status')}</dt>
-              <dd>{lounge.readyAt > game.time ? t('hub.building', { date: formatGameDate(language, toDate(lounge.readyAt), false) }) : t('hub.open')}</dd>
-              {crowd && lounge.readyAt <= game.time && (
-                <>
-                  <dt>{t('hub.visitors')}</dt>
-                  <dd className={`mono${crowd.load > 1 ? ' text--caution' : ''}`}>{t('hub.visitorsValue', { peak: formatNumber(language, Math.round(crowd.peak)), load: Math.round(crowd.load * 100) })}</dd>
-                </>
-              )}
-              <dt>{t('hub.running')}</dt>
-              <dd className="mono">{book(lounge.seats * LOUNGE_RUN_USD_PER_SEAT_YEAR[lounge.quality] * level)}</dd>
-            </dl>
-            <button
-              type="button"
-              className="button"
-              onClick={() => window.confirm(t('hub.closeConfirm')) && void run({ type: 'CloseLounge', airlineId: airline.id, payload: { airportId } })}
-            >
-              {t('hub.close')}
-            </button>
-          </>
-        ) : (
-          <>
-            <div className="field-row">
-              <label className="field">
-                <span className="field__label">{t('hub.seats')}</span>
-                <input className="input mono" type="number" step={10} min={LOUNGE_SEATS[0]} max={LOUNGE_SEATS[1]} value={seats} onChange={(e) => setSeats(Math.round(Number(e.target.value)))} />
-              </label>
-              <label className="field">
-                <span className="field__label">{t('hub.qualityLabel')}</span>
-                <select className="input" value={quality} onChange={(e) => setQuality(e.target.value as LoungeQuality)}>
-                  {LOUNGE_QUALITIES.map((q) => (
-                    <option key={q} value={q}>
-                      {t(`hub.quality.${q}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <p className="small">
-              {t('hub.buildCost', {
-                cost: book(seats * LOUNGE_BUILD_USD_PER_SEAT[quality] * level),
-                run: book(seats * LOUNGE_RUN_USD_PER_SEAT_YEAR[quality] * level),
-                months: LOUNGE_BUILD_MONTHS,
-              })}
-            </p>
-            <button type="button" className="button button--primary" onClick={() => void run({ type: 'BuildLounge', airlineId: airline.id, payload: { seats, quality, airportId } })}>
-              {t('hub.build')}
-            </button>
-          </>
-        )}
-        {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
-    </Panel>
   );
 }

@@ -38,7 +38,9 @@ import { cpiOf } from '../data/inflation';
 import { effectiveModel, setupOf } from './businessModel';
 import { book, postMessage } from './core';
 import { convert, money } from './money';
-import type { Aircraft, Airline, CabinClass, GameState, Route, RouteService } from './state';
+import { careChange, crewWide, crewWidePoints, type CrewWide } from './crewService';
+import { carePoints, type CareLevel } from '../data/crewService';
+import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Route, RouteService } from './state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
 import { pairsOfAircraft } from './schedule';
 
@@ -61,6 +63,8 @@ export interface ServiceSettings {
   drinks?: Partial<Record<CabinClass, Partial<Record<Band, DrinkLevel>>>>;
   menu?: Partial<Record<CabinClass, Partial<Record<'near' | 'long', MenuLevel>>>>;
   style?: Partial<Record<'J' | 'F', ServiceStyle>>;
+  /** Cabin crew looking after a class (2026-12-26). */
+  crew?: Partial<Record<CabinClass, Partial<Record<'near' | 'long', CareLevel>>>>;
   /** Ground and travel extras per class (2026-12-22). */
   ground?: Partial<Record<GroundExtra, Partial<Record<CabinClass, GroundMode>>>>;
   /** Paid extras on board per class (2026-12-22). */
@@ -80,6 +84,9 @@ export interface OnboardContext {
   drinks: (cls: CabinClass, band: Band) => DrinkLevel;
   menu: (cls: CabinClass, band: Band) => MenuLevel;
   style: (cls: 'J' | 'F') => ServiceStyle;
+  /** Cabin crew per class; training, mood and uniform of all of them (2026-12-26). */
+  crew: (cls: CabinClass, band: Band) => CareLevel;
+  crewWide: CrewWide;
   kitchen: { price: number; premium: number; other: number };
   /** Ground and travel extras per class (2026-12-22); `seatsPaid`: the airline sells seats with priority boarding. */
   ground: (cls: CabinClass, extra: GroundExtra, band?: Band) => GroundMode;
@@ -238,6 +245,8 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
     menu: (cls, band) => s?.menu?.[cls]?.[band === 'long' ? 'long' : 'near'] ?? 'standard',
     style: (cls) => s?.style?.[cls] ?? typicalStyle(year(state.time), cls),
     kitchen: kitchen(state, airline.catering),
+    crew: (cls, band) => s?.crew?.[cls]?.[band === 'long' ? 'long' : 'near'] ?? 'usual',
+    crewWide: crewWide(airline, state.time),
   };
   // Routes with their own product, by airport pair (both ways); passenger routes only.
   let byPair: Map<string, Route> | null = null;
@@ -272,6 +281,7 @@ export function withProducts(base: OnboardContext, airline: Airline, r: Pick<Rou
     drinks: (cls, band) => (cls === 'Y' && base.cateringPaid ? 'sold' : (of(cls)?.drinks?.[band] ?? base.drinks(cls, band))),
     menu: (cls, band) => of(cls)?.menu ?? base.menu(cls, band),
     style: (cls) => of(cls)?.style ?? base.style(cls),
+    crew: (cls, band) => of(cls)?.crew ?? base.crew(cls, band),
     ground: (cls, extra, band) => of(cls)?.ground?.[extra] ?? base.ground(cls, extra, band),
     extra: (cls, extra, band) => of(cls)?.extras?.[extra] ?? base.extra(cls, extra, band),
   };
@@ -327,6 +337,13 @@ export function hwPoints(cls: CabinClass, t: number, hw: Hardware): number {
 /** Less than passengers expect is noticed more than more (reviews dwell on what was missing). */
 export const below = (diff: number) => (diff < 0 ? diff * POINTS.belowFactor : diff);
 
+/** The cabin crew against the usual: how many (as far as they are hired, or the law lets fewer fly), trained, happy, dressed. */
+export function crewPoints(ctx: OnboardContext, cls: CabinClass, band: Band, t: number, room = 1): number {
+  const care = ctx.crew(cls, band);
+  const w = crewWidePoints(ctx.crewWide, cls, t);
+  return below(carePoints(care, cls, t) * (care === 'more' ? ctx.crewWide.staffed : room)) + below(w.training) + below(w.mood) + below(w.uniform);
+}
+
 /** What one class on one flight offers compared with typical: points, extra cost per passenger, extra Wi-Fi income. */
 export interface ProductDelta {
   points: number;
@@ -335,7 +352,7 @@ export interface ProductDelta {
 }
 
 /** The difference a flight's product makes for a class (all zero for typical). */
-export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard'> & { look?: LookDelta }, type: AircraftType, cls: CabinClass, km: number, t: number): ProductDelta {
+export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard'> & { look?: LookDelta; cabin?: CabinLayout }, type: AircraftType, cls: CabinClass, km: number, t: number): ProductDelta {
   const band = bandOf(km);
   const hw = a.onboard ?? typicalHardware(ctx.kind, type, ctx.year);
   const typ = typicalHardware(ctx.kind, type, ctx.year);
@@ -360,6 +377,7 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   pts += dine.parts.reduce((n, p, i) => n + below(p - usual.parts[i]!), 0) + (meal === 'bob' ? 0 : premium(cls) ? ctx.kitchen.premium : ctx.kitchen.other);
   groundCost += dine.cost * ctx.kitchen.price - usual.cost + mealUsd * (ctx.kitchen.price - 1);
   groundRevenue += dine.revenue - usual.revenue;
+  pts += crewPoints(ctx, cls, band, t, a.cabin ? careChange(type, a.cabin, (c) => ctx.crew(c, band)).room : 1);
   if (a.look) pts += below(a.look.short + (a.look.long - a.look.short) * t);
   // Ground and travel extras (2026-12-22) against the typical ones.
   for (const extra of GROUND_EXTRAS) {

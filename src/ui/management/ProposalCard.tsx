@@ -141,7 +141,13 @@ export function useProposalText() {
       });
     }
     // The hub and the partners (2026-12-13).
-    if (p.kind === 'buildLounge') return t('mgmt.proposal.buildLounge', { ...q, qualityName: t(`hub.quality.${q.quality}`) });
+    if (p.kind === 'buildLounge' || p.kind === 'renewLounge') {
+      const rooms = String(q.features ?? '').split(',').filter(Boolean).map((f) => t(`lounge.feature.${f}`));
+      return t(`mgmt.proposal.${p.kind}`, { months: 6, ...q, qualityName: t(`lounge.quality.${q.quality}`), rooms: rooms.length ? `, ${rooms.join(', ')}` : '' });
+    }
+    if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });
+    if (p.kind === 'crewTraining') return t('mgmt.proposal.crewTraining', { from: t(`crewsvc.training.${q.from}`), to: t(`crewsvc.training.${q.to}`) });
+    if (p.kind === 'newUniform') return t('mgmt.proposal.newUniform', { people: Number(q.people), tier: t(`crewsvc.tier.${q.tier}`) });
     if (p.kind === 'applyAlliance') return t('mgmt.proposal.applyAlliance', { ...q, sponsorText: q.sponsor ? t('mgmt.proposal.sponsorText', { sponsor: q.sponsor }) : '' });
     if (p.kind === 'makeSeasonal') return t('mgmt.proposal.makeSeasonal', { route: q.route, seasonName: t(`mgmt.proposal.seasonName.${q.season}`) });
     const text = t(`mgmt.proposal.${p.kind}`, { ...q, count: Number(q.count ?? q.weeks ?? q.frequency ?? q.years ?? 0) });

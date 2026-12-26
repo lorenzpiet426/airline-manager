@@ -19,9 +19,12 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { BagsPicture, DrinksPicture, GroundPicture, KitPicture, LoungePicture, MealPicture, MenuPicture, SalePicture, ScreenPicture, SeatPicture, ServicePicture, isBed, paintOf, themePaint, type Paint } from './Pictures';
+import { CrewPicture } from './CrewPictures';
+import type { CareLevel } from '../../data/crewService';
+import { crewWide } from '../../engine/crewService';
 import { RatingBar, useProductName } from './shared';
 
-const partKey = (p: Part) => (p.part === 'meal' || p.part === 'drinks' ? `${p.part}|${p.band}` : p.part === 'kit' || p.part === 'menu' || p.part === 'style' ? p.part : `${p.part}|${p.extra}`);
+const partKey = (p: Part) => (p.part === 'meal' || p.part === 'drinks' ? `${p.part}|${p.band}` : p.part === 'kit' || p.part === 'menu' || p.part === 'style' || p.part === 'crew' ? p.part : `${p.part}|${p.extra}`);
 
 /** Above, below or as expected. */
 export function Verdict({ points }: { points: number }) {
@@ -108,7 +111,7 @@ export function JourneyView({ game, world, airline, view, onBack, manage }: { ga
       <div ref={editor}>
         {step && (
           <Panel title={t(`products.step.${step.id}`)} code={view.cls} className="panel--wide">
-            <Fixed step={step} j={j} airline={airline} />
+            <Fixed step={step} j={j} airline={airline} game={game} />
             {step.choices.map((c) => (
               <ChoiceEditor key={partKey(c.part)} game={game} airline={airline} view={view} choice={c} j={j} paint={paint} small={small} money={money} onPick={(value) => run({ type: 'SetProductPart', airlineId: airline.id, payload: { productId: view.id, part: c.part, value } })} />
             ))}
@@ -126,6 +129,8 @@ function useOptionName() {
       ? t(`onboard.meal.${value}`)
       : part.part === 'drinks' || part.part === 'menu' || part.part === 'style'
         ? t(`dining.${part.part}.${value}`)
+      : part.part === 'crew'
+        ? t(`crewsvc.care.${value}`)
       : part.part === 'kit'
         ? t(`onboard.kit.${value}`)
         : part.part === 'ground'
@@ -152,6 +157,8 @@ function StepPicture({ step, j, airline, paint, label, cls }: { step: Step; j: J
       return <LoungePicture look={now === 'none' ? 'none' : (loungeLook(airline) ?? 'contract')} sold={now === 'sold'} paint={paint} label={label} />;
     case 'seat':
       return <SeatPicture product={j.seat?.product ?? 'economy'} pitch={j.seat?.pitch ?? 30} paint={paint} screen={j.hardware?.ife === 'seatback'} label={label} />;
+    case 'crew':
+      return <CrewPicture level={now as CareLevel} design={airline.uniform} paint={paint} label={label} />;
     case 'food':
       return <MealPicture level={(step.choices.find((c) => c.part.part === 'meal' && c.part.band === (j.bands.includes('long') && j.t > 0.6 ? 'long' : j.bands[0]))?.now ?? 'snack') as MealLevel} first={cls === 'F'} paint={paint} label={label} />;
     case 'screen':
@@ -195,8 +202,25 @@ function RivalLine({ step, name }: { step: Step; name: string }) {
   );
 }
 
+/** What all crews bring along: training, mood, uniform; and how many of the extra ones are there. */
+function CrewWords({ airline, game, step, link }: { airline: Airline; game: GameState; step: Step; link: ReactNode }) {
+  const { t } = useTranslation();
+  const w = crewWide(airline, game.time);
+  const more = step.choices[0]?.now === 'more';
+  return (
+    <div className="toolbar-row">
+      <span>
+        {t('crewsvc.words', { training: t(`crewsvc.training.${airline.crewTraining?.level ?? 'usual'}`), mood: t(`crewsvc.mood.${w.mood > 0.25 ? 'good' : w.mood < -0.25 ? 'bad' : 'fine'}`) })}
+        {more && w.staffed < 0.98 && ` ${t('crewsvc.staffed', { pct: Math.round(w.staffed * 100) })}`}
+        {step.choices[0] && !step.choices[0].options.some((o) => o.value === 'lean') && ` ${t('crewsvc.legal')}`}
+      </span>
+      {link}
+    </div>
+  );
+}
+
 /** What can't be changed here, and where it can. */
-function Fixed({ step, j, airline }: { step: Step; j: Journey; airline: Airline }) {
+function Fixed({ step, j, airline, game }: { step: Step; j: Journey; airline: Airline; game: GameState }) {
   const { t } = useTranslation();
   const link = (route: Parameters<typeof hrefFor>[0], query: Record<string, string> | undefined, label: string) => (
     <a className="button button--small" href={hrefFor(route, query)}>
@@ -221,6 +245,7 @@ function Fixed({ step, j, airline }: { step: Step; j: Journey; airline: Airline 
         {(j.hardware?.kinds ?? 0) > 1 ? t('products.fixed.screens', { count: j.hardware!.kinds }) : t('products.fixed.screen')} {link('product', { tab: 'wifi', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.changeWifi'))} {link('product', { tab: 'wifi' }, t('product.tab.wifi'))}
       </p>
     );
+  if (step.id === 'crew') return <CrewWords airline={airline} game={game} step={step} link={link('product', { tab: 'crew' }, t('product.tab.crew'))} />;
   if (step.id === 'food')
     return (
       <p className="toolbar-row">
@@ -256,7 +281,7 @@ function ChoiceEditor({ game, airline, view, choice, j, paint, small, money, onP
       live = false;
     };
   }, [airline.id, view.id, key, choice.now, choice.locked, values, week]);
-  const title = part.part === 'meal' ? t('products.mealFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'drinks' ? t('dining.drinksFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'menu' || part.part === 'style' ? t(`dining.title.${part.part}`) : part.part === 'kit' ? t('products.step.sleep') : part.part === 'ground' ? t(`ground.name.${part.extra}`) : t(`sales.name.${part.extra}`);
+  const title = part.part === 'meal' ? t('products.mealFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'drinks' ? t('dining.drinksFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'menu' || part.part === 'style' ? t(`dining.title.${part.part}`) : part.part === 'crew' ? t('crewsvc.careTitle') : part.part === 'kit' ? t('products.step.sleep') : part.part === 'ground' ? t(`ground.name.${part.extra}`) : t(`sales.name.${part.extra}`);
   const picture = (value: string, label: string) =>
     part.part === 'meal' ? (
       <MealPicture level={value as MealLevel} first={view.cls === 'F'} paint={paint} label={label} />
@@ -266,6 +291,8 @@ function ChoiceEditor({ game, airline, view, choice, j, paint, small, money, onP
       <MenuPicture level={value as MenuLevel} paint={paint} label={label} />
     ) : part.part === 'style' ? (
       <ServicePicture style={value as ServiceStyle} paint={paint} label={label} />
+    ) : part.part === 'crew' ? (
+      <CrewPicture level={value as CareLevel} design={airline.uniform} paint={paint} label={label} />
     ) : part.part === 'kit' ? (
       <KitPicture level={value as KitLevel} paint={paint} label={label} />
     ) : part.part === 'ground' ? (

@@ -4,7 +4,6 @@
 import { DivergingBars } from '../charts/Bars';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { stationsOf } from '../../engine/bases';
 import { brandDrags } from '../../engine/product';
 import type { Airline, GameState } from '../../engine/state';
 import { formatMoney, formatNumber } from '../../i18n/format';
@@ -14,17 +13,17 @@ import { Segmented } from '../components/Segmented';
 import { LayoutsTab } from '../fleet/Layouts';
 import { FleetScreens } from '../fleet/Onboard';
 import { ReputationPanel } from '../game/ReputationPanel';
-import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
-import { LoungePanel } from '../network/HubView';
 import { Catering } from '../product/Catering';
+import { CrewTab } from '../product/CrewTab';
 import { Look } from '../product/Look';
+import { Lounges } from '../product/Lounges';
 import { ProductList } from '../product/ProductList';
 import { Programmes } from '../product/Programmes';
 
-type Tab = 'products' | 'catering' | 'cabins' | 'look' | 'wifi' | 'lounges' | 'brand';
-const TABS: readonly Tab[] = ['products', 'catering', 'cabins', 'look', 'wifi', 'lounges', 'brand'];
+type Tab = 'products' | 'crew' | 'catering' | 'cabins' | 'look' | 'wifi' | 'lounges' | 'brand';
+const TABS: readonly Tab[] = ['products', 'crew', 'catering', 'cabins', 'look', 'wifi', 'lounges', 'brand'];
 /** Links from before the products. */
 const OLD: Record<string, Tab> = { overview: 'products', onboard: 'products', routes: 'products', ground: 'lounges' };
 
@@ -57,6 +56,8 @@ export function ProductScreen() {
       <Segmented<Tab> label={t('nav.product')} value={tab} options={TABS.map((v) => ({ value: v, label: t(`product.tab.${v}`) }))} onChange={(v) => (window.location.hash = hrefFor('product', { tab: v }).replace(/^#/, ''))} />
       {tab === 'products' ? (
         <ProductList game={game} airline={airline} />
+      ) : tab === 'crew' ? (
+        <CrewTab game={game} airline={airline} />
       ) : tab === 'catering' ? (
         <Catering game={game} airline={airline} />
       ) : tab === 'look' ? (
@@ -77,17 +78,6 @@ export function ProductScreen() {
         <Brand game={game} airline={airline} />
       )}
     </div>
-  );
-}
-
-function Lounges({ game, airline }: { game: GameState; airline: Airline }) {
-  const { t } = useTranslation();
-  const world = useEngineWorld();
-  return (
-    <>
-      <p className="small muted">{t('product.loungesIntro')}</p>
-      {world && stationsOf(airline).map((id) => <LoungePanel key={id} game={game} world={world} airline={airline} airportId={id} />)}
-    </>
   );
 }
 

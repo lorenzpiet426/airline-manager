@@ -30,6 +30,9 @@ import { SUMMER_LEASE_RENT } from '../data/winter';
 import { changeCabinProgramme, startCabinProgramme, unapprovedSeats, wifiNeedsProgramme, type CabinProgrammeError, type ProgrammeDraft } from './cabinProgramme';
 import { setCabinLook, type LookError } from './cabinLook';
 import { signCaterer, type CateringError } from './catering';
+import { orderUniform, setTraining, type CrewServiceError } from './crewService';
+import type { TrainingLevel, UniformDesign } from '../data/crewService';
+import type { LoungeFeature } from '../data/lounges';
 import { adoptCabin, layoutOnDelivery, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
@@ -57,7 +60,7 @@ import { acceptDemand, answerProposal, callMediation, ensureLabour, offerWage, t
 import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, trainCrew, type CrewError } from './crews';
 import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
-import { buildLounge, closeLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
+import { buildLounge, closeLounge, rebuildLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
 import { acquireSlots, buySlots, ensureSlots, grantHistoricSlots, requestSlots, slotNeeds, type SlotShortfall } from './slots';
 import { takeOver, type TakeoverError } from './takeover';
 import { defaultLivery, repaint, setLivery, type LiveryError, type RepaintError } from './livery';
@@ -330,7 +333,24 @@ export interface BuildLounge {
   type: 'BuildLounge';
   airlineId: string;
   /** At the hub (default) or a base. */
-  payload: { seats: number; quality: LoungeQuality; airportId?: string };
+  payload: { seats: number; quality: LoungeQuality; airportId?: string; features?: LoungeFeature[] };
+}
+/** Another size or standard, other rooms, or just renewed (2026-12-26): closed for some months. */
+export interface RebuildLounge {
+  type: 'RebuildLounge';
+  airlineId: string;
+  payload: { airportId: string; seats: number; quality: LoungeQuality; features: LoungeFeature[] };
+}
+/** Service training of the cabin crews, and a new uniform (2026-12-26). */
+export interface SetCrewTraining {
+  type: 'SetCrewTraining';
+  airlineId: string;
+  payload: { level: TrainingLevel };
+}
+export interface OrderUniform {
+  type: 'OrderUniform';
+  airlineId: string;
+  payload: UniformDesign & { tested: boolean };
 }
 export interface CloseLounge {
   type: 'CloseLounge';
@@ -880,7 +900,7 @@ export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: stri
 export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
 export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
 
-export type Command = SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -968,7 +988,9 @@ export type CommandError =
   | 'noGate'
   | 'gatesUnavailable'
   | 'gatesNeeded'
+  | CrewServiceError
   | 'loungeInvalid'
+  | 'loungeClosed'
   | 'loungeExists'
   | 'loungeUnknown'
   | 'originNotBase'
@@ -1813,7 +1835,21 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'BuildLounge': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
-      const error = buildLounge(state, world, command.airlineId, command.payload.seats, command.payload.quality, command.payload.airportId);
+      const error = buildLounge(state, world, command.airlineId, command.payload.seats, command.payload.quality, command.payload.airportId, command.payload.features);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'RebuildLounge': {
+      if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
+      const { airportId, ...plan } = command.payload;
+      const error = rebuildLounge(state, world, command.airlineId, airportId, plan);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetCrewTraining': {
+      const error = setTraining(state, command.airlineId, command.payload.level);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'OrderUniform': {
+      const error = orderUniform(state, command.airlineId, command.payload);
       return error ? fail(error) : { ok: true };
     }
     case 'CloseLounge': {

@@ -69,6 +69,8 @@ import { agreementKey, groupMood, groupPay } from './unions';
 import { recruitingFactor } from './managers';
 import { crisisCrewSaving, crisisFreeze } from './crisis';
 import type { EngineWorld } from './world';
+import { careChange, careOf, usualCrew, type Care } from './crewService';
+import { bandOf } from '../data/onboard';
 
 const WEEK = 7 * MINUTES_PER_DAY;
 /** Planned above the need for people leaving while new ones are hired and trained (a few months of turnover). */
@@ -77,11 +79,11 @@ const planned = (n: number) => (n > 0 ? Math.ceil(n * (1 + PLANNING_BUFFER)) : 0
 const EU261_FROM_DAY = '2005-02-17';
 
 /** Cabin crew on one flight (EU: one per 50 seats; long-haul service and premium cabins need more). */
-export function cabinCrewPerFlight(type: AircraftType, seats: number, cabin?: Parameters<typeof premiumCrew>[1]): number {
-  const wide = type.category === 'widebody';
+export function cabinCrewPerFlight(type: AircraftType, seats: number, cabin?: Parameters<typeof premiumCrew>[1], care?: Care): number {
   // Freighters (Phase 11.5b) fly with pilots only.
   if (type.payloadT !== undefined) return 0;
-  return Math.max(1, Math.ceil(seats / (wide ? 35 : 50))) + (cabin ? premiumCrew(type, cabin) : 0);
+  // More or fewer look after the guests where a product says so (2026-12-26).
+  return usualCrew(type, seats, cabin) + (care && cabin ? careChange(type, cabin, care).crew : 0);
 }
 
 export interface PilotNeed {
@@ -106,8 +108,13 @@ const IDLE_PLAN_UTILISATION = 0.75;
  * With `ahead` (planning): also aircraft arriving within PLAN_AHEAD_DAYS, and aircraft without flights yet at a typical
  * utilisation, so crews can be hired and trained before the aircraft flies.
  */
-export function crewNeeds(state: GameState, airlineId: string, world: EngineWorld, ahead = false, idle: boolean | { until: SimTime } = ahead, plansUntil?: SimTime): Map<string, StationNeed> {
+export function crewNeeds(state: GameState, airlineId: string, world: EngineWorld, ahead = false, idle: boolean | { until: SimTime } = ahead, plansUntil?: SimTime, extras = true): Map<string, StationNeed> {
   const airline = state.airlines[airlineId];
+  // Extra crew for the service (2026-12-26) are hired like everybody else, but no flight waits for them (`extras` false).
+  const care = (route: Pick<Route, 'products' | 'distanceKm'>): Care | undefined => {
+    const c = careOf(airline, route, bandOf(route.distanceKm) === 'long');
+    return c && !extras ? (cls) => (c(cls) === 'more' ? 'usual' : c(cls)) : c;
+  };
   const needs = new Map<string, StationNeed>();
   if (!airline) return needs;
   const hours = new Map<string, { capt: number; fo: number; cabin: number; long: boolean }>();
@@ -135,7 +142,7 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
       const captains = Math.floor(p / 2);
       h.capt += (block / 60) * captains * days;
       h.fo += (block / 60) * (p - captains) * days;
-      h.cabin += (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
+      h.cabin += (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin, care(route)) * days;
     }
     if (type.category === 'widebody') h.long = true;
   }
@@ -185,7 +192,7 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
             const captains = Math.floor(pilots / 2);
             h.capt += sign * (block / 60) * captains * days;
             h.fo += sign * (block / 60) * (pilots - captains) * days;
-            h.cabin += sign * (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin) * days;
+            h.cabin += sign * (block / 60) * cabinCrewPerFlight(type, aircraft.seats, aircraft.cabin, care(route)) * days;
           }
         };
         for (const spec of r.flights) count(spec, 1);
@@ -335,7 +342,7 @@ export function crewShortages(state: GameState, world: EngineWorld, airlineId: s
   const airline = state.airlines[airlineId];
   const result = new Map<string, number>();
   if (!airline?.crew) return result;
-  for (const [station, need] of crewNeeds(state, airlineId, world)) {
+  for (const [station, need] of crewNeeds(state, airlineId, world, false, false, undefined, false)) {
     const s = airline.crew.stations[station] ?? emptyStation();
     // The needs include the reserve for sickness and leave (CREW_RESERVE); a station short by no more than that flies
     // its timetable with less slack, as real reserve crews do (2026-12-20: Austrian cancelled flights for weeks at 94 %).
@@ -404,16 +411,26 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
   const captains = Math.floor(p / 2);
   const hours = crewHoursFactor(airline);
   const reserve = 1 + reserveOf(airline);
+  const care = careOf(airline, null, blockMin > 330);
   const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
   const wages = wageFactor(world, country);
   const pilotYear = captains * yearlyPayUsd('captain', long) + (p - captains) * yearlyPayUsd('firstOfficer', long);
   const pilots = ((pilotYear * groupPay(world, airline, station, 'pilots')) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * reserve;
-  const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * hours)) * reserve;
+  const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin, care) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * hours)) * reserve;
   // Training of new pilots (paid weeks and the rating) and cabin crew, per block hour over three years of flying.
   const pilotTraining = hiring ? ((p * reserve) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * (((pilotYear / p) * (HIRE_WEEKS + TYPE_RATING_WEEKS)) / 52 + TYPE_RATING_USD) / TRAINING_YEARS : 0;
-  const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin) * reserve) / (CABIN_HOURS_YEAR * hours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
+  const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin, care) * reserve) / (CABIN_HOURS_YEAR * hours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
   return (pilots + cabinCrew + pilotTraining + cabinTraining) * wages;
 }
+
+/** What a cabin crew member's year costs at the hub, and an hour of their flying with the reserve (USD, 2025 level). */
+export function cabinYearUsd(world: EngineWorld, airline: Airline): number {
+  return yearlyPayUsd('cabin', false) * groupPay(world, airline, airline.hubId, 'cabin') * wageFactor(world, world.airportById.get(airline.hubId)?.country ?? 'AT');
+}
+export const cabinHourUsd = (world: EngineWorld, airline: Airline): number => (cabinYearUsd(world, airline) * (1 + reserveOf(airline))) / (CABIN_HOURS_YEAR * crewHoursFactor(airline));
+/** Cabin crew the timetable needs at all stations, with or without the extra ones for the service. */
+export const cabinNeeded = (state: GameState, world: EngineWorld, airlineId: string, extras: boolean): number =>
+  [...crewNeeds(state, airlineId, world, false, false, undefined, extras).values()].reduce((n, x) => n + x.cabin, 0);
 
 /** Salaries of all crews per day (USD; × the cost level of the year by the caller), incl. those still in training. */
 export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: Airline): number {
@@ -568,7 +585,7 @@ export function bookAgency(state: GameState, gaps: ReturnType<typeof crewGaps>, 
 /** Contract crews no longer needed go back to the agency (no severance): own staff took their place. */
 function endContracts(state: GameState, world: EngineWorld, airlineId: string): void {
   const airline = state.airlines[airlineId]!;
-  const needs = crewNeeds(state, airlineId, world, true);
+  const needs = crewNeeds(state, airlineId, world, true, true, undefined, false);
   for (const [station, st] of Object.entries(airline.crew?.stations ?? {})) {
     const c = st.contract;
     if (!c) continue;
@@ -761,7 +778,7 @@ export function crewShortfall(state: GameState, world: EngineWorld, airlineId: s
   let pilots = 0;
   let cabin = 0;
   if (!airline?.crew) return { pilots, cabin };
-  for (const [station, need] of crewNeeds(state, airlineId, world, true)) {
+  for (const [station, need] of crewNeeds(state, airlineId, world, true, true, undefined, false)) {
     const s = airline.crew.stations[station] ?? emptyStation();
     const coming = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family).reduce((n, b) => n + b.count, 0);
     cabin += Math.max(0, planned(need.cabin) - s.cabin - coming('cabin', null));
@@ -785,7 +802,7 @@ export function crewGaps(state: GameState, world: EngineWorld, airlineId: string
   if (!airline?.crew) return out;
   // With `arriving`: also aircraft arriving within `within` (and in service with a plan of routes waiting for crews), at a
   // typical week, so contract crews are there on the first day instead of two weeks later (2026-12-20).
-  for (const [station, need] of crewNeeds(state, airlineId, world, true, arriving ? { until: state.time + within } : false, state.time + within)) {
+  for (const [station, need] of crewNeeds(state, airlineId, world, true, arriving ? { until: state.time + within } : false, state.time + within, false)) {
     const s = airline.crew?.stations[station] ?? emptyStation();
     const soon = (role: CrewRole, family: string | null) => s.pipeline.filter((b) => b.role === role && b.family === family && b.readyAt <= state.time + within).reduce((n, b) => n + b.count, 0);
     const gap = { pilots: new Map<string, { captains: number; firstOfficers: number; share?: number }>(), cabin: Math.max(0, Math.ceil(need.cabin) - s.cabin - soon('cabin', null)) };

@@ -14,6 +14,10 @@ import { expectedScore, haul as haulOf, seatKey, sectionScore } from './cabins';
 import { setupOf } from './businessModel';
 import { below, extraAvailable, extraValue, diningValue, groundValue, hardwareOf, hotMeal, hwPoints, onboardOf, typicalExtra, typicalGround, typicalHardware, typicalDrinks, typicalKit, typicalMeal, typicalStyle, withProducts, type OnboardContext, type ProductKind } from './onboard';
 import { lookDelta } from './cabinLook';
+import { careChange, crewWidePoints } from './crewService';
+import { cabinHourUsd } from './crews';
+import { groundContext, PARTNER_LOUNGE_EXPERIENCE } from './hub';
+import { CARE_LEVELS, CARE_SEATS, carePoints } from '../data/crewService';
 import { competitorsOn } from './economics';
 import { pairsOfRoute } from './schedule';
 import type { Airline, CabinClass, GameState, NamedProduct, Route, SeatProduct } from './state';
@@ -77,12 +81,13 @@ export function productsOf(state: GameState, airline: Airline): ProductView[] {
 
 // ─── The passenger's journey ────────────────────────────────────────────────────
 
-export type StepId = 'transfer' | 'bags' | 'security' | 'lounge' | 'boarding' | 'seat' | 'food' | 'screen' | 'sleep' | 'shopping';
+export type StepId = 'transfer' | 'bags' | 'security' | 'lounge' | 'boarding' | 'seat' | 'crew' | 'food' | 'screen' | 'sleep' | 'shopping';
 /** What a choice changes. */
 export type Part =
   | { part: 'meal'; band: Band }
   | DiningPart
   | { part: 'kit' }
+  | { part: 'crew' }
   | { part: 'ground'; extra: GroundExtra }
   | { part: 'extra'; extra: SaleExtra };
 
@@ -295,6 +300,37 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
       options: KIT_LEVELS.map((k) => ({ value: k, costUsd: KIT_COST_USD[cls as 'J' | 'F'][k] * lv, revenueUsd: 0, points: below((KIT_LEVELS.indexOf(k) - KIT_LEVELS.indexOf(typical)) * POINTS.kit(t)) })),
     };
   };
+  // How many cabin crew look after this class (2026-12-26): their hours on an average flight, shared by the guests.
+  const km = total ? v.routes.reduce((n, r) => n + weight(r) * r.distanceKm, 0) / total : v.scope === 'long' ? 7000 : 1200;
+  const crewHour = cabinHourUsd(world, airline) * (km / 800 + 0.6) * lv;
+  // Where the law lets no fewer fly, there is nothing to save (and nothing guests would miss).
+  let room = 0;
+  let flights = 0;
+  for (const r of v.routes)
+    for (const p of pairsOfRoute(state, r.id)) {
+      const a = state.aircraft[p.aircraftId];
+      if (!a) continue;
+      flights++;
+      room += careChange(getAircraftType(a.typeId), a.cabin, (c) => (c === cls ? 'lean' : ctx.crew(c, bandOf(r.distanceKm)))).room;
+    }
+  room = flights ? room / flights : 1;
+  const careOptions = CARE_LEVELS.filter((c) => c !== 'lean' || room > 0.1 || ctx.crew(cls, main) === 'lean');
+  const care: Choice = {
+    part: { part: 'crew' },
+    now: ctx.crew(cls, main),
+    typical: 'usual',
+    ...(rival && { rival: 'usual' }),
+    options: careOptions.map((c) => ({ value: c, costUsd: c === 'usual' ? 0 : ((c === 'more' ? 1 : -room) * crewHour) / CARE_SEATS[c][cls] / 0.8, revenueUsd: 0, points: below(carePoints(c, cls, t) * (c === 'lean' ? room : 1)) })),
+  };
+  const wide = crewWidePoints(ctx.crewWide, cls, t);
+  const crewExtra = below(wide.training) + below(wide.mood) + below(wide.uniform) - (care.now === 'more' ? (1 - ctx.crewWide.staffed) * carePoints('more', cls, t) : 0);
+  // Own and partners' lounges at both ends, by passengers (a contract lounge is what guests expect).
+  let loungePts = 0;
+  if (premium && total) {
+    const g = groundContext(state, world, airline.id);
+    const at = (id: string) => g?.lounges?.get(id)?.experience ?? (g?.partnerLounges?.has(id) ? PARTNER_LOUNGE_EXPERIENCE : 0);
+    loungePts = v.routes.reduce((n, r) => n + (weight(r) * (at(r.originId) + at(r.destinationId))) / 2, 0) / total;
+  }
   const step = (id: StepId, choices: (Choice | null)[], extraPoints = 0): Step | null => {
     const list = choices.filter((c): c is Choice => !!c);
     if (!list.length && !['bags', 'seat', 'screen', 'lounge'].includes(id)) return null;
@@ -308,9 +344,10 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
     step('transfer', [ground('chauffeur')]),
     step('bags', []),
     step('security', [ground('fastTrack')]),
-    step('lounge', [ground('lounge')]),
+    step('lounge', [ground('lounge')], loungePts),
     step('boarding', [ground('priority')]),
     step('seat', [sale('legroom'), sale('emptyMiddle')], mean(seats) + (trips ? look / trips : 0)),
+    step('crew', [care], crewExtra),
     step('food', [...bands.map(meal), ...bands.map(drinks), menu(), style(), sale('preorder')], mealIn(main) === 'bob' ? 0 : premium ? ctx.kitchen.premium : ctx.kitchen.other),
     step('screen', [sale('wifiPlans')], mean(hws)),
     step('sleep', [kit()]),
@@ -345,6 +382,8 @@ const valid = (cls: CabinClass, part: Part, value: string | null, seatsPaid: boo
       return (menuLevels(cls) as readonly string[]).includes(value);
     case 'style':
       return (cls === 'J' || cls === 'F') && (SERVICE_STYLES as readonly string[]).includes(value);
+    case 'crew':
+      return (CARE_LEVELS as readonly string[]).includes(value);
     case 'kit':
       return (cls === 'J' || cls === 'F') && (KIT_LEVELS as readonly string[]).includes(value);
     case 'ground':
@@ -369,7 +408,7 @@ export function setProductPart(state: GameState, airlineId: string, p: { product
     else o[key] = p.value;
   };
   if (own) {
-    if (p.part.part === 'kit') put(own as unknown as Record<string, unknown>, 'kit');
+    if (p.part.part === 'kit' || p.part.part === 'crew') put(own as unknown as Record<string, unknown>, p.part.part);
     else if (p.part.part === 'meal') put((own.meals ??= {}), p.part.band);
     else if (p.part.part === 'drinks') put((own.drinks ??= {}), p.part.band);
     else if (p.part.part === 'menu' || p.part.part === 'style') put(own as unknown as Record<string, unknown>, p.part.part);
@@ -383,6 +422,7 @@ export function setProductPart(state: GameState, airlineId: string, p: { product
   else if (p.part.part === 'drinks') put(((s.drinks ??= {})[cls] ??= {}), p.part.band);
   else if (p.part.part === 'menu') put(((s.menu ??= {})[cls] ??= {}), std!.scope);
   else if (p.part.part === 'style') put((s.style ??= {}), cls);
+  else if (p.part.part === 'crew') put(((s.crew ??= {})[cls] ??= {}), std!.scope);
   else {
     // Ground and onboard extras: near and long flights can differ. The other scope keeps what it has.
     const key = p.part.part === 'ground' ? 'ground' : 'extras';

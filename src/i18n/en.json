@@ -546,7 +546,11 @@
     "catererStarts": "{{caterer}} now cooks for your flights (contract until {{until}}). The first weeks may go less smoothly.",
     "catererEnding": "The catering contract with {{caterer}} ends on {{until}}: time to ask for offers (Product → Catering).",
     "lookDone_one": "{{count}} aircraft has your new cabin look.",
-    "lookDone_other": "All {{count}} aircraft have your new cabin look."
+    "lookDone_other": "All {{count}} aircraft have your new cabin look.",
+    "uniformOrdered": "New uniform ordered. First day in it: {{date}}.",
+    "uniformLaunched": "First day in the new uniform for {{people}} people.",
+    "uniformTrouble": "The new uniform makes trouble: many of your {{people}} people get rashes or it doesn't fit. Part of it is made again, and the crews are angry.",
+    "loungeRebuild": "Your lounge at {{airport}} is being rebuilt and opens again on {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -999,7 +1003,9 @@
     "noAircraft": "You have no aircraft of this type in service.",
     "allLeaving": "All these aircraft leave within a year of the start (lease ends or they are replaced): new seats would not pay. Choose single aircraft if you want it anyway.",
     "catererUnavailable": "This caterer doesn't cook at your hub.",
-    "contractSigned": "The next catering contract is already signed."
+    "contractSigned": "The next catering contract is already signed.",
+    "uniformRunning": "A new uniform is already on its way.",
+    "loungeClosed": "This lounge isn't open yet."
   },
   "fleet": {
     "title": "Fleet",
@@ -1847,7 +1853,7 @@
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
       "hr": "Negotiates with the unions and looks after pay, contracts and numbers of staff. A good head finds more recruits and guesses better where a union will sign.",
       "operations": "Runs the day: decides each morning which aircraft flies each line (tail assignment: hours evened out, A-checks overnight, spares and free aircraft covering checks and failures), swaps in a free aircraft when one runs late, gives a cheap line's aircraft to a valuable one, and wet-leases cover within your rules. Always acts at once. Each month also checks the gates at the hub and bases: more contact gates where many flights board by bus, or giving back gates no longer needed. Also keeps spare aircraft for larger fleets, gives flights that are always late more time on the ground.",
-      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly. Plans the cabin before an aircraft is ordered, so it arrives ready.",
+      "product": "Every month: per aircraft type, proposes standard cabin layouts (the cabins that earn most on the routes the type flies, with the network's timetable and the fares) and refits of non-standard aircraft — with the next C- or D-check when it is due within about a year (no extra days out of service), else now. Also onboard: Wi-Fi and entertainment every four months, meals and kits in the other months. Each quarter also looks at own lounges where enough business and first class passengers fly. Plans the cabin before an aircraft is ordered, so it arrives ready. Also looks at the cabin crews: each quarter how many per class, once a year their service training and the uniform.",
       "cargo": "Sells the freight space in the holds of your passenger flights to forwarders, instead of a general sales agent (GSA) that takes a commission. Every month looks at the routes with the most space and proposes freight rates; finds work for idle freighters, proposes closing freighter routes that keep losing, bids for integrators' freighter wet leases (ACMI) and crew contracts (CMI), and each quarter weighs another freighter (lease or converting an idle passenger aircraft). Without a head, the agent sends a monthly report.",
       "finance": "Looks after the money like an airline's treasury. Every month: below 3 months of costs in the bank proposes borrowing (bank loan, aircraft finance, a bond for big airlines, or selling an aircraft and leasing it back), with plenty of cash proposes repaying the dearest loans, offers a hedging ladder for fuel and dollars if there is none, buys EU emission permits ahead when they are expected to get dearer, and after a profitable year proposes a dividend. Writes a monthly cost report and says when the airline is ready for the stock market.",
       "flightops": "Led by the [[chiefPilot|chief pilot]]: plans the crews (hiring, upgrades, type ratings, standby) and how the aircraft are flown.",
@@ -2010,7 +2016,7 @@
       },
       "gatesReturn": "Give back {{contact}} contact gates and {{remote}} remote stands at {{airport}}: the timetable needs at most {{peak}} at once.",
       "gatesMore": "Rent {{n}} more contact gates at {{airport}} (as many remote stands fewer): {{remoteFlights}} of {{flights}} flights a week board by bus now.",
-      "buildLounge": "Build an own {{qualityName}} lounge at {{airport}} with {{seats}} seats ({{premium}} business and first class passengers a week); opens in 6 months.",
+      "buildLounge": "Build an own lounge at {{airport}}: {{qualityName}}, {{seats}} seats{{rooms}} ({{premium}} business and first class guests a week); opens in {{months}} months.",
       "requestSlots": "Ask for {{count}} more slots at {{airport}} for next season, at the hours of {{route}} ({{lf}} % full), to add flights.",
       "startLoyalty": "Start an own frequent-flyer programme, \"{{name}}\": about {{share}} % of passengers would join once it has grown.",
       "applyAlliance": "Apply to join {{alliance}}{{sponsorText}}: partners' feed, sales and frequent flyers; joining takes about a year.",
@@ -2062,7 +2068,11 @@
       "catererFirst_one": "Hand the catering to {{caterer}} for {{count}} year",
       "catererFirst_other": "Hand the catering to {{caterer}} for {{count}} years",
       "cabinLook_one": "New cabin look for {{count}} aircraft: {{cover}}, {{light}}",
-      "cabinLook_other": "New cabin look for {{count}} aircraft: {{cover}}, {{light}}"
+      "cabinLook_other": "New cabin look for {{count}} aircraft: {{cover}}, {{light}}",
+      "crewCare": "{{product}}, cabin crew: {{from}} → {{to}}",
+      "crewTraining": "Service training: {{from}} → {{to}}",
+      "newUniform": "A new uniform for {{people}} people ({{tier}}), tested by crews first",
+      "renewLounge": "Rebuild the lounge at {{airport}}: {{qualityName}}, {{seats}} seats{{rooms}} ({{premium}} business and first class guests a week); closed for {{months}} months."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2193,7 +2203,8 @@
       "stillParked": "Aircraft still parked",
       "flownOn": "Routes flying it",
       "cateringYearUsd": "Meals a year",
-      "pricePct": "Price against local caterers (%)"
+      "pricePct": "Price against local caterers (%)",
+      "clothesUsd": "Clothes, on the first day"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -2271,7 +2282,7 @@
         "charter": "Comes to you: bids worth more than the limit a year.",
         "cargo": "Comes to you: leasing or converting freighters, opening or closing freighter routes.",
         "fleet": "Comes to you: leasing, buying, ordering, selling or returning aircraft, extending leases, winter plans.",
-        "product": "Comes to you: lounges, refits now and changes worth more than the limit.",
+        "product": "Comes to you: lounges, crew numbers, uniforms, caterers, refits now and changes worth more than the limit.",
         "maintenance": "Comes to you: building a hangar.",
         "operations": "Comes to you: nothing; ops control decides on the day.",
         "hr": "Comes to you: wage offers to the unions.",
@@ -6054,7 +6065,7 @@
       },
       "product": {
         "what": "What passengers buy from you, as named products like at real airlines (\"Long-haul Business\"): seat, food, screens, lounge, boarding and extras, step by step.",
-        "read": "Each card is a product. The number is its rating: 60 is what passengers expect from your kind of airline. Open it to walk through the journey: ▲ and ▼ show steps that are better or worse than expected, with the cost per guest and what the closest rival's kind of airline offers. New seats and Wi-Fi come in a [[cabinProgramme]] (Cabins, Wi-Fi and screens): one to four years, one aircraft after the other. Who cooks is on the Catering tab, colours, covers and light on Cabin look.",
+        "read": "Each card is a product. The number is its rating: 60 is what passengers expect from your kind of airline. Open it to walk through the journey: ▲ and ▼ show steps that are better or worse than expected, with the cost per guest and what the closest rival's kind of airline offers. New seats and Wi-Fi come in a [[cabinProgramme]] (Cabins, Wi-Fi and screens): one to four years, one aircraft after the other. Who cooks is on the Catering tab, colours, covers and light on Cabin look. How the crews are trained and dressed is on the Crew tab.",
         "good": "Business and long-haul products at 60 or more, and every step that costs money noticed by the guests who pay for it.",
         "next": "Tap a step and compare the pictures: each choice shows its cost and roughly what it earns a week. For a few special routes, make a variant with its own name."
       },
@@ -6797,6 +6808,7 @@
   "product": {
     "tab": {
       "products": "Products",
+      "crew": "Crew",
       "cabins": "Cabins",
       "wifi": "Wi-Fi and screens",
       "lounges": "Lounges",
@@ -7172,7 +7184,8 @@
       "ground": "Lounges and ground services",
       "types": "Aircraft encyclopedia",
       "catering": "Catering",
-      "look": "Cabin look"
+      "look": "Cabin look",
+      "crewsvc": "Crew service and uniform"
     },
     "words": {
       "ops": "home dashboard overview to-do operations control",
@@ -7225,7 +7238,8 @@
       "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings forecast guidance outlook profit warning rivals compare",
       "seasonPlan": "season plan summer winter timetable slot request tickets on sale",
       "catering": "caterer food meals kitchen drinks menu chef",
-      "look": "cabin look colours seat covers leather fabric light mood lighting"
+      "look": "cabin look colours seat covers leather fabric light mood lighting",
+      "crewsvc": "cabin crew service training uniform flight attendant hospitality designer"
     }
   },
   "report": {
@@ -8157,7 +8171,10 @@
       "newSeats": "New seats: cabins getting old, and whether better ones would pay",
       "dining": "Drinks, menus and service, a few products a month",
       "caterer": "The caterer: offers before the contract ends",
-      "look": "Seat covers and light: whether a new look would pay"
+      "look": "Seat covers and light: whether a new look would pay",
+      "care": "Cabin crew per class: a product or two, whether more or fewer would pay",
+      "training": "Service training for the crews",
+      "uniform": "The uniform: once it is nine years old"
     }
   },
   "agenda": {
@@ -8450,7 +8467,8 @@
       "food": "Food and drink",
       "screen": "Screen and Wi-Fi",
       "sleep": "Kit and bedding",
-      "shopping": "Shopping on board"
+      "shopping": "Shopping on board",
+      "crew": "Cabin crew"
     },
     "bags": {
       "paid": "Bags for a fee",
@@ -8717,5 +8735,132 @@
     "progress": "{{done}} of {{total}} aircraft have it; the others follow at night, without days out of service.",
     "finished": "All aircraft have your look. New ones get it soon after they arrive.",
     "fleet": "In the fleet now"
+  },
+  "crewsvc": {
+    "title": "Your cabin crews",
+    "intro": "To guests, the crew is the airline. How many look after them you choose in each product; training, mood and the uniform belong to all of them.",
+    "people": "Cabin crew",
+    "moodTitle": "Their mood",
+    "mood": {
+      "good": "happy: guests feel it",
+      "fine": "all right",
+      "bad": "unhappy: guests feel it too"
+    },
+    "extra": "Extra crew for better care",
+    "extraValue": "{{pct}} % are there; HR hires the rest",
+    "howMany": "How many per class (Products → Cabin crew)",
+    "trainingTitle": "Service training",
+    "training": {
+      "basic": "Only the basics",
+      "usual": "Usual training",
+      "hospitality": "Hospitality training"
+    },
+    "trainingHint": {
+      "basic": "Safety courses only, as the law asks. Cheaper, but service gets sloppy within a year.",
+      "usual": "Safety, plus a refresher in service now and then, as at most airlines.",
+      "hospitality": "Two to three extra days a year with chefs, sommeliers and hotel trainers, as at Emirates or Singapore Airlines."
+    },
+    "noCost": "no extra cost",
+    "costYear": "{{amount}} a year",
+    "trainingNote": "It takes about a year until all crews have been through a new programme; effects are for the full programme.",
+    "trainingRuns": "About {{pct}} % of the effect is there. It takes a year until all crews have been through it.",
+    "uniformTitle": "Uniform",
+    "uniformPicture": "Uniform: {{style}}, {{colour}}",
+    "worn": "Worn now: {{style}}, since {{date}}.",
+    "wornUnknown": "Your crews wear the uniform the airline had when you came.",
+    "comingTested": "The new uniform is being designed and tried on in daily work. First day in it: {{date}}.",
+    "coming": "The new uniform is being designed and sewn. First day in it: {{date}}.",
+    "clothes": "Clothes, paid that day",
+    "styleTitle": "Style",
+    "style": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "heritage": "From home",
+      "casual": "Casual"
+    },
+    "styleHint": {
+      "classic": "Hat, scarf and brass buttons, like in the golden years. A matter of taste.",
+      "modern": "Slim cuts and a coloured belt. A matter of taste.",
+      "heritage": "Borrows from your country's traditional dress. A matter of taste.",
+      "casual": "Polo shirts and sneakers: about a third cheaper and comfortable, but guests notice it less."
+    },
+    "colourTitle": "Colour",
+    "colour": {
+      "livery": "Main livery colour",
+      "accent": "Second livery colour",
+      "navy": "Navy blue"
+    },
+    "tierTitle": "Made by",
+    "tier": {
+      "ready": "From the catalogue",
+      "tailored": "Own design",
+      "designer": "Fashion designer"
+    },
+    "testTitle": "Trying it out first",
+    "test": {
+      "yes": "Some crews test it",
+      "no": "Straight to everybody"
+    },
+    "testHint": {
+      "yes": "Seven months longer: crews wear it on real flights and say what itches, tears or doesn't fit.",
+      "no": "Faster, but in about three of ten cases many can't wear it: rashes, bad fit, angry crews and clothes made twice."
+    },
+    "startCost": "Design and tests, now",
+    "clothesFor_one": "Clothes for {{count}} person, on the first day",
+    "clothesFor_other": "Clothes for {{count}} people, on the first day",
+    "launch": "First day in it",
+    "weekUniform": "Weekly result, on average over ten years",
+    "costWeek": "Its cost a week, over ten years",
+    "order": "Order this uniform",
+    "careTitle": "How many look after the guests",
+    "care": {
+      "lean": "Fewer crew",
+      "usual": "Usual crew",
+      "more": "More crew"
+    },
+    "words": "All crews: {{training}}, mood {{mood}}.",
+    "staffed": "Of the extra crew, {{pct}} % are there; HR hires the rest.",
+    "legal": "Fewer isn't possible: the law asks for one crew member per 50 seats."
+  },
+  "lounge": {
+    "intro": "Business and first class guests wait in a contract lounge, paid per visit, or in your own. You can build one at your hub, at your bases and at airports many of these guests leave from (● = yours).",
+    "where": "Airport",
+    "title": "Lounge in {{city}}",
+    "guests": "Business and first guests leaving a week",
+    "now": "Today",
+    "contract": "A contract or partner lounge",
+    "closedUntil": "closed, opens {{date}}",
+    "worn_one": "open, last renewed {{count}} year ago: looks worn",
+    "worn_other": "open, last renewed {{count}} years ago: looks worn",
+    "rated": "What guests say",
+    "picture": "{{quality}} lounge with {{rooms}}",
+    "noRooms": "no extra rooms",
+    "rooms": "What it offers",
+    "quality": {
+      "standard": "Simple",
+      "premium": "Smart",
+      "flagship": "Flagship"
+    },
+    "qualityHint": {
+      "standard": "Chairs, sofas and a small buffet.",
+      "premium": "Better sofas, a bar and hot food.",
+      "flagship": "Fine materials and a long bar, as at the biggest hubs. Very dear to build and run."
+    },
+    "feature": {
+      "dining": "Restaurant with service",
+      "showers": "Showers",
+      "rest": "Quiet room with daybeds",
+      "spa": "Spa",
+      "terrace": "Terrace",
+      "family": "Children's corner"
+    },
+    "seats": "Seats (about {{fit}} suit your guests)",
+    "guestsGive": "Guests' points when new",
+    "buildCost": "Building it",
+    "rebuildCost": "Rebuilding it",
+    "week": "Weekly result once open",
+    "buildNote": "Opens in {{months}} months.",
+    "rebuildNote": "Closed for {{months}} months; guests use a contract lounge meanwhile. Afterwards it is as new. Without changes, this renews it.",
+    "rebuild": "Rebuild"
   }
 }

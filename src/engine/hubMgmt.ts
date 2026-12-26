@@ -19,21 +19,27 @@ import { priceLevelAt } from './era';
 import {
   CONTACT_GATE_USD_YEAR,
   REMOTE_STAND_USD_YEAR,
-  LOUNGE_BUILD_USD_PER_SEAT,
-  LOUNGE_RUN_USD_PER_SEAT_YEAR,
+  LOUNGE_BUILD_MONTHS,
+  loungeCrowding,
+  loungeRunUsdYear,
+  loungeSites,
+  loungeYears,
   LOUNGE_SEATS,
   freeGates,
   gatesOf,
+  groundContext,
   hubGates,
   premiumDeparturesPerWeek,
 } from './hub';
 import { programmeValue, startProgramme } from './loyalty';
+import { LOUNGE_AGE, LOUNGE_REBUILD, type LoungeFeature } from '../data/lounges';
+import { loungeEffect } from './productEffects';
 import { gauss, noiseOf, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { connectionsValue } from './networkPlanning';
 import { outOfSeason } from './seasons';
 import { nextSeasonStart, slotNeeds, USE_IT_OR_LOSE_IT } from './slots';
-import type { Airline, GameState, Manager, Route } from './state';
-import { toDate } from './time';
+import type { Airline, GameState, LoungeQuality, Manager, Route } from './state';
+import { addMonths, toDate } from './time';
 import type { EngineWorld } from './world';
 
 const DAY = 1440;
@@ -128,39 +134,52 @@ export function gatesReview(state: GameState, world: EngineWorld, airline: Airli
 
 /** Fewer premium passengers a week than this, and a contract lounge is the sensible answer. */
 const LOUNGE_MIN_PREMIUM = 300;
+/** Away from the bases several big flights a day have to fill it. */
+const LOUNGE_AWAY_PREMIUM = 1_000;
 
+/** Rooms worth trying together; the head compares them at the size the busiest hour needs. */
+const LOUNGE_IDEAS: readonly { quality: LoungeQuality; features: LoungeFeature[] }[] = [
+  { quality: 'standard', features: ['showers'] },
+  { quality: 'premium', features: ['showers', 'rest'] },
+  { quality: 'premium', features: ['dining', 'showers', 'rest'] },
+];
+
+/** A new lounge, or rebuilding one that is worn, crowded or far too big (2026-12-26: rooms, renewal, big outstations). */
 export function loungeReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
-  const level = priceLevelAt(state.time);
-  for (const station of stationsOf(airline)) {
-    if (airline.lounges?.some((l) => l.airportId === station)) continue;
+  const shared = groundContext(state, world, airline.id)?.partnerLounges;
+  for (const station of loungeSites(state, airline)) {
+    // Away from the own bases a partner's lounge does (Austrian's guests use Swiss's in Zurich).
+    const old = airline.lounges?.find((l) => l.airportId === station);
+    if (old && old.readyAt > state.time) continue;
+    const load = old ? loungeCrowding(state, airline.id, old).load : 0;
+    if (old && loungeYears(old, state.time) < LOUNGE_AGE.freshYears + 1 && load <= 1.1) continue;
     const premium = premiumDeparturesPerWeek(state, airline.id, station);
-    if (premium < LOUNGE_MIN_PREMIUM) continue;
+    const away = !stationsOf(airline).includes(station);
+    if (premium < (away ? LOUNGE_AWAY_PREMIUM : LOUNGE_MIN_PREMIUM) || (away && !old && shared?.has(station))) continue;
     // Seats for the busiest hour (about 18 % of a day's premium passengers at once) with a quarter to spare.
     const seats = Math.min(LOUNGE_SEATS[1], Math.max(LOUNGE_SEATS[0], Math.ceil(((premium / 7) * 0.18 * 1.25) / 10) * 10));
-    const before = networkValue(state, world, airline, station);
     const ideas: ChoiceIdea[] = [];
-    for (const quality of ['standard', 'premium'] as const) {
-      const sim = copyOf(state);
-      const a = sim.airlines[airline.id]!;
-      (a.lounges ??= []).push({ airportId: station, seats, quality, readyAt: state.time, builtUsd: 0 });
-      const after = networkValue(sim, world, a, station);
-      const run = (seats * LOUNGE_RUN_USD_PER_SEAT_YEAR[quality] * level) / 52;
-      const build = seats * LOUNGE_BUILD_USD_PER_SEAT[quality] * level;
-      const value = after - before - run;
-      const est = judged(m, `lounge|${station}|${quality}|${state.time}`, value, after - before, m.specialty === 'premium');
+    for (const { quality, features } of LOUNGE_IDEAS) {
+      const plan = { seats, quality, features: [...new Set([...(old?.features ?? []), ...features])] };
+      const e = loungeEffect(state, world, airline.id, station, plan);
+      if (!e) continue;
+      const est = judged(m, `lounge|${station}|${quality}|${features.length}|${state.time}`, e.weekUsd, e.weekUsd * 0.6, m.specialty === 'premium');
       // Worth it only if it pays for itself within about ten years.
-      if (est <= 0 || build / est > 520) continue;
+      if (est <= 0 || e.costUsd / est > 520) continue;
       ideas.push({
-        kind: 'buildLounge',
+        kind: old ? 'renewLounge' : 'buildLounge',
         target: `lounge|${station}`,
-        params: { airport: world.airportById.get(station)?.iata ?? station, seats, quality, premium: Math.round(premium) },
-        command: { type: 'BuildLounge', airlineId: airline.id, payload: { seats, quality, airportId: station } },
+        params: { airport: world.airportById.get(station)?.iata ?? station, seats, quality, features: plan.features.join(','), premium: Math.round(premium), months: old ? LOUNGE_REBUILD.months : LOUNGE_BUILD_MONTHS },
+        command: old
+          ? { type: 'RebuildLounge', airlineId: airline.id, payload: { airportId: station, ...plan } }
+          : { type: 'BuildLounge', airlineId: airline.id, payload: { ...plan, airportId: station } },
         forecastUsd: Math.round(est),
-        actualUsd: Math.round(value),
-        memo: { low: Math.round(est * 0.7), high: Math.round(est * 1.3), cashNowUsd: -Math.round(build), startAt: state.time + 182 * DAY, facts: { costWeekUsd: Math.round(run), paxWeek: Math.round(premium) } },
+        actualUsd: e.weekUsd,
+        memo: { low: Math.round(est * 0.7), high: Math.round(est * 1.3), cashNowUsd: -e.costUsd, startAt: addMonths(state.time, old ? LOUNGE_REBUILD.months : LOUNGE_BUILD_MONTHS), facts: { costWeekUsd: Math.round((loungeRunUsdYear(plan) * priceLevelAt(state.time)) / 52), paxWeek: Math.round(premium) } },
       });
     }
-    proposeChoice(state, world, airline, 'product', m, ideas, true, true);
+    ideas.sort((x, y) => (y.forecastUsd ?? 0) - (x.forecastUsd ?? 0));
+    if (ideas.length) proposeChoice(state, world, airline, 'product', m, ideas, true, true);
   }
 }
 

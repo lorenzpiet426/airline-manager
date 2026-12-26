@@ -35,6 +35,7 @@ import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
 import { catererReview, diningReview, lookReview } from './diningReview';
+import { careReview, trainingReview, uniformReview } from './crewReview';
 import { arrivalCabinReview, BRAND_SETTLES, brandPointUsd, brandReview, newSeatsReview, onboardReview, productReview, weeklyPax } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
@@ -2193,6 +2194,9 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       job('dining', () => diningReview(state, world, airline, product!));
       job('caterer', () => catererReview(state, world, airline, product!));
       job('look', () => lookReview(state, world, airline, product!));
+      if (date.getUTCMonth() % 3 === 1) job('care', () => careReview(state, world, airline, product!));
+      job('training', () => trainingReview(state, world, airline, product!));
+      job('uniform', () => uniformReview(state, world, airline, product!));
     }
     if (day === 24 && cargo && certified(airline, state.time)) job('cargoRates', () => cargoReview(state, world, airline, cargo));
     // Freighters and the sales agent's report (2026-12-13).

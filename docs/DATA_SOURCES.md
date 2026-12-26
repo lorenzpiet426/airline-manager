@@ -3396,3 +3396,18 @@ Facts from the pages below (accessed 2026-12-26, no text copied); **prices, poin
 - **Light:** LED light for an A320 fitted in under six hours (aviationweek.com) and about 50 kg lighter (ledinside.com): hence fitted at night, without days out of service.
 - **Effect (Austrian, December 2028, a week):** gategroup + $65k, DO & CO − $50k; soft drinks only in long-haul economy − $97k, coloured light with leather + $35k for $5.9m of fitting; a menu from home + $8k and dining at any time about even in
   long-haul business. The usual product is close to the best one, as it should be for an established airline.
+
+## Crew service, uniforms and lounges (2026-12-26)
+
+Prices, points and speeds are **modelled**; the choices and their order of size follow these reports (facts only, no text copied):
+
+- Crew per passenger differs between airlines: Cathay 1:28 against Singapore 1:21 on the A350 (paddleyourownkanoo.com, Jan 2023); British Airways
+  tested more crew on weak routes (Mar 2023). Law: one cabin crew member per 50 seats (EASA FAQ on minimum cabin crew).
+- Service training raises satisfaction (study reported by phys.org, Jul 2017); Emirates' US$ 8 m hospitality centre (afm.aero).
+- Uniforms: Delta's collection cost about US$ 20 m for 64,000 people, took three years and had about 1,000 wear testers; American's crews complained of
+  rashes (Fox News, 2018); Delta's next one comes in 2027 (AJC, Nov 2025); Southwest's 2017 uniform was its first in 20 years (Dallas News).
+- Lounges: United's Seattle lounge about US$ 21 m, over US$ 2,900 a square foot; running costs per visit (viewfromthewing.com).
+
+What it does for the game's Austrian (Dec 2028, US$ a week, full effect): more crew in long-haul business −33k, fewer −50k; fewer in long-haul economy +5k;
+hospitality training +42k, only the basics −116k; uniform +2k (catalogue), +6k (own design), +10k (designer) after its cost. Vienna lounge, 4,500 business
+guests a week: 150 seats, simple with showers and a quiet room +101k, smart +68k, flagship about even (against today's 600-seat lounge, 19 % full).

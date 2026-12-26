@@ -13,7 +13,17 @@ import { yearOf } from './time';
 import { bandOf } from '../data/onboard';
 import { routesScore } from './product';
 import { productsOf, setProductPart, type Part } from './products';
-import type { GameState } from './state';
+import type { Airline, GameState, Lounge } from './state';
+import { getAircraftType } from '../data/aircraft';
+import { TRAINING, type TrainingLevel, type UniformDesign } from '../data/crewService';
+import { careChange, careOf, trainingPerDayUsd } from './crewService';
+import { cabinHourUsd, cabinYearUsd } from './crews';
+import { roundTripHours } from './economics';
+import { priceLevelAt } from './era';
+import { loungeBuildUsd, loungeRebuildUsd, loungeRunUsdYear, type LoungePlan } from './hub';
+import { pairsOfRoute } from './schedule';
+import { dayCount } from './timetable';
+import { conditionsOf } from './worldEvents';
 import type { EngineWorld } from './world';
 
 const ROUTES = 8;
@@ -34,16 +44,31 @@ export function productEffects(state: GameState, world: EngineWorld, airlineId: 
   const ids = busiest.map((r) => r.id);
   const copy = (): GameState => ({
     ...state,
-    airlines: { ...state.airlines, [airlineId]: { ...airline, service: structuredClone(airline.service), productBook: structuredClone(airline.productBook) } },
+    airlines: { ...state.airlines, [airlineId]: { ...airline, careStaffed: 1, service: structuredClone(airline.service), productBook: structuredClone(airline.productBook) } },
   });
   const base = routesScore(copy(), world, ids).usd;
+  // More or fewer cabin crew: their pay isn't in the routes' sums.
+  const crewUsd = (s: GameState): number => {
+    if (part.part !== 'crew') return 0;
+    const who = s.airlines[airlineId]!;
+    let hours = 0;
+    for (const r of view.routes) {
+      const care = careOf(who, s.routes[r.id]!, bandOf(r.distanceKm) === 'long');
+      for (const p of care ? pairsOfRoute(s, r.id) : []) {
+        const a = s.aircraft[p.aircraftId];
+        if (a) hours += careChange(getAircraftType(a.typeId), a.cabin, care!).crew * roundTripHours(getAircraftType(a.typeId), r.distanceKm) * dayCount(p.days);
+      }
+    }
+    return hours * cabinHourUsd(world, who) * conditionsOf(s, world).levels.costs;
+  };
+  const crewNow = crewUsd(copy());
   const out: Record<string, number> = {};
   for (const value of values) {
     const trial = copy();
     if (setProductPart(trial, airlineId, { productId, part, value })) continue;
     // A star chef's name costs a yearly fee, whoever flies.
     const chef = (Number(usesChef(trial.airlines[airlineId]!)) - Number(usesChef(airline))) * DINING.chefFeeUsd / 52;
-    out[value] = Math.round((routesScore(trial, world, ids).usd - base) * scale - chef);
+    out[value] = Math.round((routesScore(trial, world, ids).usd - base) * scale - chef - (crewUsd(trial) - crewNow));
   }
   return out;
 }
@@ -101,6 +126,52 @@ export function catererEffects(state: GameState, world: EngineWorld, airlineId: 
   return out;
 }
 export const CATERER_YEARS = CATERING.years;
+
+/** Service training, or a new uniform, for the whole airline: a week's result once it has worked through (USD). The
+ * uniform counts at its average over ten years, its cost not included. */
+export function crewEffect(state: GameState, world: EngineWorld, airlineId: string, p: { training?: TrainingLevel; uniform?: UniformDesign }): number {
+  const airline = state.airlines[airlineId];
+  const s = sample(state, airlineId, 12);
+  if (!airline || !s) return 0;
+  const with_ = (change: Partial<Airline>): GameState => ({ ...state, airlines: { ...state.airlines, [airlineId]: { ...airline, ...change } } });
+  let base = state;
+  let after = state;
+  let fees = 0;
+  if (p.training) {
+    const now = airline.crewTraining?.level ?? 'usual';
+    base = with_({ crewTraining: { level: now, done: TRAINING.target[now] } });
+    after = with_({ crewTraining: { level: p.training, done: TRAINING.target[p.training] } });
+    const year = cabinYearUsd(world, airline);
+    fees = (trainingPerDayUsd(airline, year, state.time, p.training) - trainingPerDayUsd(airline, year, state.time)) * 7;
+  } else if (p.uniform) after = with_({ uniform: { ...p.uniform, since: state.time - 4 * 365 * 1440 } });
+  return Math.round((routesScore(after, world, s.ids).usd - routesScore(base, world, s.ids).usd) * s.scale - fees);
+}
+
+export interface LoungeEffect {
+  /** Weekly result once it is open (USD), its running cost counted; and what building it costs. */
+  weekUsd: number;
+  costUsd: number;
+}
+/** A lounge as planned at an airport against today's (none, or the one there). */
+export function loungeEffect(state: GameState, world: EngineWorld, airlineId: string, airportId: string, plan: LoungePlan): LoungeEffect | null {
+  const airline = state.airlines[airlineId];
+  const last = state.finance[airlineId]?.history.at(-1);
+  if (!airline) return null;
+  const old = airline.lounges?.find((l) => l.airportId === airportId);
+  const k = priceLevelAt(state.time);
+  const costUsd = Math.round((old ? loungeRebuildUsd(old, plan) : loungeBuildUsd(plan)) * k);
+  const premium = (id: string) => (last?.routes[id]?.classes?.J?.pax ?? 0) + (last?.routes[id]?.classes?.F?.pax ?? 0);
+  const all = Object.values(state.routes).filter((r) => r.airlineId === airlineId && !r.freight && !r.charter && (r.originId === airportId || r.destinationId === airportId) && premium(r.id) > 0);
+  const ids = all.map((r) => r.id).sort((a, b) => premium(b) - premium(a)).slice(0, 14);
+  const some = ids.reduce((n, id) => n + premium(id), 0);
+  if (!some) return { weekUsd: 0, costUsd };
+  const scale = all.reduce((n, r) => n + premium(r.id), 0) / some;
+  const made: Lounge = { airportId, seats: plan.seats, quality: plan.quality, features: [...(plan.features ?? [])], readyAt: state.time, renewedAt: state.time - 4 * 365 * 1440, builtUsd: 0 };
+  const lounges = [made, ...(airline.lounges ?? []).filter((l) => l !== old)];
+  const trial: GameState = { ...state, airlines: { ...state.airlines, [airlineId]: { ...airline, lounges } } };
+  const run = ((loungeRunUsdYear(plan) - (old ? loungeRunUsdYear(old) : 0)) * k) / 52;
+  return { weekUsd: Math.round((routesScore(trial, world, ids).usd - routesScore(state, world, ids).usd) * scale - run), costUsd };
+}
 
 export interface LookEffect {
   /** Weekly result once every aircraft has it (USD), without the fitting; and what fitting the fleet costs. */

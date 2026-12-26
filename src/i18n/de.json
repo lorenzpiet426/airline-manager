@@ -546,7 +546,11 @@
     "catererStarts": "{{caterer}} kocht jetzt für deine Flüge (Vertrag bis {{until}}). Die ersten Wochen können holpriger laufen.",
     "catererEnding": "Der Catering-Vertrag mit {{caterer}} endet am {{until}}: Zeit, Angebote einzuholen (Produkt → Catering).",
     "lookDone_one": "{{count}} Flugzeug hat deinen neuen Kabinen-Look.",
-    "lookDone_other": "Alle {{count}} Flugzeuge haben deinen neuen Kabinen-Look."
+    "lookDone_other": "Alle {{count}} Flugzeuge haben deinen neuen Kabinen-Look.",
+    "uniformOrdered": "Neue Uniform bestellt. Erster Tag damit: {{date}}.",
+    "uniformLaunched": "Erster Tag in der neuen Uniform für {{people}} Leute.",
+    "uniformTrouble": "Die neue Uniform macht Ärger: Viele deiner {{people}} Leute bekommen Ausschlag oder sie passt nicht. Ein Teil wird neu genäht, und die Crews sind sauer.",
+    "loungeRebuild": "Deine Lounge in {{airport}} wird umgebaut und öffnet am {{date}} wieder."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -999,7 +1003,9 @@
     "noAircraft": "Du hast kein Flugzeug dieses Typs im Dienst.",
     "allLeaving": "Alle diese Flugzeuge gehen innerhalb eines Jahres nach dem Start (Leasing endet oder sie werden ersetzt): Neue Sitze würden sich nicht lohnen. Wähle einzelne Flugzeuge, wenn du es trotzdem willst.",
     "catererUnavailable": "Dieser Caterer kocht nicht an deinem Hub.",
-    "contractSigned": "Der nächste Catering-Vertrag ist schon unterschrieben."
+    "contractSigned": "Der nächste Catering-Vertrag ist schon unterschrieben.",
+    "uniformRunning": "Eine neue Uniform ist schon unterwegs.",
+    "loungeClosed": "Diese Lounge ist noch nicht offen."
   },
   "fleet": {
     "title": "Flotte",
@@ -1847,7 +1853,7 @@
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
       "hr": "Verhandelt mit den Gewerkschaften und kümmert sich um Gehälter, Verträge und Personalstärke. Eine gute Leitung findet mehr Bewerber und schätzt besser ein, wo eine Gewerkschaft unterschreibt.",
       "operations": "Führt den Tag: entscheidet jeden Morgen, welches Flugzeug welchen Umlauf fliegt (Tail Assignment: Stunden ausgeglichen, A-Checks über Nacht, Reserven und freie Flugzeuge decken Checks und Defekte ab), tauscht ein freies Flugzeug ein, wenn eines verspätet ist, gibt das Flugzeug eines billigen Umlaufs einem wertvollen und nimmt Wetlease-Ersatz nach deinen Regeln. Handelt immer sofort. Prüft außerdem jeden Monat die Positionen an Drehkreuz und Basen: mehr Fluggastbrücken, wo viele per Bus einsteigen, oder Rückgabe nicht mehr gebrauchter Positionen. Hält außerdem bei größeren Flotten Reserveflugzeuge bereit und gibt ständig verspäteten Flügen mehr Bodenzeit.",
-      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen. Plant die Kabine schon vor der Bestellung, damit das Flugzeug fertig ankommt.",
+      "product": "Jeden Monat: schlägt pro Flugzeugtyp Standard-Kabinen vor (die Kabinen, die auf den Strecken des Typs am meisten verdienen, mit dem Flugplan der Netzplanung und den Tarifen) und Umbauten nicht standardisierter Flugzeuge — mit dem nächsten C- oder D-Check, wenn er in etwa einem Jahr fällig ist (keine zusätzlichen Tage am Boden), sonst sofort. Außerdem an Bord: WLAN und Unterhaltung alle vier Monate, Essen und Amenity-Kits in den anderen Monaten. Prüft außerdem jedes Quartal eigene Lounges, wo genug Business- und First-Fluggäste fliegen. Plant die Kabine schon vor der Bestellung, damit das Flugzeug fertig ankommt. Schaut außerdem auf die Kabinencrews: jedes Quartal, wie viele pro Klasse, einmal im Jahr auf Serviceschulung und Uniform.",
       "cargo": "Verkauft den Frachtraum deiner Passagierflüge selbst an Spediteure, statt über einen Generalverkaufsagenten (GSA), der Provision nimmt. Schaut jeden Monat die Strecken mit dem meisten Platz an und schlägt Frachtraten vor; findet Arbeit für ungenutzte Frachter, schlägt vor, dauerhaft verlustreiche Frachtstrecken zu schließen, bietet auf Frachter-Wet-Leases (ACMI) und Crew-Verträge (CMI) von Integratoren und prüft jedes Quartal einen weiteren Frachter (Leasing oder Umbau eines ungenutzten Passagierflugzeugs). Ohne Leitung schickt der Agent einen Monatsbericht.",
       "finance": "Kümmert sich wie die Treasury einer Airline ums Geld. Jeden Monat: schlägt unter 3 Monaten Kosten auf dem Konto Geld leihen vor (Bankkredit, Flugzeugfinanzierung, eine Anleihe für große Airlines oder Verkauf und Rückleasing eines Flugzeugs), schlägt bei reichlich Geld vor, die teuersten Kredite zurückzuzahlen, bietet eine Absicherungsleiter für Treibstoff und Dollar an, wenn es keine gibt, kauft EU-Emissionsrechte im Voraus, wenn sie voraussichtlich teurer werden, und schlägt nach einem Gewinnjahr eine Dividende vor. Schreibt monatlich einen Kostenbericht und sagt, wann die Airline reif für die Börse ist.",
       "flightops": "Geleitet von der [[chiefPilot|Chefpilotin oder dem Chefpiloten]]: plant die Crews (Einstellungen, Kapitänsschulungen, Musterberechtigungen, Bereitschaft) und wie geflogen wird.",
@@ -2010,7 +2016,7 @@
       },
       "gatesReturn": "{{contact}} Fluggastbrücken-Positionen und {{remote}} Vorfeldpositionen in {{airport}} zurückgeben: der Flugplan braucht höchstens {{peak}} gleichzeitig.",
       "gatesMore": "{{n}} weitere Positionen mit Fluggastbrücke in {{airport}} mieten (ebenso viele Vorfeldpositionen weniger): {{remoteFlights}} von {{flights}} Flügen pro Woche steigen jetzt per Bus ein.",
-      "buildLounge": "Eine eigene {{qualityName}} Lounge in {{airport}} mit {{seats}} Plätzen bauen ({{premium}} Business- und First-Fluggäste pro Woche); öffnet in 6 Monaten.",
+      "buildLounge": "Eine eigene Lounge in {{airport}} bauen: {{qualityName}}, {{seats}} Plätze{{rooms}} ({{premium}} Business- und First-Gäste pro Woche); öffnet in {{months}} Monaten.",
       "requestSlots": "Für die nächste Saison {{count}} weitere Slots in {{airport}} beantragen, zu den Zeiten von {{route}} ({{lf}} % ausgelastet), um Flüge hinzuzufügen.",
       "startLoyalty": "Ein eigenes Vielfliegerprogramm starten, „{{name}}“: etwa {{share}} % der Fluggäste würden mitmachen, sobald es gewachsen ist.",
       "applyAlliance": "Beitritt zu {{alliance}} beantragen{{sponsorText}}: Zubringer, Verkauf und Vielflieger der Partner; der Beitritt dauert etwa ein Jahr.",
@@ -2062,7 +2068,11 @@
       "catererFirst_one": "Das Catering für {{count}} Jahr an {{caterer}} geben",
       "catererFirst_other": "Das Catering für {{count}} Jahre an {{caterer}} geben",
       "cabinLook_one": "Neuer Kabinen-Look für {{count}} Flugzeug: {{cover}}, {{light}}",
-      "cabinLook_other": "Neuer Kabinen-Look für {{count}} Flugzeuge: {{cover}}, {{light}}"
+      "cabinLook_other": "Neuer Kabinen-Look für {{count}} Flugzeuge: {{cover}}, {{light}}",
+      "crewCare": "{{product}}, Kabinencrew: {{from}} → {{to}}",
+      "crewTraining": "Serviceschulung: {{from}} → {{to}}",
+      "newUniform": "Eine neue Uniform für {{people}} Leute ({{tier}}), vorher von Crews getestet",
+      "renewLounge": "Die Lounge in {{airport}} umbauen: {{qualityName}}, {{seats}} Plätze{{rooms}} ({{premium}} Business- und First-Gäste pro Woche); {{months}} Monate geschlossen."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2193,7 +2203,8 @@
       "stillParked": "Weiter abgestellt",
       "flownOn": "Strecken damit",
       "cateringYearUsd": "Essen pro Jahr",
-      "pricePct": "Preis gegenüber Caterern vor Ort (%)"
+      "pricePct": "Preis gegenüber Caterern vor Ort (%)",
+      "clothesUsd": "Kleidung, am ersten Tag"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -2271,7 +2282,7 @@
         "charter": "Kommt zu dir: Angebote, die mehr als die Grenze im Jahr wert sind.",
         "cargo": "Kommt zu dir: Frachter leasen oder umbauen, Frachterstrecken eröffnen oder schließen.",
         "fleet": "Kommt zu dir: Flugzeuge leasen, kaufen, bestellen, verkaufen oder zurückgeben, Leasingverlängerungen, Winterpläne.",
-        "product": "Kommt zu dir: Lounges, sofortige Umbauten und Änderungen über der Grenze.",
+        "product": "Kommt zu dir: Lounges, Crew-Stärke, Uniformen, Caterer, sofortige Umbauten und Änderungen über dem Limit.",
         "maintenance": "Kommt zu dir: Bau eines Hangars.",
         "operations": "Kommt zu dir: nichts; die Einsatzsteuerung entscheidet am Tag selbst.",
         "hr": "Kommt zu dir: Lohnangebote an die Gewerkschaften.",
@@ -6054,7 +6065,7 @@
       },
       "product": {
         "what": "Was Passagiere bei dir kaufen, als benannte Produkte wie bei echten Airlines („Business Langstrecke“): Sitz, Essen, Bildschirme, Lounge, Einsteigen und Extras, Schritt für Schritt.",
-        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet. Neue Sitze und WLAN kommen in einem [[cabinProgramme]] (Kabinen, WLAN und Bildschirme): ein bis vier Jahre, ein Flugzeug nach dem anderen. Wer kocht, steht unter Catering; Farben, Bezüge und Licht unter Kabinen-Look.",
+        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet. Neue Sitze und WLAN kommen in einem [[cabinProgramme]] (Kabinen, WLAN und Bildschirme): ein bis vier Jahre, ein Flugzeug nach dem anderen. Wer kocht, steht unter Catering; Farben, Bezüge und Licht unter Kabinen-Look. Wie die Crews geschult und gekleidet sind, steht unter Crew.",
         "good": "Business- und Langstreckenprodukte bei 60 oder mehr, und jeder Schritt, der Geld kostet, wird von den Gästen bemerkt, die ihn bezahlen.",
         "next": "Tippe auf einen Schritt und vergleiche die Bilder: Jede Wahl zeigt ihre Kosten und ungefähr, was sie pro Woche bringt. Für besondere Strecken erstellst du eine Variante mit eigenem Namen."
       },
@@ -6797,6 +6808,7 @@
   "product": {
     "tab": {
       "products": "Produkte",
+      "crew": "Crew",
       "cabins": "Kabinen",
       "wifi": "WLAN und Bildschirme",
       "lounges": "Lounges",
@@ -7172,7 +7184,8 @@
       "ground": "Lounges und Service am Boden",
       "types": "Flugzeuglexikon",
       "catering": "Catering",
-      "look": "Kabinen-Look"
+      "look": "Kabinen-Look",
+      "crewsvc": "Crew-Service und Uniform"
     },
     "words": {
       "ops": "Start Übersicht Aufgaben Betrieb Leitstelle",
@@ -7225,7 +7238,8 @@
       "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis prognose ausblick gewinnwarnung konkurrenz vergleich",
       "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf",
       "catering": "Caterer Essen Mahlzeiten Küche Getränke Menü Koch",
-      "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung"
+      "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung",
+      "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer"
     }
   },
   "report": {
@@ -8157,7 +8171,10 @@
       "newSeats": "Neue Sitze: ältere Kabinen, und ob sich bessere lohnen",
       "dining": "Getränke, Menüs und Service, jeden Monat ein paar Produkte",
       "caterer": "Der Caterer: Angebote, bevor der Vertrag endet",
-      "look": "Sitzbezüge und Licht: ob sich ein neuer Look lohnt"
+      "look": "Sitzbezüge und Licht: ob sich ein neuer Look lohnt",
+      "care": "Kabinencrew pro Klasse: ein, zwei Produkte, ob mehr oder weniger sich lohnt",
+      "training": "Serviceschulung der Crews",
+      "uniform": "Die Uniform: sobald sie neun Jahre alt ist"
     }
   },
   "agenda": {
@@ -8450,7 +8467,8 @@
       "food": "Essen und Trinken",
       "screen": "Bildschirm und WLAN",
       "sleep": "Kit und Bettzeug",
-      "shopping": "Einkaufen an Bord"
+      "shopping": "Einkaufen an Bord",
+      "crew": "Kabinencrew"
     },
     "bags": {
       "paid": "Gepäck gegen Gebühr",
@@ -8717,5 +8735,132 @@
     "progress": "{{done}} von {{total}} Flugzeugen haben ihn; die anderen folgen nachts, ohne Ausfalltage.",
     "finished": "Alle Flugzeuge haben deinen Look. Neue bekommen ihn bald nach der Ankunft.",
     "fleet": "Jetzt in der Flotte"
+  },
+  "crewsvc": {
+    "title": "Deine Kabinencrews",
+    "intro": "Für Gäste ist die Crew die Airline. Wie viele sich um sie kümmern, wählst du in jedem Produkt; Schulung, Stimmung und Uniform gehören zu allen.",
+    "people": "Kabinencrew",
+    "moodTitle": "Ihre Stimmung",
+    "mood": {
+      "good": "gut gelaunt: Gäste spüren es",
+      "fine": "in Ordnung",
+      "bad": "unzufrieden: auch das spüren Gäste"
+    },
+    "extra": "Zusätzliche Crew für bessere Betreuung",
+    "extraValue": "{{pct}} % sind da; Personal stellt den Rest ein",
+    "howMany": "Wie viele pro Klasse (Produkte → Kabinencrew)",
+    "trainingTitle": "Serviceschulung",
+    "training": {
+      "basic": "Nur das Nötigste",
+      "usual": "Übliche Schulung",
+      "hospitality": "Gastgeber-Schulung"
+    },
+    "trainingHint": {
+      "basic": "Nur Sicherheitskurse, wie das Gesetz es verlangt. Billiger, aber der Service lässt binnen eines Jahres nach.",
+      "usual": "Sicherheit und ab und zu eine Auffrischung im Service, wie bei den meisten Airlines.",
+      "hospitality": "Zwei bis drei Tage mehr im Jahr mit Köchen, Sommeliers und Hotelfachleuten, wie bei Emirates oder Singapore Airlines."
+    },
+    "noCost": "keine Mehrkosten",
+    "costYear": "{{amount}} im Jahr",
+    "trainingNote": "Es dauert etwa ein Jahr, bis alle Crews ein neues Programm durchlaufen haben; die Wirkung gilt für das volle Programm.",
+    "trainingRuns": "Etwa {{pct}} % der Wirkung sind da. Es dauert ein Jahr, bis alle Crews dran waren.",
+    "uniformTitle": "Uniform",
+    "uniformPicture": "Uniform: {{style}}, {{colour}}",
+    "worn": "Getragen wird: {{style}}, seit {{date}}.",
+    "wornUnknown": "Deine Crews tragen die Uniform, die die Airline bei deinem Start hatte.",
+    "comingTested": "Die neue Uniform wird entworfen und im Alltag getestet. Erster Tag damit: {{date}}.",
+    "coming": "Die neue Uniform wird entworfen und genäht. Erster Tag damit: {{date}}.",
+    "clothes": "Kleidung, an diesem Tag bezahlt",
+    "styleTitle": "Stil",
+    "style": {
+      "classic": "Klassisch",
+      "modern": "Modern",
+      "heritage": "Aus der Heimat",
+      "casual": "Lässig"
+    },
+    "styleHint": {
+      "classic": "Hut, Tuch und Messingknöpfe wie in den goldenen Jahren. Geschmackssache.",
+      "modern": "Schmale Schnitte und ein farbiger Gürtel. Geschmackssache.",
+      "heritage": "Angelehnt an die Tracht deines Landes. Geschmackssache.",
+      "casual": "Poloshirt und Sneaker: etwa ein Drittel billiger und bequem, fällt Gästen aber weniger auf."
+    },
+    "colourTitle": "Farbe",
+    "colour": {
+      "livery": "Hauptfarbe der Lackierung",
+      "accent": "Zweite Farbe der Lackierung",
+      "navy": "Marineblau"
+    },
+    "tierTitle": "Gemacht von",
+    "tier": {
+      "ready": "Aus dem Katalog",
+      "tailored": "Eigener Entwurf",
+      "designer": "Modedesigner"
+    },
+    "testTitle": "Vorher testen",
+    "test": {
+      "yes": "Einige Crews testen",
+      "no": "Gleich an alle"
+    },
+    "testHint": {
+      "yes": "Sieben Monate länger: Crews tragen sie auf echten Flügen und sagen, was kratzt, reißt oder nicht passt.",
+      "no": "Schneller, aber in etwa drei von zehn Fällen können viele sie nicht tragen: Ausschlag, schlechter Sitz, verärgerte Crews und doppelt genähte Kleidung."
+    },
+    "startCost": "Entwurf und Tests, jetzt",
+    "clothesFor_one": "Kleidung für {{count}} Person, am ersten Tag",
+    "clothesFor_other": "Kleidung für {{count}} Leute, am ersten Tag",
+    "launch": "Erster Tag damit",
+    "weekUniform": "Wochenergebnis, im Schnitt über zehn Jahre",
+    "costWeek": "Ihre Kosten pro Woche, über zehn Jahre",
+    "order": "Diese Uniform bestellen",
+    "careTitle": "Wie viele sich um die Gäste kümmern",
+    "care": {
+      "lean": "Weniger Crew",
+      "usual": "Übliche Crew",
+      "more": "Mehr Crew"
+    },
+    "words": "Alle Crews: {{training}}, Stimmung {{mood}}.",
+    "staffed": "Von der zusätzlichen Crew sind {{pct}} % da; Personal stellt den Rest ein.",
+    "legal": "Weniger geht nicht: Das Gesetz verlangt ein Crewmitglied pro 50 Sitze."
+  },
+  "lounge": {
+    "intro": "Business- und First-Gäste warten in einer Vertragslounge, bezahlt pro Besuch, oder in deiner eigenen. Bauen kannst du am Drehkreuz, an deinen Basen und an Flughäfen, von denen viele dieser Gäste abfliegen (● = deine).",
+    "where": "Flughafen",
+    "title": "Lounge in {{city}}",
+    "guests": "Abfliegende Business- und First-Gäste pro Woche",
+    "now": "Heute",
+    "contract": "Eine Vertrags- oder Partnerlounge",
+    "closedUntil": "geschlossen, öffnet am {{date}}",
+    "worn_one": "offen, zuletzt vor {{count}} Jahr erneuert: wirkt abgenutzt",
+    "worn_other": "offen, zuletzt vor {{count}} Jahren erneuert: wirkt abgenutzt",
+    "rated": "Was Gäste sagen",
+    "picture": "Lounge ({{quality}}) mit {{rooms}}",
+    "noRooms": "keinen Extraräumen",
+    "rooms": "Was sie bietet",
+    "quality": {
+      "standard": "Einfach",
+      "premium": "Gehoben",
+      "flagship": "Flaggschiff"
+    },
+    "qualityHint": {
+      "standard": "Stühle, Sofas und ein kleines Buffet.",
+      "premium": "Bessere Sofas, eine Bar und warmes Essen.",
+      "flagship": "Edle Materialien und eine lange Bar wie an den größten Drehkreuzen. Sehr teuer in Bau und Betrieb."
+    },
+    "feature": {
+      "dining": "Restaurant mit Bedienung",
+      "showers": "Duschen",
+      "rest": "Ruheraum mit Liegen",
+      "spa": "Spa",
+      "terrace": "Terrasse",
+      "family": "Kinderecke"
+    },
+    "seats": "Plätze (etwa {{fit}} passen zu deinen Gästen)",
+    "guestsGive": "Punkte der Gäste, wenn neu",
+    "buildCost": "Bau",
+    "rebuildCost": "Umbau",
+    "week": "Wochenergebnis, sobald offen",
+    "buildNote": "Öffnet in {{months}} Monaten.",
+    "rebuildNote": "{{months}} Monate geschlossen; Gäste nutzen solange eine Vertragslounge. Danach ist sie wie neu. Ohne Änderungen wird sie nur erneuert.",
+    "rebuild": "Umbauen"
   }
 }

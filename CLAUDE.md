@@ -755,6 +755,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-26 | **Connecting passengers react to the onboard product** (player's airlines; a usual product changes nothing) | The new journey page showed that a sandwich in long-haul business class would earn € 318k a week: about half of these passengers ignored the product |
 | 2026-12-26 | **Cabin programmes** (product redesign, step 2 of 4): new seats or Wi-Fi for a type are ordered from real makers and suppliers, approved for the type, tried on one aircraft for four weeks, then fitted one by one in 1–3 hangar lines or with the heavy checks (9 months for economy seats, about 2 years for business, about 4 for an own design); budget with 20 % and the engineering paid on signing, announced and unannounced delays, rest in the summer peak, pause and stop. Seats already flown on the type, plain economy and cabins before delivery stay free of it. Connecting passengers now react to seats too | Owner: "realistic", "seats from real makers"; details chosen by Claude after IATA's retrofit guide and airlines' reports |
 | 2026-12-26 | **Food, drink and the look of the cabin** (product redesign, step 3 of 4): drinks, menus (international, from home, star chef) and service (tray, courses, any time) per product; a **caterer** under contract for 3, 5 or 7 years (real companies by country, modelled prices and quality, 5 months to start, penalty for leaving early); a **cabin look** (colours, seat covers, coloured light) fitted at night aircraft by aircraft. Colours don't change ratings | Owner chose "food and drink" and "look of the cabin"; Austrian starts with DO & CO until 2027 as in reality; details chosen by Claude |
+| 2026-12-26 | **Crew service, uniforms and lounges** (product redesign, step 4 of 4): fewer / usual / more cabin crew per product (never below the legal minimum; extra crew must be hired first, no flight waits for them); service training basic / usual / hospitality; a new uniform (style, colour, catalogue / own design / designer, tried by crews first or not); the crews' mood counts; own lounges with rooms to choose, also at big outstations, that wear and can be rebuilt | Owner chose "crew and lounges"; details chosen by Claude after Cathay, Singapore, Delta, United and Emirates; prices and points modelled |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2114,6 +2115,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-26 — Session 190 (product redesign, step 4: crew service, uniforms, lounges) ✅ — product redesign complete
+- `src/data/crewService.ts`, `src/data/lounges.ts` (all numbers), `src/engine/crewService.ts` (`careChange` = extra or fewer crew per flight, `crewWide` = training, mood, uniform and how many
+  of the extra crew are there; `crewServiceDailyStep`), `src/engine/crewReview.ts` (head of product: `crewCare` quarterly, `crewTraining` February, `newUniform` September), lounges in `hub.ts`
+  (`LoungePlan`, `loungeSites`, `rebuildLounge`, `loungeWear`). State `Airline.crewTraining/uniform/uniformNext/careStaffed`, `ServiceSettings.crew`, `NamedProduct.crew`, `Lounge.features/renewedAt`.
+  Commands `SetCrewTraining`, `OrderUniform`, `RebuildLounge`. No save version change; the usual choices change nothing.
+- **`crewNeeds(…, extras)`: anything that cancels flights or rents agency crews must use `extras = false`.**
+- Business and first guests now count a part of the lounge when they choose an airline (`LOUNGE_CHOICE`); before, a better lounge only moved the reputation and never paid.
+- UI: Product → Crew (`CrewTab.tsx`), Lounges (`Lounges.tsx`, replaces `LoungePanel`), journey step "Cabin crew", pictures in `CrewPictures.tsx`. Test `crewService.test.ts`; numbers in DATA_SOURCES.
 
 ### 2026-12-26 — Session 189 (product redesign, step 3: food, drink, look of the cabin) ✅
 - `src/data/dining.ts`, `src/data/cabinLook.ts` (all numbers), `src/engine/catering.ts` (`Airline.catering/cateringNext`, `signCaterer`, `kitchen`, chef's yearly fee), `src/engine/cabinLook.ts`

@@ -9,10 +9,11 @@ import { ensureCrew } from '../engine/crews';
 import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
-import { catererEffects, lookEffect, productEffects, programmeEffect, type LookEffect } from '../engine/productEffects';
+import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, programmeEffect, type LookEffect, type LoungeEffect } from '../engine/productEffects';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
 import { caterersFor } from '../engine/catering';
 import type { CabinLook } from '../data/cabinLook';
+import type { LoungePlan } from '../engine/hub';
 import type { Part } from '../engine/products';
 import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
@@ -252,6 +253,15 @@ const api = {
     if (!state || !airline) return {};
     const world = provider(state);
     return catererEffects(state, world, airlineId, caterersFor(state, world, airline), years);
+  },
+  /** Service training or a uniform for all crews, and a lounge as planned (2026-12-26). */
+  async crewEffect(airlineId: string, p: Parameters<typeof crewEffect>[3]): Promise<number> {
+    const provider = await loadWorld();
+    return state ? crewEffect(state, provider(state), airlineId, p) : 0;
+  },
+  async loungeEffect(airlineId: string, airportId: string, plan: LoungePlan): Promise<LoungeEffect | null> {
+    const provider = await loadWorld();
+    return state ? loungeEffect(state, provider(state), airlineId, airportId, plan) : null;
   },
   async lookEffect(airlineId: string, look: CabinLook): Promise<LookEffect | null> {
     const provider = await loadWorld();

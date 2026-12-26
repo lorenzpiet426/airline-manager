@@ -21,7 +21,8 @@ import { pairTimes } from './schedule';
 import { slotUse } from './slots';
 import { stationsOf } from './bases';
 import type { Airline, GameState, Lounge, LoungeQuality } from './state';
-import { addMonths, type SimTime } from './time';
+import { addMonths, MINUTES_PER_DAY, type SimTime } from './time';
+import { LOUNGE_AGE, LOUNGE_AWAY_MIN, LOUNGE_FEATURE, LOUNGE_FEATURES, LOUNGE_REBUILD, type LoungeFeature } from '../data/lounges';
 import { hasDay } from './timetable';
 import type { EngineWorld } from './world';
 
@@ -256,6 +257,8 @@ export const LOUNGE_VISITOR_USD: Record<LoungeQuality, number> = { standard: 10,
 /** What premium passengers think of the lounge (experience points; contract lounge = 0, partner lounge = 2). */
 export const LOUNGE_EXPERIENCE: Record<LoungeQuality, number> = { standard: 3, premium: 6, flagship: 9 };
 export const PARTNER_LOUNGE_EXPERIENCE = 2;
+/** Share of these points that counts when premium passengers choose a flight (2026-12-26). */
+export const LOUNGE_CHOICE = 0.35;
 /** The contract lounge's fee per business / first class passenger (part of the service cost). */
 export const CONTRACT_LOUNGE_USD = { J: 30, F: 55 } as const;
 export const LOUNGE_BUILD_MONTHS = 6;
@@ -266,6 +269,55 @@ const PEAK_SHARE = 0.18;
 export const loungeAt = (airline: Airline | undefined, airportId: string, time: SimTime): Lounge | undefined =>
   airline?.lounges?.find((l) => l.airportId === airportId && l.readyAt <= time);
 
+export interface LoungePlan {
+  seats: number;
+  quality: LoungeQuality;
+  features?: readonly LoungeFeature[];
+}
+const featureUsd = (fs: readonly LoungeFeature[], seats: number) => fs.reduce((n, f) => n + LOUNGE_FEATURE[f].baseUsd + LOUNGE_FEATURE[f].perSeatUsd * seats, 0);
+/** Building a new lounge (USD, 2025). */
+export const loungeBuildUsd = (p: LoungePlan): number => p.seats * LOUNGE_BUILD_USD_PER_SEAT[p.quality] + featureUsd(p.features ?? [], p.seats);
+/** Running it a year (USD, 2025), and food, drinks and towels per visitor. */
+export const loungeRunUsdYear = (p: LoungePlan): number => p.seats * (LOUNGE_RUN_USD_PER_SEAT_YEAR[p.quality] + (p.features ?? []).reduce((n, f) => n + LOUNGE_FEATURE[f].runPerSeat, 0));
+export const loungeVisitorUsd = (p: LoungePlan): number => LOUNGE_VISITOR_USD[p.quality] + (p.features ?? []).reduce((n, f) => n + LOUNGE_FEATURE[f].visitorUsd, 0);
+/** Rebuilding an open lounge (USD, 2025): new seats, a better standard and new rooms in full, everything else refreshed. */
+export function loungeRebuildUsd(old: LoungePlan, p: LoungePlan): number {
+  const kept = Math.min(old.seats, p.seats);
+  const better = Math.max(0, LOUNGE_BUILD_USD_PER_SEAT[p.quality] - LOUNGE_BUILD_USD_PER_SEAT[old.quality]) * kept;
+  const fresh = (p.features ?? []).filter((f) => !old.features?.includes(f));
+  return (Math.max(0, p.seats - old.seats) * LOUNGE_BUILD_USD_PER_SEAT[p.quality] + better + featureUsd(fresh, p.seats)) * LOUNGE_REBUILD.extra + kept * LOUNGE_BUILD_USD_PER_SEAT[p.quality] * LOUNGE_REBUILD.refreshShare;
+}
+const planOk = (p: LoungePlan) =>
+  Number.isInteger(p.seats) && p.seats >= LOUNGE_SEATS[0] && p.seats <= LOUNGE_SEATS[1] && LOUNGE_QUALITIES.includes(p.quality) && (p.features ?? []).every((f) => LOUNGE_FEATURES.includes(f));
+
+/** Years since a lounge was new or renewed, and the points it lost by it. */
+export const loungeYears = (l: Lounge, time: SimTime): number => Math.max(0, (time - (l.renewedAt ?? l.readyAt)) / (365 * MINUTES_PER_DAY));
+export const loungeWear = (l: Lounge, time: SimTime): number => Math.min(LOUNGE_AGE.max, Math.max(0, loungeYears(l, time) - LOUNGE_AGE.freshYears) * LOUNGE_AGE.perYear);
+
+/** Where an own lounge is possible: the hub, the bases, and airports many premium guests leave from. */
+export function loungeSites(state: GameState, airline: Airline): string[] {
+  const out = new Set([...stationsOf(airline), ...(airline.lounges ?? []).map((l) => l.airportId)]);
+  for (const r of Object.values(state.routes)) if (r.airlineId === airline.id && !r.freight && !r.charter && !out.has(r.destinationId) && premiumDeparturesPerWeek(state, airline.id, r.destinationId) >= LOUNGE_AWAY_MIN) out.add(r.destinationId);
+  return [...out];
+}
+
+/** Another size, standard or other rooms, or just renewed: closed for some months (guests use a contract lounge). */
+export function rebuildLounge(state: GameState, world: EngineWorld, airlineId: string, airportId: string, p: LoungePlan): 'loungeInvalid' | 'loungeUnknown' | 'loungeClosed' | 'insufficientCash' | null {
+  const airline = state.airlines[airlineId]!;
+  const l = airline.lounges?.find((x) => x.airportId === airportId);
+  if (!l) return 'loungeUnknown';
+  if (!planOk(p)) return 'loungeInvalid';
+  if (l.readyAt > state.time) return 'loungeClosed';
+  const usd = loungeRebuildUsd(l, p) * priceLevelAt(state.time);
+  if (airline.cash.amount < convert(money(usd, 'USD'), airline.currency, state.fx).amount) return 'insufficientCash';
+  book(state, airlineId, 'lounge', money(-usd, 'USD'));
+  const readyAt = addMonths(state.time, LOUNGE_REBUILD.months);
+  Object.assign(l, { seats: p.seats, quality: p.quality, features: [...(p.features ?? [])], readyAt, renewedAt: readyAt });
+  schedule(state, { at: readyAt, kind: 'loungeReady', airlineId, airportId });
+  postMessage(state, { airlineId, kind: 'loungeRebuild', level: 'info', params: { airport: world.airportById.get(airportId)?.iata ?? airportId, at: readyAt } });
+  return null;
+}
+
 /** Building a lounge at the hub: cash now, open after LOUNGE_BUILD_MONTHS. */
 export function buildLounge(
   state: GameState,
@@ -274,17 +326,18 @@ export function buildLounge(
   seats: number,
   quality: LoungeQuality,
   airportId?: string,
+  features: readonly LoungeFeature[] = [],
 ): 'loungeInvalid' | 'loungeExists' | 'insufficientCash' | 'baseUnknown' | null {
   const airline = state.airlines[airlineId]!;
   const at = airportId ?? airline.hubId;
-  if (!stationsOf(airline).includes(at)) return 'baseUnknown';
-  if (!Number.isInteger(seats) || seats < LOUNGE_SEATS[0] || seats > LOUNGE_SEATS[1] || !LOUNGE_QUALITIES.includes(quality)) return 'loungeInvalid';
+  if (!loungeSites(state, airline).includes(at)) return 'baseUnknown';
+  if (!planOk({ seats, quality, features })) return 'loungeInvalid';
   if (airline.lounges?.some((l) => l.airportId === at)) return 'loungeExists';
-  const usd = seats * LOUNGE_BUILD_USD_PER_SEAT[quality] * priceLevelAt(state.time);
+  const usd = loungeBuildUsd({ seats, quality, features }) * priceLevelAt(state.time);
   if (airline.cash.amount < convert(money(usd, 'USD'), airline.currency, state.fx).amount) return 'insufficientCash';
   book(state, airlineId, 'lounge', money(-usd, 'USD'));
   const readyAt = addMonths(state.time, LOUNGE_BUILD_MONTHS);
-  (airline.lounges ??= []).push({ airportId: at, seats, quality, readyAt, builtUsd: usd });
+  (airline.lounges ??= []).push({ airportId: at, seats, quality, readyAt, builtUsd: usd, ...(features.length ? { features: [...features] } : {}) });
   schedule(state, { at: readyAt, kind: 'loungeReady', airlineId, airportId: at });
   postMessage(state, { airlineId, kind: 'loungeOrdered', level: 'info', params: { airport: world.airportById.get(at)?.iata ?? at, seats } });
   return null;
@@ -299,7 +352,7 @@ export function closeLounge(state: GameState, airlineId: string, airportId: stri
 
 /** Daily running cost of the airline's open lounges (USD, prices of the year). */
 export const loungeRunPerDayUsd = (airline: Airline, time: SimTime): number =>
-  (airline.lounges ?? []).filter((l) => l.readyAt <= time).reduce((s, l) => s + (l.seats * LOUNGE_RUN_USD_PER_SEAT_YEAR[l.quality]) / 365, 0) * priceLevelAt(time);
+  (airline.lounges ?? []).filter((l) => l.readyAt <= time).reduce((s, l) => s + loungeRunUsdYear(l) / 365, 0) * priceLevelAt(time);
 
 /** Business and first class passengers departing an airport of the airline last week (from the route statistics). */
 export function premiumDeparturesPerWeek(state: GameState, airlineId: string, airportId?: string): number {
@@ -323,8 +376,9 @@ export function loungeCrowding(state: GameState, airlineId: string, lounge: Loun
 }
 
 /** What an own lounge adds to a premium passenger's experience (crowding takes it away again). */
-export function loungeExperience(lounge: Lounge, load: number): number {
-  return LOUNGE_EXPERIENCE[lounge.quality] - Math.max(0, load - 1) * 12;
+export function loungeExperience(lounge: Lounge, load: number, time?: SimTime): number {
+  const rooms = (lounge.features ?? []).reduce((n, f) => n + LOUNGE_FEATURE[f].points, 0);
+  return LOUNGE_EXPERIENCE[lounge.quality] + rooms - (time === undefined ? 0 : loungeWear(lounge, time)) - Math.max(0, load - 1) * 12;
 }
 
 /** What the weekly calculation needs to know about the airline on the ground (gates, own lounge, partners' lounges). */
@@ -336,7 +390,7 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   for (const id of groupIds(state, airlineId)) {
     for (const l of state.airlines[id]?.lounges ?? []) {
       if (l.readyAt > state.time || (id !== airlineId && lounges.has(l.airportId))) continue;
-      lounges.set(l.airportId, { experience: loungeExperience(l, loungeCrowding(state, id, l).load), visitorUsd: LOUNGE_VISITOR_USD[l.quality] });
+      lounges.set(l.airportId, { experience: loungeExperience(l, loungeCrowding(state, id, l).load, state.time), visitorUsd: loungeVisitorUsd(l) });
     }
   }
   const partnerLounges = new Set<string>();

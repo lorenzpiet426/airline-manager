@@ -6,6 +6,8 @@ import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
 import { cabinLookDailyStep } from './cabinLook';
 import { cateringDailyStep } from './catering';
+import { crewServiceDailyStep, trainingPerDayUsd } from './crewService';
+import { cabinNeeded, cabinYearUsd } from './crews';
 import { cabinProgrammesDailyStep } from './cabinProgramme';
 import { programmesDailyStep } from './programmes';
 import { upgradeDepreciationPerDay, upgradesDailyStep } from './upgrades';
@@ -152,6 +154,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // The caterer's contract, and the new look going through the fleet at night (2026-12-26).
   cateringDailyStep(state);
   cabinLookDailyStep(state);
+  crewServiceDailyStep(state, (id, extras) => cabinNeeded(state, world, id, extras));
   // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
   incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
@@ -339,7 +342,9 @@ function bookDay(state: GameState, world: EngineWorld): void {
     }
     // Gates rented at the hub and own lounges (Phase 7.3).
     const gates = gateRentPerDayUsd(airline, state.time - 1) * usdTo(state.fx, airline.currency);
-    const lounges = loungeRunPerDayUsd(airline, state.time - 1) * usdTo(state.fx, airline.currency);
+    // Service training of the cabin crews against the usual (2026-12-26) goes with them.
+    const training = airline.crewTraining ? trainingPerDayUsd(airline, cabinYearUsd(world, airline), state.time - 1) : 0;
+    const lounges = (loungeRunPerDayUsd(airline, state.time - 1) + training) * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.airport += gates;
     dayOf(airline.id).lines.service += lounges;
     cashChange[airline.id] = (cashChange[airline.id] ?? 0) - overhead - gates - lounges;

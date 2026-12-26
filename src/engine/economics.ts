@@ -12,7 +12,7 @@ import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
 import { buildFuelFactor } from '../data/upgrades';
 import { curfewAtTime } from '../data/curfews';
-import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
+import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, LOUNGE_CHOICE, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
 import { getAircraftType, TURNAROUND_MIN, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { RECAPTURE } from '../data/specialDays';
 import { fuelUsdPerKg, INTO_PLANE_USD_PER_GAL, jetFuelSpot, KG_PER_GALLON } from '../data/fuel';
@@ -1643,12 +1643,18 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     let d = deltas.get(key);
     if (!d) {
       const f = timetable[i]!;
-      d = productDelta(ob, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}), ...(f.look ? { look: f.look } : {}) }, f.type, cls, m.distanceKm, t);
+      d = productDelta(ob, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}), ...(f.look ? { look: f.look } : {}), cabin: f.cabin }, f.type, cls, m.distanceKm, t);
       deltas.set(key, d);
     }
     return d;
   };
-  const onboardPull = (i: number, segment: Segment) => (ctx.onboard ? (cls: CabinClass) => productAppeal(deltaOf(i, cls)!.points, segment === 'business') : undefined);
+  // Business and first class guests choose a little by the lounge they wait in, too (2026-12-26; a contract lounge = 0).
+  const loungePts = (i: number, cls: CabinClass): number => {
+    if (!ctx.ground || (cls !== 'J' && cls !== 'F')) return 0;
+    const at = (timetable[i]!.dir === 0 ? from : to).id;
+    return LOUNGE_CHOICE * (ctx.ground.lounges?.get(at)?.experience ?? (ctx.ground.partnerLounges?.has(at) ? PARTNER_LOUNGE_EXPERIENCE : 0));
+  };
+  const onboardPull = (i: number, segment: Segment) => (ctx.onboard ? (cls: CabinClass) => productAppeal(deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business') : undefined);
   const longHaul = blockMinutes(GENERIC_CRUISE_KMH, from, to, m.distanceKm) > LONG_HAUL_MIN;
   const jetBlock = BLOCK_OVERHEAD_H + (m.distanceKm * ROUTING_FACTOR) / 830;
   const ends = [from, to] as const;
@@ -1877,7 +1883,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               // Real airlines' sums (ctx.exclude) keep their fitted fare levels (Thai × 1.3, China × 0.75) as they are.
               const priced = ctx.exclude ? 1 : Math.max(0.5, myFactor(cls) * (timetable[i]!.fare ?? 1)) ** -TRANSFER_PRICE_EXP[segment];
               // … and the product (2026-12-26): a sandwich in long-haul business loses them to other hubs. A usual product = 1.
-              const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(deltaOf(i, cls)!.points, segment === 'business');
+              const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business');
               // … and the seat (2026-12-26), against what other hubs fly on such an aircraft: the usual seat = 1.
               const seat = timetable[i]!.cabin.find((s) => s.cls === cls);
               const sits = ctx.exclude || !seat ? 1 : seatAppeal(segment, seat, t) / seatAppeal(segment, usualSeat(cls, timetable[i]!.type), t);

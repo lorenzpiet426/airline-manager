@@ -122,6 +122,12 @@ export interface Airline {
   /** The caterer under contract (absent = local caterers, no contract) and the next one signed (2026-12-26). */
   catering?: CateringContract;
   cateringNext?: CateringContract;
+  /** Cabin crew service (2026-12-26): training (done −1 … 1), the uniform worn and the next one, the share of the extra crew
+   * promised in products that is there. */
+  crewTraining?: { level: import('../data/crewService').TrainingLevel; done: number };
+  uniform?: import('../data/crewService').UniformDesign & { since: SimTime };
+  uniformNext?: import('../data/crewService').UniformDesign & { tested: boolean; launchAt: SimTime };
+  careStaffed?: number;
   /** The cabin design aircraft get one after the other (2026-12-26). */
   cabinLook?: import('../data/cabinLook').CabinLook & { since: SimTime; told?: boolean };
   /** Cabin programmes: new seats or Wi-Fi for a fleet, running and finished (2026-12-26). */
@@ -1006,6 +1012,9 @@ export interface Lounge {
   quality: LoungeQuality;
   readyAt: SimTime;
   builtUsd: number;
+  /** Rooms and services (2026-12-26), and when it was last renewed (absent = when it opened). */
+  features?: import('../data/lounges').LoungeFeature[];
+  renewedAt?: SimTime;
 }
 
 /** Colour of a livery part: one of the three livery colours, white or dark grey. */
@@ -1398,6 +1407,7 @@ export interface NamedProduct {
   drinks?: Partial<Record<import('../data/onboard').Band, import('../data/dining').DrinkLevel>>;
   menu?: import('../data/dining').MenuLevel;
   style?: import('../data/dining').ServiceStyle;
+  crew?: import('../data/crewService').CareLevel;
   kit?: import('../data/onboard').KitLevel;
   ground?: Partial<Record<import('../data/ground').GroundExtra, import('../data/ground').GroundMode>>;
   extras?: Partial<Record<import('../data/onboardSales').SaleExtra, import('../data/onboardSales').SaleMode>>;
@@ -1922,6 +1932,7 @@ export interface GameMessage {
     | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
+    | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
     | 'upgradeAvailable' | 'upgradeFitted'
