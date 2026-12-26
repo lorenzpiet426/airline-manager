@@ -2,6 +2,7 @@
 // departure time on certain weekdays, a ground time at the destination, and the return flight. In Simple scheduling
 // the game plans the pairs itself from the weekly frequency; in Detailed scheduling the player sets every pair.
 // Times are hub local time, like published timetables; the airports' time zones turn them into UTC.
+import { lookDelta } from './cabinLook';
 import { kitsOn } from './upgrades';
 import { noiseCancels, noiseProblem } from './noise';
 import { minTurn } from './businessModel';
@@ -229,7 +230,7 @@ export function plannedFlights(state: GameState, world: EngineWorld, route: Rout
 export function specFlights(
   world: EngineWorld,
   route: Route,
-  aircraft: Pick<Aircraft, 'typeId' | 'seats' | 'cabin' | 'onboard'> & Partial<Pick<Aircraft, 'cabinYear' | 'id' | 'airlineId' | 'engine' | 'builtYear' | 'upgrades'>>,
+  aircraft: Pick<Aircraft, 'typeId' | 'seats' | 'cabin' | 'onboard'> & Partial<Pick<Aircraft, 'cabinYear' | 'id' | 'airlineId' | 'engine' | 'builtYear' | 'upgrades' | 'look'>>,
   ageYears: number,
   spec: Pick<FlightSpec, 'dep' | 'days' | 'groundMin' | 'fares'> & { id?: string },
   time: SimTime,
@@ -238,7 +239,8 @@ export function specFlights(
   const back = wrapDay(times.backDep);
   const cabinAge = aircraft.cabinYear !== undefined ? Math.max(0, Math.min(ageYears, yearOf(time) - aircraft.cabinYear)) : undefined;
   const tech = kitsOn(aircraft);
-  const common = { ...(tech ? { tech } : {}), type: getAircraftType(aircraft.typeId), seats: aircraft.seats, cabin: aircraft.cabin, ageYears, ...(cabinAge !== undefined ? { cabinAgeYears: cabinAge } : {}), ...(aircraft.onboard ? { onboard: aircraft.onboard } : {}) };
+  const look = aircraft.look ? lookDelta({ typeId: aircraft.typeId, builtYear: aircraft.builtYear ?? 0, look: aircraft.look, seats: aircraft.seats }, 'network', yearOf(time)) : null;
+  const common = { ...(tech ? { tech } : {}), ...(look ? { look } : {}), type: getAircraftType(aircraft.typeId), seats: aircraft.seats, cabin: aircraft.cabin, ageYears, ...(cabinAge !== undefined ? { cabinAgeYears: cabinAge } : {}), ...(aircraft.onboard ? { onboard: aircraft.onboard } : {}) };
   // Saved flights carry their pair's id (connecting passengers are booked flight by flight, Phase 7.1).
   const key = (dir: 0 | 1) => ({ ...(spec.id ? { key: `${spec.id}:${dir}` } : {}), ...(spec.fares && spec.fares[dir] !== 1 ? { fare: spec.fares[dir] } : {}) });
   return [

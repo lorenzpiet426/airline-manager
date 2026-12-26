@@ -754,6 +754,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-26 | **Named products and the passenger's journey** (product redesign, step 1 of 4): products as cards ("Long-haul Business"), own variants flown on chosen routes; each opens a journey in pictures (airport, bags, security, lounge, boarding, seat, food, screen, kit, shopping) with points against what passengers expect, cost a guest, the closest rival's usual offer and what each choice earns a week. Next steps: **2** cabin programmes as in real life (seat makers, certification, first aircraft, fleet one by one, budget, delays; Wi-Fi too), **3** food and drink + look of the cabin, **4** crew service, uniforms, lounges | Owner: "a cleaner layout … especially for products, with more choices, and a more realistic way of doing it, and seeing the product"; chose named products, journey + pictures, realistic changes, all four kinds of choices |
 | 2026-12-26 | **Connecting passengers react to the onboard product** (player's airlines; a usual product changes nothing) | The new journey page showed that a sandwich in long-haul business class would earn € 318k a week: about half of these passengers ignored the product |
 | 2026-12-26 | **Cabin programmes** (product redesign, step 2 of 4): new seats or Wi-Fi for a type are ordered from real makers and suppliers, approved for the type, tried on one aircraft for four weeks, then fitted one by one in 1–3 hangar lines or with the heavy checks (9 months for economy seats, about 2 years for business, about 4 for an own design); budget with 20 % and the engineering paid on signing, announced and unannounced delays, rest in the summer peak, pause and stop. Seats already flown on the type, plain economy and cabins before delivery stay free of it. Connecting passengers now react to seats too | Owner: "realistic", "seats from real makers"; details chosen by Claude after IATA's retrofit guide and airlines' reports |
+| 2026-12-26 | **Food, drink and the look of the cabin** (product redesign, step 3 of 4): drinks, menus (international, from home, star chef) and service (tray, courses, any time) per product; a **caterer** under contract for 3, 5 or 7 years (real companies by country, modelled prices and quality, 5 months to start, penalty for leaving early); a **cabin look** (colours, seat covers, coloured light) fitted at night aircraft by aircraft. Colours don't change ratings | Owner chose "food and drink" and "look of the cabin"; Austrian starts with DO & CO until 2027 as in reality; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2113,6 +2114,15 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-26 — Session 189 (product redesign, step 3: food, drink, look of the cabin) ✅
+- `src/data/dining.ts`, `src/data/cabinLook.ts` (all numbers), `src/engine/catering.ts` (`Airline.catering/cateringNext`, `signCaterer`, `kitchen`, chef's yearly fee), `src/engine/cabinLook.ts`
+  (`Airline.cabinLook` = the design, `Aircraft.look` = what is fitted, `cabinLookDailyStep`), `src/engine/diningReview.ts` (head of product: `diningChange`, `catererTender`, `cabinLook`).
+  Commands `SignCaterer`, `SetCabinLook`; new product parts `drinks` (per flight length), `menu`, `style` through `SetProductPart`. No save version change.
+- The usual choice changes nothing (`typicalDrinks`, `typicalStyle`, menu 'standard', local caterers), so calibrations hold. `diningValue` is used by the route model and the journey: **change both through it**.
+- `catererEffects`, `lookEffect` (productEffects.ts) try a change on the 12 busiest routes in the worker.
+- UI `src/ui/product/Catering.tsx`, `Look.tsx` (tabs Catering, Cabin look), pictures `CabinPicture`, `DrinksPicture`, `MenuPicture`, `ServicePicture`; `themePaint` colours every picture.
+- Test `dining.test.ts`; numbers in DATA_SOURCES. Next: step 4, crew service, uniforms, lounges.
 
 ### 2026-12-26 — Session 188 (product redesign, step 2: cabin programmes) ✅
 - `src/data/seatModels.ts` (`SEAT_MODELS` 26 real models, `FINISH` catalogue / tailored / own, `WIFI_SUPPLIERS`, `CABIN_PROGRAMME` numbers), `src/engine/cabinProgramme.ts`

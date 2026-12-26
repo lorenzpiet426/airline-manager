@@ -541,7 +541,12 @@
     "cabinProgStopped_one": "„{{name}}“ nach {{count}} Flugzeug abgebrochen.",
     "cabinProgStopped_other": "„{{name}}“ nach {{count}} Flugzeugen abgebrochen.",
     "cabinProgLate": "„{{name}}“: Teile kommen {{days}} Tage zu spät, der Hangarplatz wartet.",
-    "cabinProgShort": "„{{name}}“ wartet: zu wenig Geld für die Umrüstung von {{registration}}."
+    "cabinProgShort": "„{{name}}“ wartet: zu wenig Geld für die Umrüstung von {{registration}}.",
+    "catererSigned": "Catering-Vertrag mit {{caterer}} unterschrieben: {{start}} bis {{until}}.",
+    "catererStarts": "{{caterer}} kocht jetzt für deine Flüge (Vertrag bis {{until}}). Die ersten Wochen können holpriger laufen.",
+    "catererEnding": "Der Catering-Vertrag mit {{caterer}} endet am {{until}}: Zeit, Angebote einzuholen (Produkt → Catering).",
+    "lookDone_one": "{{count}} Flugzeug hat deinen neuen Kabinen-Look.",
+    "lookDone_other": "Alle {{count}} Flugzeuge haben deinen neuen Kabinen-Look."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -992,7 +997,9 @@
     "programmeUnknown": "Dieses Programm läuft nicht mehr.",
     "seatNotSold": "Dieser Sitz wird noch nicht verkauft.",
     "noAircraft": "Du hast kein Flugzeug dieses Typs im Dienst.",
-    "allLeaving": "Alle diese Flugzeuge gehen innerhalb eines Jahres nach dem Start (Leasing endet oder sie werden ersetzt): Neue Sitze würden sich nicht lohnen. Wähle einzelne Flugzeuge, wenn du es trotzdem willst."
+    "allLeaving": "Alle diese Flugzeuge gehen innerhalb eines Jahres nach dem Start (Leasing endet oder sie werden ersetzt): Neue Sitze würden sich nicht lohnen. Wähle einzelne Flugzeuge, wenn du es trotzdem willst.",
+    "catererUnavailable": "Dieser Caterer kocht nicht an deinem Hub.",
+    "contractSigned": "Der nächste Catering-Vertrag ist schon unterschrieben."
   },
   "fleet": {
     "title": "Flotte",
@@ -2046,7 +2053,16 @@
       "cabinProgramme_other": "Neue Kabine {{cabin}} für {{count}} {{type}} in einem Kabinenprogramm: Das erste Flugzeug fliegt sie in etwa {{months}} Monaten, die anderen folgen nacheinander.",
       "cabinProgrammeSeats": "Sitze: {{seats}}.",
       "wifiProgramme_one": "{{wifi}}, {{ife}} für {{count}} {{type}} ({{supplier}}): in etwa {{months}} Monaten zugelassen und erprobt.",
-      "wifiProgramme_other": "{{wifi}}, {{ife}} für {{count}} {{type}} ({{supplier}}): in etwa {{months}} Monaten zugelassen und in einem Flugzeug erprobt, dann folgen die anderen."
+      "wifiProgramme_other": "{{wifi}}, {{ife}} für {{count}} {{type}} ({{supplier}}): in etwa {{months}} Monaten zugelassen und in einem Flugzeug erprobt, dann folgen die anderen.",
+      "diningChange": "{{product}}, {{what}}: {{from}} → {{to}}",
+      "catererRenew_one": "Mit {{caterer}} um {{count}} Jahr verlängern",
+      "catererRenew_other": "Mit {{caterer}} um {{count}} Jahre verlängern",
+      "catererSwitch_one": "Für {{count}} Jahr von {{now}} zu {{caterer}} wechseln",
+      "catererSwitch_other": "Für {{count}} Jahre von {{now}} zu {{caterer}} wechseln",
+      "catererFirst_one": "Das Catering für {{count}} Jahr an {{caterer}} geben",
+      "catererFirst_other": "Das Catering für {{count}} Jahre an {{caterer}} geben",
+      "cabinLook_one": "Neuer Kabinen-Look für {{count}} Flugzeug: {{cover}}, {{light}}",
+      "cabinLook_other": "Neuer Kabinen-Look für {{count}} Flugzeuge: {{cover}}, {{light}}"
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2174,7 +2190,10 @@
       "overheadSavedUsd": "Gesparte Verwaltung pro Woche",
       "ownersUsd": "Geld von den Eigentümern",
       "flightsBack": "Umläufe zurück pro Woche",
-      "stillParked": "Weiter abgestellt"
+      "stillParked": "Weiter abgestellt",
+      "flownOn": "Strecken damit",
+      "cateringYearUsd": "Essen pro Jahr",
+      "pricePct": "Preis gegenüber Caterern vor Ort (%)"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -5980,6 +5999,11 @@
         "name": "Kabinenprogramm",
         "short": "Neue Sitze oder neues WLAN für eine ganze Flotte: Ein Hersteller wird gewählt, der Sitz entworfen und für den Flugzeugtyp zugelassen, ein Flugzeug probiert ihn aus, dann folgen die anderen nacheinander.",
         "real": "Ein eigener Sitz dauert etwa vier Jahre, einer aus dem Katalog ein bis zwei. SWISS rüstet etwa alle sechs Wochen einen Airbus A330 um; Air India rechnet mit rund 45 Tagen pro Langstreckenflugzeug. Zulassungen und verspätete Teile haben seit 2022 viele Airlines aufgehalten."
+      },
+      "caterer": {
+        "name": "Caterer",
+        "short": "Die Firma, die das Essen kocht, die Trolleys belädt und zum Flugzeug bringt.",
+        "real": "Die meisten Airlines schreiben ihr Catering aus und unterschreiben für mehrere Jahre: Austrian fliegt seit 2007 mit DO & CO und hat bis 2027 verlängert; Brussels Airlines hat mit LSG Sky Chefs um fünf Jahre verlängert."
       }
     },
     "screen": {
@@ -6030,7 +6054,7 @@
       },
       "product": {
         "what": "Was Passagiere bei dir kaufen, als benannte Produkte wie bei echten Airlines („Business Langstrecke“): Sitz, Essen, Bildschirme, Lounge, Einsteigen und Extras, Schritt für Schritt.",
-        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet. Neue Sitze und WLAN kommen in einem [[cabinProgramme]] (Kabinen, WLAN und Bildschirme): ein bis vier Jahre, ein Flugzeug nach dem anderen.",
+        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet. Neue Sitze und WLAN kommen in einem [[cabinProgramme]] (Kabinen, WLAN und Bildschirme): ein bis vier Jahre, ein Flugzeug nach dem anderen. Wer kocht, steht unter Catering; Farben, Bezüge und Licht unter Kabinen-Look.",
         "good": "Business- und Langstreckenprodukte bei 60 oder mehr, und jeder Schritt, der Geld kostet, wird von den Gästen bemerkt, die ihn bezahlen.",
         "next": "Tippe auf einen Schritt und vergleiche die Bilder: Jede Wahl zeigt ihre Kosten und ungefähr, was sie pro Woche bringt. Für besondere Strecken erstellst du eine Variante mit eigenem Namen."
       },
@@ -6627,7 +6651,7 @@
     },
     "meal": {
       "bob": "Verkauf an Bord",
-      "snack": "Snack und Getränke",
+      "snack": "Snack",
       "meal": "Warme Mahlzeit",
       "premium": "Premium-Menü"
     },
@@ -6776,7 +6800,9 @@
       "cabins": "Kabinen",
       "wifi": "WLAN und Bildschirme",
       "lounges": "Lounges",
-      "brand": "Marke"
+      "brand": "Marke",
+      "catering": "Catering",
+      "look": "Kabinen-Look"
     },
     "extrasWeek": "Verkaufte Extras letzte Woche",
     "serviceWeek": "Servicekosten letzte Woche",
@@ -7144,7 +7170,9 @@
       "cabins": "Kabinen und Sitze",
       "onboard": "Essen, WLAN und Extras an Bord",
       "ground": "Lounges und Service am Boden",
-      "types": "Flugzeuglexikon"
+      "types": "Flugzeuglexikon",
+      "catering": "Catering",
+      "look": "Kabinen-Look"
     },
     "words": {
       "ops": "Start Übersicht Aufgaben Betrieb Leitstelle",
@@ -7195,7 +7223,9 @@
       "sources": "Quellen Lizenzen Daten",
       "new": "Start neue Airline Szenario Übernahme Sandbox",
       "report": "Quartal Quartalsbericht Jahresbericht Geschäftsbericht Jahr Q1 Q2 Q3 Q4 Ergebnis prognose ausblick gewinnwarnung konkurrenz vergleich",
-      "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf"
+      "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf",
+      "catering": "Caterer Essen Mahlzeiten Küche Getränke Menü Koch",
+      "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung"
     }
   },
   "report": {
@@ -8124,7 +8154,10 @@
       "findings": "Mängel aus Prüfungen rechtzeitig beheben",
       "measures": "Welches Sicherheitsprogramm hilft am meisten?",
       "crisis": "Krisen im Blick behalten; Krisenplan und Rückkehr",
-      "newSeats": "Neue Sitze: ältere Kabinen, und ob sich bessere lohnen"
+      "newSeats": "Neue Sitze: ältere Kabinen, und ob sich bessere lohnen",
+      "dining": "Getränke, Menüs und Service, jeden Monat ein paar Produkte",
+      "caterer": "Der Caterer: Angebote, bevor der Vertrag endet",
+      "look": "Sitzbezüge und Licht: ob sich ein neuer Look lohnt"
     }
   },
   "agenda": {
@@ -8584,5 +8617,105 @@
     "changeWifi": "Neues WLAN oder Bildschirme planen",
     "noFleet": "Noch kein Passagierflugzeug im Dienst. Flugzeuge auf dem Weg bekommen ihre Kabine kostenlos vor der Lieferung (Meine Flotte).",
     "sameWifi": "Die Flugzeuge haben das schon. Wähle etwas anderes zum Einbauen."
+  },
+  "dining": {
+    "title": {
+      "menu": "Menü",
+      "style": "Wie serviert wird"
+    },
+    "drinksFor": "Getränke auf Flügen: {{band}}",
+    "local": "Caterer vor Ort",
+    "cook": "Gekocht von {{caterer}}.",
+    "drinks": {
+      "sold": "Getränke zu kaufen",
+      "soft": "Softdrinks und Kaffee",
+      "bar": "Bier, Wein und Spirituosen",
+      "fine": "Champagner und feine Weine"
+    },
+    "menu": {
+      "standard": "Internationales Menü",
+      "regional": "Gerichte aus der Heimat",
+      "chef": "Menü vom Sternekoch"
+    },
+    "style": {
+      "tray": "Alles auf einem Tablett",
+      "courses": "Gang für Gang",
+      "anytime": "Essen, wann man möchte"
+    }
+  },
+  "catering": {
+    "title": "Dein Caterer",
+    "now": "Kocht für dich",
+    "until": "Vertrag bis",
+    "monthly": "abgelaufen, läuft monatlich weiter (4 % teurer)",
+    "next": "Als Nächstes unterschrieben",
+    "nextFrom": "{{caterer}}, {{start}} bis {{until}}",
+    "year": "Essen pro Jahr, bei den Passagieren der letzten Woche",
+    "chef": "Sternekoch, pro Jahr",
+    "intro": "Airlines geben das Kochen an einen Caterer ab und schreiben den Vertrag alle paar Jahre aus. Bessere Küchen kosten bei jedem Essen mehr; was serviert wird, wählst du in jedem Produkt (Produkte → Essen und Trinken).",
+    "tender": "Angebote für den nächsten Vertrag",
+    "term": "Länge des Vertrags",
+    "years_one": "{{count}} Jahr",
+    "years_other": "{{count}} Jahre",
+    "early": "Jetzigen Vertrag vorzeitig verlassen",
+    "price": "Preis der Mahlzeiten",
+    "asLocal": "wie Caterer vor Ort",
+    "premium": "Business, First",
+    "other": "Andere Klassen",
+    "starts": "Beginnt",
+    "change": "Umstellung, einmalig",
+    "break": "Vorzeitiger Ausstieg, einmalig",
+    "renew": "Für {{count}} Jahre verlängern",
+    "sign": "Für {{count}} Jahre unterschreiben",
+    "note": "Die Firmen gibt es wirklich; ihre Preise und Bewertungen sind Schätzungen fürs Spiel. Eine neue Küche braucht fünf Monate, und die ersten sechs Wochen laufen holpriger. Längere Verträge sind günstiger. Die Produktleitung holt neun Monate vor Vertragsende neue Angebote ein.",
+    "about": {
+      "gate": "Der größte Airline-Caterer der Welt, zu Hause in Zürich.",
+      "lsg": "Früher Lufthansas eigener Caterer; die europäischen Küchen gingen 2020 an gategroup.",
+      "doco": "Der Wiener Gourmet-Caterer, bei manchen Airlines mit eigenen Köchen an Bord.",
+      "newrest": "Französische Gruppe, stark in Europa, Afrika und Lateinamerika, achtet auf den Preis.",
+      "dnata": "Teil der Emirates Group, mit Küchen in Großbritannien, Italien, Australien und mehr.",
+      "servair": "Die große Küche von Paris, lange Teil von Air France, auch in ganz Afrika.",
+      "sats": "Singapurs Caterer, mit Küchen in mehreren Ländern Asiens."
+    }
+  },
+  "look": {
+    "title": "Der Look deiner Kabinen",
+    "picture": "Kabine: {{theme}}, {{cover}}, {{light}}",
+    "themeTitle": "Farben",
+    "themeHint": "Geschmackssache: Farben ändern die Bilder und deine Kabinen, nicht die Bewertungen.",
+    "theme": {
+      "livery": "Deine Lackierung",
+      "night": "Nachtblau",
+      "warm": "Warmes Braun",
+      "bright": "Hellgrau"
+    },
+    "coverTitle": "Sitzbezüge",
+    "cover": {
+      "fabric": "Stoff",
+      "leather": "Leder",
+      "light": "Leichtes Kunstleder"
+    },
+    "coverHint": {
+      "fabric": "Günstig und auf langen Flügen angenehm warm, muss zum Reinigen aber abgezogen werden.",
+      "leather": "Sieht edel aus und lässt sich abwischen, ist aber teuer und am schwersten.",
+      "light": "Etwa halb so schwer wie Leder, abwischbar und haltbar."
+    },
+    "lightTitle": "Licht",
+    "light": {
+      "white": "Weißes Licht",
+      "mood": "Farbiges LED-Licht"
+    },
+    "lightHint": {
+      "white": "Einfaches Licht. Flugzeuge, die mit farbigem Licht gebaut wurden, behalten es.",
+      "mood": "Sonnenauf- und -untergang in der Kabine: Gäste mögen es vor allem auf langen Flügen, und LEDs sind leichter. Neuere Flugzeuge haben es ab Werk."
+    },
+    "cost": "Einbau in der ganzen Flotte",
+    "week": "Wochenergebnis, wenn alle es haben",
+    "writeOff": "Abschreibung pro Woche (6 Jahre)",
+    "start": "Der Flotte diesen Look geben",
+    "stop": "Hier aufhören",
+    "progress": "{{done}} von {{total}} Flugzeugen haben ihn; die anderen folgen nachts, ohne Ausfalltage.",
+    "finished": "Alle Flugzeuge haben deinen Look. Neue bekommen ihn bald nach der Ankunft.",
+    "fleet": "Jetzt in der Flotte"
   }
 }

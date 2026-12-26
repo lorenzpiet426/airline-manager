@@ -541,7 +541,12 @@
     "cabinProgStopped_one": "“{{name}}” stopped after {{count}} aircraft.",
     "cabinProgStopped_other": "“{{name}}” stopped after {{count}} aircraft.",
     "cabinProgLate": "“{{name}}”: parts arrive {{days}} days late, the hangar line waits.",
-    "cabinProgShort": "“{{name}}” waits: not enough cash to fit {{registration}}."
+    "cabinProgShort": "“{{name}}” waits: not enough cash to fit {{registration}}.",
+    "catererSigned": "Catering contract signed with {{caterer}}: {{start}} to {{until}}.",
+    "catererStarts": "{{caterer}} now cooks for your flights (contract until {{until}}). The first weeks may go less smoothly.",
+    "catererEnding": "The catering contract with {{caterer}} ends on {{until}}: time to ask for offers (Product → Catering).",
+    "lookDone_one": "{{count}} aircraft has your new cabin look.",
+    "lookDone_other": "All {{count}} aircraft have your new cabin look."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -992,7 +997,9 @@
     "programmeUnknown": "This programme is no longer running.",
     "seatNotSold": "This seat is not on sale yet.",
     "noAircraft": "You have no aircraft of this type in service.",
-    "allLeaving": "All these aircraft leave within a year of the start (lease ends or they are replaced): new seats would not pay. Choose single aircraft if you want it anyway."
+    "allLeaving": "All these aircraft leave within a year of the start (lease ends or they are replaced): new seats would not pay. Choose single aircraft if you want it anyway.",
+    "catererUnavailable": "This caterer doesn't cook at your hub.",
+    "contractSigned": "The next catering contract is already signed."
   },
   "fleet": {
     "title": "Fleet",
@@ -2046,7 +2053,16 @@
       "cabinProgramme_other": "New cabin {{cabin}} for {{count}} {{type}}, in a cabin programme: the first aircraft flies it in about {{months}} months, the others follow one by one.",
       "cabinProgrammeSeats": "Seats: {{seats}}.",
       "wifiProgramme_one": "{{wifi}}, {{ife}} for {{count}} {{type}} ({{supplier}}): approved and tried first, in about {{months}} months.",
-      "wifiProgramme_other": "{{wifi}}, {{ife}} for {{count}} {{type}} ({{supplier}}): approved and tried on one aircraft in about {{months}} months, then the others."
+      "wifiProgramme_other": "{{wifi}}, {{ife}} for {{count}} {{type}} ({{supplier}}): approved and tried on one aircraft in about {{months}} months, then the others.",
+      "diningChange": "{{product}}, {{what}}: {{from}} → {{to}}",
+      "catererRenew_one": "Renew with {{caterer}} for {{count}} year",
+      "catererRenew_other": "Renew with {{caterer}} for {{count}} years",
+      "catererSwitch_one": "Change from {{now}} to {{caterer}} for {{count}} year",
+      "catererSwitch_other": "Change from {{now}} to {{caterer}} for {{count}} years",
+      "catererFirst_one": "Hand the catering to {{caterer}} for {{count}} year",
+      "catererFirst_other": "Hand the catering to {{caterer}} for {{count}} years",
+      "cabinLook_one": "New cabin look for {{count}} aircraft: {{cover}}, {{light}}",
+      "cabinLook_other": "New cabin look for {{count}} aircraft: {{cover}}, {{light}}"
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2174,7 +2190,10 @@
       "overheadSavedUsd": "Overheads saved a week",
       "ownersUsd": "Money from the owners",
       "flightsBack": "Round trips back a week",
-      "stillParked": "Aircraft still parked"
+      "stillParked": "Aircraft still parked",
+      "flownOn": "Routes flying it",
+      "cateringYearUsd": "Meals a year",
+      "pricePct": "Price against local caterers (%)"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -5980,6 +5999,11 @@
         "name": "Cabin programme",
         "short": "Changing the seats or Wi-Fi of a whole fleet: a maker is chosen, the seat is designed and approved for the aircraft type, one aircraft tries it out, then the others follow one by one.",
         "real": "A seat of your own takes about four years, one from the catalogue one to two. SWISS refits an Airbus A330 about every six weeks; Air India reckons with about 45 days for each wide-body. Approvals and late parts have delayed many airlines since 2022."
+      },
+      "caterer": {
+        "name": "Caterer",
+        "short": "The company that cooks the meals, loads the trolleys and brings them to the aircraft.",
+        "real": "Most airlines put their catering out to tender and sign for several years: Austrian has flown with DO & CO since 2007 and extended until 2027; Brussels Airlines renewed with LSG Sky Chefs for five years."
       }
     },
     "screen": {
@@ -6030,7 +6054,7 @@
       },
       "product": {
         "what": "What passengers buy from you, as named products like at real airlines (\"Long-haul Business\"): seat, food, screens, lounge, boarding and extras, step by step.",
-        "read": "Each card is a product. The number is its rating: 60 is what passengers expect from your kind of airline. Open it to walk through the journey: ▲ and ▼ show steps that are better or worse than expected, with the cost per guest and what the closest rival's kind of airline offers. New seats and Wi-Fi come in a [[cabinProgramme]] (Cabins, Wi-Fi and screens): one to four years, one aircraft after the other.",
+        "read": "Each card is a product. The number is its rating: 60 is what passengers expect from your kind of airline. Open it to walk through the journey: ▲ and ▼ show steps that are better or worse than expected, with the cost per guest and what the closest rival's kind of airline offers. New seats and Wi-Fi come in a [[cabinProgramme]] (Cabins, Wi-Fi and screens): one to four years, one aircraft after the other. Who cooks is on the Catering tab, colours, covers and light on Cabin look.",
         "good": "Business and long-haul products at 60 or more, and every step that costs money noticed by the guests who pay for it.",
         "next": "Tap a step and compare the pictures: each choice shows its cost and roughly what it earns a week. For a few special routes, make a variant with its own name."
       },
@@ -6627,7 +6651,7 @@
     },
     "meal": {
       "bob": "Sold on board",
-      "snack": "Snack and drinks",
+      "snack": "Snack",
       "meal": "Hot meal",
       "premium": "Premium dining"
     },
@@ -6776,7 +6800,9 @@
       "cabins": "Cabins",
       "wifi": "Wi-Fi and screens",
       "lounges": "Lounges",
-      "brand": "Brand"
+      "brand": "Brand",
+      "catering": "Catering",
+      "look": "Cabin look"
     },
     "extrasWeek": "Extras sold last week",
     "serviceWeek": "Service costs last week",
@@ -7144,7 +7170,9 @@
       "cabins": "Cabins and seats",
       "onboard": "Meals, Wi-Fi and extras on board",
       "ground": "Lounges and ground services",
-      "types": "Aircraft encyclopedia"
+      "types": "Aircraft encyclopedia",
+      "catering": "Catering",
+      "look": "Cabin look"
     },
     "words": {
       "ops": "home dashboard overview to-do operations control",
@@ -7195,7 +7223,9 @@
       "sources": "credits data licences",
       "new": "start new airline scenario takeover sandbox",
       "report": "quarter quarterly annual report results year Q1 Q2 Q3 Q4 earnings forecast guidance outlook profit warning rivals compare",
-      "seasonPlan": "season plan summer winter timetable slot request tickets on sale"
+      "seasonPlan": "season plan summer winter timetable slot request tickets on sale",
+      "catering": "caterer food meals kitchen drinks menu chef",
+      "look": "cabin look colours seat covers leather fabric light mood lighting"
     }
   },
   "report": {
@@ -8124,7 +8154,10 @@
       "findings": "Closing the findings of audits in time",
       "measures": "Which safety programme would help most?",
       "crisis": "Watch for a crisis; crisis plan and the way back",
-      "newSeats": "New seats: cabins getting old, and whether better ones would pay"
+      "newSeats": "New seats: cabins getting old, and whether better ones would pay",
+      "dining": "Drinks, menus and service, a few products a month",
+      "caterer": "The caterer: offers before the contract ends",
+      "look": "Seat covers and light: whether a new look would pay"
     }
   },
   "agenda": {
@@ -8584,5 +8617,105 @@
     "changeWifi": "Plan new Wi-Fi or screens",
     "noFleet": "No passenger aircraft in service yet. Aircraft on their way get their cabin free of charge before delivery (My fleet).",
     "sameWifi": "The aircraft have this already. Choose something else to fit."
+  },
+  "dining": {
+    "title": {
+      "menu": "Menu",
+      "style": "How it is served"
+    },
+    "drinksFor": "Drinks on flights: {{band}}",
+    "local": "Local caterers",
+    "cook": "Cooked by {{caterer}}.",
+    "drinks": {
+      "sold": "Drinks for sale",
+      "soft": "Soft drinks and coffee",
+      "bar": "Beer, wine and spirits",
+      "fine": "Champagne and fine wines"
+    },
+    "menu": {
+      "standard": "International menu",
+      "regional": "Dishes from home",
+      "chef": "Menu by a star chef"
+    },
+    "style": {
+      "tray": "All on one tray",
+      "courses": "Course by course",
+      "anytime": "Dine whenever you like"
+    }
+  },
+  "catering": {
+    "title": "Your caterer",
+    "now": "Cooks for you",
+    "until": "Contract until",
+    "monthly": "run out, going on month by month (4 % dearer)",
+    "next": "Signed next",
+    "nextFrom": "{{caterer}}, {{start}} to {{until}}",
+    "year": "Meals a year, at last week's passengers",
+    "chef": "Star chef, a year",
+    "intro": "Airlines hand their cooking to a caterer and put the contract out to tender every few years. Better kitchens cost more on every meal; what is served you choose in each product (Products → Food and drink).",
+    "tender": "Offers for the next contract",
+    "term": "Length of the contract",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "early": "Leave the present contract early",
+    "price": "Price of meals",
+    "asLocal": "as local caterers",
+    "premium": "Business, first",
+    "other": "Other classes",
+    "starts": "Starts",
+    "change": "Change-over, once",
+    "break": "Leaving early, once",
+    "renew": "Renew for {{count}} years",
+    "sign": "Sign for {{count}} years",
+    "note": "The companies are real; their prices and ratings are estimates for the game. A new kitchen needs five months, and its first six weeks go less smoothly. Longer contracts are cheaper. The head of product tenders again nine months before a contract ends.",
+    "about": {
+      "gate": "The biggest airline caterer in the world, at home in Zurich.",
+      "lsg": "Once Lufthansa's own caterer; its European kitchens went to gategroup in 2020.",
+      "doco": "Vienna's gourmet caterer, with its own chefs on board some airlines.",
+      "newrest": "French group, strong in Europe, Africa and Latin America, keen on price.",
+      "dnata": "Part of the Emirates Group, with kitchens in Britain, Italy, Australia and more.",
+      "servair": "Paris' big kitchen, long part of Air France, also across Africa.",
+      "sats": "Singapore's caterer, with kitchens in several Asian countries."
+    }
+  },
+  "look": {
+    "title": "The look of your cabins",
+    "picture": "Cabin: {{theme}}, {{cover}}, {{light}}",
+    "themeTitle": "Colours",
+    "themeHint": "A matter of taste: colours change the pictures and your cabins, not the ratings.",
+    "theme": {
+      "livery": "Your livery",
+      "night": "Night blue",
+      "warm": "Warm brown",
+      "bright": "Light grey"
+    },
+    "coverTitle": "Seat covers",
+    "cover": {
+      "fabric": "Fabric",
+      "leather": "Leather",
+      "light": "Light synthetic leather"
+    },
+    "coverHint": {
+      "fabric": "Cheap and warm on long flights, but it has to come off the seat for cleaning.",
+      "leather": "Looks smart and wipes clean, but it is dear and the heaviest.",
+      "light": "About half as heavy as leather, wipes clean and lasts."
+    },
+    "lightTitle": "Light",
+    "light": {
+      "white": "White light",
+      "mood": "Coloured LED light"
+    },
+    "lightHint": {
+      "white": "Plain light. Aircraft built with coloured light keep theirs.",
+      "mood": "Sunrise and sunset in the cabin: guests like it most on long flights, and LEDs are lighter. Newer aircraft have it from the factory."
+    },
+    "cost": "Fitting the whole fleet",
+    "week": "Weekly result once all have it",
+    "writeOff": "Write-off a week (6 years)",
+    "start": "Give the fleet this look",
+    "stop": "Stop here",
+    "progress": "{{done}} of {{total}} aircraft have it; the others follow at night, without days out of service.",
+    "finished": "All aircraft have your look. New ones get it soon after they arrive.",
+    "fleet": "In the fleet now"
   }
 }

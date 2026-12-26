@@ -28,6 +28,9 @@ import {
   type WifiLevel,
   type WifiTech,
 } from '../data/onboard';
+import { DINING, drinkValue, DRINK_LEVELS, type DrinkLevel, type MenuLevel, type ServiceStyle } from '../data/dining';
+import { kitchen } from './catering';
+import { lookFeesPerDayUsd, lookFuelKgPerHour, type LookDelta } from './cabinLook';
 import { SERVICE_LEADERS } from '../data/rankings';
 import { GROUND, GROUND_EXTRAS, groundModes, type GroundExtra, type GroundMode } from '../data/ground';
 import { SALE_EXTRAS, SALES_ON_BOARD, saleModes, type SaleExtra, type SaleMode } from '../data/onboardSales';
@@ -54,6 +57,10 @@ export interface Hardware {
 export interface ServiceSettings {
   meals?: Partial<Record<CabinClass, Partial<Record<Band, MealLevel>>>>;
   kits?: Partial<Record<'J' | 'F', KitLevel>>;
+  /** Drinks like the meals, menus for near and long flights, how long-haul premium meals are served (2026-12-26). */
+  drinks?: Partial<Record<CabinClass, Partial<Record<Band, DrinkLevel>>>>;
+  menu?: Partial<Record<CabinClass, Partial<Record<'near' | 'long', MenuLevel>>>>;
+  style?: Partial<Record<'J' | 'F', ServiceStyle>>;
   /** Ground and travel extras per class (2026-12-22). */
   ground?: Partial<Record<GroundExtra, Partial<Record<CabinClass, GroundMode>>>>;
   /** Paid extras on board per class (2026-12-22). */
@@ -69,6 +76,11 @@ export interface OnboardContext {
   cateringPaid: boolean;
   meal: (cls: CabinClass, band: Band) => MealLevel;
   kit: (cls: 'J' | 'F') => KitLevel;
+  /** Drinks, menu and service style (2026-12-26), and the kitchen's price and quality. */
+  drinks: (cls: CabinClass, band: Band) => DrinkLevel;
+  menu: (cls: CabinClass, band: Band) => MenuLevel;
+  style: (cls: 'J' | 'F') => ServiceStyle;
+  kitchen: { price: number; premium: number; other: number };
   /** Ground and travel extras per class (2026-12-22); `seatsPaid`: the airline sells seats with priority boarding. */
   ground: (cls: CabinClass, extra: GroundExtra, band?: Band) => GroundMode;
   seatsPaid: boolean;
@@ -118,6 +130,28 @@ export function typicalMeal(kind: ProductKind, cateringPaid: boolean, cls: Cabin
   if (cateringPaid) return 'bob';
   if (kind === 'lowcost') return 'snack';
   return band === 'long' ? 'meal' : 'snack';
+}
+/** Typical drinks: sold where food is sold, soft drinks in economy on short flights, wine and beer free on long ones. */
+export function typicalDrinks(kind: ProductKind, cateringPaid: boolean, cls: CabinClass, band: Band): DrinkLevel {
+  if (cls === 'F') return 'fine';
+  if (cls === 'J') return band === 'long' ? 'fine' : 'bar';
+  if (cls === 'W') return 'bar';
+  if (cateringPaid || kind === 'lowcost') return 'sold';
+  return band === 'long' ? 'bar' : 'soft';
+}
+/** First class dines whenever it likes since about 2008, business in courses. */
+export const typicalStyle = (y: number, cls: 'J' | 'F'): ServiceStyle => (cls === 'F' && y >= DINING.anytimeFrom ? 'anytime' : 'courses');
+export const hotMeal = (m: MealLevel): boolean => m === 'meal' || m === 'premium';
+
+/** Points, cost and income of the drinks, the menu and the service of one class (US$ 2025 a passenger). */
+export function diningValue(o: { drinks: DrinkLevel; menu: MenuLevel; style: ServiceStyle | null; meal: MealLevel }, cls: CabinClass, t: number, mealUsd: number): { points: number; parts: readonly number[]; cost: number; revenue: number } {
+  const premium = cls === 'J' || cls === 'F';
+  const d = drinkValue(cls, o.drinks, t);
+  const hot = hotMeal(o.meal);
+  const m = hot ? DINING.menu[o.menu] : DINING.menu.standard;
+  const s = o.style && hot ? DINING.style[o.style] : DINING.style.courses;
+  const parts = [DRINK_LEVELS.indexOf(o.drinks) * DINING.drinkPoints(t, premium), m.points(t), s.points];
+  return { points: parts.reduce((n, p) => n + p, 0), parts, cost: d.cost + mealUsd * m.costShare + s.cost, revenue: d.revenue };
 }
 export const typicalKit = (kind: ProductKind, cls: 'J' | 'F'): KitLevel => (cls === 'F' ? 'premium' : kind === 'network' ? 'standard' : 'none');
 
@@ -200,6 +234,10 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
     extra: (cls, extra, band) => scoped(s, 'extras', band).map((g) => g?.[extra]?.[cls]).find(Boolean) ?? typicalExtra(year(state.time), cls, extra),
     meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
     kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
+    drinks: (cls, band) => (cls === 'Y' && cateringPaid ? 'sold' : (s?.drinks?.[cls]?.[band] ?? typicalDrinks(kind, cateringPaid, cls, band))),
+    menu: (cls, band) => s?.menu?.[cls]?.[band === 'long' ? 'long' : 'near'] ?? 'standard',
+    style: (cls) => s?.style?.[cls] ?? typicalStyle(year(state.time), cls),
+    kitchen: kitchen(state, airline.catering),
   };
   // Routes with their own product, by airport pair (both ways); passenger routes only.
   let byPair: Map<string, Route> | null = null;
@@ -231,6 +269,9 @@ export function withProducts(base: OnboardContext, airline: Airline, r: Pick<Rou
     ...base,
     meal: (cls, band) => (cls === 'Y' && base.cateringPaid ? 'bob' : (of(cls)?.meals?.[band] ?? base.meal(cls, band))),
     kit: (cls) => of(cls)?.kit ?? base.kit(cls),
+    drinks: (cls, band) => (cls === 'Y' && base.cateringPaid ? 'sold' : (of(cls)?.drinks?.[band] ?? base.drinks(cls, band))),
+    menu: (cls, band) => of(cls)?.menu ?? base.menu(cls, band),
+    style: (cls) => of(cls)?.style ?? base.style(cls),
     ground: (cls, extra, band) => of(cls)?.ground?.[extra] ?? base.ground(cls, extra, band),
     extra: (cls, extra, band) => of(cls)?.extras?.[extra] ?? base.extra(cls, extra, band),
   };
@@ -294,7 +335,7 @@ export interface ProductDelta {
 }
 
 /** The difference a flight's product makes for a class (all zero for typical). */
-export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard'>, type: AircraftType, cls: CabinClass, km: number, t: number): ProductDelta {
+export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard'> & { look?: LookDelta }, type: AircraftType, cls: CabinClass, km: number, t: number): ProductDelta {
   const band = bandOf(km);
   const hw = a.onboard ?? typicalHardware(ctx.kind, type, ctx.year);
   const typ = typicalHardware(ctx.kind, type, ctx.year);
@@ -309,9 +350,18 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   // Nobody expects to go without a hot meal on a long flight in a full-service cabin (sold on board is accepted only
   // where the business model sells food).
   if (band === 'long' && !ctx.cateringPaid && MEAL_LEVELS.indexOf(meal) < MEAL_LEVELS.indexOf('meal') && MEAL_LEVELS.indexOf(typMeal) >= MEAL_LEVELS.indexOf('meal')) pts -= POINTS.noMealLong;
-  // Ground and travel extras (2026-12-22) against the typical ones.
   let groundCost = 0;
   let groundRevenue = 0;
+  // Drinks, menu, service and the caterer (2026-12-26) against the usual; the look of the cabin too.
+  const mealUsd = mealCostUsd(cls, meal, t);
+  const styleOf = kitCls && band === 'long' ? ctx.style(kitCls) : null;
+  const dine = diningValue({ drinks: ctx.drinks(cls, band), menu: ctx.menu(cls, band), style: styleOf, meal }, cls, t, mealUsd);
+  const usual = diningValue({ drinks: typicalDrinks(ctx.kind, ctx.cateringPaid, cls, band), menu: 'standard', style: kitCls && band === 'long' ? typicalStyle(ctx.year, kitCls) : null, meal }, cls, t, mealUsd);
+  pts += dine.parts.reduce((n, p, i) => n + below(p - usual.parts[i]!), 0) + (meal === 'bob' ? 0 : premium(cls) ? ctx.kitchen.premium : ctx.kitchen.other);
+  groundCost += dine.cost * ctx.kitchen.price - usual.cost + mealUsd * (ctx.kitchen.price - 1);
+  groundRevenue += dine.revenue - usual.revenue;
+  if (a.look) pts += below(a.look.short + (a.look.long - a.look.short) * t);
+  // Ground and travel extras (2026-12-22) against the typical ones.
   for (const extra of GROUND_EXTRAS) {
     if (!groundModes(extra, cls).length) continue;
     const now = groundValue(extra, ctx.ground(cls, extra, band), cls, t);
@@ -344,10 +394,10 @@ export const productAppeal = (points: number, business: boolean): number =>
   Math.min(1.3, Math.max(0.7, 1 + (POINTS.appealK * points * (business ? POINTS.businessFactor : 1)) / 100));
 
 /** Extra weight against typical (kg) and the fuel it costs per block hour (kg). */
-export function extraFuelKgPerHour(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard' | 'seats'>, type: AircraftType): number {
-  if (!a.onboard) return 0;
+export function extraFuelKgPerHour(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard' | 'seats'> & { look?: LookDelta }, type: AircraftType): number {
+  if (!a.onboard) return lookFuelKgPerHour(a.look);
   const kg = (hw: Hardware) => (hw.wifi !== 'none' ? WIFI.weightKg[hw.tech ?? 'ka'] : 0) + (hw.ife === 'seatback' ? IFE.seatback.kgPerSeat * a.seats : hw.ife === 'stream' ? IFE.stream.kg : 0);
-  return (kg(a.onboard) - kg(typicalHardware(ctx.kind, type, ctx.year))) * FUEL_PER_KG_HOUR;
+  return lookFuelKgPerHour(a.look) + (kg(a.onboard) - kg(typicalHardware(ctx.kind, type, ctx.year))) * FUEL_PER_KG_HOUR;
 }
 
 /** Monthly fees of hardware (USD in the year's money): Wi-Fi connection, entertainment content and upkeep. */
@@ -361,11 +411,12 @@ function monthlyUsd(hw: Hardware, category: AircraftCategory, seats: number): nu
 
 /** Fees per day against typical (USD; negative = saving), for the daily accounts. */
 export function onboardFeesPerDayUsd(state: GameState, airline: Airline, a: Aircraft): number {
-  if (!a.onboard) return 0;
+  const look = lookFeesPerDayUsd(state, airline, a);
+  if (!a.onboard) return look;
   const y = year(state.time);
   const type = getAircraftType(a.typeId);
   const kind = productKind(airline);
-  return ((monthlyUsd(a.onboard, type.category, a.seats) - monthlyUsd(typicalHardware(kind, type, y), type.category, a.seats)) / 30) * priceLevel(y);
+  return look + ((monthlyUsd(a.onboard, type.category, a.seats) - monthlyUsd(typicalHardware(kind, type, y), type.category, a.seats)) / 30) * priceLevel(y);
 }
 
 /** Rivals known for their service: points over their kind's typical product. */

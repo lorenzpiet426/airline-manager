@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import type { GroundMode } from '../../data/ground';
 import type { IfeLevel, KitLevel, MealLevel, WifiLevel } from '../../data/onboard';
+import type { CabinLook, ThemeId } from '../../data/cabinLook';
+import type { DrinkLevel, MenuLevel, ServiceStyle } from '../../data/dining';
 import type { SaleExtra, SaleMode } from '../../data/onboardSales';
 import type { Livery, SeatProduct } from '../../engine/state';
 
@@ -27,6 +29,21 @@ export function paintOf(livery: Pick<Livery, 'colors'>): Paint {
   const usable = [a, b, c].filter((x) => lum(x) < 0.82 && lum(x) > 0.04);
   const main = usable[0] ?? '#3a5a8c';
   return { main, soft: `color-mix(in srgb, ${main} 62%, #c9d2df)`, accent: usable.find((x) => x !== main) ?? '#d9b44a' };
+}
+
+/** The livery's colours in a cabin theme: seats in the main colour, headrests and trims in the accent. */
+export function themePaint(paint: Paint, theme: ThemeId): Paint {
+  const mix = (a: string, share: number, b: string) => `color-mix(in srgb, ${a} ${share}%, ${b})`;
+  switch (theme) {
+    case 'night':
+      return { main: '#26334d', soft: '#5a6785', accent: paint.main };
+    case 'warm':
+      return { main: '#8a6a4c', soft: '#c9b295', accent: paint.main };
+    case 'bright':
+      return { main: '#9aa7b8', soft: '#cfd7e1', accent: paint.main };
+    default:
+      return { ...paint, soft: mix(paint.main, 62, '#c9d2df') };
+  }
 }
 
 function Scene({ label, children, outside }: { label: string; children: ReactNode; outside?: boolean }) {
@@ -647,6 +664,191 @@ export function BagsPicture({ paid, paint, label }: { paid: boolean; paint: Pain
       {bag(108, paint.accent, 54)}
       {bag(166, paint.soft, 42)}
       {paid && <PriceTag />}
+    </Scene>
+  );
+}
+
+/** Down the aisle: seats, bins, windows and light in the chosen look. */
+export function CabinPicture({ look, paint, label }: { look: CabinLook; paint: Paint; label: string }) {
+  const p = themePaint(paint, look.theme);
+  const mood = look.light === 'mood';
+  const wall = mood ? '#d9dcf0' : '#eceff3';
+  const seat = (x: number, y: number, k: number) => (
+    <g key={`${x}${y}`} transform={`translate(${x} ${y}) scale(${k})`}>
+      <rect x="-15" y="-46" width="30" height="50" rx="7" fill={p.main} />
+      <rect x="-9" y="-49" width="18" height="13" rx="4" fill={p.accent} />
+      {look.cover === 'fabric' ? (
+        <path d="M-11 -30 h22 M-11 -24 h22 M-11 -18 h22 M-11 -12 h22" stroke="#fff3" strokeWidth="1.6" strokeDasharray="2 2" />
+      ) : (
+        <path d="M-10 -32 v 32 M0 -32 v 32 M10 -32 v 32" stroke={look.cover === 'leather' ? '#0004' : '#fff5'} strokeWidth="1.3" />
+      )}
+      {look.cover === 'leather' && <path d="M-12 -40 q 3 18 1 38" stroke="#fff4" strokeWidth="3" fill="none" />}
+      <rect x="-17" y="-20" width="4" height="18" rx="2" fill="#5a6679" />
+      <rect x="13" y="-20" width="4" height="18" rx="2" fill="#5a6679" />
+    </g>
+  );
+  const rows = [
+    { y: 92, k: 0.45, xs: [84, 98, 112, 134, 148, 162], dx: 0 },
+    { y: 112, k: 0.75, xs: [48, 71, 94, 152, 175, 198], dx: 0 },
+    { y: 144, k: 1.15, xs: [0, 36, 72, 174, 210, 246], dx: 0 },
+  ];
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="pic" role="img" aria-label={label}>
+      <defs>
+        <linearGradient id={`mood-${look.theme}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#7a5bff" stopOpacity="0.6" />
+          <stop offset="0.5" stopColor="#ff7ab8" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#ff7ab8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill={wall} />
+      <path d="M0 0 H240 L150 48 H90 Z" fill="#fbfcfd" />
+      <path d="M0 8 L 90 48 V 60 L 0 44 Z M240 8 L 150 48 V 60 L 240 44 Z" fill="#d4dae3" stroke="#aeb8c5" />
+      <path d="M0 44 L 90 60 M240 44 L 150 60" stroke={mood ? '#b48cff' : '#fff'} strokeWidth="4" />
+      {[[14, 62, 9], [44, 66, 6.5], [66, 68, 5], [226, 62, 9], [196, 66, 6.5], [174, 68, 5]].map(([x, y, r]) => (
+        <rect key={x} x={x! - r! * 0.7} y={y! - r!} width={r! * 1.4} height={r! * 2} rx={r! * 0.7} fill="#9cc7ea" stroke="#c3ccd7" strokeWidth="1.5" />
+      ))}
+      <rect x="90" y="48" width="60" height="50" fill={p.soft} />
+      <path d="M90 48 h26 v50 h-26 Z M150 48 h-26 v50 h26 Z" fill={p.main} opacity="0.75" />
+      <path d="M112 98 h16 L 152 150 H 88 Z" fill={`color-mix(in srgb, ${p.main} 45%, #39424f)`} />
+      {rows.map((r) => r.xs.map((x) => seat(x, r.y, r.k)))}
+      {mood && <rect width={W} height={H} fill={`url(#mood-${look.theme})`} />}
+    </svg>
+  );
+}
+
+/** What is poured. */
+export function DrinksPicture({ level, paint, label }: { level: DrinkLevel; paint: Paint; label: string }) {
+  const bottle = (x: number, c: string, tall = 62) => (
+    <g key={x}>
+      <path d={`M ${x - 9} ${FLOOR - 4} v ${-tall * 0.6} q 0 -8 5 -12 v ${-tall * 0.22} h 8 v ${tall * 0.22} q 5 4 5 12 v ${tall * 0.6} Z`} fill={c} />
+      <rect x={x - 9} y={FLOOR - 34} width="18" height="16" fill="#fff" opacity="0.85" />
+    </g>
+  );
+  const can = (x: number, c: string) => (
+    <g key={x}>
+      <rect x={x - 9} y={FLOOR - 38} width="18" height="34" rx="3" fill={c} />
+      <rect x={x - 9} y={FLOOR - 28} width="18" height="9" fill="#fff8" />
+    </g>
+  );
+  const cup = (x: number, c: string) => (
+    <g key={x}>
+      <path d={`M ${x - 9} ${FLOOR - 28} h 18 l -3 24 h -12 Z`} fill="#fff" stroke="#b9c2ce" />
+      <rect x={x - 7.5} y={FLOOR - 25} width="15" height="5" fill={c} />
+    </g>
+  );
+  const wine = (x: number, c: string) => (
+    <g key={x}>
+      <path d={`M ${x - 10} ${FLOOR - 50} h 20 q 1 20 -10 22 q -11 -2 -10 -22 Z`} fill="#eef5fa" stroke="#a9bccb" />
+      <path d={`M ${x - 9} ${FLOOR - 42} h 18 q -1 11 -9 13 q -8 -2 -9 -13 Z`} fill={c} />
+      <path d={`M ${x} ${FLOOR - 28} v 22 M ${x - 8} ${FLOOR - 5} h 16`} stroke="#a9bccb" strokeWidth="2.5" />
+    </g>
+  );
+  const flute = (x: number) => (
+    <g key={x}>
+      <path d={`M ${x - 6} ${FLOOR - 62} h 12 l -2 32 q -4 4 -8 0 Z`} fill="#f7e2a0" stroke="#c9a54a" />
+      <path d={`M ${x} ${FLOOR - 28} v 22 M ${x - 7} ${FLOOR - 5} h 14`} stroke="#c9a54a" strokeWidth="2.2" />
+      {[0, 1, 2].map((i) => <circle key={i} cx={x - 2 + i * 2} cy={FLOOR - 40 - i * 6} r="1.2" fill="#fff" />)}
+    </g>
+  );
+  return (
+    <Scene label={label}>
+      <Windows />
+      <rect x="14" y={FLOOR - 4} width="212" height="8" rx="2" fill={paint.main} />
+      {level === 'sold' && [can(60, '#d8433b'), can(86, '#e58a2c'), cup(120, '#5b3a22'), bottle(154, '#4f7f4a', 44)]}
+      {level === 'sold' && <PriceTag />}
+      {level === 'soft' && [can(56, '#d8433b'), can(82, '#e58a2c'), bottle(114, '#8fc3e6', 56), cup(148, '#5b3a22'), cup(176, '#f0a63a')]}
+      {level === 'bar' && [can(40, '#d8433b'), bottle(68, '#8fc3e6', 56), bottle(98, '#4a1626', 74), bottle(126, '#b9b35a', 74), can(154, '#d9a441'), wine(188, '#8b1e3a')]}
+      {level === 'fine' && [bottle(44, '#1f3d2b', 84), bottle(72, '#4a1626', 78), bottle(100, '#b9b35a', 78), bottle(128, '#a8702c', 60), flute(158), wine(184, '#8b1e3a'), wine(212, '#f1df9a')]}
+      {level === 'fine' && <rect x="36" y={FLOOR - 80} width="16" height="16" fill="#c9a54a" />}
+    </Scene>
+  );
+}
+
+/** The menu a guest is handed. */
+export function MenuPicture({ level, paint, label }: { level: MenuLevel; paint: Paint; label: string }) {
+  const chef = level === 'chef';
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="pic" role="img" aria-label={label}>
+      <rect width={W} height={H} fill="#c7ced8" />
+      <circle cx="176" cy="84" r="46" fill="#fff" stroke="#c7cfda" />
+      <circle cx="176" cy="84" r="34" fill="#f6f7f9" />
+      {level === 'standard' && <path d="M152 92 q 10 -26 28 -16 q 24 4 18 20 q -20 10 -46 -4 Z" fill="#e3c27a" />}
+      {level === 'regional' && (
+        <g>
+          <ellipse cx="172" cy="84" rx="25" ry="16" fill="#c98a3c" transform="rotate(-12 172 84)" />
+          <path d="M152 86 q 18 -14 42 -10" stroke="#a96b28" strokeWidth="2" fill="none" />
+          <path d="M188 98 a 9 9 0 0 1 14 -10 Z" fill="#f3dc4e" stroke="#c8ad1e" />
+          <circle cx="160" cy="106" r="5" fill="#5da24a" />
+          <circle cx="168" cy="109" r="5" fill="#6fb35a" />
+        </g>
+      )}
+      {chef && (
+        <g>
+          <rect x="164" y="72" width="22" height="13" rx="4" fill="#a8482f" />
+          <path d="M150 96 q 20 12 46 -6" stroke="#7d2b46" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+          <circle cx="196" cy="80" r="3" fill="#e58a2c" />
+          <circle cx="154" cy="82" r="3" fill="#5da24a" />
+          <path d="M172 70 q 4 -10 10 -6 q -2 8 -10 6 Z" fill="#5da24a" />
+        </g>
+      )}
+      <g transform="rotate(-5 66 76)">
+        <rect x="26" y="18" width="80" height="114" rx="3" fill={chef ? '#1f2733' : '#fff'} stroke={chef ? '#c9a54a' : '#b9c2ce'} strokeWidth={chef ? 2.5 : 1} />
+        <rect x="26" y="18" width="80" height="16" rx="3" fill={paint.main} />
+        {chef ? (
+          <g fill="#c9a54a">
+            <path d="M54 62 q -12 -2 -8 -13 q 5 -8 12 -3 q 8 -10 16 0 q 8 -5 12 4 q 3 11 -8 12 v 12 h -24 Z" />
+            <path d="M48 92 h 36 M42 102 h 48 M50 112 h 32" stroke="#c9a54a" strokeWidth="2.5" />
+          </g>
+        ) : (
+          <path d={level === 'regional' ? 'M36 48 h 42 M36 56 h 58 M36 72 h 36 M36 80 h 54 M36 96 h 44 M36 104 h 60 M36 118 h 30' : 'M36 54 h 40 M36 64 h 56 M36 84 h 34 M36 94 h 50'} stroke="#8b98ab" strokeWidth="2.6" />
+        )}
+        {level === 'regional' && <path d="M84 42 q 14 -2 12 12 q -12 2 -12 -12 Z M86 44 l 12 12" fill="#5da24a" stroke="#3f7a33" />}
+      </g>
+    </svg>
+  );
+}
+
+/** How a long-haul meal comes: on one tray, course by course, or whenever the guest likes. */
+export function ServicePicture({ style, paint, label }: { style: ServiceStyle; paint: Paint; label: string }) {
+  const plate = (x: number, c: string) => (
+    <g key={x}>
+      <ellipse cx={x} cy="94" rx="21" ry="7" fill="#fff" stroke="#b9c2ce" />
+      <ellipse cx={x} cy="91" rx="12" ry="5" fill={c} />
+    </g>
+  );
+  return (
+    <Scene label={label}>
+      <Windows />
+      <rect x="14" y="100" width="212" height="6" rx="2" fill={style === 'tray' ? '#c4ccd8' : '#fff'} stroke="#b9c2ce" />
+      <path d="M34 106 v 22 M206 106 v 22" stroke="#6a7585" strokeWidth="4" />
+      {style === 'tray' && (
+        <g>
+          <rect x="64" y="94" width="112" height="6" rx="2" fill={paint.soft} />
+          <rect x="72" y="82" width="22" height="12" rx="2" fill="#dff0d2" stroke="#b9d3a5" />
+          <rect x="98" y="80" width="42" height="14" rx="3" fill="#fff" stroke="#b9c2ce" />
+          <ellipse cx="119" cy="81" rx="15" ry="4" fill="#a8663a" />
+          <rect x="144" y="84" width="22" height="10" rx="2" fill="#6b3f26" />
+        </g>
+      )}
+      {style === 'courses' && (
+        <g>
+          {plate(52, '#f08a6c')}
+          {plate(120, '#a8663a')}
+          {plate(188, '#6b3f26')}
+          <path d="M80 92 h 10 l -4 -4 m 4 4 l -4 4 M148 92 h 10 l -4 -4 m 4 4 l -4 4" stroke={paint.main} strokeWidth="2.5" fill="none" />
+        </g>
+      )}
+      {style === 'anytime' && (
+        <g>
+          {plate(70, '#a8663a')}
+          <path d="M46 92 q 0 -24 24 -24 q 24 0 24 24 Z" fill="#dfe5ec" stroke="#aab4c1" opacity="0.85" />
+          <circle cx="70" cy="66" r="3" fill="#aab4c1" />
+          <circle cx="166" cy="68" r="27" fill="#fff" stroke={paint.main} strokeWidth="4" />
+          <path d="M166 68 v -17 M166 68 l 12 8" stroke="#1d2b44" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M196 48 a 36 36 0 0 1 4 34 l -7 -4 m 7 4 l 3 -8" stroke="#0a8f4f" strokeWidth="3" fill="none" />
+        </g>
+      )}
     </Scene>
   );
 }

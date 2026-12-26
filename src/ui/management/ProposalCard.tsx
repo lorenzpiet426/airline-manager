@@ -111,6 +111,17 @@ export function useProposalText() {
       const mode = (m: string) => t(`sales.mode.${q.extra === 'wifiPlans' ? `wifi_${m}` : m}`);
       return t('mgmt.proposal.extraChange', { extra: t(`sales.name.${q.extra}`), cls: t(`cabin.class.${q.cls}`), from: mode(String(q.from)), to: mode(String(q.to)) });
     }
+    if (p.kind === 'diningChange') {
+      const cls = t(`cabin.class.${q.cls}`);
+      return t('mgmt.proposal.diningChange', {
+        product: q.name ?? t(`products.std.${q.scope}`, { cls }),
+        what: q.band ? t('dining.drinksFor', { band: t(`onboard.band.${q.band}`) }) : t(`dining.title.${q.part}`),
+        from: t(`dining.${q.part}.${q.from}`),
+        to: t(`dining.${q.part}.${q.to}`),
+      });
+    }
+    if (p.kind === 'catererTender') return t(q.renew ? 'mgmt.proposal.catererRenew' : q.now ? 'mgmt.proposal.catererSwitch' : 'mgmt.proposal.catererFirst', { ...q, count: Number(q.years) });
+    if (p.kind === 'cabinLook') return t('mgmt.proposal.cabinLook', { count: Number(q.aircraft), cover: t(`look.cover.${q.cover}`), light: t(`look.light.${q.light}`) });
     if (p.kind === 'groundChange')
       return t('mgmt.proposal.groundChange', { extra: t(`ground.name.${q.extra}`), cls: t(`cabin.class.${q.cls}`), from: t(`ground.mode.${q.from}`), to: t(`ground.mode.${q.to}`) });
     if (p.kind === 'routeService')

@@ -18,11 +18,13 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
 import { LoungePanel } from '../network/HubView';
+import { Catering } from '../product/Catering';
+import { Look } from '../product/Look';
 import { ProductList } from '../product/ProductList';
 import { Programmes } from '../product/Programmes';
 
-type Tab = 'products' | 'cabins' | 'wifi' | 'lounges' | 'brand';
-const TABS: readonly Tab[] = ['products', 'cabins', 'wifi', 'lounges', 'brand'];
+type Tab = 'products' | 'catering' | 'cabins' | 'look' | 'wifi' | 'lounges' | 'brand';
+const TABS: readonly Tab[] = ['products', 'catering', 'cabins', 'look', 'wifi', 'lounges', 'brand'];
 /** Links from before the products. */
 const OLD: Record<string, Tab> = { overview: 'products', onboard: 'products', routes: 'products', ground: 'lounges' };
 
@@ -55,6 +57,10 @@ export function ProductScreen() {
       <Segmented<Tab> label={t('nav.product')} value={tab} options={TABS.map((v) => ({ value: v, label: t(`product.tab.${v}`) }))} onChange={(v) => (window.location.hash = hrefFor('product', { tab: v }).replace(/^#/, ''))} />
       {tab === 'products' ? (
         <ProductList game={game} airline={airline} />
+      ) : tab === 'catering' ? (
+        <Catering game={game} airline={airline} />
+      ) : tab === 'look' ? (
+        <Look game={game} airline={airline} />
       ) : tab === 'cabins' ? (
         <>
           <Programmes game={game} airline={airline} kind="seats" />

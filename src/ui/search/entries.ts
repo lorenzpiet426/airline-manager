@@ -54,6 +54,8 @@ export const PLACES: readonly Place[] = [
   { key: 'business', route: 'business' },
   { key: 'cabins', route: 'product', query: { tab: 'cabins' }, labelKey: 'search.place.cabins' },
   { key: 'onboard', route: 'product', query: { tab: 'products' }, labelKey: 'search.place.onboard' },
+  { key: 'catering', route: 'product', query: { tab: 'catering' }, labelKey: 'search.place.catering' },
+  { key: 'look', route: 'product', query: { tab: 'look' }, labelKey: 'search.place.look' },
   { key: 'ground', route: 'product', query: { tab: 'lounges' }, labelKey: 'search.place.ground' },
   { key: 'product', route: 'product' },
   { key: 'loyalty', route: 'loyalty' },

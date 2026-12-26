@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { seatModelById } from '../../data/seatModels';
 import type { GroundExtra, GroundMode } from '../../data/ground';
 import type { KitLevel, MealLevel } from '../../data/onboard';
+import { catererById, type DrinkLevel, type MenuLevel, type ServiceStyle } from '../../data/dining';
 import type { SaleExtra, SaleMode } from '../../data/onboardSales';
 import { setupOf } from '../../engine/businessModel';
 import type { Command, CommandError } from '../../engine/commands';
@@ -17,10 +18,10 @@ import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
-import { BagsPicture, GroundPicture, KitPicture, LoungePicture, MealPicture, SalePicture, ScreenPicture, SeatPicture, isBed, paintOf, type Paint } from './Pictures';
+import { BagsPicture, DrinksPicture, GroundPicture, KitPicture, LoungePicture, MealPicture, MenuPicture, SalePicture, ScreenPicture, SeatPicture, ServicePicture, isBed, paintOf, themePaint, type Paint } from './Pictures';
 import { RatingBar, useProductName } from './shared';
 
-const partKey = (p: Part) => (p.part === 'meal' ? `meal|${p.band}` : p.part === 'kit' ? 'kit' : `${p.part}|${p.extra}`);
+const partKey = (p: Part) => (p.part === 'meal' || p.part === 'drinks' ? `${p.part}|${p.band}` : p.part === 'kit' || p.part === 'menu' || p.part === 'style' ? p.part : `${p.part}|${p.extra}`);
 
 /** Above, below or as expected. */
 export function Verdict({ points }: { points: number }) {
@@ -46,7 +47,7 @@ export function JourneyView({ game, world, airline, view, onBack, manage }: { ga
     if (open) editor.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [open]);
   if (!j) return null;
-  const paint = paintOf(currentLivery(airline));
+  const paint = themePaint(paintOf(currentLivery(airline)), airline.cabinLook?.theme ?? 'livery');
   const money = (usd: number) => formatMoney(language, { amount: (usd * (game.fx[airline.currency] ?? 1)) / (game.fx.USD ?? 1), currency: airline.currency });
   const small = (usd: number) => {
     const n = (usd * (game.fx[airline.currency] ?? 1)) / (game.fx.USD ?? 1);
@@ -123,6 +124,8 @@ function useOptionName() {
   return (part: Part, value: string): string =>
     part.part === 'meal'
       ? t(`onboard.meal.${value}`)
+      : part.part === 'drinks' || part.part === 'menu' || part.part === 'style'
+        ? t(`dining.${part.part}.${value}`)
       : part.part === 'kit'
         ? t(`onboard.kit.${value}`)
         : part.part === 'ground'
@@ -172,7 +175,10 @@ function Offer({ step, j, airline, cls }: { step: Step; j: Journey; airline: Air
     if (!step.choices.length) return <>{t(own ? 'products.lounge.own' : 'products.lounge.contract')}</>;
   }
   const meals = [...new Set(step.choices.filter((c) => c.part.part === 'meal').map((c) => name(c.part, c.now)))];
-  if (meals.length) return <>{meals.join(' / ')}</>;
+  if (meals.length) {
+    const drinks = [...new Set(step.choices.filter((c) => c.part.part === 'drinks').map((c) => name(c.part, c.now)))];
+    return <>{[meals.join(' / '), drinks.join(' / ')].filter(Boolean).join(' · ')}</>;
+  }
   const c = step.choices[0];
   return <>{c ? name(c.part, c.now) : '—'}</>;
 }
@@ -206,13 +212,19 @@ function Fixed({ step, j, airline }: { step: Step; j: Journey; airline: Airline 
   if (step.id === 'seat')
     return (
       <p className="toolbar-row">
-        {(j.seat?.kinds ?? 0) > 1 ? t('products.fixed.seats', { count: j.seat!.kinds }) : t('products.fixed.seat')} {link('product', { tab: 'cabins', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.change'))} {link('product', { tab: 'cabins' }, t('product.tab.cabins'))}
+        {(j.seat?.kinds ?? 0) > 1 ? t('products.fixed.seats', { count: j.seat!.kinds }) : t('products.fixed.seat')} {link('product', { tab: 'cabins', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.change'))} {link('product', { tab: 'look' }, t('product.tab.look'))} {link('product', { tab: 'cabins' }, t('product.tab.cabins'))}
       </p>
     );
   if (step.id === 'screen')
     return (
       <p className="toolbar-row">
         {(j.hardware?.kinds ?? 0) > 1 ? t('products.fixed.screens', { count: j.hardware!.kinds }) : t('products.fixed.screen')} {link('product', { tab: 'wifi', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.changeWifi'))} {link('product', { tab: 'wifi' }, t('product.tab.wifi'))}
+      </p>
+    );
+  if (step.id === 'food')
+    return (
+      <p className="toolbar-row">
+        {t('dining.cook', { caterer: catererById.get(airline.catering?.id ?? '')?.name ?? t('dining.local') })} {link('product', { tab: 'catering' }, t('product.tab.catering'))}
       </p>
     );
   if (step.id === 'lounge')
@@ -244,10 +256,16 @@ function ChoiceEditor({ game, airline, view, choice, j, paint, small, money, onP
       live = false;
     };
   }, [airline.id, view.id, key, choice.now, choice.locked, values, week]);
-  const title = part.part === 'meal' ? t('products.mealFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'kit' ? t('products.step.sleep') : part.part === 'ground' ? t(`ground.name.${part.extra}`) : t(`sales.name.${part.extra}`);
+  const title = part.part === 'meal' ? t('products.mealFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'drinks' ? t('dining.drinksFor', { band: t(`onboard.band.${part.band}`) }) : part.part === 'menu' || part.part === 'style' ? t(`dining.title.${part.part}`) : part.part === 'kit' ? t('products.step.sleep') : part.part === 'ground' ? t(`ground.name.${part.extra}`) : t(`sales.name.${part.extra}`);
   const picture = (value: string, label: string) =>
     part.part === 'meal' ? (
       <MealPicture level={value as MealLevel} first={view.cls === 'F'} paint={paint} label={label} />
+    ) : part.part === 'drinks' ? (
+      <DrinksPicture level={value as DrinkLevel} paint={paint} label={label} />
+    ) : part.part === 'menu' ? (
+      <MenuPicture level={value as MenuLevel} paint={paint} label={label} />
+    ) : part.part === 'style' ? (
+      <ServicePicture style={value as ServiceStyle} paint={paint} label={label} />
     ) : part.part === 'kit' ? (
       <KitPicture level={value as KitLevel} paint={paint} label={label} />
     ) : part.part === 'ground' ? (

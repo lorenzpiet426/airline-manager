@@ -1212,6 +1212,8 @@ export interface PlannedFlight {
   seats: number;
   /** The aircraft's cabin (seats per class, products, pitch). */
   cabin: CabinLayout;
+  /** The cabin's look against the usual one (2026-12-26). */
+  look?: import('./cabinLook').LookDelta;
   ageYears: number;
   /** Years since the cabin was new or last refurbished (absent = the aircraft's age). */
   cabinAgeYears?: number;
@@ -1641,7 +1643,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     let d = deltas.get(key);
     if (!d) {
       const f = timetable[i]!;
-      d = productDelta(ob, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}) }, f.type, cls, m.distanceKm, t);
+      d = productDelta(ob, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}), ...(f.look ? { look: f.look } : {}) }, f.type, cls, m.distanceKm, t);
       deltas.set(key, d);
     }
     return d;
@@ -2033,7 +2035,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // Seats heavier or lighter than usual too (2026-12-22).
     // Newer-built aircraft burn a little less, and upgrade kits save fuel and maintenance (2026-12-22).
     const burn = f.type.fuelKgPerHour * buildFuelFactor(f.type, date.getUTCFullYear() - f.ageYears) * (f.tech?.fuel ?? 1);
-    const fuelKg = (burn * (h + 0.15) + (ctx.onboard && f.onboard ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, onboard: f.onboard, seats: f.seats }, f.type) * h : 0) + seatFuelKgPerHour(f.cabin) * h) * n;
+    const fuelKg = (burn * (h + 0.15) + (ctx.onboard && (f.onboard || f.look) ? extraFuelKgPerHour(ctx.onboard, { typeId: f.type.id, ...(f.onboard ? { onboard: f.onboard } : {}), ...(f.look ? { look: f.look } : {}), seats: f.seats }, f.type) * h : 0) + seatFuelKgPerHour(f.cabin) * h) * n;
     costs.fuel += fuelKg * fuelPrice * (hc ? fuelFactor(world, A) : 1) * domesticFuelTax(A, B);
     const cl = flightClimate(A, B, fuelKg, time, carbon, jetKg, climateCtx, world.countries);
     costs.climate += cl.usd;

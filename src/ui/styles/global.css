@@ -4835,6 +4835,7 @@ button.short-row__line:hover {
   /* Phone: the journey as a list, picture left, words right. */
   .journey__step { grid-template: auto / 118px 1fr; gap: 8px; }
   .journey__text { padding: 0 4px; }
+  .choice__options { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
   .choice__option { grid-template: auto / 118px 1fr; gap: 8px; }
   .choice__text { padding: 0 4px; }
 }
@@ -4858,3 +4859,12 @@ button.short-row__line:hover {
 .prog__finish { margin-top: 12px; }
 .facts__pair { display: contents; }
 .prog .toolbar-row { justify-content: flex-start; flex-wrap: wrap; }
+
+/* Cabin look and caterers (2026-12-26) */
+.toolbar-row--start { justify-content: flex-start; flex-wrap: wrap; }
+.look { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.look .pic { width: 100%; height: auto; border-radius: 8px; }
+.look__form { display: grid; gap: 0.5rem; }
+.look__form .choice__title { margin: 0.35rem 0 0; }
+.choice__option.caterer { cursor: default; grid-template: none; }
+@media (max-width: 760px) { .look { grid-template-columns: minmax(0, 1fr); } }

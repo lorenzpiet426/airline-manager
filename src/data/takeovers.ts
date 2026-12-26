@@ -50,6 +50,8 @@ export interface TakeoverScenario {
   /** Phase 6.4: the airline's own fleet over the years (takeovers in past years). */
   fleetHistory: readonly FleetEra[];
   /** Phase 7.3: its own lounges at the hub today (seats in all of them, quality); past years scaled with the fleet. */
+  /** The caterer under contract, with the years it runs (2026-12-26). */
+  caterer?: { id: string; since: number; until: number };
   hubLounge: { seats: number; quality: 'standard' | 'premium' | 'flagship' };
   /** Lenders' view of the owner behind the airline (Phase 10.1): before and from a year (state, then group). */
   parentRating?: { before: string; from: number; after: string };
@@ -110,6 +112,8 @@ export const TAKEOVERS: Record<string, TakeoverScenario> = {
     ],
     alliances: [QUALIFLYER, STAR_ALLIANCE],
     // Austrian's business and Senator lounges at Vienna (several, ≈ 600 seats in all; modelled from the airport's plans).
+    // DO & CO since 2007; extended in March 2021 until 2027 (austrianairlines.ag).
+    caterer: { id: 'doco', since: 2007, until: 2027 },
     hubLounge: { seats: 600, quality: 'premium' },
     // Austrian's passengers earn and burn Miles & More (the Lufthansa Group's programme; certain at least since Austrian
     // joined the group in 2009).

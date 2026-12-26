@@ -350,6 +350,9 @@ export async function productEffects(airlineId: string, productId: string, part:
 
 export const programmeEffect = (airlineId: string, draft: import('../engine/cabinProgramme').ProgrammeDraft): Promise<number | null> => getEngine().programmeEffect(airlineId, draft);
 
+export const catererEffects = (airlineId: string, years: number): Promise<Record<string, number>> => getEngine().catererEffects(airlineId, years);
+export const lookEffect = (airlineId: string, look: import('../data/cabinLook').CabinLook): Promise<import('../engine/productEffects').LookEffect | null> => getEngine().lookEffect(airlineId, look);
+
 export async function sendCommand(command: Command): Promise<CommandResult> {
   return settle(await getEngine().command(command));
 }

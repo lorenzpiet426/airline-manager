@@ -35,6 +35,8 @@ import { joinPartnerProgramme } from './loyalty';
 import { startHedging } from './hedging';
 import { GROUP_POLICY } from '../data/hedging';
 import type { Aircraft, GameState, Route } from './state';
+import { contractPrice } from './catering';
+import { catererById } from '../data/dining';
 import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { LONG_FLIGHT_MIN, PLANNED_BUFFER_MIN } from '../data/flightTimes';
 import { businessMisfit, goodGround, tripMisfit } from './flightTimes';
@@ -189,6 +191,10 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   // Its own lounges at the hub (today's size, smaller with a smaller fleet in past years; already open).
   const scale = past ? Math.min(1, takeoverCashEur(scenario, yearOf(state.time)) / scenario.cashEur) : 1;
   const seats = Math.max(LOUNGE_SEATS[0], Math.min(LOUNGE_SEATS[1], Math.round((scenario.hubLounge.seats * scale) / 10) * 10));
+  const cook = scenario.caterer;
+  const cookYear = yearOf(state.time);
+  if (cook && cookYear >= cook.since && cookYear <= cook.until)
+    airline.catering = { id: cook.id, since: simTime(cook.since, 1, 1), until: simTime(cook.until, 12, 31), price: contractPrice(catererById.get(cook.id)!, 7), settled: true };
   airline.lounges = [{ airportId: hub.id, seats, quality: scenario.hubLounge.quality, readyAt: state.time - ESTABLISHED_DAYS * MINUTES_PER_DAY, builtUsd: 0 }];
   return { ok: true, result: { ...result, airlineId: id } };
 }

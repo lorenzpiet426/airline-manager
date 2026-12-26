@@ -3384,3 +3384,15 @@ How long new seats and Wi-Fi take, who makes them and what they do to the result
   PL3810 + $8k against $11k. New seats rarely pay on young aircraft; they do when the old ones are below what travellers expect.
 - **Connecting passengers and seats:** measured against the usual seat of network airlines (29" economy and European business on narrow-bodies, 31" and beds on wide-bodies). Austrian's weekly result
   before crews and rents moves from $5.99m to $5.91m.
+
+## Food, drink and the look of the cabin (2026-12-26)
+Facts from the pages below (accessed 2026-12-26, no text copied); **prices, points and the caterers' price and quality levels are modelled**, no caterer publishes them.
+- **Contracts:** Austrian Airlines and DO & CO since 2007, extended in March 2021 until 2027 (austrianairlines.ag); Brussels Airlines renewed with LSG Sky Chefs for five years after a tender
+  (press.brusselsairlines.com). Hence terms of 3, 5 or 7 years and a tender before the end.
+- **Who cooks where:** LSG's European business went to gategroup in December 2020 (newsroom.lufthansagroup.com). The countries and first years of the other caterers are general knowledge, simplified.
+- **Service:** dining at any time in first and business (qatarairways.com); it needs about 25–35 % more galley space (airtraveler.club, a weak source). Cost per passenger modelled on the meal costs of "Onboard product".
+- **Seat covers:** E-Leather 1.5 kg against 2.7 kg for natural leather, wiped clean (runwaygirlnetwork.com); KLM and Southwest report lighter cabins after new seats and covers. Fabric has to come off the
+  seat for cleaning (aviationbusinessnews.com).
+- **Light:** LED light for an A320 fitted in under six hours (aviationweek.com) and about 50 kg lighter (ledinside.com): hence fitted at night, without days out of service.
+- **Effect (Austrian, December 2028, a week):** gategroup + $65k, DO & CO − $50k; soft drinks only in long-haul economy − $97k, coloured light with leather + $35k for $5.9m of fitting; a menu from home + $8k and dining at any time about even in
+  long-haul business. The usual product is close to the best one, as it should be for an established airline.

@@ -28,6 +28,8 @@ import { iataSeasonAt, seasonProblem } from './seasons';
 import { endWinter, parkForWinter, setSeasonalShare, subleaseForWinter, type WinterError } from './winter';
 import { SUMMER_LEASE_RENT } from '../data/winter';
 import { changeCabinProgramme, startCabinProgramme, unapprovedSeats, wifiNeedsProgramme, type CabinProgrammeError, type ProgrammeDraft } from './cabinProgramme';
+import { setCabinLook, type LookError } from './cabinLook';
+import { signCaterer, type CateringError } from './catering';
 import { adoptCabin, layoutOnDelivery, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
@@ -795,6 +797,18 @@ export interface SetProductPart {
   airlineId: string;
   payload: { productId: string; part: Part; value: string | null };
 }
+/** A catering contract (2026-12-26): at the end of today's one, or as soon as possible (`early`, with a penalty). */
+export interface SignCaterer {
+  type: 'SignCaterer';
+  airlineId: string;
+  payload: { caterer: string; years: number; early?: boolean };
+}
+/** The cabin design aircraft get one after the other (null = stop). */
+export interface SetCabinLook {
+  type: 'SetCabinLook';
+  airlineId: string;
+  payload: { look: import('../data/cabinLook').CabinLook | null };
+}
 export interface CreateProduct {
   type: 'CreateProduct';
   airlineId: string;
@@ -866,7 +880,7 @@ export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: stri
 export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
 export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
 
-export type Command = StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -877,6 +891,8 @@ export function fareRange(state: GameState, from: { country: string }, to: { cou
 export const MAX_FREQUENCY = 84;
 
 export type CommandError =
+  | CateringError
+  | LookError
   | ProductError
   | CrisisError
   | 'noSeasonPlan'
@@ -1431,6 +1447,14 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
     }
     case 'SetProductPart': {
       const error = setProductPart(state, command.airlineId, command.payload);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SignCaterer': {
+      const error = signCaterer(state, world, command.airlineId, command.payload);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetCabinLook': {
+      const error = setCabinLook(state, command.airlineId, command.payload.look);
       return error ? fail(error) : { ok: true };
     }
     case 'CreateProduct': {

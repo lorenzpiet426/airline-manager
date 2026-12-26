@@ -119,6 +119,11 @@ export interface Airline {
   occ?: { wetLease: 'off' | 'planned' | 'all' };
   /** Standard cabin layouts, up to three per aircraft type (2026-12-08). */
   layouts?: CabinStandard[];
+  /** The caterer under contract (absent = local caterers, no contract) and the next one signed (2026-12-26). */
+  catering?: CateringContract;
+  cateringNext?: CateringContract;
+  /** The cabin design aircraft get one after the other (2026-12-26). */
+  cabinLook?: import('../data/cabinLook').CabinLook & { since: SimTime; told?: boolean };
   /** Cabin programmes: new seats or Wi-Fi for a fleet, running and finished (2026-12-26). */
   cabinProgrammes?: CabinProgramme[];
   /** Alliance membership, an own alliance and codeshare agreements (Phase 11.1). */
@@ -1292,6 +1297,8 @@ export interface Aircraft {
   grounding?: { id: string; since: SimTime };
   /** Winter work (2026-12-12): parked or sub-leased to another airline for the IATA winter (rent USD a month). */
   winter?: { kind: 'park' | 'sublease'; crisis?: boolean; from: SimTime; until: SimTime; rentUsd?: number; lessee?: string };
+  /** Seat covers, light and colours fitted by the player (2026-12-26; absent = usual for the airline, light as built). */
+  look?: import('../data/cabinLook').CabinLook;
   /** Wi-Fi and entertainment fitted by the player (2026-12-13; absent = typical for the airline's model and year). */
   onboard?: import('./onboard').Hardware;
   /** Wi-Fi/entertainment to be fitted at the next heavy check. */
@@ -1388,9 +1395,22 @@ export interface NamedProduct {
   name: string;
   cls: CabinClass;
   meals?: Partial<Record<import('../data/onboard').Band, import('../data/onboard').MealLevel>>;
+  drinks?: Partial<Record<import('../data/onboard').Band, import('../data/dining').DrinkLevel>>;
+  menu?: import('../data/dining').MenuLevel;
+  style?: import('../data/dining').ServiceStyle;
   kit?: import('../data/onboard').KitLevel;
   ground?: Partial<Record<import('../data/ground').GroundExtra, import('../data/ground').GroundMode>>;
   extras?: Partial<Record<import('../data/onboardSales').SaleExtra, import('../data/onboardSales').SaleMode>>;
+}
+/** A catering contract (2026-12-26): price against local caterers, from `since` until `until`. */
+export interface CateringContract {
+  id: string;
+  since: SimTime;
+  until: SimTime;
+  price: number;
+  /** The kitchen knows the airline (renewed or long there): no rough first weeks. */
+  settled?: boolean;
+  warned?: boolean;
 }
 export interface ProductBook {
   /** Names the player gave the standard products ("Y|near" …). */
@@ -1902,6 +1922,7 @@ export interface GameMessage {
     | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
+    | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
     | 'upgradeAvailable' | 'upgradeFitted'
   | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';

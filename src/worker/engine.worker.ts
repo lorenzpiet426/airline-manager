@@ -9,8 +9,10 @@ import { ensureCrew } from '../engine/crews';
 import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
-import { productEffects, programmeEffect } from '../engine/productEffects';
+import { catererEffects, lookEffect, productEffects, programmeEffect, type LookEffect } from '../engine/productEffects';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
+import { caterersFor } from '../engine/catering';
+import type { CabinLook } from '../data/cabinLook';
 import type { Part } from '../engine/products';
 import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
@@ -241,6 +243,19 @@ const api = {
   async programmeEffect(airlineId: string, draft: ProgrammeDraft): Promise<number | null> {
     const provider = await loadWorld();
     return state ? programmeEffect(state, provider(state), airlineId, draft) : null;
+  },
+
+  /** Weekly effect of each caterer the airline could sign, and of a new cabin look; the game isn't touched. */
+  async catererEffects(airlineId: string, years: number): Promise<Record<string, number>> {
+    const provider = await loadWorld();
+    const airline = state?.airlines[airlineId];
+    if (!state || !airline) return {};
+    const world = provider(state);
+    return catererEffects(state, world, airlineId, caterersFor(state, world, airline), years);
+  },
+  async lookEffect(airlineId: string, look: CabinLook): Promise<LookEffect | null> {
+    const provider = await loadWorld();
+    return state ? lookEffect(state, provider(state), airlineId, look) : null;
   },
 
   async command(command: Command): Promise<Outcome> {

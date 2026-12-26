@@ -479,6 +479,13 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
       // Onboard product (2026-12-13)
+      case 'catererSigned':
+        return t('msg.catererSigned', { ...p, start: date(p.start), until: date(p.until) });
+      case 'catererStarts':
+      case 'catererEnding':
+        return t(`msg.${m.kind}`, { ...p, until: date(p.until) });
+      case 'lookDone':
+        return t('msg.lookDone', { count: Number(p.aircraft) });
       case 'cabinProgStart':
         return t('msg.cabinProgStart', { ...p, first: date(p.first), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       case 'cabinProgDelay':

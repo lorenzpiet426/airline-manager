@@ -6,12 +6,14 @@
 // airline, what it costs a guest, and what the rival that shares most of the routes offers (typical for its kind: modelled).
 import { getAircraftType } from '../data/aircraft';
 import { cpiOf } from '../data/inflation';
+import { drinkLevels, menuLevels, SERVICE_STYLES, type DiningPart } from '../data/dining';
 import { groundModes, type GroundExtra, type GroundMode } from '../data/ground';
 import { BANDS, KIT_COST_USD, KIT_LEVELS, MEAL_LEVELS, POINTS, bandOf, mealCostUsd, type Band, type IfeLevel, type MealLevel, type WifiLevel } from '../data/onboard';
 import { saleModes, type SaleExtra, type SaleMode } from '../data/onboardSales';
 import { expectedScore, haul as haulOf, seatKey, sectionScore } from './cabins';
 import { setupOf } from './businessModel';
-import { below, extraAvailable, extraValue, groundValue, hardwareOf, hwPoints, onboardOf, typicalExtra, typicalGround, typicalHardware, typicalKit, typicalMeal, withProducts, type OnboardContext, type ProductKind } from './onboard';
+import { below, extraAvailable, extraValue, diningValue, groundValue, hardwareOf, hotMeal, hwPoints, onboardOf, typicalExtra, typicalGround, typicalHardware, typicalDrinks, typicalKit, typicalMeal, typicalStyle, withProducts, type OnboardContext, type ProductKind } from './onboard';
+import { lookDelta } from './cabinLook';
 import { competitorsOn } from './economics';
 import { pairsOfRoute } from './schedule';
 import type { Airline, CabinClass, GameState, NamedProduct, Route, SeatProduct } from './state';
@@ -79,6 +81,7 @@ export type StepId = 'transfer' | 'bags' | 'security' | 'lounge' | 'boarding' | 
 /** What a choice changes. */
 export type Part =
   | { part: 'meal'; band: Band }
+  | DiningPart
   | { part: 'kit' }
   | { part: 'ground'; extra: GroundExtra }
   | { part: 'extra'; extra: SaleExtra };
@@ -165,6 +168,8 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
   const rival = withRival ? closestRival(state, world, v, weight) : undefined;
   const rivalPaid = rival?.kind === 'lowcost';
 
+  let look = 0;
+  let trips = 0;
   // Seat, Wi-Fi and screens of the aircraft that fly it, by round trips.
   const seats = new Map<string, { n: number; product: SeatProduct; pitch: number; typeId: string; pts: number; model?: string }>();
   const hws = new Map<string, { n: number; wifi: WifiLevel; ife: IfeLevel; pts: number; paid: boolean }>();
@@ -181,6 +186,9 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
       };
       const type = getAircraftType(a.typeId);
       add(seats, `${seatKey(s)}|${s.product}|${s.pitch}`, { n: 0, product: s.product, pitch: s.pitch, typeId: a.typeId, ...(s.model ? { model: s.model } : {}), pts: sectionScore(s, h) - expectedScore(cls, h) });
+      const l = lookDelta(a, ctx.kind, ctx.year);
+      trips++;
+      if (l) look += below(l.short + (l.long - l.short) * h);
       const hw = hardwareOf(a, ctx.kind, ctx.year);
       add(hws, `${hw.wifi}|${hw.ife}`, { n: 0, wifi: hw.wifi, ife: hw.ife, paid: hw.wifi === 'paid', pts: below(hwPoints(cls, h, hw) - hwPoints(cls, h, typicalHardware(ctx.kind, type, ctx.year))) });
     }
@@ -239,11 +247,42 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
       locked: cls === 'Y' && ctx.cateringPaid,
       options: MEAL_LEVELS.filter((m) => cls === 'Y' || m !== 'bob').map((m) => ({
         value: m,
-        costUsd: mealCostUsd(cls, m, h) * lv,
+        costUsd: mealCostUsd(cls, m, h) * ctx.kitchen.price * lv,
         revenueUsd: 0,
         points: below((at(m) - at(typical)) * POINTS.meal(h, premium)) - (band === 'long' && !ctx.cateringPaid && at(m) < at('meal') && at(typical) >= at('meal') ? POINTS.noMealLong : 0),
       })),
     };
+  };
+  // Drinks, menu and how a long premium meal is served (2026-12-26).
+  const mealIn = (band: Band) => ctx.meal(cls, band);
+  const dining = (part: DiningPart, band: Band, values: readonly string[], now: string, typical: string, rivals: string | undefined, locked = false): Choice => {
+    const h = band === main ? t : haul[band];
+    const mealUsd = mealCostUsd(cls, mealIn(band), h);
+    const style = premium && band === 'long' ? ctx.style(cls as 'J' | 'F') : null;
+    const have = { drinks: ctx.drinks(cls, band), menu: ctx.menu(cls, band), style, meal: mealIn(band) };
+    const at = (v: string) => diningValue({ ...have, [part.part]: v }, cls, h, mealUsd);
+    // Only this part's own cost and income: against the cheapest way without it.
+    const rest = diningValue({ ...have, ...(part.part === 'drinks' ? { drinks: 'sold' as const } : part.part === 'menu' ? { menu: 'standard' as const } : { style: 'courses' as const }) }, cls, h, mealUsd);
+    return {
+      part,
+      now,
+      typical,
+      ...(rivals !== undefined && { rival: rivals }),
+      ...(locked && { locked }),
+      options: values.map((v) => {
+        const x = at(v);
+        const free = part.part === 'drinks' ? diningValue({ ...have, drinks: 'sold' }, cls, h, mealUsd).revenue : 0;
+        return { value: v, costUsd: (x.cost - rest.cost) * ctx.kitchen.price * lv, revenueUsd: (x.revenue - rest.revenue + (part.part === 'drinks' ? free : 0)) * lv, points: below(x.points - at(typical).points) };
+      }),
+    };
+  };
+  const drinks = (band: Band): Choice =>
+    dining({ part: 'drinks', band }, band, drinkLevels(cls), ctx.drinks(cls, band), typicalDrinks(ctx.kind, ctx.cateringPaid, cls, band), rival && typicalDrinks(rival.kind, rivalPaid, cls, band), cls === 'Y' && ctx.cateringPaid);
+  const menu = (): Choice | null => (hotMeal(mealIn(main)) ? dining({ part: 'menu' }, main, menuLevels(cls), ctx.menu(cls, main), 'standard', rival && 'standard') : null);
+  const style = (): Choice | null => {
+    if (!premium || main !== 'long' || !hotMeal(mealIn('long'))) return null;
+    const c = cls as 'J' | 'F';
+    return dining({ part: 'style' }, 'long', SERVICE_STYLES, ctx.style(c), typicalStyle(ctx.year, c), rival && typicalStyle(ctx.year, c));
   };
   const kit = (): Choice | null => {
     if (!premium || !bands.includes('long')) return null;
@@ -261,7 +300,7 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
     if (!list.length && !['bags', 'seat', 'screen', 'lounge'].includes(id)) return null;
     const cur = list.map((c) => ({ c, o: c.options.find((o) => o.value === c.now) }));
     // Meals of several flight lengths count once: on average.
-    const share = (c: Choice) => (c.part.part === 'meal' ? 1 / list.filter((x) => x.part.part === 'meal').length : 1);
+    const share = (c: Choice) => (c.part.part === 'meal' || c.part.part === 'drinks' ? 1 / list.filter((x) => x.part.part === c.part.part).length : 1);
     const sum = (f: (o: Choice['options'][number]) => number) => cur.reduce((n, x) => n + (x.o ? f(x.o) * share(x.c) : 0), 0);
     return { id, points: sum((o) => o.points) + extraPoints, costUsd: sum((o) => o.costUsd), revenueUsd: sum((o) => o.revenueUsd), choices: list };
   };
@@ -271,8 +310,8 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
     step('security', [ground('fastTrack')]),
     step('lounge', [ground('lounge')]),
     step('boarding', [ground('priority')]),
-    step('seat', [sale('legroom'), sale('emptyMiddle')], mean(seats)),
-    step('food', [...bands.map(meal), sale('preorder')]),
+    step('seat', [sale('legroom'), sale('emptyMiddle')], mean(seats) + (trips ? look / trips : 0)),
+    step('food', [...bands.map(meal), ...bands.map(drinks), menu(), style(), sale('preorder')], mealIn(main) === 'bob' ? 0 : premium ? ctx.kitchen.premium : ctx.kitchen.other),
     step('screen', [sale('wifiPlans')], mean(hws)),
     step('sleep', [kit()]),
     step('shopping', [sale('dutyFree')]),
@@ -300,6 +339,12 @@ const valid = (cls: CabinClass, part: Part, value: string | null, seatsPaid: boo
   switch (part.part) {
     case 'meal':
       return BANDS.includes(part.band) && (MEAL_LEVELS as readonly string[]).includes(value) && (cls === 'Y' || value !== 'bob');
+    case 'drinks':
+      return BANDS.includes(part.band) && (drinkLevels(cls) as readonly string[]).includes(value);
+    case 'menu':
+      return (menuLevels(cls) as readonly string[]).includes(value);
+    case 'style':
+      return (cls === 'J' || cls === 'F') && (SERVICE_STYLES as readonly string[]).includes(value);
     case 'kit':
       return (cls === 'J' || cls === 'F') && (KIT_LEVELS as readonly string[]).includes(value);
     case 'ground':
@@ -326,6 +371,8 @@ export function setProductPart(state: GameState, airlineId: string, p: { product
   if (own) {
     if (p.part.part === 'kit') put(own as unknown as Record<string, unknown>, 'kit');
     else if (p.part.part === 'meal') put((own.meals ??= {}), p.part.band);
+    else if (p.part.part === 'drinks') put((own.drinks ??= {}), p.part.band);
+    else if (p.part.part === 'menu' || p.part.part === 'style') put(own as unknown as Record<string, unknown>, p.part.part);
     else if (p.part.part === 'ground') put((own.ground ??= {}), p.part.extra);
     else put((own.extras ??= {}), p.part.extra);
     return null;
@@ -333,6 +380,9 @@ export function setProductPart(state: GameState, airlineId: string, p: { product
   const s = (airline.service ??= {});
   if (p.part.part === 'kit') put((s.kits ??= {}), cls);
   else if (p.part.part === 'meal') put(((s.meals ??= {})[cls] ??= {}), p.part.band);
+  else if (p.part.part === 'drinks') put(((s.drinks ??= {})[cls] ??= {}), p.part.band);
+  else if (p.part.part === 'menu') put(((s.menu ??= {})[cls] ??= {}), std!.scope);
+  else if (p.part.part === 'style') put((s.style ??= {}), cls);
   else {
     // Ground and onboard extras: near and long flights can differ. The other scope keeps what it has.
     const key = p.part.part === 'ground' ? 'ground' : 'extras';
