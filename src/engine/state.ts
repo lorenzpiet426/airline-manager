@@ -91,6 +91,8 @@ export interface Airline {
   incentives?: import('./incentives').Incentives;
   /** Meals, drinks, kits and bedding (2026-12-13; absent = typical for the business model). */
   service?: import('./onboard').ServiceSettings;
+  /** When each part of the product was last decided (2026-12-27, engine/productMemory.ts). */
+  productSettled?: Record<string, SimTime>;
   /** Named products (2026-12-26): the names of the standard ones, and the airline's own, flown on chosen routes. */
   productBook?: ProductBook;
   /**

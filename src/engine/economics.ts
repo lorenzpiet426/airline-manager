@@ -3,7 +3,7 @@
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
 import { FAILURES } from '../data/rivalFailures';
-import { extraFuelKgPerHour, productAppeal, productDelta, rivalProduct, type Hardware, type OnboardContext, type ProductDelta } from './onboard';
+import { extraFuelKgPerHour, productAppeal, productDelta, rivalProduct, seenPoints, type Hardware, type OnboardContext, type ProductDelta } from './onboard';
 import { PUNCTUAL_REPUTATION, rivalPunctual } from './rivalLimits';
 import { airportCharges, enRouteUsd, fuelFactor, localFactorAt, payloadShare, type HardcoreContext } from './hardcore';
 import { noiseChargeFactor, noiseChargesAt, typeMargin } from './noise';
@@ -1654,7 +1654,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const at = (timetable[i]!.dir === 0 ? from : to).id;
     return LOUNGE_CHOICE * (ctx.ground.lounges?.get(at)?.experience ?? (ctx.ground.partnerLounges?.has(at) ? PARTNER_LOUNGE_EXPERIENCE : 0));
   };
-  const onboardPull = (i: number, segment: Segment) => (ctx.onboard ? (cls: CabinClass) => productAppeal(deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business') : undefined);
+  const onboardPull = (i: number, segment: Segment) => (ctx.onboard ? (cls: CabinClass) => productAppeal(seenPoints(ctx.onboard!.kind, deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business'), segment === 'business') : undefined);
   const longHaul = blockMinutes(GENERIC_CRUISE_KMH, from, to, m.distanceKm) > LONG_HAUL_MIN;
   const jetBlock = BLOCK_OVERHEAD_H + (m.distanceKm * ROUTING_FACTOR) / 830;
   const ends = [from, to] as const;
@@ -1883,7 +1883,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               // Real airlines' sums (ctx.exclude) keep their fitted fare levels (Thai × 1.3, China × 0.75) as they are.
               const priced = ctx.exclude ? 1 : Math.max(0.5, myFactor(cls) * (timetable[i]!.fare ?? 1)) ** -TRANSFER_PRICE_EXP[segment];
               // … and the product (2026-12-26): a sandwich in long-haul business loses them to other hubs. A usual product = 1.
-              const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business');
+              const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(seenPoints(ctx.onboard.kind, deltaOf(i, cls)!.points + loungePts(i, cls), segment === 'business'), segment === 'business');
               // … and the seat (2026-12-26), against what other hubs fly on such an aircraft: the usual seat = 1.
               const seat = timetable[i]!.cabin.find((s) => s.cls === cls);
               const sits = ctx.exclude || !seat ? 1 : seatAppeal(segment, seat, t) / seatAppeal(segment, usualSeat(cls, timetable[i]!.type), t);

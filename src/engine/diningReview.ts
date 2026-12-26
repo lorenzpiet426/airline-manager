@@ -7,6 +7,7 @@ import { catererOffer, caterersFor, cateringWeekUsd } from './catering';
 import { gauss, noiseOf, proposeChoice, type ChoiceIdea } from './managers';
 import { productKind } from './onboard';
 import { catererEffects, lookEffect, productEffects } from './productEffects';
+import { partKey, settled } from './productMemory';
 import { journey, productsOf } from './products';
 import type { Airline, GameState, Manager } from './state';
 import { looks } from './teams';
@@ -30,10 +31,11 @@ export function diningReview(state: GameState, world: EngineWorld, airline: Airl
     let best: ChoiceIdea | null = null;
     for (const c of journey(state, world, airline, v, false)?.steps.find((s) => s.id === 'food')?.choices ?? []) {
       if (c.locked || (c.part.part !== 'drinks' && c.part.part !== 'menu' && c.part.part !== 'style')) continue;
+      if (settled(airline, partKey(v.id, c.part), state.time)) continue;
       const at = c.options.findIndex((o) => o.value === c.now);
       const usual = c.options.findIndex((o) => o.value === c.typical);
-      // One step at a time, and on long flights not below what guests expect (see serviceReview).
-      const near = [at - 1, at + 1].filter((k) => c.options[k] && !(k < at && k < usual && v.scope === 'long')).map((k) => c.options[k]!.value);
+      // One step at a time, and on long flights, in business and first not below what guests expect (see serviceReview).
+      const near = [at - 1, at + 1].filter((k) => c.options[k] && !(k < at && k < usual && (v.scope === 'long' || v.cls === 'J' || v.cls === 'F'))).map((k) => c.options[k]!.value);
       const by = productEffects(state, world, airline.id, v.id, c.part, near);
       for (const [to, truth] of Object.entries(by)) {
         const est = truth + gauss(`dining|${airline.id}|${v.id}|${c.part.part}|${to}|${state.time}`) * sigma * 0.15 * Math.max(2000, Math.abs(truth));

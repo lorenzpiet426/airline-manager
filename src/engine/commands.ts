@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { rememberProduct } from './productMemory';
 import { assignProduct, createProduct, removeProduct, renameProduct, setProductPart, type Part, type ProductError } from './products';
 import { shareAllPosts, sharePost, type PostError } from './posts';
 import { closeFindings, startEfficientFlying, startMeasure, type SafetyError } from './safety';
@@ -1097,6 +1098,12 @@ function planCrewsAhead(state: GameState, world: EngineWorld, airlineId: string,
 }
 
 export function applyCommand(state: GameState, world: EngineWorld, command: Command): CommandResult {
+  const r = carryOut(state, world, command);
+  if (r.ok && 'airlineId' in command) rememberProduct(state.airlines[command.airlineId], command, state.time, (id) => state.aircraft[id]?.typeId);
+  return r;
+}
+
+function carryOut(state: GameState, world: EngineWorld, command: Command): CommandResult {
   // A dismissed CEO decides nothing any more (Phase 10.4).
   if (state.dismissed) return fail('dismissed');
   switch (command.type) {

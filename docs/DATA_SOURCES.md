@@ -3411,3 +3411,20 @@ Prices, points and speeds are **modelled**; the choices and their order of size 
 What it does for the game's Austrian (Dec 2028, US$ a week, full effect): more crew in long-haul business −33k, fewer −50k; fewer in long-haul economy +5k;
 hospitality training +42k, only the basics −116k; uniform +2k (catalogue), +6k (own design), +10k (designer) after its cost. Vienna lounge, 4,500 business
 guests a week: 150 seats, simple with showers and a quiet room +101k, smart +68k, flagship about even (against today's 600-seat lounge, 19 % full).
+
+## Play-test of products (2026-12-27)
+
+Eight start-ups for two years (Vienna low-cost, Gatwick leisure, Munich network, Marseille regional, Singapore network, New York network, Dublin
+ultra-low-cost, Vienna network 1990), each with and without a head of product, and Austrian for 14 months; every proposal approved.
+
+| Found | Fixed |
+|---|---|
+| The same thing changed back and forth (New York: business drinks 8 times in 2 years; crew, meals, Wi-Fi too) | Decisions stand for 1 year (equipment 2): no reversal within that time in the replay |
+| Airlines with one or two aircraft of a type ordered new seats and Wi-Fi with approval (US$ 0.45–1 m each) | Seats from 5 aircraft of the type, Wi-Fi from 3 |
+| Business class got a snack instead of a meal at every network start-up, once fewer crew too | Not below the usual in business and first class; business rating at the end +3 to +6 points |
+| Changes worth nothing (services on flights that don't exist, sales in a class nobody flies) | A real effect and at least US$ 500 a week |
+| Free Wi-Fi paid for itself even at ultra-low-cost airlines | Their leisure travellers count 40 % of extra points when booking (modelled); the rating counts them fully |
+| The same brand warning month after month | At most once a quarter |
+
+The airlines' margins with and without a head of product differ in both directions by more than its decisions are worth (two games take different routes),
+so the head's decisions were judged by their own worked-out effect. No approval failed.

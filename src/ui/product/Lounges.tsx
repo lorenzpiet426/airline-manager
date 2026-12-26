@@ -104,6 +104,7 @@ function LoungeEditor({ game, world, airline, airportId }: { game: GameState; wo
           </>
         )}
       </dl>
+      {premium < 50 && <p className="notice">{t('lounge.nobody')}</p>}
       <div className="look">
         <LoungeRoom quality={plan.quality} features={plan.features} paint={paint} label={t('lounge.picture', { quality: t(`hub.quality.${plan.quality}`), rooms: names(plan.features) || t('lounge.noRooms') })} />
         <div className="look__form">

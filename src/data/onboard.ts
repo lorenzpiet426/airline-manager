@@ -86,6 +86,8 @@ export const POINTS = {
   noMealLong: 6,
   /** Business travellers notice the product more. */
   businessFactor: 1.4,
+  /** Share of extra points that low-cost airlines' leisure travellers count when they book. */
+  priceFirst: 0.4,
   /** Rating points → appeal: like a seat (1 + k × points / 100). */
   appealK: 0.8,
 };

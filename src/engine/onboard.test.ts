@@ -171,6 +171,10 @@ describe('onboard product', () => {
     const head: Manager = { id: 'P1', dept: 'product', name: 'Test Head', skill: 5, experience: 10, specialty: null, salaryUsd: 150_000, hiredAt: state.time };
     airline.mgmt!.heads.product = head;
     airline.mgmt!.delegation.product = 'approve';
+    // Just decided: left alone for a year (2026-12-27); after that they look again.
+    routeServiceReview(state, world, airline, head);
+    expect(airline.mgmt!.proposals.filter((x) => x.kind === 'routeService')).toHaveLength(0);
+    airline.productSettled![`route|${jfk.id}`] = state.time - 53 * 7 * DAY;
     routeServiceReview(state, world, airline, head);
     // Whatever it proposes is for that route, and trying the options left the route as it was.
     expect(airline.mgmt!.proposals.filter((x) => x.kind === 'routeService').length).toBeGreaterThan(0);

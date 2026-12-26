@@ -410,6 +410,9 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
 /** Appeal of product points for a segment (1 = typical). */
 export const productAppeal = (points: number, business: boolean): number =>
   Math.min(1.3, Math.max(0.7, 1 + (POINTS.appealK * points * (business ? POINTS.businessFactor : 1)) / 100));
+/** Holidaymakers pick a low-cost airline by its price: more than expected pleases them (the rating), but fills fewer
+ * seats than elsewhere (2026-12-27: free Wi-Fi paid for itself at every ultra-low-cost airline). */
+export const seenPoints = (kind: ProductKind, points: number, business: boolean): number => (kind === 'lowcost' && !business && points > 0 ? points * POINTS.priceFirst : points);
 
 /** Extra weight against typical (kg) and the fuel it costs per block hour (kg). */
 export function extraFuelKgPerHour(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | 'onboard' | 'seats'> & { look?: LookDelta }, type: AircraftType): number {

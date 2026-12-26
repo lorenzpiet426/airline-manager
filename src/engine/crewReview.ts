@@ -4,6 +4,7 @@ import { UNIFORM, TRAININGS, type UniformDesign, type UniformTier } from '../dat
 import { uniformQuote } from './crewService';
 import { gauss, noiseOf, proposeChoice, type ChoiceIdea } from './managers';
 import { crewEffect, productEffects } from './productEffects';
+import { partKey, settled } from './productMemory';
 import { journey, productsOf } from './products';
 import type { Airline, GameState, Manager } from './state';
 import { looks } from './teams';
@@ -11,7 +12,16 @@ import { MINUTES_PER_DAY, toDate } from './time';
 import type { EngineWorld } from './world';
 
 const MIN_WEEK_USD = 800;
+/** Share of the weekly revenue a training programme must add. */
+const TRAINING_MIN_SHARE = 0.0008;
+const DESIGNER_PEOPLE = 1500;
 const YEAR = 365 * MINUTES_PER_DAY;
+
+/** Revenue in an average week of the last month (USD). */
+function weekRevenueUsd(state: GameState, airline: Airline): number {
+  const weeks = (state.finance[airline.id]?.history ?? []).slice(-4);
+  return weeks.length ? ((weeks.reduce((n, w) => n + w.lines.revenue, 0) / weeks.length) * (state.fx.USD ?? 1)) / (state.fx[airline.currency] ?? 1) : 0;
+}
 
 /** More or fewer crew for one product, where the guests' answer pays for it. */
 export function careReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
@@ -25,8 +35,11 @@ export function careReview(state: GameState, world: EngineWorld, airline: Airlin
     const v = products[turn]!;
     const c = journey(state, world, airline, v, false)?.steps.find((s) => s.id === 'crew')?.choices[0];
     if (!c) continue;
+    if (settled(airline, partKey(v.id, c.part), state.time)) continue;
     const at = c.options.findIndex((o) => o.value === c.now);
-    const by = productEffects(state, world, airline.id, v.id, c.part, [at - 1, at + 1].filter((k) => c.options[k]).map((k) => c.options[k]!.value));
+    // Business and first class guests pay for being looked after: never fewer crew than usual there.
+    const ok = (k: number) => c.options[k] && !(k < at && c.options[k]!.value === 'lean' && (v.cls === 'J' || v.cls === 'F'));
+    const by = productEffects(state, world, airline.id, v.id, c.part, [at - 1, at + 1].filter(ok).map((k) => c.options[k]!.value));
     const [to, truth] = Object.entries(by).sort((a, b) => b[1] - a[1])[0] ?? [];
     if (!to || truth === undefined) continue;
     const est = truth + gauss(`care|${airline.id}|${v.id}|${to}|${state.time}`) * noiseOf(m) * 0.15 * Math.max(3000, Math.abs(truth));
@@ -47,13 +60,16 @@ export function careReview(state: GameState, world: EngineWorld, airline: Airlin
 /** Once a year: more or less service training. */
 export function trainingReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   if (toDate(state.time).getUTCMonth() !== 1 || !airline.crew) return;
+  if (settled(airline, 'training', state.time, 104)) return;
   const now = airline.crewTraining?.level ?? 'usual';
+  // A new programme for every crew has to be worth the trouble.
+  const least = Math.max(MIN_WEEK_USD, TRAINING_MIN_SHARE * weekRevenueUsd(state, airline));
   const ideas: ChoiceIdea[] = [];
   for (const level of TRAININGS) {
     if (level === now) continue;
     const truth = crewEffect(state, world, airline.id, { training: level });
     const est = truth + gauss(`training|${airline.id}|${level}|${state.time}`) * noiseOf(m) * 0.2 * Math.max(2000, Math.abs(truth));
-    if (est < MIN_WEEK_USD) continue;
+    if (est < least) continue;
     ideas.push({
       kind: 'crewTraining',
       target: 'crewTraining',
@@ -77,6 +93,8 @@ export function uniformReview(state: GameState, world: EngineWorld, airline: Air
   for (const tier of ['ready', 'tailored', 'designer'] as UniformTier[]) {
     const d: UniformDesign = { style: airline.uniform?.style ?? 'modern', colour: airline.uniform?.colour ?? 'livery', tier };
     const q = uniformQuote(state, airline, d, true);
+    // Fashion houses design for big airlines.
+    if (tier === 'designer' && q.people < DESIGNER_PEOPLE) continue;
     const cost = q.startUsd + q.clothesUsd * (1 + UNIFORM.trouble.tested * UNIFORM.troubleCost);
     const truth = Math.round(crewEffect(state, world, airline.id, { uniform: d }) - cost / 520);
     const est = truth + gauss(`uniform|${airline.id}|${tier}|${state.time}`) * noiseOf(m) * 0.2 * Math.max(2000, Math.abs(truth));
