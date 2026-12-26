@@ -8,6 +8,8 @@ import type { Aircraft, Airline, CabinLayout, GameState } from '../../engine/sta
 import { sendCommand } from '../../game/store';
 import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { unapprovedSeats } from '../../engine/cabinProgramme';
+import { programmeHref } from '../product/Programmes';
 import { CabinDesigner } from './CabinDesigner';
 
 /**
@@ -27,6 +29,7 @@ export function CabinEditor({ game, airline, aircraft, onDone }: { game: GameSta
   const unchanged = quote.costUsd === 0 && quote.days === 0;
   const delivering = aircraft.status === 'delivering';
   const cost = convert(money(quote.costUsd, 'USD'), airline.currency, game.fx);
+  const needsProgramme = !delivering && !error && unapprovedSeats(game, airline, aircraft.typeId, cabin).length > 0;
   const tooExpensive = !delivering && cost.amount > airline.cash.amount;
 
   const apply = async () => {
@@ -45,6 +48,10 @@ export function CabinEditor({ game, airline, aircraft, onDone }: { game: GameSta
         <p className="notice notice--error">{t(`errors.${error}`)}</p>
       ) : unchanged ? null : delivering ? (
         <p className="notice notice--ok">{t('cabin.freeBeforeDelivery')}</p>
+      ) : needsProgramme ? (
+        <p className="notice notice--planned">
+          {t('cabinProg.needs')} <a href={programmeHref('seats', aircraft.typeId)}>{t('cabinProg.plan')}</a>
+        </p>
       ) : (
         <p className={`notice ${tooExpensive ? 'notice--error' : 'notice--planned'}`}>
           {t('cabin.quote', { cost: formatMoney(language, cost), days: quote.days, seats: quote.newSeats })}
@@ -52,7 +59,7 @@ export function CabinEditor({ game, airline, aircraft, onDone }: { game: GameSta
       )}
       {result && <p className="notice notice--error">{t(`errors.${result}`)}</p>}
       <div className="button-row">
-        <button type="button" className="button button--primary" disabled={!!error || unchanged || tooExpensive || busy} onClick={apply}>
+        <button type="button" className="button button--primary" disabled={!!error || unchanged || needsProgramme || tooExpensive || busy} onClick={apply}>
           {delivering ? t('cabin.applyFree') : t('cabin.applyRefit')}
         </button>
         <button type="button" className="button" onClick={onDone}>

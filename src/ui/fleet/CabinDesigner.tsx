@@ -58,7 +58,7 @@ export function CabinDesigner({ type, cabin, onChange }: { type: AircraftType; c
   };
   const setProduct = (x: CabinSection, product: SeatProduct) => {
     const [lo, hi] = PRODUCTS[product].pitch;
-    const next = cabin.map((c) => (c.cls === x.cls ? { ...c, product, pitch: Math.min(hi, Math.max(lo, c.pitch)), seats: rowsOf(type, c) * abreast(type, product) } : c));
+    const next = cabin.map((c) => (c.cls === x.cls ? { cls: c.cls, product, pitch: Math.min(hi, Math.max(lo, c.pitch)), seats: rowsOf(type, c) * abreast(type, product) } : c));
     onChange(next[next.length - 1]!.cls === x.cls ? next : refillLast(type, next));
   };
 

@@ -4,7 +4,7 @@
 // operator's cabin: they are "non-standard" until refitted — free before delivery (part of the transition work), with
 // the next C- or D-check (the hangar time is there anyway), or at once at the price of extra days out of service.
 import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
-import { cabinCode, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
+import { cabinCode, cleanSection, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { book, postMessage, schedule } from './core';
 import { priceLevelAt } from './era';
 import { convert, money } from './money';
@@ -17,7 +17,7 @@ export const MAX_LAYOUTS_PER_TYPE = 3;
 export type LayoutError = CabinError | 'layoutUnknown' | 'tooManyLayouts' | 'nameLength' | 'aircraftUnknown' | 'wrongType' | 'airlineUnknown';
 
 const same = (a: CabinLayout, b: CabinLayout) => JSON.stringify(a) === JSON.stringify(b);
-const clean = (cabin: CabinLayout): CabinLayout => cabin.map((s) => ({ cls: s.cls, product: s.product, pitch: s.pitch, seats: s.seats }));
+const clean = (cabin: CabinLayout): CabinLayout => cabin.map(cleanSection);
 
 export const layoutsOf = (airline: Airline | undefined, typeId?: string): CabinStandard[] =>
   (airline?.layouts ?? []).filter((l) => typeId === undefined || l.typeId === typeId);

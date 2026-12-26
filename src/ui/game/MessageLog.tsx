@@ -479,6 +479,21 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'hardcoreOn':
         return t('msg.hardcoreOn');
       // Onboard product (2026-12-13)
+      case 'cabinProgStart':
+        return t('msg.cabinProgStart', { ...p, first: date(p.first), amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
+      case 'cabinProgDelay':
+        return t('msg.cabinProgDelay', { ...p, count: Number(p.months), first: date(p.first) });
+      case 'cabinProgFirst':
+        return t('msg.cabinProgFirst', { ...p, until: date(p.until) });
+      case 'cabinProgAircraft':
+        return t(Number(p.until) ? 'msg.cabinProgAircraft' : 'msg.cabinProgAircraftCheck', { ...p, until: date(p.until) });
+      case 'cabinProgApproved':
+      case 'cabinProgDone':
+      case 'cabinProgStopped':
+        return t(`msg.${m.kind}`, { ...p, count: Number(p.count) });
+      case 'cabinProgLate':
+      case 'cabinProgShort':
+        return t(`msg.${m.kind}`, p);
       case 'onboardFitted':
         return t('msg.onboardFitted', { registration: p.registration, wifi: t(`onboard.wifi.${p.wifi}`), ife: t(`onboard.ife.${p.ife}`) });
       // Airport incentives (2026-12-13)

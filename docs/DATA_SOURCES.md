@@ -3368,3 +3368,19 @@ hot meal +206k → −57k US$ (before → after; "before" in euros); premium din
 about four years for a custom seat, 30–45 days an aircraft
 ([avi-go](https://avi-go.com/news/articles/a726edebe48538b618a62d535af5b6e7)); seat certification causes delays
 ([Travel Weekly](https://www.travelweekly.com/Travel-News/Airline-News/Seat-certification-delays-hamper-airline-industry)).
+
+## Cabin programmes (2026-12-26)
+How long new seats and Wi-Fi take, who makes them and what they do to the result. Accessed 2026-12-26; facts only, no text copied.
+- **Times and stages:** IATA, Best Practices Guide Cabin Retrofit and EIS; avi-go (a custom seat takes about four years; SWISS refits one A330 about every six weeks; Emirates cut an A380 refit from two
+  months to about 30 days); Travel Weekly (certification delays); reports on Air India (about 45 days per wide-body). In the game: catalogue business seat ≈ 16–24 months to the first aircraft (longer 2022–27),
+  economy ≈ 8–15, own design ≈ 36–45, Wi-Fi ≈ 5–12.
+- **Seat makers and models:** recaro-as.com, runwaygirlnetwork.com, ifdesign.com, businesstraveller.com, CAPA (routesonline.com), aircraftinteriorsinternational.com, expliseat.com, air-journal.fr. Airlines are named
+  only where these reports name them (SL3710 Frontier, CL3710 Singapore Airlines, CL3810 Qatar Airways, PL3530 Emirates, CL6720 Iberia, VantageXL Qantas, Unity Japan Airlines, Ascent Hawaiian,
+  TiSeat Jazeera, Kestrel easyJet from 2028). Models and makers without such a source (Diamond, Super Diamond, Cirrus, Solstys, Venture, MiQ, Pinnacle, Essenza, Comoda, ZIMprivacy, Vantage, BL3530, SL3510): general
+  knowledge, not checked one by one. **First years, prices, comfort points, weights and waiting lists are modelled.**
+- **Wi-Fi:** United's Starlink installation (Paddle Your Own Kanoo, One Mile at a Time, Aircraft Interiors International): an approval per aircraft type, up to four days an aircraft, 10 days or more for other systems.
+- **Delays:** chance 20 % (economy), 40 % (business), up to 80 % (own design), less with a good head of product; 1–7 months (own design up to 11); one aircraft in ten waits 1–4 weeks for parts. Modelled.
+- **Effect (Austrian, December 2028, four 787-9):** business suites with doors + $91k a week against $130k write-off (8 years); VantageXL + $42k against $84k; economy CL3810 + $59k against $14k; premium
+  PL3810 + $8k against $11k. New seats rarely pay on young aircraft; they do when the old ones are below what travellers expect.
+- **Connecting passengers and seats:** measured against the usual seat of network airlines (29" economy and European business on narrow-bodies, 31" and beds on wide-bodies). Austrian's weekly result
+  before crews and rents moves from $5.99m to $5.91m.

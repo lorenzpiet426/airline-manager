@@ -10,7 +10,7 @@ const GROUPS: Readonly<Record<RoutineGroup, readonly Kind[]>> = {
   world: ['aiNewRoute', 'aiExit', 'rivalOrder', 'rivalLastOf', 'startupFounded'],
   operations: ['occDay', 'occCover', 'failure', 'safetyEvent', 'flightDiverted', 'eventCancellations', 'strikeCancellations', 'extraCancelled', 'scheduleChanged'],
   fleet: [
-    'checkPlanned', 'checkStarted', 'checkDone', 'aCheckGrounded', 'refitStarted', 'refitDone', 'layoutRefit', 'cabinChanged', 'cabinRefurbished', 'onboardFitted',
+    'checkPlanned', 'checkStarted', 'checkDone', 'aCheckGrounded', 'refitStarted', 'refitDone', 'layoutRefit', 'cabinChanged', 'cabinRefurbished', 'cabinProgAircraft', 'cabinProgLate', 'onboardFitted',
     'upgradeFitted', 'repaintStarted', 'repaintDone', 'orderPayment', 'winterBack',
   ],
   crews: ['crewReady', 'crewLeft', 'hrOffer'],

@@ -4,6 +4,7 @@ import { safetyDailyStep } from './safety';
 import { directedCosts, directionsDailyStep } from './directions';
 import { onboardDepreciationPerDay, onboardFeesPerDayUsd } from './onboard';
 import { groundingsDailyStep } from './groundings';
+import { cabinProgrammesDailyStep } from './cabinProgramme';
 import { programmesDailyStep } from './programmes';
 import { upgradeDepreciationPerDay, upgradesDailyStep } from './upgrades';
 import { addReceived, incentivesDailyStep } from './incentives';
@@ -144,6 +145,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   groundingsDailyStep(state, world);
   programmesDailyStep(state, world);
   upgradesDailyStep(state);
+  // Cabin programmes: approvals, first aircraft, one aircraft after the other (2026-12-26).
+  cabinProgrammesDailyStep(state);
   // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
   incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.

@@ -6,6 +6,7 @@
 // passengers are compensated (EU 261) and the reputation suffers.
 import { refitWithCheck } from "./layouts";
 import { onboardWithCheck } from "./onboard";
+import { programmesWithCheck } from "./cabinProgramme";
 import { upgradesWithCheck } from "./upgrades";
 import { acmiHoursOn, charterOff, isAcmi } from "./charter";
 import {
@@ -497,7 +498,7 @@ function startCheck(
     };
   }
   // A refit to the aircraft's standard cabin waiting for this hangar visit is done in it (2026-12-08); it may take longer.
-  const refitDays = kind !== "A" ? refitWithCheck(state, a) : 0;
+  const refitDays = kind !== "A" ? Math.max(programmesWithCheck(state, a), refitWithCheck(state, a)) : 0;
   m.inCheck = {
     kind,
     until: startOfDay(state.time) + Math.max(offer.days, refitDays) * DAY,

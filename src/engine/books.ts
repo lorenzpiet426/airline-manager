@@ -84,6 +84,7 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
     if (d.before !== undefined) d.before = scale(d.before);
     if (d.report) d.report = { ...d.report, after: scale(d.report.after), expected: scale(d.report.expected) };
   }
+  for (const p of airline.cabinProgrammes ?? []) p.sharedLeft = scale(p.sharedLeft);
   const fin = state.finance[airlineId];
   if (fin) for (const p of [fin.week, fin.month, ...fin.history, ...fin.months]) restatePeriod(p, factor);
   for (const a of Object.values(state.aircraft)) {

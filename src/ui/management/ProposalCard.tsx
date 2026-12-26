@@ -1,5 +1,7 @@
 // A manager's proposal as the player sees it (2026-12-23, out of ManagementScreen.tsx): the text, the options with their
 // decision memos, the other heads' views and the buttons to decide. Used by the inbox and the to-do list on Ops.
+import { seatModelById } from '../../data/seatModels';
+import { supplierOf } from '../../engine/cabinProgramme';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Command } from '../../engine/commands';
@@ -84,6 +86,12 @@ export function useProposalText() {
     if (p.kind === 'crewReduce') return t('mgmt.proposal.crewReduce', { pilots: Number(q.pilots), cabin: Number(q.cabin), severance: fmt(Number(q.severance)) });
     if (p.kind === 'upgrade') return t('mgmt.proposal.upgrade', { name: t(`upgrade.name.${q.upgrade}`), count: Number(q.count), cost: fmt(Number(q.costUsd)), saves: fmt(Number(q.savesUsd)) });
     if (p.kind === 'refurbish') return t('mgmt.proposal.refurbish', { type: q.type, count: Number(q.count), age: Number(q.age) });
+    if (p.kind === 'cabinProgramme' || p.kind === 'wifiProgramme') {
+      const models = String(q.seats ?? '').split(',').filter(Boolean).map((id) => seatModelById.get(id)).filter((x) => !!x).map((x) => `${x!.maker} ${x!.model}`).join(', ');
+      return p.kind === 'wifiProgramme'
+        ? t('mgmt.proposal.wifiProgramme', { type: q.type, count: Number(q.count), months: Number(q.months), wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`), supplier: supplierOf(String(q.supplier))?.name ?? '—' })
+        : `${t('mgmt.proposal.cabinProgramme', { type: q.type, count: Number(q.count), months: Number(q.months), cabin: q.cabin })}${models ? ` ${t('mgmt.proposal.cabinProgrammeSeats', { seats: models })}` : ''}`;
+    }
     if (p.kind === 'onboardFit') return t('mgmt.proposal.onboardFit', { ...q, wifi: t(`onboard.wifi.${q.wifi}`), ife: t(`onboard.ife.${q.ife}`) });
     if (p.kind === 'charterBid') {
       const kind = String(q.kind);

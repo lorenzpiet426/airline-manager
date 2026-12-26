@@ -15,7 +15,7 @@ import type { Stance } from '../data/outlook';
 import { approveBudget, setAmbition, warnManager, type BudgetError } from './budget';
 import { clashesWithPlan, planPackage, planSeason, publishSeason, rebook, seasonsOpen, settleChanges } from './seasonPlan';
 import { applyDates, type DateChange, type DateError } from './dateFlights';
-import { setExtra, setGround, setOnboard, setRouteService, setService } from './onboard';
+import { fitProblem, setExtra, setGround, setOnboard, setRouteService, setService, targetHardware } from './onboard';
 import { fitUpgrade } from './upgrades';
 import { askIncentive, routeClosed, signIncentives } from './incentives';
 import { setStandby } from './duty';
@@ -27,6 +27,7 @@ import { clearCargoRate, setCargoRate, validRate } from './cargo';
 import { iataSeasonAt, seasonProblem } from './seasons';
 import { endWinter, parkForWinter, setSeasonalShare, subleaseForWinter, type WinterError } from './winter';
 import { SUMMER_LEASE_RENT } from '../data/winter';
+import { changeCabinProgramme, startCabinProgramme, unapprovedSeats, wifiNeedsProgramme, type CabinProgrammeError, type ProgrammeDraft } from './cabinProgramme';
 import { adoptCabin, layoutOnDelivery, layoutStatus, refitNow, refurbishCabin, refurbishQuote, removeLayout, setLayout, type LayoutError } from './layouts';
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
@@ -73,7 +74,7 @@ import { distanceKm } from './geo';
 import { convert, money, roundNice, type FxRates, type Money } from './money';
 import { newFinance } from './operations';
 import { randomInt } from './rng';
-import { cabinCode, DEFAULT_CLASS_FARES, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
+import { cabinCode, cleanSection, DEFAULT_CLASS_FARES, REFIT_DEPRECIATION_YEARS, refitQuote, totalSeats, validateCabin, type CabinError } from './cabins';
 import { newReputation } from './reputation';
 import { startupPlans } from './fleetPlanning';
 import { buyAircraft, cancelOrder, disposeAircraft, exerciseOption, extendLease, orderAircraft, orderFleet, returnLeased, type FleetError } from './fleet';
@@ -742,6 +743,17 @@ export interface FitHushkit {
 
 /** Climate (Phase 12.2): buy EU emission permits ahead; set the voluntary SAF share (0 … 0.2). */
 /** Wi-Fi and entertainment on one aircraft, now or at its next heavy check (2026-12-13). */
+/** Sign a cabin programme (new seats or Wi-Fi for a type), or change, pause or stop one (2026-12-26). */
+export interface StartCabinProgramme {
+  type: 'StartCabinProgramme';
+  airlineId: string;
+  payload: ProgrammeDraft;
+}
+export interface ChangeCabinProgramme {
+  type: 'ChangeCabinProgramme';
+  airlineId: string;
+  payload: { id: string; rollout?: 'lines' | 'checks'; lines?: number; restSummer?: boolean; paused?: boolean; stop?: boolean };
+}
 export interface SetOnboard {
   type: 'SetOnboard';
   airlineId: string;
@@ -854,7 +866,7 @@ export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: stri
 export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
 export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
 
-export type Command = SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -960,6 +972,8 @@ export type CommandError =
   | GroupError
   | CharterError
   | LayoutError
+  | CabinProgrammeError
+  | 'needsProgramme'
   | 'charterRoute'
   | 'noCertificate';
 
@@ -1306,6 +1320,7 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
         refitNow(state, a, l);
         return { ok: true, id: a.id };
       }
+      if (unapprovedSeats(state, airline, a.typeId, l.cabin).length) return fail('needsProgramme');
       if (command.payload.when === 'atCheck') {
         a.refitAtCheck = true;
         return { ok: true, id: a.id };
@@ -1378,8 +1393,19 @@ export function applyCommand(state: GameState, world: EngineWorld, command: Comm
       const error = buyPermits(state, command.airlineId, command.payload.tonnes ?? 0);
       return error ? fail(error) : { ok: true };
     }
+    case 'StartCabinProgramme': {
+      const r = startCabinProgramme(state, command.airlineId, command.payload);
+      return 'error' in r ? fail(r.error) : { ok: true, id: r.id };
+    }
+    case 'ChangeCabinProgramme': {
+      const error = changeCabinProgramme(state, command.airlineId, command.payload);
+      return error ? fail(error) : { ok: true };
+    }
     case 'SetOnboard': {
       const p = command.payload;
+      const by = state.airlines[command.airlineId];
+      const on = state.aircraft[p.aircraftId];
+      if (by && on?.airlineId === by.id && !fitProblem(state, on, p) && wifiNeedsProgramme(state, by, on, targetHardware(state, by, on, p))) return fail('needsProgramme');
       const error = setOnboard(state, command.airlineId, p.aircraftId, { wifi: p.wifi, ife: p.ife }, p.when ?? 'now');
       return error ? fail(error) : { ok: true };
     }
@@ -2191,7 +2217,7 @@ function refitCabin(state: GameState, airlineId: string, aircraftId: string, cab
   if (error) return fail(error);
   const quote = refitQuote(type, aircraft.cabin, cabin, priceLevelAt(state.time));
   if (quote.costUsd === 0 && quote.days === 0) return fail('cabinUnchanged');
-  const layout = cabin.map((s) => ({ cls: s.cls, product: s.product, pitch: s.pitch, seats: s.seats }));
+  const layout = cabin.map(cleanSection);
 
   // Before delivery the new layout is part of the transition work (repaint, paperwork) the lessor does anyway.
   if (aircraft.status === 'delivering') {
@@ -2201,6 +2227,8 @@ function refitCabin(state: GameState, airlineId: string, aircraftId: string, cab
     return { ok: true, id: aircraft.id };
   }
 
+  // Seats new to the airline on this type: a cabin programme (2026-12-26).
+  if (unapprovedSeats(state, airline, aircraft.typeId, layout).length) return fail('needsProgramme');
   const cost = convert(money(quote.costUsd, 'USD'), airline.currency, state.fx);
   if (airline.cash.amount < cost.amount) return fail('insufficientCash');
   book(state, airlineId, 'refit', money(-quote.costUsd, 'USD'), aircraft.id);

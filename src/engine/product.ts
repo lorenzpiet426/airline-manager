@@ -9,17 +9,20 @@ import { leant } from './directions';
 import { LEAN } from '../data/directions';
 import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
 import { planOf } from './modelPlans';
-import { cabinCode, refitQuote, stylesFor, standardCabin, modelCabin, rowsOf, totalSeats, type CabinStyle } from './cabins';
-import { withRows } from './seatMap';
+import { abreast, cabinCode, PRODUCTS, refitQuote, stylesFor, standardCabin, modelCabin, rowsOf, totalSeats, validateCabin, type CabinStyle } from './cabins';
+import { planProgramme, programmeFor, suppliersIn, unapprovedSeats, wifiNeedsProgramme, type ProgrammeDraft } from './cabinProgramme';
+import { SEAT_MODELS } from '../data/seatModels';
+import { refillLast, withRows } from './seatMap';
 import { effectiveModel, setupOf } from './businessModel';
 import { layoutStatus, layoutsOf, refurbishQuote } from './layouts';
 import { dueOf } from './maintenance';
 import { gauss, noiseOf, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { pairsOfAircraft } from './schedule';
-import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Manager } from './state';
+import type { Aircraft, Airline, CabinClass, CabinLayout, GameState, Manager, SeatProduct } from './state';
 import { MINUTES_PER_DAY, toDate, yearOf } from './time';
 import { cabinAgePoints } from './reputation';
 import { postMessage } from './core';
+import { convert, money } from './money';
 import { priceLevelAt } from './era';
 import type { Command } from './commands';
 import { BANDS, MEAL_LEVELS, ONBOARD_YEARS, bandOf, type Band } from '../data/onboard';
@@ -63,7 +66,12 @@ const STYLE_NAME: Record<CabinStyle, string> = { dense: 'High density', single: 
 
 /** Candidate layouts for a type: the cabins flying now, the type's standard styles and the business model's cabin. */
 function candidates(airline: Airline, fleet: Aircraft[]): { name: string; cabin: CabinLayout }[] {
-  return cabinChoices(airline, getAircraftType(fleet[0]!.typeId), fleet);
+  const list = cabinChoices(airline, getAircraftType(fleet[0]!.typeId), fleet);
+  // The cabin most of them fly now is always a choice (2026-12-26: every option offered would have lost money).
+  const n = new Map<string, { n: number; cabin: CabinLayout }>();
+  for (const a of fleet) n.set(JSON.stringify(a.cabin), { n: (n.get(JSON.stringify(a.cabin))?.n ?? 0) + 1, cabin: a.cabin });
+  const now = [...n.values()].sort((x, y) => y.n - x.n)[0]!.cabin;
+  return list.some((c) => JSON.stringify(c.cabin) === JSON.stringify(now)) ? list : [{ name: cabinCode(now), cabin: now }, ...list];
 }
 export function cabinChoices(airline: Airline, type: AircraftType, fleet: Aircraft[] = []): { name: string; cabin: CabinLayout }[] {
   const out = new Map<string, { name: string; cabin: CabinLayout }>();
@@ -145,6 +153,8 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
     const type = getAircraftType(typeId);
     const base = cabinScore(state, world, flying, null) ?? 0;
     const layouts = layoutsOf(airline, typeId);
+    // A cabin programme for the type is running: it takes care of the seats.
+    if (programmeFor(airline, typeId, 'seats')) continue;
     if (!layouts.length) {
       // Standard layouts: the candidates that earn most on the type's routes (refit costs shown next to them).
       const ideas: ChoiceIdea[] = [];
@@ -168,6 +178,15 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
     }
     // Aircraft not (yet) in a layout: the best layout for them, at the next heavy check if due within about a year.
     const scores = layouts.map((l) => ({ l, gain: (cabinScore(state, world, flying, l.cabin) ?? base) - base }));
+    // A standard cabin with seats the airline has never flown on the type: one programme for all, not a refit each.
+    const known = scores.filter(({ l }) => !unapprovedSeats(state, airline, typeId, l.cabin).length);
+    if (!known.length) {
+      const odd = flying.filter((a) => layoutStatus(airline, a) !== 'standard');
+      if (odd.length) {
+        proposeChoice(state, world, airline, 'product', m, scores.flatMap(({ l, gain }) => programmeIdea(state, airline, m, { kind: 'seats', typeId, name: l.name, cabin: l.cabin }, (gain * odd.length) / Math.max(1, flying.length), Math.abs(base))), true);
+      }
+      continue;
+    }
     for (const a of fleet) {
       if (refits <= 0) break;
       const status = layoutStatus(airline, a);
@@ -175,7 +194,7 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
       if (status === 'standard' || a.refitAtCheck || !pairsOfAircraft(state, a.id).length) continue;
       const due = dueOf(state, world, a);
       const atCheck = !!due && due.next.due - state.time < WAIT_FOR_CHECK_DAYS * DAY;
-      const ideas: ChoiceIdea[] = scores.map(({ l, gain }) => {
+      const ideas: ChoiceIdea[] = known.map(({ l, gain }) => {
         const truth = gain / Math.max(1, flying.length);
         const est = truth + gauss(`refit|${a.id}|${l.id}|${state.time}`) * sigma * 0.15 * Math.max(500, Math.abs(base) / Math.max(1, flying.length));
         const q = refitQuote(type, a.cabin, l.cabin);
@@ -193,6 +212,107 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
       refits--;
     }
   }
+}
+
+/** A cabin programme as a proposal (none if it can't be signed): the gain a week less the write-off. */
+function programmeIdea(state: GameState, airline: Airline, m: Manager, draft: ProgrammeDraft, gainUsd: number, size: number, extra: Record<string, string | number> = {}): ChoiceIdea[] {
+  const plan = planProgramme(state, airline, draft);
+  if ('error' in plan) return [];
+  // Nobody orders seats with the last of the cash.
+  if (convert(money(plan.upfrontUsd, 'USD'), airline.currency, state.fx).amount > airline.cash.amount * 0.25) return [];
+  const sigma = noiseOf(m);
+  const what = draft.kind === 'seats' ? cabinCode(draft.cabin!) : `${draft.wifi}|${draft.ife}|${draft.supplier ?? ''}`;
+  const truth = gainUsd - plan.budgetUsd / (PROGRAMME_YEARS * 52);
+  const est = truth + gauss(`programme|${airline.id}|${draft.typeId}|${what}|${state.time}`) * sigma * 0.15 * Math.max(1000, size * 0.1);
+  if (est <= 0) return [];
+  const type = getAircraftType(draft.typeId);
+  return [{
+    kind: draft.kind === 'seats' ? 'cabinProgramme' : 'wifiProgramme',
+    target: `programme|${draft.kind}|${draft.typeId}`,
+    params: { type: type.name, count: plan.aircraft.length, months: plan.designMonths + plan.approvalMonths, first: plan.firstAt, ...(draft.kind === 'seats' ? { cabin: what, name: draft.name ?? what, seats: draft.cabin!.map((s) => s.model).filter(Boolean).join(',') } : { wifi: draft.wifi ?? 'none', ife: draft.ife ?? 'none', supplier: draft.supplier ?? '' }), ...extra },
+    command: { type: 'StartCabinProgramme', airlineId: airline.id, payload: draft },
+    forecastUsd: Math.round(est),
+    actualUsd: Math.round(truth),
+    memo: { low: Math.round(est * 0.5), high: Math.round(est * 1.5), cashNowUsd: plan.upfrontUsd, startAt: plan.firstAt, facts: { count: plan.aircraft.length, refitAllUsd: plan.budgetUsd, days: plan.days, ...(draft.kind === 'seats' ? { cabin: what, seats: totalSeats(draft.cabin!) } : {}) } },
+  }];
+}
+
+/** New seats are judged over this many years (cabins live 8 to 12). */
+const PROGRAMME_YEARS = 8;
+/** The head of product thinks about new seats for cabins at least this old, each type at most every two years. */
+const NEW_SEATS_AGE = 7;
+const BETTER: Partial<Record<SeatProduct, SeatProduct[]>> = { angled: ['flat'], flatClose: ['flat', 'door'], flat: ['door'], premium: ['cradle'] };
+
+/** Better seats for a cabin: named seats of the same kind, or the next kind up, with as many rows. */
+export function betterCabins(state: GameState, type: AircraftType, cabin: CabinLayout, lean: boolean): { cabin: CabinLayout }[] {
+  const y = yearOf(state.time);
+  const named = (product: SeatProduct) => SEAT_MODELS.filter((x) => x.product === product && x.from <= y).sort((a, b) => (b.comfort[1] + b.comfort[0]) / b.price - (a.comfort[1] + a.comfort[0]) / a.price)[0];
+  const swap = (cls: CabinClass, product: SeatProduct): CabinLayout | null => {
+    if (abreast(type, product) === 0) return null;
+    const s = cabin.find((x) => x.cls === cls)!;
+    const [lo, hi] = PRODUCTS[product].pitch;
+    const model = named(product);
+    const next = cabin.map((x) => (x.cls === cls ? { cls, product, pitch: Math.min(hi, Math.max(lo, x.pitch)), seats: rowsOf(type, s) * abreast(type, product), ...(model ? { model: model.id } : {}) } : cls === 'Y' && x.product === 'euro' && model ? { ...x, model: model.id } : { ...x }));
+    const out = next.at(-1)!.cls === cls ? next : refillLast(type, next);
+    return validateCabin(type, out) ? null : out;
+  };
+  const out: CabinLayout[] = [];
+  for (const s of cabin) {
+    if (s.product !== 'euro' && s.cls !== 'Y') for (const p of [s.product, ...(BETTER[s.product] ?? [])]) {
+      const c = swap(s.cls, p);
+      if (c) out.push(c);
+    }
+    if (s.cls === 'Y') for (const p of (lean ? ['slim'] : ['economy']) as SeatProduct[]) {
+      const c = swap('Y', p);
+      if (c) out.push(c);
+    }
+  }
+  return out.filter((c) => JSON.stringify(c) !== JSON.stringify(cabin)).slice(0, 6).map((c) => ({ cabin: c }));
+}
+
+/** Once a quarter, one type whose cabins are getting old: would new seats earn more than they cost? */
+export function newSeatsReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  if (airline.crisis || toDate(state.time).getUTCMonth() % 3 !== 0) return;
+  const mg = airline.mgmt!;
+  const byType = new Map<string, Aircraft[]>();
+  for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id && a.status === 'active' && !isFreighter(getAircraftType(a.typeId)) && pairsOfAircraft(state, a.id).length) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
+  const next = [...byType].filter(([id, f]) => state.time - (mg.reviewed[`seats|${id}`] ?? -Infinity) >= 730 * DAY && !programmeFor(airline, id, 'seats') && f.reduce((n, a) => n + cabinAge(state, a), 0) / f.length >= NEW_SEATS_AGE).sort((a, b) => b[1].length - a[1].length)[0];
+  if (!next) return;
+  const [typeId, fleet] = next;
+  mg.reviewed[`seats|${typeId}`] = state.time;
+  const type = getAircraftType(typeId);
+  const counts = new Map<string, { n: number; cabin: CabinLayout }>();
+  for (const a of fleet) {
+    const k = JSON.stringify(a.cabin);
+    counts.set(k, { n: (counts.get(k)?.n ?? 0) + 1, cabin: a.cabin });
+  }
+  const now = [...counts.values()].sort((a, b) => b.n - a.n)[0]!.cabin;
+  const routes = new Set(Object.values(state.flights).filter((p) => fleet.some((a) => a.id === p.aircraftId)).map((p) => p.routeId));
+  const base = routesScore(state, world, routes);
+  const m0 = effectiveModel(setupOf(airline).levers, setupOf(airline).model);
+  const ideas: ChoiceIdea[] = [];
+  for (const { cabin } of betterCabins(state, type, now, m0 === 'lowcost' || m0 === 'ultralowcost' || m0 === 'leisure')) {
+    const saved = fleet.map((a) => ({ a, cabin: a.cabin, seats: a.seats, year: a.cabinYear }));
+    let score: Score;
+    try {
+      for (const a of fleet) {
+        a.cabin = cabin;
+        a.seats = totalSeats(cabin);
+        a.cabinYear = yearOf(state.time);
+      }
+      score = routesScore(state, world, routes);
+    } finally {
+      for (const s of saved) {
+        s.a.cabin = s.cabin;
+        s.a.seats = s.seats;
+        if (s.year === undefined) delete s.a.cabinYear;
+        else s.a.cabinYear = s.year;
+      }
+    }
+    const changed = cabin.find((s) => { const o = now.find((x) => x.cls === s.cls); return o?.product !== s.product || o?.model !== s.model; });
+    ideas.push(...programmeIdea(state, airline, m, { kind: 'seats', typeId, name: `${type.name} ${cabinCode(cabin)}`.slice(0, 30), cabin }, score.usd - base.usd, Math.abs(base.usd), changed ? { cls: changed.cls, product: changed.product } : {}));
+  }
+  proposeChoice(state, world, airline, 'product', m, ideas, true);
 }
 
 // ─── Onboard product (2026-12-13) ────────────────────────────────────────────────
@@ -314,7 +434,7 @@ export function brandReview(state: GameState, world: EngineWorld, airline: Airli
   const point = brandPointUsd(state, world, airline);
   const sigma = noiseOf(m);
   const byType = new Map<string, Aircraft[]>();
-  for (const a of flying) if (cabinAge(state, a) >= REFURBISH_AGE && !a.refurbishAtCheck && !a.refitAtCheck) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
+  for (const a of flying) if (cabinAge(state, a) >= REFURBISH_AGE && !a.refurbishAtCheck && !a.refitAtCheck && !programmeFor(airline, a.typeId, 'seats')) (byType.get(a.typeId) ?? byType.set(a.typeId, []).get(a.typeId)!).push(a);
   for (const [typeId, tired] of byType) {
     const type = getAircraftType(typeId);
     // Each tired aircraft's passengers rate the cabin as new again; their share of all passengers moves the brand.
@@ -350,7 +470,7 @@ function hardwareReview(state: GameState, world: EngineWorld, airline: Airline, 
     const now = hardwareOf(flying[0]!, kind, y);
     // Already decided and waiting for the next heavy check: nothing to decide again (2026-12-24: Wi-Fi for the same two
     // aircraft was proposed every four months).
-    if (fleet.some((a) => a.onboardAtCheck)) continue;
+    if (fleet.some((a) => a.onboardAtCheck) || programmeFor(airline, typeId, 'wifi')) continue;
     const routes = new Set(Object.values(state.flights).filter((p) => flying.some((a) => a.id === p.aircraftId)).map((p) => p.routeId));
     const base = routesScore(state, world, routes);
     const wanted: Pick<Hardware, 'wifi' | 'ife'>[] = [
@@ -375,6 +495,12 @@ function hardwareReview(state: GameState, world: EngineWorld, airline: Airline, 
       const pull = score.lean - base.lean;
       const truth = score.usd - base.usd - feesWeek - fitUsd / (ONBOARD_YEARS * 52);
       const est = truth + gauss(`onboard|${airline.id}|${typeId}|${w.wifi}|${w.ife}|${state.time}`) * sigma * 0.15 * Math.max(1000, Math.abs(base.usd) * 0.05);
+      // New to the airline on this type: a programme with approval and a first aircraft (2026-12-26).
+      if (wifiNeedsProgramme(state, airline, flying[0]!, hw)) {
+        const supplier = suppliersIn(y).filter((x) => x.tech === hw.tech).sort((a, b) => a.price - b.price || a.months - b.months)[0];
+        ideas.push(...programmeIdea(state, airline, m, { kind: 'wifi', typeId, wifi: w.wifi, ife: w.ife, ...(supplier ? { supplier: supplier.id } : {}) }, score.usd - base.usd - feesWeek + pull, Math.abs(base.usd)).map((i) => ({ ...i, target: `onboard|${typeId}` })));
+        continue;
+      }
       if (est + pull <= 0) continue;
       ideas.push({
         rank: est + pull,

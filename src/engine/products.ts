@@ -9,7 +9,7 @@ import { cpiOf } from '../data/inflation';
 import { groundModes, type GroundExtra, type GroundMode } from '../data/ground';
 import { BANDS, KIT_COST_USD, KIT_LEVELS, MEAL_LEVELS, POINTS, bandOf, mealCostUsd, type Band, type IfeLevel, type MealLevel, type WifiLevel } from '../data/onboard';
 import { saleModes, type SaleExtra, type SaleMode } from '../data/onboardSales';
-import { expectedScore, haul as haulOf, seatScore } from './cabins';
+import { expectedScore, haul as haulOf, seatKey, sectionScore } from './cabins';
 import { setupOf } from './businessModel';
 import { below, extraAvailable, extraValue, groundValue, hardwareOf, hwPoints, onboardOf, typicalExtra, typicalGround, typicalHardware, typicalKit, typicalMeal, withProducts, type OnboardContext, type ProductKind } from './onboard';
 import { competitorsOn } from './economics';
@@ -111,7 +111,7 @@ export interface Journey {
   costUsd: number;
   revenueUsd: number;
   /** The seat most of its passengers sit in, and how many different ones there are. */
-  seat?: { product: SeatProduct; pitch: number; typeId: string; kinds: number };
+  seat?: { product: SeatProduct; pitch: number; typeId: string; kinds: number; model?: string };
   hardware?: { wifi: WifiLevel; ife: IfeLevel; kinds: number };
   rival?: { id: string; name: string; kind: ProductKind; routes: number };
   /** Average length of its flights (0 short … 1 long haul) and their bands. */
@@ -166,7 +166,7 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
   const rivalPaid = rival?.kind === 'lowcost';
 
   // Seat, Wi-Fi and screens of the aircraft that fly it, by round trips.
-  const seats = new Map<string, { n: number; product: SeatProduct; pitch: number; typeId: string; pts: number }>();
+  const seats = new Map<string, { n: number; product: SeatProduct; pitch: number; typeId: string; pts: number; model?: string }>();
   const hws = new Map<string, { n: number; wifi: WifiLevel; ife: IfeLevel; pts: number; paid: boolean }>();
   for (const r of v.routes)
     for (const p of pairsOfRoute(state, r.id)) {
@@ -180,7 +180,7 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
         x.pts += fresh === x ? 0 : fresh.pts;
       };
       const type = getAircraftType(a.typeId);
-      add(seats, `${s.product}|${s.pitch}`, { n: 0, product: s.product, pitch: s.pitch, typeId: a.typeId, pts: seatScore(s.product, s.pitch, h) - expectedScore(cls, h) });
+      add(seats, `${seatKey(s)}|${s.product}|${s.pitch}`, { n: 0, product: s.product, pitch: s.pitch, typeId: a.typeId, ...(s.model ? { model: s.model } : {}), pts: sectionScore(s, h) - expectedScore(cls, h) });
       const hw = hardwareOf(a, ctx.kind, ctx.year);
       add(hws, `${hw.wifi}|${hw.ife}`, { n: 0, wifi: hw.wifi, ife: hw.ife, paid: hw.wifi === 'paid', pts: below(hwPoints(cls, h, hw) - hwPoints(cls, h, typicalHardware(ctx.kind, type, ctx.year))) });
     }
@@ -283,7 +283,7 @@ export function journey(state: GameState, world: EngineWorld, airline: Airline, 
     rating: Math.min(100, Math.max(0, 60 + sum((s) => s.points))),
     costUsd: sum((s) => s.costUsd),
     revenueUsd: sum((s) => s.revenueUsd),
-    ...(seat && { seat: { product: seat.product, pitch: seat.pitch, typeId: seat.typeId, kinds: seats.size } }),
+    ...(seat && { seat: { product: seat.product, pitch: seat.pitch, typeId: seat.typeId, kinds: seats.size, ...(seat.model ? { model: seat.model } : {}) } }),
     ...(hw && { hardware: { wifi: hw.wifi, ife: hw.ife, kinds: hws.size } }),
     ...(rival && { rival }),
     t,

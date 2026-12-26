@@ -127,15 +127,17 @@ describe('onboard product', () => {
     airline.mgmt!.delegation.product = 'approve';
     state.time = simTime(2028, 1, 20);
     onboardReview(state, world, airline, head);
-    const fit = airline.mgmt!.proposals.find((p) => p.kind === 'onboardFit');
+    const fit = airline.mgmt!.proposals.find((p) => p.kind === 'onboardFit' || p.kind === 'wifiProgramme');
     expect(fit).toBeDefined();
     expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: fit!.id, ...(fit!.options ? { optionId: fit!.options[0]!.id } : {}) } } as never).ok).toBe(true);
-    expect(a.onboardAtCheck ?? a.onboard).toBeDefined();
+    // Screens or Wi-Fi new to the type come as a programme (2026-12-26).
+    expect(airline.cabinProgrammes?.length ?? 0).toBe(fit!.kind === 'wifiProgramme' || fit!.options?.some((o) => o.command.type === 'StartCabinProgramme') ? 1 : 0);
     // What waits for the next heavy check isn't proposed again (2026-12-24).
     airline.mgmt!.proposals = [];
+    delete airline.cabinProgrammes;
     a.onboardAtCheck = { wifi: 'free', ife: 'none' } as never;
     onboardReview(state, world, airline, head);
-    expect(airline.mgmt!.proposals.some((p) => p.kind === 'onboardFit')).toBe(false);
+    expect(airline.mgmt!.proposals.some((p) => p.kind === 'onboardFit' || p.kind === 'wifiProgramme')).toBe(false);
     state.time = simTime(2028, 4, 20);
     onboardReview(state, world, airline, head);
   }, slow(60_000));

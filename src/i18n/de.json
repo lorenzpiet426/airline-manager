@@ -527,7 +527,21 @@
     "aiSharedGone_other": "Sie flog {{count}} deiner Strecken: Ihre Reisenden suchen andere Flüge, aber die anderen dort stocken innerhalb eines Jahres auf.",
     "aiPartner": "Sie ist einer deiner Partner: Rechne mit weniger Umsteigern von ihr.",
     "stakeWorthless": "{{company}} hat zugemacht: Deine Aktien sind wertlos.",
-    "stakeDiluted": "{{company}} steht unter Gläubigerschutz: Die Gläubiger bekommen neue Aktien, dein Anteil schrumpft um {{percent}} %."
+    "stakeDiluted": "{{company}} steht unter Gläubigerschutz: Die Gläubiger bekommen neue Aktien, dein Anteil schrumpft um {{percent}} %.",
+    "cabinProgStart": "Kabinenprogramm „{{name}}“ für {{count}} Flugzeuge unterschrieben: {{amount}} bezahlt. Das erste Flugzeug ist für {{first}} geplant.",
+    "cabinProgDelay_one": "„{{name}}“ hat {{count}} Monat Verspätung: Zulassung und Produktion dauern länger. Das erste Flugzeug wird jetzt für {{first}} erwartet.",
+    "cabinProgDelay_other": "„{{name}}“ hat {{count}} Monate Verspätung: Zulassung und Produktion dauern länger. Das erste Flugzeug wird jetzt für {{first}} erwartet.",
+    "cabinProgFirst": "„{{name}}“: {{registration}} ist als erstes Flugzeug bis {{until}} im Hangar. Danach fliegt es vier Wochen, bevor die anderen folgen.",
+    "cabinProgAircraft": "„{{name}}“: {{registration}} ist bis {{until}} im Hangar ({{done}} von {{total}}).",
+    "cabinProgAircraftCheck": "„{{name}}“: {{registration}} wird während des großen Checks umgerüstet ({{done}} von {{total}}).",
+    "cabinProgApproved_one": "„{{name}}“ hat sich im ersten Flugzeug bewährt. {{count}} weiteres folgt.",
+    "cabinProgApproved_other": "„{{name}}“ hat sich im ersten Flugzeug bewährt. {{count}} weitere folgen.",
+    "cabinProgDone_one": "„{{name}}“ ist fertig: {{count}} Flugzeug umgerüstet.",
+    "cabinProgDone_other": "„{{name}}“ ist fertig: {{count}} Flugzeuge umgerüstet.",
+    "cabinProgStopped_one": "„{{name}}“ nach {{count}} Flugzeug abgebrochen.",
+    "cabinProgStopped_other": "„{{name}}“ nach {{count}} Flugzeugen abgebrochen.",
+    "cabinProgLate": "„{{name}}“: Teile kommen {{days}} Tage zu spät, der Hangarplatz wartet.",
+    "cabinProgShort": "„{{name}}“ wartet: zu wenig Geld für die Umrüstung von {{registration}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -971,7 +985,14 @@
     "levelInvalid": "Unbekannter Plan.",
     "productUnknown": "Dieses Produkt gibt es nicht mehr.",
     "productName": "Gib dem Produkt einen Namen mit höchstens 40 Zeichen.",
-    "tooManyProducts": "Mehr eigene Produkte (12) kann eine Airline nicht betreuen."
+    "tooManyProducts": "Mehr eigene Produkte (12) kann eine Airline nicht betreuen.",
+    "needsProgramme": "Das ist auf diesem Flugzeugtyp neu für dich: Es braucht ein Kabinenprogramm (Verkauf → Produkt).",
+    "programmeRunning": "Für diesen Typ läuft schon ein Programm dieser Art.",
+    "tooManyProgrammes": "Es laufen schon vier Programme.",
+    "programmeUnknown": "Dieses Programm läuft nicht mehr.",
+    "seatNotSold": "Dieser Sitz wird noch nicht verkauft.",
+    "noAircraft": "Du hast kein Flugzeug dieses Typs im Dienst.",
+    "allLeaving": "Alle diese Flugzeuge gehen innerhalb eines Jahres nach dem Start (Leasing endet oder sie werden ersetzt): Neue Sitze würden sich nicht lohnen. Wähle einzelne Flugzeuge, wenn du es trotzdem willst."
   },
   "fleet": {
     "title": "Flotte",
@@ -2020,7 +2041,12 @@
       "crisisReturn_other": "{{count}} abgestellte Flugzeuge zurückholen ({{list}}), mit {{flights}} Umläufen pro Woche: Es reisen wieder {{level}} % der normalen Zahl, und diese Flüge würden wieder Geld verdienen. {{left}} bleiben abgestellt.",
       "crisisEnd_zero": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
       "crisisEnd_one": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Das letzte abgestellte Flugzeug kommt zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
-      "crisisEnd_other": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Alle {{count}} abgestellten Flugzeuge kommen zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich."
+      "crisisEnd_other": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Alle {{count}} abgestellten Flugzeuge kommen zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
+      "cabinProgramme_one": "Neue Kabine {{cabin}} für {{count}} {{type}} in einem Kabinenprogramm: Das erste Flugzeug fliegt sie in etwa {{months}} Monaten.",
+      "cabinProgramme_other": "Neue Kabine {{cabin}} für {{count}} {{type}} in einem Kabinenprogramm: Das erste Flugzeug fliegt sie in etwa {{months}} Monaten, die anderen folgen nacheinander.",
+      "cabinProgrammeSeats": "Sitze: {{seats}}.",
+      "wifiProgramme_one": "{{wifi}}, {{ife}} für {{count}} {{type}} ({{supplier}}): in etwa {{months}} Monaten zugelassen und erprobt.",
+      "wifiProgramme_other": "{{wifi}}, {{ife}} für {{count}} {{type}} ({{supplier}}): in etwa {{months}} Monaten zugelassen und in einem Flugzeug erprobt, dann folgen die anderen."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -4437,7 +4463,7 @@
   "layouts": {
     "tab": "Kabinen",
     "title": "Standard-Kabinen",
-    "intro": "Airlines fliegen pro Flugzeugtyp wenige Standard-Kabinen (bis zu {{max}}), z. B. eine Europa-Version mit verschiebbarem Business-Vorhang und eine reine Economy-Ferienversion: Flugzeuge können einander ersetzen, die Crews kennen die Kabine und das Produkt ist auf jedem Flug gleich. Geleaste oder gebraucht gekaufte Flugzeuge kommen mit der Kabine der Vorbesitzerin: Sie sind nicht standardisiert, bis sie umgebaut sind — vor der Auslieferung gratis, mit dem nächsten C- oder D-Check (ohne zusätzliche Tage) oder sofort (zusätzliche Tage am Boden). Neue Flugzeuge kommen in der ersten Kabine des Typs.",
+    "intro": "Airlines fliegen pro Flugzeugtyp wenige Standard-Kabinen (bis zu {{max}}), z. B. eine Europa-Version mit verschiebbarem Business-Vorhang und eine reine Economy-Ferienversion: Flugzeuge können einander ersetzen, die Crews kennen die Kabine und das Produkt ist auf jedem Flug gleich. Geleaste oder gebraucht gekaufte Flugzeuge kommen mit der Kabine der Vorbesitzerin: Sie sind nicht standardisiert, bis sie umgebaut sind — vor der Auslieferung gratis, mit dem nächsten C- oder D-Check (ohne zusätzliche Tage) oder sofort (zusätzliche Tage am Boden). Neue Flugzeuge kommen in der ersten Kabine des Typs. Sitze, die du auf einem Typ noch nie geflogen bist, brauchen zuerst ein Kabinenprogramm.",
     "head": "Produktleitung: {{name}} ({{skill}} ★) schlägt jeden Monat Kabinen und Umbauten vor (Management).",
     "noHead": "Keine Produktleitung: Du wählst Kabinen und Umbauten hier (Management: Stelle jemanden ein, um Vorschläge zu bekommen).",
     "noFleet": "Noch keine Flugzeuge.",
@@ -5949,6 +5975,11 @@
         "name": "Gläubigerschutz (Chapter 11)",
         "short": "Ein Gericht schützt eine Airline, der das Geld ausgegangen ist, vor ihren Gläubigern: Sie fliegt weiter, während sie Schulden kürzt, Flugzeuge abgibt und Verträge neu verhandelt.",
         "real": "Delta, United und American machten das nach 2001 durch, LATAM, Avianca und Aeroméxico 2020–22. Die alten Aktionäre verlieren meist fast alles; danach gehört die Airline den Gläubigern."
+      },
+      "cabinProgramme": {
+        "name": "Kabinenprogramm",
+        "short": "Neue Sitze oder neues WLAN für eine ganze Flotte: Ein Hersteller wird gewählt, der Sitz entworfen und für den Flugzeugtyp zugelassen, ein Flugzeug probiert ihn aus, dann folgen die anderen nacheinander.",
+        "real": "Ein eigener Sitz dauert etwa vier Jahre, einer aus dem Katalog ein bis zwei. SWISS rüstet etwa alle sechs Wochen einen Airbus A330 um; Air India rechnet mit rund 45 Tagen pro Langstreckenflugzeug. Zulassungen und verspätete Teile haben seit 2022 viele Airlines aufgehalten."
       }
     },
     "screen": {
@@ -5999,7 +6030,7 @@
       },
       "product": {
         "what": "Was Passagiere bei dir kaufen, als benannte Produkte wie bei echten Airlines („Business Langstrecke“): Sitz, Essen, Bildschirme, Lounge, Einsteigen und Extras, Schritt für Schritt.",
-        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet.",
+        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet. Neue Sitze und WLAN kommen in einem [[cabinProgramme]] (Kabinen, WLAN und Bildschirme): ein bis vier Jahre, ein Flugzeug nach dem anderen.",
         "good": "Business- und Langstreckenprodukte bei 60 oder mehr, und jeder Schritt, der Geld kostet, wird von den Gästen bemerkt, die ihn bezahlen.",
         "next": "Tippe auf einen Schritt und vergleiche die Bilder: Jede Wahl zeigt ihre Kosten und ungefähr, was sie pro Woche bringt. Für besondere Strecken erstellst du eine Variante mit eigenem Namen."
       },
@@ -6608,7 +6639,7 @@
       "premium": "Designer-Kit, Pyjama, Matratzenauflage"
     },
     "fleetTitle": "WLAN und Unterhaltung in der Flotte",
-    "fleetIntro": "In jedes Flugzeug eingebaut (ändern auf der Karte des Flugzeugs unter Meine Flotte). WLAN kostet den Einbau, monatliche Verbindungsgebühren und etwas Gewicht; bezahltes WLAN bringt Geld, kostenloses gewinnt mehr Reisende. Bildschirme in der Sitzlehne werden auf Langstrecken erwartet, sind aber schwer und teuer; Streaming auf eigene Geräte ist leicht und günstig. Die Produktleitung prüft jeden Typ im Januar und Juli.",
+    "fleetIntro": "WLAN, das auf einem Typ neu ist, kommt in einem Programm (oben); danach lassen sich einzelne Flugzeuge auf ihrer Karte in Meine Flotte ändern. WLAN kostet den Einbau, monatliche Verbindungsgebühren und etwas Gewicht; bezahltes WLAN bringt Geld, kostenloses gewinnt mehr Reisende. Bildschirme in der Sitzlehne werden auf Langstrecken erwartet, sind aber schwer und teuer; Streaming auf eigene Geräte ist leicht und günstig. Die Produktleitung prüft jeden Typ im Januar und Juli.",
     "typical": "wie bei deiner Art Airline üblich",
     "wifi": {
       "none": "Kein WLAN",
@@ -8092,7 +8123,8 @@
       "reports": "Sicherheitsmeldungen der Crews auswerten",
       "findings": "Mängel aus Prüfungen rechtzeitig beheben",
       "measures": "Welches Sicherheitsprogramm hilft am meisten?",
-      "crisis": "Krisen im Blick behalten; Krisenplan und Rückkehr"
+      "crisis": "Krisen im Blick behalten; Krisenplan und Rückkehr",
+      "newSeats": "Neue Sitze: ältere Kabinen, und ob sich bessere lohnen"
     }
   },
   "agenda": {
@@ -8431,5 +8463,126 @@
     "more": "+ {{count}} weitere",
     "others_one": "und {{count}} anderer",
     "others_other": "und {{count}} andere"
+  },
+  "cabinProg": {
+    "title": "Kabinenprogramme",
+    "titleWifi": "Programme für WLAN und Bildschirme",
+    "intro": "Neue Sitze dauern bei Airlines ein bis vier Jahre: Ein Hersteller wird gewählt, der Sitz entworfen, für den Flugzeugtyp zugelassen und in einem Flugzeug erprobt; dann folgt die Flotte, ein Flugzeug nach dem anderen. Reihen verschieben oder Sitze, die du auf dem Typ schon fliegst, brauchen kein Programm.",
+    "introWifi": "Neues WLAN oder Bildschirme im Sitz müssen erst für jeden Flugzeugtyp zugelassen werden. Ein Flugzeug probiert sie aus, dann folgen die anderen. Der Wechsel zwischen bezahltem und kostenlosem WLAN braucht kein Programm.",
+    "none": "Kein Programm läuft.",
+    "new": "Neue Sitze planen",
+    "newWifi": "Neues WLAN oder Bildschirme planen",
+    "stage": {
+      "design": "Entwurf und Bestellung",
+      "approval": "Zulassung und Produktion",
+      "first": "Erstes Flugzeug",
+      "rollout": "Umrüstung der Flotte",
+      "done": "Fertig",
+      "stopped": "Abgebrochen"
+    },
+    "until": "bis {{date}}",
+    "about": "etwa {{date}}",
+    "from": "ab {{date}}",
+    "late_one": "{{count}} Monat Verspätung: Das erste Flugzeug wird jetzt für {{date}} erwartet (geplant {{planned}}).",
+    "late_other": "{{count}} Monate Verspätung: Das erste Flugzeug wird jetzt für {{date}} erwartet (geplant {{planned}}).",
+    "short": "Zu wenig Geld für das nächste Flugzeug; das Programm wartet.",
+    "resting": "Pause in der Hochsaison bis 15. September.",
+    "isPaused": "Pausiert.",
+    "budget": "{{spent}} von {{budget}} ausgegeben",
+    "aircraft": "{{done}} von {{total}} Flugzeugen fertig",
+    "tail": {
+      "done": "fertig",
+      "in": "im Hangar bis {{date}}",
+      "wait": "wartet"
+    },
+    "lines": "Hangarplätze",
+    "linesHint": "Mehr Plätze sind schneller fertig, nehmen aber mehr Flugzeuge gleichzeitig weg.",
+    "how": "Wie die Flotte folgt",
+    "mode": {
+      "lines": "Auf Hangarplätzen",
+      "checks": "Mit jedem großen Check"
+    },
+    "modeHint": {
+      "lines": "Jedes Flugzeug fehlt etwa {{days}} Tage, eines nach dem anderen.",
+      "checks": "Keine zusätzlichen Ausfalltage, außer die Arbeit dauert länger als der Check; es kann aber zwei bis drei Jahre dauern."
+    },
+    "summer": "In der Hochsaison (15. Juni – 15. September) kein Flugzeug wegnehmen",
+    "pause": "Pausieren",
+    "resume": "Weitermachen",
+    "stop": "Abbrechen",
+    "stopConfirm": "„{{name}}“ abbrechen? Anzahlung und Entwicklungskosten, die noch kein Flugzeug trägt, sind verloren. Fertige Flugzeuge behalten die neue Kabine.",
+    "finished": "Fertig und abgebrochen",
+    "ended": "{{date}} · {{count}} Flugzeuge",
+    "step": {
+      "type": "1. Flugzeug",
+      "cabin": "2. Kabine",
+      "seats": "3. Sitze",
+      "what": "2. Was eingebaut wird",
+      "supplier": "3. Anbieter",
+      "plan": "4. Umrüstung und Budget"
+    },
+    "typeOption": "{{type}} ({{count}})",
+    "allAircraft": "Alle Flugzeuge des Typs, auch später ankommende",
+    "someAircraft": "Nur einige davon",
+    "leaving": "Flugzeuge, die innerhalb eines Jahres nach dem Start gehen, behalten ihre Kabine.",
+    "usual": "Üblicher Sitz dieser Art",
+    "usualHint": "Ohne bestimmten Hersteller: durchschnittlich bei Komfort, Gewicht und Preis.",
+    "each": "{{price}} pro Sitz",
+    "kg": "{{kg}} kg pro Sitz",
+    "queue_zero": "Keine Warteliste",
+    "queue_one": "{{count}} Monat Warteliste",
+    "queue_other": "{{count}} Monate Warteliste",
+    "flownBy": "Fliegt bei {{airline}}",
+    "flying": "Fliegst du schon",
+    "comfort": "Komfort: {{short}} auf kurzen, {{long}} auf langen Flügen",
+    "finish": "Für dich gemacht",
+    "finishName": {
+      "catalogue": "Aus dem Katalog",
+      "tailored": "Deine Stoffe und Verkleidungen",
+      "own": "Eigener Entwurf"
+    },
+    "finishHint": {
+      "catalogue": "Am schnellsten und günstigsten: Nur die Farben sind deine.",
+      "tailored": "Eigene Stoffe, Verkleidungen und Beleuchtung. Etwa 3 Monate länger, Sitze 10 % teurer, etwas besser bewertet.",
+      "own": "Ein Sitz, den sonst niemand hat. Etwa 20 Monate länger, Sitze 35 % teurer, teure Entwicklung und oft verspätet, aber am besten bewertet."
+    },
+    "finishClass": "{{cls}}: {{seat}}",
+    "supplierFacts": "{{months}} Monate bis zu den ersten Bausätzen · {{days}} Tage pro Flugzeug",
+    "tech": {
+      "ku": "Satellit, älter und langsamer",
+      "ka": "Satellit, schnell",
+      "leo": "Satelliten in niedriger Umlaufbahn, am schnellsten und leicht"
+    },
+    "sum": {
+      "aircraft": "Flugzeuge",
+      "design": "Entwurf und Bestellung",
+      "approval": "Zulassung und Produktion",
+      "first": "Erstes Flugzeug",
+      "end": "Letztes Flugzeug etwa",
+      "endChecks": "wie die großen Checks fällig werden",
+      "days": "Ausfalltage pro Flugzeug",
+      "engineering": "Entwicklung und Zulassung",
+      "aircraftUsd": "Sitze und Einbau",
+      "aircraftWifi": "Geräte und Einbau",
+      "budget": "Budget",
+      "upfront": "Bei Unterschrift zu zahlen",
+      "risk": "Wahrscheinlichkeit einer Verspätung",
+      "effect": "Wochenergebnis, wenn alles fertig ist",
+      "writeOff": "Abschreibung pro Woche (erste Jahre)"
+    },
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate",
+    "withQueue": "{{months}}, davon Warteliste {{queue}}",
+    "effectWait": "wird berechnet …",
+    "effectNone": "nicht bekannt (letzte Woche keine Flüge)",
+    "sign": "Für {{amount}} unterschreiben",
+    "cancel": "Abbrechen",
+    "same": "Die Flugzeuge fliegen das schon. Ändere die Kabine oder wähle einen anderen Sitz.",
+    "needs": "Diese Sitze sind auf diesem Typ neu für dich: Die Kabine braucht ein Kabinenprogramm (Zulassung, erstes Flugzeug, Umrüstung).",
+    "plan": "Programm planen",
+    "change": "Neue Sitze planen",
+    "changeWifi": "Neues WLAN oder Bildschirme planen",
+    "noFleet": "Noch kein Passagierflugzeug im Dienst. Flugzeuge auf dem Weg bekommen ihre Kabine kostenlos vor der Lieferung (Meine Flotte).",
+    "sameWifi": "Die Flugzeuge haben das schon. Wähle etwas anderes zum Einbauen."
   }
 }

@@ -9,7 +9,8 @@ import { ensureCrew } from '../engine/crews';
 import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
-import { productEffects } from '../engine/productEffects';
+import { productEffects, programmeEffect } from '../engine/productEffects';
+import type { ProgrammeDraft } from '../engine/cabinProgramme';
 import type { Part } from '../engine/products';
 import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
@@ -234,6 +235,12 @@ const api = {
   async productEffects(airlineId: string, productId: string, part: Part, values: readonly string[]): Promise<Record<string, number>> {
     const provider = await loadWorld();
     return state ? productEffects(state, provider(state), airlineId, productId, part, values) : {};
+  },
+
+  /** Change of the weekly result (USD) once a cabin programme is finished; the game isn't touched. */
+  async programmeEffect(airlineId: string, draft: ProgrammeDraft): Promise<number | null> {
+    const provider = await loadWorld();
+    return state ? programmeEffect(state, provider(state), airlineId, draft) : null;
   },
 
   async command(command: Command): Promise<Outcome> {

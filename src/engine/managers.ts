@@ -34,7 +34,7 @@ import { iataSeasonAt, nextPeriod, outOfSeason } from './seasons';
 import { holdMeeting, modelParts, opinionsOn, seasonParts } from './committee';
 import { modelDestinations, planOf } from './modelPlans';
 import type { Airport } from '../data/types';
-import { arrivalCabinReview, BRAND_SETTLES, brandPointUsd, brandReview, onboardReview, productReview, weeklyPax } from './product';
+import { arrivalCabinReview, BRAND_SETTLES, brandPointUsd, brandReview, newSeatsReview, onboardReview, productReview, weeklyPax } from './product';
 import { addCargo, cargoReview } from './cargo';
 import { acmiContractOf } from './charter';
 import { certificateDate, certified, groupExtra, groupStations, subsidiaryCosts } from './group';
@@ -2187,6 +2187,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
     if (day === 25 && h.product && certified(airline, state.time)) {
       job('cabins', () => productReview(state, world, airline, product!));
       job('brand', () => brandReview(state, world, airline, product!));
+      job('newSeats', () => newSeatsReview(state, world, airline, product!));
       job('onboard', () => onboardReview(state, world, airline, product!));
     }
     if (day === 24 && cargo && certified(airline, state.time)) job('cargoRates', () => cargoReview(state, world, airline, cargo));

@@ -19,6 +19,7 @@ import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
 import { LoungePanel } from '../network/HubView';
 import { ProductList } from '../product/ProductList';
+import { Programmes } from '../product/Programmes';
 
 type Tab = 'products' | 'cabins' | 'wifi' | 'lounges' | 'brand';
 const TABS: readonly Tab[] = ['products', 'cabins', 'wifi', 'lounges', 'brand'];
@@ -55,9 +56,15 @@ export function ProductScreen() {
       {tab === 'products' ? (
         <ProductList game={game} airline={airline} />
       ) : tab === 'cabins' ? (
-        <LayoutsTab game={game} airline={airline} />
+        <>
+          <Programmes game={game} airline={airline} kind="seats" />
+          <LayoutsTab game={game} airline={airline} />
+        </>
       ) : tab === 'wifi' ? (
-        <FleetScreens game={game} airline={airline} />
+        <>
+          <Programmes game={game} airline={airline} kind="wifi" />
+          <FleetScreens game={game} airline={airline} />
+        </>
       ) : tab === 'lounges' ? (
         <Lounges game={game} airline={airline} />
       ) : (

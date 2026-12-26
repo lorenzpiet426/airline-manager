@@ -2,6 +2,7 @@
 // is offered, how it compares with what passengers expect, and what the closest rival does. Tap a step to change it.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { seatModelById } from '../../data/seatModels';
 import type { GroundExtra, GroundMode } from '../../data/ground';
 import type { KitLevel, MealLevel } from '../../data/onboard';
 import type { SaleExtra, SaleMode } from '../../data/onboardSales';
@@ -164,7 +165,7 @@ function Offer({ step, j, airline, cls }: { step: Step; j: Journey; airline: Air
   const { t } = useTranslation();
   const name = useOptionName();
   if (step.id === 'bags') return <>{t(cls !== 'J' && cls !== 'F' && setupOf(airline).levers.bag === 'paid' ? 'products.bags.paid' : 'products.bags.included')}</>;
-  if (step.id === 'seat') return <>{j.seat ? `${t(`cabin.productName.${j.seat.product}`)}${isBed(j.seat.product) ? '' : `, ${j.seat.pitch}″`}${j.seat.kinds > 1 ? ` ${t('products.others', { count: j.seat.kinds - 1 })}` : ''}` : t('products.noSeat')}</>;
+  if (step.id === 'seat') return <>{j.seat ? `${j.seat.model ? `${seatModelById.get(j.seat.model)?.maker} ${seatModelById.get(j.seat.model)?.model}, ` : ''}${t(`cabin.productName.${j.seat.product}`)}${isBed(j.seat.product) ? '' : `, ${j.seat.pitch}″`}${j.seat.kinds > 1 ? ` ${t('products.others', { count: j.seat.kinds - 1 })}` : ''}` : t('products.noSeat')}</>;
   if (step.id === 'screen') return <>{j.hardware ? `${t(`onboard.wifi.${j.hardware.wifi}`)}, ${t(`onboard.ife.${j.hardware.ife}`)}` : '—'}</>;
   if (step.id === 'lounge') {
     const own = loungeLook(airline);
@@ -205,13 +206,13 @@ function Fixed({ step, j, airline }: { step: Step; j: Journey; airline: Airline 
   if (step.id === 'seat')
     return (
       <p className="toolbar-row">
-        {(j.seat?.kinds ?? 0) > 1 ? t('products.fixed.seats', { count: j.seat!.kinds }) : t('products.fixed.seat')} {link('product', { tab: 'cabins' }, t('product.tab.cabins'))}
+        {(j.seat?.kinds ?? 0) > 1 ? t('products.fixed.seats', { count: j.seat!.kinds }) : t('products.fixed.seat')} {link('product', { tab: 'cabins', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.change'))} {link('product', { tab: 'cabins' }, t('product.tab.cabins'))}
       </p>
     );
   if (step.id === 'screen')
     return (
       <p className="toolbar-row">
-        {(j.hardware?.kinds ?? 0) > 1 ? t('products.fixed.screens', { count: j.hardware!.kinds }) : t('products.fixed.screen')} {link('product', { tab: 'wifi' }, t('product.tab.wifi'))}
+        {(j.hardware?.kinds ?? 0) > 1 ? t('products.fixed.screens', { count: j.hardware!.kinds }) : t('products.fixed.screen')} {link('product', { tab: 'wifi', plan: j.seat?.typeId ?? 'new' }, t('cabinProg.changeWifi'))} {link('product', { tab: 'wifi' }, t('product.tab.wifi'))}
       </p>
     );
   if (step.id === 'lounge')

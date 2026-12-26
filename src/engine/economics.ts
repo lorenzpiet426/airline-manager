@@ -40,7 +40,8 @@ import {
   modelCabin,
   premiumCrew,
   seatAppeal,
-  seatScore,
+  usualSeat,
+  sectionScore,
   seatFuelKgPerHour,
   serviceCostUsd,
   START_REPUTATION,
@@ -1875,7 +1876,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               const priced = ctx.exclude ? 1 : Math.max(0.5, myFactor(cls) * (timetable[i]!.fare ?? 1)) ** -TRANSFER_PRICE_EXP[segment];
               // … and the product (2026-12-26): a sandwich in long-haul business loses them to other hubs. A usual product = 1.
               const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(deltaOf(i, cls)!.points, segment === 'business');
-              const n = perFlight * segShare * classDemandShare(segment, wanted, t) * priced * liked;
+              // … and the seat (2026-12-26), against what other hubs fly on such an aircraft: the usual seat = 1.
+              const seat = timetable[i]!.cabin.find((s) => s.cls === cls);
+              const sits = ctx.exclude || !seat ? 1 : seatAppeal(segment, seat, t) / seatAppeal(segment, usualSeat(cls, timetable[i]!.type), t);
+              const n = perFlight * segShare * classDemandShare(segment, wanted, t) * priced * liked * sits;
               if (n <= 0) continue;
               demand[i]![day]![CLASS_INDEX[cls]]! += n;
               transferDemand[i]![day]![CLASS_INDEX[cls]]! += n;
@@ -2009,7 +2013,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         }
         const lf = p / seatsToday;
         e.pax += p;
-        e.product += p * (seatScore(s.product, s.pitch, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0) + (od?.points ?? 0));
+        e.product += p * (sectionScore(s, t) - expectedScore(s.cls, t) - (ctx.model && (s.cls === 'Y' || s.cls === 'W') ? ctx.model.experience : 0) + (od?.points ?? 0));
         // What passengers see is the cabin, not the airframe (2026-12-19): a refurbished old aircraft looks new inside;
         // only cabins well past their usual 10–15 years look tired. Full flights are normal until about 90 %.
         const cabinAge = f.cabinAgeYears ?? f.ageYears;

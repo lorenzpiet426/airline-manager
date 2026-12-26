@@ -11,6 +11,8 @@ import { sendCommand } from '../../game/store';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { unapprovedSeats } from '../../engine/cabinProgramme';
+import { programmeHref } from '../product/Programmes';
 import { CabinBar } from './CabinBar';
 import { CabinDesigner } from './CabinDesigner';
 
@@ -84,6 +86,11 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
                     <strong>{l.name}</strong> <span className="mono small">{cabinCode(l.cabin)}</span>
                     <CabinBar type={type} cabin={l.cabin} compact />
                     <span className="small muted">{t('layouts.count', { standard: l.standard, aircraft: l.aircraft })}</span>{' '}
+                    {fleet.some((a) => a.status === 'active') && unapprovedSeats(game, airline, row.typeId, l.cabin).length > 0 && (
+                      <p className="small text--caution">
+                        {t('cabinProg.needs')} <a href={programmeHref('seats', row.typeId, l.id)}>{t('cabinProg.plan')}</a>
+                      </p>
+                    )}
                     <button type="button" className="button button--small" onClick={() => setDesign({ typeId: row.typeId, id: l.id, name: l.name, cabin: l.cabin })}>
                       {t('layouts.edit')}
                     </button>
@@ -168,6 +175,10 @@ export function AircraftLayout({ game, airline, aircraft }: { game: GameState; a
             <button type="button" className="button button--small" onClick={() => run('now')}>
               {t('layouts.beforeDelivery')}
             </button>
+          ) : target && unapprovedSeats(game, airline, aircraft.typeId, target.cabin).length ? (
+            <a className="button button--small" href={programmeHref('seats', aircraft.typeId, target.id)}>
+              {t('cabinProg.plan')}
+            </a>
           ) : (
             <>
               <button type="button" className="button button--small" onClick={() => run('atCheck')}>

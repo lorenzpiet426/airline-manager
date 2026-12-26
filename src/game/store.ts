@@ -348,6 +348,8 @@ export async function productEffects(airlineId: string, productId: string, part:
   return getEngine().productEffects(airlineId, productId, part, values);
 }
 
+export const programmeEffect = (airlineId: string, draft: import('../engine/cabinProgramme').ProgrammeDraft): Promise<number | null> => getEngine().programmeEffect(airlineId, draft);
+
 export async function sendCommand(command: Command): Promise<CommandResult> {
   return settle(await getEngine().command(command));
 }

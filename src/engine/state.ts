@@ -119,6 +119,8 @@ export interface Airline {
   occ?: { wetLease: 'off' | 'planned' | 'all' };
   /** Standard cabin layouts, up to three per aircraft type (2026-12-08). */
   layouts?: CabinStandard[];
+  /** Cabin programmes: new seats or Wi-Fi for a fleet, running and finished (2026-12-26). */
+  cabinProgrammes?: CabinProgramme[];
   /** Alliance membership, an own alliance and codeshare agreements (Phase 11.1). */
   allianceMembership?: AllianceMembership;
   ownAlliance?: OwnAlliance;
@@ -1145,10 +1147,58 @@ export interface CabinSection {
   product: SeatProduct;
   pitch: number;
   seats: number;
+  /** A named seat from a cabin programme (src/data/seatModels.ts), and how far it is made to the airline's wishes. */
+  model?: string;
+  finish?: import('../data/seatModels').SeatFinish;
 }
 
 /** A cabin layout, front to back (F, J, W, Y; each class at most once). */
 export type CabinLayout = CabinSection[];
+
+export type ProgrammeStage = 'design' | 'approval' | 'first' | 'rollout' | 'done' | 'stopped';
+/** New seats or Wi-Fi for all aircraft of a type: ordered, approved, tried on one aircraft, then fitted one by one. */
+export interface CabinProgramme {
+  id: string;
+  kind: 'seats' | 'wifi';
+  typeId: string;
+  name: string;
+  /** Seats: the new cabin. Wi-Fi: what is fitted, and by whom. */
+  cabin?: CabinLayout;
+  hardware?: import('./onboard').Hardware;
+  supplier?: string;
+  stage: ProgrammeStage;
+  startedAt: SimTime;
+  /** End of the design stage, and the day the first aircraft goes in (as planned on signing, and as expected now). */
+  designUntil: SimTime;
+  plannedFirst: SimTime;
+  expectedFirst: SimTime;
+  /** The delay the makers will have (days), known to nobody before `delayKnownAt`. */
+  delayDays: number;
+  delayKnownAt: SimTime;
+  /** Hangar lines working side by side, or 'checks': with each aircraft's next heavy check. */
+  rollout: 'lines' | 'checks';
+  lines: number;
+  /** No aircraft goes in during the summer peak (15 June – 15 September). */
+  restSummer: boolean;
+  paused?: boolean;
+  /** All aircraft of the type, also ones arriving later (absent: only the ones chosen). */
+  all?: boolean;
+  /** The standard layout it became (seats, once approved); the aircraft whose parts came late. */
+  layoutId?: string;
+  late?: string;
+  /** Aircraft still to do, and those done. */
+  queue: string[];
+  done: string[];
+  /** When each hangar line takes its next aircraft. */
+  nextAt: SimTime[];
+  /** One-off costs still to be shared out over the aircraft (book currency), the budget and what is spent (USD). */
+  sharedLeft: number;
+  budgetUsd: number;
+  spentUsd: number;
+  /** Set once told: no money for the next aircraft. */
+  short?: boolean;
+  endedAt?: SimTime;
+}
 
 /** One of an airline's standard layouts for an aircraft type (e.g. "A320 Europe"). */
 export interface CabinStandard {
@@ -1852,7 +1902,7 @@ export interface GameMessage {
     | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
-    | 'onboardFitted'
+    | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
     | 'upgradeAvailable' | 'upgradeFitted'
   | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
   level: 'normal' | 'info' | 'caution' | 'warning';

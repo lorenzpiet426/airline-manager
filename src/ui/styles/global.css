@@ -4838,3 +4838,23 @@ button.short-row__line:hover {
   .choice__option { grid-template: auto / 118px 1fr; gap: 8px; }
   .choice__text { padding: 0 4px; }
 }
+
+/* ---------- Cabin programmes (2026-12-26) ---------- */
+.prog { padding: 12px 0 16px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.prog__title { margin: 0 0 8px; font-size: 1rem; }
+.prog__stages { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(4, 1fr); }
+.prog__stages li { display: grid; gap: 2px; align-content: start; padding-top: 8px; border-top: 4px solid var(--line); font-size: 0.88rem; color: var(--text-dim); }
+.prog__stages li.is-done { border-top-color: var(--green); color: inherit; }
+.prog__stages li.is-now { border-top-color: var(--accent); color: inherit; font-weight: 600; }
+.prog__stages li .small { font-weight: 400; }
+@media (max-width: 559px) { .prog__stages { grid-template-columns: 1fr 1fr; } }
+.prog__bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 8px 0 4px; }
+.prog__bar span { display: block; height: 100%; background: var(--accent); }
+.prog__tails { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.prog__tail { display: inline-block; padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--radius-small); background: none; color: var(--text-dim); font-size: 0.82rem; text-decoration: none; cursor: pointer; }
+.prog__tail--done { border-color: var(--green); color: var(--green); }
+.prog__tail--in { border-color: var(--amber); color: var(--amber); }
+.prog__screen { max-width: 260px; margin: 12px 0; }
+.prog__finish { margin-top: 12px; }
+.facts__pair { display: contents; }
+.prog .toolbar-row { justify-content: flex-start; flex-wrap: wrap; }

@@ -4,6 +4,8 @@ import { getAircraftType } from '../../data/aircraft';
 import { IFE_LEVELS, WIFI_LEVELS, type IfeLevel, type WifiLevel } from '../../data/onboard';
 import type { CommandError } from '../../engine/commands';
 import { fitProblem, fitQuote, fleetHardware, hardwareOf, productKind, targetHardware } from '../../engine/onboard';
+import { wifiNeedsProgramme } from '../../engine/cabinProgramme';
+import { programmeHref } from '../product/Programmes';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
@@ -48,6 +50,7 @@ export function AircraftOnboard({ game, airline, aircraft }: { game: GameState; 
   if (type.payloadT) return null;
   const k = (game.fx[airline.currency] ?? 1) / (game.fx.USD ?? 1);
   const problem = fitProblem(game, aircraft, { wifi, ife });
+  const needsProgramme = !problem && wifiNeedsProgramme(game, airline, aircraft, targetHardware(game, airline, aircraft, { wifi, ife }));
   const q = fitQuote(game, airline, aircraft, targetHardware(game, airline, aircraft, { wifi, ife }));
   const changed = wifi !== hw.wifi || ife !== hw.ife;
   const run = (when: 'now' | 'atCheck') =>
@@ -81,6 +84,10 @@ export function AircraftOnboard({ game, airline, aircraft }: { game: GameState; 
           </select>
           {problem ? (
             <span className="text--caution">{t(`errors.${problem}`)}</span>
+          ) : needsProgramme ? (
+            <a className="button button--small" href={programmeHref('wifi', aircraft.typeId)}>
+              {t('cabinProg.plan')}
+            </a>
           ) : (
             changed && (
               <>

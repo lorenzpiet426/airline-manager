@@ -253,7 +253,7 @@ function lapseOptions(state: GameState): void {
     if (!gone.length) continue;
     airline.purchaseOptions = airline.purchaseOptions!.filter((o) => o.deadline >= state.time);
     const lost = gone.reduce((n, o) => n + convert(money(o.feeUsd, 'USD'), airline.currency, state.fx).amount, 0);
-    bookPnl(state, airline.id, 'disposals', -Math.round(lost));
+    bookPnl(state, airline.id, 'disposals', Math.round(lost));
     postMessage(state, { airlineId: airline.id, kind: 'optionLapsed', level: 'caution', params: { count: gone.length, type: getAircraftType(gone[0]!.typeId).name } });
   }
 }

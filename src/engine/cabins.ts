@@ -7,6 +7,7 @@
 // refit times are rough industry figures from trade-press reporting, marked "modelled" (docs/DATA_SOURCES.md).
 import type { AircraftType } from '../data/aircraft';
 import { FUEL_PER_KG_HOUR } from '../data/onboard';
+import { FINISH, seatModelById } from '../data/seatModels';
 import type { BusinessModel } from './realAirlines';
 import type { CabinClass, CabinLayout, CabinSection, ClassFares, SeatProduct } from './state';
 
@@ -49,7 +50,7 @@ export const SEAT_WEIGHT_DELTA_KG: Partial<Record<SeatProduct, number>> = { slim
 
 /** Extra fuel per block hour from the cabin's seats (kg/h; negative = lighter than usual). */
 export function seatFuelKgPerHour(cabin: readonly CabinSection[]): number {
-  return cabin.reduce((n, s) => n + s.seats * (SEAT_WEIGHT_DELTA_KG[s.product] ?? 0), 0) * FUEL_PER_KG_HOUR;
+  return cabin.reduce((n, s) => n + s.seats * ((SEAT_WEIGHT_DELTA_KG[s.product] ?? 0) + (s.model ? (seatModelById.get(s.model)?.kg ?? 0) : 0)), 0) * FUEL_PER_KG_HOUR;
 }
 
 export const PRODUCTS_OF: Record<CabinClass, SeatProduct[]> = {
@@ -144,6 +145,8 @@ export function validateCabin(type: AircraftType, cabin: CabinLayout): CabinErro
     if (i > 0 && RANK[cabin[i - 1]!.cls] <= RANK[s.cls]) return 'cabinOrder';
     const p = PRODUCTS[s.product];
     if (!p || p.cls !== s.cls || abreast(type, s.product) === 0) return 'productInvalid';
+    // European business is an economy row, so it takes economy seats of any make.
+    if (s.model && !modelFits(s.product, s.model)) return 'productInvalid';
     if (!Number.isInteger(s.pitch) || s.pitch < p.pitch[0] || s.pitch > p.pitch[1]) return 'pitchInvalid';
     if (!Number.isInteger(s.seats) || s.seats < 1) return 'seatsInvalid';
   }
@@ -249,6 +252,24 @@ export function modelCabin(type: AircraftType, model: BusinessModel, longHaul: b
   }
 }
 
+/** A section with only what counts (named seat and finish kept). */
+export const cleanSection = (s: CabinSection): CabinSection => ({ cls: s.cls, product: s.product, pitch: s.pitch, seats: s.seats, ...(s.model ? { model: s.model } : {}), ...(s.finish ? { finish: s.finish } : {}) });
+
+export function modelFits(product: SeatProduct, model: string): boolean {
+  const kind = seatModelById.get(model)?.product;
+  return kind === product || (product === 'euro' && (kind === 'economy' || kind === 'slim'));
+}
+
+/** Installed price of one seat (US$ 2025). */
+export const seatPriceUsd = (s: Pick<CabinSection, 'product' | 'model' | 'finish'>): number =>
+  PRODUCTS[s.product].priceUsd * (s.model ? (seatModelById.get(s.model)?.price ?? 1) : 1) * FINISH[s.finish ?? 'catalogue'].price;
+
+/** The seat as something the airline has approved on an aircraft type (European business is an economy seat). */
+export const seatKey = (s: Pick<CabinSection, 'product' | 'model' | 'finish'>): string => {
+  const p = s.product === 'euro' ? (s.model ? seatModelById.get(s.model)!.product : 'economy') : s.product;
+  return s.model || s.finish ? `${p}|${s.model ?? ''}|${s.finish ?? ''}` : p;
+};
+
 /** Short summary like "J20 Y150" (front to back). */
 export const cabinCode = (cabin: CabinLayout): string => cabin.map((s) => `${s.cls}${s.seats}`).join(' ');
 
@@ -275,14 +296,14 @@ export function refitQuote(type: AircraftType, from: CabinLayout, to: CabinLayou
   // Old seats that can be reused (an economy seat is an economy seat, a euro-business seat too).
   const pool = new Map<string, number>();
   const kind = (p: SeatProduct): SeatProduct => (p === 'euro' ? 'economy' : p);
-  for (const s of from) pool.set(kind(s.product), (pool.get(kind(s.product)) ?? 0) + s.seats);
+  for (const s of from) pool.set(seatKey(s), (pool.get(seatKey(s)) ?? 0) + s.seats);
   for (const s of to) {
-    const k = kind(s.product);
+    const k = seatKey(s);
     const reused = Math.min(s.seats, pool.get(k) ?? 0);
     pool.set(k, (pool.get(k) ?? 0) - reused);
     const fresh = s.seats - reused;
     newSeats += fresh;
-    cost += fresh * PRODUCTS[s.product].priceUsd;
+    cost += fresh * seatPriceUsd(s);
   }
   // Premium seats need new monuments (galleys, closets) and more certification work.
   const premiumWork = newSeats > 0 && to.some((s) => kind(s.product) !== 'economy');
@@ -396,6 +417,14 @@ export function seatScore(product: SeatProduct, pitch: number, t: number): numbe
   return clamp(lerp(short, long, t), 0, 100);
 }
 
+/** The rating of a section's seat, its maker and finish included. */
+export function sectionScore(s: Pick<CabinSection, 'product' | 'pitch' | 'model' | 'finish'>, t: number): number {
+  const base = seatScore(s.product, s.pitch, t);
+  if (!s.model && !s.finish) return base;
+  const c = s.model ? seatModelById.get(s.model)?.comfort : undefined;
+  return clamp(base + (c ? lerp(c[0], c[1], t) : 0) + FINISH[s.finish ?? 'catalogue'].comfort * (0.4 + 0.6 * t), 0, 100);
+}
+
 /** What passengers expect of a class today (a seat at this score is "as expected"). */
 export function expectedScore(cls: CabinClass, t: number): number {
   // Economy short-haul: 29" is Europe's usual pitch today (Lufthansa, Austrian, easyJet 29", Ryanair 30").
@@ -406,10 +435,15 @@ export function expectedScore(cls: CabinClass, t: number): number {
 const seatSensitivity = (segment: Segment, t: number) => (segment === 'business' ? 1 + t : 0.5 + 0.7 * t);
 
 /** Appeal of a seat relative to what the class normally offers (1 = as expected). */
-export function seatAppeal(segment: Segment, section: Pick<CabinSection, 'cls' | 'product' | 'pitch'>, t: number): number {
-  const diff = seatScore(section.product, section.pitch, t) - expectedScore(section.cls, t);
+export function seatAppeal(segment: Segment, section: Pick<CabinSection, 'cls' | 'product' | 'pitch' | 'model' | 'finish'>, t: number): number {
+  const diff = sectionScore(section, t) - expectedScore(section.cls, t);
   return clamp(1 + (seatSensitivity(segment, t) * diff) / 100, 0.5, 1.6);
 }
+
+/** The seat most network airlines have in a class: European business and 29" economy on narrow-bodies, beds and 31" on
+ * wide-bodies. */
+export const usualSeat = (cls: CabinClass, type: AircraftType): Pick<CabinSection, 'cls' | 'product' | 'pitch'> =>
+  cls === 'Y' ? { cls, product: 'economy', pitch: isWide(type) ? 31 : 29 } : cls === 'W' ? { cls, product: 'premium', pitch: 38 } : cls === 'F' ? { cls, product: 'suite', pitch: 82 } : isWide(type) ? { cls, product: 'flat', pitch: 46 } : { cls, product: 'euro', pitch: 31 };
 
 /**
  * Appeal of class `got` for a traveller who wants class `wanted`. Flying one class lower is acceptable on a short
