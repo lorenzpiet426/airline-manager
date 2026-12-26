@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { KIT_LEVELS, KIT_COST_USD, MEAL_LEVELS, bandOf, mealCostUsd, type KitLevel, type MealLevel } from '../../data/onboard';
 import { cpiOf } from '../../data/inflation';
 import type { CommandError } from '../../engine/commands';
-import { onboardOf } from '../../engine/onboard';
+import { productOn, productsOf } from '../../engine/products';
+import { useProductName } from '../product/shared';
+import { hrefFor } from '../navigation';
+import { onboardOf, withProducts } from '../../engine/onboard';
 import { pairsOfRoute } from '../../engine/schedule';
 import type { Airline, CabinClass, GameState, Route } from '../../engine/state';
 import { toDate } from '../../engine/time';
@@ -19,8 +22,11 @@ export function RouteService({ game, airline, route }: { game: GameState; airlin
   const { t } = useTranslation();
   const { language } = useSettings();
   const [error, setError] = useState<CommandError | null>(null);
-  const ctx = onboardOf(game, airline).onboard;
-  if (!ctx) return null;
+  const nameOf = useProductName();
+  const base = onboardOf(game, airline).onboard;
+  if (!base) return null;
+  // The named products flown here (2026-12-26), and the route's own settings on top.
+  const ctx = withProducts(base, airline, route);
   const band = bandOf(route.distanceKm);
   const haul = T[band];
   const classes = new Set<CabinClass>();
@@ -47,6 +53,16 @@ export function RouteService({ game, airline, route }: { game: GameState; airlin
   if (!shown.length) return <p className="small muted">{t('routeService.noFlights')}</p>;
   return (
     <div className="route-service">
+      <p className="product-chips">
+        {shown.map((cls) => {
+          const v = productsOf(game, airline).find((x) => x.id === productOn(airline, route, cls));
+          return v ? (
+            <a key={cls} className="chip" href={hrefFor('product', { tab: 'products', id: v.id })}>
+              {nameOf(v)} →
+            </a>
+          ) : null;
+        })}
+      </p>
       <p className="small muted">{t('routeService.intro', { band: t(`onboard.band.${band}`) })}</p>
       {ctx.cateringPaid && <p className="small">{t('onboard.paidCatering')}</p>}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}

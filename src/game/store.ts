@@ -5,6 +5,7 @@ import type { StopKind } from '../engine/playOn';
 import { useSyncExternalStore } from 'react';
 import * as Comlink from 'comlink';
 import type { Command, CommandResult, FoundAirline, TakeOverAirline } from '../engine/commands';
+import type { Part } from '../engine/products';
 import type { NewGameOptions } from '../engine/game';
 import type { GameState } from '../engine/state';
 import { MINUTES_PER_DAY, toDate } from '../engine/time';
@@ -340,6 +341,11 @@ export async function startNewGame(options: NewGameOptions, founding: FoundAirli
 /** The founders' first look at a hub with one business model (new-game screen); the open game isn't touched. */
 export async function founderOutlook(options: NewGameOptions, hubId: string, model: ModelId, capitalEur: number): Promise<FounderOutlook> {
   return getEngine().founderOutlook(options, hubId, model, capitalEur);
+}
+
+/** What each option for one part of a product would do to the weekly result (USD). */
+export async function productEffects(airlineId: string, productId: string, part: Part, values: readonly string[]): Promise<Record<string, number>> {
+  return getEngine().productEffects(airlineId, productId, part, values);
 }
 
 export async function sendCommand(command: Command): Promise<CommandResult> {

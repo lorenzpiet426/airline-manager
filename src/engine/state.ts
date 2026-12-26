@@ -91,6 +91,8 @@ export interface Airline {
   incentives?: import('./incentives').Incentives;
   /** Meals, drinks, kits and bedding (2026-12-13; absent = typical for the business model). */
   service?: import('./onboard').ServiceSettings;
+  /** Named products (2026-12-26): the names of the standard ones, and the airline's own, flown on chosen routes. */
+  productBook?: ProductBook;
   /**
    * The airline's liveries, oldest first (Phase 4.3): the last one is current; aircraft not repainted yet keep an older
    * one (their `paint`). Old liveries no aircraft wears any more are set to null to keep saves small.
@@ -1316,6 +1318,8 @@ export interface Route {
   bucketLimits?: Partial<Record<CabinClass, Record<string, number | null>>>;
   /** This route's own onboard service per class (2026-12-22; absent = the airline's standard). */
   service?: RouteService;
+  /** The airline's own named product flown here instead of the standard one, per class (2026-12-26). */
+  products?: Partial<Record<CabinClass, string>>;
   /** This route's own overbooking per cabin (2026-12-12; absent = the airline's). */
   overbook?: Partial<Record<CabinClass, import('../data/fares').OverbookLevel>>;
   /** A charter route (Phase 11.4): the contract it flies for. It exists only while the contract's flights operate,
@@ -1326,6 +1330,22 @@ export interface Route {
   /** A freighter route (Phase 11.5b): flown by freighters, carries freight only; optionally with one stop on the way
    * (out: origin → via → destination, back the other way round). `distanceKm` is then the distance flown. */
   freight?: { viaId?: string };
+}
+
+/** A product the airline created itself: what isn't set follows the standard product of its class. */
+export interface NamedProduct {
+  id: string;
+  name: string;
+  cls: CabinClass;
+  meals?: Partial<Record<import('../data/onboard').Band, import('../data/onboard').MealLevel>>;
+  kit?: import('../data/onboard').KitLevel;
+  ground?: Partial<Record<import('../data/ground').GroundExtra, import('../data/ground').GroundMode>>;
+  extras?: Partial<Record<import('../data/onboardSales').SaleExtra, import('../data/onboardSales').SaleMode>>;
+}
+export interface ProductBook {
+  /** Names the player gave the standard products ("Y|near" …). */
+  names?: Record<string, string>;
+  own?: NamedProduct[];
 }
 
 /** A route's own meals per class and kits for premium classes (2026-12-22); classes not set follow the airline. */

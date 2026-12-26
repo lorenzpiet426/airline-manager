@@ -124,7 +124,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
       </Panel>
 
       <p className="small muted">
-        {t('hub.loungeMoved')} <a href={hrefFor('product', { tab: 'ground' })}>{t('nav.product')} →</a>
+        {t('hub.loungeMoved')} <a href={hrefFor('product', { tab: 'lounges' })}>{t('nav.product')} →</a>
       </p>
     </>
   );

@@ -968,7 +968,10 @@
     "noOutlook": "Es gibt gerade keine Prognose zu entscheiden.",
     "stanceInvalid": "Wähle, wie mutig die Prognose ist.",
     "noCrisisPlan": "Es gibt keinen laufenden Krisenplan.",
-    "levelInvalid": "Unbekannter Plan."
+    "levelInvalid": "Unbekannter Plan.",
+    "productUnknown": "Dieses Produkt gibt es nicht mehr.",
+    "productName": "Gib dem Produkt einen Namen mit höchstens 40 Zeichen.",
+    "tooManyProducts": "Mehr eigene Produkte (12) kann eine Airline nicht betreuen."
   },
   "fleet": {
     "title": "Flotte",
@@ -5995,10 +5998,10 @@
         "next": "Verlierst du neben Billigairlines Geld, vergleiche vor einem Wechsel, was ein anderes Modell verdienen würde."
       },
       "product": {
-        "what": "Alles, was Passagiere sehen und kaufen: Kabinen-Layouts, Essen und Kits, WLAN und Unterhaltung, [[ancillary|Extras]] am Boden und an Bord, deine eigenen Lounges und Strecken mit eigenem Produkt.",
-        "read": "Überblick: deine Marke, was sie nach unten zieht, wie viele Einstellungen vom Üblichen deiner Art von Airline abweichen und was die Extras einbringen. Jeder Reiter enthält einen Teil; „(üblich)“ markiert die normale Wahl.",
-        "good": "Eine Marke, die hält oder steigt, jedes Flugzeug im Standard-Layout, Extras, die mehr einbringen als sie an Bewertung kosten.",
-        "next": "Schau, was die Marke nach unten zieht; probier eine Änderung in einem Reiter und beobachte die nächsten Wochen; lass den Produktchef Änderungen vorschlagen."
+        "what": "Was Passagiere bei dir kaufen, als benannte Produkte wie bei echten Airlines („Business Langstrecke“): Sitz, Essen, Bildschirme, Lounge, Einsteigen und Extras, Schritt für Schritt.",
+        "read": "Jede Karte ist ein Produkt. Die Zahl ist seine Bewertung: 60 erwarten Passagiere von deiner Art Airline. Öffne es und geh die Reise durch: ▲ und ▼ zeigen Schritte, die besser oder schlechter als erwartet sind, dazu die Kosten pro Gast und was die Art Airline des engsten Konkurrenten bietet.",
+        "good": "Business- und Langstreckenprodukte bei 60 oder mehr, und jeder Schritt, der Geld kostet, wird von den Gästen bemerkt, die ihn bezahlen.",
+        "next": "Tippe auf einen Schritt und vergleiche die Bilder: Jede Wahl zeigt ihre Kosten und ungefähr, was sie pro Woche bringt. Für besondere Strecken erstellst du eine Variante mit eigenem Namen."
       },
       "loyalty": {
         "what": "Dein [[ffp|Vielfliegerprogramm]]: Mitglieder, Stufen, Punkte und Kosten.",
@@ -6738,42 +6741,18 @@
   },
   "product": {
     "tab": {
-      "overview": "Überblick",
+      "products": "Produkte",
       "cabins": "Kabinen",
-      "onboard": "An Bord",
-      "ground": "Am Boden",
-      "routes": "Nach Strecke"
-    },
-    "intro": "Alles, was Passagiere sehen und kaufen: Sitze, Essen, WLAN, Extras, Lounges. „Üblich“ heißt, was deine Art von Airline normalerweise bietet; das Spiel zählt nur, was du davon änderst.",
-    "overviewTitle": "Dein Produkt",
-    "row": {
-      "cabins": "Kabinen",
-      "cabinsValue": "{{layouts}} Standard-Layouts · {{other}} Flugzeuge in keinem",
-      "onboard": "Service und Extras an Bord",
-      "aircraft": "WLAN und Unterhaltung",
-      "aircraftValue": "{{count}} Flugzeuge anders ausgestattet als üblich",
-      "ground": "Extras am Boden und auf der Reise",
-      "lounges": "Eigene Lounges",
-      "routes": "Strecken mit eigenem Produkt",
-      "changes": "{{count}} Einstellungen weichen vom Üblichen ab",
-      "usual": "wie üblich für deine Art von Airline",
-      "none": "keine"
+      "wifi": "WLAN und Bildschirme",
+      "lounges": "Lounges",
+      "brand": "Marke"
     },
     "extrasWeek": "Verkaufte Extras letzte Woche",
     "serviceWeek": "Servicekosten letzte Woche",
-    "head": "Produktchef",
-    "headValue": "{{name}} ({{stars}} ★)",
-    "noHead": "keiner: stell einen im Management ein",
-    "waiting": "{{count}} Vorschläge warten",
     "brandTitle": "Marke und Bewertungen",
-    "drags": "Was die Marke am meisten nach unten zieht (Bewertungspunkte pro Passagier):",
     "loungesIntro": "Deine eigenen Lounges am Drehkreuz und an den Basen: Business, First und Vielflieger nutzen sie statt einer Vertragslounge, die pro Besuch kostet.",
-    "routesTitle": "Produkt nach Strecke",
-    "routesIntro": "Die meistgeflogenen Strecken zuerst. Eine Strecke kann eigenes Essen und eigene Amenity Kits haben, z. B. ein besseres Essen auf einer Geschäftsstrecke oder ein einfacheres auf Ferienstrecken; was nicht gesetzt ist, folgt dem Service der Airline.",
-    "onlyOwn": "Nur Strecken mit eigenem Produkt",
-    "noRoutes": "Keine Strecken.",
-    "paxWeek": "{{pax}} Passagiere letzte Woche",
-    "cabinsMoved": "Die Kabinen-Layouts sind jetzt im Bildschirm Produkt."
+    "cabinsMoved": "Die Kabinen-Layouts sind jetzt im Bildschirm Produkt.",
+    "moneyTitle": "Geld aus Extras und Service"
   },
   "dept": {
     "decidedBy": "Entscheidet",
@@ -8366,5 +8345,91 @@
       "drastic": "hart"
     },
     "rivals": "Flüge der anderen Airlines dort"
+  },
+  "products": {
+    "all": "Alle Produkte",
+    "intro": "Was Passagiere bei dir kaufen. Öffne ein Produkt, geh die Reise durch und ändere einen Schritt.",
+    "empty": "Produkte erscheinen hier, sobald deine erste Strecke offen ist.",
+    "std": {
+      "near": "{{cls}} Kurzstrecke",
+      "long": "{{cls}} Langstrecke"
+    },
+    "routes_one": "{{count}} Strecke",
+    "routes_other": "{{count}} Strecken",
+    "pax": "{{pax}} Passagiere letzte Woche",
+    "notFlown": "Fliegt noch nicht: Strecken wählen",
+    "costGuest": "Servicekosten pro Gast",
+    "incomeGuest": "Extras-Umsatz pro Gast",
+    "rival": "Engster Konkurrent",
+    "noRival": "keiner auf diesen Strecken",
+    "ownMeals_one": "{{count}} Strecke hat ein eigenes Essen, eingestellt auf der Seite der Strecke.",
+    "ownMeals_other": "{{count}} Strecken haben ein eigenes Essen, eingestellt auf der Seite der Strecke.",
+    "verdict": {
+      "up": "besser als Passagiere erwarten",
+      "down": "schlechter als Passagiere erwarten",
+      "even": "wie erwartet"
+    },
+    "ratingWord": {
+      "up": "besser als erwartet",
+      "down": "unter den Erwartungen",
+      "even": "wie Passagiere es erwarten"
+    },
+    "ratingLabel": "Bewertung {{n}} von 100; 60 erwarten Passagiere von deiner Art Airline",
+    "step": {
+      "transfer": "Zum Flughafen",
+      "bags": "Check-in und Gepäck",
+      "security": "Sicherheitskontrolle",
+      "lounge": "Lounge",
+      "boarding": "Einsteigen",
+      "seat": "Sitz",
+      "food": "Essen und Trinken",
+      "screen": "Bildschirm und WLAN",
+      "sleep": "Kit und Bettzeug",
+      "shopping": "Einkaufen an Bord"
+    },
+    "bags": {
+      "paid": "Gepäck gegen Gebühr",
+      "included": "Gepäck inklusive"
+    },
+    "lounge": {
+      "own": "Deine eigene Lounge",
+      "contract": "Partner-Lounge"
+    },
+    "noSeat": "Noch kein Flugzeug fliegt es",
+    "legend": "Tippe auf einen Schritt, um ihn zu ändern. Punkte: verglichen mit dem, was Passagiere von deiner Art Airline erwarten. Beim Konkurrenten steht, was seine Art Airline üblicherweise bietet.",
+    "fixed": {
+      "bags": "Ob Gepäck extra kostet, gehört zu deinem Geschäftsmodell.",
+      "seat": "Sitze gehören zur Kabine des Flugzeugs.",
+      "seats": "Die Flugzeuge haben {{count}} verschiedene Sitze; das Bild zeigt den häufigsten. Sitze gehören zur Kabine des Flugzeugs.",
+      "screen": "WLAN und Bildschirme werden in jedes Flugzeug eingebaut.",
+      "screens": "Die Flugzeuge sind auf {{count}} Arten ausgestattet; das Bild zeigt die häufigste. WLAN und Bildschirme werden in jedes Flugzeug eingebaut.",
+      "lounge": "Gäste nutzen die Lounge eines Partners. An deinem Drehkreuz und deinen Basen kannst du eigene bauen.",
+      "loungeOwn": "Gäste nutzen am Drehkreuz deine eigene Lounge, sonst die eines Partners."
+    },
+    "mealFor": "Essen auf Flügen: {{band}}",
+    "now": "jetzt",
+    "perGuest": "pro Gast",
+    "effect": "≈ {{amount}} pro Woche",
+    "effectWait": "Wirkung wird berechnet…",
+    "effectNone": "Wirkung noch nicht bekannt",
+    "name": "Name des Produkts",
+    "rename": "Umbenennen",
+    "copy": "Variante erstellen",
+    "copyName": "{{name}} Plus",
+    "copyHint": "Sie beginnt gleich; dann wählst du ihre Strecken und änderst ihre Schritte.",
+    "create": "Erstellen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "removeConfirm": "„{{name}}“ entfernen? Die Strecken fliegen dann wieder das Standardprodukt.",
+    "chooseRoutes": "Strecken wählen",
+    "allNear": "alle bis 4.000 km",
+    "allLong": "alle Langstrecken",
+    "nonePicked": "keine",
+    "thisOne": "dieses Produkt",
+    "saveRoutes_one": "Auf {{count}} Strecke fliegen",
+    "saveRoutes_other": "Auf {{count}} Strecken fliegen",
+    "more": "+ {{count}} weitere",
+    "others_one": "und {{count}} anderer",
+    "others_other": "und {{count}} andere"
   }
 }

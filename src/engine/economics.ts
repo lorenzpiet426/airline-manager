@@ -1873,7 +1873,9 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               // paid every raise without leaving, so the head of revenue raised long-haul fares to 149 % in two years).
               // Real airlines' sums (ctx.exclude) keep their fitted fare levels (Thai × 1.3, China × 0.75) as they are.
               const priced = ctx.exclude ? 1 : Math.max(0.5, myFactor(cls) * (timetable[i]!.fare ?? 1)) ** -TRANSFER_PRICE_EXP[segment];
-              const n = perFlight * segShare * classDemandShare(segment, wanted, t) * priced;
+              // … and the product (2026-12-26): a sandwich in long-haul business loses them to other hubs. A usual product = 1.
+              const liked = ctx.exclude || !ctx.onboard ? 1 : productAppeal(deltaOf(i, cls)!.points, segment === 'business');
+              const n = perFlight * segShare * classDemandShare(segment, wanted, t) * priced * liked;
               if (n <= 0) continue;
               demand[i]![day]![CLASS_INDEX[cls]]! += n;
               transferDemand[i]![day]![CLASS_INDEX[cls]]! += n;

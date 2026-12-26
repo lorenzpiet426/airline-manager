@@ -1,204 +1,21 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
-import { BANDS, IFE_LEVELS, KIT_LEVELS, MEAL_LEVELS, WIFI_LEVELS, mealCostUsd, type Band, type IfeLevel, type MealLevel, type WifiLevel } from '../../data/onboard';
+import { IFE_LEVELS, WIFI_LEVELS, type IfeLevel, type WifiLevel } from '../../data/onboard';
 import type { CommandError } from '../../engine/commands';
-import { extraAvailable, fitProblem, fitQuote, fleetHardware, hardwareOf, onboardOf, productKind, targetHardware, typicalExtra, typicalGround } from '../../engine/onboard';
-import { SALE_EXTRAS, saleModes, type SaleMode } from '../../data/onboardSales';
-import { GROUND_EXTRAS, groundModes, type GroundMode } from '../../data/ground';
-import type { Aircraft, Airline, CabinClass, GameState } from '../../engine/state';
+import { fitProblem, fitQuote, fleetHardware, hardwareOf, productKind, targetHardware } from '../../engine/onboard';
+import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
-import { cpiOf } from '../../data/inflation';
 import { sendCommand } from '../../game/store';
 import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 
-const T: Record<Band, number> = { short: 0, medium: 0.5, long: 1 };
-
-/** Meals, drinks, kits and bedding for the whole airline, and the fleet's Wi-Fi and entertainment (2026-12-13). */
-export type OnboardPart = 'meals' | 'ground' | 'sales' | 'fleet';
-const ALL_PARTS: readonly OnboardPart[] = ['meals', 'ground', 'sales', 'fleet'];
-
-export function OnboardService({ game, airline, parts = ALL_PARTS }: { game: GameState; airline: Airline; parts?: readonly OnboardPart[] }) {
+/** The fleet's Wi-Fi and entertainment (2026-12-13; meals and extras are part of the products since 2026-12-26). */
+export function FleetScreens({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
-  const { language } = useSettings();
-  const [error, setError] = useState<CommandError | null>(null);
-  const run = (c: Parameters<typeof sendCommand>[0]) => void sendCommand(c).then((r) => setError(r.ok ? null : r.error));
-  const ctx = onboardOf(game, airline).onboard;
-  if (!ctx) return null;
-  const classes = new Set<CabinClass>();
-  for (const a of Object.values(game.aircraft)) if (a.airlineId === airline.id) for (const s of a.cabin) if (s.seats > 0) classes.add(s.cls);
-  const shown = (['F', 'J', 'W', 'Y'] as const).filter((c) => classes.has(c));
-  const k = (game.fx[airline.currency] ?? 1) / (game.fx.USD ?? 1);
-  const lv = cpiOf(toDate(game.time).getUTCFullYear()) / cpiOf(2025);
-  const cost = (usd: number) => formatMoney(language, { amount: Math.round(usd * lv * k), currency: airline.currency });
   const fleet = fleetHardware(game, airline);
   return (
-    <>
-      {parts.includes('meals') && (
-      <Panel title={t('onboard.title')} code="SVC" className="panel--wide">
-        <p className="small muted">{t('onboard.intro')}</p>
-        {ctx.cateringPaid && <p className="small">{t('onboard.paidCatering')}</p>}
-        {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
-        {shown.length === 0 ? (
-          <p className="small muted">{t('onboard.noFleet')}</p>
-        ) : (
-          <div className="table-scroll">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{t('onboard.class')}</th>
-                  {BANDS.map((b) => (
-                    <th key={b}>{t(`onboard.band.${b}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((cls) => (
-                  <tr key={cls}>
-                    <td>{t(`cabin.class.${cls}`)}</td>
-                    {BANDS.map((band) => {
-                      const now = ctx.meal(cls, band);
-                      const locked = cls === 'Y' && ctx.cateringPaid;
-                      return (
-                        <td key={band}>
-                          <select
-                            className="input"
-                            value={now}
-                            disabled={locked}
-                            onChange={(e) => run({ type: 'SetService', airlineId: airline.id, payload: { cls, band, meal: e.target.value as MealLevel } })}
-                          >
-                            {MEAL_LEVELS.filter((m) => cls === 'Y' || m !== 'bob').map((m) => (
-                              <option key={m} value={m}>
-                                {t(`onboard.meal.${m}`)} · {cost(mealCostUsd(cls, m, T[band]))}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="small muted">{t('onboard.mealHint')}</p>
-        {(['J', 'F'] as const)
-          .filter((c) => classes.has(c))
-          .map((cls) => (
-            <label key={cls} className="field">
-              <span className="field__label">{t('onboard.kits', { cls: t(`cabin.class.${cls}`) })}</span>
-              <select className="input" value={ctx.kit(cls)} onChange={(e) => run({ type: 'SetService', airlineId: airline.id, payload: { cls, kit: e.target.value as (typeof KIT_LEVELS)[number] } })}>
-                {KIT_LEVELS.map((kit) => (
-                  <option key={kit} value={kit}>
-                    {t(`onboard.kit.${kit}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-      </Panel>
-      )}
-      {parts.includes('ground') && (
-      <Panel title={t('ground.title')} code="GND" className="panel--wide">
-        <p className="small muted">{t('ground.intro')}</p>
-        {shown.length > 0 && (
-          <div className="table-scroll">
-            <table className="table extras-table">
-              <thead>
-                <tr>
-                  <th>{t('ground.extra')}</th>
-                  {shown.map((cls) => (
-                    <th key={cls}>{t(`cabin.class.${cls}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {GROUND_EXTRAS.map((extra) => (
-                  <tr key={extra}>
-                    <td>
-                      {t(`ground.name.${extra}`)}
-                      <div className="small muted">{t(`ground.hint.${extra}`)}</div>
-                    </td>
-                    {shown.map((cls) => {
-                      const modes = groundModes(extra, cls);
-                      if (!modes.length) return <td key={cls} className="muted small">{extra === 'lounge' ? t('ground.loungeSettings') : '–'}</td>;
-                      const now = ctx.ground(cls, extra);
-                      const typical = typicalGround(ctx.kind, ctx.seatsPaid, cls, extra);
-                      return (
-                        <td key={cls}>
-                          <select className="input" value={now} onChange={(e) => run({ type: 'SetGround', airlineId: airline.id, payload: { extra, cls, mode: e.target.value as GroundMode } })}>
-                            {modes.map((m) => (
-                              <option key={m} value={m}>
-                                {t(`ground.mode.${m}`)}
-                                {m === typical ? ` (${t('ground.usual')})` : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="small muted">{t('ground.note')}</p>
-      </Panel>
-      )}
-      {parts.includes('sales') && (
-      <Panel title={t('sales.title')} code="SALE" className="panel--wide">
-        <p className="small muted">{t('sales.intro')}</p>
-        {shown.length > 0 && (
-          <div className="table-scroll">
-            <table className="table extras-table">
-              <thead>
-                <tr>
-                  <th>{t('sales.extra')}</th>
-                  {shown.map((cls) => (
-                    <th key={cls}>{t(`cabin.class.${cls}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {SALE_EXTRAS.map((extra) => (
-                  <tr key={extra}>
-                    <td>
-                      {t(`sales.name.${extra}`)}
-                      <div className="small muted">{t(`sales.hint.${extra}`)}</div>
-                    </td>
-                    {shown.map((cls) => {
-                      if (!extraAvailable(extra, ctx.year)) return <td key={cls} className="muted small">{t('sales.notYet')}</td>;
-                      const modes = saleModes(extra, cls, ctx.seatsPaid);
-                      if (!modes.length) return <td key={cls} className="muted small">{extra === 'legroom' && ctx.seatsPaid && (cls === 'Y' || cls === 'W') ? t('sales.withSeatFees') : '–'}</td>;
-                      const now = ctx.extra(cls, extra);
-                      const typical = typicalExtra(ctx.year, cls, extra);
-                      return (
-                        <td key={cls}>
-                          <select className="input" value={now} onChange={(e) => run({ type: 'SetExtra', airlineId: airline.id, payload: { extra, cls, mode: e.target.value as SaleMode } })}>
-                            {modes.map((m) => (
-                              <option key={m} value={m}>
-                                {t(`sales.mode.${extra === 'wifiPlans' ? `wifi_${m}` : m}`)}
-                                {m === typical ? ` (${t('ground.usual')})` : ''}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="small muted">{t('sales.note')}</p>
-      </Panel>
-      )}
-      {parts.includes('fleet') && (
       <Panel title={t('onboard.fleetTitle')} code="WIFI" className="panel--wide">
         <p className="small muted">{t('onboard.fleetIntro')}</p>
         {fleet.length > 0 && (
@@ -211,8 +28,6 @@ export function OnboardService({ game, airline, parts = ALL_PARTS }: { game: Gam
           </ul>
         )}
       </Panel>
-      )}
-    </>
   );
 }
 

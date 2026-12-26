@@ -58,6 +58,8 @@ export interface ServiceSettings {
   ground?: Partial<Record<GroundExtra, Partial<Record<CabinClass, GroundMode>>>>;
   /** Paid extras on board per class (2026-12-22). */
   extras?: Partial<Record<SaleExtra, Partial<Record<CabinClass, SaleMode>>>>;
+  /** Where long flights differ from the ground and onboard extras above (named products, 2026-12-26). */
+  long?: Pick<ServiceSettings, 'ground' | 'extras'>;
 }
 
 /** For the route model: what the airline's flights offer compared with what is typical. */
@@ -68,13 +70,16 @@ export interface OnboardContext {
   meal: (cls: CabinClass, band: Band) => MealLevel;
   kit: (cls: 'J' | 'F') => KitLevel;
   /** Ground and travel extras per class (2026-12-22); `seatsPaid`: the airline sells seats with priority boarding. */
-  ground: (cls: CabinClass, extra: GroundExtra) => GroundMode;
+  ground: (cls: CabinClass, extra: GroundExtra, band?: Band) => GroundMode;
   seatsPaid: boolean;
   /** Paid extras on board per class (2026-12-22). */
-  extra: (cls: CabinClass, extra: SaleExtra) => SaleMode;
+  extra: (cls: CabinClass, extra: SaleExtra, band?: Band) => SaleMode;
   /** The product on one route: its own meals and kits where set (2026-12-22), else the airline's. */
   forRoute?: (a: string, b: string) => OnboardContext;
 }
+
+/** What the airline offers on long flights where it differs, else everywhere. */
+const scoped = <K extends 'ground' | 'extras'>(s: ServiceSettings | undefined, key: K, band: Band | undefined): ServiceSettings[K][] => (band === 'long' ? [s?.long?.[key], s?.[key]] : [s?.[key]]);
 
 const year = (t: SimTime) => toDate(t).getUTCFullYear();
 const priceLevel = (y: number) => cpiOf(y) / cpiOf(2025);
@@ -145,7 +150,7 @@ export function extraAvailable(extra: SaleExtra, y: number): boolean {
 
 /** What a paid extra on board in one mode gives per passenger: points, cost, money from sales (US$ 2025).
  * `paidWifi`: the aircraft sells Wi-Fi (plans only matter then). */
-function extraValue(extra: SaleExtra, mode: SaleMode, cls: CabinClass, t: number, paidWifi: boolean): { points: number; cost: number; revenue: number } {
+export function extraValue(extra: SaleExtra, mode: SaleMode, cls: CabinClass, t: number, paidWifi: boolean): { points: number; cost: number; revenue: number } {
   const zero = { points: 0, cost: 0, revenue: 0 };
   const S = SALES_ON_BOARD;
   switch (extra) {
@@ -167,7 +172,7 @@ function extraValue(extra: SaleExtra, mode: SaleMode, cls: CabinClass, t: number
 }
 
 /** What a ground extra in one mode gives per passenger: points, cost, money from sales (US$ 2025). */
-function groundValue(extra: GroundExtra, mode: GroundMode, cls: CabinClass, t: number): { points: number; cost: number; revenue: number } {
+export function groundValue(extra: GroundExtra, mode: GroundMode, cls: CabinClass, t: number): { points: number; cost: number; revenue: number } {
   const g = GROUND[extra];
   const premium = cls === 'J' || cls === 'F';
   if (mode === 'none') return { points: 0, cost: 0, revenue: 0 };
@@ -191,29 +196,44 @@ export function onboardOf(state: GameState, airline: Airline | undefined): { onb
     year: year(state.time),
     cateringPaid,
     seatsPaid,
-    ground: (cls, extra) => s?.ground?.[extra]?.[cls] ?? typicalGround(kind, seatsPaid, cls, extra),
-    extra: (cls, extra) => s?.extras?.[extra]?.[cls] ?? typicalExtra(year(state.time), cls, extra),
+    ground: (cls, extra, band) => scoped(s, 'ground', band).map((g) => g?.[extra]?.[cls]).find(Boolean) ?? typicalGround(kind, seatsPaid, cls, extra),
+    extra: (cls, extra, band) => scoped(s, 'extras', band).map((g) => g?.[extra]?.[cls]).find(Boolean) ?? typicalExtra(year(state.time), cls, extra),
     meal: (cls, band) => (cls === 'Y' && cateringPaid ? 'bob' : (s?.meals?.[cls]?.[band] ?? typicalMeal(kind, cateringPaid, cls, band))),
     kit: (cls) => s?.kits?.[cls] ?? typicalKit(kind, cls),
   };
   // Routes with their own product, by airport pair (both ways); passenger routes only.
-  let byPair: Map<string, RouteService> | null = null;
+  let byPair: Map<string, Route> | null = null;
   const pairs = () => {
     if (byPair) return byPair;
     byPair = new Map();
     for (const r of Object.values(state.routes)) {
-      if (r.airlineId !== airline.id || !r.service || r.freight || r.charter) continue;
+      if (r.airlineId !== airline.id || (!r.service && !r.products) || r.freight || r.charter) continue;
       const origin = r.originId ?? airline.hubId;
-      byPair.set(`${origin}|${r.destinationId}`, r.service);
-      byPair.set(`${r.destinationId}|${origin}`, r.service);
+      byPair.set(`${origin}|${r.destinationId}`, r);
+      byPair.set(`${r.destinationId}|${origin}`, r);
     }
     return byPair;
   };
   base.forRoute = (a, b) => {
-    const rs = pairs().get(`${a}|${b}`);
-    return rs ? withRouteService(base, rs) : base;
+    const r = pairs().get(`${a}|${b}`);
+    if (!r) return base;
+    const own = withProducts(base, airline, r);
+    return r.service ? withRouteService(own, r.service) : { ...own, forRoute: undefined };
   };
   return { onboard: base };
+}
+
+/** The airline's standard with the named products a route flies in its place (2026-12-26). */
+export function withProducts(base: OnboardContext, airline: Airline, r: Pick<Route, 'products'>): OnboardContext {
+  if (!r.products) return base;
+  const of = (cls: CabinClass) => airline.productBook?.own?.find((p) => p.id === r.products![cls] && p.cls === cls);
+  return {
+    ...base,
+    meal: (cls, band) => (cls === 'Y' && base.cateringPaid ? 'bob' : (of(cls)?.meals?.[band] ?? base.meal(cls, band))),
+    kit: (cls) => of(cls)?.kit ?? base.kit(cls),
+    ground: (cls, extra, band) => of(cls)?.ground?.[extra] ?? base.ground(cls, extra, band),
+    extra: (cls, extra, band) => of(cls)?.extras?.[extra] ?? base.extra(cls, extra, band),
+  };
 }
 
 /** The airline's product with a route's own meals and kits on top. */
@@ -255,7 +275,7 @@ export function setRouteService(state: GameState, airlineId: string, p: { routeI
 const premium = (cls: CabinClass) => cls === 'J' || cls === 'F';
 
 /** Rating points of the hardware for a class on a flight of haul t (0 short … 1 long). */
-function hwPoints(cls: CabinClass, t: number, hw: Hardware): number {
+export function hwPoints(cls: CabinClass, t: number, hw: Hardware): number {
   let p = 0;
   if (hw.wifi !== 'none') p += POINTS.wifi[hw.wifi](t) * WIFI.quality[hw.tech ?? 'ka'];
   if (hw.ife === 'stream') p += POINTS.ife.stream(t);
@@ -264,7 +284,7 @@ function hwPoints(cls: CabinClass, t: number, hw: Hardware): number {
 }
 
 /** Less than passengers expect is noticed more than more (reviews dwell on what was missing). */
-const below = (diff: number) => (diff < 0 ? diff * POINTS.belowFactor : diff);
+export const below = (diff: number) => (diff < 0 ? diff * POINTS.belowFactor : diff);
 
 /** What one class on one flight offers compared with typical: points, extra cost per passenger, extra Wi-Fi income. */
 export interface ProductDelta {
@@ -294,7 +314,7 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   let groundRevenue = 0;
   for (const extra of GROUND_EXTRAS) {
     if (!groundModes(extra, cls).length) continue;
-    const now = groundValue(extra, ctx.ground(cls, extra), cls, t);
+    const now = groundValue(extra, ctx.ground(cls, extra, band), cls, t);
     const typ = groundValue(extra, typicalGround(ctx.kind, ctx.seatsPaid, cls, extra), cls, t);
     pts += below(now.points - typ.points);
     groundCost += now.cost - typ.cost;
@@ -303,7 +323,7 @@ export function productDelta(ctx: OnboardContext, a: Pick<Aircraft, 'typeId' | '
   // Paid extras on board (2026-12-22) against the typical ones.
   for (const extra of SALE_EXTRAS) {
     if (!saleModes(extra, cls, ctx.seatsPaid).length || !extraAvailable(extra, ctx.year)) continue;
-    const now = extraValue(extra, ctx.extra(cls, extra), cls, t, hw.wifi === 'paid');
+    const now = extraValue(extra, ctx.extra(cls, extra, band), cls, t, hw.wifi === 'paid');
     const typ = extraValue(extra, typicalExtra(ctx.year, cls, extra), cls, t, hw.wifi === 'paid');
     pts += below(now.points - typ.points);
     groundCost += now.cost - typ.cost;
@@ -468,6 +488,8 @@ export function setGround(state: GameState, airlineId: string, p: { extra: Groun
   if (!GROUND_EXTRAS.includes(p.extra) || (p.mode !== null && !groundModes(p.extra, p.cls).includes(p.mode))) return 'invalid';
   const s = (airline.service ??= {});
   const g = ((s.ground ??= {})[p.extra] ??= {});
+  // For the whole airline: long flights follow too.
+  if (s.long?.ground?.[p.extra]) delete s.long.ground[p.extra]![p.cls];
   if (p.mode === null) delete g[p.cls];
   else g[p.cls] = p.mode;
   return null;
@@ -481,6 +503,7 @@ export function setExtra(state: GameState, airlineId: string, p: { extra: SaleEx
   if (!SALE_EXTRAS.includes(p.extra) || (p.mode !== null && !saleModes(p.extra, p.cls, seatsPaid).includes(p.mode))) return 'invalid';
   const s = (airline.service ??= {});
   const g = ((s.extras ??= {})[p.extra] ??= {});
+  if (s.long?.extras?.[p.extra]) delete s.long.extras[p.extra]![p.cls];
   if (p.mode === null) delete g[p.cls];
   else g[p.cls] = p.mode;
   return null;

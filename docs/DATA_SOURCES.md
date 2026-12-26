@@ -3351,3 +3351,20 @@ Simulated (8 random worlds, 824 airlines, closed a year; the shock starts in yea
 | pandemic | 13 | 22 | 25 | 20 | 24 |
 
 Not modelled: takeovers of a failed airline's brand or aircraft by another, and unpaid tickets of partners.
+
+## Named products and connecting passengers (2026-12-26)
+
+Points, costs and take rates are the ones of the onboard, ground and extras models above; the journey page only adds them
+up. 60 = what passengers expect from this kind of airline. The closest rival is the one competing for most of a product's
+passengers among airlines that sell the class; its offer is what its kind of airline usually has (modelled).
+
+**Connecting passengers and the product.** They now react to it like others (`productAppeal`), only for the player's
+airlines. A usual product has factor 1, so the calibration to Austrian's report doesn't move. Check on a two-year
+Austrian save (week's result against today's offer, long-haul business, 2,800 passengers a week): snack +318k → −395k,
+hot meal +206k → −57k US$ (before → after; "before" in euros); premium dining, the usual one, is best.
+
+**How real airlines change a cabin** (for the next step): IATA's cabin retrofit guide
+([PDF](https://www.iata.org/contentassets/bf8ca67c8bcd4358b3d004b0d6d0916f/best_practices_guide_cabin_retrofit_and_eis_ed1.pdf));
+about four years for a custom seat, 30–45 days an aircraft
+([avi-go](https://avi-go.com/news/articles/a726edebe48538b618a62d535af5b6e7)); seat certification causes delays
+([Travel Weekly](https://www.travelweekly.com/Travel-News/Airline-News/Seat-certification-delays-hamper-airline-industry)).

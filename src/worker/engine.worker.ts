@@ -9,6 +9,8 @@ import { ensureCrew } from '../engine/crews';
 import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
+import { productEffects } from '../engine/productEffects';
+import type { Part } from '../engine/products';
 import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
 import { ensureBoard } from '../engine/board';
@@ -226,6 +228,12 @@ const api = {
       plans: options2.length,
       best: { forecastUsd: best.forecastUsd ?? 0, type: String(p.type ?? ''), count: Number(p.count ?? 0), how: String(p.how ?? ''), routes: String(p.routes ?? ''), strategy: String(p.strategy ?? '') },
     };
+  },
+
+  /** What each option for one part of a product would do to the weekly result (USD); the game isn't touched. */
+  async productEffects(airlineId: string, productId: string, part: Part, values: readonly string[]): Promise<Record<string, number>> {
+    const provider = await loadWorld();
+    return state ? productEffects(state, provider(state), airlineId, productId, part, values) : {};
   },
 
   async command(command: Command): Promise<Outcome> {

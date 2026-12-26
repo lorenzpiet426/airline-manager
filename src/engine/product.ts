@@ -201,7 +201,7 @@ export function productReview(state: GameState, world: EngineWorld, airline: Air
 type Score = { usd: number; lean: number };
 /** Weekly result (USD) of routes, optionally with every aircraft of a fleet given this hardware, plus what it does to
  * the brand once passengers' ratings have worked through (2026-12-19). */
-function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): Score {
+export function routesScore(state: GameState, world: EngineWorld, routeIds: Iterable<string>, fleet: Aircraft[] = [], hw?: Hardware): Score {
   const saved = fleet.map((a) => ({ a, onboard: a.onboard }));
   if (hw) for (const a of fleet) a.onboard = hw;
   let sum = 0;
@@ -535,10 +535,11 @@ export function groundReview(state: GameState, world: EngineWorld, airline: Airl
   const classes = new Set<CabinClass>();
   for (const a of Object.values(state.aircraft)) if (a.airlineId === airline.id) for (const sec of a.cabin) if (sec.seats > 0) classes.add(sec.cls);
   type Combo = { kind: 'ground'; extra: GroundExtra; cls: CabinClass } | { kind: 'sale'; extra: SaleExtra; cls: CabinClass };
+  // Extras the player set apart for long flights (named products, 2026-12-26) are left as they are.
   const combos: Combo[] = [];
-  for (const extra of GROUND_EXTRAS) for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && groundModes(extra, cls).length > 1) combos.push({ kind: 'ground', extra, cls });
+  for (const extra of GROUND_EXTRAS) for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && !airline.service?.long?.ground?.[extra]?.[cls] && groundModes(extra, cls).length > 1) combos.push({ kind: 'ground', extra, cls });
   for (const extra of SALE_EXTRAS)
-    for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && extraAvailable(extra, ctx.year) && saleModes(extra, cls, ctx.seatsPaid).length > 1) combos.push({ kind: 'sale', extra, cls });
+    for (const cls of ['F', 'J', 'W', 'Y'] as const) if (classes.has(cls) && !airline.service?.long?.extras?.[extra]?.[cls] && extraAvailable(extra, ctx.year) && saleModes(extra, cls, ctx.seatsPaid).length > 1) combos.push({ kind: 'sale', extra, cls });
   if (!combos.length) return;
   const all = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && last.routes[r.id]);
   const busiest = [...all].sort((a, b) => (last.routes[b.id]?.pax ?? 0) - (last.routes[a.id]?.pax ?? 0)).slice(0, 12);

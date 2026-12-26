@@ -5,6 +5,7 @@ import { cabinCode, refitQuote, standardCabin, stylesFor, validateCabin } from '
 import type { CommandError } from '../../engine/commands';
 import { priceLevelAt } from '../../engine/era';
 import { layoutOf, layoutsOf, layoutStatus, layoutSummary, MAX_LAYOUTS_PER_TYPE } from '../../engine/layouts';
+import { headAt } from '../../engine/posts';
 import type { Aircraft, Airline, CabinLayout, GameState } from '../../engine/state';
 import { sendCommand } from '../../game/store';
 import { formatMoney, formatNumber } from '../../i18n/format';
@@ -22,7 +23,7 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
   // A layout being designed on its seat map (2026-12-22): new (no id) or an existing one.
   const [design, setDesign] = useState<{ typeId: string; id?: string; name: string; cabin: CabinLayout } | null>(null);
   const run = (c: Parameters<typeof sendCommand>[0]) => void sendCommand(c).then((r) => setError(r.ok ? null : r.error));
-  const head = airline.mgmt?.heads.product;
+  const head = headAt(airline, 'product');
   const rows = layoutSummary(game, airline);
   return (
     <>

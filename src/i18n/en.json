@@ -968,7 +968,10 @@
     "noOutlook": "There is no forecast to decide right now.",
     "stanceInvalid": "Choose how bold the forecast is.",
     "noCrisisPlan": "There is no crisis plan in force.",
-    "levelInvalid": "Unknown plan."
+    "levelInvalid": "Unknown plan.",
+    "productUnknown": "This product no longer exists.",
+    "productName": "Give the product a name of up to 40 characters.",
+    "tooManyProducts": "You have as many own products as an airline can manage (12)."
   },
   "fleet": {
     "title": "Fleet",
@@ -5995,10 +5998,10 @@
         "next": "If you lose money next to low-cost rivals, compare what another model would earn before switching."
       },
       "product": {
-        "what": "Everything passengers see and buy: cabin layouts, meals and kits, Wi-Fi and entertainment, ground and onboard [[ancillary|extras]], your own lounges, and routes with their own product.",
-        "read": "Overview: your brand, what pulls it down, how many settings differ from what your kind of airline usually offers, and the money extras bring in. Each tab holds one part; \"(usual)\" marks the normal choice.",
-        "good": "A brand that holds or rises, every aircraft in a standard layout, extras that earn more than the rating they cost.",
-        "next": "Look at what pulls the brand down; try a change on one tab and watch the next weeks; let the head of product propose changes."
+        "what": "What passengers buy from you, as named products like at real airlines (\"Long-haul Business\"): seat, food, screens, lounge, boarding and extras, step by step.",
+        "read": "Each card is a product. The number is its rating: 60 is what passengers expect from your kind of airline. Open it to walk through the journey: ▲ and ▼ show steps that are better or worse than expected, with the cost per guest and what the closest rival's kind of airline offers.",
+        "good": "Business and long-haul products at 60 or more, and every step that costs money noticed by the guests who pay for it.",
+        "next": "Tap a step and compare the pictures: each choice shows its cost and roughly what it earns a week. For a few special routes, make a variant with its own name."
       },
       "loyalty": {
         "what": "Your [[ffp|frequent-flyer programme]]: members, tiers, points and what it costs.",
@@ -6738,42 +6741,18 @@
   },
   "product": {
     "tab": {
-      "overview": "Overview",
+      "products": "Products",
       "cabins": "Cabins",
-      "onboard": "On board",
-      "ground": "On the ground",
-      "routes": "By route"
-    },
-    "intro": "Everything passengers see and buy: seats, meals, Wi-Fi, extras, lounges. \"Usual\" means what your kind of airline normally offers; the game counts only what you change from that.",
-    "overviewTitle": "Your product",
-    "row": {
-      "cabins": "Cabins",
-      "cabinsValue": "{{layouts}} standard layouts · {{other}} aircraft not in one",
-      "onboard": "Service and extras on board",
-      "aircraft": "Wi-Fi and entertainment",
-      "aircraftValue": "{{count}} aircraft fitted differently from usual",
-      "ground": "Ground and travel extras",
-      "lounges": "Own lounges",
-      "routes": "Routes with their own product",
-      "changes": "{{count}} settings differ from the usual",
-      "usual": "as usual for your kind of airline",
-      "none": "none"
+      "wifi": "Wi-Fi and screens",
+      "lounges": "Lounges",
+      "brand": "Brand"
     },
     "extrasWeek": "Extras sold last week",
     "serviceWeek": "Service costs last week",
-    "head": "Head of product",
-    "headValue": "{{name}} ({{stars}} ★)",
-    "noHead": "none: hire one in Management",
-    "waiting": "{{count}} proposals waiting",
     "brandTitle": "Brand and ratings",
-    "drags": "What pulls the brand down most (rating points per passenger):",
     "loungesIntro": "Your own lounges at the hub and bases: business, first and frequent flyers use them instead of a contract lounge paid per visit.",
-    "routesTitle": "Product by route",
-    "routesIntro": "Busiest routes first. A route can have its own meals and amenity kits, e.g. a better meal on a business route or a simpler one on holiday routes; anything not set follows the airline's service.",
-    "onlyOwn": "Only routes with their own product",
-    "noRoutes": "No routes to show.",
-    "paxWeek": "{{pax}} passengers last week",
-    "cabinsMoved": "Cabin layouts are now on the Product screen."
+    "cabinsMoved": "Cabin layouts are now on the Product screen.",
+    "moneyTitle": "Money from extras and service"
   },
   "dept": {
     "decidedBy": "Decided by",
@@ -8366,5 +8345,91 @@
       "drastic": "drastic"
     },
     "rivals": "Other airlines' flights there"
+  },
+  "products": {
+    "all": "All products",
+    "intro": "What passengers buy from you. Open a product to walk through its journey and change a step.",
+    "empty": "Products appear here once your first route is open.",
+    "std": {
+      "near": "Short-haul {{cls}}",
+      "long": "Long-haul {{cls}}"
+    },
+    "routes_one": "{{count}} route",
+    "routes_other": "{{count}} routes",
+    "pax": "{{pax}} passengers last week",
+    "notFlown": "Not flown yet: choose its routes",
+    "costGuest": "Service cost per guest",
+    "incomeGuest": "Extras sold per guest",
+    "rival": "Closest rival",
+    "noRival": "none on these routes",
+    "ownMeals_one": "{{count}} of its routes has its own meal, set on the route's page.",
+    "ownMeals_other": "{{count}} of its routes have their own meal, set on the route's page.",
+    "verdict": {
+      "up": "better than passengers expect",
+      "down": "worse than passengers expect",
+      "even": "as expected"
+    },
+    "ratingWord": {
+      "up": "better than expected",
+      "down": "below what passengers expect",
+      "even": "as passengers expect"
+    },
+    "ratingLabel": "Rating {{n}} of 100; 60 is what passengers expect from your kind of airline",
+    "step": {
+      "transfer": "To the airport",
+      "bags": "Check-in and bags",
+      "security": "Security",
+      "lounge": "Lounge",
+      "boarding": "Boarding",
+      "seat": "Seat",
+      "food": "Food and drink",
+      "screen": "Screen and Wi-Fi",
+      "sleep": "Kit and bedding",
+      "shopping": "Shopping on board"
+    },
+    "bags": {
+      "paid": "Bags for a fee",
+      "included": "Bag included"
+    },
+    "lounge": {
+      "own": "Your own lounge",
+      "contract": "Partner lounge"
+    },
+    "noSeat": "No aircraft flies it yet",
+    "legend": "Tap a step to change it. Points: against what passengers expect from your kind of airline. The rival's offer is what its kind of airline usually has.",
+    "fixed": {
+      "bags": "Whether bags cost extra belongs to your business model.",
+      "seat": "Seats belong to the aircraft's cabin.",
+      "seats": "Its aircraft have {{count}} different seats; the picture shows the most common one. Seats belong to the aircraft's cabin.",
+      "screen": "Wi-Fi and screens are fitted to each aircraft.",
+      "screens": "Its aircraft are fitted in {{count}} different ways; the picture shows the most common one. Wi-Fi and screens are fitted to each aircraft.",
+      "lounge": "Guests use a partner's lounge. You can build your own at your hub and bases.",
+      "loungeOwn": "Guests use your own lounge at the hub, a partner's elsewhere."
+    },
+    "mealFor": "Meal on flights: {{band}}",
+    "now": "now",
+    "perGuest": "per guest",
+    "effect": "≈ {{amount}} a week",
+    "effectWait": "working out the effect…",
+    "effectNone": "effect not known yet",
+    "name": "Name of the product",
+    "rename": "Rename",
+    "copy": "Make a variant",
+    "copyName": "{{name}} Plus",
+    "copyHint": "It starts the same; then choose its routes and change its steps.",
+    "create": "Create",
+    "save": "Save",
+    "remove": "Remove",
+    "removeConfirm": "Remove “{{name}}”? Its routes go back to the standard product.",
+    "chooseRoutes": "Choose routes",
+    "allNear": "all up to 4,000 km",
+    "allLong": "all long-haul",
+    "nonePicked": "none",
+    "thisOne": "this product",
+    "saveRoutes_one": "Fly it on {{count}} route",
+    "saveRoutes_other": "Fly it on {{count}} routes",
+    "more": "+ {{count}} more",
+    "others_one": "and {{count}} other",
+    "others_other": "and {{count}} others"
   }
 }

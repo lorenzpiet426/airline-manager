@@ -751,6 +751,8 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-25 | **Crisis plan**: when travellers on the airline's own routes fall 5 % below normal, fuel gets a quarter dearer than its yearly average or half a year of losses eats the cash, the heads warn; when it hurts they bring one joint plan with three options (careful / firm / drastic: weakest flights rest and their aircraft are parked, hiring stops, leave or short-time work, new aircraft later, money from the owners); when travellers come back they propose bringing aircraft and flights back, then ending the plan; for every airline, always the CEO's decision | Owner: "Yes, crisis plan" (after Austrian lost 12 % in a recession year without anybody reacting); details chosen by Claude after 2001, 2009 and 2020 |
 | 2026-12-25 | **Rivals cut flights in a slump**: every other airline's flights on a route follow the travellers there some weeks to months late (in a collapse within weeks), down and up again; low-cost airlines cut half as much in mild recessions, as much as the others in a collapse; while cutting they open no routes and add no flights | Owner: "Yes, build it"; before, rivals flew their full schedule through a pandemic and the player's planes were 45 % full (real 2020: 65 %); details chosen by Claude after 2009 and 2020 |
 | 2026-12-26 | **Airlines fail, more often in a crisis**: about 2 % a year normally, twice as many in a recession or fuel shock; big ones go into court protection, shrink and fly on; when travel collapses rich countries save most of theirs (poor ones few); rivals take over most of a closed airline's flights within a year, its slots come free, codeshares end, shares become worthless; only after October 2026 (earlier: real closing days) | Owner: "Yes, build it"; before, no real airline ever closed; details chosen by Claude after 2001, 2008 and 2020 |
+| 2026-12-26 | **Named products and the passenger's journey** (product redesign, step 1 of 4): products as cards ("Long-haul Business"), own variants flown on chosen routes; each opens a journey in pictures (airport, bags, security, lounge, boarding, seat, food, screen, kit, shopping) with points against what passengers expect, cost a guest, the closest rival's usual offer and what each choice earns a week. Next steps: **2** cabin programmes as in real life (seat makers, certification, first aircraft, fleet one by one, budget, delays; Wi-Fi too), **3** food and drink + look of the cabin, **4** crew service, uniforms, lounges | Owner: "a cleaner layout … especially for products, with more choices, and a more realistic way of doing it, and seeing the product"; chose named products, journey + pictures, realistic changes, all four kinds of choices |
+| 2026-12-26 | **Connecting passengers react to the onboard product** (player's airlines; a usual product changes nothing) | The new journey page showed that a sandwich in long-haul business class would earn € 318k a week: about half of these passengers ignored the product |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2110,6 +2112,19 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-26 — Session 187 (product redesign, step 1: named products and journey) ✅
+- `src/engine/products.ts`: standard products = class × near (≤ 4,000 km) / long ("J|long"); their settings stay in `airline.service`
+  (new `service.long` where long flights differ in ground and onboard extras), so managers and old saves work on the same ones. Own
+  products in `Airline.productBook.own`, flown via `Route.products[cls]`; unset parts follow the standard. Order: route's own meal
+  (`Route.service`) → own product → standard → typical. Commands `SetProductPart`, `CreateProduct`, `RenameProduct`, `RemoveProduct`,
+  `AssignProduct`. No save version change. `journey()` gives the steps; **a new part of the product needs a step there and a picture**.
+- `src/engine/productEffects.ts` (worker): each option tried on the 8 busiest routes (≈ 1 s for Austrian).
+- `ctx.ground/extra(cls, extra, band)`: **pass the flight's band**, else long flights' own settings are missed.
+- UI `src/ui/product/` (`ProductList`, `JourneyView`, `Pictures` = SVG in the livery's colours). Tabs: Products, Cabins, Wi-Fi and screens,
+  Lounges, Brand; the old dropdown tables are gone, old links redirect. Test `products.test.ts`.
+- Fixed: the Cabins page said "no head of product" when the post is shared.
+- Known: seats don't yet matter to connecting passengers; rivals' offers are typical ones (modelled).
 
 ### 2026-12-26 — Session 186 (airlines fail, more often in a crisis) ✅
 - `src/data/rivalFailures.ts` (numbers), `src/engine/rivalFailures.ts` (`failureReview` once a month per airline from ai.ts `reviewAirline`, `finances`, `inTrouble`, `refill`,
