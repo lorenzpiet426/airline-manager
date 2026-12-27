@@ -10,6 +10,7 @@ import routesEurostatUrl from './generated/routes-eurostat.json?url';
 import airlineHistoryUrl from './generated/airline-history.json?url';
 import routesBtsUrl from './generated/routes-bts.json?url';
 import routesEurostatWinterUrl from './generated/routes-eurostat-winter.json?url';
+import routesBusiestUrl from './generated/routes-busiest.json?url';
 
 
 let promise: Promise<RealAirlines> | null = null;
@@ -24,8 +25,9 @@ export function loadRealAirlines(): Promise<RealAirlines> {
     dataFile<never>(airlineHistoryUrl),
     dataFile<never>(routesBtsUrl),
     dataFile<never>(routesEurostatWinterUrl),
-  ]).then(([airlines, networks, details, registers, eurostat, history, bts, winter]) =>
-    buildRealAirlines(airlines, networks, details, registers, eurostat, history, bts, winter),
+    dataFile<never>(routesBusiestUrl),
+  ]).then(([airlines, networks, details, registers, eurostat, history, bts, winter, busiest]) =>
+    buildRealAirlines(airlines, networks, details, registers, eurostat, history, bts, winter, busiest),
   );
   return promise;
 }

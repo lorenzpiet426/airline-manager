@@ -759,6 +759,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Product decisions stand for a year** (Wi-Fi and screens two), whoever made them; heads never go below the usual in business and first class, start cabin programmes only from 5 aircraft of a type (Wi-Fi 3), ignore changes worth under US$ 500 a week, designer uniforms from 1,500 staff; leisure travellers of low-cost airlines count only 40 % of extra comfort when they book | Owner: "Play-test products". Heads changed drinks, meals and crew numbers up and down every few months; one-aircraft airlines ordered half-million-dollar programmes; business class got a snack from New York to Los Angeles |
 | 2026-12-27 | **Traffic rights of past years follow history**: routes missing from today's data (Russia, Tel Aviv) are flown by the airlines of the time; rivals need rights too; the Soviet Union counts as one country and today's flight numbers are scaled to the year; holiday airlines fly charters without a designation (Paris agreement 1956), any number of airlines inside the EC from 1988 and under the UK's liberal agreements from 1984; West Berlin only for American, British and French airlines until October 1990 | Owner: "Yes, fix 1990" (a Vienna start-up earned 25–33 %, mostly on Leningrad, Moscow and Tel Aviv); details chosen by Claude |
 | 2026-12-27 | **Travellers and seats per route** are shown everywhere a route is looked at, and a **Markets** screen lists every destination from a station with travellers, seats and how full a new daily flight would be; verdict: short of seats from 1.1 travellers per seat, too many seats below 0.9 | Owner: "playability as well, like showing seats per route"; details chosen by Claude, limits measured on 2,700 routes |
+| 2026-12-27 | **Real passenger numbers on the world's busy routes**: 1,530 routes outside Eurostat and the US sample from the "busiest routes" tables of Wikipedia's airport articles, five more from IATA, the Vietnamese and the Saudi aviation authorities; routes known only through OAG's seat numbers (Jeddah–Riyadh) stay modelled | Owner: "Yes, busiest routes"; Seoul–Jeju had 4 % and London–New York 10 % of their real travellers |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2118,6 +2119,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 194 (real passenger numbers on busy routes) ✅
+- `npm run data:busiest`: `tools/download-wikipedia-busiest.ts` (1,780 articles, ≈ 5 min, resumable; waits when Wikipedia asks), `tools/wikitable.ts`, `tools/build-busiest-routes.ts` → `routes-busiest.json`
+  ([airport, airport, passengers a week each way, year]). `ONE_WAY` = countries whose tables count one direction (Mexico, Indonesia); `OFFICIAL` = the five entered by hand.
+- `RealAirlines.countedPax`, economics.ts `countedOn` → `Market.counted` (order: Eurostat, US sample, counted, model). **`buildRealAirlines` takes them as its last argument; a test that leaves it out plays without them.**
+  Rivals fly enough seats for the counted passengers (`modelledWeekly`), those hours aren't cut by the fleet limit (`computeFleetFactors`, `fleetFactor`); connecting passengers are at most 40 % of them.
+- Cost factors refitted: MAS 1.04, CPA 0.99, THA 0.86, BKP 0.84, VOZ 1.1; world check rows QFA, JST, new VOZ, VIR. Test `busiest.test.ts`. Table in DATA_SOURCES "Busy routes".
+- Open: Jeddah–Riyadh, Manila–Cebu, Lima–Cusco and domestic travel in Norway, Chile, Peru, New Zealand, Colombia, Russia are still too small.
 
 ### 2026-12-27 — Session 193 (travellers and seats per route, Markets screen) ✅
 - `src/engine/seatMarket.ts` (reads the market model, changes nothing): `seatMarket(…)` = travellers, connecting, nearby, seats per airline, `ratio`, `verdict`; `plan` = the route planner's flights;

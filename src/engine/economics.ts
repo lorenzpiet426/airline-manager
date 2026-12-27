@@ -160,6 +160,9 @@ export interface Market {
   observed: boolean;
   /** Measured as travellers' trips (US DB1B), not as passengers on the non-stop flights (Eurostat). */
   trips?: boolean;
+  /** Passengers a week each way the airports counted on the route, connecting ones included (Wikipedia's "busiest routes"
+   * tables, 2026-12-27). */
+  counted?: number;
   /** Share of business travellers (pay more, care less about price). */
   businessShare: number;
   /** One-way flights per week by the airlines already flying here (not yet shown as AI airlines). */
@@ -321,7 +324,7 @@ export function knownUnserved(world: EngineWorld, a: Airport, b: Airport): boole
   const real = world.realAirlines;
   if (!real || BANNED_COUNTRIES.has(a.country) || BANNED_COUNTRIES.has(b.country)) return false;
   if (real.observedWeeklyPax(a.id, b.id) !== null || real.observedWeeklyPax(b.id, a.id) !== null) return false;
-  if (real.travellers?.(a.id, b.id) || real.travellers?.(b.id, a.id)) return false;
+  if (real.travellers?.(a.id, b.id) || real.travellers?.(b.id, a.id) || real.countedPax?.(a.id, b.id)) return false;
   // Missing at an airport Eurostat measures: no flights in the measured summer, even if a list names an airline (new
   // since, winter-only or outdated — those fly a thin schedule, see competitorsOn).
   if (real.measuredAt(a.id) || real.measuredAt(b.id)) return true;
@@ -347,6 +350,17 @@ function tripsBetween(world: EngineWorld, a: Airport, b: Airport): number | null
   if (!ab && !ba) return null;
   return ((ab?.weekly ?? 0) + (ba?.weekly ?? 0)) / (ab && ba ? 2 : 1);
 }
+/** Passengers a week each way counted by the airports on a busy route (both kinds of travellers), or null. Where Eurostat
+ * or the US ticket sample measured the route, those count. */
+function countedOn(world: EngineWorld, a: Airport, b: Airport): number | null {
+  const real = world.realAirlines;
+  const n = real?.countedPax?.(a.id, b.id) ?? null;
+  return n === null || real!.observedWeeklyPax(a.id, b.id) !== null || tripsBetween(world, a, b) !== null ? null : n;
+}
+/** Counted passengers → the market's travellers, as MEASURED_DEMAND_FACTOR for Eurostat's (their numbers are a year's
+ * average already), and the least share of them that are local travellers. */
+const COUNTED_DEMAND_FACTOR = 1.2;
+const COUNTED_LOCAL_SHARE = 0.6;
 /** Measured trips → the market's travellers (calibrated against the real US airlines, see docs/DATA_SOURCES.md). */
 const TRIPS_DEMAND_FACTOR = 1;
 
@@ -377,12 +391,17 @@ function computeMarket(world: EngineWorld, a: Airport, b: Airport): Market {
   // US domestic trips (DB1B ticket sample, 2026-12-08): the travellers themselves, a year's average — they already are
   // local travellers (a trip's origin and final destination), whichever way they flew.
   const trips = observed === null ? tripsBetween(world, a, b) : null;
+  // Busy routes elsewhere, counted by the airports (2026-12-27): a year's average, with those changing planes.
+  const carried = observed === null && trips === null ? countedOn(world, a, b) : null;
+  const countedLocal = carried === null ? 0 : Math.max(carried * COUNTED_LOCAL_SHARE, carried - (world.realAirlines?.on(a.id, b.id) ?? []).reduce((n, c) => n + (realLegTransfersWanted(world, c.airline, a.id, b.id)?.pax ?? 0), 0));
   const weeklyPax =
     observed !== null
       ? (local * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON
       : trips !== null
         ? trips * TRIPS_DEMAND_FACTOR
-        : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
+        : carried !== null
+          ? countedLocal * COUNTED_DEMAND_FACTOR
+          : unservedDemand(world, a, b, km, (annualPax / 52 / 2) * Math.max(0.25, 1 - counted));
   // Fewer business travellers fly to holiday resorts (2026-12-22, src/data/resorts.ts).
   const businessShare = Math.max(
     MIN_BUSINESS_SHARE,
@@ -393,9 +412,10 @@ function computeMarket(world: EngineWorld, a: Airport, b: Airport): Market {
   const flights = weeklyPax / (typicalSeats * 0.8);
   return {
     distanceKm: km,
-    annualPax: observed !== null || trips !== null ? weeklyPax * 2 * 52 : annualPax,
+    annualPax: observed !== null || trips !== null || carried !== null ? weeklyPax * 2 * 52 : annualPax,
     weeklyPax,
-    observed: observed !== null || trips !== null,
+    observed: observed !== null || trips !== null || carried !== null,
+    ...(carried !== null ? { counted: carried } : {}),
     ...(trips !== null ? { trips: true } : {}),
     businessShare,
     incumbentFlights: flights >= 3 ? Math.round(flights) : 0,
@@ -645,13 +665,13 @@ export const aiRouteKey = (airline: string, x: string, y: string) => (x < y ? `$
 function modelledWeekly(world: EngineWorld, airline: RealAirline, from: Airport, to: Airport, m: Market, share: number, seasonal: boolean, charter: boolean): number {
   // Frequencies are the summer schedule, like the official ones (the winter one is smaller, see capacitySeason).
   // Trip-measured markets (US) count only the local travellers: the airlines' flights also carry those changing planes.
-  const onboard = m.trips ? m.weeklyPax + (world.realAirlines?.on(from.id, to.id) ?? []).reduce((n, c) => n + (realLegTransfersWanted(world, c.airline, from.id, to.id)?.pax ?? 0), 0) : m.weeklyPax;
+  const onboard = m.counted ?? (m.trips ? m.weeklyPax + (world.realAirlines?.on(from.id, to.id) ?? []).reduce((n, c) => n + (realLegTransfersWanted(world, c.airline, from.id, to.id)?.pax ?? 0), 0) : m.weeklyPax);
   // Seats the market gets, as on Europe's measured routes (supplyRatio). Each airline flies its share with its own
   // aircraft (2026-12-10: counting ordinary 150–280-seat aircraft gave wide-body airlines like Emirates twice the flights
   // their passengers fill).
   const seats = modelledSeatsPerFlight(world, airline, from, to, m);
   const local = (onboard / supplyRatio(from.id, to.id, m.distanceKm, onboard)) * share;
-  const transfer = m.trips ? 0 : (realLegTransfersWanted(world, airline, from.id, to.id)?.pax ?? 0) / TRANSFER_LOAD;
+  const transfer = m.trips || m.counted ? 0 : (realLegTransfersWanted(world, airline, from.id, to.id)?.pax ?? 0) / TRANSFER_LOAD;
   return ((local + transfer) / seats) * (seasonal ? 0.5 : 1) * (charter ? 0.5 : 1);
 }
 /**
@@ -740,6 +760,7 @@ function unlistedFlyers(world: EngineWorld, from: Airport, to: Airport): { airli
   const real = world.realAirlines;
   if (!real) return [];
   const weekly = real.observedWeeklyPax(from.id, to.id)
+    ?? countedOn(world, from, to)
     ?? (bannedInData(from.country, to.country) ? market(world, from, to).weeklyPax : 0);
   if (weekly < UNLISTED_MIN_WEEKLY) return [];
   const out = new Map<string, RealAirline>();
@@ -792,6 +813,8 @@ const fleetFactors = new WeakMap<EngineWorld, Map<string, Map<string, number>>>(
  * category the route's aircraft belongs to, else the whole fleet's.
  */
 export function fleetFactor(world: EngineWorld, airline: RealAirline, from?: Airport, to?: Airport): number {
+  // Counted routes are really flown: an airline short of aircraft flies less elsewhere (computeFleetFactors).
+  if (from && to && countedOn(world, from, to) !== null) return 1;
   if (!airline.fleet.length || airline.era || airline.modelled || airline.startup) return 1;
   let cache = fleetFactors.get(world);
   if (!cache) fleetFactors.set(world, (cache = new Map()));
@@ -848,8 +871,9 @@ function computeFleetFactors(world: EngineWorld, airline: RealAirline, out: Map<
     const hours = roundTripHours(ac.type, km);
     const cat = ac.type.category;
     routeCats.push([A.id, B.id, cat]);
-    if (isMeasured) {
-      const h = hours * ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2;
+    const isCounted = !isMeasured && countedOn(world, A, B) !== null;
+    if (isMeasured || isCounted) {
+      const h = hours * (isCounted ? modelledWeekly(world, airline, A, B, market(world, A, B), routeShare(world, airline, real.on(A.id, B.id).map((c) => c.airline)), r.seasonal, r.charter) : ((r.weeklyAB ?? r.weeklyBA)! + (r.weeklyBA ?? r.weeklyAB)!) / 2);
       measured.set(cat, (measured.get(cat) ?? 0) + h);
       measuredAll += h;
     } else {
@@ -911,7 +935,7 @@ export function competitorsOn(
   // Routes at airports Eurostat measures that are missing there didn't fly in the measured summer: new routes since,
   // winter-only routes or outdated lists. They get a thin schedule (Phase 6.1).
   // (Not for unlisted airlines on a measured route: the measurement shows the flights are there.)
-  const unmeasured = !unlisted.length && (real.measuredAt(from.id) || real.measuredAt(to.id));
+  const unmeasured = !unlisted.length && !m.counted && (real.measuredAt(from.id) || real.measuredAt(to.id));
   // Seats the market should get but an airline's fleet can't fly go to the airlines on the route that have aircraft to
   // spare (2026-12-11, at most SPARE_TAKE more than their own share): before, they simply went missing, and India's
   // domestic flights flew 91–99 % full next to fleet-limited Air India, SpiceJet and Akasa.
@@ -1039,7 +1063,7 @@ function nearbyMarket(world: EngineWorld, a: Airport, b: Airport): { weeklyPax: 
     const weeklyPax =
       observed !== null
         ? (observed * TYPICAL_LOCAL_SHARE * MEASURED_DEMAND_FACTOR) / SUMMER_AVERAGE_SEASON
-        : (tripsBetween(world, a, b) ?? 0) * TRIPS_DEMAND_FACTOR || unservedDemand(world, a, b, km, (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b)));
+        : (tripsBetween(world, a, b) ?? 0) * TRIPS_DEMAND_FACTOR || (countedOn(world, a, b) ?? 0) * TYPICAL_LOCAL_SHARE * COUNTED_DEMAND_FACTOR || unservedDemand(world, a, b, km, (gravityAnnualPax(world, a, b, km) / 52 / 2) * Math.max(0.25, 1 - measuredNearby(world, a, b)));
     cache.set(key, (m = { weeklyPax, connectingFlights: connectingEquivalent(km) }));
   }
   return m;
@@ -1072,7 +1096,7 @@ function nearbyPairs(world: EngineWorld, from: Airport, to: Airport): { from: Ai
 function measuredNearby(world: EngineWorld, from: Airport, to: Airport): number {
   const real = world.realAirlines;
   if (!real) return 0;
-  return nearbyPairs(world, from, to).find((p) => real.observedWeeklyPax(p.from.id, p.to.id) !== null)?.s ?? 0;
+  return nearbyPairs(world, from, to).find((p) => real.observedWeeklyPax(p.from.id, p.to.id) !== null || !!real.countedPax?.(p.from.id, p.to.id))?.s ?? 0;
 }
 
 /**

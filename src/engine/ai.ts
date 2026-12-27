@@ -344,10 +344,12 @@ const AIRLINE_COSTS: Readonly<Record<string, number>> = {
   HVN: 1, // Vietnam Airlines 2024: pre-tax ₫7.7 tn on ₫113.7 tn (7 %) → ≈ +10 %
   CAL: 1.11, // China Airlines 2024: operating profit NT$18.3 bn on NT$203.9 bn (9 %) → ≈ +12 %
   SJX: 1.19, // Starlux 2024: net profit NT$1.32 bn on NT$35.5 bn (4 % net) → ≈ +8 %
-  MAS: 1.13, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
+  MAS: 1.04, // Malaysia Airlines 2024: operating profit RM139 m (≈ 1 %) → ≈ +4 %
   SWA: 1.13, // Southwest 2024: operating income $321 m on $27.5 bn (1.2 %) → ≈ +4 % (with US low-cost fares at 72 %)
-  CPA: 0.92, // Cathay Pacific 2024: attributable profit HK$9.9 bn on HK$104.4 bn group revenue (9.5 %) → ≈ +11 % (with its fare level, AIRLINE_FARE)
-  THA: 0.93, // Thai Airways 2024: EBIT 22.1 % (excl. one-time items) after its 2020–24 rehabilitation (staff halved, leases cut) → ≈ +22 % (freight, not in these sums, stands in for overheads)
+  CPA: 0.99, // Cathay Pacific 2024: attributable profit HK$9.9 bn on HK$104.4 bn group revenue (9.5 %) → ≈ +11 % (with its fare level, AIRLINE_FARE)
+  BKP: 0.84, // Bangkok Airways 2024: profitable (owns Samui airport) → ≈ +3 % (2026-12-27, real passenger numbers on its routes)
+  VOZ: 1.1, // Virgin Australia FY 2024/25: ≈ +11 % → ≈ +13 % (2026-12-27)
+  THA: 0.86, // Thai Airways 2024: EBIT 22.1 % (excl. one-time items) after its 2020–24 rehabilitation (staff halved, leases cut) → ≈ +22 % (freight, not in these sums, stands in for overheads)
   AAY: 1.08, // Allegiant 2024: adjusted airline operating margin 7.7 % → ≈ +11 % (with its extras, AIRLINE_EXTRAS_USD)
   FFT: 1.21, // Frontier 2024: pre-tax ≈ $85 m on $3.78 bn (≈ 2 %) → ≈ +4 %
 };

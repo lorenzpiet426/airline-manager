@@ -1751,7 +1751,7 @@ export function openRouteIdea(state: GameState, world: EngineWorld, airline: Air
   const byMarket = [...reachable].sort((x, y) => y.d.marketPop - x.d.marketPop).slice(0, 30);
   const byRoute = real
     ? reachable
-        .map((x) => ({ x, pax: real.observedWeeklyPax(originId, x.d.id) ?? real.travellers?.(originId, x.d.id)?.weekly ?? 0 }))
+        .map((x) => ({ x, pax: real.observedWeeklyPax(originId, x.d.id) ?? real.travellers?.(originId, x.d.id)?.weekly ?? real.countedPax?.(originId, x.d.id) ?? 0 }))
         .filter((r) => r.pax > 0)
         .sort((p, q) => q.pax - p.pax)
         .slice(0, 30)

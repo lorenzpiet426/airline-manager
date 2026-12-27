@@ -1,4 +1,4 @@
-// The automatic world check (2026-12-11): 47 big airlines on every continent, each flying its real network for a model
+// The automatic world check (2026-12-11): 49 big airlines on every continent, each flying its real network for a model
 // year (the AI's view: four sample months, margin before overheads, ≈ 3 % of revenue). Each was fitted to its reports in
 // the realism sessions (docs/DATA_SOURCES.md, "World check"). The ranges are today's model values with wide room
 // (passengers × 0.8 … 1.25, load factor ± 0.08, margin ± 6 points), so a later change that quietly breaks an airline,
@@ -15,6 +15,7 @@ import eurostatJson from '../data/generated/routes-eurostat.json';
 import historyJson from '../data/generated/airline-history.json';
 import btsJson from '../data/generated/routes-bts.json';
 import winterJson from '../data/generated/routes-eurostat-winter.json';
+import busiestJson from '../data/generated/routes-busiest.json';
 import type { Airport, Country } from '../data/types';
 import { evaluate } from './ai';
 import { competitorsOn } from './economics';
@@ -23,7 +24,7 @@ import { buildRealAirlines } from './realAirlines';
 import { buildEngineWorld } from './world';
 import { slow } from '../testing/slow';
 
-const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, historyJson as never, btsJson as never, winterJson);
+const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, historyJson as never, btsJson as never, winterJson, busiestJson as never);
 const world = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
 const state = createGame({ seed: 1, startYear: 2026, timeMode: 'realtime', realism: 'realistic', scheduling: 'simple' });
 
@@ -94,8 +95,10 @@ const BASELINE: [string, number, number, number, string][] = [
   ['GIA', 13.3, 0.64, -0.064, 'Garuda Indonesia (real 11.4 m; 2026-12-22: Semarang, Padang, Solo … connected again; known gap: loses money)'],
   ['LNI', 13.7, 0.68, -0.019, 'Lion Air (2026-12-22: Semarang, Padang, Solo … connected again)'],
   // Oceania
-  ['QFA', 16.1, 0.62, 0.092, 'Qantas brand: ≈ 28 m (known gap: too few passengers)'],
-  ['JST', 14.7, 0.82, 0.111, 'Jetstar (Australia): ≈ 15 m'],
+  ['QFA', 24.8, 0.62, 0.155, 'Qantas brand: ≈ 28 m (2026-12-27: real passenger numbers on the busy routes)'],
+  ['JST', 21.6, 0.9, 0.167, 'Jetstar (2026-12-27: real passenger numbers on the busy routes)'],
+  ['VOZ', 24.8, 0.94, 0.13, 'Virgin Australia: ≈ 20 m, ≈ +11 % (known gap: too full)'],
+  ['VIR', 4.8, 0.5, -0.053, 'Virgin Atlantic: ≈ 5.6 m (known gap: half empty; 1.2 m before the real numbers of the London routes)'],
   // Latin America
   ['AZU', 28.3, 0.86, 0.104, 'Azul: ≈ 30 m, ≈ $115 a passenger (Brazil fare and fuel fit)'],
   ['GLO', 28.3, 0.86, 0.195, 'GOL: ≈ 29 m'],

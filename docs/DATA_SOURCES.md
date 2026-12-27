@@ -3484,3 +3484,29 @@ Travellers a year, game against reality (seats: Wikipedia's list of the busiest 
 
 Measured routes (EU: Eurostat, US: DB1B) fit. Against rough totals from memory, domestic travel is far too small in Norway, Chile, Peru, New Zealand, Colombia, South Korea, the UK and Australia and about twice too big in China; Vienna 1990 has 40 % of
 today's traffic (real about 18 %), the US, Britain and Singapore too little in past years.
+
+## Busy routes (2026-12-27)
+
+`src/data/generated/routes-busiest.json`: passengers on 1,530 airport pairs that neither Eurostat nor the US DB1B sample measures.
+
+- **Source:** English Wikipedia (CC BY-SA 4.0), "busiest routes" tables of 769 airport articles, downloaded 2026-12-27 (`npm run data:busiest`). They cite the national authorities (UK CAA, BITRE, Japan's MLIT,
+  India's DGCA, AFAC, US BTS …). Only counted passengers are read: no seats, flights a week or market shares, nothing from OAG.
+- **By hand, facts published by the authorities:** Seoul Gimpo–Jeju 13.2 m (2024, [IATA](https://www.iata.org/en/pressroom/2025-releases/2025-08-04-01/)); Hanoi–Ho Chi Minh City over 9 m (2023, Civil Aviation Authority of Vietnam,
+  [Tuoi Tre](https://news.tuoitre.vn/hanoi-ho-chi-minh-city-ranks-4th-among-worlds-busiest-domestic-route-10383476.htm)); Jeddah–Cairo 4.4 m, Riyadh–Dubai 3.2 m, Riyadh–Cairo 2.7 m (2024, GACA,
+  [Argaam](https://www.argaam.com/en/article/articledetail/id/1792039)).
+- **Cleaning:** newest year wins (2025: 888 pairs, 2024: 399); 2020–2021 and years before 2015 left out; years before 2023 scaled to 2024 with the game's own demand history. Checked against Eurostat where both exist
+  (UK 1.05, Spain 1.0, Netherlands 1.06, Italy 0.91 of Eurostat's both-way total) and between the two ends' tables: Mexico's and Indonesia's count one direction and are doubled.
+- **In the model:** travellers = counted passengers less the airlines' connecting ones (at least 60 % local) × 1.2 (travellers at the market fare; not all find a flight that suits them).
+
+| Route | Real (m a year) | Model before | Model now |
+|---|---|---|---|
+| Seoul Gimpo–Jeju | 13.2 | 0.5 | 15.8 |
+| Tokyo Haneda–Sapporo | 9.0 | 1.3 | 10.2 |
+| Sydney–Melbourne | 8.1 | 2.3 | 9.5 |
+| Bogotá–Medellín | 3.6 | 0.1 | 4.1 |
+| London Heathrow–New York JFK | 3.2 | 0.3 | 3.4 |
+| London Heathrow–Dubai | 2.5 | 0.3 | 2.3 |
+
+Airlines (passengers a year, before → after, real): Virgin Atlantic 1.2 → 4.8 m (≈ 5.6), Virgin Australia 8.0 → 24.8 m (≈ 20), Qantas 14.2 → 24.8 m (≈ 28), Volaris 23.0 → 33.4 m, EVA Air 9.9 → 13.9 m, Aeroméxico 22.7 → 26.2 m (≈ 25).
+European and US airlines move by 1–2 points at most. Start-ups after a year (seed 7, every proposal taken): Sydney +13 %, Seoul +14 %, Mexico City +16 %, Bangalore +20 % (one aircraft), Tokyo +5 %, Bogotá +25 % (one aircraft), Gatwick +7 %,
+Vienna −4 %. Known gaps: Thai Airways' and Virgin Atlantic's load factors (≈ 0.55), Virgin Australia too full.

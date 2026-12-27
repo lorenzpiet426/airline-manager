@@ -762,7 +762,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
             <dd className="mono">
               {t('network.marketValue', { pax: formatNumber(language, Math.round((forecast.market.annualPax * forecast.growth) / 1000) * 1000) })}{' '}
               {/* Measured today; in other years scaled by the economy of the time (an estimate). */}
-              <SourceTag tag={forecast.market.observed && Math.abs(forecast.growth - 1) < 0.01 ? 'official' : 'modelled'} />
+              <SourceTag tag={Math.abs(forecast.growth - 1) >= 0.01 || !forecast.market.observed ? 'modelled' : forecast.market.counted ? 'wikipedia' : 'official'} />
             </dd>
             <dt>{t('network.competition')}</dt>
             <dd>

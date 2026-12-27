@@ -76,6 +76,9 @@ export interface RealAirlines {
   /** Travellers a week from `from` to the final destination `to` (connections included), their average one-way fare
    * (US$) and the share flying non-stop — US domestic trips from the US DOT's DB1B ticket sample; null elsewhere. */
   travellers?(from: string, to: string): Travellers | null;
+  /** Passengers a week (each way, a year's average, connecting ones included) the airports themselves counted on a busy
+   * route — Wikipedia's "busiest routes" tables (2026-12-27); null elsewhere and where Eurostat or the DB1B measured it. */
+  countedPax?(from: string, to: string): number | null;
   /** All destinations with measured travellers from an airport (US DB1B), most travellers first. */
   travellersFrom?(from: string): readonly [string, Travellers][];
   /** Average seats per flight measured on this route in this direction (all airlines, Eurostat), or null. */
@@ -102,6 +105,8 @@ interface DetailsJson { airlines: { id: string; model: BusinessModel; fleet: Fle
 interface RegistersJson { aircraft: Record<string, [string, string, number | null][]> }
 /** routes-bts.json: [from, to, travellers a week, average fare US$ | null, non-stop share]. */
 interface TravellersJson { routes: [string, string, number, number | null, number][] }
+/** routes-busiest.json: [airport, airport (a < b), passengers a week each way, year counted]. */
+interface CountedJson { routes: [string, string, number, number][] }
 interface EurostatJson { routes: { from: string; to: string; weeklyPax: number; weeklySeats?: number; weeklyFlights?: number }[] }
 
 /**
@@ -123,6 +128,7 @@ export function buildRealAirlines(
   history?: AirlineHistory,
   od?: TravellersJson,
   winter?: EurostatJson,
+  busiest?: CountedJson,
 ): RealAirlines {
   const observed = new Map((eurostat?.routes ?? []).filter((r) => r.weeklyPax > 0).map((r) => [`${r.from}>${r.to}`, r.weeklyPax]));
   const seatsPerFlight = new Map(
@@ -160,7 +166,8 @@ export function buildRealAirlines(
   const tripsFrom = new Map<string, [string, Travellers][]>();
   for (const [from, to, weekly, fareUsd, nonstop] of od?.routes ?? []) (tripsFrom.get(from) ?? tripsFrom.set(from, []).get(from)!).push([to, { weekly, fareUsd, nonstop }]);
   for (const list of tripsFrom.values()) list.sort((x, y) => y[1].weekly - x[1].weekly);
-  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)), trips.size ? (from, to) => trips.get(`${from}>${to}`) ?? null : undefined);
+  const counted = new Map((busiest?.routes ?? []).map(([a, b, weekly]) => [`${a}|${b}`, weekly]));
+  const base = fromParts(networks.season, [...byId.values()], routesBy, (from, to) => observed.get(`${from}>${to}`) ?? null, (from, to) => seatsPerFlight.get(`${from}>${to}`) ?? null, new Set((eurostat?.routes ?? []).map((r) => r.from).filter(reportsToEurostat)), trips.size ? (from, to) => trips.get(`${from}>${to}`) ?? null : undefined, counted.size ? (from, to) => counted.get(from < to ? `${from}|${to}` : `${to}|${from}`) ?? null : undefined);
   // Summer and winter flights per airport pair (both directions), for the real airlines' winter networks.
   const pairKey = (x: string, y: string) => (x < y ? `${x}|${y}` : `${y}|${x}`);
   const seasonal = new Map<string, { summer: number; winter: number; summerPax: number; winterPax: number }>();
