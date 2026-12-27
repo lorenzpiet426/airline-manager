@@ -558,7 +558,20 @@
     "dealOffers": "Die Angebote der Hersteller sind da: {{makers}}. Vergleiche und verhandle unter Flugzeuge holen → Neu bestellen.",
     "dealAnswers": "Die Hersteller haben geantwortet (Runde {{round}}).",
     "dealFinal": "Letzte Angebote von {{makers}}: Unterschreib eines oder beende die Gespräche.",
-    "dealExpired": "Die Angebote der Hersteller sind ohne Bestellung abgelaufen."
+    "dealExpired": "Die Angebote der Hersteller sind ohne Bestellung abgelaufen.",
+    "talkAnswer": "{{airport}} hat das Angebot für Flüge nach {{other}} verbessert oder bestätigt: {{off}} % Nachlass auf die Gebühren, {{marketing}} pro abfliegendem Passagier, mindestens {{minWeekly}} Flüge pro Woche. Gültig bis {{until}}.",
+    "growthOffer_one": "{{airport}} antwortet: {{off}} % Nachlass auf die Gebühren für {{growth}} % Wachstum, {{count}} Jahr.",
+    "growthOffer_other": "{{airport}} antwortet: {{off}} % Nachlass auf die Gebühren für {{growth}} % Wachstum pro Jahr, {{count}} Jahre.",
+    "growthFinal_one": "Das letzte Wort von {{airport}}: {{off}} % Nachlass für {{growth}} % Wachstum, {{count}} Jahr. Unterschreib oder lass es.",
+    "growthFinal_other": "Das letzte Wort von {{airport}}: {{off}} % Nachlass für {{growth}} % Wachstum pro Jahr, {{count}} Jahre. Unterschreib oder lass es.",
+    "growthRefused": "{{airport}} will keinen Wachstumsdeal: {{why}}.",
+    "growthSigned_one": "Wachstumsdeal mit {{airport}} unterschrieben: {{off}} % Nachlass für {{growth}} % mehr Passagiere, {{count}} Jahr.",
+    "growthSigned_other": "Wachstumsdeal mit {{airport}} unterschrieben: {{off}} % Nachlass für {{growth}} % mehr Passagiere pro Jahr, {{count}} Jahre.",
+    "growthPaid": "{{airport}} zahlt {{share}} % des Wachstumsnachlasses: {{pax}} von {{target}} versprochenen Passagieren, {{amount}}.",
+    "growthMissed": "{{airport}} zahlt keinen Wachstumsnachlass: {{pax}} Passagiere, nicht mehr als vor dem Deal ({{target}} versprochen).",
+    "growthDropped": "{{airport}} beendet den Wachstumsdeal: nur {{pax}} statt {{target}} Passagiere.",
+    "growthEnded": "Der Wachstumsdeal mit {{airport}} ist bis zum Ende gelaufen. Du kannst einen neuen verlangen.",
+    "growthExpired": "Das Angebot von {{airport}} für einen Wachstumsdeal ist abgelaufen."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1025,7 +1038,15 @@
     "dealTooSoon": "Du hast die Hersteller vor weniger als einem halben Jahr ohne Bestellung heimgeschickt. Sie bieten noch nicht wieder.",
     "noDeal": "Es laufen keine Gespräche.",
     "dealNotNow": "Warte zuerst die Antworten der Hersteller ab.",
-    "dealRounds": "Die Angebote sind endgültig."
+    "dealRounds": "Die Angebote sind endgültig.",
+    "talkUnknown": "Dieses Angebot gibt es nicht mehr.",
+    "talkNotNow": "Warte zuerst die Antwort des Flughafens ab.",
+    "talkOver": "Der Flughafen hat sein letztes Wort gesprochen.",
+    "talkAsk": "Das kannst du hier nicht verlangen.",
+    "talkRunning": "Mit diesem Flughafen hast du schon einen Wachstumsdeal oder sprichst darüber.",
+    "talkSmall": "Du hast dort zu wenige Passagiere für einen Wachstumsdeal.",
+    "talkTooSoon": "Du hast vor weniger als einem halben Jahr mit diesem Flughafen gesprochen. Versuch es später wieder.",
+    "talkPledge": "Wähle eine der Wachstumsstufen und Laufzeiten."
   },
   "fleet": {
     "title": "Flotte",
@@ -1312,7 +1333,9 @@
       "charter": "Charter-Strafe",
       "collateral": "Sicherheiten (Absicherung)",
       "alliance": "Allianzgebühr",
-      "business": "Geschäftsmodell-Wechsel"
+      "business": "Geschäftsmodell-Wechsel",
+      "airportRebate": "Wachstumsnachlass eines Flughafens",
+      "incentivePayback": "Flughafen-Deal zurückgezahlt"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -2092,7 +2115,9 @@
       "crewCare": "{{product}}, Kabinencrew: {{from}} → {{to}}",
       "crewTraining": "Serviceschulung: {{from}} → {{to}}",
       "newUniform": "Eine neue Uniform für {{people}} Leute ({{tier}}), vorher von Crews getestet",
-      "renewLounge": "Die Lounge in {{airport}} umbauen: {{qualityName}}, {{seats}} Plätze{{rooms}} ({{premium}} Business- und First-Gäste pro Woche); {{months}} Monate geschlossen."
+      "renewLounge": "Die Lounge in {{airport}} umbauen: {{qualityName}}, {{seats}} Plätze{{rooms}} ({{premium}} Business- und First-Gäste pro Woche); {{months}} Monate geschlossen.",
+      "airportGrowth_one": "Bitte {{airport}} um einen Wachstumsdeal: Nachlass auf alle Gebühren, wenn wir {{growth}} % mehr Passagiere bringen, für {{count}} Jahr. Ich verhandle, du unterschreibst.",
+      "airportGrowth_other": "Bitte {{airport}} um einen Wachstumsdeal: Nachlass auf alle Gebühren, wenn wir {{growth}} % mehr Passagiere pro Jahr bringen, für {{count}} Jahre. Ich verhandle, du unterschreibst."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -3036,7 +3061,8 @@
       "planNone": "Du hast keinen Unternehmensplan: Wohin soll die Airline?",
       "planNext": "Dein letzter Unternehmensplan ist vorbei: Was kommt als Nächstes?",
       "dealOffers": "{{makers}}: Angebote für deine Flugzeugbestellung. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
-      "dealFinal": "{{makers}}: letzte Angebote für deine Flugzeugbestellung. Unterschreib innerhalb von {{count}} Tagen."
+      "dealFinal": "{{makers}}: letzte Angebote für deine Flugzeugbestellung. Unterschreib innerhalb von {{count}} Tagen.",
+      "growthOffer": "{{airport}}: ein Angebot für einen Wachstumsdeal. Verhandle oder unterschreib innerhalb von {{count}} Tagen."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6224,7 +6250,7 @@
       },
       "rules": {
         "what": "Die Regeln, wo und wann du fliegen darfst: [[slot|Slots]] an vollen Flughäfen, Nachtregeln und Verkehrsrechte zwischen Ländern.",
-        "read": "Slots: was du je Tag hältst und brauchst und wie viel du diese Saison genutzt hast (80 % oder sie sind weg). Verkehrsrechte: deine Benennungen und die Wochengrenzen jedes Abkommens.",
+        "read": "Slots: was du je Tag hältst und brauchst und wie viel du diese Saison genutzt hast (80 % oder sie sind weg). Verkehrsrechte: deine Benennungen und die Wochengrenzen jedes Abkommens. Flughafen-Deals: Nachlässe für neue Strecken und Wachstumsdeals, die du verhandeln kannst.",
         "good": "Jeder Flug hat seine Slots und Rechte; du nutzt mindestens 80 % deiner Slots.",
         "next": "Slots vor einer neuen Saison beantragen oder kaufen, wo erlaubt; vor Strecken in Länder ohne Open Skies eine Benennung beantragen."
       },
@@ -6666,9 +6692,9 @@
     }
   },
   "incentives": {
-    "tab": "Anreize",
+    "tab": "Flughafen-Deals",
     "title": "Flughafen-Anreize",
-    "intro": "Flughäfen bezahlen Airlines für neue Strecken. Große Flughäfen veröffentlichen Programme für Ziele, die von dort noch niemand anfliegt; kleinere Flughäfen machen Deals (mehr Rabatt auf ihre Gebühren, Marketinggeld pro abfliegendem Passagier) gegen eine Mindestzahl an Flügen und Jahren. Steigst du früher aus, zahlst du einen Teil zurück. Beide Enden einer Strecke können etwas geben; unterschrieben wird beim Eröffnen der Strecke.",
+    "intro": "Flughäfen bezahlen Airlines für neue Strecken. Große Flughäfen veröffentlichen Programme für Ziele, die von dort noch niemand anfliegt; kleinere Flughäfen machen Deals (mehr Rabatt auf ihre Gebühren, Marketinggeld pro abfliegendem Passagier) gegen eine Mindestzahl an Flügen und Jahren. Steigst du früher aus, zahlst du einen Teil zurück. Beide Enden einer Strecke können etwas geben; unterschrieben wird beim Eröffnen der Strecke. Das Angebot eines Flughafens kannst du verhandeln, bevor du die Strecke eröffnest.",
     "off": "{{steps}} Rabatt auf die Gebühren",
     "marketing": "{{amount}} pro abfliegendem Passagier für {{years}} Jahre",
     "min": "mindestens {{count}} Flüge pro Woche",
@@ -7244,7 +7270,8 @@
       "catering": "Catering",
       "look": "Kabinen-Look",
       "crewsvc": "Crew-Service und Uniform",
-      "deals": "Flugzeug-Deals (Hersteller bieten)"
+      "deals": "Flugzeug-Deals (Hersteller bieten)",
+      "airportDeals": "Flughafen-Deals (Anreize, Wachstumsdeals)"
     },
     "words": {
       "ops": "Start Übersicht Aufgaben Betrieb Leitstelle",
@@ -7301,7 +7328,8 @@
       "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer",
       "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen",
       "plan": "unternehmensplan plan strategie ziele wachstum vision richtung zukunft",
-      "deals": "verhandeln deal airbus boeing angebot rabatt gebot ausschreibung"
+      "deals": "verhandeln deal airbus boeing angebot rabatt gebot ausschreibung",
+      "airportDeals": "anreiz flughafen rabatt nachlass gebühren marketing verhandeln wachstumsdeal"
     }
   },
   "report": {
@@ -9213,5 +9241,107 @@
     },
     "firstOffers": "Erste Angebote",
     "dearer": "{{pct}} mehr als das günstigste Angebot"
+  },
+  "talks": {
+    "title": "Wachstumsdeals",
+    "intro": "Wo du schon viel fliegst, kannst du einen Nachlass auf alle Gebühren des Flughafens verlangen und bringst dafür mehr Passagiere. Nach jedem Jahr wird gezählt: Hältst du dein Versprechen, zahlt der Flughafen den vollen Nachlass, wächst du weniger, zahlt er einen Teil.",
+    "start": "Flughafen um einen Wachstumsdeal bitten",
+    "nowhere": "Flughäfen reden ab etwa {{pax}} Passagieren im Jahr (Abflug und Ankunft) über Wachstumsdeals. Wachse zuerst an einem Flughafen.",
+    "airport": "Flughafen (deine Passagiere pro Jahr)",
+    "today": "Deine Strecken dort heute: {{pax}} Passagiere in einem ganzen Jahr, etwa {{amount}} Flughafengebühren. 1 % Nachlass ist etwa {{one}} im Jahr wert.",
+    "promise": "Wachstum, das du pro Jahr versprichst",
+    "promiseHint_one": "Das sind {{target}} Passagiere nach {{count}} Jahr. Versprich, was du wirklich schaffst: Halb so viel Wachstum bringt nur den halben Nachlass.",
+    "promiseHint_other": "Das sind {{target}} Passagiere nach {{count}} Jahren. Versprich, was du wirklich schaffst: Halb so viel Wachstum bringt nur den halben Nachlass.",
+    "years": "Für wie viele Jahre?",
+    "you": "Du verhandelst",
+    "head": "{{name}} {{stars}} verhandelt: Du unterschreibst nur am Ende",
+    "noHead": "Ohne Netzleitung kann niemand einschätzen, wie weit ein Flughafen gehen würde.",
+    "askNow": "Flughafen fragen",
+    "asked": "Angefragt",
+    "offer": "Angebot",
+    "askedText_one": "Du versprichst {{growth}} mehr Passagiere für {{count}} Jahr. Der Flughafen antwortet am {{date}}.",
+    "askedText_other": "Du versprichst {{growth}} mehr Passagiere pro Jahr für {{count}} Jahre. Der Flughafen antwortet am {{date}}.",
+    "offerText_one": "{{off}} Nachlass auf alle Gebühren für {{growth}} mehr Passagiere, für {{count}} Jahr.",
+    "offerText_other": "{{off}} Nachlass auf alle Gebühren für {{growth}} mehr Passagiere pro Jahr, für {{count}} Jahre.",
+    "offerWorth": "Im ersten Jahr etwa {{amount}} wert, wenn du von {{pax}} auf {{target}} Passagiere wächst. Gültig bis {{date}}.",
+    "why": "Was {{airport}} denkt",
+    "sign": "Unterschreiben",
+    "decline": "Nein, danke",
+    "withdraw": "Zurückziehen",
+    "yearOf": "Jahr {{year}} von {{years}}",
+    "activeTerms": "{{off}} Nachlass für {{growth}} Wachstum pro Jahr. Versprechen für dieses Jahr: {{target}} Passagiere bis {{date}}.",
+    "course": "Bei diesem Tempo: {{pax}} von {{target}} Passagieren.",
+    "early": "Das Jahr hat gerade begonnen: mit den heutigen Flügen etwa {{pax}} von {{target}} Passagieren.",
+    "allEarned": "Der volle Nachlass, etwa {{amount}}.",
+    "partEarned": "{{pct}} des Nachlasses, etwa {{amount}}.",
+    "noneEarned": "Bei diesem Tempo kein Nachlass: nicht mehr Passagiere als vor dem Deal.",
+    "settled": "Jahr {{year}}: {{pax}} von {{target}} Passagieren, {{amount}} bezahlt",
+    "past_one": "Früheres Gespräch",
+    "past_other": "{{count}} frühere Gespräche",
+    "paidInAll": "insgesamt {{amount}} bezahlt",
+    "status": {
+      "refused": "hat abgelehnt",
+      "ended": "bis zum Ende gelaufen",
+      "dropped": "vom Flughafen beendet",
+      "declined": "kein Deal"
+    },
+    "refused": {
+      "era": "Flughäfen machen solche Deals noch nicht, erst ab Mitte der 1990er",
+      "full": "der Flughafen ist voll und muss für Wachstum nicht zahlen"
+    },
+    "waiting": "Deine Antwort liegt beim Flughafen. Er meldet sich am {{date}}.",
+    "headWaits": "{{name}} spricht mit dem Flughafen. Nächste Antwort am {{date}}.",
+    "finalRoute": "Das ist das letzte Wort des Flughafens. Unterschrieben wird, wenn du die Strecke eröffnest.",
+    "finalGrowth": "Das ist das letzte Wort des Flughafens: Unterschreib oder lass es.",
+    "negotiate": "Verhandeln →",
+    "round": "Runde {{round}} von {{rounds}}: Verlange eine Sache",
+    "send": "Abschicken ({{days}} Tage)",
+    "guessGrowth": "{{name}}: „Ich glaube, da gehen noch {{low}}–{{high}} Prozentpunkte Nachlass.“",
+    "guessRoute": "{{name}}: „Ich glaube, das können sie noch um {{low}}–{{high}} % verbessern.“",
+    "ask": {
+      "route": {
+        "off": "Niedrigere Gebühren",
+        "marketing": "Mehr Marketinggeld",
+        "easier": "Weniger Flüge pro Woche als Minimum"
+      },
+      "growth": {
+        "off": "Einen höheren Nachlass",
+        "easier": "Ein niedrigeres Wachstumsziel"
+      }
+    },
+    "what": {
+      "route": {
+        "off": "Nachlass auf die Gebühren",
+        "marketing": "Marketinggeld pro Passagier",
+        "easier": "Flüge pro Woche"
+      },
+      "growth": {
+        "off": "Nachlass",
+        "easier": "Wachstum pro Jahr"
+      }
+    },
+    "moreFlights": "Versprich {{count}} Flüge mehr pro Woche (mindestens {{min}})",
+    "moreYears": "Versprich einen längeren Deal ({{count}} Jahre)",
+    "moreGrowth": "Versprich mehr Wachstum ({{pct}} pro Jahr)",
+    "press": "Sag, dass du stattdessen nach {{airport}} fliegen könntest",
+    "pressAny": "Sag, dass du stattdessen zu einem anderen Flughafen fliegen könntest",
+    "pressTrue": "(eine echte Alternative: das hilft)",
+    "pressBluff": "(in der Nähe gibt es keinen: sie können den Bluff merken)",
+    "reply": {
+      "gave": "Da können wir etwas machen.",
+      "final": "Weiter können wir nicht gehen.",
+      "atLimit": "In diesem Punkt können wir uns nicht bewegen: Verlange etwas anderes.",
+      "legal": "Mehr dürfen wir nach den EU-Regeln nicht zahlen.",
+      "bluff": "Wohin wollt ihr denn sonst? Das glauben wir nicht."
+    },
+    "reason": {
+      "growth": "Das Wachstum, das du versprichst",
+      "years": "Eine lange Bindung",
+      "big": "Du bist ein wichtiger Kunde",
+      "spare": "Der Flughafen hat noch viel Platz",
+      "small": "Ein kleinerer Flughafen, der Airlines braucht",
+      "tight": "Der Flughafen ist schon gut ausgelastet",
+      "slump": "Es wird wenig gereist: Flughäfen kämpfen um Airlines"
+    }
   }
 }

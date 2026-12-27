@@ -12,6 +12,7 @@ import { cabinProgrammesDailyStep } from './cabinProgramme';
 import { programmesDailyStep } from './programmes';
 import { upgradeDepreciationPerDay, upgradesDailyStep } from './upgrades';
 import { addReceived, incentivesDailyStep } from './incentives';
+import { addTraffic, airportTalksDailyStep } from './airportTalks';
 import { achievementsDailyStep } from './achievements';
 import { awardsDailyStep } from './rankings';
 import { goalDailyStep } from './scenarios';
@@ -159,6 +160,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   crewServiceDailyStep(state, (id, extras) => cabinNeeded(state, world, id, extras));
   // Airport incentives: answers to the airline's requests, contracts checked on Mondays (2026-12-13).
   incentivesDailyStep(state, world, startOfWeek(state.time) === state.time);
+  // Better terms and growth deals (2026-12-27).
+  airportTalksDailyStep(state, world);
   // Flight hours, checks, maintenance reserves, hangars and today's technical failures.
   maintenanceDailyStep(state, world);
   // Flights cancelled yesterday by closures and strikes (care for passengers), then today's fuel price and new events.
@@ -403,6 +406,7 @@ function bookRouteDay(
     lines.incentives = (lines.incentives ?? 0) + saved * k;
     addReceived(state, airlineId, route.id, week.incentives);
   }
+  addTraffic(state.airlines[airlineId]!, route, week.pax, week.charges);
   const stats: RouteStats = (dayOf(airlineId).routes[route.id] ??= { flights: 0, seats: 0, pax: 0, revenue: 0, directCosts: 0 });
   stats.flights += week.flights;
   stats.seats += week.seats;

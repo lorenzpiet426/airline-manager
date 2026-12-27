@@ -42,6 +42,7 @@ export const PLACES: readonly Place[] = [
   { key: 'gates', route: 'hub', query: { tab: 'gates' }, labelKey: 'search.place.gates' },
   { key: 'bases', route: 'hub', query: { tab: 'bases' }, labelKey: 'areas.network.cards.bases.title' },
   { key: 'slots', route: 'rules', query: { tab: 'slots' }, labelKey: 'areas.network.cards.slots.title' },
+  { key: 'airportDeals', route: 'rules', query: { tab: 'incentives' }, labelKey: 'search.place.airportDeals' },
   { key: 'rights', route: 'rules', query: { tab: 'rights' }, labelKey: 'areas.network.cards.rights.title' },
   { key: 'fleet', route: 'fleet' },
   { key: 'idle', route: 'fleet', query: { show: 'idle' }, labelKey: 'search.place.idle' },

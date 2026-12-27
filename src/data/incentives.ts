@@ -59,3 +59,64 @@ export const DEAL = {
 
 /** Low-cost rivals prefer airports offering deals: their new-route score × (1 + this × eagerness). */
 export const RIVAL_PULL = 1.5;
+
+// ─── Talks with airports (2026-12-27) ───────────────────────────────────────────
+//
+// Offers for new routes can be negotiated, and an airport where the airline already flies a lot can be asked for a growth
+// deal: a yearly rebate on all its charges for bringing more passengers (e.g. Ryanair at Shannon in 2004–05: fees rising
+// slowly if traffic grows; volume rebates in many airports' charges). The strongest argument is another airport nearby.
+// Growth deals are ordinary business for the airport (no start-up aid), so the EU caps don't apply. All numbers modelled.
+
+export const TALK_ASKS = ['off', 'marketing', 'easier'] as const;
+export type TalkAsk = (typeof TALK_ASKS)[number];
+
+export const TALKS = {
+  answerDays: 14,
+  rounds: { route: 2, growth: 3 },
+  /** An offer stays open this long after the last answer. */
+  validDays: 84,
+  /** What an airport gives up of its room in a round (least … most). */
+  give: [0.45, 0.7] as const,
+  /** Without a head of network the airline gets this share of it; each star adds. */
+  noHead: 0.85,
+  perStar: 0.05,
+  finalShare: 0.08,
+  /** Naming a nearby airport: added when it is a real choice, when it isn't; how often a bluff is noticed; what it costs. */
+  pressTrue: 0.25,
+  pressBluff: 0.08,
+  bluffSeen: 0.6,
+  bluffCost: 0.7,
+
+  /** Route offers: how much better they can still get (share of the offer): from … to by eagerness. */
+  routeRoom: [0.08, 0.35] as const,
+  /** Marketing money is easier to give than lower fees; at most this times the first offer (EU rules / elsewhere). */
+  marketingEase: 2,
+  marketingMax: { eu: 1.4, other: 2 },
+  /** One flight a week less in the minimum costs the airport this share. */
+  flightCost: 0.08,
+  /** Promising more flights: how many a week, and what that adds. */
+  moreFlights: 3,
+  moreRoom: 0.12,
+} as const;
+
+export const GROWTH = {
+  from: 1995,
+  /** Passengers a year (both ways) from which an airport talks about growth deals. */
+  minPax: 40_000,
+  /** Growth promised a year, and years. */
+  steps: [0.03, 0.08, 0.15, 0.3] as const,
+  years: [2, 3, 5] as const,
+  /** Rebate on the airport's charges when the promise is kept: from … to by how much the airport wants it. */
+  rebate: [0.01, 0.16] as const,
+  opening: 0.45,
+  /** An airport this full has no reason to pay for growth. */
+  full: 0.93,
+  /** What makes an airport want the deal (added up to 0…1). */
+  eager: { base: 0.08, growth: 0.4, growthFull: 0.3, years: 0.12, big: 0.2, bigShare: 0.3, spare: 0.15, small: 0.12, tight: -0.15, slump: 0.15, luck: 0.08 },
+  /** One step easier: this share of the promised growth. */
+  easier: 0.75,
+  /** Traffic below this share of today's: the airport ends the deal. */
+  endBelow: 0.85,
+  /** After an ended or refused deal, ask again after. */
+  againDays: 180,
+} as const;

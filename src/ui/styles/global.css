@@ -4933,3 +4933,9 @@ button.short-row__line:hover {
 .deal__why summary, .deal__past summary { cursor: pointer; color: var(--cyan); }
 .deal__ask { border: 1px solid var(--line); border-radius: var(--radius-small); padding: 8px 10px; margin: 0; display: grid; gap: 6px; }
 .deal__press { border-top: 1px solid var(--line); padding-top: 6px; }
+/* Talks with airports (2026-12-27) */
+.talk { display: grid; gap: 6px; margin: 8px 0; }
+.talk p { margin: 0; }
+.talk .button { justify-self: start; }
+.panel .deal__offer + .deal__offer, .panel .deal__offer + .button, .panel .deal__offer + .deal__start { margin-top: 12px; }
+.deal__offer .hn__track { flex: none; }

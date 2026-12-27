@@ -21,6 +21,7 @@ import { clashesWithPlan, planPackage, planSeason, publishSeason, rebook, season
 import { applyDates, type DateChange, type DateError } from './dateFlights';
 import { fitProblem, setExtra, setGround, setOnboard, setRouteService, setService, targetHardware } from './onboard';
 import { fitUpgrade } from './upgrades';
+import { askGrowth, endTalk, signGrowth, talkToAirport, type TalkError, type Wish } from './airportTalks';
 import { askIncentive, routeClosed, signIncentives } from './incentives';
 import { setStandby } from './duty';
 import { switchToHardcore } from './hardcore';
@@ -182,6 +183,11 @@ export interface AskIncentive {
   airlineId: string;
   payload: { airportId: string; otherId: string };
 }
+/** Talks with airports (2026-12-27): ask for a growth deal, answer an offer, sign or end it. */
+export interface AskGrowth { type: 'AskGrowth'; airlineId: string; payload: { airportId: string; growth: number; years: number; byHead?: boolean } }
+export interface TalkToAirport { type: 'TalkToAirport'; airlineId: string; payload: { id: string } & Wish }
+export interface SignGrowth { type: 'SignGrowth'; airlineId: string; payload: { id: string } }
+export interface EndTalk { type: 'EndTalk'; airlineId: string; payload: { id: string } }
 export interface CloseRoute {
   type: 'CloseRoute';
   airlineId: string;
@@ -926,7 +932,11 @@ export type Command = RebuildLounge | SetCrewTraining | OrderUniform | SignCater
   | StartCampaign
   | Negotiate
   | SignOffer
-  | EndCampaign;
+  | EndCampaign
+  | AskGrowth
+  | TalkToAirport
+  | SignGrowth
+  | EndTalk;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -938,6 +948,7 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | DealError
+  | TalkError
   | CateringError
   | LookError
   | ProductError
@@ -1289,6 +1300,22 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
         if (opened.ok && opened.id && state.routes[opened.id]) signIncentives(state, world, state.routes[opened.id]!);
         return opened;
       }
+    case 'AskGrowth':
+    case 'TalkToAirport':
+    case 'SignGrowth':
+    case 'EndTalk': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error =
+        command.type === 'AskGrowth'
+          ? askGrowth(state, world, airline, command.payload)
+          : command.type === 'TalkToAirport'
+            ? talkToAirport(state, world, airline, command.payload.id, command.payload)
+            : command.type === 'SignGrowth'
+              ? signGrowth(state, world, airline, command.payload.id)
+              : endTalk(state, airline, command.payload.id);
+      return error ? fail(error) : { ok: true };
+    }
     case 'AskIncentive': {
       const error = askIncentive(state, world, command.airlineId, command.payload.airportId, command.payload.otherId);
       return error ? fail(error) : { ok: true };

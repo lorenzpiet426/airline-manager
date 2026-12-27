@@ -763,6 +763,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Labels say how sure travellers and seats are**: Real data / Real passengers (seats calculated) / Estimate | Owner: "Yes, add the labels"; seats outside Europe are worked out, so "short of seats" can be off there |
 | 2026-12-27 | **Business plan**: the CEO sets one to three measurable goals (aircraft, destinations, long-haul routes, share of seats at the hub, margin, bases) for one to three years; the heads of network and fleet work towards it (their forecasts stay honest), each month it is measured, and the screen says what holds it back; at the end the board gives +5 / +2 / −3 confidence | Owner: "make it more fun to play, but in a realistic way", through the whole game, no story, no daily incidents (operations' job); liked "your own plan" and "real deals" (next: aircraft orders where makers compete), not visible rivals |
 | 2026-12-27 | **Aircraft deals**: from two firm aircraft (three with options) up to three makers compete: offers after three weeks, up to three rounds with one wish per maker (price, earlier delivery, smaller payments before delivery, training and spares), claiming a rival is ahead helps when true and can backfire as a bluff; each maker's limit follows from order size, a real rival, whose aircraft you fly, year-end targets, its order book, your rating and its memory of you; the head of fleet guesses what is left or negotiates for you | Owner: "I like 2" (real deals instead of yes/no); details chosen by Claude after press reports of 20–60 % off the list price. Next: airport deals and wage talks |
+| 2026-12-27 | **Talks with airports**: offers for new routes can be negotiated (two rounds: lower charges, marketing money, fewer flights as the minimum; EU caps stay), and **growth deals** where the airline already carries 40,000 passengers a year: a rebate of about 2–15 % on all of an airport's charges for 3 / 8 / 15 / 30 % more passengers a year over 2, 3 or 5 years, paid each year for the part of the growth that came; the argument is another airport nearby (a bluff can be noticed) | Owner chose airport deals after the aircraft deals; details chosen by Claude after Ryanair at Shannon and Charleroi. Next: wage talks |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2122,6 +2123,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 198 (talks with airports) ✅
+- `src/engine/airportTalks.ts` (numbers `TALKS`, `GROWTH` in src/data/incentives.ts): `AirportTalk` on route offers (`IncentiveOffer.talk`) and growth deals (`Incentives.growth`), commands `AskGrowth`, `TalkToAirport`,
+  `SignGrowth`, `EndTalk`, `airportTalksDailyStep`. Route offers are still signed by opening the route. `yearAt` = today's routes at an airport over a full year; `addTraffic` (daily booking, `RouteWeek.charges` per
+  airport) counts passengers and charges; each anniversary `settleYear` pays (ledger `airportRebate`, airport line). **`AirportTalk.room` is secret, only `talkGuess` may be shown.** No save version change.
+- Route forecasts don't count growth rebates (they depend on the whole airport), so managers don't fly for them.
+- Head of network: talks about the offers they asked for, proposes a growth deal at a station each quarter (`airportGrowth`, always the CEO's; on yes they negotiate and you sign).
+- UI `src/ui/network/AirportTalks.tsx` (Slots & rights → Airport deals, was "Incentives"), to-do `growthOffer`. Test `airportTalks.test.ts`.
 
 ### 2026-12-27 — Session 197 (aircraft deals) ✅
 - `src/data/deals.ts` (all numbers), `src/engine/deals.ts` (`Airline.campaign`, `startCampaign`, `negotiate`, `signOffer`, `walkAway` = commands `StartCampaign`, `Negotiate`, `SignOffer`, `EndCampaign`; `offerCost` = cost

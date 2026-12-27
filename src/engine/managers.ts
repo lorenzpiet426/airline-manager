@@ -26,6 +26,9 @@ import { treasuryReview } from './treasury';
 import { hubDailyStep } from './hubMgmt';
 import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt';
 import { askIncentive, eagerness } from './incentives';
+import { growthIdea } from './airportTalks';
+import { isYoung } from './agenda';
+import { unit } from './hash';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
 import { stationAircraft, stationsOf } from './bases';
@@ -98,7 +101,7 @@ import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
 import { crisisFreeze, crisisReview } from './crisis';
 import { BUSINESS_PLAN } from '../data/businessPlan';
-import { pursued } from './planGoals';
+import { growing, pursued } from './planGoals';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, waveRebuild, draftSeason, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -2268,6 +2271,20 @@ function specialDaysReview(state: GameState, world: EngineWorld, airline: Airlin
 const SPECIAL_MIN_USD = 5000;
 
 function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): number | void {
+  // A growth deal at the hub or a base (2026-12-27): a rebate on all charges there for a promise the airline can keep.
+  if (toDate(state.time).getUTCMonth() % 3 === 1 && !airline.crisis?.plan && !isYoung(state, airline)) {
+    const idea = growthIdea(state, world, airline, growing(airline));
+    const weekUsd = idea ? idea.usdYear / 52 : 0;
+    if (idea && weekUsd >= 500)
+      propose(state, world, airline, 'network', {
+        kind: 'airportGrowth',
+        target: `airportGrowth|${idea.airportId}`,
+        params: { airport: world.airportById.get(idea.airportId)?.iata ?? idea.airportId, growth: Math.round(idea.growth * 100), years: idea.years },
+        command: { type: 'AskGrowth', airlineId: airline.id, payload: { airportId: idea.airportId, growth: idea.growth, years: idea.years, byHead: true } },
+        forecastUsd: Math.round(weekUsd * (1 + (unit(`growthidea|${m.id}|${state.time}`) - 0.5) * noiseOf(m, false))),
+        actualUsd: Math.round(weekUsd),
+      });
+  }
   const range = Math.max(0, ...Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId))).map((a) => getAircraftType(a.typeId).rangeKm * 0.9));
   if (!range) return;
   const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id).flatMap((r) => [r.originId, r.destinationId]));
@@ -2289,7 +2306,7 @@ function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: M
   let left = most;
   for (const w of ideas.sort((a, b) => b.score - a.score)) {
     if (left <= 0) break;
-    if (askIncentive(state, world, airline.id, w.d, w.station)) continue;
+    if (askIncentive(state, world, airline.id, w.d, w.station, true)) continue;
     postMessage(state, { airlineId: airline.id, kind: 'incentiveAsked', level: 'info', params: { airport: world.airportById.get(w.d)?.iata ?? w.d, other: world.airportById.get(w.station)?.iata ?? w.station, by: m.name } });
     left--;
   }

@@ -1182,7 +1182,7 @@ export function wageFactor(world: EngineWorld, country: string): number {
 }
 
 /** Airport fee level: big, rich airports charge more. */
-function airportFactor(world: EngineWorld, a: Airport): number {
+export function airportFactor(world: EngineWorld, a: Airport): number {
   const size = { large: 1, medium: 0.65, small: 0.45 }[a.size];
   const gdp = world.countries[a.country]?.gdpPerCapitaUsd ?? 10_000;
   return size * Math.min(1.4, Math.max(0.4, (gdp / 40_000) ** 0.4));
@@ -1340,6 +1340,8 @@ export interface ClassResult {
 export interface RouteWeek {
   /** Saved by airport incentives (USD), by the airport giving them (2026-12-13). */
   incentives?: Record<string, number>;
+  /** Charges paid at each end (USD, after incentives; for growth deals, 2026-12-27). */
+  charges?: Record<string, number>;
   /** Boarding of the player's flights (2026-12-12; cost in USD, booked as passenger compensation). */
   boarding?: import('./state').Boarding;
   /** Climate costs by scheme (USD) and the EU ETS tonnes paid for (Phase 12.2). */
@@ -1932,6 +1934,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
   const costs: RouteCosts = { fuel: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, service: 0, climate: 0 };
   const climateDetail = { ets: 0, corsia: 0, saf: 0, euTonnes: 0, co2: 0 };
   const incentiveSaved: Record<string, number> = {};
+  const charges: Record<string, number> = {};
   const fuelPrice = cond ? (cond.fuelSpot + INTO_PLANE_USD_PER_GAL * lv.prices) / KG_PER_GALLON : fuelUsdPerKg(date);
   const nav = new Map<string, number>();
   const hc = ctx.hardcore;
@@ -2115,6 +2118,8 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
     }
     costs.airport += landingB + paxA;
+    charges[A.id] = (charges[A.id] ?? 0) + paxA * (1 - (incA?.off ?? 0));
+    charges[B.id] = (charges[B.id] ?? 0) + landingB * (1 - (incB?.off ?? 0));
     if (incA || incB) {
       const savedA = paxA * (incA?.off ?? 0) + (incA?.perPaxUsd ?? 0) * result.pax * lv.costs;
       const savedB = landingB * (incB?.off ?? 0);
@@ -2146,6 +2151,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     transferPax,
     ...(climateDetail.co2 ? { climateDetail } : {}),
     ...(Object.keys(incentiveSaved).length ? { incentives: incentiveSaved } : {}),
+    charges,
     loadFactor: seats > 0 ? pax / seats : 0,
     fareUsd: marketFare('Y') * myFactor('Y'),
     ...(ancillary ? { ancillary } : {}),

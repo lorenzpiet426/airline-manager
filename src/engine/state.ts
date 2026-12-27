@@ -2024,7 +2024,8 @@ export interface GameMessage {
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
     | 'upgradeAvailable' | 'upgradeFitted'
-  | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning';
+  | 'incentiveOffer' | 'incentiveAsked' | 'incentiveRefused' | 'incentiveSigned' | 'incentiveBroken' | 'incentiveEnded' | 'incentiveWarning'
+    | 'talkAnswer' | 'growthOffer' | 'growthFinal' | 'growthRefused' | 'growthSigned' | 'growthPaid' | 'growthMissed' | 'growthDropped' | 'growthEnded' | 'growthExpired';
   level: 'normal' | 'info' | 'caution' | 'warning';
   params: Record<string, string | number>;
 }
@@ -2037,6 +2038,7 @@ export type LedgerKind =
   | 'manufacturer'
   // Airport incentives paid back when a deal's route closes early (2026-12-13).
   | 'incentivePayback'
+  | 'airportRebate'
   | 'hushkit'
   | 'tax'
   // Passenger-to-freighter conversions (Phase 11.5b).

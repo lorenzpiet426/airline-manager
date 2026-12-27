@@ -521,6 +521,21 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       // Airport incentives (2026-12-13)
       case 'incentiveOffer':
         return t('msg.incentiveOffer', { ...p, until: date(p.until) });
+      case 'talkAnswer':
+        return t('msg.talkAnswer', { ...p, until: date(p.until), marketing: formatMoney(language, { amount: Number(p.marketing), currency: 'USD' }) });
+      case 'growthRefused':
+        return t('msg.growthRefused', { airport: p.airport, why: t(`talks.refused.${p.why}`) });
+      case 'growthOffer':
+      case 'growthFinal':
+      case 'growthSigned':
+        return t(`msg.${m.kind}`, { ...p, off: formatNumber(language, Number(p.off), 1), growth: formatNumber(language, Number(p.growth)), count: Number(p.count) });
+      case 'growthPaid':
+      case 'growthMissed':
+      case 'growthDropped':
+        return t(`msg.${m.kind}`, { ...p, pax: formatNumber(language, Number(p.pax)), target: formatNumber(language, Number(p.target)), amount: p.amount !== undefined ? money(p) : '' });
+      case 'growthEnded':
+      case 'growthExpired':
+        return t(`msg.${m.kind}`, p);
       case 'incentiveAsked':
       case 'incentiveRefused':
       case 'incentiveSigned':

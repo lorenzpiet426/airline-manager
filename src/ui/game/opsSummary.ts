@@ -1,6 +1,7 @@
 // The Ops screen's overview: what needs the player's attention, and the key numbers of money, today's operation, the
 // network and the fleet and people — worked out from the game state so the Ops screen shows the important things of
 // every other screen in one place.
+import { growthDeals } from '../../engine/airportTalks';
 import { DEALS } from '../../data/deals';
 import { planOf, seasonCode, seasonDates, seasonsOpen } from '../../engine/seasonPlan';
 import { acmiContractOf, isCargoKind } from '../../engine/charter';
@@ -104,6 +105,12 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
     const over = deal.round >= DEALS.rounds || deal.offers.every((o) => o.mood === 'final');
     add(count <= 14 ? 'caution' : 'info', over ? 'dealFinal' : 'dealOffers', { makers: deal.offers.map((o) => o.maker).join(', '), count }, 'acquire', { tab: 'order' });
   }
+  // An airport's offer for a growth deal waits for an answer or a signature (2026-12-27).
+  for (const d of growthDeals(airline))
+    if (d.status === 'offered' && d.talk?.dueAt === undefined) {
+      const count = Math.max(0, Math.ceil(((d.validUntil ?? game.time) - game.time) / DAY));
+      add(count <= 14 ? 'caution' : 'info', 'growthOffer', { airport: world?.airportById.get(d.airportId)?.iata ?? d.airportId, count }, 'rules', { tab: 'incentives' });
+    }
   // The business plan (2026-12-27): goals behind at the last monthly check; no plan after the first half year of accounts.
   const behind = behindGoals(airline).length;
   if (behind) add('caution', 'planBehind', { count: behind }, 'plan');

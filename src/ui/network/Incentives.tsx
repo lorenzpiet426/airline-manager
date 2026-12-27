@@ -12,6 +12,8 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { hrefFor } from '../navigation';
+import { GrowthPanel, TalkBox, useSend } from './AirportTalks';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -70,6 +72,7 @@ export function IncentivesNote({ game, world, airline, from, to }: { game: GameS
           return (
             <li key={a.id}>
               {text}{' '}
+              {p?.kind === 'deal' && <a href={hrefFor('rules', { tab: 'incentives' })}>{t('talks.negotiate')}</a>}
               {canAsk && (
                 <button type="button" className="button button--small" onClick={() => void ask(a, b)}>
                   {t('incentives.ask', { airport: code })}
@@ -89,6 +92,7 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
   const { t } = useTranslation();
   const terms = useTerms();
   const f = useFmt(game, airline);
+  const [send, error] = useSend();
   const code = (id: string) => world.airportById.get(id)?.iata ?? id;
   const inc = airline.incentives;
   const active = (inc?.contracts ?? []).filter((c) => c.status === 'active');
@@ -96,6 +100,7 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
   const offers = (inc?.offers ?? []).filter((o) => o.status === 'asked' || (o.status === 'offered' && (o.validUntil ?? 0) > game.time));
   return (
     <>
+      <GrowthPanel game={game} world={world} airline={airline} />
       <p className="muted small">{t('incentives.intro')}</p>
       <Panel title={t('incentives.contracts')} code="INC">
         {active.length ? (
@@ -131,12 +136,14 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
                   {code(o.airportId)} ({code(o.otherId)}–{code(o.airportId)})
                 </strong>{' '}
                 {o.status === 'asked' ? t('incentives.answerBy', { date: f.date(o.answerAt) }) : <>{t('incentives.openUntil', { date: f.date(o.validUntil!) })} · <span className="muted">{terms(o)}</span></>}
+                {o.status === 'offered' && <TalkBox key={o.talk?.round} game={game} world={world} airline={airline} offer={o} send={send} />}
               </li>
             ))}
           </ul>
         ) : (
           <p className="muted small">{t('incentives.noOffers')}</p>
         )}
+        {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
       {past.length > 0 && (
         <Panel title={t('incentives.past')} code="END">

@@ -3556,3 +3556,14 @@ Sample results of three rounds (price, earlier delivery, price), November 2026, 
 
 Simplified: prices are fixed at signing (real contracts rise with an index until delivery), engines are not negotiated
 separately, and rival airlines don't negotiate visibly.
+
+## Talks with airports (2026-12-27)
+Facts behind the model, no text copied: Ryanair's fees at Shannon rose slowly in return for growing traffic
+([Irish Times](https://www.irishtimes.com/business/ryanair-secures-cut-price-deal-at-shannon-airport-1.1310464)); at Charleroi the airport shared the marketing costs, up to
+about €4 per departing passenger ([Aviation Strategy, 2001](https://aviationstrategy.aero/newsletter/Aug-2001/1/Ryanair,just-too-good-a-negotiator)). Help for new routes is limited in the EU
+([summary of the 2014 guidelines](https://eur-lex.europa.eu/EN/legal-content/summary/guidelines-on-state-aid-for-developing-regional-airports.html)); the Commission
+has proposed to end start-up aid for new routes from 2027 ([CMS](https://cms.law/en/int/legal-updates/publication-by-the-european-commission-of-the-evaluation-support-study-for-the-revision-of-the-aviation-guidelines)),
+which is only a draft and not in the game. Growth deals count as ordinary business of the airport, without those limits.
+
+All numbers (rebates 1–16 %, rounds, chances) are modelled: real contracts are confidential. Example, Austrian at Vienna in January 2029: 11.9 m
+passengers a year (both ways), about € 121 m in charges; first offer 3.9 % for 8 % growth a year over three years, worth € 5 m if the growth comes.

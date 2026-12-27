@@ -3,6 +3,7 @@
 // departing passenger, minimum flights, payback when leaving early). Both ends of a route can give one. They lower the
 // airport costs in the route model (forecasts too), are signed when the route opens, checked every Monday and paid back
 // in part when a deal's route closes or flies too little.
+import type { AirportTalk, GrowthDeal } from './airportTalks';
 import { DEAL, RIVAL_PULL, SCHEME } from '../data/incentives';
 import { cpiOf } from '../data/inflation';
 import { slotAirport } from '../data/slots';
@@ -40,6 +41,10 @@ export interface IncentiveOffer extends IncentiveTerms {
   status: 'asked' | 'offered' | 'refused';
   validUntil?: SimTime;
   reason?: 'era' | 'notInterested' | 'big';
+  /** Negotiating better terms (2026-12-27, engine/airportTalks.ts). */
+  talk?: AirportTalk;
+  /** The head of network asked and does the talking. */
+  byHead?: boolean;
 }
 
 export interface IncentiveContract extends IncentiveTerms {
@@ -57,6 +62,7 @@ export interface IncentiveContract extends IncentiveTerms {
 export interface Incentives {
   offers: IncentiveOffer[];
   contracts: IncentiveContract[];
+  growth?: GrowthDeal[];
 }
 
 /** What a route gets at one end this week. */
@@ -70,7 +76,7 @@ const isoDay = (t: SimTime) => toDate(t).toISOString().slice(0, 10);
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 /** EU state-aid rules apply (the single aviation market, from the 2014 guidelines). */
-const euRules = (ap: Airport, t: SimTime) => year(t) >= DEAL.euFrom && inSingleMarket(ap.country, isoDay(t));
+export const euRules = (ap: Airport, t: SimTime) => year(t) >= DEAL.euFrom && inSingleMarket(ap.country, isoDay(t));
 
 /** Does anyone fly this pair already (real airlines, AI routes added in the game)? */
 function served(world: EngineWorld, state: GameState, a: string, b: string): boolean {
@@ -116,7 +122,7 @@ export function dealFor(world: EngineWorld, state: GameState, airport: Airport, 
 const incentivesOfAirline = (airline: Airline): Incentives => (airline.incentives ??= { offers: [], contracts: [] });
 
 /** Asks an airport for a deal on a route; the answer comes in 2–4 weeks. */
-export function askIncentive(state: GameState, world: EngineWorld, airlineId: string, airportId: string, otherId: string): 'airlineUnknown' | 'airportUnknown' | 'alreadyAsked' | null {
+export function askIncentive(state: GameState, world: EngineWorld, airlineId: string, airportId: string, otherId: string, byHead = false): 'airlineUnknown' | 'airportUnknown' | 'alreadyAsked' | null {
   const airline = state.airlines[airlineId];
   if (!airline) return 'airlineUnknown';
   if (!world.airportById.get(airportId) || !world.airportById.get(otherId) || airportId === otherId) return 'airportUnknown';
@@ -126,7 +132,7 @@ export function askIncentive(state: GameState, world: EngineWorld, airlineId: st
   const [lo, hi] = DEAL.answerDays;
   const days = Math.round(lo + (hi - lo) * unit(`ask|${state.seed}|${airportId}|${otherId}|${state.time}`));
   const terms = { kind: 'deal' as const, airportId, otherId, years: 0, off: [], marketingUsd: [], minWeekly: 0, payback: true };
-  inc.offers.push({ ...terms, id: nextId(state, 'INC'), askedAt: state.time, answerAt: startOfDay(state.time) + days * DAY, status: 'asked' });
+  inc.offers.push({ ...terms, id: nextId(state, 'INC'), askedAt: state.time, answerAt: startOfDay(state.time) + days * DAY, status: 'asked', ...(byHead ? { byHead } : {}) });
   return null;
 }
 

@@ -558,7 +558,20 @@
     "dealOffers": "The makers’ offers have arrived: {{makers}}. Compare and negotiate under Get aircraft → Order new.",
     "dealAnswers": "The makers have answered (round {{round}}).",
     "dealFinal": "Final offers from {{makers}}: sign one or end the talks.",
-    "dealExpired": "The makers’ offers have run out without an order."
+    "dealExpired": "The makers’ offers have run out without an order.",
+    "talkAnswer": "{{airport}} improved or confirmed its offer for flights to {{other}}: {{off}} % off its charges, {{marketing}} per departing passenger, at least {{minWeekly}} flights a week. Open until {{until}}.",
+    "growthOffer_one": "{{airport}} answers: {{off}} % rebate on its charges for {{growth}} % growth, {{count}} year.",
+    "growthOffer_other": "{{airport}} answers: {{off}} % rebate on its charges for {{growth}} % growth a year, {{count}} years.",
+    "growthFinal_one": "{{airport}}’s last word: {{off}} % rebate for {{growth}} % growth, {{count}} year. Sign it or leave it.",
+    "growthFinal_other": "{{airport}}’s last word: {{off}} % rebate for {{growth}} % growth a year, {{count}} years. Sign it or leave it.",
+    "growthRefused": "{{airport}} doesn’t want a growth deal: {{why}}.",
+    "growthSigned_one": "Growth deal signed with {{airport}}: {{off}} % rebate for {{growth}} % more passengers, {{count}} year.",
+    "growthSigned_other": "Growth deal signed with {{airport}}: {{off}} % rebate for {{growth}} % more passengers a year, {{count}} years.",
+    "growthPaid": "{{airport}} pays {{share}} % of the growth rebate: {{pax}} of {{target}} promised passengers, {{amount}}.",
+    "growthMissed": "{{airport}} pays no growth rebate: {{pax}} passengers, no more than before the deal ({{target}} promised).",
+    "growthDropped": "{{airport}} ends the growth deal: only {{pax}} passengers instead of {{target}}.",
+    "growthEnded": "The growth deal with {{airport}} has run its full term. You can ask for a new one.",
+    "growthExpired": "{{airport}}’s offer for a growth deal has run out."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1025,7 +1038,15 @@
     "dealTooSoon": "You sent the makers home without an order less than half a year ago. They won’t bid again yet.",
     "noDeal": "There are no talks going on.",
     "dealNotNow": "Wait for the makers’ answers first.",
-    "dealRounds": "The offers are final."
+    "dealRounds": "The offers are final.",
+    "talkUnknown": "This offer is no longer open.",
+    "talkNotNow": "Wait for the airport’s answer first.",
+    "talkOver": "The airport has said its last word.",
+    "talkAsk": "You can’t ask for that here.",
+    "talkRunning": "You already have a growth deal, or talks about one, at this airport.",
+    "talkSmall": "You carry too few passengers there for a growth deal.",
+    "talkTooSoon": "You talked to this airport less than half a year ago. Try again later.",
+    "talkPledge": "Choose one of the growth steps and terms."
   },
   "fleet": {
     "title": "Fleet",
@@ -1312,7 +1333,9 @@
       "charter": "Charter penalty",
       "collateral": "Hedging collateral",
       "alliance": "Alliance fee",
-      "business": "Business model change"
+      "business": "Business model change",
+      "airportRebate": "Growth rebate from an airport",
+      "incentivePayback": "Airport deal paid back"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -2092,7 +2115,9 @@
       "crewCare": "{{product}}, cabin crew: {{from}} → {{to}}",
       "crewTraining": "Service training: {{from}} → {{to}}",
       "newUniform": "A new uniform for {{people}} people ({{tier}}), tested by crews first",
-      "renewLounge": "Rebuild the lounge at {{airport}}: {{qualityName}}, {{seats}} seats{{rooms}} ({{premium}} business and first class guests a week); closed for {{months}} months."
+      "renewLounge": "Rebuild the lounge at {{airport}}: {{qualityName}}, {{seats}} seats{{rooms}} ({{premium}} business and first class guests a week); closed for {{months}} months.",
+      "airportGrowth_one": "Ask {{airport}} for a growth deal: a rebate on all its charges if we bring {{growth}} % more passengers, for {{count}} year. I negotiate, you sign.",
+      "airportGrowth_other": "Ask {{airport}} for a growth deal: a rebate on all its charges if we bring {{growth}} % more passengers a year, for {{count}} years. I negotiate, you sign."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -3036,7 +3061,8 @@
       "planNone": "You have no business plan: where should the airline go?",
       "planNext": "Your last business plan is over: what comes next?",
       "dealOffers": "{{makers}}: offers for your aircraft order. Negotiate or sign within {{count}} days.",
-      "dealFinal": "{{makers}}: final offers for your aircraft order. Sign one within {{count}} days."
+      "dealFinal": "{{makers}}: final offers for your aircraft order. Sign one within {{count}} days.",
+      "growthOffer": "{{airport}}: an offer for a growth deal. Negotiate or sign within {{count}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6224,7 +6250,7 @@
       },
       "rules": {
         "what": "The rules on where and when you may fly: [[slot|slots]] at busy airports, night rules, and traffic rights between countries.",
-        "read": "Slots: what you hold and need per day and how much you used this season (80 % or lose them). Traffic rights: your designations and the weekly limits of each agreement.",
+        "read": "Slots: what you hold and need per day and how much you used this season (80 % or lose them). Traffic rights: your designations and the weekly limits of each agreement. Airport deals: rebates for new routes and growth deals, which you can negotiate.",
         "good": "Every flight has its slots and rights; you use at least 80 % of your slots.",
         "next": "Ask for slots before a new season or buy them where allowed; apply for a designation before planning routes to countries without open skies."
       },
@@ -6666,9 +6692,9 @@
     }
   },
   "incentives": {
-    "tab": "Incentives",
+    "tab": "Airport deals",
     "title": "Airport incentives",
-    "intro": "Airports pay airlines to start new routes. Big airports publish schemes for destinations nobody flies from there yet; smaller airports make deals (a bigger share off their charges, marketing money per departing passenger) in return for a minimum number of flights and years of service. Leave a deal early and you pay back part of what you got. Both ends of a route can give one; they are signed when the route opens.",
+    "intro": "Airports pay airlines to start new routes. Big airports publish schemes for destinations nobody flies from there yet; smaller airports make deals (a bigger share off their charges, marketing money per departing passenger) in return for a minimum number of flights and years of service. Leave a deal early and you pay back part of what you got. Both ends of a route can give one; they are signed when the route opens. You can negotiate an airport’s offer before you open the route.",
     "off": "{{steps}} off its charges",
     "marketing": "{{amount}} per departing passenger for {{years}} years",
     "min": "at least {{count}} flights a week",
@@ -7244,7 +7270,8 @@
       "catering": "Catering",
       "look": "Cabin look",
       "crewsvc": "Crew service and uniform",
-      "deals": "Aircraft deals (makers compete)"
+      "deals": "Aircraft deals (makers compete)",
+      "airportDeals": "Airport deals (incentives, growth deals)"
     },
     "words": {
       "ops": "home dashboard overview to-do operations control",
@@ -7301,7 +7328,8 @@
       "crewsvc": "cabin crew service training uniform flight attendant hospitality designer",
       "markets": "demand travellers passengers seats supply destinations opportunities where to fly",
       "plan": "business plan strategy goals targets growth vision direction future",
-      "deals": "negotiate deal airbus boeing offer discount bid tender campaign"
+      "deals": "negotiate deal airbus boeing offer discount bid tender campaign",
+      "airportDeals": "incentive airport discount rebate charges marketing negotiate growth deal"
     }
   },
   "report": {
@@ -9213,5 +9241,107 @@
     },
     "firstOffers": "First offers",
     "dearer": "{{pct}} more than the cheapest offer"
+  },
+  "talks": {
+    "title": "Growth deals",
+    "intro": "Where you already fly a lot, you can ask for a rebate on all of the airport’s charges in return for bringing more passengers. After each year the airport counts: keep your promise and it pays the full rebate, grow less and it pays part of it.",
+    "start": "Ask an airport for a growth deal",
+    "nowhere": "Airports talk about growth deals from about {{pax}} passengers a year (departing and arriving). Grow at one airport first.",
+    "airport": "Airport (your passengers a year)",
+    "today": "Your routes there today: {{pax}} passengers over a full year, about {{amount}} in airport charges. A rebate of 1 % is worth about {{one}} a year.",
+    "promise": "Growth you promise each year",
+    "promiseHint_one": "That means {{target}} passengers after {{count}} year. Promise what you can really do: growing half as much earns only half the rebate.",
+    "promiseHint_other": "That means {{target}} passengers after {{count}} years. Promise what you can really do: growing half as much earns only half the rebate.",
+    "years": "For how many years?",
+    "you": "You negotiate",
+    "head": "{{name}} {{stars}} negotiates: you only sign at the end",
+    "noHead": "Without a head of network nobody can tell how far an airport would go.",
+    "askNow": "Ask the airport",
+    "asked": "Asked",
+    "offer": "Offer",
+    "askedText_one": "You promise {{growth}} more passengers for {{count}} year. The airport answers on {{date}}.",
+    "askedText_other": "You promise {{growth}} more passengers a year for {{count}} years. The airport answers on {{date}}.",
+    "offerText_one": "{{off}} rebate on all charges for {{growth}} more passengers, for {{count}} year.",
+    "offerText_other": "{{off}} rebate on all charges for {{growth}} more passengers a year, for {{count}} years.",
+    "offerWorth": "Worth about {{amount}} in the first year if you grow from {{pax}} to {{target}} passengers. Open until {{date}}.",
+    "why": "What {{airport}} thinks",
+    "sign": "Sign",
+    "decline": "No, thanks",
+    "withdraw": "Withdraw",
+    "yearOf": "Year {{year}} of {{years}}",
+    "activeTerms": "{{off}} rebate for {{growth}} growth a year. This year’s promise: {{target}} passengers by {{date}}.",
+    "course": "At this pace: {{pax}} of {{target}} passengers.",
+    "early": "The year has just begun: about {{pax}} of {{target}} passengers with today’s flights.",
+    "allEarned": "The full rebate, about {{amount}}.",
+    "partEarned": "{{pct}} of the rebate, about {{amount}}.",
+    "noneEarned": "No rebate at this pace: no more passengers than before the deal.",
+    "settled": "Year {{year}}: {{pax}} of {{target}} passengers, {{amount}} paid",
+    "past_one": "Earlier talk",
+    "past_other": "{{count}} earlier talks",
+    "paidInAll": "{{amount}} paid in all",
+    "status": {
+      "refused": "said no",
+      "ended": "ran its full term",
+      "dropped": "ended by the airport",
+      "declined": "no deal"
+    },
+    "refused": {
+      "era": "airports don’t make such deals yet, only from the mid-1990s",
+      "full": "the airport is full and doesn’t need to pay for growth"
+    },
+    "waiting": "Your answer is with the airport. It replies on {{date}}.",
+    "headWaits": "{{name}} is talking to the airport. Next answer on {{date}}.",
+    "finalRoute": "This is the airport’s last word. Open the route to sign.",
+    "finalGrowth": "This is the airport’s last word: sign it or leave it.",
+    "negotiate": "Negotiate →",
+    "round": "Round {{round}} of {{rounds}}: ask for one thing",
+    "send": "Send ({{days}} days)",
+    "guessGrowth": "{{name}}: “I think another {{low}}–{{high}} points of rebate are possible.”",
+    "guessRoute": "{{name}}: “I think they could improve this by {{low}}–{{high}} %.”",
+    "ask": {
+      "route": {
+        "off": "Lower charges",
+        "marketing": "More marketing money",
+        "easier": "Fewer flights a week as the minimum"
+      },
+      "growth": {
+        "off": "A higher rebate",
+        "easier": "A lower growth target"
+      }
+    },
+    "what": {
+      "route": {
+        "off": "Off the charges",
+        "marketing": "Marketing money per passenger",
+        "easier": "Flights a week"
+      },
+      "growth": {
+        "off": "Rebate",
+        "easier": "Growth a year"
+      }
+    },
+    "moreFlights": "Promise {{count}} more flights a week (at least {{min}})",
+    "moreYears": "Promise a longer deal ({{count}} years)",
+    "moreGrowth": "Promise more growth ({{pct}} a year)",
+    "press": "Say you could fly to {{airport}} instead",
+    "pressAny": "Say you could fly to another airport instead",
+    "pressTrue": "(a real choice: it helps)",
+    "pressBluff": "(there is none nearby: they may notice the bluff)",
+    "reply": {
+      "gave": "We can do something about that.",
+      "final": "That is as far as we can go.",
+      "atLimit": "We can’t move on that point: ask for something else.",
+      "legal": "EU rules don’t let us pay more than this.",
+      "bluff": "Where else would you go? We don’t believe that."
+    },
+    "reason": {
+      "growth": "The growth you promise",
+      "years": "A long commitment",
+      "big": "You are an important customer",
+      "spare": "The airport has room to spare",
+      "small": "A smaller airport that needs airlines",
+      "tight": "The airport is busy already",
+      "slump": "Travel is weak: airports fight for airlines"
+    }
   }
 }
