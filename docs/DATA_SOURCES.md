@@ -3510,3 +3510,8 @@ today's traffic (real about 18 %), the US, Britain and Singapore too little in p
 Airlines (passengers a year, before → after, real): Virgin Atlantic 1.2 → 4.8 m (≈ 5.6), Virgin Australia 8.0 → 24.8 m (≈ 20), Qantas 14.2 → 24.8 m (≈ 28), Volaris 23.0 → 33.4 m, EVA Air 9.9 → 13.9 m, Aeroméxico 22.7 → 26.2 m (≈ 25).
 European and US airlines move by 1–2 points at most. Start-ups after a year (seed 7, every proposal taken): Sydney +13 %, Seoul +14 %, Mexico City +16 %, Bangalore +20 % (one aircraft), Tokyo +5 %, Bogotá +25 % (one aircraft), Gatwick +7 %,
 Vienna −4 %. Known gaps: Thai Airways' and Virgin Atlantic's load factors (≈ 0.55), Virgin Australia too full.
+
+### How sure the numbers are (labels in the game, 2026-12-27)
+
+`SeatMarket.basis`, shown on Markets, the route page, the planner and the map: **Real data** = Eurostat counted passengers and seats on the route (their split between the airlines is estimated); **Real passengers** = US DB1B tickets or the airports'
+own counts, seats worked out from them; **Estimate** = the game's model, and every route in games before 2023 (scaled back from today).

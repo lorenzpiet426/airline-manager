@@ -6238,7 +6238,7 @@
       },
       "markets": {
         "what": "Demand and seats for every destination from your hub or a base, whoever flies there today.",
-        "read": "Two bars per line: travellers (green) above, seats on offer (grey) below. Tap a line to see which airline offers how many seats. The percentage says how full a new daily flight of yours would be.",
+        "read": "Two bars per line: travellers (green) above, seats on offer (grey) below. Tap a line to see which airline offers how many seats. The percentage says how full a new daily flight of yours would be. The small label says how sure the numbers are: real data, real passengers (seats worked out) or an estimate.",
         "good": "A green bar longer than the grey one, and 60 % or more for a new flight.",
         "next": "Open the route planner from the line and check the result there: a full plane can still lose money when fares are low."
       }
@@ -8907,8 +8907,18 @@
       "balanced": "Seats and travellers about match. New flights take passengers from the others.",
       "crowded": "Airlines offer more seats than people need. Many leave empty; new flights here are hard to fill."
     },
-    "note": "Estimated by the game (rivals' aircraft too). Prices, times and comfort decide who gets the passengers.",
-    "nearby": "extra: near another airport, may come here"
+    "note": "Your own seats are exact. Prices, times and comfort decide who gets the passengers.",
+    "nearby": "extra: near another airport, may come here",
+    "basis": {
+      "measured": "Real data",
+      "passengers": "Real passengers",
+      "estimate": "Estimate"
+    },
+    "basisHint": {
+      "measured": "Starts from official statistics: passengers and seats counted on this route. How the seats split between the airlines is estimated.",
+      "passengers": "Starts from real passenger numbers for this route. The seats are worked out from them, so “short of seats” or “too many seats” can be a little off.",
+      "estimate": "No real count is used for this route: travellers are estimated from the cities' size, wealth and distance, and other airlines' seats from that. Take it as a hint."
+    }
   },
   "markets": {
     "title": "Markets",
@@ -8941,6 +8951,7 @@
     "ownLoad": "Your flights were {{percent}} % full last week.",
     "note": "The percentage shows how full one new daily flight of yours would be; on routes you fly, your load factor last week. Passengers changing planes at your hub come on top. \"Worth a look\" means at least 60 % full; full is not yet profitable, so check the result in the route planner.",
     "closed": "No permission to fly",
-    "closedNote": "You are not allowed to fly this route at the moment (traffic rights or a flight ban)."
+    "closedNote": "You are not allowed to fly this route at the moment (traffic rights or a flight ban).",
+    "basisTitle": "How sure are these numbers?"
   }
 }

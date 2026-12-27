@@ -760,6 +760,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Traffic rights of past years follow history**: routes missing from today's data (Russia, Tel Aviv) are flown by the airlines of the time; rivals need rights too; the Soviet Union counts as one country and today's flight numbers are scaled to the year; holiday airlines fly charters without a designation (Paris agreement 1956), any number of airlines inside the EC from 1988 and under the UK's liberal agreements from 1984; West Berlin only for American, British and French airlines until October 1990 | Owner: "Yes, fix 1990" (a Vienna start-up earned 25–33 %, mostly on Leningrad, Moscow and Tel Aviv); details chosen by Claude |
 | 2026-12-27 | **Travellers and seats per route** are shown everywhere a route is looked at, and a **Markets** screen lists every destination from a station with travellers, seats and how full a new daily flight would be; verdict: short of seats from 1.1 travellers per seat, too many seats below 0.9 | Owner: "playability as well, like showing seats per route"; details chosen by Claude, limits measured on 2,700 routes |
 | 2026-12-27 | **Real passenger numbers on the world's busy routes**: 1,530 routes outside Eurostat and the US sample from the "busiest routes" tables of Wikipedia's airport articles, five more from IATA, the Vietnamese and the Saudi aviation authorities; routes known only through OAG's seat numbers (Jeddah–Riyadh) stay modelled | Owner: "Yes, busiest routes"; Seoul–Jeju had 4 % and London–New York 10 % of their real travellers |
+| 2026-12-27 | **Labels say how sure travellers and seats are**: Real data / Real passengers (seats calculated) / Estimate | Owner: "Yes, add the labels"; seats outside Europe are worked out, so "short of seats" can be off there |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2119,6 +2120,9 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 195 (labels: how sure the numbers are) ✅
+- `SeatMarket.basis` (seatMarket.ts `basisOf`: measured / passengers / estimate; years before 2023 are always estimates), `BasisTag` in SeatMarketBar.tsx (route page, planner, map, Markets list + legend). Test in seatMarket.test.ts.
 
 ### 2026-12-27 — Session 194 (real passenger numbers on busy routes) ✅
 - `npm run data:busiest`: `tools/download-wikipedia-busiest.ts` (1,780 articles, ≈ 5 min, resumable; waits when Wikipedia asks), `tools/wikitable.ts`, `tools/build-busiest-routes.ts` → `routes-busiest.json`

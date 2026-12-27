@@ -20,7 +20,7 @@ import { usePlayer } from '../game/usePlayer';
 import { RichText } from '../help/Term';
 import { hrefFor } from '../navigation';
 import { lfClass } from '../network/lfClass';
-import { SeatMarketBar, VerdictChip } from '../network/SeatMarketBar';
+import { BasisTag, SeatMarketBar, VerdictChip } from '../network/SeatMarketBar';
 
 const FILTERS = ['all', 'chance', 'room', 'crowded', 'none', 'mine'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -139,6 +139,14 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
           <p className="muted">{t('markets.working')}</p>
         ) : (
           <>
+            <details className="small muted markets__basis">
+              <summary>{t('markets.basisTitle')}</summary>
+              {(['measured', 'passengers', 'estimate'] as const).map((b) => (
+                <p key={b}>
+                  <BasisTag basis={b} /> {t(`seatMarket.basisHint.${b}`)}
+                </p>
+              ))}
+            </details>
             <FilterChips label={t('lists.filter')} value={filter} options={FILTERS.map((f) => ({ value: f, label: t(`markets.filter.${f}`), count: pool.filter((r) => passes(r, f)).length }))} onChange={setFilter} />
             <ShortList
               id="markets"
@@ -154,6 +162,7 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
                     <>
                       {r.closed ? <span className="chip chip--caution">{t('markets.closed')}</span> : <VerdictChip m={r.m} />}
                       {r.routeId && <span className="chip chip--planned">{t('markets.yours')}</span>}
+                      <BasisTag basis={r.m.basis} />
                     </>
                   }
                   cells={[

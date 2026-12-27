@@ -43,6 +43,23 @@ export interface SeatMarket {
    */
   ratio: number | null;
   verdict: SeatVerdict;
+  /** What the numbers start from. */
+  basis: SeatBasis;
+}
+
+/**
+ * How sure the numbers are (2026-12-27). measured: passengers and seats counted on this route (Eurostat; how the seats
+ * split between the airlines is an estimate); passengers: real passengers (airports' own counts, US tickets), the seats
+ * worked out from them; estimate: both from the game's model. Past years are scaled back from today: an estimate too.
+ */
+export type SeatBasis = 'measured' | 'passengers' | 'estimate';
+/** The first year whose travel is close enough to the counted years to call the numbers real. */
+const REAL_SINCE = 2023;
+
+function basisOf(world: EngineWorld, a: Airport, b: Airport, m: ReturnType<typeof market>, year: number): SeatBasis {
+  if (!m.observed || year < REAL_SINCE) return 'estimate';
+  if (m.counted || m.trips) return 'passengers';
+  return world.realAirlines?.observedSeatsPerFlight(a.id, b.id) || world.realAirlines?.observedSeatsPerFlight(b.id, a.id) ? 'measured' : 'passengers';
 }
 
 /**
@@ -126,7 +143,7 @@ export function seatMarket(
   suppliers.sort((x, y) => order[x.kind] - order[y.kind] || y.seats - x.seats);
   const seats = suppliers.reduce((n, s) => n + s.seats, 0);
   const ratio = seats > 0 ? (travellers + connecting) / seats : null;
-  return { travellers, nearby, connecting, seats, suppliers, ratio, verdict: verdictOf(ratio) };
+  return { travellers, nearby, connecting, seats, suppliers, ratio, verdict: verdictOf(ratio), basis: basisOf(world, a, b, m, date.getUTCFullYear()) };
 }
 
 /** Everywhere people want to fly from a station: routes somebody flies, and the biggest nobody does. */

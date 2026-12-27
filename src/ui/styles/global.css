@@ -4875,6 +4875,9 @@ button.short-row__line:hover {
 .seatmarket { display: grid; gap: 4px; margin: 8px 0 12px; }
 .seatmarket__head, .seatmarket__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .seatmarket__row { margin-top: 4px; }
+.seatmarket__head .srctag { margin-right: auto; }
+.markets__basis p { margin: 4px 0 0; }
+.markets__basis summary { cursor: pointer; }
 .seatmarket p { margin: 0; }
 .seatmarket__bar { display: flex; height: 14px; gap: 2px; border-radius: 3px; overflow: hidden; background: var(--surface-2, transparent); }
 .seatmarket__bar > span { min-width: 2px; }

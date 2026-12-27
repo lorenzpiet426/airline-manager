@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airport } from '../../data/types';
-import { seatMarket, type SeatMarket } from '../../engine/seatMarket';
+import { seatMarket, type SeatBasis, type SeatMarket } from '../../engine/seatMarket';
 import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { formatNumber } from '../../i18n/format';
@@ -18,6 +18,18 @@ export function VerdictChip({ m }: { m: SeatMarket }) {
   const { t } = useTranslation();
   const tone = m.verdict === 'room' ? 'chip--normal' : m.verdict === 'crowded' ? 'chip--caution' : 'chip--planned';
   return <span className={`chip ${tone}`}>{t(`seatMarket.verdict.${m.verdict}`)}</span>;
+}
+
+const BASIS_TONE: Record<SeatBasis, string> = { measured: 'official', passengers: 'wikipedia', estimate: 'modelled' };
+
+/** How sure the travellers and seats of a route are. */
+export function BasisTag({ basis }: { basis: SeatBasis }) {
+  const { t } = useTranslation();
+  return (
+    <span className={`srctag srctag--${BASIS_TONE[basis]}`} title={t(`seatMarket.basisHint.${basis}`)}>
+      {t(`seatMarket.basis.${basis}`)}
+    </span>
+  );
 }
 
 export function SeatMarketBar({ m, world, compact }: { m: SeatMarket; world: EngineWorld; compact?: boolean }) {
@@ -47,6 +59,7 @@ export function SeatMarketBar({ m, world, compact }: { m: SeatMarket; world: Eng
         <span className="field__label">
           <RichText text={`[[seatMarket|${t('seatMarket.title')}]]`} />
         </span>
+        <BasisTag basis={m.basis} />
         <VerdictChip m={m} />
       </div>
       <div className="seatmarket__row">
@@ -116,7 +129,7 @@ export function SeatMarketBar({ m, world, compact }: { m: SeatMarket; world: Eng
         </p>
       )}
       <p className="small">{t(`seatMarket.meaning.${m.verdict}`)}</p>
-      {!compact && <p className="small muted">{t('seatMarket.note')}</p>}
+      {!compact && <p className="small muted">{t(`seatMarket.basisHint.${m.basis}`)} {t('seatMarket.note')}</p>}
     </div>
   );
 }

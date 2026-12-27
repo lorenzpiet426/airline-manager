@@ -6238,7 +6238,7 @@
       },
       "markets": {
         "what": "Nachfrage und Sitze für jedes Ziel ab deinem Drehkreuz oder einer Basis, egal wer heute dorthin fliegt.",
-        "read": "Zwei Balken je Zeile: oben die Reisenden (grün), unten die angebotenen Sitze (grau). Tippe auf eine Zeile, um zu sehen, welche Airline wie viele Sitze anbietet. Die Prozentzahl sagt, wie voll ein neuer täglicher Flug von dir wäre.",
+        "read": "Zwei Balken je Zeile: oben die Reisenden (grün), unten die angebotenen Sitze (grau). Tippe auf eine Zeile, um zu sehen, welche Airline wie viele Sitze anbietet. Die Prozentzahl sagt, wie voll ein neuer täglicher Flug von dir wäre. Das kleine Etikett sagt, wie sicher die Zahlen sind: echte Daten, echte Passagiere (Sitze berechnet) oder eine Schätzung.",
         "good": "Ein grüner Balken, der länger ist als der graue, und mindestens 60 % für einen neuen Flug.",
         "next": "Öffne aus der Zeile den Streckenplaner und prüfe dort das Ergebnis: Auch ein volles Flugzeug kann bei niedrigen Preisen Verlust machen."
       }
@@ -8907,8 +8907,18 @@
       "balanced": "Sitze und Reisende passen etwa zusammen. Neue Flüge nehmen den anderen Passagiere weg.",
       "crowded": "Die Airlines bieten mehr Sitze an, als gebraucht werden. Viele bleiben leer; neue Flüge sind hier schwer zu füllen."
     },
-    "note": "Vom Spiel geschätzt (auch die Flugzeuge der Konkurrenz). Preise, Zeiten und Komfort entscheiden, wer die Passagiere bekommt.",
-    "nearby": "zusätzlich: näher an einem anderen Flughafen, kommen vielleicht"
+    "note": "Deine eigenen Sitze sind genau. Preise, Zeiten und Komfort entscheiden, wer die Passagiere bekommt.",
+    "nearby": "zusätzlich: näher an einem anderen Flughafen, kommen vielleicht",
+    "basis": {
+      "measured": "Echte Daten",
+      "passengers": "Echte Passagiere",
+      "estimate": "Schätzung"
+    },
+    "basisHint": {
+      "measured": "Grundlage sind amtliche Statistiken: gezählte Passagiere und Sitze auf dieser Strecke. Wie sich die Sitze auf die Airlines verteilen, ist geschätzt.",
+      "passengers": "Grundlage sind echte Passagierzahlen dieser Strecke. Die Sitze sind daraus berechnet, deshalb kann „zu wenige Sitze“ oder „zu viele Sitze“ etwas danebenliegen.",
+      "estimate": "Für diese Strecke wird keine echte Zählung verwendet: Die Reisenden sind aus Größe, Wohlstand und Entfernung der Städte geschätzt, die Sitze der anderen Airlines daraus. Nimm es als Hinweis."
+    }
   },
   "markets": {
     "title": "Märkte",
@@ -8941,6 +8951,7 @@
     "ownLoad": "Deine Flüge waren letzte Woche zu {{percent}} % voll.",
     "note": "Die Prozentzahl zeigt, wie voll ein neuer täglicher Flug von dir wäre; auf deinen Strecken deine Auslastung der letzten Woche. Umsteiger an deinem Drehkreuz kommen dazu. „Einen Blick wert“ heißt mindestens 60 % voll; voll ist noch nicht profitabel, prüfe also das Ergebnis im Streckenplaner.",
     "closed": "Keine Erlaubnis",
-    "closedNote": "Du darfst diese Strecke im Moment nicht fliegen (Verkehrsrechte oder ein Flugverbot)."
+    "closedNote": "Du darfst diese Strecke im Moment nicht fliegen (Verkehrsrechte oder ein Flugverbot).",
+    "basisTitle": "Wie sicher sind diese Zahlen?"
   }
 }

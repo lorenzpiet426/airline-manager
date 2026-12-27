@@ -4,6 +4,8 @@ import airportsJson from '../data/generated/airports.json';
 import countriesJson from '../data/generated/countries.json';
 import airlinesJson from '../data/generated/airlines.json';
 import networksJson from '../data/generated/networks.json';
+import btsJson from '../data/generated/routes-bts.json';
+import busiestJson from '../data/generated/routes-busiest.json';
 import detailsJson from '../data/generated/airline-details.json';
 import registersJson from '../data/generated/registers.json';
 import eurostatJson from '../data/generated/routes-eurostat.json';
@@ -66,6 +68,18 @@ describe('travellers and seats', () => {
     expect(room.length).toBeGreaterThan(3);
     expect(rest.length).toBeGreaterThan(3);
     expect(mean(room)).toBeGreaterThan(mean(rest) + 0.05);
+  });
+
+  it('says how sure the numbers are', { timeout: slow(60_000) }, () => {
+    const all = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never, eurostatJson, undefined, btsJson as never, undefined, busiestJson as never);
+    const w = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, all);
+    const { state, id } = game();
+    const basis = (a: string, b: string, at = state.time) => seatMarket(state, w, id, w.airportById.get(a)!, w.airportById.get(b)!, { at }).basis;
+    expect(basis('LOWW', 'LFPG')).toBe('measured'); // Eurostat
+    expect(basis('YMML', 'YSSY')).toBe('passengers'); // counted by the airports
+    expect(basis('KJFK', 'KLAX')).toBe('passengers'); // US tickets
+    expect(basis('OEJN', 'OERK')).toBe('estimate');
+    expect(basis('LOWW', 'LFPG', simTime(1990, 5, 4))).toBe('estimate');
   });
 
   it('verdicts and the trial aircraft', () => {
