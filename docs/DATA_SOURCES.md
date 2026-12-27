@@ -3567,3 +3567,12 @@ which is only a draft and not in the game. Growth deals count as ordinary busine
 
 All numbers (rebates 1–16 %, rounds, chances) are modelled: real contracts are confidential. Example, Austrian at Vienna in January 2029: 11.9 m
 passengers a year (both ways), about € 121 m in charges; first offer 3.9 % for 8 % growth a year over three years, worth € 5 m if the growth comes.
+
+## Wage talks as a package (2026-12-27)
+Facts behind the parts of an offer, no text copied: Lufthansa's pilots in 2017 (15 % lower cockpit costs, 10.3 % in steps, a one-off payment of up to 1.8 monthly
+salaries, at least 325 aircraft until 2022; [Lufthansa Group](https://newsroom.lufthansagroup.com/en/lufthansa-and-vereinigung-cockpit-sign-long-term-collective-labor-agreements/)) and in 2023 (ten free days a
+month, peace until the end of 2026; [Lufthansa Group](https://newsroom.lufthansagroup.com/en/lufthansa-group-and-vereinigung-cockpit-conclude-long-term-collective-agreement/)); Delta's pilots in 2023 (34 % over
+four years, a lump sum, profit sharing; [Fortune](https://fortune.com/2023/03/01/delta-airlines-pilots-new-contract-pay-increase-34-percent/)).
+
+What the parts are worth to the members and their sizes (`PAY_TALKS`) are modelled. Example, Austrian's pilots in February 2029: demand 4 % a year at 2.5 % inflation, a one-off payment of 3 % of a year's
+pay (€ 4.7 m) counts as 0.8 % a year, a promise to keep 80 of 88 aircraft as 0.8 %, more free days as 1.7 %.

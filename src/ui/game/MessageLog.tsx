@@ -1,3 +1,4 @@
+import { useTermsText } from '../fleet/WageTalks';
 import { Fragment } from 'react';
 import { routineGroup, type RoutineGroup } from '../../data/messages';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { useSettings } from '../../settings/settings';
 export function MessageLog({ messages, world, limit = 30, tags, grouped }: { messages: GameMessage[]; world: World | null; limit?: number; tags?: Record<string, string>; /** Routine reports together, one line a week (2026-12-24). */ grouped?: boolean }) {
   const { t } = useTranslation();
   const { language } = useSettings();
+  const terms = useTermsText();
   const single = grouped ? messages.filter((m) => !routineGroup(m)) : messages;
   const shown = single.slice(-limit).reverse();
   if (!shown.length && !(grouped && messages.length)) return <p className="muted">{t('ops.noMessages')}</p>;
@@ -113,6 +115,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         const pct = (v: unknown) => (v === undefined ? '' : `${formatNumber(language, Number(v), 1)} %`);
         const day = (v: unknown) => (v === undefined ? '' : formatGameDate(language, toDate(Number(v)), false));
         const kind = m.kind === 'strikeAnnounced' && Number(p.warning) ? 'warningStrikeAnnounced' : m.kind === 'mediationRejected' ? `mediationRejected_${p.by}` : m.kind;
+        const extra = m.kind === 'unionAnswer' ? (p.hint ? ` ${language === 'de' ? '„' : '“'}${t(`pay.hint.${p.hint}`)}${language === 'de' ? '“' : '”'}` : '') : m.kind === 'agreementSigned' || m.kind === 'hrOffer' || m.kind === 'mediationProposal' ? terms(p) : '';
         return t(`msg.${kind}`, {
           union: unionName(t, String(p.country), p.group as UnionGroup),
           group: t(`unions.group.${p.group}`),
@@ -124,8 +127,12 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
           until: day(p.until),
           from: day(p.from),
           count: Number(p.days ?? 0),
-        });
+        }) + extra;
       }
+      case 'staffBonus':
+        return t('msg.staffBonus', { union: unionName(t, String(p.country), p.group as UnionGroup), group: t(`unions.group.${p.group}`), share: formatNumber(language, Number(p.share), 1), amount: money(p) });
+      case 'guaranteeBroken':
+        return t('msg.guaranteeBroken', { union: unionName(t, String(p.country), p.group as UnionGroup), group: t(`unions.group.${p.group}`), now: p.now, count: Number(p.promised) });
       case 'managerHired':
       case 'managerLeft':
         return t(`msg.${m.kind}`, { name: p.name, deptName: t(`mgmt.dept.${p.dept}`) });

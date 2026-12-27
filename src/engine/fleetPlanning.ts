@@ -7,6 +7,7 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { guaranteeHolds } from './payTalks';
 import { leaning, leant } from './directions';
 import { LEAN } from '../data/directions';
 import { climateOf } from './climate';
@@ -482,6 +483,8 @@ export function retireReview(state: GameState, world: EngineWorld, airline: Airl
     const fleet = workers(state, airline, category);
     if (fleet.some((a) => !pairsOfAircraft(state, a.id).length)) continue;
     const old = fleet
+      // Not below the fleet promised to a union (2026-12-27).
+      .filter((a) => !guaranteeHolds(state, world, airline, a.id))
       .filter((a) => a.owned && !a.winter && !((a.maint?.inCheck?.until ?? 0) > state.time) && !((a.refitUntil ?? 0) > state.time) && !Object.values(state.aircraft).some((x) => x.plan?.replaces === a.id))
       .filter((a) => !(state.time - (mg.reviewed[`${KEEP}${a.id}`] ?? -Infinity) < KEEP_DAYS * DAY))
       .sort((x, y) => x.builtYear - y.builtYear || aircraftHours(state, x.id) - aircraftHours(state, y.id))

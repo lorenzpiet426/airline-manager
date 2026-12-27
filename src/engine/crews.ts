@@ -66,6 +66,7 @@ import type { Aircraft, Airline, AirlineCrew, CrewBatch, CrewRole, FlightPair, G
 import { MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { dayCount, hasDay } from './timetable';
 import { agreementKey, groupMood, groupPay } from './unions';
+import { rosterHours } from './payTalks';
 import { recruitingFactor } from './managers';
 import { crisisCrewSaving, crisisFreeze } from './crisis';
 import type { EngineWorld } from './world';
@@ -273,10 +274,10 @@ export function crewNeeds(state: GameState, airlineId: string, world: EngineWorl
     const [station, family] = key.split('|') as [string, string];
     const n = needs.get(station) ?? needs.set(station, { pilots: new Map(), cabin: 0 }).get(station)!;
     // More block hours a year per crew member at low-cost airlines (business model, Phase 11.2).
-    const perYear = (h.long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * crewHoursFactor(airline);
+    const perYear = (h.long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * crewHoursFactor(airline) * rosterHours(world, airline, station, 'pilots');
     const crew = (weekly: number, yearly: number) => Math.ceil(((weekly * 52) / yearly) * (1 + reserveOf(airline)));
     n.pilots.set(family, { captains: crew(h.capt, perYear), firstOfficers: crew(h.fo, perYear), long: h.long });
-    n.cabin += (h.cabin * 52) / (CABIN_HOURS_YEAR * crewHoursFactor(airline));
+    n.cabin += (h.cabin * 52) / (CABIN_HOURS_YEAR * crewHoursFactor(airline) * rosterHours(world, airline, station, 'cabin'));
   }
   for (const n of needs.values()) n.cabin = Math.ceil(n.cabin * (1 + reserveOf(airline)));
   return needs;
@@ -409,17 +410,18 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
   const long = type.category === 'widebody';
   const p = pilotsPerFlight(blockMin);
   const captains = Math.floor(p / 2);
-  const hours = crewHoursFactor(airline);
+  const hours = crewHoursFactor(airline) * rosterHours(world, airline, station, 'pilots');
+  const cabinHours = crewHoursFactor(airline) * rosterHours(world, airline, station, 'cabin');
   const reserve = 1 + reserveOf(airline);
   const care = careOf(airline, null, blockMin > 330);
   const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
   const wages = wageFactor(world, country);
   const pilotYear = captains * yearlyPayUsd('captain', long) + (p - captains) * yearlyPayUsd('firstOfficer', long);
   const pilots = ((pilotYear * groupPay(world, airline, station, 'pilots')) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * reserve;
-  const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin, care) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * hours)) * reserve;
+  const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin, care) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * cabinHours)) * reserve;
   // Training of new pilots (paid weeks and the rating) and cabin crew, per block hour over three years of flying.
   const pilotTraining = hiring ? ((p * reserve) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * (((pilotYear / p) * (HIRE_WEEKS + TYPE_RATING_WEEKS)) / 52 + TYPE_RATING_USD) / TRAINING_YEARS : 0;
-  const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin, care) * reserve) / (CABIN_HOURS_YEAR * hours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
+  const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin, care) * reserve) / (CABIN_HOURS_YEAR * cabinHours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
   return (pilots + cabinCrew + pilotTraining + cabinTraining) * wages;
 }
 
@@ -427,10 +429,27 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
 export function cabinYearUsd(world: EngineWorld, airline: Airline): number {
   return yearlyPayUsd('cabin', false) * groupPay(world, airline, airline.hubId, 'cabin') * wageFactor(world, world.airportById.get(airline.hubId)?.country ?? 'AT');
 }
-export const cabinHourUsd = (world: EngineWorld, airline: Airline): number => (cabinYearUsd(world, airline) * (1 + reserveOf(airline))) / (CABIN_HOURS_YEAR * crewHoursFactor(airline));
+export const cabinHourUsd = (world: EngineWorld, airline: Airline): number => (cabinYearUsd(world, airline) * (1 + reserveOf(airline))) / (CABIN_HOURS_YEAR * crewHoursFactor(airline) * rosterHours(world, airline, airline.hubId, 'cabin'));
 /** Cabin crew the timetable needs at all stations, with or without the extra ones for the service. */
 export const cabinNeeded = (state: GameState, world: EngineWorld, airlineId: string, extras: boolean): number =>
   [...crewNeeds(state, airlineId, world, false, false, undefined, extras).values()].reduce((n, x) => n + x.cabin, 0);
+
+/** A year's pay of the airline's own pilots or cabin crew in a country (USD at 2025 prices). */
+export function groupPayYearUsd(state: GameState, world: EngineWorld, airline: Airline, country: string, group: 'pilots' | 'cabin'): number {
+  let yearly = 0;
+  for (const [station, s] of Object.entries(airline.crew?.stations ?? {})) {
+    if (world.airportById.get(station)?.country !== country) continue;
+    let own = 0;
+    if (group === 'cabin') own = s.cabin * yearlyPayUsd('cabin', false);
+    else
+      for (const [family, p] of Object.entries(s.pilots)) {
+        const long = familyIsLong(state, airline.id, family);
+        own += p.captains * yearlyPayUsd('captain', long) + p.firstOfficers * yearlyPayUsd('firstOfficer', long);
+      }
+    yearly += own * groupPay(world, airline, station, group);
+  }
+  return yearly * wageFactor(world, country);
+}
 
 /** Salaries of all crews per day (USD; × the cost level of the year by the caller), incl. those still in training. */
 export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: Airline): number {

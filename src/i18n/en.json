@@ -280,7 +280,7 @@
     "crewCancellations_one": "Yesterday {{count}} flight was cancelled for want of crew: passengers get care and, under EU 261, compensation.",
     "crewCancellations_other": "Yesterday {{count}} flights were cancelled for want of crew: passengers get care and, under EU 261, compensation.",
     "talksOpened": "Wage talks: {{union}} ({{group}}, {{country}}) asks for {{demand}} a year. The agreement ends on {{until}}; until then there are no strikes.",
-    "unionAnswer": "{{union}} ({{group}}) rejected {{offer}} a year and now asks for {{demand}}.",
+    "unionAnswer": "{{union}} ({{group}}) counts your offer as {{offer}} a year, turns it down and now asks for {{demand}}.",
     "agreementSigned": "New agreement with {{union}} ({{group}}, {{country}}): {{raise}} a year, running until {{until}}. No strikes until then.",
     "hrOffer": "Your HR department offered {{union}} ({{group}}) {{offer}} a year.",
     "strikeAnnounced_one": "{{union}} has called a strike of the {{group}} in {{country}} on {{from}} ({{count}} day). Expect most flights from there to be cancelled.",
@@ -571,7 +571,10 @@
     "growthMissed": "{{airport}} pays no growth rebate: {{pax}} passengers, no more than before the deal ({{target}} promised).",
     "growthDropped": "{{airport}} ends the growth deal: only {{pax}} passengers instead of {{target}}.",
     "growthEnded": "The growth deal with {{airport}} has run its full term. You can ask for a new one.",
-    "growthExpired": "{{airport}}’s offer for a growth deal has run out."
+    "growthExpired": "{{airport}}’s offer for a growth deal has run out.",
+    "staffBonus": "Profit bonus for the {{group}} ({{union}}): {{share}} % of a year’s pay, {{amount}}.",
+    "guaranteeBroken_one": "{{union}} ({{group}}): you promised to keep {{count}} aircraft and have {{now}}. The union ends the agreement early and opens new talks.",
+    "guaranteeBroken_other": "{{union}} ({{group}}): you promised to keep {{count}} aircraft and have {{now}}. The union ends the agreement early and opens new talks."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1335,7 +1338,8 @@
       "alliance": "Alliance fee",
       "business": "Business model change",
       "airportRebate": "Growth rebate from an airport",
-      "incentivePayback": "Airport deal paid back"
+      "incentivePayback": "Airport deal paid back",
+      "staffBonus": "Profit bonus and one-off payments to crews"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -1812,7 +1816,7 @@
   },
   "unions": {
     "title": "Unions and wage agreements",
-    "intro": "Your pilots and cabin crew in each country have a collective agreement with their union. It sets their pay and forbids strikes while it runs (usually two years). A few weeks before it ends, the union asks for a raise (inflation, your profits, the job market). You answer with offers every two weeks. Once the old agreement has ended, a union that is still far apart may strike. How often, and with how much notice, depends on the country. Mediation brings a compromise. If you don't answer, your HR department negotiates (when automatic crew planning is on).",
+    "intro": "Your pilots and cabin crew in each country have a collective agreement with their union. It sets their pay and forbids strikes while it runs (usually two years). A few weeks before it ends, the union asks for a raise (inflation, your profits, the job market). You answer with offers every two weeks. Once the old agreement has ended, a union that is still far apart may strike. How often, and with how much notice, depends on the country. Mediation brings a compromise. If you don't answer, your HR department negotiates (when automatic crew planning is on). Besides the raise you can offer a one-off payment, more free days, a promise to keep the fleet or a profit bonus, and find out what the members want most.",
     "generic": {
       "pilots": "Pilots' union",
       "cabin": "Cabin crew union"
@@ -1851,7 +1855,7 @@
     "demand": "Union demand",
     "perYear": "{{value}} a year",
     "inflation": "Inflation last year",
-    "yourOffer": "Your best offer",
+    "yourOffer": "They count your best offer as",
     "round": "Round",
     "proposal": "The mediator proposes {{value}} a year. Answer by {{date}}; the union's members then vote.",
     "acceptProposal": "Accept the proposal",
@@ -1862,7 +1866,7 @@
     "makeOffer": "Make offer",
     "acceptDemand": "Accept {{value}}",
     "callMediation": "Call a mediator",
-    "talksNote": "A raise equal to inflation keeps pay where it is; more raises it above the market (crews stay and hiring is easier), less lets it fall behind. Offering less than before angers the crews."
+    "talksNote": "What you offer besides the raise can cost less than it is worth to them: a promise to keep the fleet is free as long as you keep it, a one-off payment doesn’t raise pay for good. Pay below inflation falls behind the market: crews leave more often. Offering less than before angers them."
   },
   "mgmt": {
     "title": "Management",
@@ -9342,6 +9346,63 @@
       "small": "A smaller airport that needs airlines",
       "tight": "The airport is busy already",
       "slump": "Travel is weak: airports fight for airlines"
+    }
+  },
+  "pay": {
+    "title": "Your offer, round {{round}}",
+    "years": "Agreement for",
+    "yearsValue_one": "{{count}} year",
+    "yearsValue_other": "{{count}} years",
+    "none": "none",
+    "oneOff": "One-off payment",
+    "oneOffValue": "{{pct}} % of a year’s pay ({{amount}})",
+    "roster": "Rosters",
+    "rosterSame": "as now",
+    "rosterBetter": "more free days (3 % fewer hours)",
+    "rosterFlexible": "more flexible (3 % more hours)",
+    "guarantee_one": "Promise to keep at least {{count}} aircraft in the country (now {{now}})",
+    "guarantee_other": "Promise to keep at least {{count}} aircraft in the country (now {{now}})",
+    "bonus": "Profit bonus every February (last year’s profit would give {{pct}} of a year’s pay)",
+    "worth": "worth {{value}} a year to them",
+    "worthOthers": "To them, a one-off payment of {{pct}} % is worth {{oneOff}} a year, more free days {{roster}} a year.",
+    "cost": "Costs about {{total}} more a year on average (keeping up with inflation of {{pct}} alone: {{inflation}}).",
+    "costRoster": "Of that {{amount}} for the extra crews you need.",
+    "saveRoster": "The rosters save {{amount}}.",
+    "read": {
+      "sign": "{{name}}: “They will count this as {{value}} a year. I think they’ll sign.”",
+      "close": "{{name}}: “They will count this as {{value}} a year. We’re close, but not there yet.”",
+      "far": "{{name}}: “They will count this as {{value}} a year. That won’t be enough.”"
+    },
+    "noHead": "Without a head of HR nobody can tell how the union will take it.",
+    "wants": {
+      "pay": "{{name}}: “For them it’s mostly about money.”",
+      "time": "{{name}}: “They want more time off above all.”",
+      "security": "{{name}}: “They worry about their jobs above all.”"
+    },
+    "hint": {
+      "oneOff": "Our members need money now: think about a one-off payment.",
+      "roster": "Our members are tired: we need more free days.",
+      "guarantee": "Our members want to know their jobs are safe.",
+      "bonus": "When the airline earns money, our members should get a share."
+    },
+    "offerWas": "for a {{raise}} raise.",
+    "agreed": "Also agreed",
+    "nowBetter": "better rosters ({{pct}} % fewer hours)",
+    "nowFlexible": "flexible rosters ({{pct}} % more hours)",
+    "nowGuarantee_one": "at least {{count}} aircraft here (now {{now}})",
+    "nowGuarantee_other": "at least {{count}} aircraft here (now {{now}})",
+    "nowBonus": "profit bonus every February",
+    "with": {
+      "start": "With it: {{list}}.",
+      "years_one": "an agreement for {{count}} year",
+      "years_other": "an agreement for {{count}} years",
+      "oneOff": "a one-off payment of {{pct}} % of a year’s pay",
+      "rosterBetter": "more free days",
+      "rosterFlexible": "more flexible rosters",
+      "guarantee": "a promise to keep the fleet",
+      "guaranteeCount_one": "at least {{count}} aircraft in the country",
+      "guaranteeCount_other": "at least {{count}} aircraft in the country",
+      "bonus": "a profit bonus"
     }
   }
 }

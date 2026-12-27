@@ -4939,3 +4939,6 @@ button.short-row__line:hover {
 .talk .button { justify-self: start; }
 .panel .deal__offer + .deal__offer, .panel .deal__offer + .button, .panel .deal__offer + .deal__start { margin-top: 12px; }
 .deal__offer .hn__track { flex: none; }
+.notice > .deal__ask { display: grid; gap: 8px; margin: 10px 0; }
+.notice > .deal__ask p { margin: 0; }
+.notice > .deal__ask .button { justify-self: start; }

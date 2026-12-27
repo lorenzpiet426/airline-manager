@@ -28,6 +28,7 @@ import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt'
 import { askIncentive, eagerness } from './incentives';
 import { growthIdea } from './airportTalks';
 import { isYoung } from './agenda';
+import { guaranteeHolds } from './payTalks';
 import { unit } from './hash';
 import { climateOf } from './climate';
 import { applyDesignation, bilateralView, designatingSides, legRights } from './trafficRights';
@@ -1936,6 +1937,8 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
     // Standing idle for six weeks: give a leased aircraft back early, sell an owned one.
     const since = mg.idleSince[a.id];
     if (since === undefined || state.time - since < 6 * WEEK) continue;
+    // Kept while a union was promised the fleet (2026-12-27).
+    if (guaranteeHolds(state, world, airline, a.id)) continue;
     let truth: number;
     let command: Command;
     if (a.lease) {

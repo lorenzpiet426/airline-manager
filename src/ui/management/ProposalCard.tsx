@@ -1,5 +1,6 @@
 // A manager's proposal as the player sees it (2026-12-23, out of ManagementScreen.tsx): the text, the options with their
 // decision memos, the other heads' views and the buttons to decide. Used by the inbox and the to-do list on Ops.
+import { useTermsText } from '../fleet/WageTalks';
 import { dealProblem, requestFromProposal } from '../../engine/deals';
 import { getAircraftType } from '../../data/aircraft';
 import { hrefFor } from '../navigation';
@@ -30,6 +31,7 @@ export function useMoney(game: GameState, airline: Airline) {
 
 /** A proposal or decision in words. */
 export function useProposalText() {
+  const terms = useTermsText();
   const { t } = useTranslation();
   const { language } = useSettings();
   return (p: Proposal, fmt: (usd: number) => string) => {
@@ -40,7 +42,7 @@ export function useProposalText() {
         group: t(`unions.group.${q.group}`),
         offer: `${formatNumber(language, Number(q.offer), 1)} %`,
         demand: `${formatNumber(language, Number(q.demand), 1)} %`,
-      });
+      }) + terms(q);
     }
     if (p.kind === 'acquire') {
       const text = [

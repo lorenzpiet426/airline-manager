@@ -96,7 +96,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
       </Panel>
       <DutyPanel game={game} world={world} airline={airline} familyName={familyName} />
       <SeasonalCrewPanel game={game} world={world} airline={airline} />
-      <UnionsPanel game={game} airline={airline} />
+      <UnionsPanel game={game} world={world} airline={airline} />
       {stationsOf(airline).map((station) => (
         <StationPanel
           key={station}

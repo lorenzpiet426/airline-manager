@@ -89,6 +89,47 @@ export const AGREEMENT_YEARS = 2;
 export const TALKS_WEEKS_BEFORE = 10;
 export const ROUND_WEEKS = 2;
 export const MEDIATION_WEEKS = 3;
+/**
+ * What else an offer can hold (2026-12-27), modelled after real agreements: Lufthansa's pilots got a one-off payment and a
+ * promised fleet of 325 aircraft for more productive working in 2017, and ten free days a month in 2023; Delta's pilots
+ * share the airline's profit and got a lump sum in 2023. Sizes and what they are worth to the members are modelled.
+ */
+export const PAY_TALKS = {
+  /** How long the agreement can run (years); each year beyond the usual two costs the union certainty about prices. */
+  years: [2, 3, 4],
+  usualYears: 2,
+  yearCost: 0.002,
+  /** A raise below this share of inflation makes the members count everything else for less. */
+  keepReal: 0.7,
+  /** How far the union comes down after a rejected offer, of the way to what it would sign (for a serious offer). */
+  concession: 0.4,
+  /** One-off payment on signing, as a share of a year's pay; members count it a little less than a lasting raise. */
+  oneOffs: [0.03, 0.06],
+  oneOffWorth: 0.8,
+  /** Better rosters (more free days) cost this share of the hours a crew member flies a year; flexible ones bring it. */
+  rosterHours: 0.03,
+  rosterMax: 2,
+  flexibleCost: 1.15,
+  /** The promised fleet (share of today's aircraft in the country) and its worth as a yearly raise. */
+  guaranteeShare: 0.9,
+  guaranteeWorth: 0.006,
+  brokenMood: 0.4,
+  brokenWeeks: 10,
+  /** Profit bonus each February: share of a year's pay per point of margin, at most; hoped for without profits. */
+  bonusPerMargin: 0.5,
+  bonusMax: 0.1,
+  bonusHope: 0.008,
+  bonusWorth: 0.8,
+  /** What moves the members: the union's own leaning (±), pay behind the market, a rich or loss-making airline, … */
+  wants: { own: 0.35, behind: 0.2, rich: 0.15, pilotsTime: 0.1, roster: 0.25, losses: 0.35, crisis: 0.2 },
+  /** Heads of HR from this many stars put packages together, when a part is worth clearly more than it costs. */
+  headSkill: 3,
+  headTime: 1.15,
+  headFlexible: 0.75,
+  headSecurity: 1.05,
+  headPay: 1.2,
+} as const;
+
 /** Share of crew members who stop working in a strike (pilots nearly all; warning strikes last a few hours). */
 export const STRIKE_PARTICIPATION: Readonly<Record<UnionGroup, number>> = { pilots: 0.9, cabin: 0.75 };
 export const WARNING_SHARE = 0.4;

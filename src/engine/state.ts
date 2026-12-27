@@ -1007,7 +1007,13 @@ export interface Agreement {
   /** Pay level agreed, relative to the market (1 = market pay). */
   pay: number;
   /** The agreed raise for the second year, applied on `at`. */
-  step?: { at: SimTime; factor: number };
+  step?: { at: SimTime; factor: number; left?: number };
+  /** Rosters agreed over the years (2026-12-27): + better (fewer hours), − more flexible. */
+  roster?: number;
+  /** Aircraft in the country promised until the agreement ends. */
+  guarantee?: number;
+  /** A yearly bonus from the airline's profit. */
+  bonus?: true;
   /** Runs until (peace obligation until then). */
   until: SimTime;
   /** The crews' mood: −1 angry … 0 neutral … +1 content. */
@@ -1017,6 +1023,19 @@ export interface Agreement {
   strikes: Strike[];
 }
 
+/** An offer to a union (2026-12-27): the yearly raise and what comes with it. */
+export interface WageTerms {
+  raise: number;
+  /** Years the agreement runs (2 if absent). */
+  years?: number;
+  /** One-off payment on signing (share of a year's pay). */
+  oneOff?: number;
+  /** +1 better rosters, −1 more flexible ones. */
+  roster?: number;
+  /** The fleet in the country is kept (at least 90 %). */
+  guarantee?: boolean;
+  bonus?: boolean;
+}
 export interface WageTalks {
   opened: SimTime;
   round: number;
@@ -1025,8 +1044,11 @@ export interface WageTalks {
   floor: number;
   /** Inflation the talks start from. */
   inflation: number;
-  /** The airline's best offer so far. */
+  /** The airline's best offer so far, as the union counts it (a yearly raise), and what it held. */
   offer?: number;
+  terms?: WageTerms;
+  /** What the union says would move it. */
+  hint?: 'oneOff' | 'roster' | 'guarantee' | 'bonus';
   /** Strikes and warning strikes called in these talks. */
   actions?: number;
   /** When the next offer can be made. */
@@ -1989,7 +2011,7 @@ export interface GameMessage {
   kind:
     | 'planGoalReached' | 'planEnded'
     | 'dealOffers' | 'dealAnswers' | 'dealFinal' | 'dealExpired'
-    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
+    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'staffBonus' | 'guaranteeBroken' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
     | 'rivalsCut' | 'rivalsBack' | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt' | 'aiCourt' | 'aiCourtOut' | 'aiRescued' | 'stakeDiluted'
@@ -2039,6 +2061,7 @@ export type LedgerKind =
   // Airport incentives paid back when a deal's route closes early (2026-12-13).
   | 'incentivePayback'
   | 'airportRebate'
+  | 'staffBonus'
   | 'hushkit'
   | 'tax'
   // Passenger-to-freighter conversions (Phase 11.5b).

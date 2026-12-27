@@ -91,7 +91,7 @@ import { buyAircraft, cancelOrder, disposeAircraft, exerciseOption, extendLease,
 import type { CabinStyle } from './cabins';
 import type { HangarSize } from '../data/maintenance';
 import { buildHangar, moveCheck, type MaintError } from './maintenance';
-import type { Livery, CabinClass, CabinLayout, ClassFares, Controller, GameState, Route, RouteSeason } from './state';
+import type { WageTerms, Livery, CabinClass, CabinLayout, ClassFares, Controller, GameState, Route, RouteSeason } from './state';
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
@@ -419,11 +419,12 @@ export interface SetStandby {
   payload: { station: string; family: string; count: number | null };
 }
 
-/** Wage talks (Phase 8.2): an offer (yearly raise), accepting the union's demand, mediation and its proposal. */
+const wageTerms = ({ raise, years, oneOff, roster, guarantee, bonus }: WageTerms): WageTerms => ({ raise, ...(years ? { years } : {}), ...(oneOff ? { oneOff } : {}), ...(roster ? { roster } : {}), ...(guarantee ? { guarantee: true } : {}), ...(bonus ? { bonus: true } : {}) });
+/** Wage talks (Phase 8.2): an offer (the raise and what comes with it), accepting the union's demand, mediation and its proposal. */
 export interface OfferWage {
   type: 'OfferWage';
   airlineId: string;
-  payload: { key: string; raise: number };
+  payload: { key: string } & WageTerms;
 }
 export interface AcceptDemand {
   type: 'AcceptDemand';
@@ -1883,12 +1884,12 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       const key = command.payload.key;
       const error =
         command.type === 'OfferWage'
-          ? offerWage(state, command.airlineId, key, command.payload.raise)
+          ? offerWage(state, world, command.airlineId, key, wageTerms(command.payload))
           : command.type === 'AcceptDemand'
-            ? acceptDemand(state, command.airlineId, key)
+            ? acceptDemand(state, world, command.airlineId, key)
             : command.type === 'CallMediation'
               ? callMediation(state, command.airlineId, key)
-              : answerProposal(state, command.airlineId, key, command.payload.accept);
+              : answerProposal(state, world, command.airlineId, key, command.payload.accept);
       return error ? fail(error) : { ok: true };
     }
     case 'OpenBase':

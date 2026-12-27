@@ -12,6 +12,7 @@ import { CLAIM_SHARE, careEur, EU261_COUNTRIES, eu261Eur } from '../data/mainten
 import { pilotMarket } from '../data/crews';
 import {
   AGREEMENT_YEARS,
+  PAY_TALKS,
   inflationBefore,
   MEDIATION_WEEKS,
   NO_STRIKE_PERIODS,
@@ -31,7 +32,8 @@ import { money } from './money';
 import { addExperience } from './reputation';
 import { random } from './rng';
 import { pairDepartureUtc, datedPairs } from './schedule';
-import { pnlCosts, type Agreement, type Airline, type FlightPair, type GameState, type Route } from './state';
+import type { Agreement, Airline, FlightPair, GameState, Route, WageTerms } from './state';
+import { applyTerms, headPackage, lastYearMargin, offerValue, termsInvalid, termsMonthly, unionHint } from './payTalks';
 import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { managerWageOffer, propose } from './managers';
 import { headAt } from './posts';
@@ -91,14 +93,6 @@ export function ensureLabour(state: GameState, world: EngineWorld, until?: Recor
 
 // ─── Talks ───────────────────────────────────────────────────────────────────────
 
-/** Result margin of the last 12 completed months (0 without history). */
-function lastYearMargin(state: GameState, airlineId: string): number {
-  const months = state.finance[airlineId]?.months.slice(-12) ?? [];
-  const revenue = months.reduce((n, m) => n + m.lines.revenue, 0);
-  const costs = months.reduce((n, m) => n + pnlCosts(m.lines), 0);
-  return revenue > 0 ? (revenue - costs) / revenue : 0;
-}
-
 /** What the union asks for (a yearly raise) and the least it would sign. */
 export function unionDemand(state: GameState, airline: Airline, a: Agreement): { demand: number; floor: number; inflation: number } {
   const year = yearOf(a.until);
@@ -121,50 +115,68 @@ function openTalks(state: GameState, airline: Airline, a: Agreement): void {
 
 export type UnionError = 'noTalks' | 'offerTooSoon' | 'offerInvalid' | 'noProposal' | 'mediationBusy';
 
-function sign(state: GameState, airline: Airline, a: Agreement, raise: number): void {
+/** An offer's parts as message or proposal fields (only those it holds). */
+export const termsParams = (o: WageTerms): Record<string, number> => ({
+  ...(o.years && o.years !== PAY_TALKS.usualYears ? { years: o.years } : {}),
+  ...(o.oneOff ? { oneOff: o.oneOff * 100 } : {}),
+  ...(o.roster ? { roster: o.roster } : {}),
+  ...(o.guarantee ? { guarantee: 1 } : {}),
+  ...(o.bonus ? { bonus: 1 } : {}),
+});
+
+function sign(state: GameState, world: EngineWorld, airline: Airline, a: Agreement, o: WageTerms): void {
+  const raise = o.raise;
+  const value = offerValue(state, airline, a, o);
+  const years = o.years ?? AGREEMENT_YEARS;
   const t = a.talks!;
   const factor = (1 + raise) / (1 + t.inflation);
   a.pay = round3(a.pay * factor);
   const start = Math.max(state.time, a.until);
-  a.step = { at: start + YEAR, factor };
-  a.until = start + AGREEMENT_YEARS * YEAR;
+  a.step = { at: start + YEAR, factor, ...(years > 2 ? { left: years - 2 } : {}) };
+  a.until = start + years * YEAR;
   const fair = (t.demand + t.floor) / 2;
-  a.mood = round3(clamp(a.mood + 0.1 + clamp((raise - fair) * 8, -0.3, 0.3), -1, 1));
+  a.mood = round3(clamp(a.mood + 0.1 + clamp((value - fair) * 8, -0.3, 0.3), -1, 1));
+  applyTerms(state, world, airline, a, o);
   a.talks = undefined;
   // Strikes not yet started are called off.
   a.strikes = a.strikes.filter((s) => s.from <= state.time);
-  postMessage(state, { airlineId: airline.id, kind: 'agreementSigned', level: 'info', params: { country: a.country, group: a.group, raise: raise * 100, until: a.until } });
+  postMessage(state, { airlineId: airline.id, kind: 'agreementSigned', level: 'info', params: { country: a.country, group: a.group, raise: raise * 100, until: a.until, ...termsParams(o), ...(a.guarantee ? { guarantee: a.guarantee } : {}) } });
 }
 
-/** An offer (a yearly raise). The union signs if it reaches what it will accept, else it answers with a lower demand. */
-export function offerWage(state: GameState, airlineId: string, key: string, raise: number, byHr = false): UnionError | null {
+/** An offer (a raise and what comes with it). The union counts it as a yearly raise and signs if it reaches what it will accept, else it answers with a lower demand. */
+export function offerWage(state: GameState, world: EngineWorld, airlineId: string, key: string, o: WageTerms, byHr = false): UnionError | null {
   const airline = state.airlines[airlineId]!;
   const a = airline.labour?.[key];
   const t = a?.talks;
   if (!a || !t) return 'noTalks';
-  if (!Number.isFinite(raise) || raise < 0 || raise > 0.25) return 'offerInvalid';
+  if (termsInvalid(a, o)) return 'offerInvalid';
   if (state.time < t.nextRound || t.mediationUntil !== undefined) return 'offerTooSoon';
-  if (byHr) postMessage(state, { airlineId, kind: 'hrOffer', level: 'info', params: { country: a.country, group: a.group, offer: raise * 100 } });
+  if (byHr) postMessage(state, { airlineId, kind: 'hrOffer', level: 'info', params: { country: a.country, group: a.group, offer: o.raise * 100, ...termsParams(o) } });
+  // What the union counts it as.
+  const raise = offerValue(state, airline, a, o);
   if (raise >= t.floor) {
-    sign(state, airline, a, raise);
+    sign(state, world, airline, a, o);
     return null;
   }
   const gap = (t.demand - raise) / Math.max(0.005, t.demand);
   // An offer below an earlier one, or far from the demand, angers the crews.
   a.mood = round3(clamp(a.mood - (raise < (t.offer ?? 0) ? 0.15 : gap > 0.6 ? 0.1 : 0.03), -1, 1));
-  t.demand = round3(Math.max(t.floor, t.demand - (t.demand - raise) * 0.25));
+  // The union moves towards what it would sign, further for a serious offer (2026-12-27: a very low one had moved it most).
+  t.demand = round3(Math.max(t.floor, t.demand - (t.demand - t.floor) * PAY_TALKS.concession * clamp(raise / Math.max(0.005, t.floor), 0, 1)));
+  if (raise >= (t.offer ?? 0)) t.terms = { ...o };
   t.offer = Math.max(t.offer ?? 0, raise);
+  t.hint = unionHint(state, airline, a, o) ?? undefined;
   t.round += 1;
   t.nextRound = state.time + ROUND_WEEKS * WEEK;
-  postMessage(state, { airlineId, kind: 'unionAnswer', level: 'caution', params: { country: a.country, group: a.group, offer: raise * 100, demand: t.demand * 100 } });
+  postMessage(state, { airlineId, kind: 'unionAnswer', level: 'caution', params: { country: a.country, group: a.group, offer: raise * 100, demand: t.demand * 100, ...(t.hint ? { hint: t.hint } : {}) } });
   return null;
 }
 
-export function acceptDemand(state: GameState, airlineId: string, key: string): UnionError | null {
+export function acceptDemand(state: GameState, world: EngineWorld, airlineId: string, key: string): UnionError | null {
   const airline = state.airlines[airlineId]!;
   const a = airline.labour?.[key];
   if (!a?.talks) return 'noTalks';
-  sign(state, airline, a, a.talks.demand);
+  sign(state, world, airline, a, { raise: a.talks.demand });
   return null;
 }
 
@@ -181,7 +193,7 @@ export function callMediation(state: GameState, airlineId: string, key: string):
 }
 
 /** Answering the mediator's proposal; if the airline accepts, the union's members vote (most proposals pass). */
-export function answerProposal(state: GameState, airlineId: string, key: string, accept: boolean): UnionError | null {
+export function answerProposal(state: GameState, world: EngineWorld, airlineId: string, key: string, accept: boolean): UnionError | null {
   const airline = state.airlines[airlineId]!;
   const a = airline.labour?.[key];
   const t = a?.talks;
@@ -189,12 +201,13 @@ export function answerProposal(state: GameState, airlineId: string, key: string,
   const proposal = t.proposal;
   t.mediationUntil = t.proposal = t.proposalUntil = undefined;
   if (accept && random(state) < 0.85) {
-    sign(state, airline, a, proposal);
+    sign(state, world, airline, a, { ...t.terms, raise: proposal });
     return null;
   }
-  if (accept) t.demand = round3((t.demand + proposal) / 2);
+  const worth = offerValue(state, airline, a, { ...t.terms, raise: proposal });
+  if (accept) t.demand = round3((t.demand + worth) / 2);
   else a.mood = round3(clamp(a.mood - 0.15, -1, 1));
-  t.offer = Math.max(t.offer ?? 0, accept ? proposal : t.offer ?? 0);
+  t.offer = Math.max(t.offer ?? 0, accept ? worth : t.offer ?? 0);
   t.nextRound = state.time;
   postMessage(state, { airlineId, kind: 'mediationRejected', level: 'caution', params: { country: a.country, group: a.group, by: accept ? 'union' : 'airline' } });
   return null;
@@ -292,10 +305,11 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
   const date = toDate(state.time);
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== 'human' || !airline.labour) continue;
+    if (date.getUTCDate() === 1) termsMonthly(state, world, airline);
     for (const [key, a] of Object.entries(airline.labour)) {
       if (a.step && a.step.at <= state.time) {
         a.pay = round3(a.pay * a.step.factor);
-        a.step = undefined;
+        a.step = a.step.left ? { at: a.step.at + YEAR, factor: a.step.factor, ...(a.step.left > 1 ? { left: a.step.left - 1 } : {}) } : undefined;
       }
       a.strikes = a.strikes.filter((s) => s.until > state.time - 2 * DAY);
       if (date.getUTCDate() === 1) a.mood = round3(Math.max(-1, Math.min(1, a.mood * 0.97 + leant(airline, 'hr', 0, { generous: LEAN.generousMood, firm: LEAN.firmMood }))));
@@ -305,12 +319,14 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
       }
       const t = a.talks;
       if (t.mediationUntil !== undefined && t.proposal === undefined && state.time >= t.mediationUntil) {
-        t.proposal = round3((t.demand + Math.max(t.offer ?? 0, t.inflation)) / 2);
+        // Halfway between the two sides; the parts of the best offer stay in, the raise makes up the rest.
+        const middle = (t.demand + Math.max(t.offer ?? 0, t.inflation)) / 2;
+        t.proposal = round3(Math.max(0, middle - (t.terms ? offerValue(state, airline, a, t.terms) - t.terms.raise : 0)));
         t.proposalUntil = state.time + WEEK;
-        postMessage(state, { airlineId: airline.id, kind: 'mediationProposal', level: 'caution', params: { country: a.country, group: a.group, proposal: t.proposal * 100 } });
+        postMessage(state, { airlineId: airline.id, kind: 'mediationProposal', level: 'caution', params: { country: a.country, group: a.group, proposal: t.proposal * 100, ...termsParams({ raise: 0, ...t.terms }) } });
       } else if (t.proposalUntil !== undefined && state.time >= t.proposalUntil) {
         // No answer: the HR department accepts it if it plans automatically, else the proposal lapses.
-        answerProposal(state, airline.id, key, !!airline.crew?.auto);
+        answerProposal(state, world, airline.id, key, !!airline.crew?.auto);
         if (!airline.labour[key]?.talks) continue;
       }
       // The player didn't make an offer for a week after one was possible: HR offers, starting low and moving up each round
@@ -324,22 +340,23 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
       if (head && t.mediationUntil === undefined && state.time >= t.nextRound + 2 * DAY) {
         const lean = leant(airline, 'hr', 0, { generous: LEAN.generousOffer, firm: LEAN.firmOffer });
         const offer = Math.max(0, Math.min(t.demand, Math.round((managerWageOffer(head, t, `${airline.id}|${key}|${t.round}|${t.opened}`) + lean) * 1000) / 1000));
+        const terms = headPackage(state, world, airline, a, head, offer);
         if (airline.mgmt!.delegation.hr === 'auto') {
-          offerWage(state, airline.id, key, offer, true);
+          offerWage(state, world, airline.id, key, terms, true);
           if (!a.talks) continue;
         } else {
           propose(state, world, airline, 'hr', {
             kind: 'wageOffer',
             target: `wage|${key}|${t.round}`,
-            params: { country: a.country, group: a.group, offer: offer * 100, demand: t.demand * 100 },
-            command: { type: 'OfferWage', airlineId: airline.id, payload: { key, raise: offer } },
+            params: { country: a.country, group: a.group, offer: terms.raise * 100, demand: t.demand * 100, ...termsParams(terms) },
+            command: { type: 'OfferWage', airlineId: airline.id, payload: { key, ...terms } },
             forecastUsd: null,
             actualUsd: null,
           });
         }
       } else if (!head && airline.crew?.auto && t.mediationUntil === undefined && state.time >= t.nextRound + WEEK) {
         const offer = round3(Math.min(t.demand, Math.max(t.inflation * 0.9 + (t.demand - t.inflation * 0.9) * (0.1 + 0.25 * t.round), t.offer ?? 0)));
-        offerWage(state, airline.id, key, offer, true);
+        offerWage(state, world, airline.id, key, { raise: offer }, true);
         if (!a.talks) continue;
       }
       if (date.getUTCDay() === 1) maybeStrike(state, airline, a);
