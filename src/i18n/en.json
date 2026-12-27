@@ -49,7 +49,8 @@
     "route": "Route",
     "plane": "Aircraft",
     "report": "Quarterly reports",
-    "markets": "Markets"
+    "markets": "Markets",
+    "plan": "Business plan"
   },
   "status": {
     "sim": "SIM",
@@ -551,7 +552,9 @@
     "uniformOrdered": "New uniform ordered. First day in it: {{date}}.",
     "uniformLaunched": "First day in the new uniform for {{people}} people.",
     "uniformTrouble": "The new uniform makes trouble: many of your {{people}} people get rashes or it doesn't fit. Part of it is made again, and the crews are angry.",
-    "loungeRebuild": "Your lounge at {{airport}} is being rebuilt and opens again on {{date}}."
+    "loungeRebuild": "Your lounge at {{airport}} is being rebuilt and opens again on {{date}}.",
+    "planGoalReached": "Business plan: goal reached – {{goal}}.",
+    "planEnded": "Your business plan has ended: {{met}} of {{count}} goals reached. Set the next one under Company → Business plan."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1007,7 +1010,11 @@
     "contractSigned": "The next catering contract is already signed.",
     "uniformRunning": "A new uniform is already on its way.",
     "loungeClosed": "This lounge isn't open yet.",
-    "dividedGermany": "Until German reunification (3 October 1990) only American, British and French airlines could fly to West Berlin, and there were no regular flights between the two German states."
+    "dividedGermany": "Until German reunification (3 October 1990) only American, British and French airlines could fly to West Berlin, and there were no regular flights between the two German states.",
+    "planGoals": "Choose one to three goals.",
+    "planTarget": "A target must be higher than today’s figure.",
+    "planYears": "A plan runs one to three years.",
+    "noPlan": "There is no plan running."
   },
   "fleet": {
     "title": "Fleet",
@@ -2751,7 +2758,11 @@
       "forecastLowered": "Profit warning",
       "forecastCautious": "Careful forecast",
       "forecastBold": "Bold forecast",
-      "ownerHelp": "Fresh money asked for in time"
+      "ownerHelp": "Fresh money asked for in time",
+      "planMet": "Business plan reached",
+      "planPartly": "Business plan partly reached",
+      "planMissed": "Business plan missed",
+      "planDropped": "Business plan dropped"
     },
     "members": "Supervisory board",
     "seat": {
@@ -3008,7 +3019,11 @@
       "outlookRaise_other": "Forecast {{year}}: finance advises raising it ({{count}} days left).",
       "crisis_market": "Travellers on our routes are at {{pct}} % of normal: look at the crisis figures.",
       "crisis_fuel": "Fuel is much dearer and the airline loses money: look at the crisis figures.",
-      "crisis_cash": "Half a year of losses and little cash left: look at the crisis figures."
+      "crisis_cash": "Half a year of losses and little cash left: look at the crisis figures.",
+      "planBehind_one": "{{count}} goal of your business plan is behind.",
+      "planBehind_other": "{{count}} goals of your business plan are behind.",
+      "planNone": "You have no business plan: where should the airline go?",
+      "planNext": "Your last business plan is over: what comes next?"
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5452,6 +5467,11 @@
           "title": "Quarterly reports",
           "what": "Each quarter and year against the one before, explained by your managers.",
           "check": "four times a year, when a new report is ready."
+        },
+        "plan": {
+          "title": "Business plan",
+          "what": "Your goals for the next one to three years, how far you are and what holds you back.",
+          "check": "once a month: goals behind plan say what stands in the way."
         }
       }
     },
@@ -6241,6 +6261,12 @@
         "read": "Two bars per line: travellers (green) above, seats on offer (grey) below. Tap a line to see which airline offers how many seats. The percentage says how full a new daily flight of yours would be. The small label says how sure the numbers are: real data, real passengers (seats worked out) or an estimate.",
         "good": "A green bar longer than the grey one, and 60 % or more for a new flight.",
         "next": "Open the route planner from the line and check the result there: a full plane can still lose money when fares are low."
+      },
+      "plan": {
+        "what": "Your own goals for the airline. Real airlines publish such plans too, for example a number of aircraft by a certain year.",
+        "read": "The cyan line is where you are, the magenta line the straight way to the target. Lines with “!” say what holds you back, with a link to it.",
+        "good": "On track or ahead. A goal marked “realistic” is what a well-run airline of your size manages.",
+        "next": "If a goal falls behind, work through its “!” lines from top to bottom, or change the plan."
       }
     }
   },
@@ -7259,7 +7285,8 @@
       "catering": "caterer food meals kitchen drinks menu chef",
       "look": "cabin look colours seat covers leather fabric light mood lighting",
       "crewsvc": "cabin crew service training uniform flight attendant hospitality designer",
-      "markets": "demand travellers passengers seats supply destinations opportunities where to fly"
+      "markets": "demand travellers passengers seats supply destinations opportunities where to fly",
+      "plan": "business plan strategy goals targets growth vision direction future"
     }
   },
   "report": {
@@ -8953,5 +8980,120 @@
     "closed": "No permission to fly",
     "closedNote": "You are not allowed to fly this route at the moment (traffic rights or a flight ban).",
     "basisTitle": "How sure are these numbers?"
+  },
+  "plan": {
+    "title": "Business plan",
+    "newTitle": "Make a business plan",
+    "changeTitle": "Change the business plan",
+    "intro": "Where should your airline be in a few years? Pick up to three goals. Your heads of network and fleet then work towards them, and each month you see whether you are on track and what holds you back.",
+    "until": "{{from}} to {{until}}",
+    "timeGone": "· {{percent}} % of the time is over",
+    "ofTarget": "of {{target}}",
+    "expected": "Magenta line: the way to the target. By now it should be {{expected}} (start: {{from}}).",
+    "trackLabel": "Now {{value}}, planned by now {{expected}}",
+    "nothingBlocks": "Nothing stands in the way at the moment.",
+    "look": "Take a look",
+    "managersNote": "Your heads of network and fleet follow the plan unless you gave them a direction of their own. They look for growth more often and accept smaller gains, but still only bring what should pay.",
+    "change": "Change the plan",
+    "drop": "Drop the plan",
+    "dropAsk": "The board won’t like a dropped plan (−2 confidence).",
+    "dropFree": "Dropping it costs nothing right now.",
+    "dropYes": "Yes, drop it",
+    "keep": "Keep it",
+    "years": "How long",
+    "yearsOption_one": "{{count}} year",
+    "yearsOption_other": "{{count}} years",
+    "pick": "Choose one to {{count}} goals. The suggested target is what a well-run airline of your size manages.",
+    "today": "Today: {{value}}",
+    "less": "Less",
+    "more": "More",
+    "demand": {
+      "careful": "careful",
+      "normal": "realistic",
+      "ambitious": "ambitious",
+      "extreme": "very few airlines manage this"
+    },
+    "needs_one": "This needs about {{count}} more aircraft and {{pilots}} pilots.",
+    "needs_other": "This needs about {{count}} more aircraft and {{pilots}} pilots.",
+    "needsLong": "Long-haul routes need aircraft with a long range.",
+    "needsRent": "If you lease them all: about {{rent}} rent a month.",
+    "needsComing_one": "{{count}} is already on its way.",
+    "needsComing_other": "{{count}} are already on their way.",
+    "start": "Start this plan",
+    "replace": "Replace the plan",
+    "cancel": "Cancel",
+    "boardNote": "At the end the board looks at it: all goals reached +5 confidence, at least half +2, fewer −3. In the first 60 days you can change it freely.",
+    "past": "Earlier plans",
+    "met": "{{met}} of {{count}} goals reached",
+    "dropped": "Dropped",
+    "preset": {
+      "grow": "Grow",
+      "longHaul": "Go long-haul",
+      "home": "Strong at home",
+      "earn": "Earn more"
+    },
+    "status": {
+      "reached": "Reached",
+      "ahead": "Ahead of plan",
+      "onTrack": "On track",
+      "behind": "Behind plan"
+    },
+    "goal": {
+      "fleet": {
+        "name": "Aircraft",
+        "what": "how many aircraft you fly"
+      },
+      "destinations": {
+        "name": "Destinations",
+        "what": "airports you fly to"
+      },
+      "longHaul": {
+        "name": "Long-haul routes",
+        "what": "routes over 4,000 km"
+      },
+      "hubShare": {
+        "name": "Share of seats at your hub",
+        "what": "your part of all seats sold from there"
+      },
+      "margin": {
+        "name": "Profit margin",
+        "what": "result of the last 12 months, share of revenue"
+      },
+      "bases": {
+        "name": "Bases",
+        "what": "airports besides your hub with your own aircraft"
+      }
+    },
+    "blocker": {
+      "crisis": "The crisis plan has stopped all growth.",
+      "young_one": "Your managers want to see {{count}} more week of results first.",
+      "young_other": "Your managers want to see {{count}} more weeks of results first.",
+      "losing": "The airline lost money over the last eight weeks: your managers fix that before they grow.",
+      "noHead": "You have no head of department for this: {{dept}}.",
+      "waiting_one": "{{count}} proposal that could help waits for you.",
+      "waiting_other": "{{count}} proposals that could help wait for you.",
+      "direction": "You told this head to take only what pays well: {{dept}}. That slows the plan.",
+      "idle_one": "{{count}} aircraft has no flights: it needs work before another one comes.",
+      "idle_other": "{{count}} aircraft have no flights: they need work before more come.",
+      "crews_one": "{{count}} planned route waits for its crews.",
+      "crews_other": "{{count}} planned routes wait for their crews.",
+      "cash": "Cash covers only about {{weeks}} weeks of costs: too little to buy or lease much.",
+      "nothingPays": "The head of fleet found nothing at the last review that would pay.",
+      "rating": "What would help was too expensive at the last review.",
+      "late_one": "{{count}} aircraft arrives only after the plan ends.",
+      "late_other": "{{count}} aircraft arrive only after the plan ends.",
+      "coming_one": "{{count}} more aircraft is on its way.",
+      "coming_other": "{{count}} more aircraft are on their way.",
+      "noLongRange": "No aircraft of yours flies far enough yet.",
+      "losingRoutes_one": "{{count}} route doesn’t earn its flying costs.",
+      "losingRoutes_other": "{{count}} routes don’t earn their flying costs.",
+      "longNoPay": "The head of fleet looked at long-range aircraft on {{date}}: the best one would {{result}}, too little for its cost and risk.",
+      "longNoOffer": "The head of fleet looked for long-range aircraft on {{date}} and found none that fits and that you can afford.",
+      "fewRoutes": "Your managers haven’t found enough new routes that pay. Look for some yourself in Markets.",
+      "longNoRoute": "The head of fleet looked at long-range aircraft on {{date}}: none of the routes over 4,000 km from your hub would pay for a newcomer yet."
+    },
+    "wouldLose": "lose about {{amount}} a week",
+    "wouldEarn": "earn about {{amount}} a week",
+    "helps": "Helps your plan: {{goal}}"
   }
 }

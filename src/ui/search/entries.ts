@@ -64,6 +64,7 @@ export const PLACES: readonly Place[] = [
   { key: 'alliances', route: 'alliances' },
   { key: 'charter', route: 'charter' },
   { key: 'cargo', route: 'cargo' },
+  { key: 'plan', route: 'plan' },
   { key: 'finance', route: 'finance' },
   { key: 'report', route: 'report' },
   { key: 'shares', route: 'shares' },

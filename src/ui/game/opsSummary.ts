@@ -11,6 +11,7 @@ import { BUDGET } from '../../data/budget';
 import type { Department } from '../../data/managers';
 import { farBehind, isWarned, openBudget } from '../../engine/budget';
 import { openOutlook } from '../../engine/outlook';
+import { behindGoals } from '../../engine/businessPlan';
 import { MINUTES_PER_DAY, simTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import type { Route as NavRoute } from '../navigation';
@@ -95,6 +96,10 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Fewer travellers than normal, no plan yet: the figures are on Management (2026-12-25).
   const crisis = airline.crisis;
   if (crisis && !crisis.plan && !(airline.mgmt?.proposals ?? []).some((p) => p.kind === 'crisisPlan')) add(crisis.cause === 'market' ? 'info' : 'caution', `crisis_${crisis.cause}`, { pct: Math.round((crisis.index.at(-1)?.[1] ?? 1) * 100) }, 'management', { show: 'crisis' });
+  // The business plan (2026-12-27): goals behind at the last monthly check; no plan after the first half year of accounts.
+  const behind = behindGoals(airline).length;
+  if (behind) add('caution', 'planBehind', { count: behind }, 'plan');
+  else if (!airline.strategy?.now && (game.finance[airline.id]?.history.length ?? 0) >= 26 && !crisis?.plan) add('info', airline.strategy?.past.some((p) => !p.ended?.dropped) ? 'planNext' : 'planNone', {}, 'plan');
   // A head objected to a direction and waits for your word (2026-12-24).
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // The year's forecast, or a change finance wants, waits for the CEO (2026-12-24).

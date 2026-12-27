@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Command } from '../../engine/commands';
+import { helpsPlan } from '../../engine/planGoals';
 import { headsOf } from '../../engine/managers';
 import type { Airline, GameState, Proposal } from '../../engine/state';
 import { toDate } from '../../engine/time';
@@ -28,6 +29,7 @@ export function ProposalRow({ p, game, airline, run, later }: { p: Proposal; gam
   const many = (p.options?.length ?? 0) > 1;
   const forecast = pick ? pick.forecastUsd : p.forecastUsd;
   const who = headsOf(game, airline)[p.dept]?.name;
+  const helps = helpsPlan(airline, p);
   const toggle = (
     <button type="button" className={`button button--small${pick && !open ? ' button--primary' : ''}`} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? t('todo.close') : many ? t('todo.compare', { count: p.options!.length }) : t('todo.details')}
@@ -42,6 +44,7 @@ export function ProposalRow({ p, game, airline, run, later }: { p: Proposal; gam
             {who ? ` · ${who}` : ''} · {t('todo.until', { date: formatGameDate(language, toDate(p.expiresAt), false) })}
           </span>
           <UrgentChip p={p} />
+          {helps && <span className="chip chip--planned">{t('plan.helps', { goal: t(`plan.goal.${helps}.name`) })}</span>}
           {!open && <span className="todo__what">{pick ? text({ ...p, kind: pick.kind, params: pick.params }, fmt) : text(p, fmt)}</span>}
         </div>
         {!open && forecast !== null && (

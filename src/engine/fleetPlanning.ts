@@ -11,6 +11,8 @@ import { leaning, leant } from './directions';
 import { LEAN } from '../data/directions';
 import { climateOf } from './climate';
 import { crisisFreeze } from './crisis';
+import { BUSINESS_PLAN } from '../data/businessPlan';
+import { growing, pursued } from './planGoals';
 import { applyForRoutes, rightsAllow } from './trafficRights';
 import { acmiContractOf, operatingDays, tripCosts } from './charter';
 import { certified } from './group';
@@ -197,9 +199,11 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
   const inFleet = (type: AircraftType) => !established || ownFamilies.has(ratingFamily(type.id)) || (ownCats.has(type.category) && !stillBuilt(type.category));
   const modelFits = (type: AircraftType) =>
     inFleet(type) && (profile.categories.includes(type.category) || ownCats.has(type.category) || !!need.old) && (!profile.singleFamily || !ownFamilies.size || ownFamilies.has(ratingFamily(type.id)));
+  // Long haul asked for by the business plan: a new kind of aircraft for the airline.
+  const forLong = need.key === LONG_NEED;
   const fits = (type: AircraftType, seats: number, arrival: SimTime) =>
     !isFreighter(type) &&
-    modelFits(type) &&
+    (forLong || modelFits(type)) &&
     (!need.category || type.category === need.category) &&
     seats >= need.minSeats &&
     seats <= need.maxSeats &&
@@ -376,7 +380,8 @@ export function earning(state: GameState, airline: Airline): boolean {
   // loss-making ones grew each year); a small one grows out of its fixed costs.
   const year = state.finance[airline.id]!.history.slice(-52);
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
-  return fleet < ESTABLISHED_FLEET || year.length < 26 || result(year) > 0;
+  // A business plan that asks for growth is the CEO's word: eight good weeks are enough then (2026-12-27).
+  return fleet < ESTABLISHED_FLEET || year.length < 26 || growing(airline) || result(year) > 0;
 }
 
 /** When aircraft are replaced: earlier with a young fleet asked for, later with a cheap one (directions, 2026-12-24). */
@@ -520,11 +525,18 @@ export function idleCostUsdWeek(state: GameState, a: Aircraft, owned: NonNullabl
   return dailyDepreciation(owned, state.time) * 7 * usdPerBook + (aircraftMarketValueUsd(a, state.time) * 0.08) / 52 + (wide ? 3500 : 1500) * priceLevelAt(state.time);
 }
 
+/** The aircraft the plan's long-haul routes need (key of the need, range in km). */
+const LONG_NEED = 'newRoute|longHaul';
+const LONG_RANGE_KM = 6000;
+
 function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need[] {
   const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && !isFreighter(getAircraftType(a.typeId)));
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
-  const growthComing = fleet.some((a) => a.status === 'delivering' && a.plan && !a.plan.replaces);
+  // One aircraft at a time, or as many as the business plan still needs, up to a quarter of the fleet (2026-12-27).
+  const onTheWay = fleet.filter((a) => a.status === 'delivering' && a.plan && !a.plan.replaces).length;
+  const wanted = (pursued(airline, 'fleet')?.target ?? 0) - fleet.length;
+  const growthComing = onTheWay > 0 && !(wanted > 0 && onTheWay < Math.max(1, Math.round(BUSINESS_PLAN.comingShare * active.length)));
   const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id) && !a.spare);
   const busy = (a: Aircraft) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
   const soon = { from: state.time, to: state.time + P.growthDays * DAY };
@@ -585,12 +597,16 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
     for (const stn of [airline.hubId, ...(airline.bases ?? []).map((b) => b.airportId)]) {
       for (const cat of new Set(active.map((a) => getAircraftType(a.typeId).category))) {
         const own = active.filter((a) => getAircraftType(a.typeId).category === cat && stationOf(airline, a) === stn);
-        if (!own.length || !own.every(busy)) continue;
+        // Told to grow the fleet, most of them busy is enough.
+        if (!own.length || (wanted > 0 ? own.filter(busy).length < 0.7 * own.length : !own.every(busy))) continue;
         const seats = own.reduce((n, a) => n + a.seats, 0) / own.length;
         needs.push({ key: `newRoute|${cat}${stn === airline.hubId ? '' : `|${stn}`}`, reason: 'newRoute', station: stn, category: cat, minSeats: seats * 0.7, maxSeats: seats * 1.35, rangeKm: 300, runwayM: 4000, ...soon });
       }
     }
   }
+  // The business plan asks for long-haul routes and nothing in the fleet flies that far with time to spare (2026-12-27).
+  if (pursued(airline, 'longHaul') && earning(state, airline) && !fleet.some((a) => getAircraftType(a.typeId).rangeKm * 0.9 >= LONG_RANGE_KM && ((a.status === 'delivering' && !a.plan?.replaces && a.deliveryAt <= soon.to) || (a.status === 'active' && !busy(a)))))
+    needs.push({ key: LONG_NEED, reason: 'newRoute', station: airline.hubId, minSeats: 150, maxSeats: 420, rangeKm: LONG_RANGE_KM, runwayM: world.airportById.get(airline.hubId)?.longestRunwayM ?? 4000, ...soon });
   // Most urgent first: renewals by date, then resizing and growth.
   const order: Record<PlanReason, number> = { renewal: 0, bigger: 1, more: 2, newRoute: 3, growth: 3, startup: 3, smaller: 4, commonality: 5 };
   return needs.sort((x, y) => order[x.reason] - order[y.reason] || x.to - y.to);
@@ -898,9 +914,11 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   if (crisisFreeze(airline)) return;
   // A few needs a month, taking turns: the ones looked at longest ago first (urgency breaks ties).
   const seen = airline.mgmt!.reviewed;
+  const longDue = (n: Need) => n.key === LONG_NEED && state.time - (seen[`f|${n.key}`] ?? -Infinity) >= 55 * DAY;
   const needs = findNeeds(state, world, airline)
     .map((n, i) => ({ n, i }))
-    .sort((x, y) => (seen[`f|${x.n.key}`] ?? 0) - (seen[`f|${y.n.key}`] ?? 0) || x.i - y.i)
+    // The plan's long-haul aircraft gets a look every other month; it had never got its turn (2026-12-27).
+    .sort((x, y) => Number(longDue(y.n)) - Number(longDue(x.n)) || (seen[`f|${x.n.key}`] ?? 0) - (seen[`f|${y.n.key}`] ?? 0) || x.i - y.i)
     .slice(0, P.needsPerReview)
     .map((x) => x.n);
   for (const n of needs) seen[`f|${n.key}`] = state.time;
@@ -923,7 +941,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   if (!weak) spare -= fleetPlanOrders(state, world, airline, m, spare, dests);
   if (!weak) spare -= growthOrders(state, world, airline, m, spare, dests);
   // What the review found, for the Management screen: why the head proposed something or nothing.
-  const report: FleetReviewReport = { at: state.time, needs: needs.length, proposed: 0, tooExpensive: 0, bestUsd: null };
+  const report: FleetReviewReport = { at: state.time, needs: needs.length, proposed: 0, tooExpensive: 0, bestUsd: null, ...(airline.mgmt!.fleetReport?.long ? { long: airline.mgmt!.fleetReport.long } : {}) };
   for (const need of needs) {
     if (proposals >= max) break;
     const all = optionsFor(state, airline, need);
@@ -934,7 +952,9 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
     const weighed: { w: Weighed; est: number }[] = [];
     // Destinations from where the aircraft would be stationed (the hub's, or a base's own).
     const from = need.station === airline.hubId ? null : world.airportById.get(need.station);
-    const needDests = from ? destinationsFrom(state, world, airline, from) : dests;
+    const needDests = need.key === LONG_NEED ? destinationsFrom(state, world, airline, hub!, 40).filter((d) => distanceKm(hub!, d) > BUSINESS_PLAN.longHaulKm) : from ? destinationsFrom(state, world, airline, from) : dests;
+    // Growth the CEO asked for in the business plan is taken for a smaller gain; it must still pay.
+    const gainShare = (need.reason === 'more' || need.reason === 'newRoute') && growing(airline) ? BUSINESS_PLAN.minGainShare : P.minGainShare;
     for (const o of options) {
       const w = weigh(state, world, airline, need, o, needDests);
       if (!w) continue;
@@ -942,8 +962,9 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
       if (report.bestUsd === null || est > report.bestUsd) report.bestUsd = Math.round(est);
       weighed.push({ w, est });
     }
+    if (need.key === LONG_NEED) report.long = { at: state.time, bestUsd: weighed.length ? Math.round(Math.max(...weighed.map((x) => x.est))) : null, ...(options.length && !weighed.length ? { noRoute: true } : {}) };
     // Only clear gains: at least a share of what the aircraft costs a week (changing the fleet has its risks).
-    const good = weighed.filter((x) => x.est > P.minGainShare * x.w.o.weeklyUsd);
+    const good = weighed.filter((x) => x.est > gainShare * x.w.o.weeklyUsd);
     if (!good.length) continue;
     // Side by side: for each type proposed, its other ways too (lease next to purchase), to compare — if they work at all.
     const types = new Set(good.map((x) => x.w.o.type.id));
@@ -1145,12 +1166,13 @@ function growthOrders(state: GameState, world: EngineWorld, airline: Airline, m:
   let used = 0;
   for (const cat of ['narrowbody', 'widebody', 'regional', 'turboprop'] as AircraftCategory[]) {
     const key = `growthplan|${cat}`;
-    if (state.time - (mg.reviewed[key] ?? -Infinity) < 182 * DAY) continue;
+    const missing = (pursued(airline, 'fleet')?.target ?? 0) - fleet.length;
+    if (state.time - (mg.reviewed[key] ?? -Infinity) < (missing > 0 ? 91 : 182) * DAY) continue;
     const own = fleet.filter((a) => a.status === 'active' && getAircraftType(a.typeId).category === cat);
     const busy = own.filter((a) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[cat]);
     if (own.length < 2 || busy.length < 0.8 * own.length) continue;
     const coming = fleet.filter((a) => a.status === 'delivering' && getAircraftType(a.typeId).category === cat).length;
-    const firm = Math.min(10, Math.max(2, Math.round(own.length * P.growthPerYear * 3)) - coming);
+    const firm = Math.min(10, Math.max(2, Math.round(own.length * P.growthPerYear * 3), missing) - coming);
     if (firm < 2) continue;
     mg.reviewed[key] = state.time;
     const options = firm;
@@ -1814,7 +1836,8 @@ const BASE_REVIEW_DAYS = 182;
  */
 export function basePlanReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager, spareBook: number): void {
   const mg = airline.mgmt!;
-  if (state.time - (mg.reviewed.base ?? -Infinity) < BASE_REVIEW_DAYS * DAY || !earning(state, airline)) return;
+  const asked = !!pursued(airline, 'bases');
+  if (state.time - (mg.reviewed.base ?? -Infinity) < (asked ? 60 : BASE_REVIEW_DAYS) * DAY || !earning(state, airline)) return;
   mg.reviewed.base = state.time;
   const hub = world.airportById.get(airline.hubId);
   if (!hub) return;
@@ -1853,7 +1876,7 @@ export function basePlanReview(state: GameState, world: EngineWorld, airline: Ai
     if (!best || (setupUsd + best.o.upfrontUsd) * toBook > spareBook) continue;
     best.o = withCabin(state, world, airline, need, { o: best.o, truth: best.truth }, best.routes.map((r) => r.d)).o;
     const est = best.truth + gauss(`base|${base.id}|${state.time}`) * sigma * 0.25 * best.o.weeklyUsd;
-    if (est <= P.minGainShare * best.o.weeklyUsd) continue;
+    if (est <= (asked ? BUSINESS_PLAN.minGainShare : P.minGainShare) * best.o.weeklyUsd) continue;
     const plan: AircraftPlan = { reason: 'newRoute', station: base.id, destinationId: best.routes[0]!.d.id, destinations: best.routes.map((r) => r.d.id), frequencies: best.routes.map((r) => r.freq), fares: best.routes.map((r) => r.fare), ...seasonsOf(best.routes) };
     const parts = aircraftParts(state, world, airline, best.o, need, plan);
     parts.unshift({ dept: 'network', key: 'base', params: { airport: base.iata ?? base.id, setup: Math.round(setupUsd), yearly: Math.round(BASE_RUN_USD_YEAR * level) }, ...(headsOf(state, airline).network ? { name: headsOf(state, airline).network!.name } : {}) });

@@ -49,7 +49,8 @@
     "route": "Strecke",
     "plane": "Flugzeug",
     "report": "Quartalsberichte",
-    "markets": "Märkte"
+    "markets": "Märkte",
+    "plan": "Unternehmensplan"
   },
   "status": {
     "sim": "SIM",
@@ -551,7 +552,9 @@
     "uniformOrdered": "Neue Uniform bestellt. Erster Tag damit: {{date}}.",
     "uniformLaunched": "Erster Tag in der neuen Uniform für {{people}} Leute.",
     "uniformTrouble": "Die neue Uniform macht Ärger: Viele deiner {{people}} Leute bekommen Ausschlag oder sie passt nicht. Ein Teil wird neu genäht, und die Crews sind sauer.",
-    "loungeRebuild": "Deine Lounge in {{airport}} wird umgebaut und öffnet am {{date}} wieder."
+    "loungeRebuild": "Deine Lounge in {{airport}} wird umgebaut und öffnet am {{date}} wieder.",
+    "planGoalReached": "Unternehmensplan: Ziel erreicht – {{goal}}.",
+    "planEnded": "Dein Unternehmensplan ist zu Ende: {{met}} von {{count}} Zielen erreicht. Den nächsten legst du unter Unternehmen → Unternehmensplan fest."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1007,7 +1010,11 @@
     "contractSigned": "Der nächste Catering-Vertrag ist schon unterschrieben.",
     "uniformRunning": "Eine neue Uniform ist schon unterwegs.",
     "loungeClosed": "Diese Lounge ist noch nicht offen.",
-    "dividedGermany": "Bis zur deutschen Wiedervereinigung (3. Oktober 1990) durften nur amerikanische, britische und französische Airlines nach West-Berlin fliegen, und zwischen den beiden deutschen Staaten gab es keinen Linienverkehr."
+    "dividedGermany": "Bis zur deutschen Wiedervereinigung (3. Oktober 1990) durften nur amerikanische, britische und französische Airlines nach West-Berlin fliegen, und zwischen den beiden deutschen Staaten gab es keinen Linienverkehr.",
+    "planGoals": "Wähle ein bis drei Ziele.",
+    "planTarget": "Ein Ziel muss höher sein als der heutige Wert.",
+    "planYears": "Ein Plan läuft ein bis drei Jahre.",
+    "noPlan": "Es läuft kein Plan."
   },
   "fleet": {
     "title": "Flotte",
@@ -2751,7 +2758,11 @@
       "forecastLowered": "Gewinnwarnung",
       "forecastCautious": "Vorsichtige Prognose",
       "forecastBold": "Mutige Prognose",
-      "ownerHelp": "Rechtzeitig um frisches Geld gebeten"
+      "ownerHelp": "Rechtzeitig um frisches Geld gebeten",
+      "planMet": "Unternehmensplan erreicht",
+      "planPartly": "Unternehmensplan teilweise erreicht",
+      "planMissed": "Unternehmensplan verfehlt",
+      "planDropped": "Unternehmensplan aufgegeben"
     },
     "members": "Aufsichtsrat",
     "seat": {
@@ -3008,7 +3019,11 @@
       "outlookRaise_other": "Prognose {{year}}: Die Finanzleitung rät, sie zu erhöhen (noch {{count}} Tage).",
       "crisis_market": "Auf unseren Strecken reisen {{pct}} % der normalen Zahl: Sieh dir die Krisenzahlen an.",
       "crisis_fuel": "Treibstoff ist viel teurer, und die Airline macht Verlust: Sieh dir die Krisenzahlen an.",
-      "crisis_cash": "Ein halbes Jahr Verlust und wenig Geld übrig: Sieh dir die Krisenzahlen an."
+      "crisis_cash": "Ein halbes Jahr Verlust und wenig Geld übrig: Sieh dir die Krisenzahlen an.",
+      "planBehind_one": "{{count}} Ziel deines Unternehmensplans liegt zurück.",
+      "planBehind_other": "{{count}} Ziele deines Unternehmensplans liegen zurück.",
+      "planNone": "Du hast keinen Unternehmensplan: Wohin soll die Airline?",
+      "planNext": "Dein letzter Unternehmensplan ist vorbei: Was kommt als Nächstes?"
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5452,6 +5467,11 @@
           "title": "Quartalsberichte",
           "what": "Jedes Quartal und Jahr im Vergleich zum Vorjahr, erklärt von deinen Managern.",
           "check": "viermal im Jahr, wenn ein neuer Bericht fertig ist."
+        },
+        "plan": {
+          "title": "Unternehmensplan",
+          "what": "Deine Ziele für die nächsten ein bis drei Jahre, wie weit du bist und was dich aufhält.",
+          "check": "einmal im Monat: Bei Zielen hinter dem Plan steht, was im Weg ist."
         }
       }
     },
@@ -6241,6 +6261,12 @@
         "read": "Zwei Balken je Zeile: oben die Reisenden (grün), unten die angebotenen Sitze (grau). Tippe auf eine Zeile, um zu sehen, welche Airline wie viele Sitze anbietet. Die Prozentzahl sagt, wie voll ein neuer täglicher Flug von dir wäre. Das kleine Etikett sagt, wie sicher die Zahlen sind: echte Daten, echte Passagiere (Sitze berechnet) oder eine Schätzung.",
         "good": "Ein grüner Balken, der länger ist als der graue, und mindestens 60 % für einen neuen Flug.",
         "next": "Öffne aus der Zeile den Streckenplaner und prüfe dort das Ergebnis: Auch ein volles Flugzeug kann bei niedrigen Preisen Verlust machen."
+      },
+      "plan": {
+        "what": "Deine eigenen Ziele für die Airline. Auch echte Airlines veröffentlichen solche Pläne, zum Beispiel eine Zahl von Flugzeugen bis zu einem bestimmten Jahr.",
+        "read": "Die türkise Linie zeigt, wo du stehst, die magenta Linie den geraden Weg zum Ziel. Zeilen mit „!“ sagen, was dich aufhält, mit einem Link dorthin.",
+        "good": "Im Plan oder davor. „Realistisch“ heißt: Das schafft eine gut geführte Airline deiner Größe.",
+        "next": "Liegt ein Ziel zurück, geh die Zeilen mit „!“ von oben nach unten durch oder ändere den Plan."
       }
     }
   },
@@ -7259,7 +7285,8 @@
       "catering": "Caterer Essen Mahlzeiten Küche Getränke Menü Koch",
       "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung",
       "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer",
-      "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen"
+      "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen",
+      "plan": "unternehmensplan plan strategie ziele wachstum vision richtung zukunft"
     }
   },
   "report": {
@@ -8953,5 +8980,120 @@
     "closed": "Keine Erlaubnis",
     "closedNote": "Du darfst diese Strecke im Moment nicht fliegen (Verkehrsrechte oder ein Flugverbot).",
     "basisTitle": "Wie sicher sind diese Zahlen?"
+  },
+  "plan": {
+    "title": "Unternehmensplan",
+    "newTitle": "Unternehmensplan aufstellen",
+    "changeTitle": "Unternehmensplan ändern",
+    "intro": "Wo soll deine Airline in ein paar Jahren stehen? Wähle bis zu drei Ziele. Deine Leiter für Netzplanung und Flotte arbeiten dann darauf hin, und du siehst jeden Monat, ob du im Plan liegst und was dich aufhält.",
+    "until": "{{from}} bis {{until}}",
+    "timeGone": "· {{percent}} % der Zeit sind um",
+    "ofTarget": "von {{target}}",
+    "expected": "Magenta Linie: der Weg zum Ziel. Bis jetzt sollten es {{expected}} sein (Start: {{from}}).",
+    "trackLabel": "Jetzt {{value}}, geplant bis jetzt {{expected}}",
+    "nothingBlocks": "Im Moment steht nichts im Weg.",
+    "look": "Ansehen",
+    "managersNote": "Deine Leiter für Netzplanung und Flotte folgen dem Plan, außer du hast ihnen eine eigene Richtung vorgegeben. Sie suchen öfter nach Wachstum und nehmen kleinere Gewinne an, bringen aber weiterhin nur, was sich rechnen sollte.",
+    "change": "Plan ändern",
+    "drop": "Plan aufgeben",
+    "dropAsk": "Dem Aufsichtsrat gefällt ein aufgegebener Plan nicht (−2 Vertrauen).",
+    "dropFree": "Aufgeben kostet gerade nichts.",
+    "dropYes": "Ja, aufgeben",
+    "keep": "Behalten",
+    "years": "Wie lange",
+    "yearsOption_one": "{{count}} Jahr",
+    "yearsOption_other": "{{count}} Jahre",
+    "pick": "Wähle ein bis {{count}} Ziele. Der Vorschlag ist das, was eine gut geführte Airline deiner Größe schafft.",
+    "today": "Heute: {{value}}",
+    "less": "Weniger",
+    "more": "Mehr",
+    "demand": {
+      "careful": "vorsichtig",
+      "normal": "realistisch",
+      "ambitious": "ehrgeizig",
+      "extreme": "das schaffen nur sehr wenige Airlines"
+    },
+    "needs_one": "Dafür brauchst du etwa {{count}} weiteres Flugzeug und {{pilots}} Piloten.",
+    "needs_other": "Dafür brauchst du etwa {{count}} weitere Flugzeuge und {{pilots}} Piloten.",
+    "needsLong": "Langstrecken brauchen Flugzeuge mit großer Reichweite.",
+    "needsRent": "Wenn du alle least: etwa {{rent}} Miete im Monat.",
+    "needsComing_one": "{{count}} ist schon unterwegs.",
+    "needsComing_other": "{{count}} sind schon unterwegs.",
+    "start": "Diesen Plan starten",
+    "replace": "Plan ersetzen",
+    "cancel": "Abbrechen",
+    "boardNote": "Am Ende schaut der Aufsichtsrat darauf: alle Ziele erreicht +5 Vertrauen, mindestens die Hälfte +2, weniger −3. In den ersten 60 Tagen kannst du ihn frei ändern.",
+    "past": "Frühere Pläne",
+    "met": "{{met}} von {{count}} Zielen erreicht",
+    "dropped": "Aufgegeben",
+    "preset": {
+      "grow": "Wachsen",
+      "longHaul": "Auf die Langstrecke",
+      "home": "Stark zu Hause",
+      "earn": "Mehr verdienen"
+    },
+    "status": {
+      "reached": "Erreicht",
+      "ahead": "Vor dem Plan",
+      "onTrack": "Im Plan",
+      "behind": "Hinter dem Plan"
+    },
+    "goal": {
+      "fleet": {
+        "name": "Flugzeuge",
+        "what": "wie viele Flugzeuge du fliegst"
+      },
+      "destinations": {
+        "name": "Ziele",
+        "what": "Flughäfen, die du anfliegst"
+      },
+      "longHaul": {
+        "name": "Langstrecken",
+        "what": "Strecken über 4.000 km"
+      },
+      "hubShare": {
+        "name": "Anteil an den Sitzen am Drehkreuz",
+        "what": "dein Teil aller Sitze, die dort angeboten werden"
+      },
+      "margin": {
+        "name": "Gewinnmarge",
+        "what": "Ergebnis der letzten 12 Monate im Verhältnis zum Umsatz"
+      },
+      "bases": {
+        "name": "Basen",
+        "what": "Flughäfen neben dem Drehkreuz mit eigenen Flugzeugen"
+      }
+    },
+    "blocker": {
+      "crisis": "Der Krisenplan hat jedes Wachstum gestoppt.",
+      "young_one": "Deine Manager wollen erst noch {{count}} Woche Ergebnisse sehen.",
+      "young_other": "Deine Manager wollen erst noch {{count}} Wochen Ergebnisse sehen.",
+      "losing": "Die Airline hat in den letzten acht Wochen Geld verloren: Das bringen deine Manager zuerst in Ordnung, bevor sie wachsen.",
+      "noHead": "Dafür fehlt dir eine Leitung: {{dept}}.",
+      "waiting_one": "{{count}} Vorschlag, der helfen könnte, wartet auf dich.",
+      "waiting_other": "{{count}} Vorschläge, die helfen könnten, warten auf dich.",
+      "direction": "Du hast hier vorgegeben, nur zu nehmen, was gut verdient: {{dept}}. Das bremst den Plan.",
+      "idle_one": "{{count}} Flugzeug hat keine Flüge: Es braucht erst Arbeit, bevor ein weiteres kommt.",
+      "idle_other": "{{count}} Flugzeuge haben keine Flüge: Sie brauchen erst Arbeit, bevor weitere kommen.",
+      "crews_one": "{{count}} geplante Strecke wartet auf ihre Crews.",
+      "crews_other": "{{count}} geplante Strecken warten auf ihre Crews.",
+      "cash": "Das Geld reicht nur für etwa {{weeks}} Wochen Kosten: zu wenig, um viel zu kaufen oder zu leasen.",
+      "nothingPays": "Die Flottenleitung hat bei der letzten Durchsicht nichts gefunden, das sich rechnet.",
+      "rating": "Was helfen würde, war bei der letzten Durchsicht zu teuer.",
+      "late_one": "{{count}} Flugzeug kommt erst nach dem Ende des Plans.",
+      "late_other": "{{count}} Flugzeuge kommen erst nach dem Ende des Plans.",
+      "coming_one": "{{count}} weiteres Flugzeug ist unterwegs.",
+      "coming_other": "{{count}} weitere Flugzeuge sind unterwegs.",
+      "noLongRange": "Noch keines deiner Flugzeuge fliegt weit genug.",
+      "losingRoutes_one": "{{count}} Strecke verdient ihre Flugkosten nicht.",
+      "losingRoutes_other": "{{count}} Strecken verdienen ihre Flugkosten nicht.",
+      "longNoPay": "Die Flottenleitung hat am {{date}} Langstreckenflugzeuge geprüft: Das beste würde {{result}}, zu wenig für Kosten und Risiko.",
+      "longNoOffer": "Die Flottenleitung hat am {{date}} nach Langstreckenflugzeugen gesucht und keines gefunden, das passt und das du bezahlen kannst.",
+      "fewRoutes": "Deine Manager haben nicht genug neue Strecken gefunden, die sich rechnen. Such selbst welche unter Märkte.",
+      "longNoRoute": "Die Flottenleitung hat am {{date}} Langstreckenflugzeuge geprüft: Keine Strecke über 4.000 km von deinem Drehkreuz würde sich für dich bisher rechnen."
+    },
+    "wouldLose": "etwa {{amount}} in der Woche verlieren",
+    "wouldEarn": "etwa {{amount}} in der Woche verdienen",
+    "helps": "Hilft deinem Plan: {{goal}}"
   }
 }

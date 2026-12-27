@@ -4894,3 +4894,24 @@ button.short-row__line:hover {
   /* The list's column names are hidden on phones: the numbers say what they are. */
   .phone-label { display: block; font-family: var(--font-sans, inherit); font-size: 0.72rem; color: var(--text-dim); }
 }
+
+/* The business plan (2026-12-27). */
+.plan__goal { padding: 12px 0; border-top: 1px solid var(--line); }
+.plan__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plan__head h3 { margin: 0; }
+.plan__figures { margin: 4px 0; }
+.plan__track { display: block; width: 100%; height: 90px; }
+.plan__track * { vector-effect: non-scaling-stroke; }
+.plan__target { stroke: var(--green); stroke-width: 1; stroke-dasharray: 2 4; }
+.plan__line { stroke: var(--magenta); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.plan__value { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
+.plan__dot { fill: var(--cyan); }
+.plan__blockers { margin: 8px 0 0; display: grid; gap: 4px; }
+.plan__choices { display: grid; gap: 8px; margin: 8px 0 12px; }
+.plan__choice { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-small); }
+.plan__choice--on { border-color: var(--cyan); }
+.plan__check { display: flex; gap: 10px; align-items: flex-start; flex: 1 1 260px; cursor: pointer; }
+.plan__check input { margin-top: 5px; }
+.plan__set { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plan__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.plan a { color: var(--cyan); }

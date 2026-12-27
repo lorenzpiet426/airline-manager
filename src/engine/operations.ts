@@ -42,6 +42,7 @@ import { alliancesDailyStep } from './alliances';
 import { plannedTimetablesDailyStep } from './networkPlanning';
 import { boardDailyStep } from './board';
 import { budgetDailyStep } from './budget';
+import { businessPlanDailyStep } from './businessPlan';
 import { quarterDailyStep } from './quarterReport';
 import { charterDailyStep } from './charter';
 import { addCargo, freighterWeek } from './cargo';
@@ -227,6 +228,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // Yearly goals and budgets of the heads of department (2026-12-23).
   budgetDailyStep(state, world);
   directionsDailyStep(state);
+  // The business plan: measured each month, settled at its end (2026-12-27).
+  businessPlanDailyStep(state, world);
   // Goal scenarios: medals at the deadline, the sandbox's money (Phase 13.1).
   goalDailyStep(state, world);
   // Industry awards each June (Phase 13.2).

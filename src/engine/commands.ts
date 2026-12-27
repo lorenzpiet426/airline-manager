@@ -1,5 +1,7 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import type { PlanGoalKind } from '../data/businessPlan';
+import { dropPlan, setPlan, type PlanError } from './businessPlan';
 import { rememberProduct } from './productMemory';
 import { assignProduct, createProduct, removeProduct, renameProduct, setProductPart, type Part, type ProductError } from './products';
 import { shareAllPosts, sharePost, type PostError } from './posts';
@@ -466,6 +468,17 @@ export interface ChangeOutlook {
   airlineId: string;
   payload: { follow: boolean };
 }
+/** The business plan (2026-12-27): up to three goals for one to three years, or dropping it. */
+export interface SetPlan {
+  type: 'SetPlan';
+  airlineId: string;
+  payload: { goals: { kind: PlanGoalKind; target: number }[]; years: number };
+}
+export interface DropPlan {
+  type: 'DropPlan';
+  airlineId: string;
+  payload: Record<string, never>;
+}
 export interface WarnManager {
   type: 'WarnManager';
   airlineId: string;
@@ -901,7 +914,9 @@ export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: stri
 export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
 export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
 
-export type Command = RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin;
+export type Command = RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
+  | SetPlan
+  | DropPlan;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -1014,7 +1029,8 @@ export type CommandError =
   | CabinProgrammeError
   | 'needsProgramme'
   | 'charterRoute'
-  | 'noCertificate';
+  | 'noCertificate'
+  | PlanError;
 
 /** A failed command can say more: the airport and hours without a free slot (Phase 7.2). */
 export type CommandResult = { ok: true; id?: string } | { ok: false; error: CommandError; slots?: SlotShortfall; rights?: { side: string; other: string; allowed: number; used: number }; nightQuota?: { airport: string; movements: number; allowedMovements: number; qc: number; allowedQc: number } };
@@ -1600,6 +1616,13 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       const airline = state.airlines[command.airlineId];
       if (!airline) return fail('airlineUnknown');
       const error = command.type === 'PublishOutlook' ? publishOutlook(state, world, airline, command.payload.stance) : changeOutlook(state, world, airline, command.payload.follow);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetPlan':
+    case 'DropPlan': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error = command.type === 'SetPlan' ? setPlan(state, world, airline, command.payload.goals, command.payload.years) : dropPlan(state, airline);
       return error ? fail(error) : { ok: true };
     }
     case 'SetAmbition':

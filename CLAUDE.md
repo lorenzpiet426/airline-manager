@@ -761,6 +761,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Travellers and seats per route** are shown everywhere a route is looked at, and a **Markets** screen lists every destination from a station with travellers, seats and how full a new daily flight would be; verdict: short of seats from 1.1 travellers per seat, too many seats below 0.9 | Owner: "playability as well, like showing seats per route"; details chosen by Claude, limits measured on 2,700 routes |
 | 2026-12-27 | **Real passenger numbers on the world's busy routes**: 1,530 routes outside Eurostat and the US sample from the "busiest routes" tables of Wikipedia's airport articles, five more from IATA, the Vietnamese and the Saudi aviation authorities; routes known only through OAG's seat numbers (Jeddah–Riyadh) stay modelled | Owner: "Yes, busiest routes"; Seoul–Jeju had 4 % and London–New York 10 % of their real travellers |
 | 2026-12-27 | **Labels say how sure travellers and seats are**: Real data / Real passengers (seats calculated) / Estimate | Owner: "Yes, add the labels"; seats outside Europe are worked out, so "short of seats" can be off there |
+| 2026-12-27 | **Business plan**: the CEO sets one to three measurable goals (aircraft, destinations, long-haul routes, share of seats at the hub, margin, bases) for one to three years; the heads of network and fleet work towards it (their forecasts stay honest), each month it is measured, and the screen says what holds it back; at the end the board gives +5 / +2 / −3 confidence | Owner: "make it more fun to play, but in a realistic way", through the whole game, no story, no daily incidents (operations' job); liked "your own plan" and "real deals" (next: aircraft orders where makers compete), not visible rivals |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2120,6 +2121,17 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 196 (business plan) ✅
+- `src/data/businessPlan.ts` (goals, usual steps a year by size, constants), `src/engine/businessPlan.ts` (`measurePlan`, `suggestTarget`, `planNeeds`, `setPlan`/`dropPlan` =
+  commands `SetPlan`/`DropPlan`, `blockersOf` = what holds a goal back, `planView`, monthly `businessPlanDailyStep`), `src/engine/planGoals.ts` (tiny: `pursued`, `growing`, `helpsPlan`;
+  **planners ask this one**, the big file would import them in a circle). State `Airline.strategy`; no save version change; without a plan everything is as before.
+- Steering: `leaning` (network 'grow' or 'profit' unless the CEO gave a direction), `newRoutesLeft`, new places and long haul rank higher in `planDestination`, `earning` without the
+  whole-year rule, smaller gains accepted, several growth aircraft at once, bases every 60 days, a long-range aircraft looked at every other month (`fleetReport.long` keeps what was found).
+- UI `src/ui/screens/PlanScreen.tsx` (`#/plan`, first screen of Company), to-dos `planNone` (after 26 weeks), `planBehind`, `planNext`, chip "Helps your plan" on proposals, messages
+  `planGoalReached`, `planEnded` ("Play on" stops). Test `businessPlan.test.ts`; games with and without a plan in DATA_SOURCES.
+- Seen, not fixed: a low-cost start-up in Sydney earns 23–28 % in its second year, with or without a plan (real Australian newcomers mostly failed).
+- Next (owner's choice): real deals, first aircraft orders where Airbus and Boeing make competing offers.
 
 ### 2026-12-27 — Session 195 (labels: how sure the numbers are) ✅
 - `SeatMarket.basis` (seatMarket.ts `basisOf`: measured / passengers / estimate; years before 2023 are always estimates), `BasisTag` in SeatMarketBar.tsx (route page, planner, map, Markets list + legend). Test in seatMarket.test.ts.

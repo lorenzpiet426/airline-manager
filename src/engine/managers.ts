@@ -97,6 +97,8 @@ import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE,
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
 import { crisisFreeze, crisisReview } from './crisis';
+import { BUSINESS_PLAN } from '../data/businessPlan';
+import { pursued } from './planGoals';
 import { FLEET_PLAN } from '../data/fleetPlanning';
 import { daysText, hhmm, preview, routeOptions, waveRebuild, draftSeason, type PlanOption } from './networkPlanning';
 import { closureAt, conditionsOf } from './worldEvents';
@@ -1457,7 +1459,12 @@ export function newRoutesLeft(state: GameState, airline: Airline): number {
   const old = routes.filter((r) => state.time - r.openedAt >= 365 * DAY).length;
   if (old < 20) return Infinity;
   const share = planOf(airline).cabin === 'dense' ? NEW_ROUTES_SHARE.other : NEW_ROUTES_SHARE.network;
-  return Math.max(NEW_ROUTES_MIN, Math.round(share * old)) - recent;
+  // The business plan asks for more destinations (2026-12-27): what is still missing, spread over the time left.
+  const plan = airline.strategy?.now;
+  const missing = Math.max(...(['destinations', 'longHaul'] as const).map((k) => (pursued(airline, k)?.target ?? 0) - (plan?.checks.at(-1)?.values[k] ?? 0)), 0);
+  const years = plan ? Math.max(0.5, (plan.until - state.time) / (365 * DAY)) : 1;
+  const asked = Math.min(Math.ceil(missing / years), Math.round(BUSINESS_PLAN.maxNewRoutes * old));
+  return Math.max(NEW_ROUTES_MIN, Math.round(share * old), missing > 0 ? recent + Math.min(asked, missing) : 0) - recent;
 }
 
 /**
@@ -1656,8 +1663,9 @@ export function planDestination(state: GameState, world: EngineWorld, airline: A
       const share = season ? SEASON_SHARE[season] : 1;
       const prudence = leant(airline, 'network', FLEET_PLAN.newRoutePrudence, { grow: LEAN.growPrudence, profit: LEAN.profitPrudence });
       // Told to build the hub: destinations that bring connecting passengers count for more.
+      const newPlace = !!pursued(airline, 'destinations') && !Object.values(state.routes).some((r) => r.airlineId === airline.id && (r.destinationId === d.id || r.originId === d.id));
       const hubBonus = connecting ? LEAN.hubFeed * leaning(airline, 'network', 'hub') * avg((x) => (x.transferPax / Math.max(1, x.pax)) * x.revenue) : 0;
-      const est = ((result > 0 ? result * prudence : result) + noise * w.revenue + hubBonus) * share;
+      const est = ((result > 0 ? result * prudence : result) + noise * w.revenue + hubBonus + (km > BUSINESS_PLAN.longHaulKm && pursued(airline, 'longHaul') ? BUSINESS_PLAN.longHaulBonus * w.revenue : 0) + (newPlace ? BUSINESS_PLAN.newPlaceBonus * w.revenue : 0)) * share;
       if (!season && (!closest || w.result > closest.result)) closest = { d, result: w.result, freq };
       if (!best || est > best.est) best = { d, km, freq, fare, est, w, ...(season ? { season } : {}) };
     }

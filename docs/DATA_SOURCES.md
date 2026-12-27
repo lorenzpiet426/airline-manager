@@ -3515,3 +3515,21 @@ Vienna −4 %. Known gaps: Thai Airways' and Virgin Atlantic's load factors (≈
 
 `SeatMarket.basis`, shown on Markets, the route page, the planner and the map: **Real data** = Eurostat counted passengers and seats on the route (their split between the airlines is estimated); **Real passengers** = US DB1B tickets or the airports'
 own counts, seats worked out from them; **Estimate** = the game's model, and every route in games before 2023 (scaled back from today).
+
+## Business plan (2026-12-27)
+
+The goals follow plans real airlines publish (for example Wizz Air's 500 aircraft by 2030 or Turkish Airlines' plan to 2033). The suggested steps a year (young airlines + 2 aircraft, up to
+20 aircraft + 25 %, up to 60 + 12 %, above + 6 %; destinations, long-haul routes, seat share and margin alike), the board's points and the "behind" limits are modelled.
+
+Start-ups played by the heads with every proposal approved, plan set after seven months:
+
+| Game | Without a plan | With a plan |
+|---|---|---|
+| Sydney low-cost, 30 months, fleet and destinations "ambitious" | 10 aircraft, 15 routes, last year +26 % | 14 aircraft, 21 routes, +21 % (fleet goal reached, destinations missed) |
+| Seoul network, 30 months, long haul and destinations | 13 aircraft, 29 routes, +7 % | 13 aircraft, 31 routes, +7 % (destinations reached, long haul missed) |
+| Rome low-cost, 24 months, one base and 8 % of the seats | not played | base after 8 months, 4.9 % of the seats after 17 months |
+
+A long-range aircraft was forecast to lose US$ 47,000–137,000 a week for start-ups with 2–6 aircraft in Seoul, Singapore, New York and Dubai, so none was proposed; in Rome one was
+forecast to earn US$ 278,000 a week. The plan doesn't change forecasts, it changes how often and for how small a gain the heads bring growth.
+
+The two 30-month games were played before the last adjustments (new places ranked higher, a base still counted as a destination).

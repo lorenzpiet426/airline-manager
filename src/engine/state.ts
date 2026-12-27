@@ -60,6 +60,25 @@ export interface PurchaseOption {
   deadline: SimTime;
 }
 
+/** A goal of the business plan: a figure from its value at the start to a target. */
+export interface PlanGoal {
+  kind: import('../data/businessPlan').PlanGoalKind;
+  from: number;
+  target: number;
+  /** Since when it is reached (absent again if the figure falls back). */
+  reachedAt?: SimTime;
+  /** The player has been told once. */
+  told?: boolean;
+}
+export interface BusinessPlan {
+  startedAt: SimTime;
+  until: SimTime;
+  goals: PlanGoal[];
+  /** The figures on the first of each month. */
+  checks: { at: SimTime; values: Partial<Record<PlanGoal['kind'], number>> }[];
+  ended?: { at: SimTime; met: number; dropped?: boolean };
+}
+
 export interface Airline {
   /** A crisis the heads watch, and the plan against it (2026-12-25, engine/crisis.ts). */
   crisis?: CrisisState;
@@ -161,6 +180,8 @@ export interface Airline {
   /** The yearly forecasts of the result, oldest first, and how far people believe them (0–100; 2026-12-24). */
   outlooks?: Outlook[];
   outlookTrust?: number;
+  /** The CEO's business plan and the earlier ones (2026-12-27, engine/businessPlan.ts). */
+  strategy?: { now?: BusinessPlan; past: BusinessPlan[] };
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
   fares?: Partial<Record<CabinClass, FareBucket[]>>;
   /** How much each cabin overbooks (2026-12-12; absent = normal). */
@@ -229,7 +250,7 @@ export interface Board {
   warnedAt?: SimTime;
   reviews: BoardReview[];
   /** Events between reviews that changed the confidence (strikes, cash below zero). */
-  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'ownerHelp' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold'; delta: number }[];
+  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'ownerHelp' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold' | 'planMet' | 'planPartly' | 'planMissed' | 'planDropped'; delta: number }[];
   dismissedAt?: SimTime;
 }
 
@@ -916,6 +937,8 @@ export interface FleetReviewReport {
   proposed: number;
   tooExpensive: number;
   bestUsd: number | null;
+  /** The last look at long-range aircraft for the business plan (best estimate a week; null: no aircraft to be had, or no route it could fly pays). */
+  long?: { at: SimTime; bestUsd: number | null; noRoute?: boolean };
 }
 
 /** A collective agreement with the pilots' or cabin crew's union in one country (Phase 8.2). */
@@ -1903,6 +1926,7 @@ export interface GameMessage {
   at: SimTime;
   airlineId: string | null;
   kind:
+    | 'planGoalReached' | 'planEnded'
     | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'

@@ -2,6 +2,7 @@
 // from the airline's figures (agrees, has doubts, or objects), and the CEO insists, settles halfway or drops it. A
 // direction in force changes how the head decides (the reviews ask `leaning`); after a quarter the head reports whether
 // the figure it was about moved.
+import { planLean } from './planGoals';
 import { TEMPER } from '../data/careers';
 import { temper, traitsOf } from './careers';
 import { AGAINST_GOAL, DIRECTION, DIRECTIONS, LEAN, WATCH, type Direction, type WatchKind } from '../data/directions';
@@ -30,7 +31,8 @@ const WEEK = 7 * DAY;
 export function leaning(airline: Airline | undefined, dept: Department, to: Direction): number {
   const d = airline?.mgmt?.directions?.[dept];
   // Without a direction the head's own temperament shows a little (2026-12-24).
-  if (!d || d.status === 'objected') return temper(headAt(airline, dept), dept, to);
+  // … or the CEO's business plan (2026-12-27).
+  if (!d || d.status === 'objected') return Math.max(temper(headAt(airline, dept), dept, to), planLean(airline, dept, to));
   return d.to === to ? DIRECTION.strength[d.status] : 0;
 }
 /** A factor or amount moved from its usual value towards the values of the two directions. */
