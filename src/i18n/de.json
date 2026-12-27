@@ -554,7 +554,11 @@
     "uniformTrouble": "Die neue Uniform macht Ärger: Viele deiner {{people}} Leute bekommen Ausschlag oder sie passt nicht. Ein Teil wird neu genäht, und die Crews sind sauer.",
     "loungeRebuild": "Deine Lounge in {{airport}} wird umgebaut und öffnet am {{date}} wieder.",
     "planGoalReached": "Unternehmensplan: Ziel erreicht – {{goal}}.",
-    "planEnded": "Dein Unternehmensplan ist zu Ende: {{met}} von {{count}} Zielen erreicht. Den nächsten legst du unter Unternehmen → Unternehmensplan fest."
+    "planEnded": "Dein Unternehmensplan ist zu Ende: {{met}} von {{count}} Zielen erreicht. Den nächsten legst du unter Unternehmen → Unternehmensplan fest.",
+    "dealOffers": "Die Angebote der Hersteller sind da: {{makers}}. Vergleiche und verhandle unter Flugzeuge holen → Neu bestellen.",
+    "dealAnswers": "Die Hersteller haben geantwortet (Runde {{round}}).",
+    "dealFinal": "Letzte Angebote von {{makers}}: Unterschreib eines oder beende die Gespräche.",
+    "dealExpired": "Die Angebote der Hersteller sind ohne Bestellung abgelaufen."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1014,7 +1018,14 @@
     "planGoals": "Wähle ein bis drei Ziele.",
     "planTarget": "Ein Ziel muss höher sein als der heutige Wert.",
     "planYears": "Ein Plan läuft ein bis drei Jahre.",
-    "noPlan": "Es läuft kein Plan."
+    "noPlan": "Es läuft kein Plan.",
+    "dealRunning": "Du sprichst bereits mit den Herstellern über eine Bestellung.",
+    "dealTooSmall": "Hersteller bieten erst ab 2 festen Flugzeugen und insgesamt 3 um die Wette.",
+    "dealTypes": "Wähle pro Hersteller einen vergleichbaren Typ, von höchstens drei Herstellern.",
+    "dealTooSoon": "Du hast die Hersteller vor weniger als einem halben Jahr ohne Bestellung heimgeschickt. Sie bieten noch nicht wieder.",
+    "noDeal": "Es laufen keine Gespräche.",
+    "dealNotNow": "Warte zuerst die Antworten der Hersteller ab.",
+    "dealRounds": "Die Angebote sind endgültig."
   },
   "fleet": {
     "title": "Flotte",
@@ -3023,7 +3034,9 @@
       "planBehind_one": "{{count}} Ziel deines Unternehmensplans liegt zurück.",
       "planBehind_other": "{{count}} Ziele deines Unternehmensplans liegen zurück.",
       "planNone": "Du hast keinen Unternehmensplan: Wohin soll die Airline?",
-      "planNext": "Dein letzter Unternehmensplan ist vorbei: Was kommt als Nächstes?"
+      "planNext": "Dein letzter Unternehmensplan ist vorbei: Was kommt als Nächstes?",
+      "dealOffers": "{{makers}}: Angebote für deine Flugzeugbestellung. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
+      "dealFinal": "{{makers}}: letzte Angebote für deine Flugzeugbestellung. Unterschreib innerhalb von {{count}} Tagen."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6217,7 +6230,7 @@
       },
       "acquire": {
         "what": "Die Märkte für Flugzeuge: von Leasinggebern leasen, gebraucht kaufen oder neu beim Hersteller bestellen.",
-        "read": "Jedes Angebot zeigt das Flugzeug, Sitze und Kabine, wann es kommen kann und was es im Monat oder im Kauf kostet. Gelbe Hinweise warnen, wenn die Piste deines Drehkreuzes zu kurz ist.",
+        "read": "Jedes Angebot zeigt das Flugzeug, Sitze und Kabine, wann es kommen kann und was es im Monat oder im Kauf kostet. Gelbe Hinweise warnen, wenn die Piste deines Drehkreuzes zu kurz ist. Ab drei Flugzeugen lässt du unter Neu bestellen mit „Flugzeug-Deals“ die Hersteller gegeneinander antreten: Angebote vergleichen, bis zu drei Runden verhandeln, eines unterschreiben.",
         "good": "Ein Flugzeug, dessen Größe zu den geplanten Strecken passt und das kommt, wenn deine Crews bereit sind.",
         "next": "Nach dem Leasen oder Kaufen Crews prüfen: Einstellen und Musterberechtigungen dauern Wochen."
       },
@@ -7230,7 +7243,8 @@
       "types": "Flugzeuglexikon",
       "catering": "Catering",
       "look": "Kabinen-Look",
-      "crewsvc": "Crew-Service und Uniform"
+      "crewsvc": "Crew-Service und Uniform",
+      "deals": "Flugzeug-Deals (Hersteller bieten)"
     },
     "words": {
       "ops": "Start Übersicht Aufgaben Betrieb Leitstelle",
@@ -7286,7 +7300,8 @@
       "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung",
       "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer",
       "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen",
-      "plan": "unternehmensplan plan strategie ziele wachstum vision richtung zukunft"
+      "plan": "unternehmensplan plan strategie ziele wachstum vision richtung zukunft",
+      "deals": "verhandeln deal airbus boeing angebot rabatt gebot ausschreibung"
     }
   },
   "report": {
@@ -9095,5 +9110,108 @@
     "wouldLose": "etwa {{amount}} in der Woche verlieren",
     "wouldEarn": "etwa {{amount}} in der Woche verdienen",
     "helps": "Hilft deinem Plan: {{goal}}"
+  },
+  "deals": {
+    "title": "Flugzeug-Deals",
+    "intro": "Ab drei Flugzeugen musst du nicht den üblichen Preis zahlen: Lade die Hersteller ein und lass sie gegeneinander antreten. Nach drei Wochen kommen die Angebote, dann verhandelst du bis zu drei Runden und unterschreibst eines oder keines.",
+    "start": "Angebote einholen",
+    "want": "Du suchst",
+    "firm": "Feste Bestellungen",
+    "options": "Optionen",
+    "optionsHint": "Fest bestellte Flugzeuge musst du kaufen. Eine Option hält dir gegen 1 % Gebühr einen Platz und den Preis für später frei. Mehr Flugzeuge bringen einen besseren Preis.",
+    "rivals": "Wer darf noch bieten?",
+    "notInvited": "Nicht eingeladen",
+    "alone": "Ein einzelner Hersteller hat wenig Grund, dir mehr zu geben.",
+    "noRival": "Niemand sonst baut ein vergleichbares Flugzeug, das du bestellen kannst: Rechne bei der {{type}} mit kleinen Zugeständnissen.",
+    "who": "Wer verhandelt?",
+    "you": "Du, {{name}} berät dich",
+    "youAlone": "Du (ohne Flottenleitung weißt du nicht, wie weit ein Hersteller noch gehen würde)",
+    "head": "{{name}} {{stars}}: Du unterschreibst nur am Ende",
+    "invite_one": "{{count}} Hersteller anfragen",
+    "invite_other": "{{count}} Hersteller anfragen",
+    "free": "Anfragen kostet nichts. Hersteller merken sich aber Airlines, die alle Angebote einholen und nie kaufen.",
+    "request_one": "{{count}} feste Bestellung, {{options}} Optionen",
+    "request_other": "{{count}} feste Bestellungen, {{options}} Optionen",
+    "over": "Letzte Angebote",
+    "round": "Runde {{round}} von {{rounds}}",
+    "byHead": "{{name}} verhandelt",
+    "waitOffers": "Die Hersteller arbeiten an ihren Angeboten ({{types}}). Sie kommen am {{date}}.",
+    "waitAnswers": "Deine Antworten liegen bei den Herstellern. Sie melden sich am {{date}}.",
+    "headTalks": "{{name}} spricht mit den Herstellern. Nächste Antworten am {{date}}.",
+    "nowAsk": "Wähle pro Hersteller einen Wunsch und schick alle zusammen ab, oder unterschreib gleich ein Angebot. Die Angebote gelten bis {{date}}.",
+    "nowSign": "Weiter gehen die Hersteller nicht. Unterschreib bis {{date}} ein Angebot oder beende die Gespräche.",
+    "askSign": "{{count}} {{type}} fest und {{options}} Optionen unterschreiben?",
+    "sign": "Unterschreiben",
+    "signWith": "Mit {{maker}} abschließen",
+    "signCost": "Jetzt fällig: {{now}}. Vor der Auslieferung: {{before}}. Bei der Auslieferung: {{delivery}}.",
+    "askEnd": "Ohne Bestellung beenden? Die Hersteller sind beim nächsten Mal weniger entgegenkommend, und du kannst ein halbes Jahr nicht mehr anfragen.",
+    "askEndEarly": "Absagen? Es sind noch keine Angebote da, das nimmt dir niemand übel.",
+    "end": "Gespräche beenden",
+    "send": "Antworten schicken",
+    "sendLast": "Letzte Angebote verlangen",
+    "roundHint": "Jede Runde dauert {{days}} Tage. Währenddessen kann dir eine andere Airline die frühen Lieferplätze wegschnappen.",
+    "best": "Niedrigste Kosten",
+    "final": "Letztes Angebot",
+    "price": "Preis pro Flugzeug",
+    "offList": "{{pct}} unter dem Listenpreis",
+    "delivery": "Auslieferung (fest)",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate",
+    "before": "Vor der Auslieferung fällig",
+    "support": "Gutschrift für Schulung und Ersatzteile",
+    "perSeat": "Kosten pro Sitz und Jahr:",
+    "perTonne": "Kosten pro Tonne Nutzlast und Jahr:",
+    "costOf": "Kauf, Finanzierung, Treibstoff ({{fuel}} pro Jahr und Flugzeug) und Wartung.",
+    "costOfNew": "Kauf, Finanzierung, Treibstoff ({{fuel}} pro Jahr und Flugzeug), Wartung und {{family}} pro Jahr für eine neue Flugzeugfamilie.",
+    "why": "Was {{maker}} denkt",
+    "slotsLost": "Eine andere Airline hat die frühen Plätze genommen: {{count}} Monate später.",
+    "guess": "{{name}}: „Ich glaube, da gehen noch etwa {{low}}–{{high}} % vom Preis.“",
+    "guessLittle": "{{name}}: „Hier ist kaum noch etwas zu holen.“",
+    "noHead": "Ohne Flottenleitung kann niemand einschätzen, wie weit sie gehen würden.",
+    "hire": "Einstellen →",
+    "askFor": "Verlange",
+    "press": "Sag, dass ein Konkurrent vorne liegt",
+    "pressTrue": "(stimmt: das hilft)",
+    "pressBluff": "(ein Bluff: sie können es merken und verärgert sein)",
+    "past_one": "Deine letzte Ausschreibung",
+    "past_other": "Deine letzten {{count}} Ausschreibungen",
+    "pastSigned": "{{date}}: {{count}} {{type}} + {{options}} Optionen um je {{price}}, zusammen {{saved}} unter dem üblichen Preis.",
+    "pastNone": "{{date}}: keine Bestellung ({{types}}).",
+    "fromProposal": "Zahl nicht den üblichen Preis: Lass die Hersteller um diese Bestellung kämpfen ({{types}}). Die Angebote kommen in drei Wochen.",
+    "compete": "Hersteller bieten lassen",
+    "ask": {
+      "price": "Einen niedrigeren Preis",
+      "earlier": "Frühere Auslieferung",
+      "payments": "Weniger Geld vor der Auslieferung",
+      "support": "Pilotenschulung und Ersatzteile"
+    },
+    "askHint": {
+      "price": "spart über Jahre Geld",
+      "earlier": "bis zu 1½ Jahre früher",
+      "payments": "das Geld bleibt länger bei dir",
+      "support": "am nützlichsten bei einem neuen Typ"
+    },
+    "reply": {
+      "gave": "Da können wir etwas machen.",
+      "final": "Weiter können wir nicht gehen.",
+      "atLimit": "In diesem Punkt können wir uns nicht bewegen: Verlange etwas anderes.",
+      "noMore": "Unser Angebot ist endgültig.",
+      "bluff": "Wir kennen den Markt. Wir glauben nicht, dass es ein besseres Angebot gibt."
+    },
+    "reason": {
+      "size": "Die Größe deiner Bestellung",
+      "rival": "{{maker}} weiß, dass ein Konkurrent mitbietet",
+      "alone": "{{maker}} weiß, dass sonst niemand bietet",
+      "conquest": "Du fliegst Flugzeuge anderer Hersteller: {{maker}} will dich gewinnen",
+      "captive": "Du fliegst vor allem {{maker}} und hast sonst niemanden gefragt",
+      "yearEnd": "Verkaufsziele zum Jahresende",
+      "slump": "Derzeit bestellen wenige Airlines",
+      "fullBook": "Das Auftragsbuch ist auf Jahre voll",
+      "weakRating": "Deine Bonität ist schwach",
+      "goodwill": "Du bist ein guter Kunde",
+      "badBlood": "Du bist schon einmal abgesprungen oder hast storniert"
+    },
+    "firstOffers": "Erste Angebote",
+    "dearer": "{{pct}} mehr als das günstigste Angebot"
   }
 }

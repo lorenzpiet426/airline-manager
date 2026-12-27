@@ -18,7 +18,7 @@ const KINDS: Partial<Record<StopKind, string[]>> = {
   proposal: ['allianceInvited', 'headAsks'],
   board: ['boardReview', 'boardWarning', 'boardTargets'],
   union: ['talksOpened', 'mediationProposal', 'unionAnswer'],
-  fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded', 'ordersDelayed', 'ordersCancelledByMaker'],
+  fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded', 'ordersDelayed', 'ordersCancelledByMaker', 'dealOffers', 'dealAnswers', 'dealFinal'],
   meeting: ['managementMeeting'],
   report: ['quarterReport', 'outlookLowered', 'budgetProposed', 'yearReview', 'directionReport', 'planEnded'],
 };

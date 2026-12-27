@@ -1,5 +1,8 @@
 // A manager's proposal as the player sees it (2026-12-23, out of ManagementScreen.tsx): the text, the options with their
 // decision memos, the other heads' views and the buttons to decide. Used by the inbox and the to-do list on Ops.
+import { dealProblem, requestFromProposal } from '../../engine/deals';
+import { getAircraftType } from '../../data/aircraft';
+import { hrefFor } from '../navigation';
 import { seatModelById } from '../../data/seatModels';
 import { supplierOf } from '../../engine/cabinProgramme';
 import { Fragment } from 'react';
@@ -181,6 +184,7 @@ export function ProposalCard({ p, game, airline, run }: { p: Proposal; game: Gam
         <Opinions list={p.opinions} />
           </>
         )}
+        {!p.advice && <Compete p={p} game={game} airline={airline} run={run} />}
         {p.options?.length ? (
           <div className="toolbar-row">
             {p.advice && <span className="small muted">{t('mgmt.adviceOnly')}</span>}
@@ -206,6 +210,27 @@ export function ProposalCard({ p, game, airline, run }: { p: Proposal; game: Gam
           </div>
         )}
     </>
+  );
+}
+
+/** An order proposal can go to the makers first: they compete for it (2026-12-27). */
+function Compete({ p, game, airline, run }: { p: Proposal; game: GameState; airline: Airline; run: Run }) {
+  const { t } = useTranslation();
+  if (p.kind !== 'fleetOrder' && p.kind !== 'growthOrder') return null;
+  const request = requestFromProposal(game, p);
+  if (!request) return null;
+  const problem = dealProblem(game, airline, request);
+  return (
+    <div className="notice">
+      <p className="small">{t('deals.fromProposal', { count: request.items.length, types: request.items.map((i) => getAircraftType(i.typeId).name).join(', ') })}</p>
+      {problem ? (
+        <p className="small muted">{t(`errors.${problem}`)}</p>
+      ) : (
+        <button type="button" className="button button--small" onClick={() => void run({ type: 'StartCampaign', airlineId: airline.id, payload: request }).then(() => window.location.assign(hrefFor('acquire', { tab: 'order' })))}>
+          {t('deals.compete')}
+        </button>
+      )}
+    </div>
   );
 }
 

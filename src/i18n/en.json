@@ -554,7 +554,11 @@
     "uniformTrouble": "The new uniform makes trouble: many of your {{people}} people get rashes or it doesn't fit. Part of it is made again, and the crews are angry.",
     "loungeRebuild": "Your lounge at {{airport}} is being rebuilt and opens again on {{date}}.",
     "planGoalReached": "Business plan: goal reached – {{goal}}.",
-    "planEnded": "Your business plan has ended: {{met}} of {{count}} goals reached. Set the next one under Company → Business plan."
+    "planEnded": "Your business plan has ended: {{met}} of {{count}} goals reached. Set the next one under Company → Business plan.",
+    "dealOffers": "The makers’ offers have arrived: {{makers}}. Compare and negotiate under Get aircraft → Order new.",
+    "dealAnswers": "The makers have answered (round {{round}}).",
+    "dealFinal": "Final offers from {{makers}}: sign one or end the talks.",
+    "dealExpired": "The makers’ offers have run out without an order."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1014,7 +1018,14 @@
     "planGoals": "Choose one to three goals.",
     "planTarget": "A target must be higher than today’s figure.",
     "planYears": "A plan runs one to three years.",
-    "noPlan": "There is no plan running."
+    "noPlan": "There is no plan running.",
+    "dealRunning": "You are already talking to the makers about an order.",
+    "dealTooSmall": "Makers only compete for at least 2 firm aircraft and 3 in all.",
+    "dealTypes": "Choose one comparable type per maker, from up to three makers.",
+    "dealTooSoon": "You sent the makers home without an order less than half a year ago. They won’t bid again yet.",
+    "noDeal": "There are no talks going on.",
+    "dealNotNow": "Wait for the makers’ answers first.",
+    "dealRounds": "The offers are final."
   },
   "fleet": {
     "title": "Fleet",
@@ -3023,7 +3034,9 @@
       "planBehind_one": "{{count}} goal of your business plan is behind.",
       "planBehind_other": "{{count}} goals of your business plan are behind.",
       "planNone": "You have no business plan: where should the airline go?",
-      "planNext": "Your last business plan is over: what comes next?"
+      "planNext": "Your last business plan is over: what comes next?",
+      "dealOffers": "{{makers}}: offers for your aircraft order. Negotiate or sign within {{count}} days.",
+      "dealFinal": "{{makers}}: final offers for your aircraft order. Sign one within {{count}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6217,7 +6230,7 @@
       },
       "acquire": {
         "what": "The markets for aircraft: lease from lessors, buy used, or order new from the factory.",
-        "read": "Each offer shows the aircraft, its seats and cabin, when it can arrive and what it costs per month or to buy. Amber notes warn when your hub's runway is too short.",
+        "read": "Each offer shows the aircraft, its seats and cabin, when it can arrive and what it costs per month or to buy. Amber notes warn when your hub's runway is too short. For three aircraft or more, “Aircraft deals” under Order new lets makers compete: compare their offers, negotiate up to three rounds and sign one.",
         "good": "An aircraft whose size fits the routes you plan and that arrives when your crews are ready.",
         "next": "After leasing or buying, check Crews: hiring and type ratings take weeks."
       },
@@ -7230,7 +7243,8 @@
       "types": "Aircraft encyclopedia",
       "catering": "Catering",
       "look": "Cabin look",
-      "crewsvc": "Crew service and uniform"
+      "crewsvc": "Crew service and uniform",
+      "deals": "Aircraft deals (makers compete)"
     },
     "words": {
       "ops": "home dashboard overview to-do operations control",
@@ -7286,7 +7300,8 @@
       "look": "cabin look colours seat covers leather fabric light mood lighting",
       "crewsvc": "cabin crew service training uniform flight attendant hospitality designer",
       "markets": "demand travellers passengers seats supply destinations opportunities where to fly",
-      "plan": "business plan strategy goals targets growth vision direction future"
+      "plan": "business plan strategy goals targets growth vision direction future",
+      "deals": "negotiate deal airbus boeing offer discount bid tender campaign"
     }
   },
   "report": {
@@ -9095,5 +9110,108 @@
     "wouldLose": "lose about {{amount}} a week",
     "wouldEarn": "earn about {{amount}} a week",
     "helps": "Helps your plan: {{goal}}"
+  },
+  "deals": {
+    "title": "Aircraft deals",
+    "intro": "For three aircraft or more, don’t pay the usual price: invite the makers and let them compete. They send offers in three weeks, then you negotiate up to three rounds and sign one, or none.",
+    "start": "Ask makers for offers",
+    "want": "You are looking for",
+    "firm": "Firm orders",
+    "options": "Options",
+    "optionsHint": "Firm aircraft must be bought. An option keeps a place and the price for later, for a fee of 1 %. More aircraft make a better price.",
+    "rivals": "Who else may bid?",
+    "notInvited": "Not invited",
+    "alone": "With one maker only, there is little reason to give you more.",
+    "noRival": "Nobody else builds a comparable aircraft you could order: expect small concessions for the {{type}}.",
+    "who": "Who negotiates?",
+    "you": "You, with {{name}} advising",
+    "youAlone": "You (no head of fleet: you won’t know how far a maker could still go)",
+    "head": "{{name}} {{stars}}: you only sign at the end",
+    "invite_one": "Ask {{count}} maker",
+    "invite_other": "Ask {{count}} makers",
+    "free": "Asking costs nothing, but makers remember airlines that take everyone’s offers and never buy.",
+    "request_one": "{{count}} firm order, {{options}} options",
+    "request_other": "{{count}} firm orders, {{options}} options",
+    "over": "Final offers",
+    "round": "Round {{round}} of {{rounds}}",
+    "byHead": "{{name}} negotiates",
+    "waitOffers": "The makers are preparing their offers ({{types}}). They arrive on {{date}}.",
+    "waitAnswers": "Your answers are with the makers. They reply on {{date}}.",
+    "headTalks": "{{name}} is talking to the makers. Next answers on {{date}}.",
+    "nowAsk": "Pick one wish per maker and send them together, or sign an offer now. The offers are valid until {{date}}.",
+    "nowSign": "The makers won’t go further. Sign one offer by {{date}}, or end the talks.",
+    "askSign": "Sign for {{count}} firm {{type}} and {{options}} options?",
+    "sign": "Sign",
+    "signWith": "Sign with {{maker}}",
+    "signCost": "Due now: {{now}}. Before delivery: {{before}}. On delivery: {{delivery}}.",
+    "askEnd": "End without an order? The makers will be less keen next time, and you can’t ask again for half a year.",
+    "askEndEarly": "Call it off? No offers have arrived yet, so nobody minds.",
+    "end": "End the talks",
+    "send": "Send answers",
+    "sendLast": "Ask for final offers",
+    "roundHint": "Each round takes {{days}} days. While you talk, another airline may take the early delivery positions.",
+    "best": "Lowest cost",
+    "final": "Final offer",
+    "price": "Price per aircraft",
+    "offList": "{{pct}} off the list price",
+    "delivery": "Deliveries (firm)",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "before": "Paid before delivery",
+    "support": "Training and spares credit",
+    "perSeat": "Cost per seat and year:",
+    "perTonne": "Cost per tonne of payload and year:",
+    "costOf": "Buying, financing, fuel ({{fuel}} a year per aircraft) and maintenance.",
+    "costOfNew": "Buying, financing, fuel ({{fuel}} a year per aircraft), maintenance, and {{family}} a year for a new aircraft family.",
+    "why": "What {{maker}} thinks",
+    "slotsLost": "Another airline took the early positions: {{count}} months later.",
+    "guess": "{{name}}: “I think they can still give about {{low}}–{{high}} % of the price.”",
+    "guessLittle": "{{name}}: “There is hardly anything left to get here.”",
+    "noHead": "Without a head of fleet nobody can tell how far they would go.",
+    "hire": "Hire one →",
+    "askFor": "Ask for",
+    "press": "Say that a rival is ahead",
+    "pressTrue": "(true: it helps)",
+    "pressBluff": "(a bluff: they may notice and get annoyed)",
+    "past_one": "Your last campaign",
+    "past_other": "Your last {{count}} campaigns",
+    "pastSigned": "{{date}}: {{count}} {{type}} + {{options}} options at {{price}} each, {{saved}} below the usual price together.",
+    "pastNone": "{{date}}: no order ({{types}}).",
+    "fromProposal": "Don’t pay the usual price: let the makers compete for this order ({{types}}). Offers arrive in three weeks.",
+    "compete": "Let makers compete",
+    "ask": {
+      "price": "A lower price",
+      "earlier": "Earlier delivery",
+      "payments": "Less money before delivery",
+      "support": "Pilot training and spare parts"
+    },
+    "askHint": {
+      "price": "saves money for years",
+      "earlier": "up to 1½ years sooner",
+      "payments": "keeps cash in the bank",
+      "support": "most useful for a new type"
+    },
+    "reply": {
+      "gave": "We can do something about that.",
+      "final": "That is as far as we can go.",
+      "atLimit": "We can’t move on that point: ask for something else.",
+      "noMore": "Our offer is final.",
+      "bluff": "We know the market. We don’t believe there is a better offer."
+    },
+    "reason": {
+      "size": "The size of your order",
+      "rival": "{{maker}} knows a rival is bidding",
+      "alone": "{{maker}} knows nobody else is bidding",
+      "conquest": "You fly other makers’ aircraft: {{maker}} wants to win you over",
+      "captive": "You fly mostly {{maker}} and asked nobody else",
+      "yearEnd": "Sales targets for the end of the year",
+      "slump": "Few airlines are ordering now",
+      "fullBook": "The order book is full for years",
+      "weakRating": "Your credit rating is weak",
+      "goodwill": "You are a good customer",
+      "badBlood": "You walked away or cancelled before"
+    },
+    "firstOffers": "First offers",
+    "dearer": "{{pct}} more than the cheapest offer"
   }
 }

@@ -58,6 +58,61 @@ export interface PurchaseOption {
   /** Delivery position, and the last day to firm it up. */
   slotAt: SimTime;
   deadline: SimTime;
+  /** Terms agreed in a deal: share paid before delivery, support credit. */
+  pdp?: number;
+  creditUsd?: number;
+}
+
+/** Why a maker wants an order more or less. */
+export interface DealReason {
+  key: 'size' | 'rival' | 'alone' | 'conquest' | 'captive' | 'yearEnd' | 'slump' | 'fullBook' | 'weakRating' | 'goodwill' | 'badBlood';
+  v: number;
+}
+/** One maker's offer in a campaign (shares are shares of `baseUsd`, the usual price for the order size). */
+export interface DealOffer {
+  maker: string;
+  typeId: string;
+  cabin: CabinStyle;
+  fit?: import('./commands').PlannedCabin;
+  baseUsd: number;
+  off: number;
+  /** What it could still give. Never shown: the head of fleet guesses it. */
+  room: number;
+  /** Months earlier than its first positions. */
+  earlier: number;
+  pdp: number;
+  support: number;
+  slots: SimTime[];
+  /** The round in which another customer took its early positions. */
+  slotsLost?: number;
+  newFamily: boolean;
+  weak: boolean;
+  reasons: DealReason[];
+  mood: 'open' | 'final';
+  pressed?: boolean;
+  log: { round: number; ask: import('../data/deals').DealAsk; press?: boolean; reply: 'gave' | 'final' | 'atLimit' | 'noMore' | 'bluff'; off: number; earlier: number; pdp: number; support: number }[];
+}
+/** Makers competing for an order: waiting for offers or answers while `dueAt` is set. */
+export interface OrderCampaign {
+  id: string;
+  startedAt: SimTime;
+  firm: number;
+  options: number;
+  items: { typeId: string; cabin: CabinStyle; fit?: import('./commands').PlannedCabin }[];
+  round: number;
+  dueAt?: SimTime;
+  expiresAt?: SimTime;
+  asks?: Record<string, { ask: import('../data/deals').DealAsk; press?: boolean }>;
+  offers: DealOffer[];
+  byHead?: boolean;
+  plans?: (AircraftPlan | null)[];
+}
+export interface PastCampaign {
+  endedAt: SimTime;
+  types: string[];
+  firm: number;
+  options: number;
+  signed?: { typeId: string; maker: string; priceUsd: number; savedUsd: number; earlier: number };
 }
 
 /** A goal of the business plan: a figure from its value at the start to a target. */
@@ -182,6 +237,10 @@ export interface Airline {
   outlookTrust?: number;
   /** The CEO's business plan and the earlier ones (2026-12-27, engine/businessPlan.ts). */
   strategy?: { now?: BusinessPlan; past: BusinessPlan[] };
+  /** Makers competing for an aircraft order, earlier campaigns, and what makers remember (2026-12-27, engine/deals.ts). */
+  campaign?: OrderCampaign;
+  campaigns?: PastCampaign[];
+  makers?: Record<string, { value: number; at: SimTime }>;
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
   fares?: Partial<Record<CabinClass, FareBucket[]>>;
   /** How much each cabin overbooks (2026-12-12; absent = normal). */
@@ -1160,6 +1219,8 @@ export interface FactoryOrder {
   /** Agreed price (USD). */
   priceUsd: number;
   payments: OrderPayment[];
+  /** Support agreed in a deal: a credit on delivery (USD). */
+  creditUsd?: number;
 }
 
 /** Cabin classes: first, business, premium economy, economy. */
@@ -1927,6 +1988,7 @@ export interface GameMessage {
   airlineId: string | null;
   kind:
     | 'planGoalReached' | 'planEnded'
+    | 'dealOffers' | 'dealAnswers' | 'dealFinal' | 'dealExpired'
     | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'

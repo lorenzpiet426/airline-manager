@@ -136,6 +136,13 @@ export const PAYMENT_PLAN: { monthsBefore: number | 'signing' | 'delivery'; shar
   { monthsBefore: 'delivery', share: 0.69 },
 ];
 
+/** The payment plan with another share due before delivery (a negotiated deal, 2026-12-27). */
+export function paymentPlan(pdp?: number): typeof PAYMENT_PLAN {
+  if (pdp === undefined) return PAYMENT_PLAN;
+  const k = pdp / 0.3;
+  return PAYMENT_PLAN.map((s) => (s.monthsBefore === 'signing' ? s : s.monthsBefore === 'delivery' ? { ...s, share: 0.99 - pdp } : { ...s, share: s.share * k }));
+}
+
 /** Leaving a lease early: the lessor wants this share of the rent still owed (to find a new airline for it). */
 export const EARLY_RETURN_SHARE = 0.6;
 /** A lease can be extended from this many months before it ends. */

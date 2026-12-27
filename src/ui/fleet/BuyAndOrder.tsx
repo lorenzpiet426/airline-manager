@@ -24,6 +24,7 @@ import { useSettings } from '../../settings/settings';
 import { Segmented } from '../components/Segmented';
 import { ShortList, ShortRow } from '../components/ShortList';
 import { CabinBar } from './CabinBar';
+import { Deals } from './Deals';
 import { cabinText } from './cabinText';
 import { MarketCycleNote } from './MarketCycle';
 import { SaleCheckFact } from './Maintenance';
@@ -157,6 +158,7 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
   const studied = types.filter((type) => orderBlockIn(game, type) === 'notLaunched');
   return (
     <>
+      <Deals game={game} airline={airline} />
       <PurchaseOptions game={game} airline={airline} />
       <p className="muted">{t('fleet.orderIntro')}</p>
       <CategoryFilter value={filter} onChange={setFilter} />

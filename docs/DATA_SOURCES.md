@@ -3533,3 +3533,26 @@ A long-range aircraft was forecast to lose US$ 47,000–137,000 a week for start
 forecast to earn US$ 278,000 a week. The plan doesn't change forecasts, it changes how often and for how small a gain the heads bring growth.
 
 The two 30-month games were played before the last adjustments (new places ranked higher, a base still counted as a destination).
+
+## Aircraft deals (2026-12-27)
+What airlines really pay is secret. Press reports speak of 20–60 % off the list price, about half on average and
+50–60 % for big orders ([AirlineRatings](https://www.airlineratings.com/articles/why-airbus-still-profits-when-it-sells-planes-at-half-price),
+[24/7 Wall St.](https://247wallst.com/aerospace-defense/2017/12/26/buyers-driving-hard-bargains-with-boeing-airbus/),
+[View from the Wing](https://viewfromthewing.com/2016/12/25/much-airlines-really-pay-new-planes/)); the strongest argument is
+a believable offer from the rival. Payments before delivery reach about 30 % of the price
+([BCLP on pre-delivery payment financing](https://www.bclplaw.com/print/v2/content/1026525/pdp-financing-in-aviation.pdf)); Boeing-style contracts give a credit
+at delivery for goods and services ([sample clauses](https://www.lawinsider.com/clause/basic-credit-memorandum)). Facts only, no text copied; all numbers in
+`src/data/deals.ts` (limits, rounds, chances) are modelled.
+
+Sample results of three rounds (price, earlier delivery, price), November 2026, start-up at Vienna without a head of fleet:
+
+| Order | First offer | After three rounds |
+|---|---|---|
+| 3 A320neo, Boeing also asked | $53.3 m (52 % off list) | $51.8 m (53 %), 3 months earlier |
+| 20 + 20 A320neo, Boeing also asked | $49.5 m (55 %) | $47.2 m (57 %), 6 months earlier |
+| 5 + 3 A320neo, Airbus alone | $51.1 m (54 %) | $50.7 m (54 %) |
+| 12 + 6 A350-900, Boeing also asked | $135.5 m (57 %) | $127.5 m (60 %), 7 months earlier |
+| 5 + 2 ATR 72-600, ATR alone | $17.4 m (35 %) | $17.1 m (36 %) |
+
+Simplified: prices are fixed at signing (real contracts rise with an index until delivery), engines are not negotiated
+separately, and rival airlines don't negotiate visibly.

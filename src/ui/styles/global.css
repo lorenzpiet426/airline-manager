@@ -4915,3 +4915,21 @@ button.short-row__line:hover {
 .plan__set { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .plan__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
 .plan a { color: var(--cyan); }
+
+/* Aircraft deals: makers' offers side by side (2026-12-27) */
+.deal__sub { margin: 12px 0 6px; font-size: 1rem; }
+.deal__who { display: grid; gap: 6px; }
+.deal__buttons { margin: 12px 0; flex-wrap: wrap; }
+.deal__offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin: 12px 0; }
+.deal__offer { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-small); min-width: 0; }
+.deal__offer--best { border-color: var(--green); }
+.deal__offer p { margin: 0; }
+.deal__offer > .button, .deal__offer > .confirm { margin-top: auto; }
+.deal__head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.deal__pic { width: 100%; height: auto; max-height: 90px; }
+.deal__better { color: var(--green); font-size: 0.85em; }
+.deal__note { display: block; }
+.deal__reply { font-style: italic; }
+.deal__why summary, .deal__past summary { cursor: pointer; color: var(--cyan); }
+.deal__ask { border: 1px solid var(--line); border-radius: var(--radius-small); padding: 8px 10px; margin: 0; display: grid; gap: 6px; }
+.deal__press { border-top: 1px solid var(--line); padding-top: 6px; }

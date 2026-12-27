@@ -17,7 +17,7 @@ import {
   OPTION_FEE_SHARE,
   OPTION_NOTICE_MONTHS,
   partsValueUsd,
-  PAYMENT_PLAN,
+  paymentPlan,
   RESIDUAL_SHARE,
   USEFUL_LIFE_YEARS,
 } from '../data/factory';
@@ -26,6 +26,7 @@ import { book, nextId, postMessage, schedule } from './core';
 import { convert, money } from './money';
 import { typicalRentUsd } from './market';
 import { initialMaint } from './maintenance';
+import { makerRemembers } from './goodwill';
 import { autoPlanAircraft, pairsOfAircraft } from './schedule';
 import type { Aircraft, GameState, Ownership, PnlLines } from './state';
 import { addMonths, MINUTES_PER_DAY, startOfDay, yearOf, type SimTime } from './time';
@@ -100,6 +101,16 @@ export function deliverySlots(state: GameState, airlineId: string, typeId: strin
   return Array.from({ length: count }, (_, k) => startOfDay(addMonths(first, Math.floor(k / perMonth))) + 9 * 60);
 }
 
+/** Terms negotiated with a maker (engine/deals.ts). */
+export interface DealTerms {
+  priceUsd: number;
+  slots: SimTime[];
+  /** Share paid before delivery. */
+  pdp: number;
+  /** Support credit per aircraft, on delivery. */
+  creditUsd: number;
+}
+
 export type FleetError =
   | 'notOrderable'
   | 'engineInvalid'
@@ -151,6 +162,7 @@ function placeOrder(
   hubCountry: string,
   prepaidUsd = 0,
   engineChoice?: string,
+  terms?: { pdp?: number; creditUsd?: number },
 ): Result {
   const airline = state.airlines[airlineId]!;
   const type = getAircraftType(typeId);
@@ -160,7 +172,7 @@ function placeOrder(
     (engineOptions(type).length > 1 ? Object.values(state.aircraft).find((a) => a.airlineId === airlineId && a.typeId === typeId && a.engine)?.engine : undefined);
   // Payments due on signing (deposit, and pre-delivery payments already due for early slots).
   const plans = slots.map((at) =>
-    PAYMENT_PLAN.map((step) => ({
+    paymentPlan(terms?.pdp).map((step) => ({
       due: step.monthsBefore === 'signing' ? state.time : step.monthsBefore === 'delivery' ? at : Math.max(state.time, addMonths(at, -step.monthsBefore)),
       usd: Math.round(priceUsd * step.share - (step.monthsBefore === 'signing' ? Math.min(prepaidUsd, priceUsd * step.share) : 0)),
       kind: (step.monthsBefore === 'signing' ? 'deposit' : step.monthsBefore === 'delivery' ? 'balance' : 'predelivery') as 'deposit' | 'predelivery' | 'balance',
@@ -184,7 +196,7 @@ function placeOrder(
       status: 'delivering',
       deliveryAt: at,
       locationId: airline.hubId,
-      order: { orderedAt: state.time, priceUsd, payments: plans[k]! },
+      order: { orderedAt: state.time, priceUsd, payments: plans[k]!, ...(terms?.creditUsd ? { creditUsd: terms.creditUsd } : {}) },
       ...(engine ? { engine } : {}),
     };
     schedule(state, { at, kind: 'delivery', aircraftId: id });
@@ -206,7 +218,7 @@ function placeOrder(
 export function orderFleet(
   state: GameState,
   airlineId: string,
-  p: { typeId: string; cabin: CabinStyle; firm: number; options: number },
+  p: { typeId: string; cabin: CabinStyle; firm: number; options: number; terms?: DealTerms },
   newRegistration: (country: string) => string,
   hubCountry: string,
 ): Result & { ids?: string[] } {
@@ -215,17 +227,17 @@ export function orderFleet(
   const type = getAircraftType(p.typeId);
   if (orderBlockIn(state, type)) return fail('notOrderable');
   if (!Number.isInteger(p.firm) || !Number.isInteger(p.options) || p.firm < 1 || p.firm > 20 || p.options < 0 || p.options > 20) return fail('countInvalid');
-  const priceUsd = Math.round(newPriceUsd(type, p.firm + p.options, yearOf(state.time)) * launchFactor(state, type.id));
-  const slots = deliverySlots(state, airlineId, type.id, p.firm + p.options);
+  const priceUsd = p.terms?.priceUsd ?? Math.round(newPriceUsd(type, p.firm + p.options, yearOf(state.time)) * launchFactor(state, type.id));
+  const slots = p.terms?.slots ?? deliverySlots(state, airlineId, type.id, p.firm + p.options);
   const optionSlots = slots.slice(p.firm).filter((at) => addMonths(at, -OPTION_NOTICE_MONTHS) > state.time + 30 * MINUTES_PER_DAY);
   const fee = Math.round(priceUsd * OPTION_FEE_SHARE);
   const before = new Set(Object.keys(state.aircraft));
-  const r = placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots.slice(0, p.firm), newRegistration, hubCountry);
+  const r = placeOrder(state, airlineId, type.id, p.cabin, priceUsd, slots.slice(0, p.firm), newRegistration, hubCountry, 0, undefined, p.terms);
   if (!r.ok) return r;
   if (optionSlots.length && airline.cash.amount >= convert(money(fee * optionSlots.length, 'USD'), airline.currency, state.fx).amount) {
     book(state, airlineId, 'orderPayment', money(-fee * optionSlots.length, 'USD'));
     for (const at of optionSlots) {
-      (airline.purchaseOptions ??= []).push({ id: nextId(state, 'OPT'), typeId: type.id, cabin: p.cabin, priceUsd, feeUsd: fee, slotAt: at, deadline: addMonths(at, -OPTION_NOTICE_MONTHS) });
+      (airline.purchaseOptions ??= []).push({ id: nextId(state, 'OPT'), typeId: type.id, cabin: p.cabin, priceUsd, feeUsd: fee, slotAt: at, deadline: addMonths(at, -OPTION_NOTICE_MONTHS), ...(p.terms ? { pdp: p.terms.pdp, ...(p.terms.creditUsd ? { creditUsd: p.terms.creditUsd } : {}) } : {}) });
     }
   }
   postMessage(state, { airlineId, kind: 'fleetOrdered', level: 'info', params: { type: type.name, firm: p.firm, options: optionSlots.length } });
@@ -239,7 +251,7 @@ export function exerciseOption(state: GameState, airlineId: string, optionId: st
   if (!airline) return fail('airlineUnknown');
   const o = airline.purchaseOptions?.find((x) => x.id === optionId);
   if (!o || o.deadline < state.time) return fail('offerGone');
-  const r = placeOrder(state, airlineId, o.typeId, o.cabin, o.priceUsd, [o.slotAt], newRegistration, hubCountry, o.feeUsd);
+  const r = placeOrder(state, airlineId, o.typeId, o.cabin, o.priceUsd, [o.slotAt], newRegistration, hubCountry, o.feeUsd, undefined, { pdp: o.pdp, creditUsd: o.creditUsd });
   if (!r.ok) return r;
   airline.purchaseOptions = airline.purchaseOptions!.filter((x) => x.id !== optionId);
   postMessage(state, { airlineId, kind: 'optionFirmed', level: 'info', params: { type: getAircraftType(o.typeId).name, date: o.slotAt } });
@@ -283,6 +295,11 @@ export function completeOrder(state: GameState, aircraft: Aircraft): void {
   for (const pay of order.payments) {
     if (pay.paid === undefined) pay.paid = -book(state, aircraft.airlineId, 'orderPayment', money(-pay.usd, 'USD'), aircraft.id).amount;
   }
+  // Support agreed in the deal (pilot training, spare parts): a credit on delivery.
+  if (order.creditUsd) {
+    const got = book(state, aircraft.airlineId, 'orderPayment', money(order.creditUsd, 'USD'), aircraft.id).amount;
+    bookPnl(state, aircraft.airlineId, 'maintenance', -got);
+  }
   const price = order.payments.reduce((s, x) => s + (x.paid ?? 0), 0);
   aircraft.owned = newOwnership(state, aircraft, price, airline.currency);
   delete aircraft.order;
@@ -296,6 +313,7 @@ export function cancelOrder(state: GameState, world: EngineWorld, airlineId: str
   const lost = a.order.payments.reduce((s, x) => s + (x.paid ?? 0), 0);
   bookPnl(state, airlineId, 'disposals', lost);
   const type = getAircraftType(a.typeId);
+  makerRemembers(state.airlines[airlineId]!, type.manufacturer, state.time);
   removeAircraft(state, world, aircraftId);
   const airline = state.airlines[airlineId]!;
   postMessage(state, { airlineId, kind: 'orderCancelled', level: 'caution', params: { type: type.name, registration: a.registration, amount: Math.round(lost), currency: airline.currency } });
@@ -352,7 +370,9 @@ export function disposeAircraft(state: GameState, world: EngineWorld, airlineId:
   if ((a.refitUntil ?? 0) > state.time) return fail('inRefit');
   if ((a.maint?.inCheck?.until ?? 0) > state.time) return fail('inCheck');
   const type = getAircraftType(a.typeId);
-  const usd = how === 'sell' ? Math.round(aircraftMarketValueUsd(a, state.time) * 0.97) : partsValueUsd(type, yearOf(state.time));
+  // A nearly new aircraft: buyers know what the maker charged, so a cheap deal can't be resold at a profit (2026-12-27).
+  const paid = ageOf(a, state.time) <= 1 ? convert(money(bookValue(a.owned, state.time), airline.currency), 'USD', state.fx).amount : Infinity;
+  const usd = how === 'sell' ? Math.round(Math.min(paid, aircraftMarketValueUsd(a, state.time) * 0.97)) : partsValueUsd(type, yearOf(state.time));
   const got = book(state, airlineId, 'sale', money(usd, 'USD'), a.id).amount;
   bookPnl(state, airlineId, 'disposals', bookValue(a.owned, state.time) - got);
   removeAircraft(state, world, aircraftId);

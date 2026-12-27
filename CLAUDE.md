@@ -762,6 +762,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Real passenger numbers on the world's busy routes**: 1,530 routes outside Eurostat and the US sample from the "busiest routes" tables of Wikipedia's airport articles, five more from IATA, the Vietnamese and the Saudi aviation authorities; routes known only through OAG's seat numbers (Jeddah–Riyadh) stay modelled | Owner: "Yes, busiest routes"; Seoul–Jeju had 4 % and London–New York 10 % of their real travellers |
 | 2026-12-27 | **Labels say how sure travellers and seats are**: Real data / Real passengers (seats calculated) / Estimate | Owner: "Yes, add the labels"; seats outside Europe are worked out, so "short of seats" can be off there |
 | 2026-12-27 | **Business plan**: the CEO sets one to three measurable goals (aircraft, destinations, long-haul routes, share of seats at the hub, margin, bases) for one to three years; the heads of network and fleet work towards it (their forecasts stay honest), each month it is measured, and the screen says what holds it back; at the end the board gives +5 / +2 / −3 confidence | Owner: "make it more fun to play, but in a realistic way", through the whole game, no story, no daily incidents (operations' job); liked "your own plan" and "real deals" (next: aircraft orders where makers compete), not visible rivals |
+| 2026-12-27 | **Aircraft deals**: from two firm aircraft (three with options) up to three makers compete: offers after three weeks, up to three rounds with one wish per maker (price, earlier delivery, smaller payments before delivery, training and spares), claiming a rival is ahead helps when true and can backfire as a bluff; each maker's limit follows from order size, a real rival, whose aircraft you fly, year-end targets, its order book, your rating and its memory of you; the head of fleet guesses what is left or negotiates for you | Owner: "I like 2" (real deals instead of yes/no); details chosen by Claude after press reports of 20–60 % off the list price. Next: airport deals and wage talks |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2121,6 +2122,16 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 197 (aircraft deals) ✅
+- `src/data/deals.ts` (all numbers), `src/engine/deals.ts` (`Airline.campaign`, `startCampaign`, `negotiate`, `signOffer`, `walkAway` = commands `StartCampaign`, `Negotiate`, `SignOffer`, `EndCampaign`; `offerCost` = cost
+  per seat and year, `rivalAhead`, `roomGuess`, `headAsks`, `requestFromProposal`, `dealsDailyStep`), `src/engine/goodwill.ts` (what makers remember; apart, because fleet.ts needs it). Luck from stable hashes:
+  loading again changes nothing. **`DealOffer.room` is the maker's secret limit: never show it, only `roomGuess`.** No save version change.
+- fleet.ts: `orderFleet` takes `terms`, `placeOrder` another share before delivery (`paymentPlan(pdp)`) and a support credit on delivery (maintenance line), purchase options keep the terms; aircraft up to a year
+  old can't be sold for more than their book value (a cheap deal could be resold at a profit). Single orders and orders the heads sign alone keep the usual price.
+- UI `src/ui/fleet/Deals.tsx` (Get aircraft → Order new), "Let makers compete" on the head of fleet's order proposals (keeps what each aircraft is for), to-dos `dealOffers`, `dealFinal`, "Play on" stops.
+  Test `deals.test.ts`; sample deals in DATA_SOURCES.
+- Next (owner's choice): airport deals and wage talks as real negotiation.
 
 ### 2026-12-27 — Session 196 (business plan) ✅
 - `src/data/businessPlan.ts` (goals, usual steps a year by size, constants), `src/engine/businessPlan.ts` (`measurePlan`, `suggestTarget`, `planNeeds`, `setPlan`/`dropPlan` =

@@ -1,6 +1,7 @@
 // The Ops screen's overview: what needs the player's attention, and the key numbers of money, today's operation, the
 // network and the fleet and people — worked out from the game state so the Ops screen shows the important things of
 // every other screen in one place.
+import { DEALS } from '../../data/deals';
 import { planOf, seasonCode, seasonDates, seasonsOpen } from '../../engine/seasonPlan';
 import { acmiContractOf, isCargoKind } from '../../engine/charter';
 import { ON_TIME_MIN } from '../../data/delays';
@@ -96,6 +97,13 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Fewer travellers than normal, no plan yet: the figures are on Management (2026-12-25).
   const crisis = airline.crisis;
   if (crisis && !crisis.plan && !(airline.mgmt?.proposals ?? []).some((p) => p.kind === 'crisisPlan')) add(crisis.cause === 'market' ? 'info' : 'caution', `crisis_${crisis.cause}`, { pct: Math.round((crisis.index.at(-1)?.[1] ?? 1) * 100) }, 'management', { show: 'crisis' });
+  // Makers' offers for an aircraft order wait for an answer or a signature (2026-12-27).
+  const deal = airline.campaign;
+  if (deal?.offers.length && deal.dueAt === undefined) {
+    const count = Math.max(0, Math.ceil(((deal.expiresAt ?? game.time) - game.time) / DAY));
+    const over = deal.round >= DEALS.rounds || deal.offers.every((o) => o.mood === 'final');
+    add(count <= 14 ? 'caution' : 'info', over ? 'dealFinal' : 'dealOffers', { makers: deal.offers.map((o) => o.maker).join(', '), count }, 'acquire', { tab: 'order' });
+  }
   // The business plan (2026-12-27): goals behind at the last monthly check; no plan after the first half year of accounts.
   const behind = behindGoals(airline).length;
   if (behind) add('caution', 'planBehind', { count: behind }, 'plan');

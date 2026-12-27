@@ -1,6 +1,7 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
 import type { PlanGoalKind } from '../data/businessPlan';
+import { negotiate, signOffer, startCampaign, walkAway, type DealAsks, type DealError, type DealRequest } from './deals';
 import { dropPlan, setPlan, type PlanError } from './businessPlan';
 import { rememberProduct } from './productMemory';
 import { assignProduct, createProduct, removeProduct, renameProduct, setProductPart, type Part, type ProductError } from './products';
@@ -474,6 +475,11 @@ export interface SetPlan {
   airlineId: string;
   payload: { goals: { kind: PlanGoalKind; target: number }[]; years: number };
 }
+/** Aircraft deals (2026-12-27): invite makers, answer their offers, sign one, or end it. */
+export interface StartCampaign { type: 'StartCampaign'; airlineId: string; payload: DealRequest }
+export interface Negotiate { type: 'Negotiate'; airlineId: string; payload: { asks: DealAsks } }
+export interface SignOffer { type: 'SignOffer'; airlineId: string; payload: { maker: string } }
+export interface EndCampaign { type: 'EndCampaign'; airlineId: string; payload: Record<string, never> }
 export interface DropPlan {
   type: 'DropPlan';
   airlineId: string;
@@ -916,7 +922,11 @@ export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payloa
 
 export type Command = RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
-  | DropPlan;
+  | DropPlan
+  | StartCampaign
+  | Negotiate
+  | SignOffer
+  | EndCampaign;
 
 export const FARE_FACTOR_RANGE = [0.5, 1.5] as const;
 
@@ -927,6 +937,7 @@ export function fareRange(state: GameState, from: { country: string }, to: { cou
 export const MAX_FREQUENCY = 84;
 
 export type CommandError =
+  | DealError
   | CateringError
   | LookError
   | ProductError
@@ -1618,6 +1629,14 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       const error = command.type === 'PublishOutlook' ? publishOutlook(state, world, airline, command.payload.stance) : changeOutlook(state, world, airline, command.payload.follow);
       return error ? fail(error) : { ok: true };
     }
+    case 'StartCampaign':
+    case 'Negotiate':
+    case 'EndCampaign': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error = command.type === 'StartCampaign' ? startCampaign(state, airline, command.payload) : command.type === 'Negotiate' ? negotiate(state, airline, command.payload.asks) : walkAway(state, airline);
+      return error ? fail(error) : { ok: true };
+    }
     case 'SetPlan':
     case 'DropPlan': {
       const airline = state.airlines[command.airlineId];
@@ -1918,17 +1937,30 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       makeDetailed(state);
       return { ok: true };
     case 'OrderFleet':
+    case 'SignOffer':
     case 'ExerciseOption': {
       const airline = state.airlines[command.airlineId];
       const country = world.airportById.get(airline?.hubId ?? '')?.country ?? 'XX';
       const reg = (c: string) => newRegistration(state, c);
       if (command.type === 'ExerciseOption') return planCrewsAhead(state, world, command.airlineId, exerciseOption(state, command.airlineId, command.payload.optionId, reg, country));
-      const r = orderFleet(state, command.airlineId, command.payload, reg, country);
+      let deal: { plans?: (AircraftPlan | null)[]; fit?: PlannedCabin };
+      let r: ReturnType<typeof orderFleet>;
+      if (command.type === 'SignOffer') {
+        if (!airline) return fail('airlineUnknown');
+        const s = signOffer(state, airline, command.payload.maker, reg, country);
+        if (!s.ok) return fail(s.error);
+        r = s;
+        deal = { ...(s.campaign.plans ? { plans: s.campaign.plans } : {}), ...(s.offer.fit ? { fit: s.offer.fit } : {}) };
+      } else {
+        const { typeId, cabin, firm, options } = command.payload;
+        r = orderFleet(state, command.airlineId, { typeId, cabin, firm, options }, reg, country);
+        deal = command.payload;
+      }
       // Each firm aircraft knows what it is for (the aircraft it replaces, or growth).
       if (r.ok) (r.ids ?? []).forEach((id, i) => {
-        const plan = command.payload.plans?.[i];
+        const plan = deal.plans?.[i];
         if (plan && state.aircraft[id]) state.aircraft[id]!.plan = plan;
-        if (command.payload.fit && airline && state.aircraft[id]) adoptCabin(state, airline, state.aircraft[id]!, command.payload.fit);
+        if (deal.fit && airline && state.aircraft[id]) adoptCabin(state, airline, state.aircraft[id]!, deal.fit);
       });
       return planCrewsAhead(state, world, command.airlineId, r.ok ? { ok: true, ...(r.id ? { id: r.id } : {}) } : r);
     }

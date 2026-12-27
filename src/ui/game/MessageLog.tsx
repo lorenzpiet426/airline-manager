@@ -194,6 +194,11 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t(`msg.head.${p.what}`, { ...p, deptName: t(`mgmt.dept.${p.dept}`), fromDept: p.what === 'moved' ? t(`mgmt.dept.${p.from}`) : '', chiefName: p.chief ? t(`career.chief.${p.chief}`) : '', date: p.at ? formatGameDate(language, toDate(Number(p.at)), false) : '' });
       case 'planGoalReached':
         return t('msg.planGoalReached', { goal: t(`plan.goal.${p.goal}.name`) });
+      case 'dealOffers':
+      case 'dealAnswers':
+      case 'dealFinal':
+      case 'dealExpired':
+        return t(`msg.${m.kind}`, { ...p, count: Number(p.count) });
       case 'planEnded':
         return t('msg.planEnded', { met: p.met, count: Number(p.count) });
       case 'directionReport':
