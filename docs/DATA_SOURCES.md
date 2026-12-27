@@ -3455,3 +3455,32 @@ Start-ups over two years (margin of the last 12 months), every proposal approved
 | Munich 1995, network | – | +11 % |
 
 Before the fix the start-up plans of London, Frankfurt, Gatwick and Vienna before 1995 nearly all flew to Leningrad or Moscow.
+
+## Travellers and seats per route (2026-12-27)
+
+`src/engine/seatMarket.ts` shows the market model's own numbers, no new data. The verdict's limits come from a trial daily flight (180 seats, 10 % below the average fare) on about 2,700 route-months from Vienna, London, Singapore, Chicago and Dubai
+(February and July). Average load factor of the new flight by travellers + connecting passengers per seat:
+
+| Travellers a week | under 0.85 | 0.85–0.95 | 0.95–1.05 | 1.05–1.2 | over 1.2 |
+|---|---|---|---|---|---|
+| 1,000–2,000 | 29 % | 33 % | 36 % | 42 % | 47 % |
+| 2,000–5,000 | 44 % | 45 % | 48 % | 56 % | 65 % |
+| over 5,000 | 45 % | 54 % | 60 % | 68 % | 85 % |
+
+Counting people who live near the same cities' other airports made the prediction worse, so they are shown but not counted. On a saved Austrian's 99 routes the ratio also sorted the real load factors (59 % below 0.6, 81 % above 1.1).
+
+## Demand check (2026-12-27, nothing changed yet)
+
+Travellers a year, game against reality (seats: Wikipedia's list of the busiest routes, used only for checking; London: Heathrow's article, passengers 2025):
+
+| Route | Game | Reality |
+|---|---|---|
+| Seoul–Jeju | 0.53 m | 14.2 m seats |
+| Tokyo–Sapporo | 1.3 m | 11.9 m seats |
+| Sydney–Melbourne | 2.3 m | 9.2 m seats |
+| Bogotá–Medellín | 0.09 m | 6.7 m seats |
+| London–New York JFK | 0.30 m | 3.2 m passengers |
+| London–Dubai | 0.27 m | 2.5 m passengers |
+
+Measured routes (EU: Eurostat, US: DB1B) fit. Against rough totals from memory, domestic travel is far too small in Norway, Chile, Peru, New Zealand, Colombia, South Korea, the UK and Australia and about twice too big in China; Vienna 1990 has 40 % of
+today's traffic (real about 18 %), the US, Britain and Singapore too little in past years.

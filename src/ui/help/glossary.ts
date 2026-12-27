@@ -26,6 +26,7 @@ export const TERMS: Record<string, TermGroup> = {
   mct: 'network',
   wave: 'network',
   frequency: 'network',
+  seatMarket: 'network',
   turnaround: 'network',
   nightStop: 'network',
   rotation: 'network',

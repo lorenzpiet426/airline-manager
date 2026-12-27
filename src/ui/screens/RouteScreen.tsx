@@ -28,7 +28,7 @@ import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { RichText, Term } from '../help/Term';
 import { hrefFor, useRouteParam } from '../navigation';
-import { FlightShare } from '../network/FlightShare';
+import { SeatMarketBar, useSeatMarket } from '../network/SeatMarketBar';
 import { lfClass } from '../network/lfClass';
 import { signedPercent } from '../network/RouteList';
 import { routeLoad, routeResult } from '../network/routeFilters';
@@ -93,6 +93,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
   const messages = messagesAbout(game, airline.id, 'route', name(route));
   const conditions = conditionsOf(game, world);
   const rivals = plain && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).map((c) => ({ ...c, ...flightsNow(conditions, from, to, c) })).sort((a, b) => b.weekly - a.weekly) : [];
+  const seats = useSeatMarket(game, world, airline, plain ? from : undefined, plain ? to : undefined);
   const was = (v: string | null) => (v === null ? undefined : t('detail.weekBefore', { value: v }));
   const beforeResult = routeResult(before);
   const beforeLf = routeLoad(before);
@@ -299,13 +300,18 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
           <p className="small muted">{t('flight.resultNote')}</p>
         </Panel>
 
+        {seats && (
+          <Panel title={t('seatMarket.panel')} code="MKT">
+            <SeatMarketBar m={seats} world={world} />
+          </Panel>
+        )}
+
         {plain && (
           <Panel title={t('network.competition')} code="VS">
             {rivals.length === 0 ? (
               <p className="small muted">{t('network.noCompetition')}</p>
             ) : (
               <>
-                <FlightShare mine={route.frequency} mineLabel={airline.iata} others={rivals.map((c) => ({ id: c.airlineId, label: airlineName(t, language, c.name), weekly: c.weekly, color: world.realAirlines?.byId.get(c.airlineId)?.colors.primary }))} />
                 <ul className="plain-list small">
                   {rivals.map((c) => (
                     <li key={c.airlineId}>

@@ -48,7 +48,8 @@
     "week": "Wochenrückblick",
     "route": "Strecke",
     "plane": "Flugzeug",
-    "report": "Quartalsberichte"
+    "report": "Quartalsberichte",
+    "markets": "Märkte"
   },
   "status": {
     "sim": "SIM",
@@ -5304,6 +5305,11 @@
           "what": "Jede Strecke mit den Passagieren der letzten Woche, der Auslastung und dem Ergebnis.",
           "check": "jede Woche. Rote Strecken verlieren Geld; Strecken über 85 % voll vertragen mehr Flüge oder höhere Preise."
         },
+        "markets": {
+          "title": "Märkte",
+          "what": "Jedes Ziel ab deinem Drehkreuz: wie viele Menschen fliegen wollen, wie viele Sitze es gibt und wie voll ein neuer Flug von dir wäre.",
+          "check": "wenn ein Flugzeug freie Zeit hat oder du die nächste Strecke suchst."
+        },
         "fares": {
           "title": "Preise",
           "what": "Preise je Klasse und Flug, Buchungsklassen und wie sich Flüge verkaufen.",
@@ -6017,6 +6023,11 @@
         "name": "Caterer",
         "short": "Die Firma, die das Essen kocht, die Trolleys belädt und zum Flugzeug bringt.",
         "real": "Die meisten Airlines schreiben ihr Catering aus und unterschreiben für mehrere Jahre: Austrian fliegt seit 2007 mit DO & CO und hat bis 2027 verlängert; Brussels Airlines hat mit LSG Sky Chefs um fünf Jahre verlängert."
+      },
+      "seatMarket": {
+        "name": "Reisende und Sitze",
+        "short": "Wie viele Menschen eine Strecke pro Woche fliegen wollen, verglichen mit den Sitzen aller Airlines zusammen. Umsteiger an einem Drehkreuz brauchen auch Sitze und zählen deshalb mit.",
+        "real": "Airlines nennen das Nachfrage und Kapazität. Netzplaner suchen Strecken, auf denen die Nachfrage schneller wächst als die Sitze; weltweit waren 2024 rund 83 % der Sitze besetzt (IATA)."
       }
     },
     "screen": {
@@ -6224,6 +6235,12 @@
         "read": "Ein Quartal wird mit demselben Quartal im Vorjahr verglichen, weil Sommer und Winter zu verschieden sind. „Warum sich das Ergebnis verändert hat“ ergibt zusammen die ganze Veränderung; Grün hat geholfen, Rot geschadet. Die Finanzleitung schlägt auch eine [[outlook|Prognose]] fürs Jahr vor; du entscheidest, wie mutig sie ist. „Wie es bei anderen lief“ zeigt börsennotierte Konkurrenten.",
         "good": "Bei einer Netzwerk-Airline verdienen Frühling und Sommer das Geld, der Winter verliert oft etwas. Wichtig ist ein besseres Quartal als vor einem Jahr und ein Gewinn über das ganze Jahr.",
         "next": "Lies zuerst die Kommentare mit „schwächer“ und öffne die Abteilung oder die schwächsten Strecken."
+      },
+      "markets": {
+        "what": "Nachfrage und Sitze für jedes Ziel ab deinem Drehkreuz oder einer Basis, egal wer heute dorthin fliegt.",
+        "read": "Zwei Balken je Zeile: oben die Reisenden (grün), unten die angebotenen Sitze (grau). Tippe auf eine Zeile, um zu sehen, welche Airline wie viele Sitze anbietet. Die Prozentzahl sagt, wie voll ein neuer täglicher Flug von dir wäre.",
+        "good": "Ein grüner Balken, der länger ist als der graue, und mindestens 60 % für einen neuen Flug.",
+        "next": "Öffne aus der Zeile den Streckenplaner und prüfe dort das Ergebnis: Auch ein volles Flugzeug kann bei niedrigen Preisen Verlust machen."
       }
     }
   },
@@ -6891,7 +6908,6 @@
     "afterAircraft": "Nach Flugzeugen und Crews",
     "aircraftCrews": "Flugzeuge und Crews",
     "routeMoneyNote": "Flugzeuge und Crews sind, was die Flugzeuge in der Woche kosten: das fällt an, ob sie diese Strecke fliegen oder nicht. Verwaltungskosten sind nicht aufgeteilt.",
-    "flightShare": "Flüge pro Woche (je Richtung)",
     "trendResult": "Ergebnis, letzte 13 Wochen",
     "trendWeek": "Woche ab {{date}} · über die Linien fahren oder tippen",
     "lastReviewScores": "Wie die Ziele bei der letzten Prüfung abschnitten ({{date}})",
@@ -7098,7 +7114,8 @@
       "rent": "Miete pro Monat",
       "price": "Preis"
     },
-    "brandNew": "neu"
+    "brandNew": "neu",
+    "seatsWeek": "{{value}} Sitze"
   },
   "detail": {
     "nav": "Durch die Liste blättern",
@@ -7241,7 +7258,8 @@
       "seasonPlan": "Saisonplan Sommer Winter Flugplan Slotantrag Ticketverkauf",
       "catering": "Caterer Essen Mahlzeiten Küche Getränke Menü Koch",
       "look": "Kabine Look Farben Sitzbezüge Leder Stoff Licht Beleuchtung",
-      "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer"
+      "crewsvc": "Kabinencrew Service Schulung Uniform Flugbegleiter Gastgeber Designer",
+      "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen"
     }
   },
   "report": {
@@ -8865,5 +8883,64 @@
     "rebuildNote": "{{months}} Monate geschlossen; Gäste nutzen solange eine Vertragslounge. Danach ist sie wie neu. Ohne Änderungen wird sie nur erneuert.",
     "rebuild": "Umbauen",
     "nobody": "Von hier fliegen kaum Business- oder First-Gäste ab: Eine Lounge stünde leer."
+  },
+  "seatMarket": {
+    "title": "Reisende und Sitze, pro Woche je Richtung",
+    "panel": "Nachfrage und Sitze",
+    "wanted": "Menschen, die einen Sitz brauchen",
+    "wantedShort": "Reisende",
+    "travellers": "zwischen diesen beiden Städten",
+    "connecting": "Umsteiger an einem Drehkreuz",
+    "seats": "Sitze aller Airlines",
+    "seatsShort": "Sitze",
+    "share": "Anteil",
+    "others": "{{count}} weitere Airlines",
+    "verdict": {
+      "none": "Niemand fliegt nonstop",
+      "room": "Zu wenige Sitze",
+      "balanced": "Etwa genug Sitze",
+      "crowded": "Zu viele Sitze"
+    },
+    "meaning": {
+      "none": "Niemand fliegt hier nonstop: Wer hin will, steigt heute um.",
+      "room": "Mehr Menschen wollen fliegen, als Sitze da sind. Neue Flüge füllen sich leichter, und die Preise können steigen.",
+      "balanced": "Sitze und Reisende passen etwa zusammen. Neue Flüge nehmen den anderen Passagiere weg.",
+      "crowded": "Die Airlines bieten mehr Sitze an, als gebraucht werden. Viele bleiben leer; neue Flüge sind hier schwer zu füllen."
+    },
+    "note": "Vom Spiel geschätzt (auch die Flugzeuge der Konkurrenz). Preise, Zeiten und Komfort entscheiden, wer die Passagiere bekommt.",
+    "nearby": "zusätzlich: näher an einem anderen Flughafen, kommen vielleicht"
+  },
+  "markets": {
+    "title": "Märkte",
+    "intro": "Wohin wollen die Menschen von hier fliegen, und wer bringt sie schon hin? [[seatMarket|Reisende und Sitze]] gelten pro Woche je Richtung, für diesen Monat.",
+    "from": "Ab",
+    "search": "Stadt oder Code suchen",
+    "working": "Märkte werden berechnet…",
+    "yours": "Fliegst du",
+    "map": "Auf der Karte zeigen",
+    "sort": {
+      "load": "Wie voll ein neuer Flug wäre",
+      "travellers": "Meiste Reisende",
+      "seats": "Meiste Sitze",
+      "distance": "Nächste zuerst"
+    },
+    "filter": {
+      "all": "Alle",
+      "chance": "Einen Blick wert",
+      "room": "Zu wenige Sitze",
+      "crowded": "Zu viele Sitze",
+      "none": "Niemand fliegt",
+      "mine": "Deine Strecken"
+    },
+    "head": {
+      "destination": "Ziel",
+      "compare": "Reisende / Sitze",
+      "load": "Neuer täglicher Flug"
+    },
+    "trial": "Ein täglicher Flug mit {{aircraft}} ({{seats}} Sitze) zu {{fare}} % des Durchschnittspreises wäre etwa {{percent}} % voll, sobald er bekannt ist.",
+    "ownLoad": "Deine Flüge waren letzte Woche zu {{percent}} % voll.",
+    "note": "Die Prozentzahl zeigt, wie voll ein neuer täglicher Flug von dir wäre; auf deinen Strecken deine Auslastung der letzten Woche. Umsteiger an deinem Drehkreuz kommen dazu. „Einen Blick wert“ heißt mindestens 60 % voll; voll ist noch nicht profitabel, prüfe also das Ergebnis im Streckenplaner.",
+    "closed": "Keine Erlaubnis",
+    "closedNote": "Du darfst diese Strecke im Moment nicht fliegen (Verkehrsrechte oder ein Flugverbot)."
   }
 }

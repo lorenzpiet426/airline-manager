@@ -48,7 +48,8 @@
     "week": "Week in review",
     "route": "Route",
     "plane": "Aircraft",
-    "report": "Quarterly reports"
+    "report": "Quarterly reports",
+    "markets": "Markets"
   },
   "status": {
     "sim": "SIM",
@@ -5304,6 +5305,11 @@
           "what": "Every route with last week's passengers, how full the flights were and the result.",
           "check": "every week. Routes in red lose money; routes over 85 % full could take more flights or higher fares."
         },
+        "markets": {
+          "title": "Markets",
+          "what": "Every destination from your hub: how many people want to fly, how many seats there are, and how full a new flight of yours would be.",
+          "check": "when an aircraft has free time or you look for the next route."
+        },
         "fares": {
           "title": "Fares",
           "what": "Prices per class and per flight, booking classes and how flights are selling.",
@@ -6017,6 +6023,11 @@
         "name": "Caterer",
         "short": "The company that cooks the meals, loads the trolleys and brings them to the aircraft.",
         "real": "Most airlines put their catering out to tender and sign for several years: Austrian has flown with DO & CO since 2007 and extended until 2027; Brussels Airlines renewed with LSG Sky Chefs for five years."
+      },
+      "seatMarket": {
+        "name": "Travellers and seats",
+        "short": "How many people want to fly a route in a week, against the seats all airlines together offer. Passengers changing planes at a hub need seats too, so they count.",
+        "real": "Airlines call this demand and capacity. Network planners look for routes where demand grows faster than seats; the world's airlines filled about 83 % of their seats in 2024 (IATA)."
       }
     },
     "screen": {
@@ -6224,6 +6235,12 @@
         "read": "A quarter is compared with the same quarter last year, because summer and winter are too different to compare. “Why the result changed” adds up to the whole change; green helped, red hurt. Finance also suggests a [[outlook|forecast]] for the year; you decide how bold it is. “How others did” shows listed rivals.",
         "good": "For a network airline, spring and summer quarters earn the money and winter often loses some. What counts is a better quarter than a year ago and a profit over the whole year.",
         "next": "Read the managers’ comments marked “weaker” first and open their department or the weakest routes."
+      },
+      "markets": {
+        "what": "Demand and seats for every destination from your hub or a base, whoever flies there today.",
+        "read": "Two bars per line: travellers (green) above, seats on offer (grey) below. Tap a line to see which airline offers how many seats. The percentage says how full a new daily flight of yours would be.",
+        "good": "A green bar longer than the grey one, and 60 % or more for a new flight.",
+        "next": "Open the route planner from the line and check the result there: a full plane can still lose money when fares are low."
       }
     }
   },
@@ -6891,7 +6908,6 @@
     "afterAircraft": "After aircraft and crews",
     "aircraftCrews": "Aircraft and crews",
     "routeMoneyNote": "Aircraft and crews are what the aircraft cost for the week: they are paid whether or not they fly this route. Head office costs are not shared out.",
-    "flightShare": "Flights a week (each way)",
     "trendResult": "Result, last 13 weeks",
     "trendWeek": "Week from {{date}} · hover or tap the lines",
     "lastReviewScores": "How the targets scored at the last review ({{date}})",
@@ -7098,7 +7114,8 @@
       "rent": "Rent a month",
       "price": "Price"
     },
-    "brandNew": "new"
+    "brandNew": "new",
+    "seatsWeek": "{{value}} seats"
   },
   "detail": {
     "nav": "Steps through the list",
@@ -7241,7 +7258,8 @@
       "seasonPlan": "season plan summer winter timetable slot request tickets on sale",
       "catering": "caterer food meals kitchen drinks menu chef",
       "look": "cabin look colours seat covers leather fabric light mood lighting",
-      "crewsvc": "cabin crew service training uniform flight attendant hospitality designer"
+      "crewsvc": "cabin crew service training uniform flight attendant hospitality designer",
+      "markets": "demand travellers passengers seats supply destinations opportunities where to fly"
     }
   },
   "report": {
@@ -8865,5 +8883,64 @@
     "rebuildNote": "Closed for {{months}} months; guests use a contract lounge meanwhile. Afterwards it is as new. Without changes, this renews it.",
     "rebuild": "Rebuild",
     "nobody": "Hardly any business or first class guests leave from here: a lounge would stand empty."
+  },
+  "seatMarket": {
+    "title": "Travellers and seats, a week each way",
+    "panel": "Demand and seats",
+    "wanted": "People who need a seat",
+    "wantedShort": "Travellers",
+    "travellers": "between these two cities",
+    "connecting": "changing planes at a hub",
+    "seats": "Seats all airlines offer",
+    "seatsShort": "Seats",
+    "share": "Share",
+    "others": "{{count}} more airlines",
+    "verdict": {
+      "none": "Nobody flies non-stop",
+      "room": "Short of seats",
+      "balanced": "About enough seats",
+      "crowded": "Too many seats"
+    },
+    "meaning": {
+      "none": "Nobody flies here non-stop: whoever wants to go changes planes today.",
+      "room": "More people want to fly than the seats can take. New flights fill more easily and fares can go up.",
+      "balanced": "Seats and travellers about match. New flights take passengers from the others.",
+      "crowded": "Airlines offer more seats than people need. Many leave empty; new flights here are hard to fill."
+    },
+    "note": "Estimated by the game (rivals' aircraft too). Prices, times and comfort decide who gets the passengers.",
+    "nearby": "extra: near another airport, may come here"
+  },
+  "markets": {
+    "title": "Markets",
+    "intro": "Where do people want to fly from here, and who already takes them? [[seatMarket|Travellers and seats]] are per week each way, this month.",
+    "from": "From",
+    "search": "Search city or code",
+    "working": "Working out the markets…",
+    "yours": "You fly it",
+    "map": "Show on the map",
+    "sort": {
+      "load": "How full a new flight would be",
+      "travellers": "Most travellers",
+      "seats": "Most seats",
+      "distance": "Nearest first"
+    },
+    "filter": {
+      "all": "All",
+      "chance": "Worth a look",
+      "room": "Short of seats",
+      "crowded": "Too many seats",
+      "none": "Nobody flies",
+      "mine": "Your routes"
+    },
+    "head": {
+      "destination": "Destination",
+      "compare": "Travellers / seats",
+      "load": "New daily flight"
+    },
+    "trial": "One daily {{aircraft}} ({{seats}} seats) at {{fare}} % of the average fare would be about {{percent}} % full once people know it.",
+    "ownLoad": "Your flights were {{percent}} % full last week.",
+    "note": "The percentage shows how full one new daily flight of yours would be; on routes you fly, your load factor last week. Passengers changing planes at your hub come on top. \"Worth a look\" means at least 60 % full; full is not yet profitable, so check the result in the route planner.",
+    "closed": "No permission to fly",
+    "closedNote": "You are not allowed to fly this route at the moment (traffic rights or a flight ban)."
   }
 }

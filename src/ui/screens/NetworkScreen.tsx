@@ -6,7 +6,8 @@ import { CHANGE } from '../../data/seasonPlan';
 import { priceLevelAt } from '../../engine/era';
 import { closingCost } from '../../engine/seasonPlan';
 import { Waterfall } from '../charts/Bars';
-import { FlightShare } from '../network/FlightShare';
+import { seatMarket } from '../../engine/seatMarket';
+import { SeatMarketBar, useSeatMarket } from '../network/SeatMarketBar';
 import { RouteList, signedPercent as signed } from '../network/RouteList';
 import { groupExtra } from '../../engine/group';
 import { useEffect, useMemo, useState } from 'react';
@@ -469,6 +470,8 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
       competitors: competitorsOn(engineWorld, hub, dest, undefined, game.ai)?.map((c) => ({ ...c, ...flightsNow(conditions, hub, dest, c) })) ?? null,
       marketFare: marketFareUsd(engineWorld, hub, dest, date, conditions.fuelSpot / conditions.levels.prices) * conditions.levels.fares,
       week,
+      // Travellers and everybody's seats with these flights (2026-12-27).
+      seats: seatMarket(game, engineWorld, airline.id, hub, dest, { plan: { weekly: week.flights / 2, seats: week.seats / 2, connecting: week.transferPax / 2 }, conditions, at: forecastAt }),
       flightNumbers: week.timetable.map((f, i) => pairs[i >> 1]!.flightNumber + f.dir),
       aircraftWeekUsd: used.reduce(
         (sum, a) =>
@@ -487,6 +490,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engineWorld, hub, dest, aircraftId, frequency, fareFactor, classFares, specs, game, route?.id, problem, duplicate, season, forecastAt]);
+  const marketNow = useSeatMarket(game, engineWorld, airline, hub, dest);
   const classMarketFare = (cls: CabinClass) =>
     forecast ? (forecast.week.byClass[cls]?.marketFareUsd ?? forecast.marketFare * classFareRatio(cls, haul(forecast.market.distanceKm))) : 0;
 
@@ -743,8 +747,16 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
         </Panel>
       )}
 
+      {/* Before the first flight is planned: the market as it is. */}
+      {!forecast && marketNow && engineWorld && (
+        <Panel title={t('seatMarket.panel')} code="MKT">
+          <SeatMarketBar m={marketNow} world={engineWorld} />
+        </Panel>
+      )}
+
       {forecast && w && (
         <Panel title={t('network.forecast')} code={t('network.perWeekShort')}>
+          {engineWorld && <SeatMarketBar m={forecast.seats} world={engineWorld} />}
           <dl className="facts">
             <dt>{t('network.market')}</dt>
             <dd className="mono">
@@ -787,13 +799,6 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                 </ul>
               ) : (
                 t('network.noCompetition')
-              )}
-              {forecast.competitors && forecast.competitors.length > 0 && w && (
-                <FlightShare
-                  mine={w.flights / 2}
-                  mineLabel={airline.iata}
-                  others={forecast.competitors.map((c) => ({ id: c.airlineId, label: airlineName(t, language, c.name), weekly: c.weekly, color: engineWorld?.realAirlines?.byId.get(c.airlineId)?.colors.primary }))}
-                />
               )}
               {forecast.nearby.length > 0 && (
                 <>

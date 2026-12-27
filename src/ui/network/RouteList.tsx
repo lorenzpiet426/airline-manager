@@ -2,6 +2,7 @@
 // filters, search and sorting; a tap opens the route's details in place.
 import { useEffect, } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ownSeats } from '../../engine/seatMarket';
 import { getAircraftType } from '../../data/aircraft';
 import { pairsOfRoute } from '../../engine/schedule';
 import { nextPeriod, outOfSeason } from '../../engine/seasons';
@@ -13,7 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { ShareBar, ZeroBar } from '../charts/Bars';
 import { FilterChips, matches, SearchBox, ShortList, ShortRow, useKept } from '../components/ShortList';
 import { TravellerMixBar } from '../components/TravellerMixBar';
-import { useGameWorld } from '../game/useEngineWorld';
+import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
 import { hhmmText } from '../game/timetableText';
 import { RichText } from '../help/Term';
 import { rememberOrder } from '../details/listOrder';
@@ -21,6 +22,7 @@ import { hrefFor, useRouteParam } from '../navigation';
 import { lfClass } from './lfClass';
 import { passesRoute, ROUTE_FILTERS, routeLoad, routeResult, type RouteFilter } from './routeFilters';
 import { RouteTrend } from './RouteTrend';
+import { SeatMarketBar, useSeatMarket } from './SeatMarketBar';
 import { seasonText } from './SeasonPicker';
 
 type Sort = 'result' | 'load' | 'number' | 'business';
@@ -136,7 +138,10 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
                 ) : undefined
               }
               cells={[
-                <span className="mono">{t('lists.perWeek', { count: r.frequency })}</span>,
+                <span className="mono">
+                  {t('lists.perWeek', { count: r.frequency })}
+                  <span className="block small muted">{t('lists.seatsWeek', { value: formatNumber(language, ownSeats(game, r).seats) })}</span>
+                </span>,
                 lf === null ? <span className="muted">—</span> : <ShareBar share={lf} text={`${formatNumber(language, lf * 100, 0)} %`} />,
                 result === null ? null : <ZeroBar value={result} max={max} />,
               ]}
@@ -165,6 +170,9 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
   const history = game.finance[airline.id]?.history ?? [];
   const stats = history[history.length - 1]?.routes[route.id];
   const character = routeCharacter(stats?.mix);
+  const engineWorld = useEngineWorld();
+  const plain = !route.freight && !route.charter;
+  const seats = useSeatMarket(game, engineWorld, airline, plain ? engineWorld?.airportById.get(route.originId) : undefined, plain ? engineWorld?.airportById.get(route.destinationId) : undefined);
 
   return (
     <>
@@ -213,6 +221,7 @@ function RouteDetails({ game, airline, route, onEdit }: { game: GameState; airli
           </>
         )}
       </dl>
+      {seats && engineWorld && <SeatMarketBar m={seats} world={engineWorld} compact />}
       <RouteTrend history={history} routeId={route.id} currency={airline.currency} />
       <div className="toolbar-row">
         <a className="button button--small button--primary" href={hrefFor('route', { id: route.id })}>

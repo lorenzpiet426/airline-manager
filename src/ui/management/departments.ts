@@ -7,6 +7,7 @@ import type { Route } from '../navigation';
 /** Which departments decide what a screen shows. */
 export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
   network: ['network'],
+  markets: ['network'],
   route: ['network', 'revenue'],
   plane: ['fleet', 'maintenance'],
   timetable: ['network', 'operations'],
@@ -28,7 +29,7 @@ export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
 
 /** The screens where a department's settings and results are. */
 export const DEPT_SCREENS: Record<Department, { route: Route; query?: Record<string, string> }[]> = {
-  network: [{ route: 'network' }, { route: 'timetable' }, { route: 'hub' }, { route: 'rules' }, { route: 'alliances' }],
+  network: [{ route: 'network' }, { route: 'markets' }, { route: 'timetable' }, { route: 'hub' }, { route: 'rules' }, { route: 'alliances' }],
   revenue: [{ route: 'fares' }, { route: 'loyalty' }, { route: 'business' }],
   charter: [{ route: 'charter' }],
   cargo: [{ route: 'cargo' }],

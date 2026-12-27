@@ -1022,6 +1022,10 @@ export const nearbyCounted = (world: EngineWorld, from: Airport, to: Airport, ai
 
 /** A typical share of local travellers on a measured route (the rest change planes at a hub; see market()). */
 const TYPICAL_LOCAL_SHARE = 0.75;
+/** Travellers a week of the same cities' other airports who would fly from this one too. */
+export const nearbyTravellers = (world: EngineWorld, near: readonly { from: Airport; to: Airport; s: number }[]): number =>
+  near.reduce((n, x) => n + x.s * nearbyMarket(world, x.from, x.to).weeklyPax, 0) * NEARBY_DEMAND_SHARE;
+
 const nearbyMarketCache = new WeakMap<EngineWorld, Map<string, { weeklyPax: number; connectingFlights: number }>>();
 /** The travellers of another airport pair of the same cities: a quicker estimate than market() (no hub transfer tables). */
 function nearbyMarket(world: EngineWorld, a: Airport, b: Airport): { weeklyPax: number; connectingFlights: number } {
@@ -1751,7 +1755,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
 
     // Travellers living near the same cities' other airports who would use this airport too: they join this route's
     // travellers, counted by how readily they would come here (Phase 8.3 fix for cities with several airports).
-    const nearbyPax = near.reduce((n, x) => n + x.s * nearbyMarket(world, x.from, x.to).weeklyPax, 0) * NEARBY_DEMAND_SHARE;
+    const nearbyPax = nearbyTravellers(world, near);
     // Travellers no airline has seats for leave the market for a newcomer (2026-12-20, see unseatedShare). The real
     // airlines' own sums (exclude = themselves) keep them: their results were fitted with their flights full of them.
     const unseated = ctx.exclude ? 0 : unseatedShare(world, A, B);

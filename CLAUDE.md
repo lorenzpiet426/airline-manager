@@ -758,6 +758,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-26 | **Crew service, uniforms and lounges** (product redesign, step 4 of 4): fewer / usual / more cabin crew per product (never below the legal minimum; extra crew must be hired first, no flight waits for them); service training basic / usual / hospitality; a new uniform (style, colour, catalogue / own design / designer, tried by crews first or not); the crews' mood counts; own lounges with rooms to choose, also at big outstations, that wear and can be rebuilt | Owner chose "crew and lounges"; details chosen by Claude after Cathay, Singapore, Delta, United and Emirates; prices and points modelled |
 | 2026-12-27 | **Product decisions stand for a year** (Wi-Fi and screens two), whoever made them; heads never go below the usual in business and first class, start cabin programmes only from 5 aircraft of a type (Wi-Fi 3), ignore changes worth under US$ 500 a week, designer uniforms from 1,500 staff; leisure travellers of low-cost airlines count only 40 % of extra comfort when they book | Owner: "Play-test products". Heads changed drinks, meals and crew numbers up and down every few months; one-aircraft airlines ordered half-million-dollar programmes; business class got a snack from New York to Los Angeles |
 | 2026-12-27 | **Traffic rights of past years follow history**: routes missing from today's data (Russia, Tel Aviv) are flown by the airlines of the time; rivals need rights too; the Soviet Union counts as one country and today's flight numbers are scaled to the year; holiday airlines fly charters without a designation (Paris agreement 1956), any number of airlines inside the EC from 1988 and under the UK's liberal agreements from 1984; West Berlin only for American, British and French airlines until October 1990 | Owner: "Yes, fix 1990" (a Vienna start-up earned 25–33 %, mostly on Leningrad, Moscow and Tel Aviv); details chosen by Claude |
+| 2026-12-27 | **Travellers and seats per route** are shown everywhere a route is looked at, and a **Markets** screen lists every destination from a station with travellers, seats and how full a new daily flight would be; verdict: short of seats from 1.1 travellers per seat, too many seats below 0.9 | Owner: "playability as well, like showing seats per route"; details chosen by Claude, limits measured on 2,700 routes |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2117,6 +2118,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-27 — Session 193 (travellers and seats per route, Markets screen) ✅
+- `src/engine/seatMarket.ts` (reads the market model, changes nothing): `seatMarket(…)` = travellers, connecting, nearby, seats per airline, `ratio`, `verdict`; `plan` = the route planner's flights;
+  `marketDestinations`, `trialLoad` (a new daily flight with the airline's own aircraft, fares, brand). **Pass one `conditions` for a whole list** (237 destinations ≈ 0.1 s, trial flights ≈ 0.5 s).
+- UI: `SeatMarketBar.tsx` (+ `useSeatMarket`) on route page, routes list, planner (also before the first flight) and both map panels, replacing `FlightShare`; `MarketsScreen.tsx` (`#/markets`, Network area).
+- Demand checked (nothing changed yet, results in DATA_SOURCES "Demand check"): busiest routes outside the EU and US are 3–60× too small, several countries too small, Vienna's past years about twice too busy. **Open: owner's
+  choice** whether to put in real numbers for the busiest routes first (passenger tables in Wikipedia's airport articles, not OAG's seat numbers).
 
 ### 2026-12-27 — Session 192 (Vienna 1990 start-up: traffic rights of past years) ✅
 - `eraAirlines.ts`: `addMissingRoutes` (measured or banned-today pairs nobody is listed for → biggest network airline at each end; needs `RealAirlines.observedPairs`), networks of the past are cut by the whole

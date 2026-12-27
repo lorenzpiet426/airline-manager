@@ -4043,9 +4043,6 @@ span + .wx-possible { margin-left: 4px; }
 .res-line--good { background: var(--green); }
 .res-line--thin { background: var(--amber); }
 .res-line--loss { background: var(--red); }
-.flightshare { display: grid; gap: 4px; margin-top: 8px; }
-.flightshare__bar { display: flex; height: 10px; gap: 2px; border-radius: 3px; overflow: hidden; }
-.flightshare__bar > span { min-width: 2px; }
 .text--selected { color: var(--cyan); }
 .route-trend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
 .route-trend__week { grid-column: 1 / -1; }
@@ -4873,3 +4870,24 @@ button.short-row__line:hover {
 .lounge-rooms { display: flex; flex-wrap: wrap; gap: 6px; }
 .lounge-rooms__one { min-height: 36px; }
 .lounge-rooms__one[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+
+/* Travellers and seats of a route (2026-12-27). */
+.seatmarket { display: grid; gap: 4px; margin: 8px 0 12px; }
+.seatmarket__head, .seatmarket__row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seatmarket__row { margin-top: 4px; }
+.seatmarket p { margin: 0; }
+.seatmarket__bar { display: flex; height: 14px; gap: 2px; border-radius: 3px; overflow: hidden; background: var(--surface-2, transparent); }
+.seatmarket__bar > span { min-width: 2px; }
+.seatmarket__travellers { background: var(--green); }
+.seatmarket__connecting { background: color-mix(in srgb, var(--green) 45%, transparent); }
+.seatmarket__nearby { background: repeating-linear-gradient(135deg, var(--green) 0 2px, transparent 2px 6px); opacity: 0.6; }
+.seatmarket__offer { background: var(--text-faint); }
+.seatmarket__legend i, .seatmarket__table i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
+.seatmarket__table { margin-top: 6px; }
+.seatmarket__mini { display: grid; gap: 2px; }
+.seatmarket__mini > span { height: 5px; min-width: 2px; border-radius: 2px; }
+.phone-label { display: none; }
+@media (max-width: 767px) {
+  /* The list's column names are hidden on phones: the numbers say what they are. */
+  .phone-label { display: block; font-family: var(--font-sans, inherit); font-size: 0.72rem; color: var(--text-dim); }
+}

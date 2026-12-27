@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { airlineName } from '../game/airlineName';
 import { hrefFor } from '../navigation';
 import { lfClass } from '../network/lfClass';
+import { SeatMarketBar, useSeatMarket } from '../network/SeatMarketBar';
 import { RouteTrend } from '../network/RouteTrend';
 
 export function RoutePanel({ game, world, airline, route, onClose, onAirport }: { game: GameState; world: EngineWorld | null; airline: Airline; route: Route; onClose: () => void; onAirport: (id: string) => void }) {
@@ -29,6 +30,8 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
   const result = st ? st.revenue - st.directCosts : null;
   const lf = st && st.seats > 0 ? st.pax / st.seats : null;
   const rivals = world && from && to ? (competitorsOn(world, from, to, undefined, game.ai) ?? []).map((c) => ({ ...c, ...flightsNow(conditionsOf(game, world), from, to, c) })).sort((a, b) => b.weekly - a.weekly) : [];
+  const plain = !route.freight && !route.charter;
+  const seats = useSeatMarket(game, world, airline, plain ? from : undefined, plain ? to : undefined);
   const money = (n: number) => formatMoney(language, { amount: Math.round(n), currency: airline.currency });
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
 
@@ -91,6 +94,7 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
         )}
       </dl>
       <RouteTrend history={history} routeId={route.id} currency={airline.currency} />
+      {seats && world && <SeatMarketBar m={seats} world={world} compact />}
       <span className="field__label">{t('network.competition')}</span>
       {rivals.length === 0 ? (
         <p className="small muted">{t('network.noCompetition')}</p>

@@ -12,6 +12,7 @@ import { NewGameScreen } from './NewGameScreen';
 import { NetworkScreen } from './NetworkScreen';
 import { FinanceScreen } from './FinanceScreen';
 import { AirlinesScreen } from './AirlinesScreen';
+import { MarketsScreen } from './MarketsScreen';
 import { ManagementScreen } from './ManagementScreen';
 import { FlightScreen, FlightsScreen } from './FlightScreen';
 import { LoyaltyScreen } from './LoyaltyScreen';
@@ -54,6 +55,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
     case 'hub':
     case 'rules':
       return <NetworkScreen page={route} />;
+    case 'markets':
+      return <MarketsScreen />;
     case 'fleet':
     case 'acquire':
     case 'maintenance':
