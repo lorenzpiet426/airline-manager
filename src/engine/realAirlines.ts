@@ -69,6 +69,8 @@ export interface RealAirlines {
   on(from: string, to: string): { airline: RealAirline; weekly: number | null; seasonal: boolean; charter: boolean }[];
   /** Passengers per week measured on this route in this direction (Eurostat, summer season), or null. */
   observedWeeklyPax(from: string, to: string): number | null;
+  /** Every measured airport pair with its passengers a week, once per pair (today's data only). */
+  observedPairs?(): Iterable<[string, string, number]>;
   /** True when Eurostat measured this airport's routes (so a route missing there didn't fly in the measured season). */
   measuredAt(airport: string): boolean;
   /** Travellers a week from `from` to the final destination `to` (connections included), their average one-way fare
@@ -179,6 +181,12 @@ export function buildRealAirlines(
           seasonFlights: (a: string, b: string) => seasonal.get(pairKey(a, b)) ?? (reportsToEurostat(a) || reportsToEurostat(b) ? { summer: 0, winter: 0, summerPax: 0, winterPax: 0 } : null),
         }
       : {}),
+    observedPairs: function* () {
+      for (const [k, pax] of observed) {
+        const [from, to] = k.split('>') as [string, string];
+        if (from < to) yield [from, to, pax];
+      }
+    },
     ...(tripsFrom.size ? { travellersFrom: (from: string) => tripsFrom.get(from) ?? [] } : {}),
     ...(history ? { history } : {}),
     facts: (id) => {

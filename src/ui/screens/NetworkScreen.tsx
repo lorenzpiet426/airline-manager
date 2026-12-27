@@ -99,7 +99,7 @@ import { lfClass } from '../network/lfClass';
 type Editing = { mode: 'new'; destinationId?: string; originId?: string; aircraftId?: string } | { mode: 'edit'; routeId: string; page?: boolean } | null;
 
 /** Rights problems the planner's rights note explains itself (Phase 12.1). */
-const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'rightsCap', 'nightQuota']);
+const RIGHTS_SHOWN = new Set<string>(['noDesignation', 'designationPending', 'cabotage', 'fifthFreedom', 'flightBan', 'dividedGermany', 'rightsCap', 'nightQuota']);
 
 /** The Network area's screens (2026-12-12: they were eight tabs of one screen). */
 export type NetworkPage = 'network' | 'timetable' | 'fares' | 'hub' | 'rules';

@@ -14,11 +14,13 @@
 // - AI airlines' networks are real (or modelled from real ones) and need no check.
 
 import { inSingleMarket } from '../data/aviationMarkets';
-import { faresFreeFrom, stateOf } from '../data/eras';
-import { ANZ_SAM_FROM, BILATERAL, EU_UK_FROM, EU_US_FROM, MALIAT, US_OPEN_SKIES } from '../data/trafficRights';
+import { demandIndex } from '../data/economyHistory';
+import { ALLIED, faresFreeFrom, fractionalYearOf, GERMAN_REUNIFICATION, sameStateAs, stateOf, WEST_BERLIN } from '../data/eras';
+import { HOLIDAY_AIRPORTS } from '../data/charter';
+import { ANZ_SAM_FROM, anyNumberDesignated, BILATERAL, charterFree, EU_UK_FROM, EU_US_FROM, MALIAT, US_OPEN_SKIES } from '../data/trafficRights';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
-import type { RealAirlines } from './realAirlines';
+import type { RealAirline, RealAirlines } from './realAirlines';
 import type { Airline, GameState, Route } from './state';
 import { seedOf } from './timetable';
 import { toDate, type SimTime } from './time';
@@ -28,8 +30,8 @@ import { closureAt } from './worldEvents';
 const DAY = 1440;
 
 export type RightsKind = 'domestic' | 'singleMarket' | 'openSkies' | 'bilateral';
-export type Agreement = 'domestic' | 'singleMarket' | 'euUs' | 'euUk' | 'usOpenSkies' | 'maliat' | 'anzSam' | 'bilateral';
-export type RightsError = 'cabotage' | 'fifthFreedom' | 'noDesignation' | 'designationPending' | 'flightBan';
+export type Agreement = 'domestic' | 'singleMarket' | 'euUs' | 'euUk' | 'usOpenSkies' | 'maliat' | 'anzSam' | 'holidayCharter' | 'bilateral';
+export type RightsError = 'cabotage' | 'fifthFreedom' | 'noDesignation' | 'designationPending' | 'flightBan' | 'dividedGermany';
 
 export interface LegRights {
   kind: RightsKind;
@@ -103,7 +105,18 @@ function cargoSeventh(side: string, day: string): boolean {
   return !!us && us[1] && us[0] <= day;
 }
 
+const holidayAirports = new Set([...HOLIDAY_AIRPORTS.summer, ...HOLIDAY_AIRPORTS.winter]);
+/** A holiday airline's flights between its country and a holiday airport: charters, no designation needed (2026-12-27). */
+const holidayCharter = (leisure: boolean, a: Airport, b: Airport, side: string, other: string, day: string): boolean =>
+  leisure && (holidayAirports.has(a.id) || holidayAirports.has(b.id)) && charterFree(side, other, day);
+
 // ─── One leg ───────────────────────────────────────────────────────────────────
+
+function dividedGermany(home: string, a: Airport, b: Airport, date: Date): boolean {
+  if (date.toISOString().slice(0, 10) >= GERMAN_REUNIFICATION) return false;
+  if ((WEST_BERLIN.has(a.id) || WEST_BERLIN.has(b.id)) && !ALLIED.has(home)) return true;
+  return a.country === 'DE' && b.country === 'DE' && stateOf('DE', a.id, date) !== stateOf('DE', b.id, date);
+}
 
 /**
  * The rights for one leg of a route of `airline`. `fromStation`: the leg starts at the route's origin (the hub or a
@@ -131,6 +144,8 @@ export function legRights(
   const sa = stateOf(from.country, from.id, date);
   const sb = stateOf(to.country, to.id, date);
   const single = (c: string) => inSingleMarket(c, day);
+  // Divided Germany (until 3 October 1990): West Berlin only for the Allies' airlines, no flights between the two states.
+  if (dividedGermany(home, from, to, date)) return { error: 'dividedGermany' };
   // Inside one country.
   if (sa === sb) {
     if (sa === homeState) return { kind: 'domestic', agreement: 'domestic', side: home, other: home, freedom: 3 };
@@ -151,6 +166,9 @@ export function legRights(
     const other = otherAp.country;
     const { agreement, since } = agreementBetween(side, other, day);
     if (isOpen(agreement)) return { kind: agreement === 'domestic' ? 'domestic' : agreement === 'singleMarket' ? 'singleMarket' : 'openSkies', agreement, side, other, freedom: 3, ...(since && { since }) };
+    if (!opts.freight && holidayCharter(airline.business?.model === 'leisure', from, to, side, other, day)) {
+      return { kind: 'openSkies', agreement: 'holidayCharter', side, other, freedom: 3 };
+    }
     const d = airline.rights?.designations[key(side, other)];
     if (d?.status === 'granted') return { kind: 'bilateral', agreement: 'bilateral', side, other, freedom: 3 };
     return { error: d?.status === 'pending' ? 'designationPending' : 'noDesignation' };
@@ -230,6 +248,111 @@ function pairIndex(world: EngineWorld): Map<string, PairFlights> {
   return out;
 }
 
+/** Flights the AI's airlines opened (+) or gave up (−) between countries in this game, by "A|B" (sorted countries). */
+const aiIndexCache = new WeakMap<GameState, { time: SimTime; n: number; byPair: Map<string, { id: string; country: string; weekly: number }[]> }>();
+function aiFlights(state: GameState, world: EngineWorld): Map<string, { id: string; country: string; weekly: number }[]> {
+  const entries = state.ai?.routes ?? {};
+  const n = Object.keys(entries).length;
+  const cached = aiIndexCache.get(state);
+  if (cached && cached.time === state.time && cached.n === n) return cached.byPair;
+  const byPair = new Map<string, { id: string; country: string; weekly: number }[]>();
+  for (const [k, r] of Object.entries(entries)) {
+    if (!r.added && !r.closed) continue;
+    const [id, x, y] = k.split('|') as [string, string, string];
+    const country = world.realAirlines?.byId.get(id)?.country;
+    const a = world.airportById.get(x);
+    const b = world.airportById.get(y);
+    if (!country || !a || !b || a.country === b.country || (a.country !== country && b.country !== country)) continue;
+    // A closed route the game opened itself is simply gone; a closed real one is taken off the real network below.
+    if (r.closed && r.added) continue;
+    let weekly = Math.max(r.weeklyAB, r.weeklyBA);
+    if (r.closed) {
+      const was = world.realAirlines!.routesOf(id).find((q) => (q.a === x && q.b === y) || (q.a === y && q.b === x));
+      if (!was || was.charter) continue;
+      weekly = -Math.max(was.weeklyAB ?? BILATERAL.unknownWeekly, was.weeklyBA ?? BILATERAL.unknownWeekly);
+    }
+    const p = [a.country, b.country].sort().join('|');
+    (byPair.get(p) ?? byPair.set(p, []).get(p)!).push({ id, country, weekly });
+  }
+  aiIndexCache.set(state, { time: state.time, n, byPair });
+  return byPair;
+}
+
+/**
+ * Who flies how much between two states now (2026-12-27): the real networks plus what the game's airlines opened or gave
+ * up, countries that were one state counted together (the Soviet Union), and today's frequencies scaled to the air travel
+ * of the year (Vienna–Zurich had about a third of today's flights in 1990).
+ */
+function flightsBetween(state: GameState, world: EngineWorld, side: string, other: string): PairFlights {
+  const date = toDate(state.time);
+  const index = pairIndex(world);
+  const ai = aiFlights(state, world);
+  const sides = sameStateAs(side, date);
+  const others = sameStateAs(other, date);
+  const year = fractionalYearOf(date);
+  const scale = Math.min(1, Math.sqrt(demandIndex(side, year) * demandIndex(other, year)));
+  const mine = new Map<string, number>();
+  const theirs = new Map<string, number>();
+  const put = (country: string, id: string, weekly: number) => {
+    const m = sides.includes(country) ? mine : theirs;
+    m.set(id, (m.get(id) ?? 0) + weekly * scale);
+  };
+  for (const s of sides) {
+    for (const o of others) {
+      const k = [s, o].sort().join('|');
+      for (const [c, list] of index.get(k)?.bySide ?? []) for (const [id, weekly] of list) put(c, id, weekly);
+      for (const x of ai.get(k) ?? []) put(x.country, x.id, x.weekly);
+    }
+  }
+  let total = 0;
+  for (const m of [mine, theirs]) {
+    for (const [id, weekly] of m) {
+      if (weekly < 0.25 || state.ai?.airlines[id]?.status === 'bankrupt') m.delete(id);
+      else total += weekly;
+    }
+  }
+  return { bySide: new Map([[side, mine], [other, theirs]]), total };
+}
+
+/** Airlines each side may designate, by flights a week between the two. */
+function designationsFor(total: number, regulated: boolean, year: number, liberal: boolean): number {
+  if (liberal) return Infinity;
+  const [s1, s2] = BILATERAL.designationSteps;
+  // While fares between the two countries were still fixed by governments (Europe until the third package, elsewhere
+  // until 1995), so was market access: each side named one airline, two on the busiest pairs (dual designation).
+  if (regulated) return total < s2 ? 1 : 2;
+  return total < s1 ? (year < 1990 ? 1 : 2) : total < s2 ? (year < 1990 ? 2 : 3) : Infinity;
+}
+
+/**
+ * May an AI airline open a route between two airports (2026-12-27)? Only from or to its own country, or anywhere in the
+ * single market when it belongs to it; while governments still named the airlines, only where its side has a place free.
+ * (Before, Ryanair opened Vienna–Leningrad in 1990.) Its real network needs no check.
+ */
+export function aiRightsAllow(state: GameState, world: EngineWorld, airline: RealAirline, a: Airport, b: Airport): boolean {
+  const c = airline.country;
+  if (!c) return true;
+  const date = toDate(state.time);
+  const day = isoDay(state.time);
+  // British airlines' EU sisters and the other way round keep each other's bases going after Brexit.
+  const single = (x: string) => inSingleMarket(x, day) || (x === 'GB' && day >= EU_UK_FROM);
+  const home = stateOf(c, airline.hubs[0] ?? '', date);
+  if (dividedGermany(c, a, b, date)) return false;
+  const sa = stateOf(a.country, a.id, date);
+  const sb = stateOf(b.country, b.id, date);
+  if (sa !== home && sb !== home) return single(c) && (sa === sb ? single(a.country) : single(a.country) || single(b.country));
+  if (sa === sb) return true;
+  const other = sa === home ? b.country : a.country;
+  if (isOpen(agreementBetween(c, other, day).agreement) || day >= faresFreeFrom(c, other) || anyNumberDesignated(c, other, day)) return true;
+  if (holidayCharter(airline.model === 'charter', a, b, c, other, day)) return true;
+  const p = flightsBetween(state, world, c, other);
+  const mine = p.bySide.get(c)!;
+  if (mine.has(airline.id)) return true;
+  // The player's airlines of that side hold places too.
+  const players = Object.values(state.airlines).filter((x) => x.controller === 'human' && x.rights?.designations[key(c, other)]?.status === 'granted').length;
+  return mine.size + players < designationsFor(p.total, true, date.getUTCFullYear(), false);
+}
+
 export interface BilateralView {
   side: string;
   other: string;
@@ -248,30 +371,32 @@ export interface BilateralView {
   designation?: Designation;
 }
 
+/** Flights under one agreement, countries that were one state counted together. */
+function underSame(usage: Map<string, number>, side: string, other: string, date: Date): number {
+  let n = 0;
+  for (const s of sameStateAs(side, date)) for (const o of sameStateAs(other, date)) n += usage.get(key(s, o)) ?? 0;
+  return n;
+}
+
 /** The bilateral agreement between the airline's side and another country as the game sees it. */
 export function bilateralView(state: GameState, world: EngineWorld, airline: Airline, side: string, other: string): BilateralView {
-  const p = pairIndex(world).get([side, other].sort().join('|'));
+  const p = flightsBetween(state, world, side, other);
   const year = toDate(state.time).getUTCFullYear();
-  const total = p?.total ?? 0;
-  const [s1, s2] = BILATERAL.designationSteps;
-  // While fares between the two countries were still fixed by governments (Europe until the third package, elsewhere
-  // until 1995), so was market access: each side named one airline, two on the busiest pairs (dual designation).
+  const total = p.total;
   const regulated = toDate(state.time).toISOString().slice(0, 10) < faresFreeFrom(side, other);
-  const designations = regulated
-    ? (total < s2 ? 1 : 2)
-    : total < s1 ? (year < 1990 ? 1 : 2) : total < s2 ? (year < 1990 ? 2 : 3) : Infinity;
-  const sideFlights = (c: string) => [...(p?.bySide.get(c)?.values() ?? [])].reduce((s, x) => s + x, 0);
+  const designations = designationsFor(total, regulated, year, anyNumberDesignated(side, other, isoDay(state.time)));
+  const sideFlights = (c: string) => [...(p.bySide.get(c)?.values() ?? [])].reduce((s, x) => s + x, 0);
   const busier = Math.max(sideFlights(side), sideFlights(other));
   const cap = Math.max(BILATERAL.capMin[year < 1990 ? 0 : 1], Math.ceil((busier * BILATERAL.capHeadroom) / 7) * 7);
   const own = new Set([airline.realId, ...(airline.absorbed ?? [])].filter(Boolean) as string[]);
-  const holders = [...(p?.bySide.get(side)?.entries() ?? [])]
-    .filter(([id]) => !own.has(id) && state.ai?.airlines[id]?.status !== 'bankrupt')
-    .map(([id, weekly]) => ({ id, name: world.realAirlines?.byId.get(id)?.name ?? id, weekly }))
+  const holders = [...(p.bySide.get(side)?.entries() ?? [])]
+    .filter(([id]) => !own.has(id))
+    .map(([id, weekly]) => ({ id, name: world.realAirlines?.byId.get(id)?.name ?? id, weekly: Math.max(1, Math.round(weekly)) }))
     .sort((a, b) => b.weekly - a.weekly);
   const others = holders.reduce((s, h) => s + h.weekly, 0);
   const designation = airline.rights?.designations[key(side, other)];
   const allowed = Math.max(0, cap - others, designation?.historic ?? 0);
-  const used = rightsUsage(state, world, airline).get(key(side, other)) ?? 0;
+  const used = underSame(rightsUsage(state, world, airline), side, other, toDate(state.time));
   return { side, other, total, designations, cap, holders, allowed, used, ...(designation && { designation }) };
 }
 
@@ -332,7 +457,7 @@ export function capExceeded(state: GameState, world: EngineWorld, airline: Airli
     if (used <= (before.get(k) ?? 0)) continue;
     const [side, other] = k.split('|') as [string, string];
     const v = bilateralView(state, world, airline, side, other);
-    if (used > v.allowed) return { side, other, allowed: v.allowed, used };
+    if (v.used > v.allowed) return { side, other, allowed: v.allowed, used: v.used };
   }
   return null;
 }
@@ -477,6 +602,7 @@ export function designationFor(state: GameState, world: EngineWorld, airline: Ai
   else if (to.country === hub.country) [side, other] = [hub.country, from.country];
   else if (inSingleMarket(from.country, day) && inSingleMarket(hub.country, day)) [side, other] = [from.country, to.country];
   if (!side || !other || side === other) return null;
+  if (holidayCharter(airline.business?.model === 'leisure', from, to, side, other, day)) return null;
   return agreementBetween(side, other, day).agreement === 'bilateral' ? { side, other } : null;
 }
 

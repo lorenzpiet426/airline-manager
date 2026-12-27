@@ -65,6 +65,38 @@ export const MALIAT: Readonly<Record<string, string>> = {
 /** Australia–New Zealand single aviation market. */
 export const ANZ_SAM_FROM = '1996-01-01';
 
+/**
+ * Several airlines per country before the single market (2026-12-27): from 1988 each of the twelve EC states had to accept
+ * any number of airlines another member designated (Council Decision 87/602/EEC, "multiple designation on a country-pair
+ * basis"; its limits per single route are left out), and the UK's liberal agreements before that (Hansard 1984–85;
+ * Ireland after Morrell, day modelled).
+ */
+const EC_MULTIPLE_FROM = '1988-01-01';
+const EC12 = new Set(['BE', 'DK', 'DE', 'GR', 'ES', 'FR', 'IE', 'IT', 'LU', 'NL', 'PT', 'GB']);
+const UK_LIBERAL: Readonly<Record<string, string>> = { NL: '1984-06-01', DE: '1984-12-01', LU: '1985-03-01', BE: '1985-10-01', CH: '1985-12-01', IE: '1986-05-01' };
+export function anyNumberDesignated(a: string, b: string, day: string): boolean {
+  if (EC12.has(a) && EC12.has(b) && day >= EC_MULTIPLE_FROM) return true;
+  const uk = a === 'GB' ? UK_LIBERAL[b] : b === 'GB' ? UK_LIBERAL[a] : undefined;
+  return !!uk && day >= uk;
+}
+
+/**
+ * Holiday charters needed no designation in Europe: the Paris agreement on non-scheduled air services of 1956, with the
+ * day it took effect for each state (ICAO's list of parties).
+ */
+const CHARTER_1956: Readonly<Record<string, string>> = {
+  AT: '1957-08-21', BE: '1960-07-22', HR: '1999-10-02', DK: '1957-12-12', EE: '2001-07-04', FI: '1958-02-06', FR: '1957-09-05',
+  DE: '1959-12-11', HU: '1994-02-14', IS: '1961-12-25', IE: '1961-11-02', IT: '1957-01-23', LU: '1964-03-23', NL: '1958-04-20',
+  NO: '1957-11-05', PT: '1959-01-17', ES: '1957-08-30', SE: '1957-11-13', CH: '1957-08-21', TR: '1959-02-04', GB: '1960-04-11',
+};
+/** Not parties, but they let foreign holiday charters in to bring tourists (modelled). */
+const CHARTER_WELCOME = new Set(['GR', 'CY', 'MT', 'TN', 'MA', 'BG', 'HR', 'SI', 'ME']);
+/** May a holiday airline of `side` fly charters to a holiday country without a designation? */
+export function charterFree(side: string, other: string, day: string): boolean {
+  const party = (c: string) => CHARTER_1956[c] !== undefined && CHARTER_1956[c]! <= day;
+  return party(side) && (party(other) || CHARTER_WELCOME.has(other));
+}
+
 /** Bilateral agreements (modelled). */
 export const BILATERAL = {
   /** Weekly flights a side may fly: the busier side's flights today × this, rounded up to whole daily flights … */

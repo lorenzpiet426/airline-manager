@@ -24,6 +24,7 @@ import { buildRealAirlines } from './realAirlines';
 import { pnlCosts, type GameState } from './state';
 import { simTime, toDate } from './time';
 import { worldCache } from './world';
+import { aiRightsAllow, bilateralView, rightsAllow, routeRightsProblem } from './trafficRights';
 import { grantRights } from '../testing/rights';
 import { slow } from '../testing/slow';
 
@@ -276,4 +277,45 @@ describe('historical economics', () => {
       expect(m, `${year} ${type}`).toBeLessThan(0.35);
     }
   }, slow(60_000));
+});
+
+describe('traffic rights of past years (2026-12-27)', () => {
+  const setup = (year: number, model?: 'leisure') => {
+    const { state, airlineId } = startup(year);
+    const airline = state.airlines[airlineId]!;
+    if (model) airline.business = { model, levers: {} as never, pending: [] };
+    const w = provider(state);
+    return { state, airline, w, ap: (id: string) => w.airportById.get(id)! };
+  };
+
+  it('Austrian and El Al fly Vienna–Moscow and –Tel Aviv in 1990, so a newcomer gets no designation', () => {
+    const { state, airline, w, ap } = setup(1990);
+    const flyers = (to: string) => w.realAirlines!.on('LOWW', to).map((c) => c.airline.id);
+    expect(flyers('LLBG')).toEqual(expect.arrayContaining(['AUA', 'ELY']));
+    expect(flyers('UUEE')).toContain('AUA');
+    // The Soviet Union is one country: Austrian's place counts for Riga and Minsk too.
+    for (const other of ['RU', 'LV', 'BY', 'IL']) expect(bilateralView(state, w, airline, 'AT', other).holders.map((h) => h.id)).toContain('AUA');
+    for (const to of ['UUEE', 'ULLI', 'LLBG', 'EVRA']) expect(rightsAllow(state, w, airline, ap('LOWW'), ap(to), true)).toBe(false);
+    // Ryanair has no base in Vienna then, and no rights between Austria and the Soviet Union.
+    const ryr = w.realAirlines!.byId.get('RYR')!;
+    expect(ryr.bases).not.toContain('LOWW');
+    expect(aiRightsAllow(state, w, ryr, ap('LOWW'), ap('ULLI'))).toBe(false);
+    expect(aiRightsAllow(state, w, ryr, ap('EIDW'), ap('EGLL'))).toBe(true);
+  });
+
+  it('holiday airlines fly charters without a designation, others do not', () => {
+    const network = setup(1990);
+    const leisure = setup(1990, 'leisure');
+    expect(routeRightsProblem(network.state, network.w, network.airline, 'LOWW', 'LEPA')).toBe('noDesignation');
+    expect(routeRightsProblem(leisure.state, leisure.w, leisure.airline, 'LOWW', 'LEPA')).toBeNull();
+    // Not a holiday airport: a designation is needed.
+    expect(routeRightsProblem(leisure.state, leisure.w, leisure.airline, 'LOWW', 'LEMD')).toBe('noDesignation');
+  });
+
+  it('any number of airlines inside the EC from 1988; West Berlin only for the Allies', () => {
+    const { state, airline, w } = setup(1989);
+    expect(bilateralView(state, w, airline, 'GB', 'ES').designations).toBe(Infinity);
+    expect(bilateralView(state, w, airline, 'AT', 'ES').designations).toBeLessThanOrEqual(2);
+    expect(routeRightsProblem(state, w, airline, 'LOWW', 'EDDB')).toBe('dividedGermany');
+  });
 });

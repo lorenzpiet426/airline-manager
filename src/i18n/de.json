@@ -1005,7 +1005,8 @@
     "catererUnavailable": "Dieser Caterer kocht nicht an deinem Hub.",
     "contractSigned": "Der nächste Catering-Vertrag ist schon unterschrieben.",
     "uniformRunning": "Eine neue Uniform ist schon unterwegs.",
-    "loungeClosed": "Diese Lounge ist noch nicht offen."
+    "loungeClosed": "Diese Lounge ist noch nicht offen.",
+    "dividedGermany": "Bis zur deutschen Wiedervereinigung (3. Oktober 1990) durften nur amerikanische, britische und französische Airlines nach West-Berlin fliegen, und zwischen den beiden deutschen Staaten gab es keinen Linienverkehr."
   },
   "fleet": {
     "title": "Flotte",
@@ -1431,7 +1432,7 @@
       "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
-      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert.",
+      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert. Vor dem Binnenmarkt: Ferienflüge nach dem Pariser Abkommen von 1956 (Vertragsstaaten laut ICAO), beliebig viele Airlines zwischen EG-Staaten ab 1988 (Entscheidung 87/602/EWG), die liberalen Abkommen Großbritanniens 1984–86.",
       "incentives": "Flughafen-Anreize: die EU-Regeln für Anlaufbeihilfen für neue Strecken (seit 2014 höchstens 3 Jahre und 50 % der Flughafengebühren an Flughäfen unter 3 Millionen Passagieren, vorher bis zu 5 Jahre), der Fall Charleroi und die Neuziel-Programme großer Flughäfen. Die Werte der Programme und Deals sind modelliert; echte Deals sind vertraulich.",
       "groundings": "Groundings und Triebwerksinspektionen: welche Typen und Triebwerke, von wann bis wann (bei der 737 MAX Land für Land), wie viel der Flotte ausfiel und ungefähr, was die Hersteller zurückzahlten. Anteile und Zahlungen sind aus Nachrichten modelliert; zufällige Groundings nach Oktober 2026 sind modelliert.",
       "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
@@ -4852,7 +4853,7 @@
   "rights": {
     "tab": "Rechte",
     "title": "Verkehrsrechte",
-    "intro": "Zwischen zwei Ländern darf eine Airline nur fliegen, wo ein Abkommen es erlaubt. Im europäischen Luftverkehrsbinnenmarkt und bei Open Skies (z. B. den US-Abkommen) fliegst du so oft du willst. Sonst begrenzt ein bilaterales Abkommen, wie viele Airlines jedes Land designiert und wie viele Flüge pro Woche sie fliegen: Beantrage eine Designierung, bevor du eine Strecke eröffnest. Solange Regierungen die Tarife festlegten (Europa bis 1993–94, sonst bis 1995), designierte jedes Land meist nur eine Airline pro Abkommen, bei den verkehrsreichsten zwei. Flüge innerhalb eines anderen Landes (Kabotage) sind nicht erlaubt. Strecken, die schon flogen, als die Regeln ins Spiel kamen, behalten ihre Rechte.",
+    "intro": "Zwischen zwei Ländern darf eine Airline nur fliegen, wo ein Abkommen es erlaubt. Im europäischen Luftverkehrsbinnenmarkt und bei Open Skies (z. B. den US-Abkommen) fliegst du so oft du willst. Sonst begrenzt ein bilaterales Abkommen, wie viele Airlines jedes Land designiert und wie viele Flüge pro Woche sie fliegen: Beantrage eine Designierung, bevor du eine Strecke eröffnest. Solange Regierungen die Tarife festlegten (Europa bis 1993–94, sonst bis 1995), designierte jedes Land meist nur eine Airline pro Abkommen, bei den verkehrsreichsten zwei. Ausnahmen: ab 1988 beliebig viele zwischen den zwölf EG-Ländern, einige britische Abkommen ab 1984 und Ferienairlines, deren Charterflüge keine Designierung brauchen. Flüge innerhalb eines anderen Landes (Kabotage) sind nicht erlaubt. Strecken, die schon flogen, als die Regeln ins Spiel kamen, behalten ihre Rechte.",
     "none": "Noch keine Designierungen: Alle deine Strecken fliegen unter Open Skies, im Binnenmarkt oder im Inland.",
     "noRoutes": "Noch keine Strecken.",
     "networkTitle": "Dein Netz nach Abkommen",
@@ -4882,7 +4883,8 @@
       "anzSam": "Gemeinsamer Luftverkehrsmarkt Australien–Neuseeland: keine Grenzen.",
       "domestic": "Inlandsflug.",
       "singleMarket": "Europäischer Luftverkehrsbinnenmarkt.",
-      "bilateral": "Bilaterales Abkommen."
+      "bilateral": "Bilaterales Abkommen.",
+      "holidayCharter": "Ferienflüge zwischen {{side}} und {{other}} brauchen keine Designierung: Eine Ferienairline darf so oft fliegen, wie sie will (in Europa seit dem Pariser Abkommen von 1956)."
     },
     "fifth": "fünfte Freiheit (zwischen zwei fremden Ländern)",
     "seventh": "siebte Freiheit für Nur-Fracht",

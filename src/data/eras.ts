@@ -117,12 +117,25 @@ export const GERMAN_REUNIFICATION = '1990-10-03';
 /** Airports in the former East Germany (incl. East Berlin's Schönefeld). */
 export const EAST_GERMAN_AIRPORTS = new Set(['EDDP', 'EDDC', 'EDDE', 'EDAH', 'ETNL', 'EDBC', 'EDCD', 'DE-0440']);
 
+/** West Berlin (Tegel = the game's EDDB before BER opened, Tempelhof): until reunification only American, British and
+ * French airlines could fly there. */
+export const WEST_BERLIN: ReadonlySet<string> = new Set(['EDDB', 'DE-0456']);
+export const ALLIED: ReadonlySet<string> = new Set(['US', 'GB', 'FR']);
+
 /** The state an airport belonged to on a date (today's country code, or SU/YU/CS/DD, DW = West Germany). */
 export function stateOf(country: string, airportId: string, date: Date): string {
   const iso = date.toISOString().slice(0, 10);
   if (country === 'DE' && iso < GERMAN_REUNIFICATION) return EAST_GERMAN_AIRPORTS.has(airportId) ? 'DD' : 'DW';
   for (const f of FORMER_STATES) if (iso < f.until && f.countries.includes(country)) return f.state;
   return country;
+}
+
+/** The countries of today that were one state with this one on a date (1990: Russia, Ukraine, Latvia … = Soviet Union). */
+export function sameStateAs(country: string, date: Date): readonly string[] {
+  const iso = date.toISOString().slice(0, 10);
+  const own = FORMER_STATES.find((f) => iso < f.until && f.countries.includes(country))?.state;
+  if (!own) return [country];
+  return FORMER_STATES.filter((f) => iso < f.until && f.state === own).flatMap((f) => f.countries);
 }
 
 /** Former states with their own names (today's countries are named by the browser's country names). */

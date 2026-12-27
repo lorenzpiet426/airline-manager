@@ -40,6 +40,7 @@ import type { AiRouteState, CabinLayout, GameState } from './state';
 import { costAge, withFleet } from './rivalFleets';
 import { failureReview, refill } from './rivalFailures';
 import { allowExtra, markBase, noiseBanned } from './rivalLimits';
+import { aiRightsAllow } from './trafficRights';
 import { MINUTES_PER_DAY, toDate, yearOf } from './time';
 import type { EngineWorld } from './world';
 
@@ -755,7 +756,7 @@ function openNewRoute(ctx: Ctx, airline: RealAirline): void {
     // Low-cost airlines go where smaller airports pay them to come (airport incentives, 2026-12-13).
     const pull = airline.model === 'lowcost' ? rivalPull(world, B, state.time) : 1;
     const score = (m.weeklyPax / (others + 1)) * pull;
-    if (!best || score > best.score) best = { ap: B, pax: m.weeklyPax, others, score };
+    if ((!best || score > best.score) && aiRightsAllow(state, world, airline, A, B)) best = { ap: B, pax: m.weeklyPax, others, score };
   }
   if (!best || best.score * (best.others + 1) < 300) return;
   const wanted = Math.max(2, Math.min(14, Math.round((best.pax / (best.others + 1) / 150) * 2) / 2));
@@ -794,7 +795,7 @@ function watchPlayerRoutes(ctx: Ctx): void {
       .filter((a) => [...a.hubs, ...a.bases].some((h) => h === A.id || h === B.id))
       .filter((a) => {
         const t = aircraftFor(withFleet(state.ai, a), market(world, A, B).distanceKm, yearOf(state.time));
-        return !!t && !noiseBanned(t.type, A, B, state);
+        return !!t && !noiseBanned(t.type, A, B, state) && aiRightsAllow(state, world, a, A, B);
       })
       .sort((x, y) => behaviourOf(y, ctx.playerHubs).entryChance - behaviourOf(x, ctx.playerHubs).entryChance || x.id.localeCompare(y.id));
     const entrant = candidates[0];

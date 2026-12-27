@@ -3428,3 +3428,30 @@ ultra-low-cost, Vienna network 1990), each with and without a head of product, a
 
 The airlines' margins with and without a head of product differ in both directions by more than its decisions are worth (two games take different routes),
 so the head's decisions were judged by their own worked-out effect. No approval failed.
+
+## Traffic rights of past years (2026-12-27)
+
+A Vienna start-up in 1990 earned 25–33 % because the game showed no flights at all between Austria and the Soviet Union or Israel and gave it Austria's
+only place. Today's lists miss them (EU–Russia flights are banned since 2022; Vienna–Tel Aviv is split between six airlines, so it fell out of the thinned
+network of 1990). Sources of the rules added:
+
+- **Holiday charters**: Multilateral Agreement on Commercial Rights of Non-Scheduled Air Services in Europe, Paris 30 April 1956; states and effective dates
+  from ICAO's list of parties (EURcom56). Italy signed only (its signature date is used). Greece, Cyprus, Malta, Tunisia, Morocco, Bulgaria and
+  the Yugoslav coast are not parties: letting tourist charters in is modelled.
+- **EC states from 1988**: Council Decision 87/602/EEC (a Member State "shall accept multiple designation on a country-pair basis"). Its limits per route
+  (a second airline only above 180,000–250,000 passengers a year) are left out.
+- **UK liberal agreements**: Netherlands June 1984, Germany 1984, Luxembourg, Belgium and Switzerland 1985 (Hansard 1985); Ireland 1986 (Morrell). Only the
+  Dutch month is confirmed; days and other months are modelled.
+
+Start-ups over two years (margin of the last 12 months), every proposal approved:
+
+| Start | Before | After |
+|---|---|---|
+| Vienna 1990, network (after: two random worlds) | +28 % | −26 % / +5 % |
+| Vienna 1990, network, six years | – | 1 aircraft until the market opens, then 6 aircraft, 22 routes, +11 % |
+| Vienna 1990 / 1980, holiday airline | – | +18 % / +18 % (much of it interest on unused cash) |
+| Dublin 1986, low-cost (flies Dublin–London like Ryanair) | – | +3 % |
+| London 1990 / Frankfurt 1985, network | – | +19 % / +12 % |
+| Munich 1995, network | – | +11 % |
+
+Before the fix the start-up plans of London, Frankfurt, Gatwick and Vienna before 1995 nearly all flew to Leningrad or Moscow.

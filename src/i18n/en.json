@@ -1005,7 +1005,8 @@
     "catererUnavailable": "This caterer doesn't cook at your hub.",
     "contractSigned": "The next catering contract is already signed.",
     "uniformRunning": "A new uniform is already on its way.",
-    "loungeClosed": "This lounge isn't open yet."
+    "loungeClosed": "This lounge isn't open yet.",
+    "dividedGermany": "Until German reunification (3 October 1990) only American, British and French airlines could fly to West Berlin, and there were no regular flights between the two German states."
   },
   "fleet": {
     "title": "Fleet",
@@ -1431,7 +1432,7 @@
       "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
-      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights.",
+      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights. Before the single market: holiday charters after the Paris agreement of 1956 (parties from ICAO), any number of airlines between EC states from 1988 (Decision 87/602/EEC), the UK’s liberal agreements of 1984–86.",
       "incentives": "Airport incentives: the EU rules for start-up aid to new routes (at most 3 years and 50 % of airport charges at airports under 3 million passengers since 2014; up to 5 years before), the Charleroi case, and the new-destination schemes big airports publish. The values of the schemes and deals are modelled; real deals are confidential.",
       "groundings": "Fleet groundings and engine inspections: which types and engines, from when until when (country by country for the 737 MAX), how much of the fleet was out and roughly what manufacturers paid back. Shares and payments are modelled from news reports; random groundings after October 2026 are modelled.",
       "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
@@ -4852,7 +4853,7 @@
   "rights": {
     "tab": "Rights",
     "title": "Traffic rights",
-    "intro": "Between two countries an airline may only fly where an agreement lets it. Inside the European single aviation market and with open skies (e.g. the US agreements) you fly as often as you like. Elsewhere a bilateral agreement limits how many airlines each country designates and how many flights a week they fly: apply for a designation before opening a route. While fares were still fixed by governments (Europe until 1993–94, elsewhere until 1995), each country usually named only one airline per agreement, two on the busiest ones. Flights inside another country (cabotage) aren't allowed. Routes that flew when the rules came into the game keep their rights.",
+    "intro": "Between two countries an airline may only fly where an agreement lets it. Inside the European single aviation market and with open skies (e.g. the US agreements) you fly as often as you like. Elsewhere a bilateral agreement limits how many airlines each country designates and how many flights a week they fly: apply for a designation before opening a route. While fares were still fixed by governments (Europe until 1993–94, elsewhere until 1995), each country usually named only one airline per agreement, two on the busiest ones. Exceptions: from 1988 any number between the twelve EC countries, some British agreements from 1984, and holiday airlines, whose charters need no designation. Flights inside another country (cabotage) aren't allowed. Routes that flew when the rules came into the game keep their rights.",
     "none": "No designations yet: all your routes fly under open skies, the single market or at home.",
     "noRoutes": "No routes yet.",
     "networkTitle": "Your network by agreement",
@@ -4882,7 +4883,8 @@
       "anzSam": "Australia–New Zealand single aviation market: no limits.",
       "domestic": "Domestic flight.",
       "singleMarket": "European single aviation market.",
-      "bilateral": "Bilateral agreement."
+      "bilateral": "Bilateral agreement.",
+      "holidayCharter": "Holiday charters between {{side}} and {{other}} need no designation: a holiday airline may fly as often as it likes (in Europe since the Paris agreement of 1956)."
     },
     "fifth": "fifth freedom (between two foreign countries)",
     "seventh": "all-cargo seventh freedom",

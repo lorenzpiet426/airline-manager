@@ -8,12 +8,13 @@
 // States without any real airline in the data (e.g. Greece before Aegean) keep a modelled national carrier (Phase 5.3).
 import { getAircraftType, isInService, isFreighter, type AircraftType } from '../data/aircraft';
 import { demandIndex } from '../data/economyHistory';
-import { fractionalYearOf, GERMAN_REUNIFICATION, stateOf } from '../data/eras';
+import { ALLIED, fractionalYearOf, GERMAN_REUNIFICATION, stateOf, WEST_BERLIN } from '../data/eras';
 import { DEFUNCT_COLORS, generatedColors } from '../data/airlineColors';
 import type { Airport } from '../data/types';
 import { buildModelledAirlines, fromParts, type ModelledInput } from './era';
+import { bannedInData } from '../data/history';
 import { distanceKm } from './geo';
-import type { BusinessModel, FleetLine, RealAirline, RealAirlines, RealRoute } from './realAirlines';
+import { fleetSize, type BusinessModel, type FleetLine, type RealAirline, type RealAirlines, type RealRoute } from './realAirlines';
 
 /** A closed airline (Wikidata, CC0). */
 export interface DefunctAirline {
@@ -87,10 +88,6 @@ const MIN_GROWTH: Record<string, number> = { 'large|large': 0.05, 'large|medium'
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** West Berlin (Tegel = the game's EDDB before BER opened, Tempelhof): until reunification only American, British and
- * French airlines could fly there. */
-const WEST_BERLIN = new Set(['EDDB', 'DE-0456']);
-const ALLIED = new Set(['US', 'GB', 'FR']);
 const FORMER = new Set(['SU', 'YU', 'CS', 'DD', 'DW']);
 const berlinClosed = (date: Date, country: string | null | undefined, a: string, b: string) =>
   iso(date) < GERMAN_REUNIFICATION && (WEST_BERLIN.has(a) || WEST_BERLIN.has(b)) && !ALLIED.has(country ?? '');
@@ -184,6 +181,15 @@ export function buildEraYear(input: EraInput): EraYear {
     return g >= (MIN_GROWTH[[A.size, B.size].sort().join('|')] ?? 0.3);
   };
 
+  // Today's flights a week per airport pair, all airlines together (the busier direction).
+  const pairWeekly = new Map<string, number>();
+  for (const airline of real.byId.values()) {
+    for (const r of real.routesOf(airline.id)) {
+      const k = r.a < r.b ? `${r.a}|${r.b}` : `${r.b}|${r.a}`;
+      pairWeekly.set(k, (pairWeekly.get(k) ?? 0) + Math.max(r.weeklyAB ?? 0, r.weeklyBA ?? 0));
+    }
+  }
+
   // ── Today's airlines that already existed ──
   for (const airline of real.byId.values()) {
     const facts = input.facts(airline.id);
@@ -206,10 +212,13 @@ export function buildEraYear(input: EraInput): EraYear {
       const B = airportById.get(b);
       if (!A || !B) continue;
       const weekly = Math.max(r.weeklyAB ?? 0, r.weeklyBA ?? 0);
-      if (!fillable(A, B, weekly) || berlinClosed(date, airline.country, a, b)) continue;
+      // A network airline is judged by the whole route's flights (2026-12-27): by its own share, routes many airlines fly
+      // today fell out of the networks of the past (Vienna–Tel Aviv at both Austrian and El Al), though they flew them first.
+      const busy = airline.model === 'legacy' ? Math.max(weekly, pairWeekly.get(r.a < r.b ? `${r.a}|${r.b}` : `${r.b}|${r.a}`) ?? 0) : weekly;
+      if (!fillable(A, B, busy) || berlinClosed(date, airline.country, a, b)) continue;
       const [x, y, ab, ba] = a < b ? [a, b, r.weeklyAB, r.weeklyBA] : [b, a, r.weeklyBA, r.weeklyAB];
       // Hub routes first, then by flights × √distance (about what a route earns: long-haul flies less often).
-      const score = (hubs.has(a) || hubs.has(b) ? 1e9 : 0) + (weekly || 1) * Math.sqrt(distanceKm(A, B)) * 1e3 + input.gravity(A, B) / 1e3;
+      const score = (hubs.has(a) || hubs.has(b) ? 1e9 : 0) + (busy || 1) * Math.sqrt(distanceKm(A, B)) * 1e3 + input.gravity(A, B) / 1e3;
       kept.push({ ...r, a: x, b: y, weeklyAB: ab, weeklyBA: ba, score });
     }
     if (!kept.length) continue;
@@ -223,7 +232,9 @@ export function buildEraYear(input: EraInput): EraYear {
       ...airline,
       // Today's airports mapped onto those of the year (Incheon → Gimpo before 2001): each once.
       hubs: [...new Set(airline.hubs.map(mapAirport).filter((x): x is string => !!x))],
-      bases: [...new Set(airline.bases.map(mapAirport).filter((x): x is string => !!x))].filter((x) => !airline.hubs.map(mapAirport).includes(x)),
+      // Only bases its network of the year touches (Ryanair had no base in Vienna in 1990).
+      bases: [...new Set(airline.bases.map(mapAirport).filter((x): x is string => !!x))]
+        .filter((x) => !airline.hubs.map(mapAirport).includes(x) && [...merged.values()].some((r) => r.a === x || r.b === x)),
       fleet,
       registered: [],
       era: { founded: foundedDay, ceased: null, successor: null, fleet: history.fleets[airline.id] ? 'wikipedia' : 'today' },
@@ -326,9 +337,69 @@ export function buildEraYear(input: EraInput): EraYear {
     airlines.push(m);
     routes.set(m.id, [...modelled.routesOf(m.id)]);
   }
+  addMissingRoutes(input, airlines, routes, growth);
   changes.sort((p, q) => p.day.localeCompare(q.day));
   const days = [...span.values()].flatMap(([from, until]) => [from, until]).filter((x): x is string => !!x).sort();
   return { airlines, routes, span, days, changes };
+}
+
+/** A missing route is flown when at least this many travellers a week (each way) want it in the year. */
+const MISSING_MIN_WEEKLY = 150;
+/** Airlines smaller than this don't fill missing routes (unless modelled national carriers). */
+const MISSING_MIN_FLEET = 5;
+
+/**
+ * Routes today's lists don't show although they were flown (2026-12-27): between countries whose flights are banned today
+ * (EU–Russia since 2022) and measured ones no airline is listed for (Vienna–Tel Aviv). Today's games fill them in with the
+ * biggest airline at each end (economics.ts `unlistedFlyers`), past years didn't: in 1990 nobody flew Vienna–Moscow,
+ * –Leningrad or –Tel Aviv, so a newcomer got Austria's only designation and earned 50 % on them. Here the biggest
+ * network airline of the year with a hub at each end flies them, with flights from the demand model.
+ */
+function addMissingRoutes(input: EraInput, airlines: readonly RealAirline[], routes: Map<string, RealRoute[]>, growth: (a: Airport, b: Airport) => number): void {
+  const { real, airportById, mapAirport } = input;
+  const biggest = new Map<string, RealAirline>();
+  for (const a of airlines) {
+    if (a.model !== 'legacy' || (!a.modelled && fleetSize(a) < MISSING_MIN_FLEET)) continue;
+    for (const h of a.hubs) {
+      const b = biggest.get(h);
+      if (!b || fleetSize(a) > fleetSize(b)) biggest.set(h, a);
+    }
+  }
+  const pairKey = (x: string, y: string) => (x < y ? `${x}|${y}` : `${y}|${x}`);
+  const flown = new Set<string>();
+  for (const list of routes.values()) for (const r of list) flown.add(pairKey(r.a, r.b));
+  const add = (A: Airport, B: Airport, weekly: number) => {
+    const k = pairKey(A.id, B.id);
+    if (flown.has(k) || weekly * growth(A, B) < MISSING_MIN_WEEKLY) return;
+    if (berlinClosed(input.date, null, A.id, B.id)) return;
+    const km = distanceKm(A, B);
+    const flyers = new Set([biggest.get(A.id), biggest.get(B.id)].filter((x): x is RealAirline => !!x));
+    for (const airline of flyers) {
+      const types = airline.fleet.map((f) => safeType(f.type)).filter((t): t is AircraftType => !!t);
+      if (types.length && Math.max(...types.map((t) => t.rangeKm)) / 1.05 < km) continue;
+      flown.add(k);
+      const [a, b] = A.id < B.id ? [A.id, B.id] : [B.id, A.id];
+      routes.set(airline.id, [...(routes.get(airline.id) ?? []), { airline: airline.id, a, b, seasonal: false, charter: false, weeklyAB: null, weeklyBA: null }]);
+    }
+  };
+  for (const [x, y, weekly] of real.observedPairs?.() ?? []) {
+    if (real.on(x, y).length) continue;
+    const A = airportById.get(mapAirport(x) ?? '');
+    const B = airportById.get(mapAirport(y) ?? '');
+    if (A && B && A !== B) add(A, B, weekly);
+  }
+  const large = [...airportById.values()].filter((a) => a.size === 'large');
+  const banned = new Map<string, boolean>();
+  for (const id of biggest.keys()) {
+    const A = airportById.get(id);
+    if (!A) continue;
+    for (const B of large) {
+      const k = `${A.country}|${B.country}`;
+      let is = banned.get(k);
+      if (is === undefined) banned.set(k, (is = bannedInData(A.country, B.country)));
+      if (is) add(A, B, input.gravity(A, B) / 104);
+    }
+  }
 }
 
 /**
