@@ -11,11 +11,15 @@ import { sendCommand } from '../../game/store';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { SearchBox, matches } from '../components/ShortList';
+import { Tabs, useCut, useTab } from '../components/Tabs';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { FreighterPanel } from '../cargo/FreighterRoutes';
 import { CargoContractsPanels } from '../cargo/CargoContracts';
+
+const TABS = ['belly', 'freighters', 'contracts'] as const;
 
 const LEVELS = Array.from({ length: Math.round((RATE_RANGE[1] - RATE_RANGE[0]) / 0.05) + 1 }, (_, i) => Math.round((RATE_RANGE[0] + i * 0.05) * 100) / 100);
 
@@ -24,6 +28,7 @@ export function CargoScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
   const world = useEngineWorld();
+  const tab = useTab(TABS);
   if (!game || !airline || !world) {
     return (
       <div className="screen">
@@ -40,11 +45,16 @@ export function CargoScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{t('cargo.title')}</h1>
+      <Tabs route="cargo" value={tab} options={TABS.map((v) => ({ value: v, label: t(`tabs.cargo.${v}`) }))} />
       <div className="grid">
-        <SalesPanel game={game} airline={airline} />
-        <RoutesPanel game={game} world={world} airline={airline} />
-        <FreighterPanel game={game} world={world} airline={airline} />
-        <CargoContractsPanels game={game} world={world} airline={airline} />
+        {tab === 'belly' && (
+          <>
+            <SalesPanel game={game} airline={airline} />
+            <RoutesPanel game={game} world={world} airline={airline} />
+          </>
+        )}
+        {tab === 'freighters' && <FreighterPanel game={game} world={world} airline={airline} />}
+        {tab === 'contracts' && <CargoContractsPanels game={game} world={world} airline={airline} />}
       </div>
     </div>
   );
@@ -140,7 +150,7 @@ function SalesPanel({ game, airline }: { game: GameState; airline: Airline }) {
       </label>
       <p className="small muted">{t('cargo.rateNote')}</p>
       {error && <p className="text--warning small">{t(`errors.${error}`)}</p>}
-      <a className="button" href={hrefFor('management')}>
+      <a className="button" href={hrefFor('management', { dept: 'cargo' })}>
         {t('cargo.toManagement')}
       </a>
     </Panel>
@@ -183,6 +193,8 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
       .sort((x, y) => y.revenue - x.revenue || y.cap - x.cap);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, world, airline, day]);
+  const [search, setSearch] = useState('');
+  const cut = useCut(search ? rows.filter((x) => matches(search, x.name)) : rows, 15);
   const setRate = async (routeId: string, rate: number | null) => {
     await sendCommand({
       type: 'SetCargoRate',
@@ -193,6 +205,7 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
   return (
     <Panel title={t('cargo.routesTitle')} code="RTE" className="panel--wide">
       <p className="small muted">{t('cargo.routesIntro')}</p>
+      {rows.length > 15 && <SearchBox value={search} onChange={setSearch} placeholder={t('tabs.searchCode')} />}
       {rows.length ? (
         <div className="table-scroll">
           <table className="table">
@@ -207,7 +220,7 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
               </tr>
             </thead>
             <tbody>
-              {rows.map((x) => {
+              {cut.head.map((x) => {
                 const own = airline.cargo?.routes?.[x.route.id];
                 return (
                   <Fragment key={x.route.id}>
@@ -263,6 +276,7 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
               })}
             </tbody>
           </table>
+          {cut.button}
         </div>
       ) : (
         <p className="muted">{t('cargo.noRoutes')}</p>

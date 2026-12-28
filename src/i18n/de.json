@@ -6126,13 +6126,13 @@
       },
       "finance": {
         "what": "Die Bücher: [[pnl|Gewinn und Verlust]] nach Woche, Monat, Quartal oder Jahr, die [[balanceSheet|Bilanz]], Kredite, [[hedging|Absicherung]], Klimakosten und Steuern.",
-        "read": "Das Balkendiagramm zeigt das Ergebnis je Zeitraum (über null = Gewinn). Die GuV listet Umsatz und jede Kostenzeile; die Streckentabelle zeigt, welche Strecken verdienen.",
+        "read": "Das Balkendiagramm zeigt das Ergebnis je Zeitraum (über null = Gewinn). Die GuV listet Umsatz und jede Kostenzeile; die Streckentabelle zeigt, welche Strecken verdienen. Die Reiter: Ergebnis (Zeiträume, Kosten, Strecken), Geld und Bilanz, Kredite, Absicherung, Klima und Steuer.",
         "good": "Eine positive [[margin|Marge]] übers Jahr (5–15 % ist für eine Airline gut), eine Kasse, die nie unter null fällt, tragbare Schulden.",
         "next": "Suche die größten Kostenzeilen und die Verlust-Strecken; borge, bevor das Geld ausgeht, nicht danach."
       },
       "management": {
         "what": "Deine Abteilungsleiter, was sie entscheiden dürfen ([[delegation|Delegation]]), ihre Vorschläge und ihre Bilanz.",
-        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Abteilungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen. Bei einer kleinen Airline kann eine Leitung mehrere Abteilungen führen ([[sharedPosts|geteilte Posten]]); die Sicherheit hat immer eine eigene ([[safetyLevel|Sicherheitsniveau]]). Wenn viel weniger Menschen reisen, Treibstoff sehr teuer wird oder das Geld knapp wird, erscheint hier die Krise: Die Leitungen warnen, bringen dann drei Pläne von vorsichtig bis hart (abgestellte Flugzeuge, [[shortTimeWork|Kurzarbeit]], verschobene Lieferungen, Geld von den Eigentümern) und schlagen später den Weg zurück vor.",
+        "read": "Vorschläge zeigen, was der Manager von jeder Option erwartet und was die anderen Leiter davon halten. Die Bilanz vergleicht ihre Prognosen mit dem, was wirklich geschah. Eigene Idee (ein Flugzeug, eine Strecke)? „Frag deine Manager\" unter den Entscheidungen: Sie antworten mit einem Memo und einem Urteil. Frische Entscheidungen – deine und die der Manager – bleiben 8 Wochen unangetastet (Flugpläne bis zur nächsten IATA-Saison), außer eine Strecke läuft deutlich schlecht. Jede Abteilung hat eine eigene Seite (auf ihre Karte tippen): Leiter und Einstellung, was sie allein entscheiden darf, ihre Kennzahlen Woche für Woche und wie ihre Prognosen ausgingen. Jeder Bildschirm zeigt oben, welche Abteilung dort entscheidet. Im Herbst reichen die Leitungen ihre Ziele fürs nächste Jahr ein ([[budget]]); du legst fest, wie anspruchsvoll sie sind, und siehst im Lauf des Jahres, wer auf Kurs ist. Auf der Seite eines Bereichs kannst du auch eine [[direction|Richtung]] vorgeben: Die Leitung antwortet mit Gründen und kann widersprechen. Jede Leitung hat eine [[personality|Persönlichkeit]] und eine Laufbahn: Sie lernt dazu, möchte mehr Gehalt, bekommt Angebote anderer Airlines und kann in den [[chiefOfficer|Vorstand]] aufsteigen. Bei einer kleinen Airline kann eine Leitung mehrere Abteilungen führen ([[sharedPosts|geteilte Posten]]); die Sicherheit hat immer eine eigene ([[safetyLevel|Sicherheitsniveau]]). Wenn viel weniger Menschen reisen, Treibstoff sehr teuer wird oder das Geld knapp wird, erscheint hier die Krise: Die Leitungen warnen, bringen dann drei Pläne von vorsichtig bis hart (abgestellte Flugzeuge, [[shortTimeWork|Kurzarbeit]], verschobene Lieferungen, Geld von den Eigentümern) und schlagen später den Weg zurück vor.",
         "good": "Vorschläge von Managern mit guter Bilanz; bessere Manager (mehr Sterne) irren seltener.",
         "next": "Wartende Vorschläge annehmen oder ablehnen; Manager mit guter Bilanz allein entscheiden lassen, das spart Zeit."
       },
@@ -6165,7 +6165,7 @@
       },
       "cargo": {
         "what": "Fracht: [[belly|Beiladefracht]] in deinen Passagierflügen, eigene Frachter und Frachtverträge.",
-        "read": "Jede Strecke zeigt beförderte Tonnen, wie voll der Laderaum war und den Frachterlös. Ohne Frachtleiter verkauft ein [[gsa|GSA]] den Raum gegen Provision.",
+        "read": "Jede Strecke zeigt beförderte Tonnen, wie voll der Laderaum war und den Frachterlös. Ohne Frachtleiter verkauft ein [[gsa|GSA]] den Raum gegen Provision. Die Reiter: Fracht in Passagierflügen, eigene Frachter und Frachtverträge.",
         "next": "Großraum-Strecken bringen die meiste Fracht; wo der Laderaum immer voll ist, Raten erhöhen."
       },
       "shares": {
@@ -6244,7 +6244,7 @@
       },
       "fares": {
         "what": "Deine Preise: die [[fareBuckets|Buchungsklassen]] je Kabine, Sitzgrenzen je Strecke, ein Preis je Flug und wie sich die nächsten zwei Wochen verkaufen.",
-        "read": "Kommende Flüge zeigen verkaufte Sitze je Buchungsklasse. Klassen, die früh ausverkauft sind, sind zu billig; Flüge, die leer bleiben, zu teuer oder schlecht gelegt. Überbuchung und No-Shows: wie viele Tickets jede Klasse über ihre Sitze hinaus verkauft und wie viele Passagiere nicht kamen oder abgewiesen wurden.",
+        "read": "Kommende Flüge zeigen verkaufte Sitze je Buchungsklasse. Klassen, die früh ausverkauft sind, sind zu billig; Flüge, die leer bleiben, zu teuer oder schlecht gelegt. Überbuchung und No-Shows: wie viele Tickets jede Klasse über ihre Sitze hinaus verkauft und wie viele Passagiere nicht kamen oder abgewiesen wurden. Die Reiter: die Buchungsklassen der Airline, eine Strecke im Detail und die Überbuchung.",
         "good": "Flüge füllen sich auf etwa 80 %, die billigen Klassen schließen einige Wochen vor Abflug.",
         "next": "Auf vollen Strecken Preise rauf oder billige Sitze kürzen; wo Flüge halb leer fliegen, Preise runter."
       },
@@ -7335,7 +7335,17 @@
       "markets": "nachfrage reisende passagiere sitze angebot ziele chancen wohin fliegen",
       "plan": "unternehmensplan plan strategie ziele wachstum vision richtung zukunft",
       "deals": "verhandeln deal airbus boeing angebot rabatt gebot ausschreibung",
-      "airportDeals": "anreiz flughafen rabatt nachlass gebühren marketing verhandeln wachstumsdeal"
+      "airportDeals": "anreiz flughafen rabatt nachlass gebühren marketing verhandeln wachstumsdeal",
+      "overbooking": "Überbuchung No-Show Nichterscheinen abgewiesen Upgrade Freiwillige",
+      "departments": "Abteilungen Führungskräfte Manager einstellen entlassen",
+      "goals": "Ziele Budget Bonus Verwarnung",
+      "record": "Bilanz Vorschläge Entscheidungen Prognose Verlauf",
+      "freighters": "Frachter Frachtflugzeug Umbau",
+      "cargoContracts": "Spediteur Integrator Frachtraum ACMI CMI Ausschreibung",
+      "balance": "Bilanz Bonität Rating Eigenkapital Vermögen Zahlungen",
+      "loans": "Kredit Anleihe leihen Bank Zinsen zurückzahlen",
+      "hedging": "Absicherung Hedging Treibstoffpreis Dollar Option",
+      "climate": "Klima CO2 ETS Zertifikate SAF Steuer"
     }
   },
   "report": {
@@ -9429,5 +9439,37 @@
     "board": "Aufsichtsrat",
     "meeting": "Sitzung {{date}}",
     "playOn": "Weiter ▸▸"
+  },
+  "tabs": {
+    "finance": {
+      "result": "Ergebnis",
+      "cash": "Geld und Bilanz",
+      "loans": "Kredite",
+      "hedging": "Absicherung",
+      "climate": "Klima und Steuer"
+    },
+    "fares": {
+      "classes": "Buchungsklassen",
+      "route": "Eine Strecke",
+      "overbooking": "Überbuchung"
+    },
+    "management": {
+      "decisions": "Entscheidungen",
+      "departments": "Abteilungen",
+      "meeting": "Sitzung",
+      "goals": "Ziele",
+      "record": "Rückblick"
+    },
+    "cargo": {
+      "belly": "In Passagierflügen",
+      "freighters": "Eigene Frachter",
+      "contracts": "Verträge"
+    },
+    "between_one": "… {{count}} Strecke dazwischen …",
+    "between_other": "… {{count}} Strecken dazwischen …",
+    "value": "Marktwert",
+    "aircraftIntro": "Tippe ein Flugzeug an, um es zu beleihen oder an eine Leasingfirma zu verkaufen und zurückzuleasen.",
+    "searchCode": "Flughafencode suchen",
+    "pledgedNote": "Dieses Flugzeug sichert einen Kredit: Erst wenn der zurückgezahlt ist (Tabelle oben), kannst du es verkaufen oder neu beleihen."
   }
 }

@@ -6126,13 +6126,13 @@
       },
       "finance": {
         "what": "The accounts: [[pnl|profit and loss]] by week, month, quarter or year, the [[balanceSheet|balance sheet]], loans, [[hedging]], climate costs and tax.",
-        "read": "The bar chart shows the result per period (above zero = profit). The P&L lists revenue and every cost line; the route table shows which routes earn.",
+        "read": "The bar chart shows the result per period (above zero = profit). The P&L lists revenue and every cost line; the route table shows which routes earn. The tabs: Result (periods, costs, routes), Cash and balance, Loans, Hedging, Climate and tax.",
         "good": "A positive [[margin]] over a year (5–15 % is good for an airline), cash that never falls below zero, debt you can carry.",
         "next": "Look for the biggest cost lines and the losing routes; borrow before cash runs out, not after."
       },
       "management": {
         "what": "Your heads of department, what they may decide ([[delegation]]), their proposals and their track record.",
-        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the departments: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]]. A small airline can let one head run several departments ([[sharedPosts]]); safety always has its own ([[safetyLevel]]). When far fewer people travel, fuel gets very dear or the cash runs low, a crisis panel appears here: the heads warn, then bring three plans from careful to drastic (parked aircraft, [[shortTimeWork]], delayed deliveries, money from the owners) and later propose the way back.",
+        "read": "Proposals show what the manager expects each option to earn and what the other heads think of it. The track record compares their forecasts with what really happened. Have an idea of your own (an aircraft, a route)? \"Ask your managers\" below the decisions: they answer with a memo and a verdict. Your own and your managers' fresh decisions are left alone for 8 weeks (timetables until the next IATA season) unless a route goes badly wrong. Each department has its own page (tap its card): its head and hiring, what it may decide alone, its figures week by week and how its forecasts turned out. Every screen shows at the top which department decides there. In autumn the heads hand in their goals for the next year ([[budget]]); you set how demanding they are and see during the year who is on track. On a department’s page you can also give a [[direction]]: the head answers with reasons, and may object. Each head has a [[personality]] and a career: they grow, ask for raises, get offers from other airlines, and can join the board as a [[chiefOfficer|chief officer]]. A small airline can let one head run several departments ([[sharedPosts]]); safety always has its own ([[safetyLevel]]). When far fewer people travel, fuel gets very dear or the cash runs low, a crisis panel appears here: the heads warn, then bring three plans from careful to drastic (parked aircraft, [[shortTimeWork]], delayed deliveries, money from the owners) and later propose the way back.",
         "good": "Proposals with a good track record behind them; better managers (more stars) are wrong less often.",
         "next": "Approve or decline waiting proposals; let managers with a good record decide alone to save time."
       },
@@ -6165,7 +6165,7 @@
       },
       "cargo": {
         "what": "Freight: [[belly|belly cargo]] on your passenger flights, your own freighters and cargo contracts.",
-        "read": "Each route shows tonnes carried, how full the hold was and the freight revenue. Without a head of cargo a [[gsa|GSA]] sells the space for a commission.",
+        "read": "Each route shows tonnes carried, how full the hold was and the freight revenue. Without a head of cargo a [[gsa|GSA]] sells the space for a commission. The tabs: freight in passenger flights, your own freighters, and cargo contracts.",
         "next": "Wide-body routes earn the most freight; raise rates where holds are always full."
       },
       "shares": {
@@ -6244,7 +6244,7 @@
       },
       "fares": {
         "what": "Your prices: the [[fareBuckets|booking classes]] per cabin, seat limits per route, a fare per flight, and how the next two weeks are selling.",
-        "read": "Upcoming flights show seats sold per booking class. Classes that sell out early are too cheap; flights that stay empty are too dear or badly timed. Overbooking and no-shows: how many tickets each cabin sells over its seats, and how many passengers didn't show up or were turned away.",
+        "read": "Upcoming flights show seats sold per booking class. Classes that sell out early are too cheap; flights that stay empty are too dear or badly timed. Overbooking and no-shows: how many tickets each cabin sells over its seats, and how many passengers didn't show up or were turned away. The tabs: the airline's fare buckets, one route in detail, and overbooking.",
         "good": "Flights fill to about 80 % with the cheap classes closing a few weeks before departure.",
         "next": "Raise fares or cut cheap seats on full routes; lower them where flights leave half empty."
       },
@@ -7335,7 +7335,17 @@
       "markets": "demand travellers passengers seats supply destinations opportunities where to fly",
       "plan": "business plan strategy goals targets growth vision direction future",
       "deals": "negotiate deal airbus boeing offer discount bid tender campaign",
-      "airportDeals": "incentive airport discount rebate charges marketing negotiate growth deal"
+      "airportDeals": "incentive airport discount rebate charges marketing negotiate growth deal",
+      "overbooking": "overbook no-show denied boarding upgrade volunteers",
+      "departments": "departments heads managers hire fire staff",
+      "goals": "goals budget targets bonus warning",
+      "record": "track record decisions forecast log history",
+      "freighters": "freighter cargo aircraft conversion",
+      "cargoContracts": "forwarder integrator block space ACMI CMI tender",
+      "balance": "balance sheet rating equity assets cash payments",
+      "loans": "loan bond borrow credit bank interest repay sale leaseback",
+      "hedging": "hedge fuel price swap option dollar forward",
+      "climate": "climate CO2 ETS permits SAF tax"
     }
   },
   "report": {
@@ -9429,5 +9439,37 @@
     "board": "Board confidence",
     "meeting": "Meeting {{date}}",
     "playOn": "Play on ▸▸"
+  },
+  "tabs": {
+    "finance": {
+      "result": "Result",
+      "cash": "Cash and balance",
+      "loans": "Loans",
+      "hedging": "Hedging",
+      "climate": "Climate and tax"
+    },
+    "fares": {
+      "classes": "Fare buckets",
+      "route": "One route",
+      "overbooking": "Overbooking"
+    },
+    "management": {
+      "decisions": "Decisions",
+      "departments": "Departments",
+      "meeting": "Meeting",
+      "goals": "Goals",
+      "record": "Track record"
+    },
+    "cargo": {
+      "belly": "In passenger flights",
+      "freighters": "Own freighters",
+      "contracts": "Contracts"
+    },
+    "between_one": "… {{count}} route in between …",
+    "between_other": "… {{count}} routes in between …",
+    "value": "Market value",
+    "aircraftIntro": "Tap an aircraft to borrow against it or to sell it to a lessor and lease it back.",
+    "searchCode": "Search airport code",
+    "pledgedNote": "A loan is secured on this aircraft: it can be sold or used again once the loan is repaid (table above)."
   }
 }

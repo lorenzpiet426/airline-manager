@@ -68,7 +68,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Money.
   const week = lastWeek(game, airline);
   const result = week ? week.lines.revenue - pnlCosts(week.lines) : 0;
-  if (airline.cash.amount < 0) add('warning', 'cashNegative', {}, 'finance');
+  if (airline.cash.amount < 0) add('warning', 'cashNegative', {}, 'finance', { tab: 'loans' });
   else if (result < 0 && airline.cash.amount / -result < 12) add('caution', 'cashRunway', { weeks: Math.max(0, Math.floor(airline.cash.amount / -result)) }, 'finance');
   // Owners and the board.
   if (airline.equity?.bid) add('warning', 'bid', { bidder: airline.equity.bid.bidder }, 'investments');
@@ -94,7 +94,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Findings of the authority's audit to close, and posts one person can no longer hold (2026-12-24).
   const findings = airline.safety?.findings;
   if (findings) add(findings.due - game.time < 30 * DAY ? 'warning' : 'caution', 'auditFindings', { count: findings.count, days: Math.max(0, Math.ceil((findings.due - game.time) / DAY)) }, 'management', { dept: 'safety' });
-  if (airline.mgmt?.postsUntil !== undefined) add('info', 'postsOutgrown', { days: Math.max(0, Math.ceil((airline.mgmt.postsUntil - game.time) / DAY)) }, 'management');
+  if (airline.mgmt?.postsUntil !== undefined) add('info', 'postsOutgrown', { days: Math.max(0, Math.ceil((airline.mgmt.postsUntil - game.time) / DAY)) }, 'management', { tab: 'departments' });
   // Fewer travellers than normal, no plan yet: the figures are on Management (2026-12-25).
   const crisis = airline.crisis;
   if (crisis && !crisis.plan && !(airline.mgmt?.proposals ?? []).some((p) => p.kind === 'crisisPlan')) add(crisis.cause === 'market' ? 'info' : 'caution', `crisis_${crisis.cause}`, { pct: Math.round((crisis.index.at(-1)?.[1] ?? 1) * 100) }, 'management', { show: 'crisis' });
@@ -130,7 +130,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   const late = Object.entries(airline.mgmt?.heads ?? {}).filter(([dept, m]) => m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department));
   // Several of them are one line (2026-12-28).
   if (late.length === 1) add('caution', 'headBehind', { name: late[0]![1]!.name, dept: late[0]![0] }, 'management', { dept: late[0]![0] });
-  else if (late.length) add('caution', 'headsBehind', { count: late.length, names: late.map(([, m]) => m!.name).join(', ') }, 'management');
+  else if (late.length) add('caution', 'headsBehind', { count: late.length, names: late.map(([, m]) => m!.name).join(', ') }, 'management', { tab: 'goals' });
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice && !p.held).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
   // Partners and other airlines.
@@ -142,7 +142,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (tenders && !onIt(game, airline, 'charter')) add('info', 'charterRequests', { count: tenders }, 'charter');
   // Cargo blocks get a bid from whoever sells the space; freighter and crew requests need the player.
   const cargo = soon.filter((x) => x.kind === 'cargoAcmi' || x.kind === 'cmi').length;
-  if (cargo && !onIt(game, airline, 'cargo')) add('info', 'cargoRequests', { count: cargo }, 'cargo');
+  if (cargo && !onIt(game, airline, 'cargo')) add('info', 'cargoRequests', { count: cargo }, 'cargo', { tab: 'contracts' });
   // Fleet.
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   const leaseDays = onIt(game, airline, 'fleet') ? 30 : 90;
@@ -175,7 +175,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
     const lost = lately.length < weeks ? [] : Object.entries(week.routes).filter(([id]) => game.routes[id] && !game.routes[id]!.charter && lately.every((w) => w.routes[id] && w.routes[id]!.revenue < w.routes[id]!.directCosts));
     const freight = lost.filter(([id]) => game.routes[id]!.freight).length;
     if (lost.length > freight) add('caution', 'routesLosing', { count: lost.length - freight, weeks }, 'network', { show: 'losing' });
-    if (freight) add('caution', 'freightLosing', { count: freight }, 'cargo');
+    if (freight) add('caution', 'freightLosing', { count: freight }, 'cargo', { tab: 'freighters' });
   }
   const order = { warning: 0, caution: 1, info: 2 };
   return items.sort((a, b) => order[a.level] - order[b.level]);

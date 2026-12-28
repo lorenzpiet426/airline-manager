@@ -767,6 +767,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Wage talks as a package**: besides the raise an offer can hold a one-off payment, better or more flexible rosters, a promise to keep 90 % of the fleet in the country, a profit bonus and 2–4 years; the union counts it all as one yearly raise, weighted by what its members care about (money, time, safe jobs); the head of HR reads them (better with skill) and from 3 stars puts packages together; a broken fleet promise ends the agreement early | Owner chose it after airport deals; details chosen by Claude after Lufthansa 2017 and 2023 and Delta 2023. Real negotiation now covers aircraft, airports and unions |
 | 2026-12-28 | **Play-test of the deals**: an airport talks about growth only after about a year of the airline's traffic there; what crews already have (fleet promise, profit bonus) counts for 40 % when it is kept and against the offer when it is dropped; no wage talks before anybody is employed | Owner: "Play-test all deals". Austrian signed after two winter months and got about € 12 m a year for an ordinary summer; the same fleet promise and bonus counted in full every two years |
 | 2026-12-28 | **New start screen**: six key numbers (each a link), your own network on a map with your aircraft and the to-do list beside it, all without scrolling; turn-based games replay yesterday's flights on it; the four tiles moved into the Overview tab; on the phone "End week" (or the speed buttons) sits above the tab bar on every screen. Next interface ideas: split the long screens (Finance 16 screens long, Fares 11, Management 8, Cargo 7), map filters, watching the days pass | Owner: "New Ops start screen" (chosen from a list of interface ideas) |
+| 2026-12-28 | **Long screens split into tabs**: Finance (Result, Cash and balance, Loans, Hedging, Climate and tax), Fares (Fare buckets, One route, Overbooking), Management (Decisions, Departments, Meeting, Goals, Track record), Cargo (In passenger flights, Own freighters, Contracts); long tables show the first rows (Finance: the 8 best and 8 weakest routes) until asked for all | Owner: "Yes, split them"; with Austrian's 150 routes Finance was 16 screens long, now at most 2.8 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2126,6 +2127,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-28 — Session 202 (long screens split into tabs) ✅
+- `src/ui/components/Tabs.tsx`: `useTab(TABS, { oldShow: tab })` (the open tab is in the address, `#/finance?tab=loans`), `Tabs`, `useCut(items, first, last)` for long tables. **A new part of these screens goes into a tab, a new tab into
+  `search/entries.ts`**; to-dos and links name the tab. Old `?show=meeting|budget|crisis` links still work. Texts `tabs.*`.
+- BalanceAndLoans.tsx is now `CashTrouble` (on every Finance tab), `BalanceAndRating`, `Loans` (owned aircraft as a short list). `#/fares?tab=route&route=<id>` opens a route's prices.
+- Still long: History (23 screens, a timeline).
 
 ### 2026-12-28 — Session 201 (new start screen) ✅
 - OpsScreen.tsx: `KeyNumbers` (OpsOverview.tsx), guide, `.home` = `src/ui/game/HomeMap.tsx` (lazy, own airports only) + TodoPanel (`limit` 4 on the phone); tabs start with Overview (`OverviewTiles`).

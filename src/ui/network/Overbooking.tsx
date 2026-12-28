@@ -11,6 +11,8 @@ import { formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
+import { SearchBox, matches } from '../components/ShortList';
+import { useCut } from '../components/Tabs';
 import { RichText } from '../help/Term';
 
 interface Counts {
@@ -49,7 +51,15 @@ export function OverbookingPanel({ game, airline, cls, code }: { game: GameState
   };
   const levelName = (l: OverbookLevel) => t(`overbook.level.${l}`, { share: Math.round(OVERBOOK_SHARE[l] * 100) });
   const all = lastWeeks(game, airline);
-  const routes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
+  const [search, setSearch] = useState('');
+  // Routes with a setting of their own first, then the ones that turn most passengers away or upgrade most.
+  const every = Object.values(game.routes)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight)
+    .map((r) => ({ r, own: r.overbook?.[cls] ? 1 : 0, c: lastWeeks(game, airline, r.id) }))
+    .sort((a, b) => b.own - a.own || b.c.denied + b.c.volunteers - (a.c.denied + a.c.volunteers) || b.c.upgrades - a.c.upgrades)
+    .map((x) => x.r);
+  const routes = search ? every.filter((r) => matches(search, `${code(r.originId)} ${code(r.destinationId)}`)) : every;
+  const cut = useCut(routes, 12);
   const rate = (c: Counts) => (c.pax + c.noShows > 0 ? (100 * c.noShows) / (c.pax + c.noShows) : 0);
   const per10k = (x: number, c: Counts) => (c.pax > 0 ? (1e4 * x) / c.pax : 0);
   const row = (r: Route) => {
@@ -95,6 +105,7 @@ export function OverbookingPanel({ game, airline, cls, code }: { game: GameState
           })}
         </dd>
       </dl>
+      {every.length > 12 && <SearchBox value={search} onChange={setSearch} placeholder={t('tabs.searchCode')} />}
       {routes.length > 0 && (
         <div className="table-scroll">
           <table className="table table--compact">
@@ -108,8 +119,9 @@ export function OverbookingPanel({ game, airline, cls, code }: { game: GameState
                 <th className="num">{t('overbook.denied')}</th>
               </tr>
             </thead>
-            <tbody>{routes.map(row)}</tbody>
+            <tbody>{cut.head.map(row)}</tbody>
           </table>
+          {cut.button}
         </div>
       )}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}

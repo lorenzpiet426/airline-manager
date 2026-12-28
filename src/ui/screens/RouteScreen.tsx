@@ -132,7 +132,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
             </a>
           )}
           {route.freight && (
-            <a className="button" href={hrefFor('cargo')}>
+            <a className="button" href={hrefFor('cargo', { tab: 'freighters' })}>
               {t('nav.cargo')}
             </a>
           )}
@@ -269,7 +269,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
             )}
             <span className="field__label">{t('network.fare')}</span>
             <p className="small">
-              {t('network.farePercent', { value: signedPercent(route.fareFactor) })} · <a href={hrefFor('fares')}>{t('nav.fares')}</a>
+              {t('network.farePercent', { value: signedPercent(route.fareFactor) })} · <a href={hrefFor('fares', { tab: 'route', route: route.id })}>{t('nav.fares')}</a>
             </p>
           </Panel>
         )}

@@ -1,12 +1,13 @@
 import { Fragment } from 'react';
 import { ClimatePanel } from '../finance/Climate';
 import { TaxPanel } from '../finance/Tax';
-import { BalanceAndLoans } from '../finance/BalanceAndLoans';
+import { BalanceAndRating, CashTrouble, Loans } from '../finance/BalanceAndLoans';
 import { HedgingPanel } from '../finance/Hedging';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
+import { Tabs, useCut, useTab } from '../components/Tabs';
 import { usePlayer } from '../game/usePlayer';
 import { ResultChart, type ChartPeriod } from '../components/ResultChart';
 import { lfClass } from './NetworkScreen';
@@ -15,13 +16,15 @@ import { GROUP_ORDER, cashWeeks, groupCost } from '../charts/money';
 import { Sparkline } from '../game/Dashboard';
 import { useGameWorld } from '../game/useEngineWorld';
 import { sumPeriods, type PnlPeriod } from '../../engine/finance';
-import { pnlCosts, type Airline, type AirlineFinance, type GameState, type PnlLines, type PnlWeek } from '../../engine/state';
+import { pnlCosts, type Airline, type AirlineFinance, type GameState, type PnlLines, type PnlWeek, type RouteStats } from '../../engine/state';
 import { MINUTES_PER_DAY, simTime, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 
 const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'overhead', 'interest', 'hedging', 'investments'];
+
+const TABS = ['result', 'cash', 'loans', 'hedging', 'climate'] as const;
 
 type Granularity = 'week' | 'month' | 'quarter' | 'year';
 
@@ -82,6 +85,7 @@ export function FinanceScreen() {
   const { language } = useSettings();
   const { game, airline } = usePlayer();
   const world = useGameWorld();
+  const tab = useTab(TABS);
   const [granularity, setGranularity] = useState<Granularity>('month');
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -121,6 +125,11 @@ export function FinanceScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('finance.title')}</h1>
 
+      <Tabs route="finance" value={tab} options={TABS.map((v) => ({ value: v, label: t(`tabs.finance.${v}`) }))} />
+      <CashTrouble game={game} airline={airline} />
+
+      {tab === 'cash' && (
+        <>
       <div className="grid">
         <Panel title={t('finance.cash')} code={airline.currency}>
           <span className={`bignum mono ${airline.cash.amount < 0 ? 'text--warning' : 'text--normal'}`}>
@@ -131,7 +140,12 @@ export function FinanceScreen() {
         </Panel>
         <CashMovements game={game} airline={airline} />
       </div>
+      <BalanceAndRating game={game} airline={airline} />
+        </>
+      )}
 
+      {tab === 'result' && (
+        <>
       <Segmented
         label={t('finance.period')}
         value={granularity}
@@ -159,11 +173,17 @@ export function FinanceScreen() {
       {selected && periodDetail({ period: selected, previous, currency: airline.currency, iata: airline.iata, m })}
 
       <CostTrends periods={periods} currency={airline.currency} granularity={granularity} />
+        </>
+      )}
 
-      <BalanceAndLoans game={game} airline={airline} />
-      <HedgingPanel game={game} airline={airline} />
-      <ClimatePanel game={game} airline={airline} />
-      <TaxPanel game={game} airline={airline} />
+      {tab === 'loans' && <Loans game={game} airline={airline} />}
+      {tab === 'hedging' && <HedgingPanel game={game} airline={airline} />}
+      {tab === 'climate' && (
+        <>
+          <ClimatePanel game={game} airline={airline} />
+          <TaxPanel game={game} airline={airline} />
+        </>
+      )}
     </div>
   );
 
@@ -261,36 +281,7 @@ export function FinanceScreen() {
             {routes.length === 0 ? (
               <p className="muted">{t('finance.noRoutes')}</p>
             ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>{t('finance.route')}</th>
-                    <th className="num">{t('network.passengers')}</th>
-                    <th className="num">{t('network.lfShort')}</th>
-                    <th className="num">{t('finance.result')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(period.data.routes)
-                    .sort(([, a], [, b]) => b.revenue - b.directCosts - (a.revenue - a.directCosts))
-                    .map(([id, s]) => {
-                      const route = game!.routes[id];
-                      const dest = route && world?.airportById.get(route.destinationId);
-                      const lf = s.pax / Math.max(1, s.seats);
-                      const r = s.revenue - s.directCosts;
-                      return (
-                        <tr key={id}>
-                          <td className="mono">
-                            {route ? <a href={hrefFor('route', { id })}>{`${iata} ${route.flightNumber} ${dest?.iata ?? ''}`}</a> : t('finance.closedRoute')}
-                          </td>
-                          <td className="num mono">{formatNumber(language, Math.round(s.pax))}</td>
-                          <td className={`num mono ${lfClass(lf)}`}>{formatNumber(language, lf * 100)} %</td>
-                          <td className={`num mono ${r >= 0 ? 'text--normal' : 'text--warning'}`}>{m(r)}</td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
+              <RouteResults key={period.key} rows={Object.entries(period.data.routes)} game={game!} iata={iata} code={(id) => world?.airportById.get(id)?.iata ?? ''} m={m} />
             )}
             <p className="muted small">{t('finance.directNote')}</p>
           </Panel>
@@ -298,6 +289,53 @@ export function FinanceScreen() {
       </>
     );
   }
+}
+
+/** Every route's result in the period, best first; of a long list the best and the weakest until asked for all. */
+function RouteResults({ rows, game, iata, code, m }: { rows: [string, RouteStats][]; game: GameState; iata: string; code: (id: string) => string; m: (n: number) => string }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const sorted = [...rows].sort(([, a], [, b]) => b.revenue - b.directCosts - (a.revenue - a.directCosts));
+  const { head, tail, hidden, button } = useCut(sorted, 8, 8);
+  const row = ([id, s]: [string, RouteStats]) => {
+    const route = game.routes[id];
+    const lf = s.pax / Math.max(1, s.seats);
+    const r = s.revenue - s.directCosts;
+    return (
+      <tr key={id}>
+        <td className="mono">{route ? <a href={hrefFor('route', { id })}>{`${iata} ${route.flightNumber} ${code(route.destinationId)}`}</a> : t('finance.closedRoute')}</td>
+        <td className="num mono">{formatNumber(language, Math.round(s.pax))}</td>
+        <td className={`num mono ${lfClass(lf)}`}>{formatNumber(language, lf * 100)} %</td>
+        <td className={`num mono ${r >= 0 ? 'text--normal' : 'text--warning'}`}>{m(r)}</td>
+      </tr>
+    );
+  };
+  return (
+    <>
+      <table className="table">
+        <thead>
+          <tr>
+            <th>{t('finance.route')}</th>
+            <th className="num">{t('network.passengers')}</th>
+            <th className="num">{t('network.lfShort')}</th>
+            <th className="num">{t('finance.result')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {head.map(row)}
+          {hidden > 0 && (
+            <tr>
+              <td colSpan={4} className="muted small table-gap">
+                {t('tabs.between', { count: hidden })}
+              </td>
+            </tr>
+          )}
+          {tail.map(row)}
+        </tbody>
+      </table>
+      {button}
+    </>
+  );
 }
 
 function FactLine({ label, value }: { label: string; value: string }) {

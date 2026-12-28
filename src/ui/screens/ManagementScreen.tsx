@@ -1,7 +1,7 @@
 import { cargoChannel } from '../../engine/cargo';
 import { headsOf } from '../../engine/managers';
 import { swapThresholdMin } from '../../engine/occ';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CrisisPanel } from '../management/Crisis';
 import { AgendaPanel } from '../management/Agenda';
@@ -19,6 +19,7 @@ import { useSettings } from '../../settings/settings';
 import { RichText } from '../help/Term';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
+import { Tabs, useCut, useTab } from '../components/Tabs';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { NoteText } from '../report/ReportScreen';
@@ -36,6 +37,8 @@ import { ForecastBars } from '../charts/Bars';
 import { Sparkline } from '../game/Dashboard';
 import { DEPT_SCREENS, deptFigures, type Figure } from '../management/departments';
 
+const TABS = ['decisions', 'departments', 'meeting', 'goals', 'record'] as const;
+
 const stars = (n: number) => '★'.repeat(n) + '☆'.repeat(5 - n);
 
 /** Management (Phase 8.3): heads of department, how far they may decide, their proposals and their track record. */
@@ -43,6 +46,8 @@ export function ManagementScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
   const dept = useRouteParam('dept');
+  // Links to a part of the former long page (?show=…) open its tab.
+  const tab = useTab(TABS, { meeting: 'meeting', budget: 'goals', crisis: 'decisions' });
   const world = useEngineWorld();
   if (!game || !airline || !world || !airline.mgmt) {
     return (
@@ -61,20 +66,19 @@ export function ManagementScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{t('mgmt.title')}</h1>
-      <RequestsPanel game={game} world={world} airline={airline} />
-      <Anchor name="crisis">
-        <CrisisPanel game={game} world={world} airline={airline} />
-      </Anchor>
-      <Anchor name="meeting">
-        <AgendaPanel game={game} airline={airline} />
-      </Anchor>
-      <MeetingPanel airline={airline} />
-      <Anchor name="budget">
-        <BudgetPanel game={game} world={world} airline={airline} />
-      </Anchor>
-      <DepartmentGrid game={game} airline={airline} />
-      <AskPanel game={game} airline={airline} />
-      <TrackRecord game={game} airline={airline} />
+      <Tabs route="management" value={tab} options={TABS.map((v) => ({ value: v, label: t(`tabs.management.${v}`) }))} />
+      {tab === 'decisions' && (
+        <>
+          <RequestsPanel game={game} world={world} airline={airline} />
+          <CrisisPanel game={game} world={world} airline={airline} />
+          <AgendaPanel game={game} airline={airline} />
+          <AskPanel game={game} airline={airline} />
+        </>
+      )}
+      {tab === 'departments' && <DepartmentGrid game={game} airline={airline} />}
+      {tab === 'meeting' && <MeetingPanel key={airline.id} airline={airline} />}
+      {tab === 'goals' && <BudgetPanel game={game} world={world} airline={airline} />}
+      {tab === 'record' && <TrackRecord game={game} airline={airline} />}
     </div>
   );
 }
@@ -148,8 +152,8 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
     <div className="screen">
       <div className="screen__head">
         <h1 className="screen__title">{t(`mgmt.dept.${dept}`)}</h1>
-        <a className="button button--small" href={hrefFor('management')}>
-          ← {t('mgmt.title')}
+        <a className="button button--small" href={hrefFor('management', { tab: 'departments' })}>
+          ← {t('tabs.management.departments')}
         </a>
       </div>
       {waiting && <AgendaPanel game={game} airline={airline} dept={dept} />}
@@ -417,7 +421,8 @@ function TrackRecord({ game, airline, dept }: { game: GameState; airline: Airlin
   const { fmt, signed } = useMoney(game, airline);
   const text = useProposalText();
   const all = [...airline.mgmt!.decisions].reverse().filter((d) => !dept || d.dept === dept);
-  const decisions = all.slice(0, 25);
+  const decisions = all;
+  const cut = useCut(all, 8);
   // The last revealed forecasts against what really happened, as bars.
   const shown = all.filter((d) => d.forecastUsd !== null && d.actualUsd !== null && game.time >= d.revealAt).slice(0, 10);
   const hit = dept ? hitRate(game, airline, dept) : null;
@@ -447,7 +452,7 @@ function TrackRecord({ game, airline, dept }: { game: GameState; airline: Airlin
       )}
       {decisions.length === 0 && <p className="muted">{t('mgmt.recordEmpty')}</p>}
       <ul className="plain-list">
-        {decisions.map((d) => (
+        {cut.head.map((d) => (
           <li key={d.id} className="small">
             <span className="muted">
               {formatGameDate(language, toDate(d.decidedAt), false)} · {t(`mgmt.dept.${d.dept}`)} · {t(`mgmt.by.${d.by}`)}
@@ -471,6 +476,7 @@ function TrackRecord({ game, airline, dept }: { game: GameState; airline: Airlin
           </li>
         ))}
       </ul>
+      {cut.button}
     </Panel>
   );
 }
@@ -493,21 +499,6 @@ function AuthorityLimits({ game, airline, dept, run }: { game: GameState; airlin
       />
       <p className="small">{t('mgmt.authority.upTo', { amount: amount(current) })}</p>
     </>
-  );
-}
-
-/** "Meeting ▸▸" in turn-based games opens this screen at the meeting's report (#/management?show=meeting). */
-/** A part of the page a link can jump to (?show=…). */
-function Anchor({ name, children }: { name: string; children: ReactNode }) {
-  const show = useRouteParam('show');
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (show === name) ref.current?.scrollIntoView({ block: 'start' });
-  }, [show, name]);
-  return (
-    <div ref={ref} style={{ scrollMarginTop: 96 }}>
-      {children}
-    </div>
   );
 }
 

@@ -5,46 +5,41 @@ import { balanceSheet, cashRate, creditView, INSOLVENCY_DAYS, loanOffers, SPREAD
 import type { CommandError } from '../../engine/commands';
 import { aircraftMarketValueUsd } from '../../engine/fleet';
 import { convert, money } from '../../engine/money';
-import type { Airline, GameState } from '../../engine/state';
+import type { Aircraft, Airline, GameState } from '../../engine/state';
 import { MINUTES_PER_DAY, toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { ShortList, ShortRow } from '../components/ShortList';
+import { getAircraftType } from '../../data/aircraft';
 
-/**
- * Balance sheet, credit rating, loans and bonds (Phase 10.1): what the airline owns and owes, how lenders see it, what
- * it can borrow and at what interest, its loans with early repayment, and selling owned aircraft to a lessor.
- */
-export function BalanceAndLoans({ game, airline }: { game: GameState; airline: Airline }) {
+/** Cash below zero or bankrupt: on top of every Finance tab. */
+export function CashTrouble({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
-  const { language } = useSettings();
-  const [error, setError] = useState<CommandError | null>(null);
-  const m = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
-  const pct = (v: number) => `${formatNumber(language, v, 2)} %`;
-  const b = balanceSheet(game, airline);
-  const view = creditView(game, airline);
-  const offers = loanOffers(game, airline);
-  const base = policyRate(airline.currency, toDate(game.time));
-  const run = async (command: Parameters<typeof sendCommand>[0]) => {
-    const r = await sendCommand(command);
-    setError(r.ok ? null : r.error);
-    return r.ok;
-  };
-  const owned = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && a.owned && a.status === 'active');
-  const pledged = new Set((airline.loans ?? []).map((l) => l.aircraftId).filter(Boolean));
-
+  if (!airline.bankruptAt && !airline.cashNegativeSince) return null;
   return (
-    <div className="grid">
-      {(airline.bankruptAt || airline.cashNegativeSince) && (
-        <Panel title={t('debt.troubleTitle')} code="!" className="panel--wide">
+    <Panel title={t('debt.troubleTitle')} code="!">
           <p className="text--warning">
             {airline.bankruptAt
               ? t('debt.bankrupt')
               : t('debt.negative', { count: Math.max(0, INSOLVENCY_DAYS - Math.floor((game.time - airline.cashNegativeSince!) / MINUTES_PER_DAY)) })}
           </p>
         </Panel>
-      )}
+  );
+}
+
+/** Balance sheet and credit rating (Phase 10.1): what the airline owns and owes, and how lenders see it. */
+export function BalanceAndRating({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const m = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
+  const pct = (v: number) => `${formatNumber(language, v, 2)} %`;
+  const b = balanceSheet(game, airline);
+  const view = creditView(game, airline);
+  const base = policyRate(airline.currency, toDate(game.time));
+  return (
+    <div className="grid">
       <Panel title={t('debt.balanceTitle')} code="BS">
         <dl className="facts">
           <dt>{t('debt.cash')}</dt>
@@ -134,7 +129,33 @@ export function BalanceAndLoans({ game, airline }: { game: GameState; airline: A
         </dl>
         <p className="small muted">{t('debt.ratingNote')}</p>
       </Panel>
+    </div>
+  );
+}
 
+/** Loans with early repayment, what the airline can borrow and at what interest, and owned aircraft as security or sold to a lessor. */
+export function Loans({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const [error, setError] = useState<CommandError | null>(null);
+  const m = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
+  const pct = (v: number) => `${formatNumber(language, v, 2)} %`;
+  const offers = loanOffers(game, airline);
+  const run = async (command: Parameters<typeof sendCommand>[0]) => {
+    const r = await sendCommand(command);
+    setError(r.ok ? null : r.error);
+    return r.ok;
+  };
+  const marketValue = (a: Aircraft) => convert(money(aircraftMarketValueUsd(a, game.time), 'USD'), airline.currency, game.fx).amount;
+  const pledged = new Set((airline.loans ?? []).map((l) => l.aircraftId).filter(Boolean));
+  // The ones you can still borrow against first.
+  const owned = Object.values(game.aircraft)
+    .filter((a) => a.airlineId === airline.id && a.owned && a.status === 'active')
+    .map((a) => ({ a, value: marketValue(a) }))
+    .sort((x, y) => Number(pledged.has(x.a.id)) - Number(pledged.has(y.a.id)) || y.value - x.value);
+
+  return (
+    <div className="grid">
       <Panel title={t('debt.loansTitle')} code="DEBT" className="panel--wide">
         {(airline.loans ?? []).length === 0 ? (
           <p className="muted small">{t('debt.noLoans')}</p>
@@ -184,32 +205,37 @@ export function BalanceAndLoans({ game, airline }: { game: GameState; airline: A
           .map((o) => (
             <OfferForm key={o.kind} offer={o} airline={airline} m={m} pct={pct} onDone={setError} />
           ))}
-        {owned.length > 0 && <span className="field__label">{t('debt.aircraftTitle')}</span>}
-        <ul className="plain-list">
-          {owned.map((a) => {
-            const offer = offers.find((o) => o.kind === 'aircraft' && o.aircraftId === a.id);
-            const value = convert(money(aircraftMarketValueUsd(a, game.time), 'USD'), airline.currency, game.fx).amount;
-            return (
-              <li key={a.id} className="notice">
-                <p>
-                  <strong className="mono">{a.registration}</strong> · {t('debt.marketValue', { value: m(value) })}
-                  {pledged.has(a.id) && <span className="chip chip--caution">{t('debt.pledged')}</span>}
-                </p>
-                {offer && <OfferForm offer={offer} airline={airline} m={m} pct={pct} onDone={setError} />}
-                {!pledged.has(a.id) && (
-                  <button
-                    type="button"
-                    className="button button--small"
-                    onClick={() => window.confirm(t('debt.slbConfirm', { registration: a.registration })) && void run({ type: 'SaleLeaseback', airlineId: airline.id, payload: { aircraftId: a.id } })}
-                  >
-                    {t('debt.slb')}
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
       </Panel>
+
+      {owned.length > 0 && (
+        <Panel title={t('debt.aircraftTitle')} code="SEC" className="panel--wide">
+          <p className="small muted">{t('tabs.aircraftIntro')}</p>
+          <ShortList
+            id="loans"
+            items={owned}
+            empty=""
+            head={[t('lists.head.aircraft'), t('lists.head.type'), t('tabs.value')]}
+            row={({ a, value }) => {
+              const offer = offers.find((o) => o.kind === 'aircraft' && o.aircraftId === a.id);
+              return (
+                <ShortRow key={a.id} title={a.registration} chips={pledged.has(a.id) ? <span className="chip chip--caution">{t('debt.pledged')}</span> : undefined} cells={[getAircraftType(a.typeId).name]} value={m(value)}>
+                  {offer && <OfferForm offer={offer} airline={airline} m={m} pct={pct} onDone={setError} />}
+                  {pledged.has(a.id) && <p className="small muted">{t('tabs.pledgedNote')}</p>}
+                  {!pledged.has(a.id) && (
+                    <button
+                      type="button"
+                      className="button button--small"
+                      onClick={() => window.confirm(t('debt.slbConfirm', { registration: a.registration })) && void run({ type: 'SaleLeaseback', airlineId: airline.id, payload: { aircraftId: a.id } })}
+                    >
+                      {t('debt.slb')}
+                    </button>
+                  )}
+                </ShortRow>
+              );
+            }}
+          />
+        </Panel>
+      )}
     </div>
   );
 }

@@ -16,8 +16,11 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { daysText, hhmmText } from '../game/timetableText';
-import { hrefFor } from '../navigation';
+import { Tabs, useTab } from '../components/Tabs';
+import { hrefFor, useRouteParam } from '../navigation';
 import { OverbookingPanel } from './Overbooking';
+
+const TABS = ['classes', 'route', 'overbooking'] as const;
 
 /** The cabin classes the airline's aircraft have (economy at least). */
 function classesOf(game: GameState, airline: Airline): CabinClass[] {
@@ -34,36 +37,48 @@ export function FaresView({ game, world, airline, code }: { game: GameState; wor
   const { t } = useTranslation();
   const classes = classesOf(game, airline);
   const [cls, setCls] = useState<CabinClass>('Y');
-  const routes = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight);
-  const [routeId, setRouteId] = useState<string>(routes[0]?.id ?? '');
+  const routes = Object.values(game.routes)
+    .filter((r) => r.airlineId === airline.id && !r.charter && !r.freight)
+    .sort((a, b) => code(a.originId).localeCompare(code(b.originId)) || code(a.destinationId).localeCompare(code(b.destinationId)));
+  const tab = useTab(TABS);
+  // A route's page links to its own prices (#/fares?tab=route&route=…).
+  const linked = useRouteParam('route');
+  const [routeId, setRouteId] = useState<string>(linked ?? routes[0]?.id ?? '');
+  useEffect(() => {
+    if (linked) setRouteId(linked);
+  }, [linked]);
   const route = game.routes[routeId] ?? routes[0];
   return (
     <>
-      <Panel title={t('fares.title')} code="RM">
+      <Tabs route="fares" value={tab} options={TABS.map((v) => ({ value: v, label: t(`tabs.fares.${v}`) }))} />
+      {tab === 'route' && route && (
+        <label className="field">
+          <span className="field__label">{t('fares.route')}</span>
+          <select className="input" value={route.id} onChange={(e) => setRouteId(e.target.value)}>
+            {routes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {code(r.originId)}–{code(r.destinationId)} · {world.airportById.get(r.destinationId)?.city ?? ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {classes.length > 1 && (
+        <Segmented label={t('fares.class')} value={cls} options={classes.map((c) => ({ value: c, label: t(`cabin.class.${c}`) }))} onChange={setCls} />
+      )}
+      {tab === 'classes' && <Panel title={t('fares.title')} code="RM">
         <p className="muted small">{t('fares.intro')}</p>
-        {classes.length > 1 && (
-          <Segmented label={t('fares.class')} value={cls} options={classes.map((c) => ({ value: c, label: t(`cabin.class.${c}`) }))} onChange={setCls} />
-        )}
         <BucketEditor key={`${cls}|${JSON.stringify(airline.fares?.[cls] ?? null)}`} airline={airline} cls={cls} />
-      </Panel>
-      <OverbookingPanel game={game} airline={airline} cls={cls} code={code} />
-      {route && (
+      </Panel>}
+      {tab === 'overbooking' && <OverbookingPanel game={game} airline={airline} cls={cls} code={code} />}
+      {tab === 'route' && !route && <p className="muted">{t('fares.noFlights')}</p>}
+      {tab === 'route' && route && (
         <Panel title={t('fares.routeTitle')} code="SEATS">
-          <label className="field">
-            <span className="field__label">{t('fares.route')}</span>
-            <select className="input" value={route.id} onChange={(e) => setRouteId(e.target.value)}>
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {code(r.originId)}–{code(r.destinationId)}
-                </option>
-              ))}
-            </select>
-          </label>
           <RouteLimits key={`${route.id}|${cls}|${JSON.stringify(route.bucketLimits?.[cls] ?? null)}|${JSON.stringify(airline.fares?.[cls] ?? null)}`} game={game} airline={airline} route={route} cls={cls} />
           <SalesTable game={game} world={world} airline={airline} route={route} cls={cls} code={code} />
         </Panel>
       )}
-      {route && (
+      {tab === 'route' && route && (
         <Panel title={t('fares.flightTitle')} code="FLT">
           <FlightFares key={`${route.id}|${pairsOfRoute(game, route.id).map((p) => `${p.id}${p.fares ?? ''}`).join(',')}`} game={game} world={world} airline={airline} route={route} code={code} />
         </Panel>

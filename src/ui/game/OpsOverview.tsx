@@ -79,7 +79,7 @@ export function KeyNumbers({ game, airline }: { game: GameState; airline: Airlin
   const points = (v: number) => t('home.points', { value: formatNumber(language, v * 100, 0) });
   const board = airline.board?.confidence;
   const cells: { label: string; value: string; note: string; cls?: string; href: string }[] = [
-    { label: t('overview.cash'), value: money(m.cash.amount), note: weeks === null ? '' : t('home.cashWeeks', { count: Math.max(0, Math.round(weeks)) }), cls: m.cash.amount < 0 ? 'text--warning' : '', href: hrefFor('finance') },
+    { label: t('overview.cash'), value: money(m.cash.amount), note: weeks === null ? '' : t('home.cashWeeks', { count: Math.max(0, Math.round(weeks)) }), cls: m.cash.amount < 0 ? 'text--warning' : '', href: hrefFor('finance', { tab: 'cash' }) },
     { label: t('overview.weekResult'), value: money(m.result), note: change(m.result, m.previous, money), cls: m.result === null ? '' : m.result >= 0 ? 'text--normal' : 'text--warning', href: hrefFor(m.result === null ? 'finance' : 'week') },
     { label: t('overview.load'), value: pct(language, m.load), note: change(m.load, m.previousLoad, points), href: hrefFor('network') },
     { label: t(o.week ? 'overview.onTimeWeek' : 'overview.onTime'), value: pct(language, o.onTime), note: o.cancelled ? t('home.cancelled', { count: o.cancelled }) : '', href: hrefFor('ops', { tab: 'today' }) },

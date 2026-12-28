@@ -53,9 +53,9 @@ describe('quick search', () => {
   });
 
   it('plain words lead to the right screen, in both languages', () => {
-    for (const [q, key] of [['fares', 'fares'], ['loan', 'finance'], ['hedging', 'finance'], ['strike', 'crews'], ['wifi', 'onboard'], ['lounge', 'ground'], ['language', 'settings'], ['idle', 'idle'], ['losing', 'losing'], ['tour operator', 'charter']] as const)
+    for (const [q, key] of [['fares', 'fares'], ['loan', 'loans'], ['hedging', 'hedging'], ['profit', 'finance'], ['strike', 'crews'], ['wifi', 'onboard'], ['lounge', 'ground'], ['language', 'settings'], ['idle', 'idle'], ['losing', 'losing'], ['tour operator', 'charter']] as const)
       expect(top(q), q).toBe(`screen:${key}`);
-    for (const [q, key] of [['Preise', 'fares'], ['Kredit', 'finance'], ['Streik', 'crews'], ['WLAN', 'onboard'], ['Sprache', 'settings'], ['Verlust', 'losing'], ['Piloten', 'crews'], ['Tochter', 'group']] as const)
+    for (const [q, key] of [['Preise', 'fares'], ['Kredit', 'loans'], ['Gewinn', 'finance'], ['Streik', 'crews'], ['WLAN', 'onboard'], ['Sprache', 'settings'], ['Verlust', 'losing'], ['Piloten', 'crews'], ['Tochter', 'group']] as const)
       expect(top(q, deIndex), q).toBe(`screen:${key}`);
   });
 

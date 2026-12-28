@@ -262,7 +262,7 @@ export function DeptGoal({ game, airline, dept }: { game: GameState; airline: Ai
     <Panel title={t('budget.deptTitle')} code="GOAL">
       {openBudget(airline) && (
         <p className="small">
-          <a href={hrefFor('management', { show: 'budget' })}>{t('budget.waiting', { year: openBudget(airline)!.year })}</a>
+          <a href={hrefFor('management', { tab: 'goals' })}>{t('budget.waiting', { year: openBudget(airline)!.year })}</a>
         </p>
       )}
       {now && (
