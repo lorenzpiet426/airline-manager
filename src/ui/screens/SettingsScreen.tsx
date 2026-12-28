@@ -77,6 +77,18 @@ export function SettingsScreen() {
             <button type="button" className="button" onClick={() => updateSettings({ weekReview: !settings.weekReview })}>
               {t(settings.weekReview ? 'week.turnOff' : 'week.turnOn')}
             </button>
+            {game!.options.timeMode === 'weekly' && (
+              <>
+                <span className="field__label">{t('watch.settingLabel')}</span>
+                <p className="muted small">{t('watch.settingHint')}</p>
+                <Segmented<'off' | 'normal' | 'fast'>
+                  label={t('watch.settingLabel')}
+                  value={settings.watchWeek}
+                  options={(['normal', 'fast', 'off'] as const).map((v) => ({ value: v, label: t(`watch.${v}`) }))}
+                  onChange={(v) => updateSettings({ watchWeek: v })}
+                />
+              </>
+            )}
             {game!.options.timeMode === 'weekly' && <PlayOnSettings />}
             <span className="field__label">{t('settings.timeMode')}</span>
             <p className="mono">{t(`ops.mode.${game!.options.timeMode}`)}</p>

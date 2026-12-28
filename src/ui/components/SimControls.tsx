@@ -50,8 +50,13 @@ export function SimControls({ compact = false }: { /** Short words, for the phon
           disabled={busy !== false}
           onClick={async () => {
             setBusy('week');
-            await endWeek();
-            setBusy(false);
+            // The days pass on your map while the week is played (Settings); without routes there is nothing to watch.
+            const show = airline && getSettings().watchWeek !== 'off' && Object.values(game.routes).some((r) => r.airlineId === airline.id);
+            try {
+              await endWeek(show ? airline.id : undefined);
+            } finally {
+              setBusy(false);
+            }
             // The week in review opens after each week (switchable in Settings).
             // Before the first flight there is nothing to review: back to Ops instead.
             const now = getState();

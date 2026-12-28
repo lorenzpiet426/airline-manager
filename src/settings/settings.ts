@@ -17,6 +17,8 @@ export interface Settings {
   mapResults: boolean;
   /** The week in review opens after each game week (2026-12-13). */
   weekReview: boolean;
+  /** "End week" shows the days passing on the map (2026-12-28), and how fast. */
+  watchWeek: 'off' | 'normal' | 'fast';
   /** Turn-based "play on" (2026-12-19): what stops the game, and the most weeks it runs. */
   playStops: StopKind[];
   playWeeks: number;
@@ -35,6 +37,7 @@ function defaultSettings(): Settings {
     mapWeather: false,
     mapResults: false,
     weekReview: true,
+    watchWeek: 'normal',
     playStops: [...DEFAULT_STOPS],
     playWeeks: DEFAULT_PLAY_WEEKS,
     aircraftToScale: false,

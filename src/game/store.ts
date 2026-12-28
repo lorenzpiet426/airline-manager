@@ -2,6 +2,7 @@
 // and send decisions with sendCommand(). Every game has its own save slot on this device (IndexedDB) and is saved
 // automatically; copies, export and import are in the Saves screen (Phase 1.5).
 import type { StopKind } from '../engine/playOn';
+import type { WatchDay } from '../engine/watch';
 import { useSyncExternalStore } from 'react';
 import * as Comlink from 'comlink';
 import type { Command, CommandResult, FoundAirline, TakeOverAirline } from '../engine/commands';
@@ -364,9 +365,59 @@ export async function setSpeed(speed: Speed): Promise<void> {
   if (speed === 0) void autosave(true);
 }
 
-export async function endWeek(): Promise<void> {
-  accept(await getEngine().endWeek());
-  void autosave(true);
+/** The week being watched (2026-12-28): the days the engine has finished so far; the screen plays them back. */
+export interface WatchState {
+  airlineId: string;
+  from: number;
+  /** Cash before the week. */
+  cash: number;
+  days: WatchDay[];
+  /** The whole week is simulated. */
+  done: boolean;
+}
+let watch: WatchState | null = null;
+let watchClosed: (() => void) | null = null;
+
+export function useWatch(): WatchState | null {
+  return useSyncExternalStore(subscribe, () => watch);
+}
+
+/** The player has seen (or skipped) the week. */
+export function closeWatch(): void {
+  watch = null;
+  watchClosed?.();
+  watchClosed = null;
+  notify();
+}
+
+/** Plays a week; with `watchAirlineId` its days are shown as they pass, and this waits until the player has seen them. */
+export async function endWeek(watchAirlineId?: string): Promise<void> {
+  const airline = watchAirlineId ? snapshot.state?.airlines[watchAirlineId] : undefined;
+  if (!airline) {
+    accept(await getEngine().endWeek());
+    void autosave(true);
+    return;
+  }
+  const seen = new Promise<void>((resolve) => (watchClosed = resolve));
+  watch = { airlineId: airline.id, from: snapshot.state!.time, cash: airline.cash.amount, days: [], done: false };
+  notify();
+  try {
+    const onDay = (day: WatchDay) => {
+      if (!watch) return;
+      watch = { ...watch, days: [...watch.days, day] };
+      notify();
+    };
+    accept(await getEngine().endWeek(airline.id, Comlink.proxy(onDay)));
+    void autosave(true);
+    // The last day's record can arrive just after the finished week.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    if (watch) watch = { ...watch, done: true };
+    notify();
+  } catch (e) {
+    closeWatch();
+    throw e;
+  }
+  await seen;
 }
 
 /** Turn-based mode: play on until something the player chose happens (2026-12-19). */

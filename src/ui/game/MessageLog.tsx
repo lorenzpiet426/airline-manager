@@ -447,7 +447,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
           count: Number(p.flights),
           pax: p.pax,
           amount: money(p),
-          why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' })).join(', '),
+          why: String(p.events).split(',').map((k) => t(`world.kind.${k}`, { label: '' }).replace(' ()', '')).join(', '),
         });
       case 'noProfitableRoute':
         // The best route earns a little, but too little to propose (shown as "earns only", not as a negative loss).

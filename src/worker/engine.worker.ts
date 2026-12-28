@@ -1,6 +1,7 @@
 // The engine's home: a background thread (Web Worker). It owns the game state, runs the clock
 // and applies commands; the screen only receives copies of the state to display.
 import { nextMeetingAt } from '../engine/weekOps';
+import { markWatch, watchDay, type WatchDay } from '../engine/watch';
 import { markPlay, playStops, type StopKind, type StopReason } from '../engine/playOn';
 import { withStartups } from '../engine/startups';
 import { ensureSlots } from '../engine/slots';
@@ -283,10 +284,25 @@ const api = {
 
   setSpeed,
 
-  /** Turn-based mode: simulate the next 7 days. */
-  async endWeek(): Promise<EngineSnapshot> {
-    if (!busy && state?.options.timeMode === 'weekly') advance(state, await loadWorld(), state.time + 7 * MINUTES_PER_DAY);
-    return emit();
+  /** Turn-based mode: simulate the next 7 days. With `watchId` (an airline), day by day, telling the screen about each one (2026-12-28). */
+  async endWeek(watchId?: string, onDay?: (day: WatchDay) => void): Promise<EngineSnapshot> {
+    const s = state;
+    if (busy || s?.options.timeMode !== 'weekly') return emit();
+    busy = true;
+    try {
+      const w = await loadWorld();
+      const target = s.time + 7 * MINUTES_PER_DAY;
+      if (!watchId) advance(s, w, target);
+      while (watchId && s.time < target && state === s && !s.dismissed) {
+        const mark = markWatch(s, watchId);
+        advance(s, w, Math.min(target, startOfDay(s.time) + MINUTES_PER_DAY));
+        onDay?.(watchDay(s, mark));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      return emit();
+    } finally {
+      busy = false;
+    }
   },
 
   /**

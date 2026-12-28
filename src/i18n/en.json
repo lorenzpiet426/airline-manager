@@ -6098,7 +6098,7 @@
     "screen": {
       "ops": {
         "what": "Your daily cockpit: what needs you now, how the airline is doing, today's flights, messages and news.",
-        "read": "At the top are the six numbers that matter most; tap one to see where it comes from. The map shows your routes and aircraft (in turn-based games yesterday's flights, replayed). Next to it is the to-do list: urgent things, then decisions, then things to check. Proposals can be approved or declined right there; Open jumps to the screen where you deal with the rest, and Later sets something aside until next week. The tabs below hold more on money, flights, network and fleet, key figures, departures, ops control, messages and news.",
+        "read": "At the top are the six numbers that matter most; tap one to see where it comes from. The map shows your routes and aircraft (in turn-based games yesterday's flights, replayed). Next to it is the to-do list: urgent things, then decisions, then things to check. Proposals can be approved or declined right there; Open jumps to the screen where you deal with the rest, and Later sets something aside until next week. The tabs below hold more on money, flights, network and fleet, key figures, departures, ops control, messages and news. When you end a week, the seven days pass on your map with each day's news (skip it any time, or switch it off in Settings).",
         "good": "An empty to-do list, a positive weekly result, flights mostly on time ([[onTime|on time]] above 70 %).",
         "next": "Work through the to-do list from the top; when it is empty, end the week (or let time run)."
       },
@@ -9479,5 +9479,29 @@
     "from": "From {{code}}",
     "full": "{{value}} % full",
     "of": "{{count}} of {{all}}"
+  },
+  "watch": {
+    "title": "The week passes",
+    "cash": "Cash",
+    "landed": "Flights landed",
+    "inAir_one": "{{count}} in the air",
+    "inAir_other": "{{count}} in the air",
+    "pause": "Pause",
+    "play": "Play",
+    "speed": "Speed",
+    "normal": "Normal",
+    "fast": "Fast",
+    "off": "Off",
+    "skip": "Skip",
+    "finishing": "Finishing the week…",
+    "onTime": "Flights on time",
+    "cancelledTitle": "Flights cancelled",
+    "news": "This week",
+    "quiet": "Nothing special so far.",
+    "day": "{{day}}: {{flights}} flights, {{pax}} passengers.",
+    "cancelled_one": "{{count}} cancelled ({{reason}}).",
+    "cancelled_other": "{{count}} cancelled, mostly: {{reason}}.",
+    "settingLabel": "Watch the week pass",
+    "settingHint": "After \"End week\" the seven days run by on your map with your flights, your cash and each day's news. You can always skip it."
   }
 }

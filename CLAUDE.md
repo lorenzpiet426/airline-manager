@@ -769,6 +769,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-28 | **New start screen**: six key numbers (each a link), your own network on a map with your aircraft and the to-do list beside it, all without scrolling; turn-based games replay yesterday's flights on it; the four tiles moved into the Overview tab; on the phone "End week" (or the speed buttons) sits above the tab bar on every screen. Next interface ideas: split the long screens (Finance 16 screens long, Fares 11, Management 8, Cargo 7), map filters, watching the days pass | Owner: "New Ops start screen" (chosen from a list of interface ideas) |
 | 2026-12-28 | **Long screens split into tabs**: Finance (Result, Cash and balance, Loans, Hedging, Climate and tax), Fares (Fare buckets, One route, Overbooking), Management (Decisions, Departments, Meeting, Goals, Track record), Cargo (In passenger flights, Own freighters, Contracts); long tables show the first rows (Finance: the 8 best and 8 weakest routes) until asked for all | Owner: "Yes, split them"; with Austrian's 150 routes Finance was 16 screens long, now at most 2.8 |
 | 2026-12-28 | **Clearer map**: only your own airports carry codes (hub and bases first, then the busiest), all others are pale dots whose codes appear when you zoom in; filters (losing money, very full, half empty, no data, resting, long-haul over 4,000 km, aircraft type, station) also hide the other routes' aircraft and move the map; pointing at a line lights it up with load factor and result, a chosen route or airport fades the others | Owner: "Clearer map next" |
+| 2026-12-28 | **Watch the week pass**: "End week" shows the seven days on your map (about 4 seconds a day, fast 1.5): flights as really flown, cash, punctuality per day, news without the daily routine; warnings hold the clock for a moment; pause, speed, skip, off in Settings; not for an airline without routes, not for "Play on" or the meeting button | Owner chose it from a list of interface ideas; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2128,6 +2129,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-28 — Session 204 (watch the week pass) ✅
+- `src/engine/watch.ts` (pure, `watchDay` = small record of a finished day, `newsOf`), worker `endWeek(watchId, onDay)` plays day by day (same result as in one go, tested), store `endWeek(airlineId)` waits until `closeWatch`; `src/ui/game/WatchWeek.tsx`
+  (in App.tsx above both layouts, loaded on demand) plays the records back at its own pace. Setting `watchWeek` normal / fast / off. `useOwnNetwork.ts` is shared with the start screen's map.
+- A mid-week copy of a game doesn't play exactly like the running one (week forecasts are kept per game object): compare copies with copies in tests.
 
 ### 2026-12-28 — Session 203 (clearer map) ✅
 - WorldMap props: `own` (airport → weight; these carry codes, the rest step back; without it as before, e.g. when picking a hub), `highlight` (route or airport id), `routeTip`, `fit`. mapStyle.ts: airports have `tier`, `dim`, `weight`; layer

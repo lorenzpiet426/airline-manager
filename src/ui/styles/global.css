@@ -5021,3 +5021,43 @@ button.short-row__line:hover {
 @media (max-width: 767px) {
   .mapview__count, .mapview__reslegend .muted { display: none; }
 }
+
+/* ---------- Watch the week pass (2026-12-28) ---------- */
+.watch { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; padding: calc(12px + var(--safe-top, 0px)) 16px calc(12px + var(--safe-bottom, 0px)); background: var(--bg); }
+.watch__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 32px; }
+.watch__when { display: flex; flex-direction: column; min-width: 12rem; }
+.watch__date { font-size: 1.5rem; line-height: 1.2; }
+.watch__numbers { display: flex; gap: 32px; flex: 1; }
+.watch__numbers > span { display: flex; flex-direction: column; min-width: 7.5rem; }
+.watch__value { font-size: 1.15rem; }
+.watch__controls { display: flex; align-items: center; gap: 8px; }
+.watch__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.watch__day { position: relative; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text-dim); }
+.watch__day[aria-current] { border-color: var(--accent); color: var(--text); }
+.watch__day > * { position: relative; }
+.watch__day > .watch__bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.watch__name { font-weight: 600; }
+.watch__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 26%); gap: 12px; min-height: 0; }
+.watch__map { height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+.watch__news { min-height: 0; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.watch__title { margin: 0 0 8px; font-size: 1rem; }
+.watch__yesterday { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+@media (max-width: 767px) {
+  .watch { gap: 8px; padding-left: 10px; padding-right: 10px; }
+  .watch__head { gap: 8px; }
+  .watch__when { flex: 1 0 100%; flex-direction: row; align-items: baseline; gap: 10px; }
+  .watch__date { font-size: 1.2rem; }
+  .watch__numbers { gap: 16px; }
+  .watch__numbers > span { flex: 1; min-width: 0; }
+  .watch__controls { flex: 1 0 100%; }
+  .watch__controls > .button { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 0.875rem; }
+  .watch__days { gap: 4px; }
+  .watch__day { flex-direction: column; justify-content: center; gap: 0; min-height: 44px; padding: 3px 2px; font-size: 0.8rem; }
+  .watch__day .small { font-size: 0.68rem; }
+  .watch__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; }
+}
+.watch__controls .segmented { flex-wrap: nowrap; }
+@media (max-width: 767px) {
+  .watch__controls .segmented { flex: 1.6 1 0; min-width: 0; font-size: 0.875rem; }
+  .watch__controls .segmented > * { flex: 1; min-width: 0; padding-left: 6px; padding-right: 6px; }
+}

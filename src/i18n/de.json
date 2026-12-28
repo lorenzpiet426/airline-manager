@@ -6098,7 +6098,7 @@
     "screen": {
       "ops": {
         "what": "Dein tägliches Cockpit: was dich jetzt braucht, wie es der Airline geht, die heutigen Flüge, Meldungen und Nachrichten.",
-        "read": "Oben stehen die sechs wichtigsten Zahlen; tippe eine an, um zu sehen, woher sie kommt. Die Karte zeigt deine Strecken und Flugzeuge (im Rundenspiel die Flüge von gestern als Wiederholung). Daneben steht die Aufgabenliste: zuerst Dringendes, dann Entscheidungen, dann Dinge zum Nachsehen. Vorschläge kannst du gleich dort annehmen oder ablehnen; „Öffnen“ führt zum passenden Bildschirm, „Später“ legt etwas bis nächste Woche weg. Die Reiter darunter zeigen mehr zu Geld, Flügen, Netz und Flotte, Kennzahlen, Abflüge, Betriebsleitung, Nachrichten und Neuigkeiten.",
+        "read": "Oben stehen die sechs wichtigsten Zahlen; tippe eine an, um zu sehen, woher sie kommt. Die Karte zeigt deine Strecken und Flugzeuge (im Rundenspiel die Flüge von gestern als Wiederholung). Daneben steht die Aufgabenliste: zuerst Dringendes, dann Entscheidungen, dann Dinge zum Nachsehen. Vorschläge kannst du gleich dort annehmen oder ablehnen; „Öffnen“ führt zum passenden Bildschirm, „Später“ legt etwas bis nächste Woche weg. Die Reiter darunter zeigen mehr zu Geld, Flügen, Netz und Flotte, Kennzahlen, Abflüge, Betriebsleitung, Nachrichten und Neuigkeiten. Beendest du eine Woche, laufen die sieben Tage auf deiner Karte ab, mit den Meldungen jedes Tages (jederzeit überspringen oder in den Einstellungen abschalten).",
         "good": "Eine leere Aufgabenliste, ein positives Wochenergebnis, meist pünktliche Flüge ([[onTime|Pünktlichkeit]] über 70 %).",
         "next": "Arbeite die Liste von oben ab; ist sie leer, beende die Woche (oder lass die Zeit laufen)."
       },
@@ -9479,5 +9479,29 @@
     "from": "Ab {{code}}",
     "full": "{{value}} % voll",
     "of": "{{count}} von {{all}}"
+  },
+  "watch": {
+    "title": "Die Woche vergeht",
+    "cash": "Geld",
+    "landed": "Flüge gelandet",
+    "inAir_one": "{{count}} in der Luft",
+    "inAir_other": "{{count}} in der Luft",
+    "pause": "Pause",
+    "play": "Weiter",
+    "speed": "Tempo",
+    "normal": "Normal",
+    "fast": "Schnell",
+    "off": "Aus",
+    "skip": "Überspringen",
+    "finishing": "Woche wird beendet…",
+    "onTime": "Pünktliche Flüge",
+    "cancelledTitle": "Gestrichene Flüge",
+    "news": "Diese Woche",
+    "quiet": "Bisher nichts Besonderes.",
+    "day": "{{day}}: {{flights}} Flüge, {{pax}} Passagiere.",
+    "cancelled_one": "{{count}} gestrichen ({{reason}}).",
+    "cancelled_other": "{{count}} gestrichen, meist: {{reason}}.",
+    "settingLabel": "Der Woche zusehen",
+    "settingHint": "Nach „Woche beenden“ laufen die sieben Tage auf deiner Karte ab, mit deinen Flügen, deinem Geld und den Meldungen jedes Tages. Überspringen geht jederzeit."
   }
 }

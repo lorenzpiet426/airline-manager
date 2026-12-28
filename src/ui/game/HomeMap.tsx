@@ -1,7 +1,7 @@
 // The map on the start screen (2026-12-28): only your own airports, routes and aircraft, zoomed to your network.
 // Turn-based games always stand at midnight, when hardly anything flies, so they show yesterday's flights as a replay
 // (a day in about a minute, with the real delays and cancellations); other games show the aircraft where they are now.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airline, GameState } from '../../engine/state';
 import { MINUTES_PER_DAY, startOfDay, toDate } from '../../engine/time';
@@ -10,9 +10,9 @@ import { updateSettings, useSettings } from '../../settings/settings';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
-import { networkBounds, ownAirports } from '../map/networkArea';
+import { useOwnNetwork } from '../map/useOwnNetwork';
 import { RouteTip } from '../map/MapFilters';
-import { WorldMap, type MapBounds } from '../map/WorldMap';
+import { WorldMap } from '../map/WorldMap';
 import { hrefFor } from '../navigation';
 import { useEngineWorld, useGameWorld } from './useEngineWorld';
 
@@ -21,8 +21,6 @@ const STEP_MIN = 2;
 const TICK_MS = 100;
 /** The replay starts at 05:00 UTC, when the first wave leaves. */
 const START_MIN = 5 * 60;
-/** The view fits the nearest part of the network, so a few very long routes don't shrink the rest to a dot. */
-const FIT_SHARE = 0.75;
 
 export default function HomeMap({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
@@ -48,30 +46,7 @@ export default function HomeMap({ game, airline }: { game: GameState; airline: A
   const at = replay ? startOfDay(game.time) - MINUTES_PER_DAY + (calm ? 10 * 60 : minute) : undefined;
   const overlay = useNetworkOverlay(game, engineWorld, settings.mapResults, at);
 
-  // Your airports only: hub and bases big, destinations medium.
-  const key = Object.values(game.routes)
-    .filter((r) => r.airlineId === airline.id)
-    .map((r) => `${r.originId}${r.destinationId}`)
-    .join() + (airline.bases ?? []).map((b) => b.airportId).join();
-  const airports = useMemo(() => {
-    if (!world) return [];
-    const stations = new Set([airline.hubId, ...(airline.bases ?? []).map((b) => b.airportId)]);
-    const all = new Set(stations);
-    for (const r of Object.values(game.routes)) if (r.airlineId === airline.id) all.add(r.originId).add(r.destinationId);
-    return [...all].flatMap((id) => {
-      const a = world.airportById.get(id);
-      return a ? [{ ...a, size: stations.has(id) ? ('large' as const) : ('medium' as const) }] : [];
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world, airline.id, airline.hubId, key]);
-
-  const fit = useMemo((): MapBounds | undefined => {
-    const hub = airports.find((a) => a.id === airline.hubId);
-    return hub && networkBounds(hub, airports, FIT_SHARE);
-  }, [airports, airline.hubId]);
-  const week = game.finance[airline.id]?.history.at(-1);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const own = useMemo(() => ownAirports(game, airline, null), [key, week, airline.id]);
+  const { airports, fit, own } = useOwnNetwork(game, airline, world);
 
   if (!world || !fit) return <div className="homemap mapview"><div className="mapview__loading">{t('map.loading')}</div></div>;
   const inAir = overlay?.planes.features.length ?? 0;
