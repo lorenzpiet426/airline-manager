@@ -28,6 +28,7 @@ import {
   REVIEW_PHASE2_WEEKS,
   type BlockHolder,
   type ListedAirline,
+  SLUMP_VALUE,
 } from '../data/listedAirlines';
 import { airlineCabin } from './ai';
 import { composePartners } from './alliances';
@@ -131,16 +132,25 @@ export function revenueNow(state: GameState, world: EngineWorld, x: ListedAirlin
   return x.revenueEur * 1e9 * traffic * prices * remainingShare(state, world, x);
 }
 
+/** How business travel at the company's home stands against normal (1 = normal, 0.8 = a deep recession). */
+function homeEconomy(state: GameState, world: EngineWorld, x: ListedAirline): number {
+  const hub = world.airportById.get(membersNow(state, world, x)[0]?.hubs[0] ?? '');
+  return hub ? conditionsOf(state, world).demand(hub, hub, 'business') : 1;
+}
+
 /** The company's margin now: its usual margin, plus how its network fares in the game, minus a weak economy. */
 export function marginNow(state: GameState, world: EngineWorld, x: ListedAirline): number {
+  return clamp(lastingMargin(state, world, x) + 0.8 * (homeEconomy(state, world, x) - 1), -0.4, 0.35);
+}
+
+/** The margin investors expect once the economy is back to normal: what a slump costs today says little about it. */
+function lastingMargin(state: GameState, world: EngineWorld, x: ListedAirline): number {
   const members = membersNow(state, world, x);
   if (!members.length) return -0.3;
   const health = members.reduce((n, r) => n + (state.ai.airlines[r.id]?.health ?? 0), 0) / members.length;
-  const hub = world.airportById.get(members[0]!.hubs[0] ?? '');
-  const economy = hub ? conditionsOf(state, world).demand(hub, hub, 'business') : 1;
   // In court protection the market doubts there will be much left (2026-12-26).
   const court = members.filter((r) => state.ai.airlines[r.id]?.court).length / members.length;
-  return clamp(x.margin + health + 0.8 * (economy - 1) - 0.12 * court, -0.4, 0.35);
+  return clamp(x.margin + health - 0.12 * court, -0.4, 0.35);
 }
 
 /** Enterprise value from revenue and margin: earnings before depreciation and rent times a multiple rising with margin. */
@@ -151,8 +161,18 @@ const enterprise = (revenue: number, margin: number) => revenue * Math.max(0, ma
 export function companyValue(state: GameState, world: EngineWorld, x: ListedAirline): number {
   const rev = revenueNow(state, world, x);
   const debtShare = (enterprise(x.revenueEur * 1e9, x.margin) - x.marketCapEur * 1e9) / (x.revenueEur * 1e9);
-  return Math.max(0.05 * rev, enterprise(rev, marginNow(state, world, x)) - debtShare * rev);
+  const lasting = Math.max(0.05 * rev, enterprise(rev, lastingMargin(state, world, x)) - debtShare * rev);
+  // A slump passes: it takes a part of the value, more the deeper it is and the more debt has to be carried through it
+  // (2026-12-28: today's margin used to count for ever, and shares fell 80-94 % in a recession).
+  const missing = Math.max(0, 1 - homeEconomy(state, world, x));
+  const debtWeight = clamp(Math.sqrt(enterprise(x.revenueEur * 1e9, x.margin) / (x.marketCapEur * 1e9)), SLUMP_VALUE.debt[0], SLUMP_VALUE.debt[1]);
+  return lasting * (1 - SLUMP_VALUE.most * (1 - Math.exp(-missing / SLUMP_VALUE.scale))) ** debtWeight;
 }
+
+/** What the market pays for one share: its value times the market's mood. The slump is in the value already, so only
+ * the square root of the mood counts here. */
+export const marketValuePerShare = (state: GameState, world: EngineWorld, x: ListedAirline): number =>
+  (companyValue(state, world, x) / shareCount(x)) * Math.sqrt(state.stocks?.mood ?? 1);
 
 /** Profit a month (euros) after interest and taxes, roughly. */
 export const monthlyProfit = (state: GameState, world: EngineWorld, x: ListedAirline) => (revenueNow(state, world, x) / 12) * marginNow(state, world, x) * 0.7;
@@ -163,7 +183,7 @@ const shareCount = (x: ListedAirline) => x.sharesM * 1e6;
 export function listedState(state: GameState, world: EngineWorld, x: ListedAirline): ListedState {
   const s = (state.stocks ??= { mood: 1, history: [] });
   const all = (s.listed ??= {});
-  return (all[x.id] ??= { price: (companyValue(state, world, x) / shareCount(x)) * s.mood, history: [] });
+  return (all[x.id] ??= { price: marketValuePerShare(state, world, x), history: [] });
 }
 
 /** The listed companies now. */
@@ -502,10 +522,9 @@ export function mergeAirline(state: GameState, world: EngineWorld, airlineId: st
 // ─── Every day ──────────────────────────────────────────────────────────────────
 
 function updatePrices(state: GameState, world: EngineWorld): void {
-  const mood = state.stocks?.mood ?? 1;
   for (const x of listedNow(state, world)) {
     const ls = listedState(state, world, x);
-    const target = (companyValue(state, world, x) / shareCount(x)) * mood;
+    const target = marketValuePerShare(state, world, x);
     // An offer under way holds the price near it.
     const bid = Object.values(state.airlines).find((a) => a.takeover?.listedId === x.id)?.takeover;
     const floor = bid ? bid.price * 0.97 : 0;
@@ -674,7 +693,7 @@ export function investmentsValue(state: GameState, world: EngineWorld | undefine
     const ls = state.stocks?.listed?.[id];
     if (!x || !ls) continue;
     // A company the player bought out has no market price any more: its value as the market would see it.
-    const price = ls.ownedBy === airline.id && world ? (companyValue(state, world, x) / shareCount(x)) * (state.stocks?.mood ?? 1) : ls.price;
+    const price = ls.ownedBy === airline.id && world ? marketValuePerShare(state, world, x) : ls.price;
     total += h.share * shareCount(x) * price * (world && ls.ownedBy !== airline.id ? remainingShare(state, world, x) : 1);
   }
   return Math.round(total * eurToBook(state, airline.currency));

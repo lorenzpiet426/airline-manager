@@ -186,3 +186,8 @@ export const PAYOUT = 0.35;
  * airline when its shares are cheap. */
 export const AI_TAKEOVERS_PER_YEAR = 0.4;
 export const AI_BID_CHANCE_PER_MONTH = 0.04;
+
+/** What a slump takes off a listed airline's value: at most this share, how fast it bites (share of business travel
+ * missing), and how much debt weighs. Fitted to 2008 (airline shares down 50-60 % from their peak, IATA) and to
+ * February-March 2020 (Southwest -44 % … United -69 %). */
+export const SLUMP_VALUE = { most: 0.5, scale: 0.12, debt: [0.6, 1.5] as const };

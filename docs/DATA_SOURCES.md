@@ -3600,3 +3600,18 @@ Lessors and traders offer no Russian-built airliners of today (Superjet, MC-21, 
 and its neighbours from 2022 on (EU, US and UK sanctions after February 2022), and no COMAC C909/C919 or Xian MA60 outside
 mainland China. The hub's ICAO code decides. The few real operators of these types elsewhere (for example the C909 at
 TransNusa and in Laos and Vietnam) are left out as a simplification.
+
+## Share prices in a slump (2026-12-28)
+
+Real falls: the four biggest US airlines lost 44 % (Southwest) to 69 % (United) between 20 February and 20 March 2020
+(Statista chart 21915); IATA put airline shares about 50 % (Bloomberg index, January 2009, via CAPA) to 60 % (from the end
+of 2007) down in the financial crisis. Read 2026-12-28, facts only.
+
+Change of the market price against normal times, before and after (one-off calculation, all listed airlines):
+
+| Event (business travel at home, mood) | Median before | Median after | Delta | Lufthansa | IAG | Ryanair | Southwest |
+|---|---|---|---|---|---|---|---|
+| Recession 10 % (0.86, 0.74) | −86 % | −46 % | −49 % | −54 % | −49 % | −36 % | −39 % |
+| Recession 20 % (0.72, 0.52) | −93 % | −64 % | −66 % | −70 % | −66 % | −53 % | −56 % |
+| Pandemic 40 % (0.80, 0.64) | −91 % | −56 % | −58 % | −63 % | −58 % | −45 % | −48 % |
+| Pandemic 75 % (0.63, 0.39) | −95 % | −70 % | −72 % | −76 % | −72 % | −61 % | −63 % |

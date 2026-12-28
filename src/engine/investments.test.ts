@@ -15,7 +15,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { book } from './core';
 import { createGame } from './game';
-import { companyValue, investmentsDailyStep, isListed, listedNow, listedState } from './investments';
+import { companyValue, investmentsDailyStep, isListed, listedNow, listedState, marketValuePerShare } from './investments';
 import { money } from './money';
 import { buildRealAirlines } from './realAirlines';
 import { ensureEquity } from './shares';
@@ -69,6 +69,29 @@ describe("other airlines' shares (10.5)", () => {
     const old = createGame({ seed: 5, startYear: 1995, timeMode: 'weekly', realism: 'realistic', scheduling: 'simple' });
     expect(isListed(old, world, L('BA'))).toBe(true);
     expect(isListed(old, world, L('RYA'))).toBe(false);
+  });
+
+  it('lets share prices fall in a slump as in 2008 and 2020, and never to almost nothing', () => {
+    const { state } = airline();
+    state.time = simTime(2027, 6, 1);
+    state.stocks!.mood = 1;
+    const before = new Map(listedNow(state, world).map((x) => [x.id, marketValuePerShare(state, world, x)]));
+    const fall = (depth: number, mood: number) => {
+      const s = structuredClone(state);
+      s.world.events.push({ id: 'T', kind: 'recession', start: s.time - 200 * DAY, end: s.time + 200 * DAY, depth, continents: ['EU', 'NA', 'AS', 'SA', 'OC', 'AF'] });
+      s.stocks!.mood = mood;
+      return (id: string) => 1 - marketValuePerShare(s, world, L(id)) / before.get(id)!;
+    };
+    const mild = fall(0.1, 0.74);
+    const deep = fall(0.2, 0.52);
+    for (const id of ['LHA', 'IAG', 'DAL', 'RYA']) {
+      expect(mild(id), id).toBeGreaterThan(0.25);
+      expect(mild(id), id).toBeLessThan(0.65);
+      expect(deep(id), id).toBeGreaterThan(mild(id));
+      expect(deep(id), id).toBeLessThan(0.8);
+    }
+    // Airlines with little debt lose less.
+    expect(deep('RYA')).toBeLessThan(deep('LHA'));
   });
 
   it('buys on the market a few per cent a week, announces stakes, and needs an offer above 30 %', () => {

@@ -10,6 +10,7 @@ import {
   freeFloat,
   listedNow,
   marginNow,
+  marketValuePerShare,
   membersNow,
   minimumOfferPrice,
   offerFunds,
@@ -148,7 +149,7 @@ function HoldingsPanel({ game, world, airline }: { game: GameState; world: Engin
                 const x = listedById.get(id);
                 if (!x) return null;
                 const ls = game.stocks?.listed?.[id];
-                const price = ls?.ownedBy === airline.id ? (companyValue(game, world, x) / shareCount(x)) * (game.stocks?.mood ?? 1) : (ls?.price ?? 0);
+                const price = ls?.ownedBy === airline.id ? marketValuePerShare(game, world, x) : (ls?.price ?? 0);
                 const value = h.share * shareCount(x) * price * f.rate;
                 const status = h.merged?.length ? 'merged' : h.share > 0.5 ? 'subsidiary' : h.share >= 0.2 ? 'big' : 'stake';
                 return (
@@ -193,7 +194,7 @@ function MarketPanel({ game, world, airline, selected }: { game: GameState; worl
           <tbody>
             {list.map((x) => {
               const ls = game.stocks?.listed?.[x.id];
-              const price = ls?.price ?? companyValue(game, world, x) / shareCount(x);
+              const price = ls?.price ?? marketValuePerShare(game, world, x);
               const first = ls?.history.slice(-52)[0]?.[1];
               const change = first ? price / first - 1 : null;
               const mine = airline.holdings?.[x.id]?.share ?? 0;
@@ -232,7 +233,7 @@ function CompanyPanel({ game, world, airline, x }: { game: GameState; world: Eng
   const h = airline.holdings?.[x.id];
   const ls = game.stocks?.listed?.[x.id];
   const listed = listedNow(game, world).some((y) => y.id === x.id);
-  const price = ls?.price ?? companyValue(game, world, x) / shareCount(x);
+  const price = ls?.price ?? marketValuePerShare(game, world, x);
   const members = membersNow(game, world, x);
   const cap = ownershipCap(game, world, airline, x);
   const minOffer = minimumOfferPrice(game, world, airline, x);
