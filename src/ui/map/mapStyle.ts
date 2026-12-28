@@ -36,7 +36,7 @@ function graticule(stepDeg: number): FeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-function airportsGeoJson(airports: Airport[]): FeatureCollection<Point> {
+export function airportsGeoJson(airports: Airport[]): FeatureCollection<Point> {
   const rank = { large: 3, medium: 2, small: 1 } as const;
   return {
     type: 'FeatureCollection',

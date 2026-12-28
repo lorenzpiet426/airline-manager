@@ -73,7 +73,7 @@ describe('winter work for aircraft', () => {
     expect(open(state, id, 'LIRF', 'T1', 15 * 60, { kind: 'summer' }).ok).toBe(true);
     const cash = state.airlines[id]!.cash.amount;
     advance(state, world, from + 20 * DAY);
-    expect(state.ledger.filter((l) => l.airlineId === id && l.kind === 'business' && l.at > from).length).toBeGreaterThan(10);
+    expect(state.ledger.filter((l) => l.airlineId === id && l.kind === 'parking' && l.at > from).length).toBeGreaterThan(10);
     expect(state.airlines[id]!.cash.amount).toBeLessThan(cash);
     advance(state, world, until + 2 * DAY);
     expect(state.aircraft.T1!.winter).toBeUndefined();

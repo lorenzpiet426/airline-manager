@@ -2054,6 +2054,8 @@ export interface GameMessage {
 
 export type LedgerKind =
   | 'capital' | 'leaseDeposit' | 'leaseRent' | 'refit'
+  // An aircraft parked or sub-leased for the winter, day by day.
+  | 'parking' | 'sublease'
   // Emission permits bought ahead and settled against the ETS bill (Phase 12.2).
   | 'climate'
   // Manufacturers paying back part of a grounding's loss (2026-12-13).

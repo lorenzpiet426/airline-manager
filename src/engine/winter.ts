@@ -154,7 +154,7 @@ export function winterDailyStep(state: GameState, world: EngineWorld, costLevel:
     if (w.from > state.time) continue;
     const usd = w.kind === 'park' ? -parkUsdMonth(a) * costLevel : (w.rentUsd ?? 0);
     const perDay = (usd * 12) / 365;
-    const booked = book(state, airline.id, w.kind === 'park' ? 'business' : 'charter', money(perDay, 'USD')).amount;
+    const booked = book(state, airline.id, w.kind === 'park' ? 'parking' : 'sublease', money(perDay, 'USD')).amount;
     if (w.kind === 'park') bookPnl(state, airline.id, 'maintenance', -booked);
     else {
       bookPnl(state, airline.id, 'revenue', booked);

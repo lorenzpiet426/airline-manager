@@ -127,7 +127,10 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Yearly goals (2026-12-23): next year's budget to approve, and heads far behind their goal without a word from you.
   const budget = openBudget(airline);
   if (budget && simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time < 31 * DAY) add('info', 'budgetOpen', { year: budget.year, count: Math.max(0, Math.ceil((simTime(budget.year - 1, BUDGET.approved.month + 1, BUDGET.approved.day) - game.time) / DAY)) }, 'management', { show: 'budget' });
-  for (const [dept, m] of Object.entries(airline.mgmt?.heads ?? {})) if (m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department)) add('caution', 'headBehind', { name: m.name, dept }, 'management', { dept });
+  const late = Object.entries(airline.mgmt?.heads ?? {}).filter(([dept, m]) => m && !isWarned(m, game.time) && farBehind(game, airline, dept as Department));
+  // Several of them are one line (2026-12-28).
+  if (late.length === 1) add('caution', 'headBehind', { name: late[0]![1]!.name, dept: late[0]![0] }, 'management', { dept: late[0]![0] });
+  else if (late.length) add('caution', 'headsBehind', { count: late.length, names: late.map(([, m]) => m!.name).join(', ') }, 'management');
   const waiting = (airline.mgmt?.proposals ?? []).filter((p) => !p.advice && !p.held).length;
   if (waiting) add('info', 'proposals', { count: waiting }, 'management');
   // Partners and other airlines.
@@ -253,7 +256,10 @@ export function moneySummary(game: GameState, airline: Airline) {
   const res = (x: typeof w) => (x ? x.lines.revenue - pnlCosts(x.lines) : null);
   const routes = Object.values(w?.routes ?? {});
   const seats = routes.reduce((n, r) => n + r.seats, 0);
+  const before = Object.values(p?.routes ?? {});
+  const seatsBefore = before.reduce((n, r) => n + r.seats, 0);
   return {
+    previousLoad: seatsBefore > 0 ? before.reduce((n, r) => n + r.pax, 0) / seatsBefore : null,
     cash: airline.cash,
     result: res(w),
     previous: res(p),

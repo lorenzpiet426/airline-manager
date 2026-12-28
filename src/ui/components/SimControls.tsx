@@ -20,7 +20,7 @@ const SPEED_KEYS: Record<Speed, string> = {
 const SPEED_SYMBOLS: Record<Speed, string> = { 0: 'II', 1: '▶', 10: '▶▶', 60: '▶▶▶', 1440: '▶▶▶▶' };
 
 /** Real-time mode: pause and four speeds. Turn-based mode: an "End week" button. Real clock: a LIVE sign. */
-export function SimControls() {
+export function SimControls({ compact = false }: { /** Short words, for the phone. */ compact?: boolean }) {
   const { t } = useTranslation();
   const game = useGame();
   const speed = useSpeed();
@@ -74,7 +74,7 @@ export function SimControls() {
             if (heads) window.location.hash = hrefFor('management', { show: 'meeting' });
           }}
         >
-          {busy === 'meeting' ? t('sim.playing') : t(heads ? 'sim.toMeeting' : 'sim.toMonth', { date: day })}
+          {busy === 'meeting' ? t('sim.playing') : t(compact ? 'home.meeting' : 'sim.toMeeting', { date: day })}
         </button>}
         <button
           type="button"
@@ -90,7 +90,7 @@ export function SimControls() {
             window.location.hash = hrefFor('ops');
           }}
         >
-          {busy === 'play' ? t('sim.playing') : t('sim.playOn')}
+          {busy === 'play' ? t('sim.playing') : t(compact ? 'home.playOn' : 'sim.playOn')}
         </button>
       </span>
     );

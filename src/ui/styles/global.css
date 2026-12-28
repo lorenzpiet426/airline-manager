@@ -4942,3 +4942,57 @@ button.short-row__line:hover {
 .notice > .deal__ask { display: grid; gap: 8px; margin: 10px 0; }
 .notice > .deal__ask p { margin: 0; }
 .notice > .deal__ask .button { justify-self: start; }
+
+/* ---------- The start screen (2026-12-28): numbers, map and to-dos together ---------- */
+.home-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.home-head .flapboard { margin: 0; padding: 6px; }
+.home-head .flap { font-size: 0.8rem; width: 15px; height: 21px; }
+.key-numbers { grid-template-columns: repeat(6, 1fr); }
+.key-numbers__cell { color: inherit; text-decoration: none; min-width: 0; }
+.key-numbers__cell:hover { border-color: var(--line-strong); }
+.key-numbers__value { font-size: 1.3rem; white-space: nowrap; }
+.key-numbers__note { font-size: 0.75rem; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 16px; height: max(420px, calc(100vh - 330px)); }
+.home__todo { min-height: 0; overflow-y: auto; border-radius: var(--radius); }
+.home__todo > .panel { min-height: 100%; }
+.home__todo .todo__item, .home__todo .todo__line { flex-wrap: wrap; }
+.home__todo .todo__item > .action-list__text, .home__todo .todo__line > .action-list__text { flex-basis: 100%; }
+.homemap { height: 100%; min-height: 0; border: 1px solid var(--line); border-radius: var(--radius); }
+.homemap__top { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.homemap__top .map-button { min-height: 34px; padding: 0 12px; font-size: 0.8125rem; }
+.homemap__open { display: inline-flex; align-items: center; text-decoration: none; }
+.homemap__foot { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 56px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 5px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--text-dim); }
+.homemap__pause { width: 28px; height: 28px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: var(--accent); font-size: 0.65rem; cursor: pointer; }
+.homemap__key { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.todo__all { width: 100%; margin-top: 12px; }
+.sim-weekly { flex-wrap: nowrap; }
+.sim-weekly .button { white-space: nowrap; }
+@media (max-width: 1500px) {
+  .statusbar .airline-switch__name, .statusbar .clock--local, .statusbar .clock__secs { display: none; }
+}
+@media (max-width: 1099px) {
+  .key-numbers { grid-template-columns: repeat(3, 1fr); }
+  .home { grid-template-columns: 1fr; height: auto; }
+  .homemap { height: 380px; }
+  .home__todo { overflow: visible; }
+}
+@media (max-width: 767px) {
+  .key-numbers { gap: 6px; }
+  .key-numbers__cell { padding: 7px 9px; }
+  .key-numbers__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.7rem; }
+  .key-numbers__value { font-size: 1rem; font-family: var(--font-sans, inherit); font-variant-numeric: tabular-nums; }
+  .key-numbers__note { font-size: 0.68rem; }
+  .home { gap: 12px; }
+  .homemap { height: 240px; }
+  .homemap__key, .homemap__date, .home-head { display: none; }
+  .homemap__top { top: 8px; right: 8px; }
+  .homemap__foot { left: 8px; bottom: 8px; padding: 3px 8px; flex-wrap: nowrap; white-space: nowrap; }
+  .homemap__pause { width: 24px; height: 24px; }
+}
+/* Phone: the time controls sit right above the tab bar on every screen. */
+.timebar { display: flex; flex: none; padding: 6px calc(10px + var(--safe-right)) 6px calc(10px + var(--safe-left)); background: var(--bg-raised); border-top: 1px solid var(--line); }
+.timebar .sim-weekly { display: flex; flex: 1; }
+.statusbar .airline-switch { flex-wrap: nowrap; }
+.timebar .sim-weekly .button { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-height: 40px; padding: 4px 8px; font-size: 0.8125rem; }
+.timebar .simcontrols { flex: 1; justify-content: space-between; }
+.timebar .simcontrols__button { flex: 1; min-height: 38px; }

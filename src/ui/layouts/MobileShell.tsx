@@ -3,6 +3,7 @@ import { DecidedBy } from '../management/DecidedBy';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { Clocks, GameClock } from '../components/StatusBar';
+import { SimControls } from '../components/SimControls';
 import { AirlineSwitcher } from '../components/AirlineSwitcher';
 import { AreaStrip } from '../components/AreaStrip';
 import { SearchButton } from '../search/SearchDialog';
@@ -46,6 +47,12 @@ export function MobileShell({ route, children }: { route: Route; children: React
         <DecidedBy route={route} />
           {children}
       </main>
+      {/* "End week" (or the speed buttons) always in reach of the thumb (2026-12-28). */}
+      {game && route !== 'new' && game.options.timeMode !== 'realclock' && (
+        <div className="timebar">
+          <SimControls compact />
+        </div>
+      )}
       <nav className="tabbar" aria-label={t('nav.main')}>
         {tabs.map((tab) => (
           <a key={tab.id} href={tab.href} className="tabbar__tab" aria-current={tab.id === active ? 'page' : undefined}>

@@ -108,7 +108,9 @@ export function CrisisPanel({ game, world, airline }: { game: GameState; world: 
 function IndexLine({ c }: { c: CrisisState }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  if (c.index.length < 3) return null;
+  const levels = c.index.map(([, v]) => v);
+  // A steady level needs no chart: the figure above says it.
+  if (c.index.length < 3 || Math.max(...levels) - Math.min(...levels) < 0.01) return null;
   const W = 300;
   const H = 70;
   const low = Math.min(0.8, c.low - 0.05);

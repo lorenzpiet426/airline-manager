@@ -38,7 +38,7 @@ export const weekOf = (time: number): number => Math.floor(time / WEEK);
 /** Matters where the other side waits for an answer. */
 const DECIDE = new Set(['bid', 'talks', 'allianceInvited', 'charterRequests', 'budgetOpen', 'outlookOpen', 'outlookLower', 'outlookRaise', 'objection', 'headRaise', 'headOffer', 'actingHead', 'cargoRequests']);
 /** Slow matters rest four weeks when set aside, the others until next week. */
-const REST_WEEKS: Record<string, number> = { leasesEnding: 4, seasonDeadline: 4, seasonAnswers: 4, boardDoubts: 4, boardWarning: 4, routesFull: 4, takeoverRunning: 4, budgetOpen: 2, headBehind: 13, headLeaving: 4, postsOutgrown: 8, actingHead: 4, planBehind: 8, planNone: 26, planNext: 8 };
+const REST_WEEKS: Record<string, number> = { leasesEnding: 4, seasonDeadline: 4, seasonAnswers: 4, boardDoubts: 4, boardWarning: 4, routesFull: 4, takeoverRunning: 4, budgetOpen: 2, headBehind: 13, headsBehind: 13, headLeaving: 4, postsOutgrown: 8, actingHead: 4, planBehind: 8, planNone: 26, planNext: 8 };
 export const restWeeks = (item: TodoItem): number => (item.report ? 4 : item.action ? (REST_WEEKS[item.action.key] ?? 1) : 1);
 
 /** What was set aside: in which game week, for how many weeks, and how much of it there was. */

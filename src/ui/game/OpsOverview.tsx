@@ -4,6 +4,7 @@ import type { EngineWorld } from '../../engine/world';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { toDate } from '../../engine/time';
 import { useSettings } from '../../settings/settings';
+import { cashWeeks } from '../charts/money';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { actionItems, fleetSummary, moneySummary, networkSummary, operationSummary, type ActionItem } from './opsSummary';
@@ -64,26 +65,35 @@ export function ActionPanel({
   );
 }
 
-/** Phone: the four numbers that matter most, under the action list. */
+/** The six numbers at the top of the start screen, each with what it means and a link to where it comes from. */
 export function KeyNumbers({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const m = moneySummary(game, airline);
   const o = operationSummary(game, airline);
-  const money = (v: number | null) => (v === null ? '—' : formatMoney(language, { amount: Math.round(v), currency: airline.currency }, false));
-  const cells: [string, string, string][] = [
-    [t('overview.cash'), money(m.cash.amount), m.cash.amount < 0 ? 'text--warning' : ''],
-    [t('overview.weekResult'), money(m.result), m.result === null ? '' : m.result >= 0 ? 'text--normal' : 'text--warning'],
-    [t(o.week ? 'overview.onTimeWeek' : 'overview.onTime'), pct(language, o.onTime), ''],
-    [t('overview.load'), pct(language, m.load), ''],
+  const f = fleetSummary(game, airline);
+  const money = (v: number | null) => (v === null ? '—' : formatMoney(language, { amount: Math.round(v), currency: airline.currency }));
+  const weeks = cashWeeks(airline.cash.amount, game.finance[airline.id]?.history ?? []);
+  const change = (now: number | null, before: number | null, show: (v: number) => string) =>
+    now === null || before === null ? '' : `${now >= before ? '▲' : '▼'} ${show(Math.abs(now - before))}`;
+  const points = (v: number) => t('home.points', { value: formatNumber(language, v * 100, 0) });
+  const board = airline.board?.confidence;
+  const cells: { label: string; value: string; note: string; cls?: string; href: string }[] = [
+    { label: t('overview.cash'), value: money(m.cash.amount), note: weeks === null ? '' : t('home.cashWeeks', { count: Math.max(0, Math.round(weeks)) }), cls: m.cash.amount < 0 ? 'text--warning' : '', href: hrefFor('finance') },
+    { label: t('overview.weekResult'), value: money(m.result), note: change(m.result, m.previous, money), cls: m.result === null ? '' : m.result >= 0 ? 'text--normal' : 'text--warning', href: hrefFor(m.result === null ? 'finance' : 'week') },
+    { label: t('overview.load'), value: pct(language, m.load), note: change(m.load, m.previousLoad, points), href: hrefFor('network') },
+    { label: t(o.week ? 'overview.onTimeWeek' : 'overview.onTime'), value: pct(language, o.onTime), note: o.cancelled ? t('home.cancelled', { count: o.cancelled }) : '', href: hrefFor('ops', { tab: 'today' }) },
+    { label: t('home.aircraft'), value: formatNumber(language, f.active), note: f.idle ? t('overview.idleCount', { count: f.idle }) : f.arriving ? t('home.arriving', { count: f.arriving }) : '', href: hrefFor('fleet') },
+    { label: t('home.board'), value: board === undefined ? '—' : formatNumber(language, board), note: board === undefined ? '' : t('home.of100'), cls: board === undefined || board >= 50 ? '' : board < 40 ? 'text--warning' : 'text--caution', href: hrefFor('board') },
   ];
   return (
     <div className="key-numbers panel--wide">
-      {cells.map(([label, value, cls]) => (
-        <div key={label} className="key-numbers__cell">
-          <span className="key-numbers__label">{label}</span>
-          <span className={`key-numbers__value mono ${cls}`}>{value}</span>
-        </div>
+      {cells.map((c) => (
+        <a key={c.label} className="key-numbers__cell" href={c.href}>
+          <span className="key-numbers__label">{c.label}</span>
+          <span className={`key-numbers__value mono ${c.cls ?? ''}`}>{c.value}</span>
+          <span className="key-numbers__note">{c.note || ' '}</span>
+        </a>
       ))}
     </div>
   );

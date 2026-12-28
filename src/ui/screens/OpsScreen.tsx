@@ -4,15 +4,13 @@ import { GoalPanel } from '../game/GoalPanel';
 import { GuidePanel } from '../help/GuidePanel';
 import { groupIds } from '../../engine/group';
 import type { GameState } from '../../engine/state';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlapBoard } from '../components/FlapBoard';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { KeyNumbers, OverviewTiles } from '../game/OpsOverview';
 import { TodoPanel } from '../game/TodoPanel';
-import { SimControls } from '../components/SimControls';
-import { GameClock } from '../components/StatusBar';
 import { Dashboard } from '../game/Dashboard';
 import { ReputationPanel } from '../game/ReputationPanel';
 import { WorldPanel } from '../game/WorldPanel';
@@ -29,8 +27,11 @@ import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor, useRouteParam } from '../navigation';
 
+// The map code is big (MapLibre): loaded after the rest of the screen.
+const HomeMap = lazy(() => import('../game/HomeMap'));
+
 type Level = 'normal' | 'caution' | 'info';
-// Below the overview, one list at a time (2026-12-12: seven tabs became four; the phone has the tiles as a fifth).
+// Below the start screen's map, numbers and to-dos: one thing at a time.
 type OpsTab = 'overview' | 'kpi' | 'today' | 'messages' | 'world';
 /** Tabs remembered from before the change. */
 const OLD_TAB: Record<string, OpsTab> = { departures: 'today', occ: 'today', news: 'messages', airline: 'kpi' };
@@ -100,10 +101,10 @@ export function OpsScreen() {
   // The long lists below the overview, one at a time (the choice is remembered on this device).
   const [tab, setTab] = useState<OpsTab>(() => {
     try {
-      const saved = localStorage.getItem('am.opsTab') ?? 'kpi';
+      const saved = localStorage.getItem('am.opsTab') ?? 'overview';
       return OLD_TAB[saved] ?? (saved as OpsTab);
     } catch {
-      return 'kpi';
+      return 'overview';
     }
   });
   // A link can open a tab (#/ops?tab=today, e.g. from a weather warning in the action list).
@@ -144,19 +145,18 @@ export function OpsScreen() {
 
   const hub = world?.airportById.get(airline.hubId);
   const hubCode = hub?.iata ?? airline.hubId;
-  // On the phone the tiles are a tab of their own (key numbers and the action list come first).
-  const tabs: OpsTab[] = [...(isWide ? [] : (['overview'] as OpsTab[])), 'kpi', 'today', 'messages', 'world'];
-  const shown = tabs.includes(tab) ? tab : 'kpi';
+  const tabs: OpsTab[] = ['overview', 'kpi', 'today', 'messages', 'world'];
+  const shown = tabs.includes(tab) ? tab : 'overview';
   // Turn-based games show the last seven days and the next seven in the "today" tab (2026-12-19).
   const weekly = game.options.timeMode === 'weekly';
 
   return (
     <div className="screen">
-      <h1 className="screen__title">{t('ops.title')}</h1>
-      <FlapBoard
-        lines={[airline.name.toUpperCase().slice(0, isWide ? 20 : 17), `${airline.icao}  ${hubCode}  OPS`]}
-        width={isWide ? 20 : 17}
-      />
+      <div className="home-head">
+        <h1 className="screen__title">{t('ops.title')}</h1>
+        {/* The split-flap board: a signature of the game, but the phone needs the room. */}
+        {isWide && <FlapBoard lines={[`${airline.iata} ${airline.name.toUpperCase().slice(0, 20)}  ${hubCode}`]} width={28} />}
+      </div>
       <div className="grid">
         <AwayReportPanel />
 
@@ -169,21 +169,18 @@ export function OpsScreen() {
           </Panel>
         )}
 
-        {/* What needs you, then the key numbers (phone) or the four tiles (computer); long lists in tabs below. */}
+        {/* The start screen (2026-12-28): how it goes, where your aircraft are and what needs you, without scrolling. */}
+        <KeyNumbers game={game} airline={airline} />
         <GuidePanel game={game} airline={airline} />
-        <TodoPanel game={game} world={engineWorld} airline={airline} />
+        <div className="home panel--wide">
+          <Suspense fallback={<div className="homemap mapview"><div className="mapview__loading">{t('map.loading')}</div></div>}>
+            <HomeMap game={game} airline={airline} />
+          </Suspense>
+          <div className="home__todo">
+            <TodoPanel key={airline.id} game={game} world={engineWorld} airline={airline} {...(isWide ? {} : { limit: 4 })} />
+          </div>
+        </div>
         <GoalPanel game={game} />
-        {isWide ? (
-          <OverviewTiles game={game} world={engineWorld} airline={airline} />
-        ) : (
-          <>
-            <KeyNumbers game={game} airline={airline} />
-            <Panel title={t('ops.clockTitle')} code={t(`ops.mode.${game.options.timeMode}`)} className="panel--wide">
-              <GameClock />
-              <SimControls />
-            </Panel>
-          </>
-        )}
 
         <div className="panel--wide ops-tabs">
           <Segmented<OpsTab> label={t('overview.more')} value={shown} options={tabs.map((v) => ({ value: v, label: t(weekly && v === 'today' ? 'overview.tab.week' : `overview.tab.${v}`) }))} onChange={chooseTab} />

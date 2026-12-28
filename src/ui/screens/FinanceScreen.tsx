@@ -319,7 +319,8 @@ const MOVEMENTS = new Set<string>([
 function CashMovements({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const list = game.ledger.filter((l) => l.airlineId === airline.id && MOVEMENTS.has(l.kind)).slice(-12).reverse();
+  // Rent from aircraft sub-leased for the winter was booked as 'charter' until 2026-12-28.
+  const list = game.ledger.filter((l) => l.airlineId === airline.id && MOVEMENTS.has(l.kind) && !(l.kind === 'charter' && l.amount.amount > 0)).slice(-12).reverse();
   const what = (ref?: string) => (ref ? (game.aircraft[ref]?.registration ?? game.airlines[ref]?.name ?? '') : '');
   return (
     <Panel title={t('finance.movementsTitle')} code="CASH">

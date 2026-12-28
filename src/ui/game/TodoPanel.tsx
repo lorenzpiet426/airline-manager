@@ -21,10 +21,13 @@ import { bringBack, setAside, useTodo } from './todoStore';
 const HINTS: Record<string, string> = { weekLoss: 'result', routesLosing: 'losing', routesFull: 'full', idle: 'idle', crewShort: 'crews', cashNegative: 'cash', cashRunway: 'cash' };
 
 /** The one list on Ops: what needs the player now, most important first; proposals are decided right here. */
-export function TodoPanel({ game, world, airline }: { game: GameState; world: EngineWorld | null; airline: Airline }) {
+export function TodoPanel({ game, world, airline, limit }: { game: GameState; world: EngineWorld | null; airline: Airline; /** Show only the first few until asked for all (phone). */ limit?: number }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const { open, aside } = useTodo(game, world, airline);
+  const [all, setAll] = useState(false);
+  // One more than the limit isn't worth a button.
+  const shown = limit && !all && open.length > limit + 1 ? open.slice(0, limit) : open;
   const hints = useGuideOn(game, airline);
   const actionText = useActionText();
   const [error, setError] = useState<CommandError | null>(null);
@@ -81,17 +84,22 @@ export function TodoPanel({ game, world, airline }: { game: GameState; world: En
     <Panel title={t('todo.title', { count: open.length })} code="TODO" className="panel--wide todo" guide="todo">
       {open.length === 0 && <p className="text--normal">{t(game.options.timeMode === 'weekly' ? 'todo.emptyWeekly' : 'todo.empty')}</p>}
       {TODO_GROUPS.map((g) => {
-        const items = open.filter((it) => it.group === g);
+        const items = shown.filter((it) => it.group === g);
         if (!items.length) return null;
         return (
           <section key={g} className="todo__group">
             <h3 className="todo__heading">
-              {t(`todo.group.${g}`)} <span className="mono">{items.length}</span>
+              {t(`todo.group.${g}`)} <span className="mono">{open.filter((it) => it.group === g).length}</span>
             </h3>
             <ul className="action-list">{items.map(row)}</ul>
           </section>
         );
       })}
+      {shown.length < open.length && (
+        <button type="button" className="button button--small todo__all" onClick={() => setAll(true)}>
+          {t('home.showAll', { count: open.length })}
+        </button>
+      )}
       {error && (
         <p className="notice notice--error" role="alert">
           {t(`errors.${error}`, { defaultValue: t('mgmt.notPossible') })}

@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { grounded } from '../../engine/schedule';
 import { tailOn } from '../../engine/occ';
-import type { Feature, LineString, Point } from 'geojson';
+import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
 import { airborne, weeklyLegs, type LegAdjust } from '../../engine/flights';
 import { greatCirclePoints } from '../../engine/geo';
 import type { GameState } from '../../engine/state';
+import type { SimTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { playerAirlineId } from '../../game/store';
 import type { MapOverlay } from './WorldMap';
@@ -24,8 +25,8 @@ export function unwrap(points: { lat: number; lon: number }[]): [number, number]
   return out;
 }
 
-/** Your routes as great-circle lines plus every aircraft that is airborne right now. */
-export function useNetworkOverlay(game: GameState | null, world: EngineWorld | null, byResult = false): MapOverlay | null {
+/** Your routes as great-circle lines plus every aircraft that is airborne now (or at another time, for a replay). */
+export function useNetworkOverlay(game: GameState | null, world: EngineWorld | null, byResult = false, at?: SimTime): MapOverlay | null {
   const airlineId = game ? playerAirlineId(game) : null;
   const airline = game && airlineId ? game.airlines[airlineId] : undefined;
   // Only rebuild lines and timetables when routes change, not on every clock tick.
@@ -54,7 +55,8 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       return [{ type: 'Feature', properties: { id: r.id, ...look(r.id) }, geometry: { type: 'LineString', coordinates: unwrap(greatCirclePoints(from, to, 50)) } }];
     });
     const aircraftIds = [...new Set(routes.map((r) => r.aircraftId))];
-    return { lines, legs: aircraftIds.map((id) => weeklyLegs(game, world, id)) };
+    const routesFc: FeatureCollection<LineString> = { type: 'FeatureCollection', features: lines };
+    return { routes: routesFc, legs: aircraftIds.map((id) => weeklyLegs(game, world, id)) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, world, airlineId, byResult, lastWeek, game?.extraFlights, Math.floor((game?.time ?? 0) / 10080)]);
 
@@ -74,20 +76,21 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
 
   return useMemo(() => {
     if (!game || !world || !network || !airline) return null;
+    const time = at ?? game.time;
     const planes: Feature<Point>[] = [];
     for (const legs of network.legs) {
       const line = legs[0] && game.aircraft[legs[0].aircraftId];
       if (!line || line.status !== 'active') continue;
-      const flight = airborne(legs, world, game.time, adjust);
+      const flight = airborne(legs, world, time, adjust);
       if (!flight) continue;
       // The aircraft ops control put on this rotation (2026-12-08): another of the subfleet, a wet-leased one, or none.
       const tail = tailOn(game, line.id, flight.scheduledDep);
       if (tail === null) continue;
       const aircraft = tail === 'wet' ? line : game.aircraft[tail];
-      if (!aircraft || grounded(aircraft, game.time)) continue;
+      if (!aircraft || grounded(aircraft, time)) continue;
       // Grounded by a technical failure: it stays where it is.
       const aog = aircraft.maint?.aog;
-      if (tail !== 'wet' && aog && game.time >= aog.from && game.time < aog.until) continue;
+      if (tail !== 'wet' && aog && time >= aog.from && time < aog.until) continue;
       planes.push({
         type: 'Feature',
         properties: { heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
@@ -95,9 +98,9 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       });
     }
     return {
-      routes: { type: 'FeatureCollection', features: network.lines },
+      routes: network.routes,
       planes: { type: 'FeatureCollection', features: planes },
       color: airline.colors.primary,
     };
-  }, [game, world, network, airline, adjust]);
+  }, [game, world, network, airline, adjust, at]);
 }

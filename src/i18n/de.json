@@ -3067,7 +3067,8 @@
       "planNext": "Dein letzter Unternehmensplan ist vorbei: Was kommt als Nächstes?",
       "dealOffers": "{{makers}}: Angebote für deine Flugzeugbestellung. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
       "dealFinal": "{{makers}}: letzte Angebote für deine Flugzeugbestellung. Unterschreib innerhalb von {{count}} Tagen.",
-      "growthOffer": "{{airport}}: ein Angebot für einen Wachstumsdeal. Verhandle oder unterschreib innerhalb von {{count}} Tagen."
+      "growthOffer": "{{airport}}: ein Angebot für einen Wachstumsdeal. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
+      "headsBehind": "{{count}} Führungskräfte liegen weit hinter ihren Jahreszielen: {{names}}."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6097,7 +6098,7 @@
     "screen": {
       "ops": {
         "what": "Dein tägliches Cockpit: was dich jetzt braucht, wie es der Airline geht, die heutigen Flüge, Meldungen und Nachrichten.",
-        "read": "Zuerst die Aufgabenliste: Dringendes, dann Entscheidungen, dann was zu prüfen ist. Vorschläge kannst du direkt dort genehmigen oder ablehnen; 'Öffnen' springt zum Bildschirm, wo du den Rest erledigst, 'Später' stellt etwas bis nächste Woche zurück. Die Kacheln zeigen Geld, Flüge, Netz und Flotte. Darunter Tabs mit Kennzahlen, Abflügen, Einsatzsteuerung, Meldungen und Nachrichten.",
+        "read": "Oben stehen die sechs wichtigsten Zahlen; tippe eine an, um zu sehen, woher sie kommt. Die Karte zeigt deine Strecken und Flugzeuge (im Rundenspiel die Flüge von gestern als Wiederholung). Daneben steht die Aufgabenliste: zuerst Dringendes, dann Entscheidungen, dann Dinge zum Nachsehen. Vorschläge kannst du gleich dort annehmen oder ablehnen; „Öffnen“ führt zum passenden Bildschirm, „Später“ legt etwas bis nächste Woche weg. Die Reiter darunter zeigen mehr zu Geld, Flügen, Netz und Flotte, Kennzahlen, Abflüge, Betriebsleitung, Nachrichten und Neuigkeiten.",
         "good": "Eine leere Aufgabenliste, ein positives Wochenergebnis, meist pünktliche Flüge ([[onTime|Pünktlichkeit]] über 70 %).",
         "next": "Arbeite die Liste von oben ab; ist sie leer, beende die Woche (oder lass die Zeit laufen)."
       },
@@ -9405,5 +9406,28 @@
       "guaranteeCount_other": "mindestens {{count}} Flugzeuge im Land",
       "bonus": "eine Gewinnbeteiligung"
     }
+  },
+  "home": {
+    "map": "Dein Netz und deine Flugzeuge",
+    "openMap": "Karte öffnen",
+    "replay": "Flüge von gestern",
+    "pause": "Wiederholung anhalten",
+    "play": "Wiederholung abspielen",
+    "points": "{{value}} Punkte",
+    "cashWeeks_one": "{{count}} Woche Kosten",
+    "cashWeeks_other": "{{count}} Wochen Kosten",
+    "cancelled_one": "{{count}} gestrichen",
+    "cancelled_other": "{{count}} gestrichen",
+    "arriving_one": "{{count}} kommt an",
+    "arriving_other": "{{count}} kommen an",
+    "of100": "von 100",
+    "showAll": "Alle {{count}} zeigen",
+    "zoomCtrl": "Strg halten und scrollen, um die Karte zu zoomen",
+    "zoomCmd": "⌘ halten und scrollen, um die Karte zu zoomen",
+    "zoomTouch": "Karte mit zwei Fingern bewegen",
+    "aircraft": "Flugzeuge",
+    "board": "Aufsichtsrat",
+    "meeting": "Sitzung {{date}}",
+    "playOn": "Weiter ▸▸"
   }
 }

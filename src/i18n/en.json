@@ -3067,7 +3067,8 @@
       "planNext": "Your last business plan is over: what comes next?",
       "dealOffers": "{{makers}}: offers for your aircraft order. Negotiate or sign within {{count}} days.",
       "dealFinal": "{{makers}}: final offers for your aircraft order. Sign one within {{count}} days.",
-      "growthOffer": "{{airport}}: an offer for a growth deal. Negotiate or sign within {{count}} days."
+      "growthOffer": "{{airport}}: an offer for a growth deal. Negotiate or sign within {{count}} days.",
+      "headsBehind": "{{count}} managers are far behind their goals for the year: {{names}}."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6097,7 +6098,7 @@
     "screen": {
       "ops": {
         "what": "Your daily cockpit: what needs you now, how the airline is doing, today's flights, messages and news.",
-        "read": "The to-do list comes first: urgent things, then decisions, then things to check. Proposals can be approved or declined right there; Open jumps to the screen where you deal with the rest, and Later sets something aside until next week. The tiles show money, flights, the network and the fleet. Tabs below hold key figures, departures, ops control, messages and news.",
+        "read": "At the top are the six numbers that matter most; tap one to see where it comes from. The map shows your routes and aircraft (in turn-based games yesterday's flights, replayed). Next to it is the to-do list: urgent things, then decisions, then things to check. Proposals can be approved or declined right there; Open jumps to the screen where you deal with the rest, and Later sets something aside until next week. The tabs below hold more on money, flights, network and fleet, key figures, departures, ops control, messages and news.",
         "good": "An empty to-do list, a positive weekly result, flights mostly on time ([[onTime|on time]] above 70 %).",
         "next": "Work through the to-do list from the top; when it is empty, end the week (or let time run)."
       },
@@ -9405,5 +9406,28 @@
       "guaranteeCount_other": "at least {{count}} aircraft in the country",
       "bonus": "a profit bonus"
     }
+  },
+  "home": {
+    "map": "Your network and aircraft",
+    "openMap": "Open map",
+    "replay": "Yesterday’s flights",
+    "pause": "Pause the replay",
+    "play": "Play the replay",
+    "points": "{{value}} points",
+    "cashWeeks_one": "{{count}} week of costs",
+    "cashWeeks_other": "{{count}} weeks of costs",
+    "cancelled_one": "{{count}} cancelled",
+    "cancelled_other": "{{count}} cancelled",
+    "arriving_one": "{{count}} arriving",
+    "arriving_other": "{{count}} arriving",
+    "of100": "of 100",
+    "showAll": "Show all {{count}}",
+    "zoomCtrl": "Hold Ctrl and scroll to zoom the map",
+    "zoomCmd": "Hold ⌘ and scroll to zoom the map",
+    "zoomTouch": "Use two fingers to move the map",
+    "aircraft": "Aircraft in service",
+    "board": "Board confidence",
+    "meeting": "Meeting {{date}}",
+    "playOn": "Play on ▸▸"
   }
 }

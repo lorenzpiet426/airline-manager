@@ -3,13 +3,14 @@
 // Coastlines and borders come from Natural Earth (public domain) and are bundled with
 // the game, so the map works offline. Only label fonts are fetched from OpenFreeMap (then cached).
 import { hrefFor } from '../navigation';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection, LineString, Point } from 'geojson';
-import { applyThemeColors, baseStyle, EMPTY } from './mapStyle';
+import { airportsGeoJson, applyThemeColors, baseStyle, EMPTY } from './mapStyle';
 import type { Airport } from '../../data/types';
 import type { Basemap } from '../../data/world';
 import type { MapProjection } from '../../settings/settings';
@@ -32,6 +33,8 @@ export interface MapOverlay {
   otherRoutes?: FeatureCollection<LineString>;
 }
 
+/** South-west and north-east corner. */
+export type MapBounds = [[number, number], [number, number]];
 
 interface Props {
   overlay: MapOverlay | null;
@@ -49,10 +52,17 @@ interface Props {
   focusZoom?: number;
   /** One of your route lines was tapped (2026-12-22). */
   onRoute?: (routeId: string) => void;
+  /** Part of a page (the start screen): plain scrolling moves the page, not the map. */
+  embedded?: boolean;
+  /** The area to show; the map moves when it changes. */
+  fit?: MapBounds;
 }
 
 // MapLibre does its heavy lifting in a background worker shipped as a separate file.
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+/** Room for the buttons above and the line of text below. */
+const FIT_PADDING = { top: 44, bottom: 44, left: 20, right: 20 };
 
 const VIE: [number, number] = [16.5697, 48.1103];
 
@@ -72,7 +82,8 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute, embedded = false, fit }: Props) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const loadedRef = useRef(false);
@@ -93,6 +104,13 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
       minZoom: 0.5,
       maxZoom: 12,
       renderWorldCopies: true,
+      ...(fit ? { bounds: fit, fitBoundsOptions: { padding: FIT_PADDING } } : {}),
+      cooperativeGestures: embedded,
+      locale: {
+        'CooperativeGesturesHandler.WindowsHelpText': t('home.zoomCtrl'),
+        'CooperativeGesturesHandler.MacHelpText': t('home.zoomCmd'),
+        'CooperativeGesturesHandler.MobileHelpText': t('home.zoomTouch'),
+      },
       attributionControl: { compact: true, customAttribution: 'Natural Earth · OurAirports · GeoNames · World Bank' },
     });
     mapRef.current = map;
@@ -170,10 +188,29 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
 
   useEffect(() => whenReady((map) => applyThemeColors(map)), [theme]);
 
+  // The lines only change with the network: the aircraft move many times a second.
+  const lines = overlay?.routes;
+  useEffect(() => whenReady((map) => (map.getSource('routes') as GeoJSONSource | undefined)?.setData(lines ?? EMPTY)), [lines]);
+
+  const drawnAirports = useRef(airports);
+  useEffect(() => {
+    if (drawnAirports.current === airports) return;
+    drawnAirports.current = airports;
+    whenReady((map) => (map.getSource('airports') as GeoJSONSource | undefined)?.setData(airportsGeoJson(airports)));
+  }, [airports]);
+
+  const fitKey = fit?.flat().join();
+  const drawnFit = useRef(fitKey);
+  useEffect(() => {
+    if (!fit || drawnFit.current === fitKey) return;
+    drawnFit.current = fitKey;
+    whenReady((map) => map.fitBounds(fit, { padding: FIT_PADDING, animate: false }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+
   useEffect(
     () =>
       whenReady((map) => {
-        (map.getSource('routes') as GeoJSONSource | undefined)?.setData(overlay?.routes ?? EMPTY);
         (map.getSource('planes') as GeoJSONSource | undefined)?.setData(overlay?.planes ?? EMPTY);
         (map.getSource('other-routes') as GeoJSONSource | undefined)?.setData(overlay?.otherRoutes ?? EMPTY);
         if (overlay) map.setPaintProperty('planes', 'icon-color', overlay.color);
