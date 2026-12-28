@@ -7,7 +7,10 @@ import { planOf, seasonCode, seasonDates, seasonsOpen } from '../../engine/seaso
 import { acmiContractOf, isCargoKind } from '../../engine/charter';
 import { ON_TIME_MIN } from '../../data/delays';
 import { crewShortages } from '../../engine/crews';
-import { pairsOfAircraft, grounded } from '../../engine/schedule';
+import { getAircraftType } from '../../data/aircraft';
+import { WEEKLY_AVAILABLE_HOURS } from '../../engine/economics';
+import { RAMP_WEEKS, weeksFlown } from '../../engine/weekReview';
+import { aircraftHours, pairsOfAircraft, grounded } from '../../engine/schedule';
 import { pnlCosts, type Airline, type GameState, type RouteStats } from '../../engine/state';
 import { BUDGET } from '../../data/budget';
 import type { Department } from '../../data/managers';
@@ -114,7 +117,10 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // The business plan (2026-12-27): goals behind at the last monthly check; no plan after the first half year of accounts.
   const behind = behindGoals(airline).length;
   if (behind) add('caution', 'planBehind', { count: behind }, 'plan');
-  else if (!airline.strategy?.now && (game.finance[airline.id]?.history.length ?? 0) >= 26 && !crisis?.plan) add('info', airline.strategy?.past.some((p) => !p.ended?.dropped) ? 'planNext' : 'planNone', {}, 'plan');
+  else if (!airline.strategy?.now && ((game.finance[airline.id]?.history.length ?? 0) >= 26 || readyToGrow(game, airline)) && !crisis?.plan) add('info', airline.strategy?.past.some((p) => !p.ended?.dropped) ? 'planNext' : 'planNone', {}, 'plan');
+  // It works: a young airline without a head of fleet learns what comes next (2026-12-28: the game went quiet with
+  // three busy aircraft and the money unused).
+  if (readyToGrow(game, airline) && !headsOf(game, airline).fleet) add('info', 'grow', { count: fleetSummary(game, airline).active }, 'management', { dept: 'fleet' });
   // A head objected to a direction and waits for your word (2026-12-24).
   for (const [dept, o] of Object.entries(airline.mgmt?.objections ?? {})) if (o) add('info', 'objection', { dept, name: o.answer.name }, 'management', { dept });
   // The year's forecast, or a change finance wants, waits for the CEO (2026-12-24).
@@ -181,6 +187,20 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   return items.sort((a, b) => order[a.level] - order[b.level]);
 }
 
+/** Earning money over the last eight weeks of flying, every aircraft busy, and cash for a quarter year of costs. */
+export function readyToGrow(game: GameState, airline: Airline): boolean {
+  if (airline.crisis?.plan || airline.bankruptAt || weeksFlown(game, airline.id) < RAMP_WEEKS) return false;
+  const weeks = game.finance[airline.id]!.history.slice(-RAMP_WEEKS);
+  const costs = weeks.reduce((n, w) => n + pnlCosts(w.lines), 0);
+  if (weeks.reduce((n, w) => n + w.lines.revenue, 0) <= costs || airline.cash.amount < (costs / weeks.length) * 13) return false;
+  const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
+  // One on its way is growth already.
+  if (!fleet.length || fleet.some((a) => a.status !== 'active')) return false;
+  const used = fleet.reduce((n, a) => n + aircraftHours(game, a.id), 0);
+  const all = fleet.reduce((n, a) => n + WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category], 0);
+  return used >= all * 0.7;
+}
+
 /** Today's (else yesterday's) flights: how many, how punctual, delayed, cancelled; aircraft on the ground. */
 export function operationSummary(game: GameState, airline: Airline) {
   // Turn-based games (2026-12-19): the last seven days, since a week passes between looks.
@@ -239,7 +259,9 @@ export function fleetSummary(game: GameState, airline: Airline) {
   const stations = Object.values(airline.crew?.stations ?? {});
   return {
     active: active.length,
-    idle: active.filter((a) => !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare).length,
+    idle: active.filter((a) => !pairsOfAircraft(game, a.id).length && !acmiContractOf(game, a.id) && !a.spare && !a.plan?.destinations?.length).length,
+    // Here, with routes that open as soon as their crews are ready (2026-12-28: they were called idle).
+    waiting: active.filter((a) => !pairsOfAircraft(game, a.id).length && !!a.plan?.destinations?.length).length,
     arriving: fleet.filter((a) => a.status === 'delivering' && a.deliveryAt - game.time < 30 * DAY).length,
     ordered: fleet.filter((a) => a.status !== 'active' && !(a.status === 'delivering' && a.deliveryAt - game.time < 30 * DAY)).length,
     pilots: stations.reduce((n, s) => n + Object.values(s.pilots).reduce((m, p) => m + p.captains + p.firstOfficers, 0), 0),

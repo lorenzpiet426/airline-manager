@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { convert, money } from '../../engine/money';
 import type { Airline, Decision, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
-import { weekReview, type ReviewCause, type ReviewRoute } from '../../engine/weekReview';
+import { RAMP_WEEKS, weekReview, type ReviewCause, type ReviewRoute } from '../../engine/weekReview';
 import type { EngineWorld } from '../../engine/world';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
@@ -69,6 +69,7 @@ export function WeekReviewScreen() {
             onTime: review.onTime === null ? '–' : `${Math.round(review.onTime * 100)} %`,
           })}
         </p>
+        {review.young > 0 && <p className="small muted">{t('week.young', { count: review.young, weeks: RAMP_WEEKS })}</p>}
         {review.mix && (
           <div className="week__mix">
             <span className="field__label">
@@ -118,7 +119,7 @@ export function WeekReviewScreen() {
       })()}
 
       <Panel title={t('week.whyTitle')} code="WHY">
-        {review.causes.length === 0 ? <p className="muted">{t('week.whyNone')}</p> : <Causes causes={review.causes.slice(0, 6)} signed={signed} fmt={fmt} />}
+        {review.causes.length === 0 ? <p className="muted">{t('week.whyNone')}</p> : <Causes causes={review.causes.filter((c, i) => i < 2 || Math.abs(c.amount) >= Math.max(1000, review.revenue * 0.003)).slice(0, 6)} signed={signed} fmt={fmt} />}
       </Panel>
 
       <Panel title={t('week.lookTitle')} code="LOOK">

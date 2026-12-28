@@ -301,7 +301,7 @@ function ChoiceEditor({ game, airline, view, choice, j, paint, small, money, onP
       <SalePicture extra={part.extra as SaleExtra} mode={value as SaleMode} paint={paint} label={label} seat={j.seat} />
     );
   return (
-    <section className="choice">
+    <section className="picker">
       <h3 className="choice__title">{title}</h3>
       {choice.locked && <p className="small muted">{t('onboard.paidCatering')}</p>}
       <div className="choice__options" role="radiogroup" aria-label={title}>

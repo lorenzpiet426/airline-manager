@@ -89,7 +89,7 @@
     },
     "modeHint": {
       "realtime": "Time runs continuously. Pause any time; choose a speed from 1 game minute to 1 game day per second.",
-      "weekly": "Time stands still while you decide. “End week” simulates the next 7 days in one go.",
+      "weekly": "Time stands still while you decide. “End week” plays the days until Monday, and you can watch them pass on your map; “Play on” runs until something needs you. Best for getting started.",
       "realclock": "The game runs on the real clock: VIE–JFK takes about 9 real hours. The world keeps going while the app is closed; when you come back, the missed time is simulated and summed up for you."
     },
     "messagesTitle": "Ops messages",
@@ -117,7 +117,8 @@
     "realClockConfirm": "Switch to the real clock? Pause and speed buttons disappear, and the world keeps running while the app is closed. This can't be undone.",
     "hardcoreHint": "Switch this game to Hardcore realism (detailed charges, local currencies, fuel by airport, payload limits, corporate tax). This can't be undone.",
     "hardcoreSwitch": "Switch to Hardcore",
-    "hardcoreConfirm": "Switch this game to Hardcore realism for good?"
+    "hardcoreConfirm": "Switch this game to Hardcore realism for good?",
+    "timeModeHint": "Weekly turns: you decide, press \"End week\" and watch the week pass. Continuous: the clock runs at the speed you choose. You can change this at any time."
   },
   "more": {
     "title": "More"
@@ -388,7 +389,7 @@
     "occCover": "{{registration}} has a technical problem: {{by}} takes over its flights until it is repaired.",
     "layoutRefit": "{{registration}} gets its standard cabin “{{layout}}” ({{cabin}}) during its check: {{amount}}.",
     "noProfitableRouteThin": "Head of network: no route from here would earn enough with {{registration}}. The best, {{route}} {{frequency}}× a week, would earn only about {{earn}} a week before the aircraft's rent — too little to be worth it. It stays idle: lease or sell it, use bigger aircraft, or try another business model.",
-    "managementMeeting": "Management meeting: {{issues}} matters need attention, {{waiting}} proposals wait for you (Management).",
+    "managementMeeting": "Management meeting:",
     "headhuntDone": "Your headhunter found {{count}} candidates for head of {{deptName}}.",
     "conversionBooked": "{{registration}} ({{type}}) booked for conversion to a {{to}} at {{shop}}: {{amount}} paid; in the shop from {{start}} until {{until}}.",
     "conversionStarted": "{{registration}} has gone into the conversion shop at {{shop}} (back on {{until}}); its passenger flights have ended.",
@@ -505,9 +506,9 @@
     "outlookLowered": "Profit warning for {{year}}: now a result of {{range}}.",
     "replacementWaits": "{{registration}} is here to replace {{old}}, but its crews aren’t trained on this type yet: {{old}} keeps flying until about {{date}}.",
     "optionLapsed": "{{count}} purchase options for the {{type}} have lapsed: they weren’t firmed up in time.",
-    "crisisWarning_market": "Early warning: travellers on our routes are down {{drop}} % on normal times. The heads watch the figures every week and prepare a crisis plan in case it gets worse.",
-    "crisisWarning_fuel": "Early warning: fuel has become much dearer and the airline is losing money. The heads prepare a crisis plan.",
-    "crisisWarning_cash": "Early warning: the airline has been losing money for half a year and the cash is running low. The heads prepare a crisis plan.",
+    "crisisWarning_market": "Early warning: travellers on our routes are down {{drop}} % on normal times.",
+    "crisisWarning_fuel": "Early warning: fuel has become much dearer and the airline is losing money.",
+    "crisisWarning_cash": "Early warning: the airline has been losing money for half a year and the cash is running low.",
     "crisisStarted": "Crisis plan ({{level}}) decided: from {{date}}, {{cut}} fewer round trips a week and {{parked}} aircraft parked.",
     "crisisParked_one": "{{count}} aircraft is parked under the crisis plan.",
     "crisisParked_other": "{{count}} aircraft are parked under the crisis plan.",
@@ -574,7 +575,14 @@
     "growthExpired": "{{airport}}’s offer for a growth deal has run out.",
     "staffBonus": "Profit bonus for the {{group}} ({{union}}): {{share}} % of a year’s pay, {{amount}}.",
     "guaranteeBroken_one": "{{union}} ({{group}}): you promised to keep {{count}} aircraft and have {{now}}. The union ends the agreement early and opens new talks.",
-    "guaranteeBroken_other": "{{union}} ({{group}}): you promised to keep {{count}} aircraft and have {{now}}. The union ends the agreement early and opens new talks."
+    "guaranteeBroken_other": "{{union}} ({{group}}): you promised to keep {{count}} aircraft and have {{now}}. The union ends the agreement early and opens new talks.",
+    "crisisHeadsMarket": "The heads watch the figures every week and prepare a crisis plan in case it gets worse.",
+    "crisisHeads": "The heads prepare a crisis plan.",
+    "crisisNoHeads": "Without heads of department nobody prepares a plan: cut weak flights yourself, or hire a head.",
+    "meetingIssues_one": "{{count}} matter needs attention",
+    "meetingIssues_other": "{{count}} matters need attention",
+    "meetingWaiting_one": "{{count}} proposal waits for you",
+    "meetingWaiting_other": "{{count}} proposals wait for you"
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -672,7 +680,8 @@
     "typeOwn": "Your own airline",
     "typeStartupHint": "Start from nothing: pick your home airport on the map, then name, colours, money and business model – today or in any year since 1970.",
     "typeTakeover": "Run a real airline",
-    "typeGoals": "Goal scenarios"
+    "typeGoals": "Goal scenarios",
+    "modeLater": "You can switch between weekly turns and continuous time later in Settings."
   },
   "hubPick": {
     "ring": {
@@ -1256,7 +1265,16 @@
     "nearbyTitle": "From the same cities' other airports",
     "nearbyWeight": "counts {{percent}} %",
     "atClassFares": "(at the class fares; real flights sell through your fare buckets, see Fares)",
-    "normally": "(normally {{count}})"
+    "normally": "(normally {{count}})",
+    "roomFor_one": "time for {{count}} round trip a week here",
+    "roomFor_other": "time for {{count}} round trips a week here",
+    "flyRoom": "Fly {{count}}× a week",
+    "useOther": "Use {{registration}} (time for {{count}}×)",
+    "getAircraft": "Get another aircraft",
+    "headWeek": "a week, {{lf}} % full, before the aircraft and its crews",
+    "headLoss": "Every flight would lose money: try a lower or higher fare, fewer flights or another destination.",
+    "headThin": "Worth it only to fill free hours: {{registration}} and its crews are paid anyway, but this route alone doesn’t earn their share.",
+    "headGood": "Earns more than its share of what {{registration}} and its crews cost."
   },
   "finance": {
     "title": "Finance",
@@ -2353,7 +2371,8 @@
     "noHeadOf": {
       "flightops": "No head: crew planners do the basic plan, nobody looks for better ways.",
       "safety": "No head: an outside consultant does the legal minimum. The safety level sinks, and audits find more."
-    }
+    },
+    "allFigures": "All figures"
   },
   "board": {
     "title": "Departures today",
@@ -3017,7 +3036,6 @@
       "arriving_other": "{{count}} aircraft arrive within 3 weeks without routes yet.",
       "routesLosing_one": "{{count}} route has lost money for {{weeks}} weeks in a row.",
       "routesLosing_other": "{{count}} routes have lost money for {{weeks}} weeks in a row.",
-      "charterRequests": "{{count}} charter requests are decided within a week.",
       "cargoRequests": "{{count}} cargo requests (freighters or crews for integrators) are decided within a week.",
       "weatherToday": "{{kind}} at {{airport}} today: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
       "weatherTomorrow": "{{kind}} expected at {{airport}} tomorrow: expect delays. See the forecast (tab \"Today\", or \"This week\" in turn-based games).",
@@ -3068,7 +3086,11 @@
       "dealOffers": "{{makers}}: offers for your aircraft order. Negotiate or sign within {{count}} days.",
       "dealFinal": "{{makers}}: final offers for your aircraft order. Sign one within {{count}} days.",
       "growthOffer": "{{airport}}: an offer for a growth deal. Negotiate or sign within {{count}} days.",
-      "headsBehind": "{{count}} managers are far behind their goals for the year: {{names}}."
+      "headsBehind": "{{count}} managers are far behind their goals for the year: {{names}}.",
+      "charterRequests_one": "{{count}} charter request is decided within a week.",
+      "charterRequests_other": "{{count}} charter requests are decided within a week.",
+      "grow_one": "Your {{count}} aircraft is busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft.",
+      "grow_other": "Your {{count}} aircraft are busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -3120,7 +3142,9 @@
     "opsTitleWeek": "Operation, last 7 days",
     "flightsWeek": "Flights planned",
     "onTimeWeek": "On time (7 days)",
-    "opsNoteWeek": "Delays, cancellations and what is coming next week: tab \"This week\" below."
+    "opsNoteWeek": "Delays, cancellations and what is coming next week: tab \"This week\" below.",
+    "waitingCrews_one": "{{count}} waiting for its crews",
+    "waitingCrews_other": "{{count}} waiting for crews"
   },
   "business": {
     "title": "Business model",
@@ -6347,7 +6371,7 @@
       },
       "arrive": {
         "title": "Let time run until the aircraft arrives",
-        "text": "Press 'Play on' (turn-based: it stops when the aircraft arrives) or start the clock. The route starts flying when the aircraft and its crews are there.",
+        "text": "Press 'Play on' at the top: time runs until the first aircraft arrives. This is on its way:",
         "why": "A new route needs about 8 weeks to reach its full number of passengers."
       },
       "week": {
@@ -6362,7 +6386,7 @@
       },
       "heads": {
         "title": "Hire your first managers",
-        "text": "Under Management each department can get a head. They watch routes, fares, crews and aircraft and bring you proposals. For a small airline two are enough: network planning and revenue; one person can run several neighbouring departments.",
+        "text": "Heads of department watch one area each and bring you proposals. For a small airline two are enough to begin with: network planning and revenue management. Tap a department, choose a candidate and hire.",
         "why": "Prefer to decide everything yourself? Then skip this and hide the guide: heads cost a salary, and nothing stops working without them."
       }
     },
@@ -6390,6 +6414,25 @@
         "ok": "Cash is fine",
         "hint": "Borrow before the cash runs out, cut losing routes, or sell an aircraft."
       }
+    },
+    "way": "Your first steps",
+    "short": {
+      "plans": "Founders’ plans",
+      "aircraft": "Aircraft",
+      "crews": "Crews",
+      "route": "First route",
+      "arrive": "Aircraft arrives",
+      "week": "First week",
+      "result": "First result",
+      "heads": "Managers"
+    },
+    "coming": {
+      "plane": "{{type}} {{registration}} arrives",
+      "planeRoutes": "{{type}} {{registration}} arrives and flies to {{routes}}",
+      "pilots_one": "{{count}} pilot ready to fly",
+      "pilots_other": "{{count}} pilots ready to fly",
+      "cabin_one": "{{count}} cabin crew member ready",
+      "cabin_other": "{{count}} cabin crew ready"
     }
   },
   "weather": {
@@ -6608,7 +6651,7 @@
     "noGame": "No game running.",
     "none": "The first week isn't over yet: the review appears after the first Monday.",
     "dateline": "{{airline}} · week of {{from}} – {{to}}",
-    "headFirst": "First full week: result {{result}}",
+    "headFirst": "First week with passengers: result {{result}}",
     "headBetter": "Better week: result {{result}} ({{change}} on the week before)",
     "headWorse": "Weaker week: result {{result}} ({{change}} on the week before)",
     "headSame": "A week like the last: result {{result}} ({{change}})",
@@ -6673,7 +6716,9 @@
     "settingLabel": "Week in review",
     "settingHint": "Opens after each week in turn-based games; in other games a note at the top offers it.",
     "turnOn": "Show the week in review",
-    "turnOff": "Don't show the week in review"
+    "turnOff": "Don't show the week in review",
+    "young_one": "{{count}} route is still filling up: a new route needs about {{weeks}} weeks to reach its full number of passengers, so empty seats and losses are normal there.",
+    "young_other": "{{count}} routes are still filling up: a new route needs about {{weeks}} weeks to reach its full number of passengers, so empty seats and losses are normal there."
   },
   "grounding": {
     "engines": "Engines",
@@ -6841,14 +6886,16 @@
       "board_other": "The board has reviewed you or set new targets.",
       "union_one": "A union waits for your answer.",
       "union_other": "Unions wait for your answer.",
-      "fleet_one": "{{count}} fleet event: an aircraft arrived, a lease ends within 2 months or a plan didn't work.",
-      "fleet_other": "{{count}} fleet events: aircraft arrived, leases end within 2 months or plans didn't work.",
+      "fleet_one": "News from your fleet:",
+      "fleet_other": "News from your fleet:",
       "deadline_one": "{{count}} charter or cargo request is decided within 3 days and has no bid yet.",
       "deadline_other": "{{count}} charter or cargo requests are decided within 3 days and have no bid yet.",
       "meeting_one": "The monthly management meeting was held.",
       "meeting_other": "The monthly management meeting was held.",
       "report_one": "A quarterly report is ready.",
-      "report_other": "Quarterly reports are ready."
+      "report_other": "Quarterly reports are ready.",
+      "lease_one": "A lease ends within 2 months.",
+      "lease_other": "{{count}} leases end within 2 months."
     },
     "settingLabel": "\"Play on\" stops for",
     "settingHint": "The Play on button runs the game day by day and stops on the first day one of these happens. Proposals stop it only for departments set to wait for your OK.",
@@ -6864,7 +6911,9 @@
     },
     "weeksLabel": "At most",
     "weeks_one": "{{count}} week",
-    "weeks_other": "{{count}} weeks"
+    "weeks_other": "{{count}} weeks",
+    "messages": "All messages of this time",
+    "arrived": "{{registration}} has joined your fleet: {{type}}"
   },
   "sales": {
     "title": "Paid extras on board",
@@ -6952,7 +7001,26 @@
       "interest": "Interest and hedging",
       "crewShare": "Crew costs (share of revenue)"
     },
-    "noHeadSafety": "no head: only the legal minimum"
+    "noHeadSafety": "no head: only the legal minimum",
+    "short": {
+      "network": "Decides where and when you fly: finds new routes, improves the timetable, closes what loses money.",
+      "revenue": "Sets ticket prices and how many seats are sold cheaply, route by route.",
+      "charter": "Sells flying to tour operators and other airlines.",
+      "cargo": "Sells the space for freight under the passengers.",
+      "fleet": "Finds aircraft to lease, buy or replace, and gives back what you don’t need.",
+      "product": "Looks after seats, meals, Wi-Fi and your reputation on board.",
+      "maintenance": "Keeps the aircraft healthy and plans their checks.",
+      "operations": "Runs the day: swaps aircraft when something breaks or is late.",
+      "flightops": "Chief pilot: plans the crews so that no flight is cancelled for lack of them.",
+      "hr": "Recruits people and negotiates wages with the unions.",
+      "finance": "Watches the cash, borrows when it is cheap, protects you against fuel prices.",
+      "safety": "Prevents damage and accidents and passes the authority’s audits."
+    },
+    "inDetail": "In detail",
+    "startHere": "Good first hire",
+    "candidates_one": "{{count}} candidate: hire",
+    "candidates_other": "{{count}} candidates: hire",
+    "gridFirst": "You have no heads of department yet, so you decide everything yourself. Each head watches one area and brings you proposals; you keep the last word on big things. A salary is about €100,000–300,000 a year."
   },
   "charts": {
     "whereMoney": "Where the money went",
@@ -8182,7 +8250,9 @@
     "operations": "operations",
     "fleet": "fleet and checks",
     "crews": "crews",
-    "office": "office"
+    "office": "office",
+    "quietWeek": "Week of {{date}}: only routine",
+    "quietWeeks": "{{from}} – {{to}}: only routine"
   },
   "tasks": {
     "title": "Regular work",
@@ -9423,7 +9493,7 @@
     "replay": "Yesterday’s flights",
     "pause": "Pause the replay",
     "play": "Play the replay",
-    "points": "{{value}} points",
+    "points": "{{value}} pts",
     "cashWeeks_one": "{{count}} week of costs",
     "cashWeeks_other": "{{count}} weeks of costs",
     "cancelled_one": "{{count}} cancelled",
@@ -9438,7 +9508,8 @@
     "aircraft": "Aircraft in service",
     "board": "Board confidence",
     "meeting": "Meeting {{date}}",
-    "playOn": "Play on ▸▸"
+    "playOn": "Play on ▸▸",
+    "cashYears": "more than 2 years of costs"
   },
   "tabs": {
     "finance": {
@@ -9503,5 +9574,30 @@
     "cancelled_other": "{{count}} cancelled, mostly: {{reason}}.",
     "settingLabel": "Watch the week pass",
     "settingHint": "After \"End week\" the seven days run by on your map with your flights, your cash and each day's news. You can always skip it."
+  },
+  "startup": {
+    "row_one": "Your founding team has a start-up plan: which aircraft, which routes, what it should earn.",
+    "row_other": "Your founding team has {{count}} start-up plans to choose from: which aircraft, which routes, what they should earn.",
+    "intro_one": "Your founding team worked out this plan. Choose it, and the aircraft, crews and routes are arranged for you.",
+    "intro_other": "Your founding team worked out {{count}} plans. Choose one, and the aircraft, crews and routes are arranged for you.",
+    "perWeek": "a week once it runs well, after flying costs, crews and aircraft (founders’ estimate)",
+    "aircraft": "Aircraft",
+    "lease": "{{count}} × {{type}}, leased",
+    "buy": "{{count}} × {{type}}, bought used",
+    "cash": "Money",
+    "cashNow": "{{now}} now, {{left}} left",
+    "first": "First aircraft",
+    "routes_one": "{{count}} route",
+    "routes_other": "{{count}} routes",
+    "weekly": "{{count}}× a week",
+    "fareBelow": "Tickets {{pct}} % cheaper than the average on each route, to win passengers from the airlines already there.",
+    "fareMarket": "Tickets at the average price of each route.",
+    "fareMixed": "Tickets up to {{pct}} % cheaper than the average on each route.",
+    "hint": {
+      "focus": "A few big routes flown often, so rivals find it hard to push you out.",
+      "spread": "Many destinations a few times a week, to find the ones that work."
+    },
+    "summer": "summer",
+    "winter": "winter"
   }
 }

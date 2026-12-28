@@ -22,6 +22,8 @@ export interface ReviewCause {
   params: Record<string, number>;
 }
 
+/** A new route needs this long to reach its full number of passengers (`rampUp`). */
+export const RAMP_WEEKS = 8;
 export type RouteSignal = 'losing' | 'full' | 'empty' | 'late' | 'businessLost';
 
 export interface ReviewRoute {
@@ -51,6 +53,8 @@ export interface WeekReview {
   mix?: TravellerMix;
   prevMix?: TravellerMix;
   routes: ReviewRoute[];
+  /** Routes that are still filling up (2026-12-28): half-empty flights are normal there, so they aren't in `routes` for it. */
+  young: number;
   /** Decisions taken that week, and earlier ones whose real effect became known that week. */
   decided: Decision[];
   revealed: Decision[];
@@ -123,6 +127,8 @@ export function causesBetween(w: PnlWeek, p: PnlWeek, priceW: number | null, pri
   return causes.filter((c) => Math.abs(c.amount) >= 1).sort((x, y) => Math.abs(y.amount) - Math.abs(x.amount));
 }
 
+export const isYoung = (openedAt: SimTime, weekStart: SimTime): boolean => weekStart - openedAt < RAMP_WEEKS * WEEK;
+
 /** Routes worth a look in a week: losing money before crews and leases, nearly full, half empty, often late. */
 export function weekRoutes(state: GameState, airlineId: string, w: PnlWeek, prev?: PnlWeek | null): ReviewRoute[] {
   const out: ReviewRoute[] = [];
@@ -131,6 +137,9 @@ export function weekRoutes(state: GameState, airlineId: string, w: PnlWeek, prev
     if (!route || route.airlineId !== airlineId || route.charter || r.flights <= 0) continue;
     const result = r.revenue - r.directCosts;
     const lf = r.seats > 0 ? r.pax / r.seats : 0;
+    // Still filling up: losses and empty seats say nothing yet.
+    const young = isYoung(route.openedAt, w.start);
+    if (young && (result < 0 || lf < 0.55)) continue;
     if (result < 0) out.push({ routeId, signal: 'losing', weight: -result, params: { result: Math.round(result), lf: Math.round(lf * 100) } });
     else if (lf >= 0.92) out.push({ routeId, signal: 'full', weight: r.revenue * 0.06, params: { lf: Math.round(lf * 100), result: Math.round(result) } });
     else if (lf > 0 && lf < 0.55) out.push({ routeId, signal: 'empty', weight: r.revenue * 0.12, params: { lf: Math.round(lf * 100), result: Math.round(result) } });
@@ -170,7 +179,8 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
   if (!history.length) return null;
   const i = index === undefined ? history.length - 1 : Math.max(0, Math.min(history.length - 1, index));
   const w = history[i]!;
-  const p = i > 0 ? history[i - 1]! : null;
+  // A week without any flight is nothing to compare with: the first week with passengers is a first week.
+  const p = i > 0 && Object.values(history[i - 1]!.routes).some((r) => r.seats > 0) ? history[i - 1]! : null;
   const end = w.start + WEEK;
   const group = new Set(groupIds(state, airlineId));
   const own = new Set([airlineId]);
@@ -194,6 +204,7 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
     mix: periodMix(w),
     prevMix: p ? periodMix(p) : undefined,
     routes: weekRoutes(state, airlineId, w, p).slice(0, 5),
+    young: Object.keys(w.routes).filter((id) => state.routes[id] && !state.routes[id]!.charter && isYoung(state.routes[id]!.openedAt, w.start)).length,
     decided: decisions.filter((d) => inWeek(d.decidedAt)).slice(-6),
     revealed: decisions.filter((d) => inWeek(d.revealAt) && d.actualUsd !== null && d.forecastUsd !== null).slice(-6),
     rivals: messages.filter((m) => RIVAL_KINDS.has(m.kind) && m.airlineId !== null && own.has(m.airlineId)).slice(-6),
@@ -201,9 +212,16 @@ export function weekReview(state: GameState, airlineId: string, index?: number):
   };
 }
 
-/** Has the airline flown yet? Before its first flight the weekly result is only start-up costs (2026-12-25). */
+/** Has the airline flown in a finished week? Before that the weekly result is only start-up costs (2026-12-25). */
 export function hasFlown(state: GameState, airlineId: string): boolean {
   const f = state.finance[airlineId];
   const flew = (w: { routes: Record<string, { seats: number }> }) => Object.values(w.routes).some((r) => r.seats > 0);
-  return !!f && (f.history.some(flew) || flew(f.week));
+  return !!f && f.history.some(flew);
+}
+
+/** Weeks of accounts since the first week with passengers (0 before it). */
+export function weeksFlown(state: GameState, airlineId: string): number {
+  const h = state.finance[airlineId]?.history ?? [];
+  const first = h.findIndex((w) => Object.values(w.routes).some((r) => r.seats > 0));
+  return first < 0 ? 0 : h.length - first;
 }

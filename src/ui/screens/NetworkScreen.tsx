@@ -346,7 +346,15 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     return [...fleet].sort((x, y) => free(y) - free(x))[0]?.id ?? '';
   });
   const [frequency, setFrequency] = useState(route?.frequency ?? 7);
-  const [fareFactor, setFareFactor] = useState(route?.fareFactor ?? 1);
+  /** The player chose the number of flights: no more adjusting it to the aircraft's free time. */
+  const [chosen, setChosen] = useState(!!route);
+  // A new route starts at the fare level you usually charge (2026-12-28: a low-cost airline's forecasts at the average
+  // fare looked far worse than its own routes).
+  const [fareFactor, setFareFactor] = useState(() => {
+    if (route) return route.fareFactor;
+    const own = Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => r.fareFactor).sort((a, b) => a - b);
+    return own.length ? Math.round(own[own.length >> 1]! * 20) / 20 : 1;
+  });
   const [classFares, setClassFares] = useState<ClassFares>(route?.classFares ?? DEFAULT_CLASS_FARES);
   const [specs, setSpecs] = useState<FlightSpec[]>(() =>
     route ? pairsOfRoute(game, route.id).map((p) => ({ id: p.id, aircraftId: p.aircraftId, dep: p.dep, days: p.days, groundMin: p.groundMin })) : [],
@@ -375,6 +383,18 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
     setClassFares((f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, clamp(v)])) as ClassFares);
   }, [fares]);
   const aircraft = game.aircraft[aircraftId];
+  /** Round trips a week to this destination an aircraft still has time for. */
+  const roomFor = (a: (typeof fleet)[number]): number => {
+    if (!hub || !dest) return 0;
+    const type = getAircraftType(a.typeId);
+    return Math.max(0, Math.min(MAX_FREQUENCY, Math.floor((WEEKLY_AVAILABLE_HOURS[type.category] - aircraftHours(game, a.id, route?.id, season ?? undefined)) / roundTripHours(type, distanceKm(hub, dest)))));
+  };
+  const room = aircraft && !detailed ? roomFor(aircraft) : 0;
+  // As many flights as fit, at most daily, until you choose the number yourself (2026-12-28: the planner began with
+  // seven a week even if the aircraft had time for five, and showed an error instead of a forecast).
+  useEffect(() => {
+    if (!chosen && !detailed && dest) setFrequency(Math.max(1, Math.min(7, room)));
+  }, [chosen, detailed, dest, room]);
   const draft = useMemo(() => {
     if (!hub || !dest) return null;
     const base: Route = { ...(route ?? draftRoute(airline.id, hub, dest)) };
@@ -485,6 +505,8 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
         0,
       ),
       registrations: used.map((a) => a.registration).join(', '),
+      /** The part of its aircraft's flying week the route takes. */
+      share: Math.min(1, pairs.reduce((n, p) => n + roundTripHours(getAircraftType(sim.aircraft[p.aircraftId]!.typeId), distanceKm(hub, dest)) * dayCount(p.days), 0) / Math.max(1, used.reduce((n, a) => n + WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category], 0))),
       roundTrip: type ? roundTripHours(type, distanceKm(hub, dest)) : 1,
       available: type && aircraft ? WEEKLY_AVAILABLE_HOURS[type.category] - aircraftHours(game, aircraft.id, route?.id, season ?? undefined) : 0,
     };
@@ -618,6 +640,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                   onPick={(x) => {
                     pickDestination(x.airport.id);
                     if (!x.plan) return;
+                    setChosen(true);
                     setFrequency(x.plan.frequency);
                     setFareFactor(x.plan.fare);
                     setSeason(x.plan.season ? { kind: x.plan.season } : null);
@@ -644,7 +667,8 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
                       {a.registration} · {type.name}
                     </span>
                     <span className="muted small">
-                      {t('network.hoursUsed', { used: Math.round(used), max: WEEKLY_AVAILABLE_HOURS[type.category] })} ·{' '}
+                      {t('network.hoursUsed', { used: Math.round(used), max: WEEKLY_AVAILABLE_HOURS[type.category] })}
+                      {dest && ` (${t('network.roomFor', { count: roomFor(a) })})`} ·{' '}
                       {t('network.rangeKm', { km: formatNumber(language, type.rangeKm) })}
                       {a.status === 'delivering' && ` · ${t('network.waitingDelivery')}`}
                     </span>
@@ -660,11 +684,11 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
             <div className="field">
               <span className="field__label">{t('network.frequency')}</span>
               <div className="stepper">
-                <button type="button" className="button" aria-label="−" onClick={() => setFrequency((f) => Math.max(1, f - 1))}>
+                <button type="button" className="button" aria-label="−" onClick={() => (setChosen(true), setFrequency((f) => Math.max(1, f - 1)))}>
                   −
                 </button>
                 <span className="stepper__value mono">{t('network.perWeek', { count: frequency })}</span>
-                <button type="button" className="button" aria-label="+" onClick={() => setFrequency((f) => Math.min(MAX_FREQUENCY, f + 1))}>
+                <button type="button" className="button" aria-label="+" onClick={() => (setChosen(true), setFrequency((f) => Math.min(MAX_FREQUENCY, f + 1)))}>
                   +
                 </button>
               </div>
@@ -702,6 +726,23 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
         {engineWorld && hub && dest && !route && <IncentivesNote game={game} world={engineWorld} airline={airline} from={hub} to={dest} />}
         {hub && dest && <TaxesNote game={game} from={hub} to={dest} fareUsd={forecast ? classMarketFare('Y') : 0} />}
         {shown && !RIGHTS_SHOWN.has(shown) && <p className="notice notice--error">{t(`errors.${shown}`)}</p>}
+        {shown === 'aircraftBusy' && !detailed && (
+          <div className="row-actions">
+            {room > 0 && (
+              <button type="button" className="button button--small button--primary" onClick={() => (setChosen(true), setFrequency(room))}>
+                {t('network.flyRoom', { count: room })}
+              </button>
+            )}
+            {fleet.filter((a) => a.id !== aircraftId && roomFor(a) > room).slice(0, 2).map((a) => (
+              <button key={a.id} type="button" className="button button--small" onClick={() => setAircraftId(a.id)}>
+                {t('network.useOther', { registration: a.registration, count: roomFor(a) })}
+              </button>
+            ))}
+            <a className="button button--small" href={hrefFor('acquire')}>
+              {t('network.getAircraft')}
+            </a>
+          </div>
+        )}
         {shown === 'nightQuota' && nightOver && (
           <p className="notice notice--error">
             {t(Number.isFinite(nightOver.allowedQc) ? 'noise.quotaNoteQc' : 'noise.quotaNote', {
@@ -756,6 +797,20 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
 
       {forecast && w && (
         <Panel title={t('network.forecast')} code={t('network.perWeekShort')}>
+          {/* The answer first (2026-12-28): it stood below twenty lines of market data. */}
+          {(() => {
+            const result = w.revenue - Object.values(w.costs).reduce((n, c) => n + c, 0);
+            return (
+              <div className="forecast-head">
+                <strong className={`mono startup__result ${result >= 0 ? 'text--normal' : 'text--warning'}`}>
+                  {result >= 0 ? '+' : '−'}
+                  {fmt(Math.abs(result))}
+                </strong>{' '}
+                <span className="small muted">{t('network.headWeek', { lf: formatNumber(language, w.seats > 0 ? (w.pax / w.seats) * 100 : 0) })}</span>
+                <p className="small">{t(result < 0 ? 'network.headLoss' : result < forecast.aircraftWeekUsd * forecast.share ? 'network.headThin' : 'network.headGood', { registration: forecast.registrations })}</p>
+              </div>
+            );
+          })()}
           {engineWorld && <SeatMarketBar m={forecast.seats} world={engineWorld} />}
           <dl className="facts">
             <dt>{t('network.market')}</dt>

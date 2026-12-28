@@ -46,7 +46,7 @@ export function firstSteps(game: GameState, airline: Airline, seen: Seen): First
     { id: 'week', route: 'ops', target: 'time', done: flown !== null },
     { id: 'result', route: 'finance', target: 'pnl', done: flown !== null && (seen.finance ?? -Infinity) >= flown + WEEK },
     // Without heads of department nobody proposes anything (2026-12-25: the guide ended before saying so).
-    { id: 'heads', route: 'management', done: Object.values(airline.mgmt?.heads ?? {}).some(Boolean) },
+    { id: 'heads', route: 'management', query: { tab: 'departments' }, target: 'departments', done: Object.values(airline.mgmt?.heads ?? {}).some(Boolean) },
   ];
 }
 

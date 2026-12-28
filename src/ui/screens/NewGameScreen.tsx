@@ -91,7 +91,7 @@ export function NewGameScreen() {
   const [capitalEur, setCapitalEur] = useState<number>(CAPITAL_OPTIONS_EUR[1]);
   // Business model (Phase 11.2): how the new airline is run.
   const [model, setModel] = useState<ModelId>('network');
-  const [timeMode, setTimeMode] = useState<TimeMode>(careerGame?.options.timeMode ?? 'realtime');
+  const [timeMode, setTimeMode] = useState<TimeMode>(careerGame?.options.timeMode ?? 'weekly');
   const [schedulingChoice, setScheduling] = useState<Scheduling>('simple');
   // A taken-over airline flies several aircraft per route: its timetable is Detailed from the start.
   const scheduling: Scheduling = takeover ? 'detailed' : schedulingChoice;
@@ -527,14 +527,15 @@ export function NewGameScreen() {
           label={t('newGame.timeMode')}
           value={mode}
           options={[
-            { value: 'realtime', label: t('ops.mode.realtime') },
+            // Weekly turns first since 2026-12-28: watching the week, its review and "Play on" belong to them.
             { value: 'weekly', label: t('ops.mode.weekly') },
+            { value: 'realtime', label: t('ops.mode.realtime') },
             // The real clock means "today": not for games in the past.
             ...(historical ? [] : [{ value: 'realclock' as const, label: t('ops.mode.realclock') }]),
           ]}
           onChange={setTimeMode}
         />
-        <p className="muted small">{t(`ops.modeHint.${mode}`)}</p>
+        <p className="muted small">{t(`ops.modeHint.${mode}`)}{mode !== 'realclock' && ` ${t('newGame.modeLater')}`}</p>
         <span className="field__label">{t('newGame.scheduling')}</span>
         {takeover ? (
           <p className="small">{t('newGame.takeoverScheduling')}</p>

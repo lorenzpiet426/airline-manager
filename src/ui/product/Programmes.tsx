@@ -378,7 +378,7 @@ function SeatChoice({ game, airline, typeId, section, paint, onPick }: { game: G
     );
   };
   return (
-    <section className="choice">
+    <section className="picker">
       <h4 className="choice__title">{t('cabinProg.finishClass', { cls: t(`cabin.class.${section.cls}`), seat: t(`cabin.productName.${section.product}`) })}</h4>
       <div className="choice__options" role="radiogroup" aria-label={t(`cabin.class.${section.cls}`)}>
         {card(undefined)}

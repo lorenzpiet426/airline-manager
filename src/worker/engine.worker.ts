@@ -31,7 +31,7 @@ import { createGame, migrate, type NewGameOptions } from '../engine/game';
 import { ensureFlights } from '../engine/schedule';
 import { decodeSave, encodeSave, summarize, type SaveSummary } from '../persistence/saveFile';
 import type { GameState } from '../engine/state';
-import { fromDate, MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from '../engine/time';
+import { fromDate, MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime, nextMonday } from '../engine/time';
 import { awaySummary, markAway } from '../engine/away';
 import { dataFile } from '../data/dataFile';
 import airportsUrl from '../data/generated/airports.json?url';
@@ -284,14 +284,14 @@ const api = {
 
   setSpeed,
 
-  /** Turn-based mode: simulate the next 7 days. With `watchId` (an airline), day by day, telling the screen about each one (2026-12-28). */
+  /** Turn-based mode: play to the end of the week (Monday, when the accounts close and the team meets; until 2026-12-28 always seven days, so after "Play on" weeks ended on a Sunday and the review was a week old). With `watchId` (an airline), day by day, telling the screen about each one (2026-12-28). */
   async endWeek(watchId?: string, onDay?: (day: WatchDay) => void): Promise<EngineSnapshot> {
     const s = state;
     if (busy || s?.options.timeMode !== 'weekly') return emit();
     busy = true;
     try {
       const w = await loadWorld();
-      const target = s.time + 7 * MINUTES_PER_DAY;
+      const target = nextMonday(s.time);
       if (!watchId) advance(s, w, target);
       while (watchId && s.time < target && state === s && !s.dismissed) {
         const mark = markWatch(s, watchId);

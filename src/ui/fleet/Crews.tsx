@@ -94,9 +94,6 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
         <p className="muted small">{auto ? t('crew.autoOn') : t('crew.autoOff')}</p>
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
-      <DutyPanel game={game} world={world} airline={airline} familyName={familyName} />
-      <SeasonalCrewPanel game={game} world={world} airline={airline} />
-      <UnionsPanel game={game} world={world} airline={airline} />
       {stationsOf(airline).map((station) => (
         <StationPanel
           key={station}
@@ -110,6 +107,9 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
           run={run}
         />
       ))}
+      <UnionsPanel game={game} world={world} airline={airline} />
+      {Object.values(game.flights).some((p) => p.airlineId === airline.id) && <DutyPanel game={game} world={world} airline={airline} familyName={familyName} />}
+      <SeasonalCrewPanel game={game} world={world} airline={airline} />
     </>
   );
 }

@@ -3593,3 +3593,10 @@ Games drift apart after the first different decision, so differences of a few po
 
 Found and fixed: Austrian's Vienna deal, signed after two winter months, took winter as normal and paid € 12–13 m a year for an ordinary summer. With a year of traffic as the condition (second round: Dublin, Barcelona,
 Singapore, New York, Sydney) promises of 15 % a year were kept in full, in part or not at all in about equal numbers.
+
+## Aircraft market and sanctions (2026-12-28, modelled rule)
+
+Lessors and traders offer no Russian-built airliners of today (Superjet, MC-21, Tu-204, Il-96) to airlines outside Russia
+and its neighbours from 2022 on (EU, US and UK sanctions after February 2022), and no COMAC C909/C919 or Xian MA60 outside
+mainland China. The hub's ICAO code decides. The few real operators of these types elsewhere (for example the C909 at
+TransNusa and in Laos and Vietnam) are left out as a simplification.

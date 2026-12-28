@@ -225,7 +225,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'quarterReport':
         return (p.move === undefined ? '' : `${t('report.priceMove', { move: `${Number(p.move) >= 0 ? '+' : '−'}${formatNumber(language, Math.abs(Number(p.move)) * 100, 1)} %` })} `) + t(Number(p.quarter) === 4 ? 'msg.annualReport' : 'msg.quarterReport', { period: t('report.quarter', { quarter: p.quarter, year: p.year }), result: formatMoney(language, { amount: Number(p.result), currency: String(p.currency) }) });
       case 'managementMeeting':
-        return t('msg.managementMeeting', { issues: Number(p.issues), waiting: Number(p.waiting) });
+        return `${t('msg.managementMeeting')} ${t('msg.meetingIssues', { count: Number(p.issues) })}, ${t('msg.meetingWaiting', { count: Number(p.waiting) })}.`;
       case 'cabinRefurbished':
         return t('msg.cabinRefurbished', { ...p, amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) });
       case 'brandFalling': {
@@ -464,7 +464,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'optionFirmed':
         return t('msg.optionFirmed', { type: p.type, date: date(p.date) });
       case 'crisisWarning':
-        return t(`msg.crisisWarning_${p.cause}`, p);
+        return `${t(`msg.crisisWarning_${p.cause}`, p)} ${t(p.heads === 0 ? 'msg.crisisNoHeads' : p.cause === 'market' ? 'msg.crisisHeadsMarket' : 'msg.crisisHeads')}`;
       case 'crisisStarted':
         return t('msg.crisisStarted', { ...p, level: t(`crisis.levelShort.${p.level}`), date: date(p.date) });
       case 'crisisParked':
@@ -634,10 +634,29 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
   // By week, newest first: what matters one by one, then the week's routine reports in a line that opens.
   const oldest = single.length > limit ? shown.at(-1)!.at : -Infinity;
   const weeks = new Map<number, GameMessage[]>();
+  /** Weeks without anything but routine become one line (2026-12-28). */
+  let quiet = false;
+  const lastWeek = messages.length ? mondayOf(messages.at(-1)!.at) : 0;
+  const keyOf = (m: GameMessage) => mondayOf(m.at);
+  const busy = new Set(messages.filter((m) => !routineGroup(m)).map(keyOf));
   for (const m of messages) if (m.at >= oldest) (weeks.get(mondayOf(m.at)) ?? weeks.set(mondayOf(m.at), []).get(mondayOf(m.at))!).push(m);
   return (
     <ol className="msglog msglog--grouped">
       {[...weeks].sort((a, b) => b[0] - a[0]).map(([start, list]) => {
+        const calm = !busy.has(start) && start !== lastWeek;
+        if (calm && quiet) return null;
+        quiet = calm;
+        if (calm) {
+          // This week and the quiet ones right before it.
+          let from = start;
+          while (weeks.has(from - 7 * DAY) && !busy.has(from - 7 * DAY)) from -= 7 * DAY;
+          const count = (start - from) / (7 * DAY) + 1;
+          return (
+            <li key={start} className="msglog__week small muted">
+              {count > 1 ? t('msgGroup.quietWeeks', { from: formatGameDate(language, toDate(from), false), to: formatGameDate(language, toDate(start + 6 * DAY), false) }) : t('msgGroup.quietWeek', { date: formatGameDate(language, toDate(start), false) })}
+            </li>
+          );
+        }
         const routine = list.filter((m) => routineGroup(m)).reverse();
         const groups = new Map<RoutineGroup, number>();
         for (const m of routine) groups.set(routineGroup(m)!, (groups.get(routineGroup(m)!) ?? 0) + 1);

@@ -217,7 +217,8 @@ export interface RefitCabin {
 export interface SetTimeMode {
   type: 'SetTimeMode';
   airlineId: string;
-  payload: { timeMode: 'realclock'; now: SimTime };
+  /** Between continuous time and weekly turns a game can switch at any time (2026-12-28). */
+  payload: { timeMode: 'realclock'; now: SimTime } | { timeMode: 'realtime' | 'weekly' };
 }
 
 /** Fleet ownership (Phase 4.1). */
@@ -2028,7 +2029,8 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
     case 'SetTimeMode':
       if (state.options.timeMode === 'realclock') return fail('alreadyRealClock');
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
-      state.options.timeMode = 'realclock';
+      state.options.timeMode = command.payload.timeMode;
+      if (command.payload.timeMode !== 'realclock') return { ok: true };
       state.options.clockOffset = Math.max(0, state.time - command.payload.now);
       return { ok: true };
     case 'SetRealism': {

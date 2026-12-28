@@ -72,7 +72,8 @@ export function ManagementScreen() {
           <RequestsPanel game={game} world={world} airline={airline} />
           <CrisisPanel game={game} world={world} airline={airline} />
           <AgendaPanel game={game} airline={airline} />
-          <AskPanel game={game} airline={airline} />
+          {/* A brand-new airline first chooses its founders' plan (2026-12-28). */}
+          {(Object.keys(headsOf(game, airline)).length > 0 || Object.values(game.aircraft).some((a) => a.airlineId === airline.id)) && <AskPanel game={game} airline={airline} />}
         </>
       )}
       {tab === 'departments' && <DepartmentGrid game={game} airline={airline} />}
@@ -88,9 +89,12 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
   const { t } = useTranslation();
   const heads = headsOf(game, airline);
   const mg = airline.mgmt!;
+  const people = (dept: Department) => mg.candidates.filter((c) => c.dept === dept).length;
+  // Nobody hired yet: say what a head is for and where to start.
+  const first = !Object.values(heads).some(Boolean);
   return (
-    <Panel title={t('dept.gridTitle')} code="DEPT" className="panel--wide">
-      <p className="small muted">{t('dept.gridIntro')}</p>
+    <Panel title={t('dept.gridTitle')} code="DEPT" className="panel--wide" guide="departments">
+      <p className="small muted">{t(first ? 'dept.gridFirst' : 'dept.gridIntro')}</p>
       <PostsSummary game={game} airline={airline} />
       <ul className="dept-grid">
         {DEPARTMENTS.map((dept) => {
@@ -109,10 +113,16 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
                       {!own && <span className="muted"> · {head.alsoOf && mg.heads[head.alsoOf]?.id === head.id ? t('posts.short', { dept: t(`mgmt.dept.${head.alsoOf}`) }) : t('dept.group')}</span>}
                     </>
                   ) : (
-                    <span className="text--caution">{t(dept === 'safety' ? 'dept.noHeadSafety' : 'dept.noHead')}</span>
+                    <span className="muted">{t(`dept.short.${dept}`)}</span>
                   )}
                 </span>
-                <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>
+                {!head && (
+                  <span className="small">
+                    {first && (dept === 'network' || dept === 'revenue') && <span className="chip chip--planned">{t('dept.startHere')}</span>}
+                    {people(dept) > 0 ? <span className="text--accent">{t('dept.candidates', { count: people(dept) })}</span> : <span className="muted">{t(dept === 'safety' ? 'dept.noHeadSafety' : 'dept.noHead')}</span>}
+                  </span>
+                )}
+                {head && <span className="small muted">{dept === 'operations' ? t('dept.onTheDay') : t(`mgmt.level.${mg.delegation[dept] ?? 'approve'}`)}</span>}
                 <span className="small">
                   {waiting > 0 && <span className="chip chip--caution">{t('dept.waiting', { count: waiting })}</span>}
                   {own && <CareerChip airline={airline} m={own} />}
@@ -321,7 +331,11 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
 
   return (
     <Panel title={t(`mgmt.dept.${dept}`)} code={dept.slice(0, 4).toUpperCase()}>
-      <p className="muted small"><RichText text={t(`mgmt.does.${dept}`)} /></p>
+      <p>{t(`dept.short.${dept}`)}</p>
+      <details>
+        <summary className="small">{t('dept.inDetail')}</summary>
+        <p className="muted small"><RichText text={t(`mgmt.does.${dept}`)} /></p>
+      </details>
       {head ? (
         <ManagerCard
           m={head}
@@ -359,7 +373,8 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
       {!head && effect && <p className="small text--normal">{effect}</p>}
       <PostsRow game={game} airline={airline} dept={dept} />
       {/* Ops control always acts at once (there is no time to wait for an OK on the day). */}
-      {dept !== 'operations' && (
+      {/* Without anyone there is nobody to delegate to: the candidates come first (2026-12-28). */}
+      {dept !== 'operations' && (head || groupHead) && (
         <>
           <span className="field__label">{t('mgmt.delegation')}</span>
           <Segmented<Delegation>
@@ -390,7 +405,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
                   <span className="small muted">
                     {c.headhunted ? `${t('mgmt.headhunted')} · ` : ''}
                     {c.until !== undefined && t('mgmt.availableUntil', { date: formatGameDate(language, toDate(c.until), false) })}
-                  </span>
+                  </span>{' '}
                   <button type="button" className="button button--primary button--small" onClick={() => void run({ type: 'HireManager', airlineId: airline.id, payload: { candidateId: c.id } })}>
                     {head ? t('mgmt.replace') : t('mgmt.hire')}
                   </button>
@@ -489,14 +504,16 @@ function AuthorityLimits({ game, airline, dept, run }: { game: GameState; airlin
   const toBook = (usd: number) => Math.round(usd * ((game.fx[airline.currency] ?? 1) / (game.fx.USD ?? 1)));
   const amount = (limit: AuthorityLimit) =>
     formatMoney(language, { amount: toBook(authorityLimitUsd(game, { ...airline, mgmt: { ...airline.mgmt!, limits: { ...airline.mgmt!.limits, [dept]: limit } } }, dept)), currency: airline.currency });
+  // A small airline's three limits are the same amount: nothing to choose yet (2026-12-28).
+  const same = amount('tight') === amount('wide');
   return (
     <>
-      <Segmented<AuthorityLimit>
+      {!same && <Segmented<AuthorityLimit>
         label={t('mgmt.authority.limit')}
         value={current}
         options={(['tight', 'standard', 'wide'] as const).map((v) => ({ value: v, label: `${t(`mgmt.authority.${v}`)} · ${amount(v)}` }))}
         onChange={(limit) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level: 'limits', limit } })}
-      />
+      />}
       <p className="small">{t('mgmt.authority.upTo', { amount: amount(current) })}</p>
     </>
   );

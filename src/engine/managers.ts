@@ -541,7 +541,8 @@ export function proposeChoice(state: GameState, world: EngineWorld, airline: Air
     propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { alternatives: ranked.length - 1 } : {}) });
     return;
   }
-  propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 ? { options, exclusive } : {}) });
+  // A founders' plan always comes with its memo, also when there is only one (2026-12-28).
+  propose(state, world, airline, dept, { ...idea, ...(ranked.length > 1 || idea.kind === 'startupPlan' ? { options, exclusive } : {}) });
 }
 
 export function approveProposal(state: GameState, world: EngineWorld, airlineId: string, id: string, optionId?: string): { error: string } | null {

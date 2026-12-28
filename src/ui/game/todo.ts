@@ -2,7 +2,7 @@
 // one, what other screens need, last week's review and the group's other airlines — sorted into urgent, to decide and
 // to check. Pure functions of the game state; what was set aside is kept by todoStore.ts.
 import { crewShortages } from '../../engine/crews';
-import { hasFlown } from '../../engine/weekReview';
+import { RAMP_WEEKS, weeksFlown } from '../../engine/weekReview';
 import { groupIds } from '../../engine/group';
 import { openNow } from '../../engine/agenda';
 import { headsOf } from '../../engine/managers';
@@ -38,7 +38,7 @@ export const weekOf = (time: number): number => Math.floor(time / WEEK);
 /** Matters where the other side waits for an answer. */
 const DECIDE = new Set(['bid', 'talks', 'allianceInvited', 'charterRequests', 'budgetOpen', 'outlookOpen', 'outlookLower', 'outlookRaise', 'objection', 'headRaise', 'headOffer', 'actingHead', 'cargoRequests']);
 /** Slow matters rest four weeks when set aside, the others until next week. */
-const REST_WEEKS: Record<string, number> = { leasesEnding: 4, seasonDeadline: 4, seasonAnswers: 4, boardDoubts: 4, boardWarning: 4, routesFull: 4, takeoverRunning: 4, budgetOpen: 2, headBehind: 13, headsBehind: 13, headLeaving: 4, postsOutgrown: 8, actingHead: 4, planBehind: 8, planNone: 26, planNext: 8 };
+const REST_WEEKS: Record<string, number> = { leasesEnding: 4, seasonDeadline: 4, seasonAnswers: 4, boardDoubts: 4, boardWarning: 4, routesFull: 4, takeoverRunning: 4, budgetOpen: 2, headBehind: 13, headsBehind: 13, headLeaving: 4, postsOutgrown: 8, actingHead: 4, planBehind: 8, planNone: 26, grow: 8, planNext: 8 };
 export const restWeeks = (item: TodoItem): number => (item.report ? 4 : item.action ? (REST_WEEKS[item.action.key] ?? 1) : 1);
 
 /** What was set aside: in which game week, for how many weeks, and how much of it there was. */
@@ -61,9 +61,10 @@ function ownItems(game: GameState, world: EngineWorld | null, airline: Airline):
   const week = lastWeek(game, airline);
   if (week) {
     const loss = pnlCosts(week.lines) - week.lines.revenue;
+    // Losses in a new airline's first weeks are normal while its routes fill up (2026-12-28).
     // One bad week is in the week in review; here only when the last four together lost money too (2026-12-24).
     const month = game.finance[airline.id]!.history.slice(-4).reduce((n, w) => n + pnlCosts(w.lines) - w.lines.revenue, 0);
-    if (loss > 0 && month > 0 && hasFlown(game, airline.id) && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
+    if (loss > 0 && month > 0 && weeksFlown(game, airline.id) > RAMP_WEEKS && !actions.some((a) => a.key === 'cashNegative' || a.key === 'cashRunway')) actions.push({ level: 'caution', key: 'weekLoss', params: { loss: Math.round(loss) }, route: 'finance' });
     // Full routes are the head of revenue's job; without one, yours.
     const full = Object.entries(week.routes).filter(([id, r]) => game.routes[id] && !game.routes[id]!.charter && r.seats > 0 && r.pax / r.seats >= 0.85).length;
     if (full && !headsOf(game, airline).revenue) actions.push({ level: 'info', key: 'routesFull', params: { count: full }, route: 'fares' });

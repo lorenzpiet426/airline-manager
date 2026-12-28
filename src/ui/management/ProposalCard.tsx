@@ -18,7 +18,12 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { unionName } from '../fleet/Unions';
 import { clientLabel } from '../game/charterText';
+import { cityOf } from '../../data/cityNames';
+import type { Airport } from '../../data/types';
+import type { World } from '../../data/world';
+import { useGameWorld } from '../game/useEngineWorld';
 import { AskReasons } from './AskPanel';
+import { StartupPlan } from './StartupChoice';
 
 type Run = (command: Command) => Promise<void>;
 
@@ -31,6 +36,30 @@ export function useMoney(game: GameState, airline: Airline) {
 
 /** A proposal or decision in words. */
 export function useProposalText() {
+  const plain = usePlainProposalText();
+  const world = useGameWorld();
+  // "OPO–BVA (Beauvais)": the first few destinations by name too (2026-12-28), not everybody knows the codes.
+  return (p: Proposal, fmt: (usd: number) => string) => {
+    let left = p.kind === 'startupPlan' ? 0 : 2;
+    const seen = new Set<string>();
+    return plain(p, fmt).replace(/([A-Z]{3}–)([A-Z]{3})(?![A-Za-z])/g, (all, from: string, code: string) => {
+      const a = left > 0 && !seen.has(code) ? world && byIata(world).get(code) : undefined;
+      if (!a) return all;
+      seen.add(code);
+      left--;
+      return `${from}${code} (${cityOf(code, a.city).replace(/\s*\((.*)\)/, ' $1')})`;
+    });
+  };
+}
+
+const iataMaps = new WeakMap<World, Map<string, Airport>>();
+function byIata(world: World): Map<string, Airport> {
+  let map = iataMaps.get(world);
+  if (!map) iataMaps.set(world, (map = new Map([...world.airportById.values()].flatMap((a) => (a.iata ? [[a.iata, a] as const] : [])))));
+  return map;
+}
+
+function usePlainProposalText() {
   const terms = useTermsText();
   const { t } = useTranslation();
   const { language } = useSettings();
@@ -164,17 +193,17 @@ export function useProposalText() {
 }
 
 /** One proposal in full, with its buttons. */
-export function ProposalCard({ p, game, airline, run }: { p: Proposal; game: GameState; airline: Airline; run: Run }) {
+export function ProposalCard({ p, game, airline, run, bare }: { p: Proposal; game: GameState; airline: Airline; run: Run; /** The line above already says who and until when. */ bare?: boolean }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const { fmt, signed } = useMoney(game, airline);
   const text = useProposalText();
   return (
     <>
-        <p className="small muted">
+        {(!bare || p.asked) && <p className="small muted">
           {p.asked && <strong>{t('ask.question')} · </strong>}
           {t(`mgmt.dept.${p.dept}`)} · {headsOf(game, airline)[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : p.asked ? t('ask.staff') : '')} · {formatGameDate(language, toDate(p.at), false)}
-        </p>
+        </p>}
         {p.options?.length ? (
           <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
         ) : (
@@ -192,7 +221,7 @@ export function ProposalCard({ p, game, airline, run }: { p: Proposal; game: Gam
           <div className="toolbar-row">
             {p.advice && <span className="small muted">{t('mgmt.adviceOnly')}</span>}
             <button type="button" className="button button--small" onClick={() => void run({ type: 'DeclineProposal', airlineId: airline.id, payload: { id: p.id } })}>
-              {p.advice ? t('mgmt.dismiss') : t(p.taken ? 'mgmt.dropRest' : 'mgmt.declineAll')}
+              {p.advice ? t('mgmt.dismiss') : t(p.taken ? 'mgmt.dropRest' : p.options.length > 1 ? 'mgmt.declineAll' : 'mgmt.decline')}
             </button>
           </div>
         ) : p.advice ? (
@@ -262,6 +291,64 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;
     return typeof v === 'number' ? formatNumber(language, v) : v;
   };
+  // A long memo opens on request (2026-12-28: a start-up plan had 18 figures, four plans side by side 72).
+  const few = (o: ProposalOption) => Object.keys(o.memo.facts).length <= 4;
+  const facts = (o: ProposalOption) =>
+    Object.entries(o.memo.facts).map(([k, v]) => (
+      <Fragment key={k}>
+        <dt>{t(`mgmt.fact.${k}`)}</dt>
+        <dd className="mono">{fact(k, v)}</dd>
+      </Fragment>
+    ));
+  if (p.kind === 'startupPlan')
+    return (
+      <>
+        <p className="small">{t('startup.intro', { count: p.options!.length })}</p>
+        <div className="options options--wide">
+          {p.options!.map((o, i) => (
+            <StartupPlan
+              key={o.id}
+              o={o}
+              pick={i === 0}
+              only={p.options!.length === 1}
+              twin={p.options!.some((x) => x !== o && x.params.strategy === o.params.strategy)}
+              money={(usd) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx))}
+              memo={
+                <dl className="facts">
+                  <dt>{t('mgmt.memo.year')}</dt>
+                  <dd className="mono">{signed((o.forecastUsd ?? 0) * 52)}</dd>
+                  <dt>{t('mgmt.memo.range')}</dt>
+                  <dd className="mono small">
+                    {signed(o.memo.low)} … {signed(o.memo.high)}
+                  </dd>
+                  {payback(o) && (
+                    <>
+                      <dt>{t('mgmt.memo.payback')}</dt>
+                      <dd className="mono">{payback(o)}</dd>
+                    </>
+                  )}
+                  {facts(o)}
+                </dl>
+              }
+              choose={
+                o.unavailable ? (
+                  <p className="small text--caution">{t('mgmt.unavailable', { reason: t(`errors.${o.unavailable}`, { defaultValue: t('mgmt.notPossible') }) })}</p>
+                ) : (
+                  <button
+                    type="button"
+                    className={`button${i === 0 ? ' button--primary' : ''}`}
+                    // Ops shows what happens next: when the aircraft and crews come.
+                    onClick={() => void run({ type: 'ApproveProposal', airlineId: airline.id, payload: { id: p.id, optionId: o.id } }).then(() => window.location.assign(hrefFor('ops')))}
+                  >
+                    {t('mgmt.chooseThis')}
+                  </button>
+                )
+              }
+            />
+          ))}
+        </div>
+      </>
+    );
   return (
     <>
       <p className="small">{p.asked ? t(p.options!.length > 1 ? 'ask.answerMore' : 'ask.answer', { count: p.options!.length - 1 }) : t(`${p.exclusive ? 'mgmt.choiceOne' : 'mgmt.choiceMany'}${headsOf(game, airline)[p.dept] ? '' : 'Founders'}`, { count: p.options!.length })}</p>
@@ -277,12 +364,6 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
             <dl className="facts">
               <dt>{t('mgmt.memo.week')}</dt>
               <dd className={`mono ${(o.forecastUsd ?? 0) >= 0 ? 'text--normal' : 'text--warning'}`}>{o.forecastUsd !== null ? signed(o.forecastUsd) : '—'}</dd>
-              <dt>{t('mgmt.memo.year')}</dt>
-              <dd className="mono">{o.forecastUsd !== null ? signed(o.forecastUsd * 52) : '—'}</dd>
-              <dt>{t('mgmt.memo.range')}</dt>
-              <dd className="mono small">
-                {signed(o.memo.low)} … {signed(o.memo.high)}
-              </dd>
               {o.memo.cashNowUsd > 0 && (
                 <>
                   <dt>{t('mgmt.memo.cash')}</dt>
@@ -297,13 +378,20 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
                   <dd className="mono">{payback(o)}</dd>
                 </>
               )}
-              {Object.entries(o.memo.facts).map(([k, v]) => (
-                <Fragment key={k}>
-                  <dt>{t(`mgmt.fact.${k}`)}</dt>
-                  <dd className="mono">{fact(k, v)}</dd>
-                </Fragment>
-              ))}
+              {few(o) && facts(o)}
             </dl>
+            <details>
+              <summary className="small">{t('mgmt.allFigures')}</summary>
+              <dl className="facts">
+                <dt>{t('mgmt.memo.year')}</dt>
+                <dd className="mono">{o.forecastUsd !== null ? signed(o.forecastUsd * 52) : '—'}</dd>
+                <dt>{t('mgmt.memo.range')}</dt>
+                <dd className="mono small">
+                  {signed(o.memo.low)} … {signed(o.memo.high)}
+                </dd>
+                {!few(o) && facts(o)}
+              </dl>
+            </details>
             <Parts list={o.parts} />
             <Opinions list={o.opinions} />
             {o.changes && o.changes.length > 0 && (

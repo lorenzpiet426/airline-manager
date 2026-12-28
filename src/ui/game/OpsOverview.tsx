@@ -79,11 +79,11 @@ export function KeyNumbers({ game, airline }: { game: GameState; airline: Airlin
   const points = (v: number) => t('home.points', { value: formatNumber(language, v * 100, 0) });
   const board = airline.board?.confidence;
   const cells: { label: string; value: string; note: string; cls?: string; href: string }[] = [
-    { label: t('overview.cash'), value: money(m.cash.amount), note: weeks === null ? '' : t('home.cashWeeks', { count: Math.max(0, Math.round(weeks)) }), cls: m.cash.amount < 0 ? 'text--warning' : '', href: hrefFor('finance', { tab: 'cash' }) },
+    { label: t('overview.cash'), value: money(m.cash.amount), note: weeks === null ? '' : weeks > 104 ? t('home.cashYears') : t('home.cashWeeks', { count: Math.max(0, Math.round(weeks)) }), cls: m.cash.amount < 0 ? 'text--warning' : '', href: hrefFor('finance', { tab: 'cash' }) },
     { label: t('overview.weekResult'), value: money(m.result), note: change(m.result, m.previous, money), cls: m.result === null ? '' : m.result >= 0 ? 'text--normal' : 'text--warning', href: hrefFor(m.result === null ? 'finance' : 'week') },
     { label: t('overview.load'), value: pct(language, m.load), note: change(m.load, m.previousLoad, points), href: hrefFor('network') },
     { label: t(o.week ? 'overview.onTimeWeek' : 'overview.onTime'), value: pct(language, o.onTime), note: o.cancelled ? t('home.cancelled', { count: o.cancelled }) : '', href: hrefFor('ops', { tab: 'today' }) },
-    { label: t('home.aircraft'), value: formatNumber(language, f.active), note: f.idle ? t('overview.idleCount', { count: f.idle }) : f.arriving ? t('home.arriving', { count: f.arriving }) : '', href: hrefFor('fleet') },
+    { label: t('home.aircraft'), value: formatNumber(language, f.active), note: f.idle ? t('overview.idleCount', { count: f.idle }) : f.waiting ? t('overview.waitingCrews', { count: f.waiting }) : f.arriving ? t('home.arriving', { count: f.arriving }) : '', href: hrefFor('fleet') },
     { label: t('home.board'), value: board === undefined ? '—' : formatNumber(language, board), note: board === undefined ? '' : t('home.of100'), cls: board === undefined || board >= 50 ? '' : board < 40 ? 'text--warning' : 'text--caution', href: hrefFor('board') },
   ];
   return (
@@ -195,6 +195,7 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
           <dd className="mono">
             {num(f.active)}
             {f.idle > 0 && <span className="text--caution small"> · {t('overview.idleCount', { count: f.idle })}</span>}
+            {f.waiting > 0 && <span className="muted small"> · {t('overview.waitingCrews', { count: f.waiting })}</span>}
           </dd>
           <dt>{t('overview.arriving')}</dt>
           <dd className="mono">

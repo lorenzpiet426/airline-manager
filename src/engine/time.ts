@@ -36,6 +36,9 @@ export function daysInMonth(time: SimTime): number {
 
 export const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
 
+/** The next Monday 00:00 UTC after `time`, when the week's accounts close (from a Monday: a week later). */
+export const nextMonday = (time: SimTime): SimTime => startOfWeek(time) + 7 * MINUTES_PER_DAY;
+
 /** Monday 00:00 UTC of the week containing `time` (1 January 1950 was a Sunday). */
 export function startOfWeek(time: SimTime): SimTime {
   const day = Math.floor(time / MINUTES_PER_DAY);

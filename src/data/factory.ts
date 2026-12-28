@@ -32,6 +32,14 @@ const NOT_FOR_YOU: Record<string, 'sanctions' | 'chinaOnly'> = {
   C919: 'chinaOnly', AJ27: 'chinaOnly', MA60: 'chinaOnly', C929: 'chinaOnly',
 };
 
+/** Types lessors and traders can't offer this airline (2026-12-28): Russian jets since the sanctions of 2022, Chinese ones
+ * outside China. By the hub's ICAO code (mainland China: Z without Mongolia and North Korea; Russia: U). */
+export function marketBlocked(typeId: string, year: number, hubIcao: string): boolean {
+  const why = NOT_FOR_YOU[typeId];
+  if (why === 'chinaOnly') return !/^Z[^KM]/.test(hubIcao);
+  return why === 'sanctions' && year >= 2022 && !hubIcao.startsWith('U');
+}
+
 /** What airlines really pay compared with the list price (big orders get big discounts). */
 const PRICE_SHARE: Record<AircraftCategory, number> = { narrowbody: 0.5, widebody: 0.48, regional: 0.55, turboprop: 0.7 };
 

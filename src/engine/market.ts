@@ -12,7 +12,7 @@ import { nextId } from './core';
 import { money } from './money';
 import { pick, random, randomInt } from './rng';
 import type { GameState, LeaseOffer, SaleOffer } from './state';
-import { behindIronCurtain, marketValueUsd } from '../data/factory';
+import { behindIronCurtain, marketValueUsd, marketBlocked } from '../data/factory';
 import { startOfNextMonth, yearOf, type SimTime } from './time';
 import { availability, priceFactor, rentFactor } from './marketCycle';
 
@@ -203,6 +203,24 @@ export function refreshMarket(state: GameState): void {
   const sales = sizeNow(state, SALES_SIZE, avail, 1, SALE_LIMITS);
   while (state.market.sales.length > sales) state.market.sales.splice(Math.floor(random(state) * state.market.sales.length), 1);
   while (state.market.sales.length < sales) state.market.sales.push(makeSale(state, pick(state, types, weights), now, avail));
+  // Sanctioned and China-only types become another aircraft of their size (2026-12-28), with their own random numbers and
+  // the old ids, so everything else on the market stays as it was.
+  const hub = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId)?.hubId ?? '';
+  const blocked = (typeId: string) => marketBlocked(typeId, yearOf(now), hub);
+  const allowed = types.filter((t) => !blocked(t.id));
+  const swap = <T extends LeaseOffer | SaleOffer>(o: T, make: (t: AircraftType) => T): T => {
+    if (!blocked(o.typeId) || !allowed.length) return o;
+    const { rng, nextId } = state;
+    state.rng = seedOf(`${state.seed}|allowed|${o.id}`);
+    const alike = allowed.filter((t) => t.category === getAircraftType(o.typeId).category);
+    const from = alike.length ? alike : allowed;
+    const made = make(pick(state, from, from.map((t) => Math.sqrt(t.fleetWeight))));
+    state.rng = rng;
+    state.nextId = nextId;
+    return { ...made, id: o.id, expiresAt: o.expiresAt };
+  };
+  state.market.offers = state.market.offers.map((o) => swap(o, (t) => makeOffer(state, t, now, avail)));
+  state.market.sales = state.market.sales.map((o) => swap(o, (t) => makeSale(state, t, now, avail)));
   freighterMarket(state, now, avail, offers, sales, live.filter(freighter), liveSales.filter(freighter));
 }
 

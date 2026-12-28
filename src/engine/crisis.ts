@@ -18,7 +18,8 @@ import { crewCostPerBlockHourUsd, crewNeeds, crewPayPerDayUsd } from './crews';
 import { roundTripHours, totalCosts } from './economics';
 import { bookPnl } from './fleet';
 import { moveCheck } from './maintenance';
-import { gauss, lightCopy, noiseOf, proposeChoice, propose, routeOutlook, type ChoiceIdea } from './managers';
+import { weeksFlown } from './weekReview';
+import { gauss, headsOf, lightCopy, noiseOf, proposeChoice, propose, routeOutlook, type ChoiceIdea } from './managers';
 import { money } from './money';
 import { fitsTimetable, specsOf, tryPackage, type Package } from './networkPlanning';
 import { planFor } from './operations';
@@ -558,8 +559,11 @@ export function crisisDailyStep(state: GameState, world: EngineWorld): void {
     const due = planDue(state, world, airline, index);
     if (!airline.crisis) {
       if (!due && index > C.warnIndex) continue;
+      // A new airline's losses are its start, not a crisis: no alarm in its first weeks of flying unless travellers
+      // really stay away or the cash runs out (2026-12-28).
+      if (weeksFlown(state, airline.id) < C.newAirlineWeeks && due !== 'cash' && index > C.severeIndex) continue;
       airline.crisis = { cause: due ?? 'market', since: state.time, index: [], low: index };
-      postMessage(state, { airlineId: airline.id, kind: 'crisisWarning', level: 'warning', params: { cause: due ?? 'market', drop: Math.round((1 - index) * 100) } });
+      postMessage(state, { airlineId: airline.id, kind: 'crisisWarning', level: 'warning', params: { cause: due ?? 'market', drop: Math.round((1 - index) * 100), heads: Object.values(headsOf(state, airline)).some(Boolean) ? 1 : 0 } });
     }
     const c = airline.crisis;
     c.index = [...c.index, [state.time, index] as [SimTime, number]].slice(-60);

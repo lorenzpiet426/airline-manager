@@ -116,6 +116,7 @@ export function HubPicker({ world, engine, hubId, onPick, startDate, currency, a
     return [...real.byId.values()]
       .filter((a) => a.hubs.includes(hub.id) || a.bases.includes(hub.id))
       .map((a) => ({ a, hubHere: a.hubs.includes(hub.id), routes: count.get(a.id) ?? 0 }))
+      .filter((x) => x.routes > 0)
       .sort((x, y) => y.routes - x.routes);
   }, [hub, real]);
   const foreign = useMemo(() => {

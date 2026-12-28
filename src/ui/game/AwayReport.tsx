@@ -9,6 +9,10 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { MessageLog } from './MessageLog';
+import { getAircraftType } from '../../data/aircraft';
+import { liveryOf } from '../../engine/livery';
+import { AircraftSide } from '../livery/AircraftSide';
+import { usePlayer } from './usePlayer';
 
 /** Real clock: shown on every screen while the game simulates the time the app was closed. */
 export function CatchUpBanner() {
@@ -74,12 +78,36 @@ export function AwayReportPanel() {
           {money(report.cashBefore.amount)} → {money(report.cashAfter.amount)}
         </dd>
       </dl>
-      {report.messages.length > 0 && <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />}
-      <p className="muted small">{t(report.played ? 'playOn.note' : 'away.note')}</p>
+      {report.played ? (
+        // The same messages are in the log below: here only on request (2026-12-28).
+        <details>
+          <summary className="small">{t('playOn.messages')}</summary>
+          <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />
+        </details>
+      ) : report.messages.length > 0 && <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />}
+      {!report.played && <p className="muted small">{t('away.note')}</p>}
       <button type="button" className="button button--primary" onClick={dismissAwayReport}>
         {t('away.close')}
       </button>
     </Panel>
+  );
+}
+
+/** An aircraft that has just joined the fleet, in the livery it wears. */
+function Arrived({ registrations }: { registrations: string[] }) {
+  const { t } = useTranslation();
+  const { game, airline } = usePlayer();
+  const aircraft = game && airline ? Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && registrations.includes(a.registration)).slice(0, 3) : [];
+  if (!aircraft.length || !airline) return null;
+  return (
+    <div className="arrived">
+      {aircraft.map((a) => (
+        <a key={a.id} className="arrived__plane" href={hrefFor('plane', { id: a.id })}>
+          <AircraftSide livery={liveryOf(airline, a)} typeId={a.typeId} className="fleet-side" />
+          <span>{t('playOn.arrived', { type: getAircraftType(a.typeId).name, registration: a.registration })}</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -109,7 +137,7 @@ function PlayedReasons({ played, messages }: { played: NonNullable<AwayReport['p
             {played.stops.map((r) => (
               <li key={r.kind} className={`action-list__item action-list__item--${r.kind === 'warning' ? 'warning' : 'caution'}`}>
                 <span className={`dot dot--${r.kind === 'warning' ? 'warning' : 'caution'}`} aria-hidden="true" />
-                <span className="action-list__text">{t(`playOn.reason.${r.kind}`, { count: r.count })}</span>
+                <span className="action-list__text">{t(`playOn.reason.${r.kind === 'fleet' && !r.messages?.length ? 'lease' : r.kind}`, { count: r.count })}</span>
                 {REASON_LINK[r.kind] && (
                   <a className="button button--small" href={hrefFor(REASON_LINK[r.kind]!.route, REASON_LINK[r.kind]!.query)}>
                     {t('overview.open')}
@@ -118,6 +146,7 @@ function PlayedReasons({ played, messages }: { played: NonNullable<AwayReport['p
               </li>
             ))}
           </ul>
+          <Arrived registrations={causes.filter((m) => m.kind === 'delivered').map((m) => String(m.params.registration))} />
           {causes.length > 0 && <MessageLog messages={[...causes].reverse()} world={world} limit={10} />}
         </>
       ) : (

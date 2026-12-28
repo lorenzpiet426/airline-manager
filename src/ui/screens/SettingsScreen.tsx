@@ -91,7 +91,19 @@ export function SettingsScreen() {
             )}
             {game!.options.timeMode === 'weekly' && <PlayOnSettings />}
             <span className="field__label">{t('settings.timeMode')}</span>
-            <p className="mono">{t(`ops.mode.${game!.options.timeMode}`)}</p>
+            {game!.options.timeMode === 'realclock' ? (
+              <p className="mono">{t('ops.mode.realclock')}</p>
+            ) : (
+              <>
+                <Segmented<'realtime' | 'weekly'>
+                  label={t('settings.timeMode')}
+                  value={game!.options.timeMode}
+                  options={(['weekly', 'realtime'] as const).map((v) => ({ value: v, label: t(`ops.mode.${v}`) }))}
+                  onChange={(timeMode) => void sendCommand({ type: 'SetTimeMode', airlineId: airline.id, payload: { timeMode } })}
+                />
+                <p className="muted small">{t('settings.timeModeHint')}</p>
+              </>
+            )}
             {game!.options.timeMode !== 'realclock' && (
               <>
                 <p className="muted small">{t('settings.realClockHint', { date: formatGameDate(settings.language, toDate(game!.time), false) })}</p>

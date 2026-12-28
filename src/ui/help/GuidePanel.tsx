@@ -2,6 +2,11 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airline, GameState } from '../../engine/state';
 import { Panel } from '../components/Panel';
+import { getAircraftType } from '../../data/aircraft';
+import { toDate } from '../../engine/time';
+import { formatGameDate } from '../../i18n/format';
+import { useSettings } from '../../settings/settings';
+import { useGameWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRoute } from '../navigation';
 import { firstSteps, firstStepsDone, guideByDefault, type GuideLink } from './guide';
@@ -48,36 +53,29 @@ export function GuidePanel({ game, airline }: { game: GameState; airline: Airlin
     const done = steps.filter((s) => s.done).length;
     return (
       <Panel title={t('guide.firstTitle', { done, total: steps.length })} code="GUIDE" className="panel--wide guide">
-        <ol className="guide__steps">
-          {steps.map((s) => {
-            const isCurrent = s === current;
-            return (
-              <li key={s.id} className={`guide__step${s.done ? ' guide__step--done' : ''}${isCurrent ? ' guide__step--current' : ''}`}>
-                <span className="guide__mark" aria-hidden="true">
-                  {s.done ? '✓' : isCurrent ? '▶' : '·'}
-                </span>
-                <div className="guide__body">
-                  <span className="guide__title">{t(`guide.step.${s.id}.title`)}</span>
-                  {isCurrent && (
-                    <>
-                      <p className="guide__text">
-                        <RichText text={t(`guide.step.${s.id}.text`)} />
-                      </p>
-                      <p className="guide__why">
-                        <RichText text={t(`guide.step.${s.id}.why`)} />
-                      </p>
-                      <button type="button" className="button button--primary button--small" onClick={() => showMe(s)}>
-                        {t('guide.showMe')}
-                      </button>
-                    </>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+        {/* One line for the way ahead, the current step in full (2026-12-28: eight lines pushed the map and the to-do
+            list off the screen). */}
+        <ol className="guide__way" aria-label={t('guide.way')}>
+          {steps.map((s) => (
+            <li key={s.id} className={`guide__dot${s.done ? ' guide__dot--done' : ''}${s === current ? ' guide__dot--current' : ''}`} aria-current={s === current ? 'step' : undefined}>
+              <span aria-hidden="true">{s.done ? '✓' : s === current ? '▶' : '○'}</span> {t(`guide.short.${s.id}`)}
+            </li>
+          ))}
         </ol>
+        <div className="guide__now">
+          <strong className="guide__title">{t(`guide.step.${current.id}.title`)}</strong>
+          <p className="guide__text">
+            <RichText text={t(`guide.step.${current.id}.text`)} />
+          </p>
+          {current.id === 'arrive' && <Coming game={game} airline={airline} />}
+          <p className="guide__why">
+            <RichText text={t(`guide.step.${current.id}.why`)} />
+          </p>
+        </div>
         <div className="guide__foot">
-          <span className="muted small">{t('guide.firstFoot')}</span>
+          <button type="button" className="button button--primary button--small" onClick={() => showMe(current)}>
+            {t('guide.showMe')}
+          </button>
           {hide}
         </div>
       </Panel>
@@ -85,6 +83,45 @@ export function GuidePanel({ game, airline }: { game: GameState; airline: Airlin
   }
 
   return null;
+}
+
+/** What is on its way: each aircraft with the routes it opens, and the crews in training. */
+function Coming({ game, airline }: { game: GameState; airline: Airline }) {
+  const { t } = useTranslation();
+  const { language } = useSettings();
+  const world = useGameWorld();
+  const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
+  const planes = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'delivering');
+  const crews = Object.values(airline.crew?.stations ?? {}).flatMap((s) => s.pipeline);
+  const people = new Map<number, { pilots: number; cabin: number }>();
+  for (const b of crews) {
+    const day = people.get(b.readyAt) ?? { pilots: 0, cabin: 0 };
+    if (b.role === 'cabin') day.cabin += b.count;
+    else day.pilots += b.count;
+    people.set(b.readyAt, day);
+  }
+  const rows = [
+    ...planes.map((a) => ({
+      at: a.deliveryAt,
+      key: a.id,
+      text: t(a.plan?.destinations?.length ? 'guide.coming.planeRoutes' : 'guide.coming.plane', { type: getAircraftType(a.typeId).name, registration: a.registration, routes: (a.plan?.destinations ?? []).map(code).join(', ') }),
+    })),
+    ...[...people].map(([at, n]) => ({
+      at,
+      key: `crew${at}`,
+      text: [n.pilots ? t('guide.coming.pilots', { count: n.pilots }) : '', n.cabin ? t('guide.coming.cabin', { count: n.cabin }) : ''].filter(Boolean).join(', '),
+    })),
+  ].sort((x, y) => x.at - y.at);
+  if (!rows.length) return null;
+  return (
+    <ul className="plain-list guide__coming">
+      {rows.slice(0, 7).map((r) => (
+        <li key={r.key}>
+          <span className="mono muted">{formatGameDate(language, toDate(r.at), false)}</span> <span>{r.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Pulses the element "Show me" pointed at, once it is on screen (waits up to 3 s for the screen to render). */

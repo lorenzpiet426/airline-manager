@@ -23,6 +23,8 @@ export const CRISIS = {
   /** Losing money over half a year with cash for fewer months than this (no crisis outside needed). */
   cashMonths: 4,
   cashMargin: -0.05,
+  /** Weeks of flying before a new airline is warned. */
+  newAirlineWeeks: 26,
   /** Weeks between two looks at a plan (first plan, going further, the way back). */
   reviewWeeks: 4,
   /** Weeks a plan is given before the heads ask for more or start bringing aircraft back. */

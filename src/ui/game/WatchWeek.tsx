@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { Feature, Point } from 'geojson';
 import { bearing, intermediatePoint } from '../../engine/geo';
 import type { Airline, GameState } from '../../engine/state';
-import { MINUTES_PER_DAY, startOfDay, toDate } from '../../engine/time';
+import { MINUTES_PER_DAY, nextMonday, startOfDay, toDate } from '../../engine/time';
 import { newsOf } from '../../engine/watch';
 import { closeWatch, useGame, useWatch, type WatchState } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber, formatZulu, localeFor } from '../../i18n/format';
@@ -27,7 +27,6 @@ const TICK_MS = 50;
 const HOLD_MS = 1600;
 /** The last picture stays for a moment before the week in review opens. */
 const END_MS = 900;
-const DAYS = 7;
 
 export default function WatchWeek() {
   const watch = useWatch();
@@ -188,7 +187,7 @@ function Playback({ watch, game, airline }: { watch: WatchState; game: GameState
       </header>
 
       <ol className="watch__days">
-        {Array.from({ length: DAYS }, (_, i) => {
+        {Array.from({ length: Math.round((nextMonday(from) - first) / MINUTES_PER_DAY) }, (_, i) => {
           const start = first + i * MINUTES_PER_DAY;
           const d = days.find((x) => startOfDay(x.from) === start);
           const over = !!d && d.to <= now;

@@ -89,7 +89,7 @@
     },
     "modeHint": {
       "realtime": "Die Zeit läuft durchgehend. Jederzeit pausieren; Tempo von 1 Spielminute bis 1 Spieltag pro Sekunde.",
-      "weekly": "Die Zeit steht still, während du entscheidest. „Woche beenden“ simuliert die nächsten 7 Tage auf einmal.",
+      "weekly": "Die Zeit steht still, während du entscheidest. „Woche beenden“ spielt die Tage bis Montag, und du kannst sie auf deiner Karte vorbeiziehen sehen; „Weiterspielen“ läuft, bis dich etwas braucht. Am besten für den Einstieg.",
       "realclock": "Das Spiel läuft nach der echten Uhr: VIE–JFK dauert etwa 9 echte Stunden. Die Welt läuft weiter, während die App geschlossen ist; wenn du zurückkommst, wird die verpasste Zeit simuliert und für dich zusammengefasst."
     },
     "messagesTitle": "Ops-Meldungen",
@@ -117,7 +117,8 @@
     "realClockConfirm": "Auf die echte Uhr umstellen? Pause- und Tempotasten verschwinden, und die Welt läuft weiter, während die App geschlossen ist. Das kann nicht rückgängig gemacht werden.",
     "hardcoreHint": "Dieses Spiel auf Hardcore-Realismus umstellen (genaue Gebühren, Landeswährungen, Treibstoff je Flughafen, Nutzlastgrenzen, Körperschaftsteuer). Das lässt sich nicht rückgängig machen.",
     "hardcoreSwitch": "Auf Hardcore umstellen",
-    "hardcoreConfirm": "Dieses Spiel endgültig auf Hardcore-Realismus umstellen?"
+    "hardcoreConfirm": "Dieses Spiel endgültig auf Hardcore-Realismus umstellen?",
+    "timeModeHint": "Wochenweise: Du entscheidest, drückst „Woche beenden“ und siehst der Woche zu. Laufend: Die Uhr läuft im gewählten Tempo. Du kannst jederzeit wechseln."
   },
   "more": {
     "title": "Mehr"
@@ -388,7 +389,7 @@
     "occCover": "{{registration}} hat ein technisches Problem: {{by}} übernimmt seine Flüge, bis es repariert ist.",
     "layoutRefit": "{{registration}} bekommt beim Check seine Standardkabine „{{layout}}“ ({{cabin}}): {{amount}}.",
     "noProfitableRouteThin": "Netzwerkplanung: Mit {{registration}} würde keine Strecke von hier genug verdienen. Die beste, {{route}} {{frequency}}× pro Woche, brächte vor der Miete des Flugzeugs nur etwa {{earn}} pro Woche — zu wenig, um sich zu lohnen. Es bleibt am Boden: verleasen oder verkaufen, größere Flugzeuge nehmen oder ein anderes Geschäftsmodell versuchen.",
-    "managementMeeting": "Managementsitzung: {{issues}} Themen brauchen Aufmerksamkeit, {{waiting}} Vorschläge warten auf dich (Management).",
+    "managementMeeting": "Managementsitzung:",
     "headhuntDone": "Dein Headhunter hat {{count}} Bewerbungen für die Leitung gefunden: {{deptName}}.",
     "conversionBooked": "{{registration}} ({{type}}) ist für den Umbau zur {{to}} bei {{shop}} gebucht: {{amount}} bezahlt; in der Werft von {{start}} bis {{until}}.",
     "conversionStarted": "{{registration}} ist zum Umbau bei {{shop}} (zurück am {{until}}); ihre Passagierflüge sind beendet.",
@@ -505,9 +506,9 @@
     "outlookLowered": "Gewinnwarnung für {{year}}: jetzt ein Ergebnis von {{range}}.",
     "replacementWaits": "{{registration}} ist da und soll {{old}} ersetzen, aber die Crews sind auf diesem Typ noch nicht ausgebildet: {{old}} fliegt bis etwa {{date}} weiter.",
     "optionLapsed": "{{count}} Kaufoptionen für die {{type}} sind verfallen: Sie wurden nicht rechtzeitig fest bestellt.",
-    "crisisWarning_market": "Frühwarnung: Auf unseren Strecken reisen {{drop}} % weniger Menschen als in normalen Zeiten. Die Abteilungsleiter prüfen die Zahlen jede Woche und bereiten für den Fall, dass es schlimmer wird, einen Krisenplan vor.",
-    "crisisWarning_fuel": "Frühwarnung: Treibstoff ist viel teurer geworden, und die Airline macht Verlust. Die Abteilungsleiter bereiten einen Krisenplan vor.",
-    "crisisWarning_cash": "Frühwarnung: Die Airline macht seit einem halben Jahr Verlust, und das Geld wird knapp. Die Abteilungsleiter bereiten einen Krisenplan vor.",
+    "crisisWarning_market": "Frühwarnung: Auf unseren Strecken reisen {{drop}} % weniger Menschen als in normalen Zeiten.",
+    "crisisWarning_fuel": "Frühwarnung: Treibstoff ist viel teurer geworden, und die Airline macht Verlust.",
+    "crisisWarning_cash": "Frühwarnung: Die Airline macht seit einem halben Jahr Verlust, und das Geld wird knapp.",
     "crisisStarted": "Krisenplan ({{level}}) beschlossen: ab {{date}} wöchentlich {{cut}} Umläufe weniger und {{parked}} abgestellte Flugzeuge.",
     "crisisParked_one": "{{count}} Flugzeug ist im Rahmen des Krisenplans abgestellt.",
     "crisisParked_other": "{{count}} Flugzeuge sind im Rahmen des Krisenplans abgestellt.",
@@ -574,7 +575,14 @@
     "growthExpired": "Das Angebot von {{airport}} für einen Wachstumsdeal ist abgelaufen.",
     "staffBonus": "Gewinnbeteiligung für die {{group}} ({{union}}): {{share}} % eines Jahresgehalts, {{amount}}.",
     "guaranteeBroken_one": "{{union}} ({{group}}): Du hast versprochen, {{count}} Flugzeug zu behalten, und hast {{now}}. Die Gewerkschaft beendet den Vertrag vorzeitig und will neu verhandeln.",
-    "guaranteeBroken_other": "{{union}} ({{group}}): Du hast versprochen, {{count}} Flugzeuge zu behalten, und hast {{now}}. Die Gewerkschaft beendet den Vertrag vorzeitig und will neu verhandeln."
+    "guaranteeBroken_other": "{{union}} ({{group}}): Du hast versprochen, {{count}} Flugzeuge zu behalten, und hast {{now}}. Die Gewerkschaft beendet den Vertrag vorzeitig und will neu verhandeln.",
+    "crisisHeadsMarket": "Die Abteilungsleiter prüfen die Zahlen jede Woche und bereiten für den Fall, dass es schlimmer wird, einen Krisenplan vor.",
+    "crisisHeads": "Die Abteilungsleiter bereiten einen Krisenplan vor.",
+    "crisisNoHeads": "Ohne Abteilungsleiter bereitet niemand einen Plan vor: Streiche schwache Flüge selbst oder stelle jemanden ein.",
+    "meetingIssues_one": "{{count}} Thema braucht Aufmerksamkeit",
+    "meetingIssues_other": "{{count}} Themen brauchen Aufmerksamkeit",
+    "meetingWaiting_one": "{{count}} Vorschlag wartet auf dich",
+    "meetingWaiting_other": "{{count}} Vorschläge warten auf dich"
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -672,7 +680,8 @@
     "typeOwn": "Deine eigene Airline",
     "typeStartupHint": "Fang bei null an: wähle deinen Heimatflughafen auf der Karte, dann Name, Farben, Geld und Geschäftsmodell – heute oder in jedem Jahr seit 1970.",
     "typeTakeover": "Eine echte Airline führen",
-    "typeGoals": "Zielszenarien"
+    "typeGoals": "Zielszenarien",
+    "modeLater": "Du kannst später in den Einstellungen zwischen Wochenrunden und laufender Zeit wechseln."
   },
   "hubPick": {
     "ring": {
@@ -1256,7 +1265,16 @@
     "nearbyTitle": "Von den anderen Flughäfen derselben Städte",
     "nearbyWeight": "zählt {{percent}} %",
     "atClassFares": "(zu den Kabinentarifen; echte Flüge verkaufen über deine Buchungsklassen, siehe Tarife)",
-    "normally": "(normal {{count}})"
+    "normally": "(normal {{count}})",
+    "roomFor_one": "Zeit für {{count}} Umlauf pro Woche hierher",
+    "roomFor_other": "Zeit für {{count}} Umläufe pro Woche hierher",
+    "flyRoom": "{{count}}× pro Woche fliegen",
+    "useOther": "{{registration}} nehmen (Zeit für {{count}}×)",
+    "getAircraft": "Weiteres Flugzeug holen",
+    "headWeek": "pro Woche, {{lf}} % voll, vor Flugzeug und Crews",
+    "headLoss": "Jeder Flug würde Geld verlieren: Probier einen niedrigeren oder höheren Preis, weniger Flüge oder ein anderes Ziel.",
+    "headThin": "Lohnt sich nur, um freie Stunden zu füllen: {{registration}} und seine Crews kosten ohnehin, aber diese Strecke allein verdient ihren Anteil nicht.",
+    "headGood": "Verdient mehr als ihren Anteil an den Kosten von {{registration}} und seinen Crews."
   },
   "finance": {
     "title": "Finanzen",
@@ -2353,7 +2371,8 @@
     "noHeadOf": {
       "flightops": "Keine Leitung: Die Crewplanung macht das Nötigste, niemand sucht nach besseren Wegen.",
       "safety": "Keine Leitung: Ein externes Büro macht das gesetzliche Minimum. Das Sicherheitsniveau sinkt, und Prüfungen finden mehr Mängel."
-    }
+    },
+    "allFigures": "Alle Zahlen"
   },
   "board": {
     "title": "Abflüge heute",
@@ -3017,7 +3036,6 @@
       "arriving_other": "{{count}} Flugzeuge kommen in 3 Wochen und haben noch keine Strecken.",
       "routesLosing_one": "{{count}} Strecke macht seit {{weeks}} Wochen Verlust.",
       "routesLosing_other": "{{count}} Strecken machen seit {{weeks}} Wochen Verlust.",
-      "charterRequests": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
       "cargoRequests": "{{count}} Frachtanfragen (Frachter oder Crews für Integratoren) werden innerhalb einer Woche entschieden.",
       "weatherToday": "{{kind}} heute in {{airport}}: Verspätungen erwartet. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
       "weatherTomorrow": "{{kind}} morgen in {{airport}} erwartet: Verspätungen wahrscheinlich. Siehe Vorhersage (Reiter „Heute“, in rundenbasierten Spielen „Diese Woche“).",
@@ -3068,7 +3086,11 @@
       "dealOffers": "{{makers}}: Angebote für deine Flugzeugbestellung. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
       "dealFinal": "{{makers}}: letzte Angebote für deine Flugzeugbestellung. Unterschreib innerhalb von {{count}} Tagen.",
       "growthOffer": "{{airport}}: ein Angebot für einen Wachstumsdeal. Verhandle oder unterschreib innerhalb von {{count}} Tagen.",
-      "headsBehind": "{{count}} Führungskräfte liegen weit hinter ihren Jahreszielen: {{names}}."
+      "headsBehind": "{{count}} Führungskräfte liegen weit hinter ihren Jahreszielen: {{names}}.",
+      "charterRequests_one": "{{count}} Charteranfrage wird innerhalb einer Woche entschieden.",
+      "charterRequests_other": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
+      "grow_one": "Dein {{count}} Flugzeug ist ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“.",
+      "grow_other": "Deine {{count}} Flugzeuge sind ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -3120,7 +3142,9 @@
     "opsTitleWeek": "Flugbetrieb, letzte 7 Tage",
     "flightsWeek": "Geplante Flüge",
     "onTimeWeek": "Pünktlich (7 Tage)",
-    "opsNoteWeek": "Verspätungen, Annullierungen und was nächste Woche kommt: Reiter „Diese Woche“ unten."
+    "opsNoteWeek": "Verspätungen, Annullierungen und was nächste Woche kommt: Reiter „Diese Woche“ unten.",
+    "waitingCrews_one": "{{count}} wartet auf seine Crews",
+    "waitingCrews_other": "{{count}} warten auf Crews"
   },
   "business": {
     "title": "Geschäftsmodell",
@@ -6347,7 +6371,7 @@
       },
       "arrive": {
         "title": "Lass die Zeit laufen, bis das Flugzeug kommt",
-        "text": "Drücke „Weiterspielen“ (rundenbasiert: hält an, wenn das Flugzeug da ist) oder starte die Uhr. Die Strecke wird geflogen, sobald Flugzeug und Crews da sind.",
+        "text": "Drücke oben „Weiterspielen“: Die Zeit läuft, bis das erste Flugzeug ankommt. Das ist unterwegs:",
         "why": "Eine neue Strecke braucht etwa 8 Wochen, bis sie ihre volle Passagierzahl erreicht."
       },
       "week": {
@@ -6362,7 +6386,7 @@
       },
       "heads": {
         "title": "Stell deine ersten Manager ein",
-        "text": "Unter Management kann jede Abteilung eine Leitung bekommen. Sie achten auf Strecken, Preise, Crews und Flugzeuge und machen dir Vorschläge. Für eine kleine Airline reichen zwei: Netzplanung und Revenue Management; eine Person kann mehrere benachbarte Abteilungen leiten.",
+        "text": "Abteilungsleiter betreuen je einen Bereich und machen dir Vorschläge. Für eine kleine Airline reichen am Anfang zwei: Netzplanung und Revenue Management. Tippe auf eine Abteilung, wähle einen Kandidaten und stelle ihn ein.",
         "why": "Du willst alles selbst entscheiden? Dann überspring das und blende die Hilfe aus: Leitungen kosten Gehalt, und ohne sie läuft trotzdem alles weiter."
       }
     },
@@ -6390,6 +6414,25 @@
         "ok": "Die Kasse ist in Ordnung",
         "hint": "Borgen, bevor das Geld ausgeht, Verlust-Strecken kürzen oder ein Flugzeug verkaufen."
       }
+    },
+    "way": "Deine ersten Schritte",
+    "short": {
+      "plans": "Gründerpläne",
+      "aircraft": "Flugzeug",
+      "crews": "Crews",
+      "route": "Erste Strecke",
+      "arrive": "Flugzeug kommt",
+      "week": "Erste Woche",
+      "result": "Erstes Ergebnis",
+      "heads": "Manager"
+    },
+    "coming": {
+      "plane": "{{type}} {{registration}} kommt an",
+      "planeRoutes": "{{type}} {{registration}} kommt an und fliegt nach {{routes}}",
+      "pilots_one": "{{count}} Pilot einsatzbereit",
+      "pilots_other": "{{count}} Piloten einsatzbereit",
+      "cabin_one": "{{count}} Flugbegleiter einsatzbereit",
+      "cabin_other": "{{count}} Flugbegleiter einsatzbereit"
     }
   },
   "weather": {
@@ -6608,7 +6651,7 @@
     "noGame": "Kein Spiel läuft.",
     "none": "Die erste Woche ist noch nicht vorbei: Der Rückblick erscheint nach dem ersten Montag.",
     "dateline": "{{airline}} · Woche vom {{from}} bis {{to}}",
-    "headFirst": "Erste volle Woche: Ergebnis {{result}}",
+    "headFirst": "Erste Woche mit Passagieren: Ergebnis {{result}}",
     "headBetter": "Bessere Woche: Ergebnis {{result}} ({{change}} gegenüber der Vorwoche)",
     "headWorse": "Schwächere Woche: Ergebnis {{result}} ({{change}} gegenüber der Vorwoche)",
     "headSame": "Eine Woche wie die letzte: Ergebnis {{result}} ({{change}})",
@@ -6673,7 +6716,9 @@
     "settingLabel": "Wochenrückblick",
     "settingHint": "Öffnet sich in rundenbasierten Spielen nach jeder Woche; in anderen Spielen bietet ihn ein Hinweis oben an.",
     "turnOn": "Wochenrückblick zeigen",
-    "turnOff": "Wochenrückblick nicht zeigen"
+    "turnOff": "Wochenrückblick nicht zeigen",
+    "young_one": "{{count}} Strecke füllt sich noch: Eine neue Strecke braucht etwa {{weeks}} Wochen bis zur vollen Passagierzahl, leere Sitze und Verluste sind dort normal.",
+    "young_other": "{{count}} Strecken füllen sich noch: Eine neue Strecke braucht etwa {{weeks}} Wochen bis zur vollen Passagierzahl, leere Sitze und Verluste sind dort normal."
   },
   "grounding": {
     "engines": "Triebwerke",
@@ -6841,14 +6886,16 @@
       "board_other": "Der Aufsichtsrat hat dich beurteilt oder neue Ziele gesetzt.",
       "union_one": "Eine Gewerkschaft wartet auf deine Antwort.",
       "union_other": "Gewerkschaften warten auf deine Antwort.",
-      "fleet_one": "{{count}} Flottenereignis: ein Flugzeug ist angekommen, ein Leasing endet in 2 Monaten oder ein Plan hat nicht geklappt.",
-      "fleet_other": "{{count}} Flottenereignisse: Flugzeuge angekommen, Leasings enden in 2 Monaten oder Pläne haben nicht geklappt.",
+      "fleet_one": "Neues aus deiner Flotte:",
+      "fleet_other": "Neues aus deiner Flotte:",
       "deadline_one": "{{count}} Charter- oder Frachtanfrage wird in 3 Tagen entschieden und hat noch kein Angebot.",
       "deadline_other": "{{count}} Charter- oder Frachtanfragen werden in 3 Tagen entschieden und haben noch kein Angebot.",
       "meeting_one": "Die monatliche Managementbesprechung hat stattgefunden.",
       "meeting_other": "Die monatliche Managementbesprechung hat stattgefunden.",
       "report_one": "Ein Quartalsbericht ist fertig.",
-      "report_other": "Quartalsberichte sind fertig."
+      "report_other": "Quartalsberichte sind fertig.",
+      "lease_one": "Ein Leasingvertrag endet in den nächsten 2 Monaten.",
+      "lease_other": "{{count}} Leasingverträge enden in den nächsten 2 Monaten."
     },
     "settingLabel": "„Weiterspielen“ hält an bei",
     "settingHint": "Der Knopf Weiterspielen lässt das Spiel Tag für Tag laufen und hält am ersten Tag an, an dem etwas davon passiert. Vorschläge halten es nur bei Abteilungen an, die auf dein OK warten.",
@@ -6864,7 +6911,9 @@
     },
     "weeksLabel": "Höchstens",
     "weeks_one": "{{count}} Woche",
-    "weeks_other": "{{count}} Wochen"
+    "weeks_other": "{{count}} Wochen",
+    "messages": "Alle Nachrichten dieser Zeit",
+    "arrived": "{{registration}} gehört jetzt zu deiner Flotte: {{type}}"
   },
   "sales": {
     "title": "Bezahlte Extras an Bord",
@@ -6952,7 +7001,26 @@
       "interest": "Zinsen und Absicherung",
       "crewShare": "Crewkosten (Anteil am Umsatz)"
     },
-    "noHeadSafety": "keine Leitung: nur das gesetzliche Minimum"
+    "noHeadSafety": "keine Leitung: nur das gesetzliche Minimum",
+    "short": {
+      "network": "Bestimmt, wohin und wann du fliegst: findet neue Strecken, verbessert den Flugplan, schließt Verlustbringer.",
+      "revenue": "Legt Ticketpreise fest und wie viele Sitze billig verkauft werden, Strecke für Strecke.",
+      "charter": "Verkauft Flüge an Reiseveranstalter und andere Airlines.",
+      "cargo": "Verkauft den Frachtraum unter den Passagieren.",
+      "fleet": "Findet Flugzeuge zum Leasen, Kaufen oder Ersetzen und gibt zurück, was du nicht brauchst.",
+      "product": "Kümmert sich um Sitze, Essen, WLAN und deinen Ruf an Bord.",
+      "maintenance": "Hält die Flugzeuge gesund und plant ihre Checks.",
+      "operations": "Steuert den Tag: tauscht Flugzeuge, wenn etwas kaputt oder verspätet ist.",
+      "flightops": "Chefpilot: plant die Crews, damit kein Flug aus Personalmangel ausfällt.",
+      "hr": "Sucht Personal und verhandelt Löhne mit den Gewerkschaften.",
+      "finance": "Achtet auf die Kasse, leiht günstig und sichert dich gegen Treibstoffpreise ab.",
+      "safety": "Verhindert Schäden und Unfälle und besteht die Prüfungen der Behörde."
+    },
+    "inDetail": "Im Detail",
+    "startHere": "Guter Anfang",
+    "candidates_one": "{{count}} Kandidat: einstellen",
+    "candidates_other": "{{count}} Kandidaten: einstellen",
+    "gridFirst": "Du hast noch keine Abteilungsleiter und entscheidest alles selbst. Jede Leitung betreut einen Bereich und macht dir Vorschläge; bei großen Dingen behältst du das letzte Wort. Ein Gehalt liegt bei etwa 100.000–300.000 € im Jahr."
   },
   "charts": {
     "whereMoney": "Wohin das Geld ging",
@@ -8182,7 +8250,9 @@
     "operations": "Flugbetrieb",
     "fleet": "Flotte und Checks",
     "crews": "Crews",
-    "office": "Büro"
+    "office": "Büro",
+    "quietWeek": "Woche ab {{date}}: nur Routine",
+    "quietWeeks": "{{from}} – {{to}}: nur Routine"
   },
   "tasks": {
     "title": "Regelmäßige Arbeit",
@@ -9423,7 +9493,7 @@
     "replay": "Flüge von gestern",
     "pause": "Wiederholung anhalten",
     "play": "Wiederholung abspielen",
-    "points": "{{value}} Punkte",
+    "points": "{{value}} Pkt.",
     "cashWeeks_one": "{{count}} Woche Kosten",
     "cashWeeks_other": "{{count}} Wochen Kosten",
     "cancelled_one": "{{count}} gestrichen",
@@ -9438,7 +9508,8 @@
     "aircraft": "Flugzeuge",
     "board": "Aufsichtsrat",
     "meeting": "Sitzung {{date}}",
-    "playOn": "Weiter ▸▸"
+    "playOn": "Weiter ▸▸",
+    "cashYears": "mehr als 2 Jahre Kosten"
   },
   "tabs": {
     "finance": {
@@ -9503,5 +9574,30 @@
     "cancelled_other": "{{count}} gestrichen, meist: {{reason}}.",
     "settingLabel": "Der Woche zusehen",
     "settingHint": "Nach „Woche beenden“ laufen die sieben Tage auf deiner Karte ab, mit deinen Flügen, deinem Geld und den Meldungen jedes Tages. Überspringen geht jederzeit."
+  },
+  "startup": {
+    "row_one": "Dein Gründerteam hat einen Startplan: welche Flugzeuge, welche Strecken, was er bringen sollte.",
+    "row_other": "Dein Gründerteam hat {{count}} Startpläne zur Auswahl: welche Flugzeuge, welche Strecken, was sie bringen sollten.",
+    "intro_one": "Dein Gründerteam hat diesen Plan ausgearbeitet. Wähle ihn, dann werden Flugzeuge, Crews und Strecken für dich organisiert.",
+    "intro_other": "Dein Gründerteam hat {{count}} Pläne ausgearbeitet. Wähle einen, dann werden Flugzeuge, Crews und Strecken für dich organisiert.",
+    "perWeek": "pro Woche, wenn es gut läuft, nach Flugkosten, Crews und Flugzeugen (Schätzung der Gründer)",
+    "aircraft": "Flugzeuge",
+    "lease": "{{count}} × {{type}}, geleast",
+    "buy": "{{count}} × {{type}}, gebraucht gekauft",
+    "cash": "Geld",
+    "cashNow": "{{now}} jetzt, {{left}} bleiben",
+    "first": "Erstes Flugzeug",
+    "routes_one": "{{count}} Strecke",
+    "routes_other": "{{count}} Strecken",
+    "weekly": "{{count}}× pro Woche",
+    "fareBelow": "Tickets {{pct}} % billiger als der Durchschnitt der Strecke, um den Airlines dort Passagiere abzunehmen.",
+    "fareMarket": "Tickets zum Durchschnittspreis der Strecke.",
+    "fareMixed": "Tickets bis zu {{pct}} % billiger als der Durchschnitt der Strecke.",
+    "hint": {
+      "focus": "Wenige große Strecken, oft geflogen: So können dich Rivalen schwer verdrängen.",
+      "spread": "Viele Ziele ein paar Mal pro Woche, um die guten zu finden."
+    },
+    "summer": "Sommer",
+    "winter": "Winter"
   }
 }

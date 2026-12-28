@@ -45,7 +45,7 @@ export function ProposalRow({ p, game, airline, run, later }: { p: Proposal; gam
           </span>
           <UrgentChip p={p} />
           {helps && <span className="chip chip--planned">{t('plan.helps', { goal: t(`plan.goal.${helps}.name`) })}</span>}
-          {!open && <span className="todo__what">{pick ? text({ ...p, kind: pick.kind, params: pick.params }, fmt) : text(p, fmt)}</span>}
+          {!open && <span className="todo__what">{p.kind === 'startupPlan' && p.options?.length ? t('startup.row', { count: p.options!.length }) : pick ? text({ ...p, kind: pick.kind, params: pick.params }, fmt) : text(p, fmt)}</span>}
         </div>
         {!open && forecast !== null && (
           <span className={`mono small todo__forecast ${forecast >= 0 ? 'text--normal' : 'text--warning'}`}>{t('todo.perWeek', { value: signed(forecast) })}</span>
@@ -67,7 +67,7 @@ export function ProposalRow({ p, game, airline, run, later }: { p: Proposal; gam
       </div>
       {open && (
         <div className="todo__memo">
-          <ProposalCard p={p} game={game} airline={airline} run={run} />
+          <ProposalCard p={p} game={game} airline={airline} run={run} bare />
         </div>
       )}
     </li>
