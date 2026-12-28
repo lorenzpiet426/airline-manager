@@ -6,7 +6,7 @@ import { callPremium, exposure, forwardFuel, forwardFx, market, monthKey } from 
 import type { Airline, GameState, HedgeContract } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatMoney, formatNumber } from '../../i18n/format';
+import { formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -29,6 +29,8 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
   const usdBooks = airline.currency === 'USD';
   const m = (v: number) => formatMoney(language, { amount: Math.round(v), currency: airline.currency });
   const n = (v: number, d = 0) => formatNumber(language, v, d);
+  /** A fuel price per gallon, always with cents (\"$2.20\"). */
+  const usd2 = (v: number) => (Math.round(v * 100) / 100).toLocaleString(localeFor(language), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (v: number) => `${formatNumber(language, v * 100)} %`;
   const contracts = h?.contracts ?? [];
   const now = game.time;
@@ -46,11 +48,11 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
       <Panel title={t('hedge.marketTitle')} code="MKT">
         <dl className="facts facts--compact">
           <dt>{t('hedge.fuelSpot')}</dt>
-          <dd className="mono">${n(mk.fuel, 2)}</dd>
+          <dd className="mono">${usd2(mk.fuel)}</dd>
           <dt>{t('hedge.fuelAverage')}</dt>
-          <dd className="mono">${n(mk.average, 2)}</dd>
+          <dd className="mono">${usd2(mk.average)}</dd>
           <dt>{t('hedge.fuelForward')}</dt>
-          <dd className="mono small">{[3, 6, 12, 24].map((k) => `${k}: $${n(forwardFuel(mk.fuel, mk.average, k), 2)}`).join(' · ')}</dd>
+          <dd className="mono small">{[3, 6, 12, 24].map((k) => `${k}: $${usd2(forwardFuel(mk.fuel, mk.average, k))}`).join(' · ')}</dd>
           {!usdBooks && (
             <>
               <dt>{t('hedge.fxSpot', { currency: airline.currency })}</dt>
@@ -84,7 +86,7 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
                       {p.a}–{p.b}
                     </td>
                     <td className="num mono">
-                      {pct(p.fuelShare)} {p.fuelPrice > 0 && <span className="muted">· ${n(p.fuelPrice, 2)}</span>}
+                      {pct(p.fuelShare)} {p.fuelPrice > 0 && <span className="muted">· ${usd2(p.fuelPrice)}</span>}
                     </td>
                     {!usdBooks && (
                       <td className="num mono">

@@ -6,6 +6,11 @@ export function localeFor(language: Language): string {
   return language === 'de' ? 'de-AT' : 'en-GB';
 }
 
+/** Amounts of money: German puts the sign last, like the short form does (912.508 € next to 1,2 Mio. €; de-AT would write € 912.508). */
+export function moneyLocale(language: Language): string {
+  return language === 'de' ? 'de-DE' : 'en-GB';
+}
+
 export function formatNumber(language: Language, value: number, maxDecimals = 0): string {
   return new Intl.NumberFormat(localeFor(language), { maximumFractionDigits: maxDecimals }).format(value);
 }
@@ -20,7 +25,7 @@ export function formatCompact(language: Language, value: number): string {
 }
 
 export function formatUsd(language: Language, value: number): string {
-  return new Intl.NumberFormat(localeFor(language), {
+  return new Intl.NumberFormat(moneyLocale(language), {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 0,
@@ -65,7 +70,7 @@ export const M_PER_FT = 0.3048;
 /** Money with its currency symbol. Big amounts are shortened: €75M / 75 Mio. € */
 export function formatMoney(language: Language, value: { amount: number; currency: string }, compact = true): string {
   const big = compact && Math.abs(value.amount) >= 100_000;
-  return new Intl.NumberFormat(localeFor(language), {
+  return new Intl.NumberFormat(moneyLocale(language), {
     style: 'currency',
     currency: value.currency,
     currencyDisplay: 'narrowSymbol',

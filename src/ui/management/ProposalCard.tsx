@@ -18,7 +18,6 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { unionName } from '../fleet/Unions';
 import { clientLabel } from '../game/charterText';
-import { cityOf } from '../../data/cityNames';
 import type { Airport } from '../../data/types';
 import type { World } from '../../data/world';
 import { useGameWorld } from '../game/useEngineWorld';
@@ -47,7 +46,7 @@ export function useProposalText() {
       if (!a) return all;
       seen.add(code);
       left--;
-      return `${from}${code} (${cityOf(code, a.city).replace(/\s*\((.*)\)/, ' $1')})`;
+      return `${from}${code} (${a.city.replace(/\s*\((.*)\)/, ' $1')})`;
     });
   };
 }

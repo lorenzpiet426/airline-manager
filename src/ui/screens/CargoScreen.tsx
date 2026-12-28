@@ -8,7 +8,7 @@ import type { Airline, GameState, Route } from '../../engine/state';
 import { conditionsOf } from '../../engine/worldEvents';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatMoney, formatNumber } from '../../i18n/format';
+import { formatMoney, formatNumber, moneyLocale } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { SearchBox, matches } from '../components/ShortList';
@@ -62,7 +62,7 @@ export function CargoScreen() {
 
 /** A rate per kg with cents (e.g. "€2.41/kg"). */
 function perKgText(language: ReturnType<typeof useSettings>['language'], amount: number, currency: string): string {
-  const x = new Intl.NumberFormat(language === 'de' ? 'de-AT' : 'en-GB', {
+  const x = new Intl.NumberFormat(moneyLocale(language), {
     style: 'currency',
     currency,
     currencyDisplay: 'narrowSymbol',
@@ -140,7 +140,7 @@ function SalesPanel({ game, airline }: { game: GameState; airline: Airline }) {
       <p className="small muted">{t(`cargo.channelNote.${channel.kind}`)}</p>
       <label className="field">
         <span className="field__label">{t('cargo.rateAll')}</span>
-        <select value={level} onChange={(e) => void setLevel(Number(e.target.value))}>
+        <select className="input" value={level} onChange={(e) => void setLevel(Number(e.target.value))}>
           {LEVELS.map((x) => (
             <option key={x} value={x}>
               {formatNumber(language, Math.round(x * 100))} %
@@ -236,6 +236,7 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
                       <td className="num mono">{x.tonnes > 0.05 ? perKgText(language, x.revenue / (x.tonnes * 1000), airline.currency) : '–'}</td>
                       <td>
                         <select
+                          className="input"
                           value={own ?? ''}
                           aria-label={t('cargo.rateFor', { route: x.name })}
                           onChange={(e) => void setRate(x.route.id, e.target.value === '' ? null : Number(e.target.value))}

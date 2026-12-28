@@ -87,7 +87,7 @@ export function SafetyPanel({ game, world, airline, fmt }: { game: GameState; wo
         <ul className="small career-events">
           {[...s.log].reverse().slice(0, 8).map((e, i) => (
             <li key={i}>
-              <span className="mono muted">{date(e.at)}</span> <span className="mono">{e.registration}</span>: {t(`safety.event.${e.kind}`)} ({t('safety.hours', { count: e.hours })})
+              <span className="mono muted">{date(e.at)}</span>{' · '}<span className="mono">{e.registration}</span>: {t(`safety.event.${e.kind}`)} ({t('safety.hours', { count: e.hours })})
             </li>
           ))}
         </ul>

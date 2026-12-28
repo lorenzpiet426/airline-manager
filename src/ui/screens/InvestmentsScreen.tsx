@@ -21,7 +21,7 @@ import type { Airline, GameState } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber, moneyLocale } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -66,9 +66,9 @@ function useFormat(game: GameState, airline: Airline) {
   const rate = (game.fx[airline.currency] ?? 1) / (game.fx.EUR ?? 1);
   return {
     eur: (v: number) => formatMoney(language, { amount: Math.round(v), currency: 'EUR' }),
-    bn: (v: number) => `€${formatNumber(language, v / 1e9, 2)} bn`,
+    bn: (v: number) => formatMoney(language, { amount: v, currency: 'EUR' }),
     book: (v: number) => formatMoney(language, { amount: Math.round(v), currency: airline.currency }),
-    px: (v: number) => `€${formatNumber(language, v, v < 1 ? 4 : 2)}`,
+    px: (v: number) => v.toLocaleString(moneyLocale(language), { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 }),
     pct: (v: number, d = 1) => `${formatNumber(language, v * 100, d)} %`,
     rate,
     date: (time: number) => formatGameDate(language, toDate(time), false),

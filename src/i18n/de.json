@@ -175,7 +175,7 @@
     "catchment": "Einzugsgebiet (100 km)",
     "gdpPerCapita": "BIP pro Kopf",
     "tourists": "Touristenankünfte (Land)",
-    "marketNote": "Einzugsgebiet = Einwohner der Städte im Umkreis von 100 km. Daraus wird in Phase 1.4 die Passagiernachfrage berechnet.",
+    "marketNote": "Einzugsgebiet = Einwohner der Städte im Umkreis von 100 km. Daraus wird die Passagiernachfrage berechnet.",
     "slots": "Slots",
     "slotsValue": "Koordiniert (IATA Level 3): etwa {{capacity}} Bewegungen pro Stunde, Spitzenzeiten zu {{use}} % voll",
     "slotsTradable": "Slots können gekauft werden",
@@ -1474,7 +1474,7 @@
     "use": {
       "ourairports": "Alle Flughäfen mit Linienflügen: Lage, Pisten, Größe. Auch die geschlossenen Flughäfen historischer Spiele (Kai Tak, München-Riem, Berlin-Tegel, Tempelhof, Schönefeld, Athen-Ellinikon, Oslo-Fornebu, Denver-Stapleton …).",
       "geonames": "Einwohnerzahlen der Städte (Einzugsgebiet und Marktgröße) und Zeitzonen.",
-      "worldbank": "Wohlstand (BIP pro Kopf) und Tourismus je Land. Seit Phase 5.2 auch Bevölkerung, BIP pro Kopf, Wechselkurse und beförderte Passagiere seit 1960, für die Nachfrage in der Vergangenheit.",
+      "worldbank": "Wohlstand (BIP pro Kopf) und Tourismus je Land; außerdem Bevölkerung, BIP pro Kopf, Wechselkurse und beförderte Passagiere seit 1960, für die Nachfrage in der Vergangenheit.",
       "naturalearth": "Küsten und Grenzen der Karte.",
       "openfreemap": "Schriften für die Flughafencodes auf der Karte.",
       "wikipedia": "Welche Airline wohin fliegt (Flughafen-Artikel), Geschäftsmodelle, Drehkreuze, Basen, Flotten und Sitzpläne (Airline-Artikel) und welche Flugzeugtypen jede Airline in welchen Jahren flog (historische Flottentabellen). Die echte Ereignis-Zeitleiste seit 1970 verlinkt jedes Ereignis auf den Artikel, aus dem die Fakten stammen. Außerdem, wie viele Passagiere pro Jahr auf rund 1.500 stark beflogenen Strecken außerhalb der europäischen und der US-Statistik fliegen (Tabellen „busiest routes“ der Flughafen-Artikel; fünf davon von der IATA und den Luftfahrtbehörden Vietnams und Saudi-Arabiens).",
@@ -1493,17 +1493,19 @@
       "fed": "Tägliche Wechselkurse seit 1971 (inkl. Schilling und der anderen alten Euro-Währungen), für den Geschichte-Bildschirm und historische Startjahre.",
       "slots": "Welche Flughäfen slot-koordiniert sind, ihre erklärten Kapazitäten und Auslastung (IATA Worldwide Airport Slot Guidelines, Kapazitätsberichte der Koordinatoren); Slotpreise aus berichteten Verkäufen (Heathrow).",
       "bis": "Leitzinsen seit 1970 für jede Währung: die Basis der Zinsen für Kredite, Anleihen und Guthaben (Quelle: BIZ). Keine offizielle Übersetzung der BIZ.",
-      "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln (Phase 10.5).",
+      "listed": "Welche Airline-Unternehmen wann an der Börse sind, ihre Airlines, Größe, Marge, Börsenwert und Großaktionäre; Eigentumsgrenzen und Übernahmeregeln.",
       "bts": "Wie viele Menschen wirklich zwischen zwei US-Flughäfen reisen (auch mit Umsteigen) und welche Preise sie zahlten, aus einer 10-%-Stichprobe der Tickets von 2024: für Nachfrage, Preise und die wöchentlichen Flüge der US-Airlines.",
       "touroperators": "Echte Reiseveranstalter (Namen und die Jahre, in denen es sie gab, aus ihren Wikipedia-Artikeln) und Urlaubsflughäfen je Saison; ihre Ausschreibungen, Mengen und Preise sind aus den Kosten eines typischen Charterflugzeugs modelliert. Die ACMI-Konkurrenten sind echte Wetlease-Firmen.",
       "aircargo": "Wie viel Fracht jeder Flughafen umschlägt und in welche Richtung (gerundete Zahlen 2023–24 von ACI World und den Berichten der Flughäfen), was sie pro Kilo bringt (veröffentlichte Marktraten) und die echten Frachtairlines und Expressdienste mit ihren Drehkreuzen. Die Fracht zwischen zwei Flughäfen, die Frachträume der anderen Airlines und die Netze der Frachtairlines sind modelliert.",
-      "openskies": "Verkehrsrechte (Phase 12.1): die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert. Vor dem Binnenmarkt: Ferienflüge nach dem Pariser Abkommen von 1956 (Vertragsstaaten laut ICAO), beliebig viele Airlines zwischen EG-Staaten ab 1988 (Entscheidung 87/602/EWG), die liberalen Abkommen Großbritanniens 1984–86.",
+      "openskies": "Verkehrsrechte: die Open-Skies-Abkommen der USA mit ihren Daten und siebten Freiheiten für Nur-Fracht, das Abkommen EU–USA (2008), MALIAT (2001), der gemeinsame Markt Australien–Neuseeland (1996) und das Abkommen EU–UK (2021). Die bilateralen Abkommen anderer Länder (Designierungen und Flüge pro Woche) sind aus den heutigen Flügen modelliert. Vor dem Binnenmarkt: Ferienflüge nach dem Pariser Abkommen von 1956 (Vertragsstaaten laut ICAO), beliebig viele Airlines zwischen EG-Staaten ab 1988 (Entscheidung 87/602/EWG), die liberalen Abkommen Großbritanniens 1984–86.",
       "incentives": "Flughafen-Anreize: die EU-Regeln für Anlaufbeihilfen für neue Strecken (seit 2014 höchstens 3 Jahre und 50 % der Flughafengebühren an Flughäfen unter 3 Millionen Passagieren, vorher bis zu 5 Jahre), der Fall Charleroi und die Neuziel-Programme großer Flughäfen. Die Werte der Programme und Deals sind modelliert; echte Deals sind vertraulich.",
       "groundings": "Groundings und Triebwerksinspektionen: welche Typen und Triebwerke, von wann bis wann (bei der 737 MAX Land für Land), wie viel der Flotte ausfiel und ungefähr, was die Hersteller zurückzahlten. Anteile und Zahlungen sind aus Nachrichten modelliert; zufällige Groundings nach Oktober 2026 sind modelliert.",
-      "climate": "Klimakosten (Phase 12.2): Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
-      "noise": "Lärmregeln (Phase 12.3): ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
-      "hardcore": "Hardcore-Realismus (Phase 12.4): EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung.",
-      "gsod": "Wetter: wie oft jeder Flughafen in jedem Monat Nebel, Schnee, Gewitter, Starkwind und Starkregen hat, aus den Tagesberichten seiner Wetterstation."
+      "climate": "Klimakosten: Preise der Emissionszertifikate in EU und Großbritannien (Jahresmittel), Gratiszuteilung für Airlines bis zu null im Jahr 2026, CORSIA-Kompensation ab 2021, die SAF-Quoten von EU und Großbritannien sowie Ticketsteuern von 13 Ländern mit ihren echten Daten und Sätzen. Preise nach Oktober 2026 und einige CORSIA-Details sind modelliert.",
+      "noise": "Lärmregeln: ICAO-Lärmkapitel je Flugzeugtyp (EASA-Lärmdaten, modellierte Abstände), das Aus für Kapitel 2 (USA 2000/2016, EU 2002), EU-Regeln für knapp konforme Flugzeuge (2002/30/EG, 598/2014), lärmabhängige Landeentgelte, Nachtkontingente (britisches Verkehrsministerium, Frankfurt, Amsterdam, Brüssel, Lissabon, Dublin) und jährliche Obergrenzen.",
+      "hardcore": "Hardcore-Realismus: EUROCONTROL-Streckengebührensätze 2025 und Gebührenformel, veröffentlichte Entgelte großer Flughäfen (2025), EZB-Wechselkurse 2024, Körperschaftsteuersätze (OECD, nationale Steuergesetze), Faustregeln zur Startleistung.",
+      "gsod": "Wetter: wie oft jeder Flughafen in jedem Monat Nebel, Schnee, Gewitter, Starkwind und Starkregen hat, aus den Tagesberichten seiner Wetterstation.",
+      "rankings": "Welche Airlines Servicepreise gewinnen und wie pünktlich Flüge je Region sind, als Grundlage für die modellierten Ranglisten und die jährlichen Preise im Spiel.",
+      "onboard": "Welches WLAN und welche Bildschirme es wann gab, wie schnell sie sind und was sie und die Mahlzeiten ungefähr kosten, für das Bordprodukt."
     },
     "onboard": "Produkt an Bord: Einbaukosten, Gewichte und Gebühren von WLAN (Ku, Ka, Starlink) und Unterhaltung aus öffentlichen Angaben von Herstellern und Airlines; Cateringkosten pro Passagier aus Kostenangaben von Airlines. Bewertungen und Wahl sind modelliert."
   },
@@ -1721,7 +1723,7 @@
     "value": "Preis",
     "crowd": "Enge",
     "noRatings": "Noch keine Bewertungen: Sie kommen mit deinen ersten Passagieren.",
-    "note": "Passagiere der letzten Woche: Punkte im Vergleich zu dem, was sie von der Klasse erwarten. Sitz = Sitzprodukt und Sitzabstand; Flugzeug = Alter (neu ist schöner); Preis = Preis-Leistung; Enge = sehr volle Kabinen; Ausfälle = Passagiere, deren Flug gestrichen wurde. Pünktlichkeit und Service kommen in Phase 9 dazu.",
+    "note": "Passagiere der letzten Woche: Punkte im Vergleich zu dem, was sie von der Klasse erwarten. Sitz = Sitzprodukt und Sitzabstand; Flugzeug = Alter der Kabine (neu ist schöner); Preis = Preis-Leistung; Enge = sehr volle Kabinen; Ausfälle = Passagiere, deren Flug gestrichen wurde.",
     "disruption": "Ausfälle",
     "ground": "Boden"
   },
@@ -1737,7 +1739,7 @@
     "revenue": "Umsatz",
     "result": "Ergebnis",
     "cash": "Kasse",
-    "note": "Deine Flüge sind weitergeflogen und die anderen Airlines haben weiter reagiert. Niemand hat für dich entschieden — Manager, die das können, kommen in Phase 8.",
+    "note": "Deine Flüge sind weitergeflogen und die anderen Airlines haben weiter reagiert. Nur Abteilungen, die du allein entscheiden lässt, haben für dich entschieden.",
     "close": "Verstanden"
   },
   "cloud": {
@@ -2717,7 +2719,7 @@
       "investors": "Investoren (Risikokapital)",
       "public": "Börse (Streubesitz)"
     },
-    "holdersNote": "Die Eigentümer bestellen den Aufsichtsrat, der die Ziele des CEO festlegt (Phase 10.4).",
+    "holdersNote": "Die Eigentümer bestellen den Aufsichtsrat, der die Ziele des CEO festlegt.",
     "you": "Du",
     "yourShares": "Deine Aktien",
     "yourSharesValue": "Ihr Wert",
@@ -3439,7 +3441,7 @@
   },
   "types": {
     "title": "Flugzeug-Lexikon",
-    "intro": "Jeder Flugzeugtyp im Spiel, von der DC-3 bis zu den neuesten Jets: wann er gebaut wurde und flog, seine Daten und sein Preis. Historische Typen werden mit historischen Startjahren fliegbar (Phase 5); Typen, die heute noch fliegen, können auf dem Leasing- und Gebrauchtmarkt auftauchen.",
+    "intro": "Jeder Flugzeugtyp im Spiel, von der DC-3 bis zu den neuesten Jets: wann er gebaut wurde und flog, seine Daten und sein Preis. Historische Typen fliegen in Spielen, die in ihrer Zeit beginnen; Typen, die heute noch fliegen, können auf dem Leasing- und Gebrauchtmarkt auftauchen.",
     "search": "Typ, Hersteller oder Code suchen",
     "status": "Status",
     "statusOpt": {
@@ -3556,7 +3558,7 @@
   },
   "history": {
     "title": "Weltgeschichte",
-    "intro": "Die reale Welt seit 1970, wie das Spiel sie kennt: Kerosinpreise, Wechselkurse, Flugverkehr und die echten Ereignisse, die die Airlines erschüttert haben. Spiele, die in der Vergangenheit beginnen (kommt in Schritt 5.3), erleben all das; bis zum Ende der echten Daten im Oktober 2026 passieren diese Ereignisse auch in heutigen Spielen.",
+    "intro": "Die reale Welt seit 1970, wie das Spiel sie kennt: Kerosinpreise, Wechselkurse, Flugverkehr und die echten Ereignisse, die die Airlines erschüttert haben. Spiele, die in der Vergangenheit beginnen, erleben all das; bis zum Ende der echten Daten im Oktober 2026 passieren diese Ereignisse auch in heutigen Spielen.",
     "charts": "Diagramme",
     "chart": {
       "fuel": "Kerosin",
@@ -4362,7 +4364,7 @@
   "bases": {
     "tab": "Basen",
     "title": "Dein Drehkreuz und deine Basen",
-    "intro": "Eine Basis ist ein Flughafen, an dem du Flugzeuge und Crews stationierst: Sie fliegen von dort, übernachten dort, die Crews bekommen die Löhne dieses Landes, und Passagiere können dort umsteigen wie an deinem Drehkreuz (mit eigenen Gates und Lounge). Basen sind im eigenen Land erlaubt und – für Airlines des europäischen Luftverkehrsbinnenmarkts (seit 1997) – überall darin. Weitere Rechte kommen in Phase 12.",
+    "intro": "Eine Basis ist ein Flughafen, an dem du Flugzeuge und Crews stationierst: Sie fliegen von dort, übernachten dort, die Crews bekommen die Löhne dieses Landes, und Passagiere können dort umsteigen wie an deinem Drehkreuz (mit eigenen Gates und Lounge). Basen sind im eigenen Land erlaubt und, für Airlines des europäischen Luftverkehrsbinnenmarkts (seit 1997), überall darin.",
     "station": "Station",
     "aircraft": "Flugzeuge",
     "routes": "Strecken von dort",
@@ -4422,7 +4424,9 @@
     "afterFounding": "Wechsle nach der Gründung oben zur neuen Airline, um Flugzeuge zu leasen, Abteilungsleiter einzustellen und Strecken zu planen.",
     "foundConfirm": "{{name}} mit {{capital}} Startkapital gründen? Der Aufbau kostet {{setup}}.",
     "found": "Tochter gründen",
-    "revenueWeek": "Umsatz {{amount}}"
+    "revenueWeek": "Umsatz {{amount}}",
+    "withFlights_one": "{{count}} Flugzeug hat Flüge: Gib sie zuerst einem anderen, dann kann es wechseln.",
+    "withFlights_other": "{{count}} Flugzeuge haben Flüge: Gib diese zuerst anderen, dann können sie wechseln."
   },
   "charter": {
     "title": "Charter",

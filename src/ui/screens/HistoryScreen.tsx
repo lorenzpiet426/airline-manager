@@ -242,11 +242,10 @@ export function HistoryScreen() {
   const world = useEngineWorld();
   const [chart, setChart] = useState<ChartKind>('fuel');
   const [filter, setFilter] = useState<Filter>('all');
-  const [decade, setDecade] = useState<number | null>(null);
   const hubCountry = airline && world ? world.airportById.get(airline.hubId)?.country : undefined;
   const defaultCurrency = LEGACY_CURRENCIES.find((l) => hubCountry && l.countries.includes(hubCountry))?.code ?? (airline?.currency !== 'USD' ? airline?.currency : undefined) ?? 'ATS';
 
-  const events = HISTORIC_EVENTS.filter((e) => FILTERS[filter](e) && (decade === null || (Number(e.start.slice(0, 4)) >= decade && Number(e.start.slice(0, 4)) < decade + 10)));
+  const events = HISTORIC_EVENTS.filter((e) => FILTERS[filter](e));
   const date = (iso: string) => formatGameDate(language, new Date(`${iso}T00:00:00Z`), false);
   const where = (e: HistoricEvent): string => {
     const names = [
@@ -268,7 +267,9 @@ export function HistoryScreen() {
   const decadesShown = DECADES.filter((d) => events.some((e) => Number(e.start.slice(0, 4)) >= d && Number(e.start.slice(0, 4)) < d + 10));
   const list: ReactNode[] = decadesShown.map((d) => (
     <li key={d}>
-      <h3 className="history-decade">{t('types.decadeOpt', { decade: d })}</h3>
+      {/* The latest decade open, the others on request (2026-12-28: the whole list was over twenty screens long). */}
+      <details key={filter} open={d === decadesShown.at(-1)}>
+      <summary><h3 className="history-decade">{t('types.decadeOpt', { decade: d })}</h3> <span className="small muted">· {t('history.eventCount', { count: events.filter((e) => Math.floor(Number(e.start.slice(0, 4)) / 10) * 10 === d).length })}</span></summary>
       <ol className="history-events">
         {events
           .filter((e) => Number(e.start.slice(0, 4)) >= d && Number(e.start.slice(0, 4)) < d + 10)
@@ -291,6 +292,7 @@ export function HistoryScreen() {
             </li>
           ))}
       </ol>
+      </details>
     </li>
   ));
 
@@ -310,17 +312,6 @@ export function HistoryScreen() {
       <Panel title={t('history.timeline')} code={t('history.eventCount', { count: events.length })}>
         <div className="types__filters">
           <Segmented label={t('history.filter')} value={filter} options={(Object.keys(FILTERS) as Filter[]).map((v) => ({ value: v, label: t(`history.filterOpt.${v}`) }))} onChange={setFilter} />
-          <label className="field">
-            <span className="field__label">{t('types.decade')}</span>
-            <select className="input" value={decade ?? ''} onChange={(e) => setDecade(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">{t('types.allDecades')}</option>
-              {DECADES.map((d) => (
-                <option key={d} value={d}>
-                  {t('types.decadeOpt', { decade: d })}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
         <p className="small muted">{t('history.timelineNote')}</p>
         <ol className="history-decades">{list}</ol>

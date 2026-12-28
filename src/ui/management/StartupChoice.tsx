@@ -4,7 +4,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
-import { cityOf } from '../../data/cityNames';
 import type { ProposalOption } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import { formatGameDate, formatNumber } from '../../i18n/format';
@@ -67,7 +66,7 @@ export function StartupPlan({ o, pick, only, twin, money, memo, choose }: { o: P
               <li key={r.id}>
                 <span className="mono startup__code">{a?.iata ?? r.id}</span>
                 <span className="startup__city">
-                  {a ? cityOf(a.iata, a.city) : ''}
+                  {a?.city ?? ''}
                   {r.season && <span className="muted"> · {t(`startup.${r.season}`)}</span>}
                 </span>
                 {r.weekly !== undefined && <span className="mono muted">{t('startup.weekly', { count: r.weekly })}</span>}

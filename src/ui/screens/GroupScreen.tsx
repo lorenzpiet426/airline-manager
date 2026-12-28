@@ -213,6 +213,8 @@ function MoveAircraftPanel({ game, ids, shown }: { game: GameState; ids: string[
   const others = ids.filter((id) => id !== shown.id);
   const [to, setTo] = useState(others[0]!);
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === shown.id && !a.order);
+  /** Only aircraft without flights can move: the others are one line, not one row each. */
+  const free = fleet.filter((a) => !pairsOfAircraft(game, a.id).length);
   return (
     <Panel title={t('group.aircraftTitle', { name: shown.name })} code="ACFT">
       <p className="small muted">{t('group.aircraftIntro')}</p>
@@ -226,27 +228,23 @@ function MoveAircraftPanel({ game, ids, shown }: { game: GameState; ids: string[
           ))}
         </select>
       </label>
-      {fleet.length ? (
+      {fleet.length > free.length && <p className="small muted">{t('group.withFlights', { count: fleet.length - free.length })}</p>}
+      {free.length ? (
         <table className="table">
           <tbody>
-            {fleet.map((a) => {
-              const flying = pairsOfAircraft(game, a.id).length > 0;
+            {free.map((a) => {
               return (
                 <tr key={a.id}>
                   <td className="mono">{a.registration}</td>
                   <td>{getAircraftType(a.typeId).name}</td>
                   <td>
-                    {flying ? (
-                      <span className="small muted">{t('group.hasFlights')}</span>
-                    ) : (
-                      <button
+                                          <button
                         type="button"
                         className="button button--small"
                         onClick={() => window.confirm(t('group.moveConfirm', { reg: a.registration, name: game.airlines[to]!.name })) && void run({ type: 'TransferAircraft', airlineId: shown.id, payload: { aircraftId: a.id, toId: to } })}
                       >
                         {t('group.moveAircraft')}
                       </button>
-                    )}
                   </td>
                 </tr>
               );
@@ -254,7 +252,7 @@ function MoveAircraftPanel({ game, ids, shown }: { game: GameState; ids: string[
           </tbody>
         </table>
       ) : (
-        <p className="muted">{t('group.noAircraft')}</p>
+        !fleet.length && <p className="muted">{t('group.noAircraft')}</p>
       )}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </Panel>

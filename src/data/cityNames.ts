@@ -20,3 +20,24 @@ export function cityOf(iata: string | null, city: string): string {
   // "Oslo (Gardermoen)", "Pisa (PI)", "Bristol, Somerset" → the city alone.
   return city.replace(/\s*\([^)]*\)?\s*$/, '').replace(/,.*$/, '').trim() || city;
 }
+
+/** German names of cities that have one (2026-12-28); all others are the same in both languages. By IATA code. */
+const CITY_DE: Readonly<Record<string, string>> = {
+  VIE: 'Wien', MUC: 'München', CGN: 'Köln', NUE: 'Nürnberg', ZRH: 'Zürich', GVA: 'Genf', DUS: 'Düsseldorf', MXP: 'Mailand', LIN: 'Mailand', BGY: 'Mailand (Bergamo)', FCO: 'Rom', CIA: 'Rom', VCE: 'Venedig', TSF: 'Venedig (Treviso)',
+  NAP: 'Neapel', FLR: 'Florenz', GOA: 'Genua', LIS: 'Lissabon', ATH: 'Athen', CPH: 'Kopenhagen', WAW: 'Warschau', WMI: 'Warschau (Modlin)', KRK: 'Krakau', PRG: 'Prag', OTP: 'Bukarest', BEG: 'Belgrad', SVO: 'Moskau', DME: 'Moskau',
+  VKO: 'Moskau', LED: 'Sankt Petersburg', BRU: 'Brüssel', CRL: 'Brüssel (Charleroi)', CAI: 'Kairo', SPX: 'Kairo (Sphinx)', PEK: 'Peking', PKX: 'Peking', PVG: 'Schanghai', SHA: 'Schanghai', HND: 'Tokio', NRT: 'Tokio', SIN: 'Singapur',
+  DEL: 'Delhi', IKA: 'Teheran', THR: 'Teheran', NCE: 'Nizza', SXB: 'Straßburg', MEX: 'Mexiko-Stadt', HAV: 'Havanna', WRO: 'Breslau', GDN: 'Danzig', GOT: 'Göteborg', ANR: 'Antwerpen', LUX: 'Luxemburg', EVN: 'Eriwan', TBS: 'Tiflis',
+  RHO: 'Rhodos', CFU: 'Korfu', HER: 'Heraklion', CPT: 'Kapstadt', BGW: 'Bagdad', RUH: 'Riad', JED: 'Dschidda', DAM: 'Damaskus', ALG: 'Algier', RAK: 'Marrakesch', HKG: 'Hongkong', TFS: 'Teneriffa', TFN: 'Teneriffa', MAH: 'Menorca',
+  NIC: 'Nikosia', ECN: 'Nikosia (Ercan)', KIV: 'Chișinău', RMO: 'Chișinău', IEV: 'Kiew', KBP: 'Kiew', TSE: 'Astana', TAS: 'Taschkent', ALA: 'Almaty', DAR: 'Daressalam', ADD: 'Addis Abeba', MCT: 'Maskat', KRT: 'Khartum', DKR: 'Dakar',
+  TPE: 'Taipeh', CMB: 'Colombo', MNL: 'Manila', ICN: 'Seoul', GMP: 'Seoul', PUS: 'Busan', SOU: 'Southampton', BSL: 'Basel / Mülhausen', POZ: 'Posen', SZZ: 'Stettin', TUN: 'Tunis', MLE: 'Malé', KWI: 'Kuwait', SEZ: 'Mahé', PTY: 'Panama-Stadt', GUA: 'Guatemala-Stadt',
+};
+
+/** The airports' cities in the language of the screen (from their English names, kept in `english`). */
+export function localizeCities(airports: { iata: string | null; city: string }[], language: 'en' | 'de'): void {
+  for (const a of airports) {
+    const en = english.get(a) ?? a.city;
+    english.set(a, en);
+    a.city = (language === 'de' && a.iata ? CITY_DE[a.iata] : undefined) ?? en;
+  }
+}
+const english = new WeakMap<object, string>();

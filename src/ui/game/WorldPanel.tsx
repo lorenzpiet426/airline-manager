@@ -71,7 +71,7 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
         </div>
         <div className="kpi">
           <span className="kpi__label">{t('world.demand', { region: continent ? t(`world.continent.${continent}`) : '' })}</span>
-          <span className={`kpi__value mono ${biz < 0.97 ? 'text--caution' : ''}`}>
+          <span className={`kpi__value kpi__value--pair mono ${biz < 0.97 ? 'text--caution' : ''}`}>
             {biz >= 0.995 && leisure >= 0.995 ? t('world.normal') : `${pct(language, biz - 1)} / ${pct(language, leisure - 1)}`}
           </span>
           <span className="kpi__hint">{t('world.demandHint')}</span>

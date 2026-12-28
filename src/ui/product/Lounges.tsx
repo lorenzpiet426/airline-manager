@@ -14,7 +14,6 @@ import type { EngineWorld } from '../../engine/world';
 import { loungeEffect, sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
-import { cityOf } from '../../data/cityNames';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -73,7 +72,7 @@ function LoungeEditor({ game, world, airline, airportId }: { game: GameState; wo
   const seatsOk = Number.isInteger(plan.seats) && plan.seats >= LOUNGE_SEATS[0] && plan.seats <= LOUNGE_SEATS[1];
   const names = (fs: readonly LoungeFeature[]) => fs.map((f) => t(`lounge.feature.${f}`)).join(', ');
   return (
-    <Panel title={t('lounge.title', { city: airport ? cityOf(airport.iata, airport.city) : airportId })} code="LNG" className="panel--wide">
+    <Panel title={t('lounge.title', { city: airport?.city || airportId })} code="LNG" className="panel--wide">
       <dl className="facts facts--compact">
         <dt>{t('lounge.guests')}</dt>
         <dd className="mono">{formatNumber(language, Math.round(premium))}</dd>

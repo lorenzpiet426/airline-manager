@@ -235,7 +235,8 @@ export function NoteText({ n, currency, routeName }: { n: QuarterNote; currency:
   const show = (p: Record<string, string | number>) => {
     const out: Record<string, string | number> = {};
     for (const [key, v] of Object.entries(p)) {
-      out[key] = typeof v !== 'number' ? v : ['result', 'revenue', 'amount'].includes(key) ? cash(v) : ['fare', 'fareBefore', 'per'].includes(key) ? cash(v, true) : formatNumber(language, v, 1);
+      // `count` chooses the plural, so it stays a number (the text was missing otherwise).
+      out[key] = typeof v !== 'number' || key === 'count' ? v : ['result', 'revenue', 'amount'].includes(key) ? cash(v) : ['fare', 'fareBefore', 'per'].includes(key) ? cash(v, true) : formatNumber(language, v, 1);
     }
     if (p.kind) out.kind = t(`report.causeName.${p.kind}`);
     if (p.delay) out.delay = t(`board.cause.${p.delay}`);

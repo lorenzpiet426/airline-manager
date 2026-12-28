@@ -771,6 +771,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-28 | **Clearer map**: only your own airports carry codes (hub and bases first, then the busiest), all others are pale dots whose codes appear when you zoom in; filters (losing money, very full, half empty, no data, resting, long-haul over 4,000 km, aircraft type, station) also hide the other routes' aircraft and move the map; pointing at a line lights it up with load factor and result, a chosen route or airport fades the others | Owner: "Clearer map next" |
 | 2026-12-28 | **Watch the week pass**: "End week" shows the seven days on your map (about 4 seconds a day, fast 1.5): flights as really flown, cash, punctuality per day, news without the daily routine; warnings hold the clock for a moment; pause, speed, skip, off in Settings; not for an airline without routes, not for "Play on" or the meeting button | Owner chose it from a list of interface ideas; details chosen by Claude |
 | 2026-12-28 | **First months play-tested by hand**: weekly turns are the default for new games (weekly ↔ continuous can be switched any time in Settings), a week always ends on Monday; founders' plans as cards in plain words; the route planner puts its answer first, plans as many flights as the aircraft has time for and starts at your usual fares; routes under 8 weeks old aren't reported as losing or empty; no crisis alarm in a new airline's first half year unless travellers or cash really collapse; a hint when it is time to grow; no sanctioned Russian or Chinese aircraft on the market outside their countries | Owner: "Play a new airline"; details chosen by Claude |
+| 2026-12-28 | **Visual check of every screen** (computer and phone, dark and light, English and German): unstyled or oversized controls, cut labels and amounts, pale text in the light theme, missing and outdated texts fixed; German city names (Genf, Neapel) on German screens; German money always with the sign last (912.508 €); long lists shortened (history by decade, maintenance plan, aircraft that can change airline) | Owner: "Yes, do the full visual check"; details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2130,6 +2131,13 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-28 — Session 206 (visual check of every screen) ✅
+- Every screen and tab scanned for cut text, things outside the screen, raw text keys and low contrast (≥ 4 : 1 now), then most looked at by eye.
+- **Traps:** `flex-basis` on a control becomes its *height* inside `.panel__body` (a column): the cause of the huge search box and the empty gap under "Open a base". A translation with `_one/_other` needs `count` as a **number**
+  (ReportScreen's `show`). `<select>` needs `className="input"`. `.short-row`, `.kpi__value` stay on one line: use short amounts (`formatMoney`) there.
+- `localizeCities` (cityNames.ts): `airport.city` is in the screen's language in the UI only (the worker keeps English); add German names to `CITY_DE`. `moneyLocale` (format.ts) for amounts, `localeFor` for all else.
+- Seen, not changed: in a recession rivals' share prices fall 80–94 % (`marginNow` counts today's slump as if it lasted for ever; real 2020 lows: Delta about −65 %, IAG about −75 %), so takeovers become far too cheap.
 
 ### 2026-12-28 — Session 205 (a new airline played by hand) ✅
 - Played "Douro Jet" (low-cost, Porto, €75m) from January to August 2026 in the browser and founded three more; first profit in flying week six, three busy 737s, about € 0.3–0.6 m a week in summer.

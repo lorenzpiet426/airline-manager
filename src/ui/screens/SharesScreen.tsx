@@ -64,7 +64,7 @@ function PricePanel({ game, airline, e }: { game: GameState; airline: Airline; e
   return (
     <Panel title={t(e.listed ? 'shares.priceListed' : 'shares.priceUnlisted')} code="PX">
       <p>
-        <span className="bignum mono">{px(e.price)}</span>{' '}
+        <span className="bignum mono">{px(e.price)}</span>{'  '}
         <span className={`mono ${change >= 0 ? 'text--normal' : 'text--warning'}`}>
           {change >= 0 ? '▲' : '▼'} {n(Math.abs(change) * 100, 1)} %
         </span>{' '}

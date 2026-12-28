@@ -184,7 +184,7 @@ function ReviewsPanel({ board }: { board: Board }) {
               <span className="mono">{formatGameDate(language, toDate(r.at), false)}</span> ·{' '}
               <span className={`mono ${r.delta >= 0 ? 'text--normal' : 'text--caution'}`}>{n(r.delta)}</span> → <span className="mono">{formatNumber(language, r.confidence, 0)}</span> ·{' '}
               <span className={r.outcome === 'warning' || r.outcome === 'dismissed' ? 'text--warning' : ''}>{t(`directors.outcome.${r.outcome}`)}</span>
-              {r.crisis && <span className="chip">{t('directors.crisis')}</span>}
+              {r.crisis && <> <span className="chip">{t('directors.crisis')}</span></>}
             </li>
           ))}
           {[...board.events].reverse().slice(0, 6).map((e) => (

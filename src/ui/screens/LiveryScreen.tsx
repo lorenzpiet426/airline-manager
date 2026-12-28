@@ -172,7 +172,7 @@ export function LiveryScreen() {
     <div className="screen livery">
       <h1 className="screen__title">{t('livery.title')}</h1>
       <p className="muted">
-        {t('livery.intro')} <a href={hrefFor('fleet')}>{t('livery.toFleet')}</a>
+        {t('livery.intro')} <a className="text-link" href={hrefFor('fleet')}>{t('livery.toFleet')}</a>
       </p>
 
       <div className="livery__preview">

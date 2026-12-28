@@ -175,7 +175,7 @@
     "catchment": "Catchment (100 km)",
     "gdpPerCapita": "GDP per capita",
     "tourists": "Tourist arrivals (country)",
-    "marketNote": "Catchment = people living in cities within 100 km. Passenger demand is calculated from these figures in Phase 1.4.",
+    "marketNote": "Catchment = people living in cities within 100 km. Passenger demand is worked out from these figures.",
     "slots": "Slots",
     "slotsValue": "Coordinated (IATA Level 3): about {{capacity}} movements an hour, peak hours {{use}} % full",
     "slotsTradable": "slots can be bought",
@@ -1474,7 +1474,7 @@
     "use": {
       "ourairports": "All airports with scheduled flights: position, runways, size. Also the closed airports of historical games (Kai Tak, Munich-Riem, Berlin Tegel, Tempelhof, Schönefeld, Athens Ellinikon, Oslo Fornebu, Denver Stapleton …).",
       "geonames": "City populations (catchment and market size) and time zones.",
-      "worldbank": "Wealth (GDP per person) and tourism per country. Since Phase 5.2 also population, GDP per person, exchange rates and air passengers carried since 1960, for demand in the past.",
+      "worldbank": "Wealth (GDP per person) and tourism per country; also population, GDP per person, exchange rates and air passengers carried since 1960, for demand in the past.",
       "naturalearth": "Coastlines and borders of the map.",
       "openfreemap": "Fonts for the airport codes on the map.",
       "wikipedia": "Which airline flies where (airport articles), airline business models, hubs, bases, fleets and seat layouts (airline articles), and which aircraft types each airline flew in which years (historical fleet tables). The real event timeline since 1970 links each event to the article its facts come from. Also how many passengers a year fly on about 1,500 busy routes outside the European and US statistics (the “busiest routes” tables of the airport articles; five of them from IATA and the aviation authorities of Vietnam and Saudi Arabia).",
@@ -1493,17 +1493,19 @@
       "fed": "Daily exchange rates since 1971 (incl. the Austrian schilling and the other old euro currencies), for the History screen and historical start years.",
       "slots": "Which airports are slot-coordinated, their declared capacities and how full they are (IATA Worldwide Airport Slot Guidelines, coordinators' capacity reports); slot prices from reported sales (Heathrow).",
       "bis": "Central bank rates since 1970 for every currency: the base of the interest on loans, bonds and cash (Source: BIS).",
-      "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules (Phase 10.5).",
+      "listed": "Which airline companies are listed when, their members, size, margin, market value and big shareholders; ownership limits and takeover rules.",
       "bts": "How many people really travel between two US airports (including those who change planes) and the fares they paid, from a 10 % sample of 2024 tickets: used for US demand, fares and the US airlines' weekly flights.",
       "touroperators": "Real tour operators (names and the years they traded, from their Wikipedia articles) and holiday airports by season; their tenders, volumes and prices are modelled from the costs of a typical charter aircraft. ACMI rivals are real wet-lease companies.",
       "aircargo": "How much freight each airport handles and which way it goes (rounded 2023–24 figures from ACI World and airports’ reports), what it pays per kilo (published market rates) and the real all-cargo airlines and integrators with their hubs. The freight between two airports, the other airlines’ holds and the cargo airlines’ networks are modelled.",
-      "openskies": "Traffic rights (Phase 12.1): the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights. Before the single market: holiday charters after the Paris agreement of 1956 (parties from ICAO), any number of airlines between EC states from 1988 (Decision 87/602/EEC), the UK’s liberal agreements of 1984–86.",
+      "openskies": "Traffic rights: the US open-skies agreements with their dates and all-cargo seventh freedoms, the EU–US agreement (2008), MALIAT (2001), the Australia–New Zealand single market (1996) and the EU–UK agreement (2021). Other countries' bilateral agreements (designations and weekly flights) are modelled from today's flights. Before the single market: holiday charters after the Paris agreement of 1956 (parties from ICAO), any number of airlines between EC states from 1988 (Decision 87/602/EEC), the UK’s liberal agreements of 1984–86.",
       "incentives": "Airport incentives: the EU rules for start-up aid to new routes (at most 3 years and 50 % of airport charges at airports under 3 million passengers since 2014; up to 5 years before), the Charleroi case, and the new-destination schemes big airports publish. The values of the schemes and deals are modelled; real deals are confidential.",
       "groundings": "Fleet groundings and engine inspections: which types and engines, from when until when (country by country for the 737 MAX), how much of the fleet was out and roughly what manufacturers paid back. Shares and payments are modelled from news reports; random groundings after October 2026 are modelled.",
-      "climate": "Climate costs (Phase 12.2): EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
-      "noise": "Noise rules (Phase 12.3): ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
-      "hardcore": "Hardcore realism (Phase 12.4): EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb.",
-      "gsod": "Weather: how often each airport has fog, snow, thunderstorms, strong wind and heavy rain in each month, from its weather station's daily reports."
+      "climate": "Climate costs: EU and UK emission permit prices (yearly averages), free allowances for airlines falling to none in 2026, CORSIA offsets from 2021, the EU and UK SAF mandates, and ticket taxes of 13 countries with their real dates and rates. Prices after October 2026 and some CORSIA details are modelled.",
+      "noise": "Noise rules: ICAO noise chapters per aircraft type (EASA noise data, modelled margins), the Chapter 2 phase-outs (USA 2000/2016, EU 2002), EU rules for marginally compliant aircraft (2002/30/EC, 598/2014), noise-based landing charges, night quotas (UK Department for Transport, Frankfurt, Amsterdam, Brussels, Lisbon, Dublin) and yearly movement caps.",
+      "hardcore": "Hardcore realism: EUROCONTROL en-route unit rates 2025 and charging formula, published airport charges of big airports (2025), ECB exchange rates 2024, corporate income tax rates (OECD, national tax laws), take-off performance rules of thumb.",
+      "gsod": "Weather: how often each airport has fog, snow, thunderstorms, strong wind and heavy rain in each month, from its weather station's daily reports.",
+      "rankings": "Which airlines win service awards and how punctual flights are by region, as the basis for the modelled rankings and the yearly awards in the game.",
+      "onboard": "Which Wi-Fi and screens existed when, how fast they are and roughly what they and the meals cost, for the onboard product."
     },
     "onboard": "Onboard product: fitting costs, weights and fees of Wi-Fi (Ku, Ka, Starlink) and entertainment from suppliers' and airlines' public figures; catering costs per passenger from airline cost disclosures. Ratings and choice are modelled."
   },
@@ -1721,7 +1723,7 @@
     "value": "Price",
     "crowd": "Crowding",
     "noRatings": "No ratings yet: they come in with your first passengers.",
-    "note": "Last week's passengers: points compared with what they expect of the class. Seat = seat product and pitch; aircraft = age (new is nicer); price = value for money; crowding = very full cabins; cancellations = passengers whose flight was cancelled. Punctuality and service join in Phase 9.",
+    "note": "Last week's passengers: points compared with what they expect of the class. Seat = seat product and pitch; aircraft = age of the cabin (new is nicer); price = value for money; crowding = very full cabins; cancellations = passengers whose flight was cancelled.",
     "disruption": "Cancellations",
     "ground": "Ground"
   },
@@ -1737,7 +1739,7 @@
     "revenue": "Revenue",
     "result": "Result",
     "cash": "Cash",
-    "note": "Your flights kept flying and the other airlines kept reacting. Nobody made decisions for you — managers who can come in Phase 8.",
+    "note": "Your flights kept flying and the other airlines kept reacting. Only departments you let decide alone made decisions for you.",
     "close": "Got it"
   },
   "cloud": {
@@ -2717,7 +2719,7 @@
       "investors": "Investors (venture capital)",
       "public": "Stock exchange (free float)"
     },
-    "holdersNote": "The owners appoint the board, which sets the CEO's targets (Phase 10.4).",
+    "holdersNote": "The owners appoint the board, which sets the CEO’s targets.",
     "you": "You",
     "yourShares": "Your shares",
     "yourSharesValue": "Their value",
@@ -3439,7 +3441,7 @@
   },
   "types": {
     "title": "Aircraft encyclopedia",
-    "intro": "Every aircraft type in the game, from the DC-3 to the newest jets: when it was built and flown, its specs and its price. Historical types become flyable with historical start years (Phase 5); types still flying today can show up on the lease and used markets.",
+    "intro": "Every aircraft type in the game, from the DC-3 to the newest jets: when it was built and flown, its specs and its price. Historical types fly in games that start in their time; types still flying today can show up on the lease and used markets.",
     "search": "Search type, maker or code",
     "status": "Status",
     "statusOpt": {
@@ -3556,7 +3558,7 @@
   },
   "history": {
     "title": "World history",
-    "intro": "The real world since 1970 as the game knows it: jet fuel prices, exchange rates, air travel and the real events that shook the airlines. Games that start in the past (coming in step 5.3) live through all of it; until the real data ends in October 2026 these events also happen in today's games.",
+    "intro": "The real world since 1970 as the game knows it: jet fuel prices, exchange rates, air travel and the real events that shook the airlines. Games that start in the past live through all of it; until the real data ends in October 2026 these events also happen in today’s games.",
     "charts": "Charts",
     "chart": {
       "fuel": "Jet fuel",
@@ -4362,7 +4364,7 @@
   "bases": {
     "tab": "Bases",
     "title": "Your hub and bases",
-    "intro": "A base is an airport where you station aircraft and crews: they fly routes from there and spend the nights there, crews are paid at that country's wages, and passengers can change planes there like at your hub (with gates and a lounge of its own). Bases are allowed in your own country and — for an airline of the European single aviation market (since 1997) — anywhere in it. Further rights come in Phase 12.",
+    "intro": "A base is an airport where you station aircraft and crews: they fly routes from there and spend the nights there, crews are paid at that country’s wages, and passengers can change planes there like at your hub (with gates and a lounge of its own). Bases are allowed in your own country and, for an airline of the European single aviation market (since 1997), anywhere in it.",
     "station": "Station",
     "aircraft": "Aircraft",
     "routes": "Routes from it",
@@ -4422,7 +4424,9 @@
     "afterFounding": "After founding, switch to the new airline at the top to lease aircraft, hire heads of department and plan its routes.",
     "foundConfirm": "Found {{name}} with {{capital}} starting capital? Set-up costs {{setup}}.",
     "found": "Found subsidiary",
-    "revenueWeek": "revenue {{amount}}"
+    "revenueWeek": "revenue {{amount}}",
+    "withFlights_one": "{{count}} aircraft has flights: give them to another aircraft first, then it can move.",
+    "withFlights_other": "{{count}} aircraft have flights: give those to other aircraft first, then they can move."
   },
   "charter": {
     "title": "Charter",

@@ -2,6 +2,7 @@ import { hrefFor } from '../navigation';
 import { Fragment, useState } from 'react';
 import { priceLevelAt } from '../../engine/era';
 import { useTranslation } from 'react-i18next';
+import { useCut } from '../components/Tabs';
 import { getAircraftType } from '../../data/aircraft';
 import { HANGAR_BUILD_MONTHS, HANGAR_FIRST_PAYMENT, HANGARS, TYPICAL_FH_PER_YEAR, type HangarSize } from '../../data/maintenance';
 import { useGameWorld } from '../game/useEngineWorld';
@@ -168,6 +169,7 @@ export function MaintenanceTab({ game, airline }: { game: GameState; airline: Ai
     .filter((a) => a.airlineId === airline.id && a.status === 'active' && a.maint)
     .map((a) => ({ a, due: world ? dueOf(game, world, a) : null }))
     .sort((x, y) => (x.a.maint!.plan?.start ?? x.due?.next.due ?? 0) - (y.a.maint!.plan?.start ?? y.due?.next.due ?? 0));
+  const cut = useCut(fleet, 15);
 
   return (
     <>
@@ -187,11 +189,12 @@ export function MaintenanceTab({ game, airline }: { game: GameState; airline: Ai
                 </tr>
               </thead>
               <tbody>
-                {fleet.map(({ a, due }) => (
+                {cut.head.map(({ a, due }) => (
                   <PlanRow key={a.id} game={game} aircraft={a} due={due!} f={f} />
                 ))}
               </tbody>
             </table>
+            {cut.button}
           </div>
         )}
         <p className="muted small">{t('maint.costNote')}</p>

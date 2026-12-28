@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { achievementsView, CATEGORIES, type AchievementView } from '../../engine/achievements';
 import { toDate } from '../../engine/time';
-import { formatGameDate, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
@@ -30,7 +30,7 @@ export function AchievementsScreen() {
     const a = v.achievement;
     const value = Math.min(v.value, a.target);
     if (a.unit === 'flag') return null;
-    const fmt = (x: number) => (a.unit === 'eurM' ? `€${formatNumber(language, x, 0)} m` : a.unit === 'pct' ? `${formatNumber(language, x, 1)} %` : formatNumber(language, x, 0));
+    const fmt = (x: number) => (a.unit === 'eurM' ? formatMoney(language, { amount: Math.round(x * 1e6), currency: 'EUR' }) : a.unit === 'pct' ? `${formatNumber(language, x, 1)} %` : formatNumber(language, x, 0));
     return `${fmt(value)} / ${fmt(a.target)}`;
   };
   return (

@@ -3672,8 +3672,8 @@ a.button {
 .achievement-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
 .achievement { display: flex; gap: 0.6rem; align-items: flex-start; opacity: 0.75; }
 .achievement--done { opacity: 1; }
-.achievement__mark { font-size: 1.1rem; line-height: 1.2; color: var(--muted, #8a97a8); }
-.achievement--done .achievement__mark { color: #e3b23c; }
+.achievement__mark { font-size: 1.1rem; line-height: 1.2; color: var(--text-faint); }
+.achievement--done .achievement__mark { color: var(--amber); }
 .achievement__body { display: grid; gap: 0.15rem; min-width: 0; }
 .achievement__progress { display: flex; align-items: center; gap: 0.5rem; }
 .achievement__progress .bar { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--cyan) 15%, transparent); overflow: hidden; min-width: 60px; }
@@ -3975,7 +3975,7 @@ span + .wx-possible { margin-left: 4px; }
 /* Small inline charts (2026-12-22): diverging bars, forecast vs actual, have vs need. */
 .dbars, .fbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .dbars__row, .fbars__row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr auto; align-items: center; gap: 10px; min-height: 22px; }
-.dbars__label, .fbars__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fbars__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dbars__track, .fbars__track { position: relative; height: 12px; }
 .fbars__track { height: 18px; }
 .dbars__zero { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line-strong); }
@@ -4583,7 +4583,7 @@ button.short-row__line:hover {
 .report__note--bad { border-left-color: var(--amber); }
 .report__who { margin: 0 0 2px; }
 .report__text { margin: 0; }
-.report .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ─── Aircraft timeline (2026-12-23) ─────────────────────────────────────── */
 .schedule__tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 8px 0; }
@@ -5081,3 +5081,43 @@ h3.choice__title, h4.choice__title { margin: 8px 0; font-size: 0.95rem; }
   .watch__controls .segmented { flex: 1.6 1 0; min-width: 0; font-size: 0.875rem; }
   .watch__controls .segmented > * { flex: 1; min-width: 0; padding-left: 6px; padding-right: 6px; }
 }
+
+/* ─── Visual check of every screen (2026-12-28) ──────────────────────────── */
+/* In a panel (a column) the search box's basis became its height: 220 px tall on Cargo and Overbooking. */
+.panel__body > .short-search { flex: none; width: 100%; }
+/* A button that reads like a link (route codes in tables). */
+.link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-family: var(--font-mono); text-align: left; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+.table select.input { width: auto; min-width: 7.5rem; padding-block: 5px; }
+/* A department's chips go to the next line instead of over the card's edge. */
+.dept-card .small:has(> .chip) { display: flex; flex-wrap: wrap; gap: 4px; }
+.dept-card .chip { margin-right: 0; }
+.chip + .chip, .layout-row .button + .button { margin-left: 6px; }
+.dept-card .chip + .chip, .types__chips .chip + .chip { margin-left: 0; }
+/* Numbers stay on one line. */
+.table td.num.mono, .kpi__value { white-space: nowrap; }
+@media (max-width: 700px) {
+  .kpis .kpi__value { font-size: 1.05rem; letter-spacing: -0.02em; }
+  .kpis .kpi { padding-inline: 10px; }
+  .short-row__sub { white-space: normal; }
+  .short-row__value { font-size: 0.82rem; letter-spacing: -0.03em; }
+  /* Tables wider than the phone scroll inside their panel (the last columns of "Your slots" were cut off). */
+  .panel__body > .table { display: block; overflow-x: auto; }
+}
+.table tr td { vertical-align: middle; }
+/* World history: one decade at a time. */
+.history-decades details > summary { cursor: pointer; padding: 6px 0; }
+.history-decades details > summary .history-decade { display: inline; }
+.kpi__value.text--normal { color: var(--green); }
+.kpi__value.text--caution { color: var(--amber); }
+.kpi__value.text--warning { color: var(--red); }
+.dbars__label { overflow-wrap: anywhere; hyphens: auto; }
+.text-link { color: var(--accent); }
+/* Pickers standing alone in a panel don't stretch over the whole screen. */
+.panel__body > .field:has(> select) { max-width: 24rem; }
+.schedule__tools .chips-row { margin: 0; align-items: center; }
+input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-small); background: var(--bg-raised); color: var(--text); font: inherit; cursor: pointer; }
+/* Its basis became a height here too: an empty gap of 380 px under "Open a base". */
+.panel__body > .airport-search { flex: none; width: min(100%, 380px); }
+.choice > .chip { align-self: flex-start; }
+.kpi__value--pair { font-size: 1.05rem; letter-spacing: -0.03em; }

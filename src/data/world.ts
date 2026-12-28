@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import type { FeatureCollection } from 'geojson';
 import { dataFile } from './dataFile';
-import { cityOf } from './cityNames';
+import { getSettings, subscribeSettings } from '../settings/settings';
+import { cityOf, localizeCities } from './cityNames';
 import airportsUrl from './generated/airports.json?url';
 import countriesUrl from './generated/countries.json?url';
 import basemapUrl from './generated/basemap.json?url';
@@ -34,6 +35,14 @@ export function loadWorld(): Promise<World> {
     dataFile<Climate>(weatherUrl).then(setClimate),
   ]).then(([list, countries, basemap]) => {
     for (const a of list) a.city = cityOf(a.iata, a.city);
+    // City names in the language of the screens, also after switching it.
+    let language = getSettings().language;
+    localizeCities(list, language);
+    subscribeSettings(() => {
+      if (getSettings().language === language) return;
+      language = getSettings().language;
+      localizeCities(list, language);
+    });
     return {
       airports: list,
       airportById: new Map(list.map((a) => [a.id, a])),

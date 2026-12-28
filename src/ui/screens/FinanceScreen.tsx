@@ -119,6 +119,8 @@ export function FinanceScreen() {
   const selected = periods[selectedIndex];
   const previous = periods[selectedIndex - 1];
   const m = (amount: number) => formatMoney(language, { amount, currency: airline.currency }, false);
+  /** The headline figures and charts, e.g. "€144.5m": exact amounts didn't fit on a phone. */
+  const short = (amount: number) => formatMoney(language, { amount, currency: airline.currency });
   const mShort = (amount: number) => formatMoney(language, { amount, currency: airline.currency });
 
   return (
@@ -208,8 +210,8 @@ export function FinanceScreen() {
     const change = previous ? result - resultOf(previous.data) : null;
 
     const kpis: { label: string; value: string; className?: string }[] = [
-      { label: t('finance.line.revenue'), value: m(lines.revenue) },
-      { label: t('finance.result'), value: m(result), className: result >= 0 ? 'text--normal' : 'text--warning' },
+      { label: t('finance.line.revenue'), value: short(lines.revenue) },
+      { label: t('finance.result'), value: short(result), className: result >= 0 ? 'text--normal' : 'text--warning' },
       {
         label: t('finance.margin'),
         value: lines.revenue > 0 ? `${formatNumber(language, (result / lines.revenue) * 100, 1)} %` : '—',
@@ -241,7 +243,7 @@ export function FinanceScreen() {
           <Waterfall
             label={t('charts.whereMoney')}
             totalLabel={t('finance.result')}
-            format={m}
+            format={short}
             steps={[
               { key: 'revenue', label: t('finance.line.revenue'), value: lines.revenue },
               ...GROUP_ORDER.map((g) => ({ key: g, label: t(`charts.group.${g}`), value: -groupCost(lines, g) })).filter((x) => Math.round(x.value) !== 0),

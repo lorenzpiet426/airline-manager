@@ -12,7 +12,7 @@ import type { Airline, CharterContract, CharterKind, CharterTender, GameState } 
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber, moneyLocale } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
@@ -81,7 +81,7 @@ function useBook(game: GameState, airline: Airline) {
   const money = (usd: number) => formatMoney(language, { amount: Math.round(usd * k), currency: airline.currency });
   // Block rates are per kg (Phase 11.5c): two decimals.
   const perKg = (usd: number) =>
-    new Intl.NumberFormat(language === 'de' ? 'de-AT' : 'en-GB', { style: 'currency', currency: airline.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(usd * k);
+    new Intl.NumberFormat(moneyLocale(language), { style: 'currency', currency: airline.currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(usd * k);
   return { k, money, price: (kind: CharterKind, usd: number) => (kind === 'cargoBlock' ? perKg(usd) : money(usd)) };
 }
 
