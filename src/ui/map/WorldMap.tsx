@@ -4,13 +4,13 @@
 // the game, so the map works offline. Only label fonts are fetched from OpenFreeMap (then cached).
 import { hrefFor } from '../navigation';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { FeatureCollection, LineString, Point } from 'geojson';
-import { airportsGeoJson, applyThemeColors, baseStyle, EMPTY } from './mapStyle';
+import { airportsGeoJson, applyThemeColors, baseStyle, EMPTY, LABEL_ZOOM, QUIET_LABEL_ZOOM, routeOpacity } from './mapStyle';
 import type { Airport } from '../../data/types';
 import type { Basemap } from '../../data/world';
 import type { MapProjection } from '../../settings/settings';
@@ -56,6 +56,12 @@ interface Props {
   embedded?: boolean;
   /** The area to show; the map moves when it changes. */
   fit?: MapBounds;
+  /** Airports that matter here with their weight: their codes always show, all others step back. */
+  own?: ReadonlyMap<string, number>;
+  /** A route, or an airport whose routes stand out while the others fade. */
+  highlight?: string | null;
+  /** What to say about a route line under the mouse. */
+  routeTip?: (routeId: string) => ReactNode;
 }
 
 // MapLibre does its heavy lifting in a background worker shipped as a separate file.
@@ -82,7 +88,7 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute, embedded = false, fit }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute, embedded = false, fit, own, highlight = null, routeTip }: Props) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -91,6 +97,9 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
   const pendingRef = useRef<((map: maplibregl.Map) => void)[]>([]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
+  const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
+  const tipRef = useRef(!!routeTip);
+  tipRef.current = !!routeTip;
   const onRouteRef = useRef(onRoute);
   onRouteRef.current = onRoute;
 
@@ -98,7 +107,7 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
   useEffect(() => {
     const map = new maplibregl.Map({
       container: containerRef.current!,
-      style: baseStyle(basemap, airports),
+      style: baseStyle(basemap, airports, own),
       center: VIE,
       zoom: initialZoom,
       minZoom: 0.5,
@@ -160,6 +169,18 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
     map.on('mouseleave', 'planes', () => (map.getCanvas().style.cursor = ''));
     map.on('mouseleave', 'airport-hit', () => (map.getCanvas().style.cursor = ''));
 
+    // Pointing at a route line with a mouse (a finger has nothing to point with: it taps).
+    if (window.matchMedia('(hover: hover)').matches) {
+      map.on('mousemove', (e) => {
+        if (!tipRef.current || !map.getLayer('routes') || map.isMoving()) return;
+        const near: [[number, number], [number, number]] = [[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]];
+        const id = map.queryRenderedFeatures(near, { layers: ['routes'] })[0]?.properties?.id;
+        setHover((h) => (id ? { id: String(id), x: e.point.x, y: e.point.y } : h && null));
+      });
+      map.on('movestart', () => setHover(null));
+      map.on('mouseout', () => setHover(null));
+    }
+
     // Keep the map sized to its box (e.g. when the sidebar collapses).
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(containerRef.current!);
@@ -192,19 +213,31 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
   const lines = overlay?.routes;
   useEffect(() => whenReady((map) => (map.getSource('routes') as GeoJSONSource | undefined)?.setData(lines ?? EMPTY)), [lines]);
 
-  const drawnAirports = useRef(airports);
+  const drawnAirports = useRef({ airports, own });
   useEffect(() => {
-    if (drawnAirports.current === airports) return;
-    drawnAirports.current = airports;
-    whenReady((map) => (map.getSource('airports') as GeoJSONSource | undefined)?.setData(airportsGeoJson(airports)));
-  }, [airports]);
+    if (drawnAirports.current.airports === airports && drawnAirports.current.own === own) return;
+    drawnAirports.current = { airports, own };
+    whenReady((map) => (map.getSource('airports') as GeoJSONSource | undefined)?.setData(airportsGeoJson(airports, own)));
+  }, [airports, own]);
+  const quiet = !!own;
+  useEffect(
+    () =>
+      whenReady((map) => {
+        for (const size of ['large', 'medium', 'small'] as const) map.setLayerZoomRange(`labels-${size}`, (quiet ? QUIET_LABEL_ZOOM : LABEL_ZOOM)[size], 24);
+      }),
+    [quiet],
+  );
+
+  // The line under the mouse (or the chosen route or airport) stands out.
+  const lit = hover?.id ?? highlight;
+  useEffect(() => whenReady((map) => map.setPaintProperty('routes', 'line-opacity', routeOpacity(lit))), [lit]);
 
   const fitKey = fit?.flat().join();
   const drawnFit = useRef(fitKey);
   useEffect(() => {
     if (!fit || drawnFit.current === fitKey) return;
     drawnFit.current = fitKey;
-    whenReady((map) => map.fitBounds(fit, { padding: FIT_PADDING, animate: false }));
+    whenReady((map) => map.fitBounds(fit, { padding: FIT_PADDING, animate: !embedded, duration: 700, maxZoom: 6 }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitKey]);
 
@@ -232,5 +265,15 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
     });
   }, [focus]);
 
-  return <div ref={containerRef} className="worldmap" />;
+  const tip = hover && routeTip?.(hover.id);
+  return (
+    <>
+      <div ref={containerRef} className="worldmap" />
+      {tip && (
+        <div className="map-tip small" style={{ left: hover.x, top: hover.y }} role="status">
+          {tip}
+        </div>
+      )}
+    </>
+  );
 }

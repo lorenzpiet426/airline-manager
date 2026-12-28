@@ -52,7 +52,7 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       const from = world.airportById.get(r.originId);
       const to = world.airportById.get(r.destinationId);
       if (!from || !to) return [];
-      return [{ type: 'Feature', properties: { id: r.id, ...look(r.id) }, geometry: { type: 'LineString', coordinates: unwrap(greatCirclePoints(from, to, 50)) } }];
+      return [{ type: 'Feature', properties: { id: r.id, a: r.originId, b: r.destinationId, ...look(r.id) }, geometry: { type: 'LineString', coordinates: unwrap(greatCirclePoints(from, to, 50)) } }];
     });
     const aircraftIds = [...new Set(routes.map((r) => r.aircraftId))];
     const routesFc: FeatureCollection<LineString> = { type: 'FeatureCollection', features: lines };
@@ -93,7 +93,7 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       if (tail !== 'wet' && aog && time >= aog.from && time < aog.until) continue;
       planes.push({
         type: 'Feature',
-        properties: { heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
+        properties: { route: flight.leg.routeId, heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
         geometry: { type: 'Point', coordinates: [flight.lon, flight.lat] },
       });
     }

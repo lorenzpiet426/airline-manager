@@ -20,6 +20,8 @@ import { formatNumber } from '../../i18n/format';
 import { useGame } from '../../game/store';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
+import { MapFilters, RouteTip, useMapFilters } from '../map/MapFilters';
+import { globeBounds, networkBounds, ownAirports } from '../map/networkArea';
 import { mainKind, weatherOn } from '../../engine/weather';
 import { fromDate, startOfDay } from '../../engine/time';
 
@@ -35,7 +37,17 @@ export default function MapScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const game = useGame();
-  const ownOverlay = useNetworkOverlay(game, useEngineWorld(), settings.mapResults);
+  const { airline: player } = usePlayer();
+  const engineWorld = useEngineWorld();
+  const everything = useNetworkOverlay(game, engineWorld, settings.mapResults);
+  // Only the routes the filters leave, with the aircraft flying them.
+  const filters = useMapFilters(game, engineWorld, player);
+  const { ids } = filters;
+  const lines = useMemo((): FeatureCollection<LineString> | undefined => (ids && everything ? { type: 'FeatureCollection', features: everything.routes.features.filter((f) => ids.has(String(f.properties!.id))) } : everything?.routes), [everything?.routes, ids]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ownOverlay = useMemo(
+    () => (everything && lines && ids ? { ...everything, routes: lines, planes: { ...everything.planes, features: everything.planes.features.filter((f) => ids.has(String(f.properties!.route))) } } : everything),
+    [everything, lines, ids],
+  );
   // "Show network on the map" from an airline page: #/map?airline=AUA
   const shownId = useRouteParam('airline');
   const real = useRealAirlines();
@@ -74,8 +86,26 @@ export default function MapScreen() {
   }, [settings.mapWeather, world, wxDay]);
 
   const selected = selectedId && world ? world.airportById.get(selectedId) : undefined;
-  const { airline: player } = usePlayer();
-  const engineWorld = useEngineWorld();
+  // Whose airports carry their codes: another airline's when its network is shown, else yours (as filtered).
+  const week = game && player ? game.finance[player.id]?.history.at(-1) : undefined;
+  const drawn = lines?.features.length ?? 0;
+  const own = useMemo((): Map<string, number> | undefined => {
+    if (shown && real) {
+      const n = new Map<string, number>();
+      for (const r of real.routesOf(shown.id)) for (const id of [r.a, r.b]) n.set(id, (n.get(id) ?? 0) + 1);
+      return n.size ? n : undefined;
+    }
+    return game && player && drawn ? ownAirports(game, player, ids) : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown, real, player?.id, ids, drawn, week]);
+  // A filter moves the map to what is left.
+  const fit = useMemo(() => {
+    const hub = player && world?.airportById.get(player.hubId);
+    if (!hub || !ids?.size || !own || shown) return undefined;
+    const box = networkBounds(hub, [...own.keys()].flatMap((id) => world!.airportById.get(id) ?? []), 1);
+    return settings.mapProjection === 'globe' ? globeBounds(hub, box) : box;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids, world, shown]);
   const [routeId, setRouteId] = useState<string | null>(null);
   const route = routeId && game && player ? game.routes[routeId] : undefined;
   const pickAirport = (id: string | null) => {
@@ -115,6 +145,10 @@ export default function MapScreen() {
             projection={settings.mapProjection}
             theme={theme}
             initialZoom={isWide ? 3.2 : 2.6}
+            {...(fit ? { fit } : {})}
+            {...(own ? { own } : {})}
+            highlight={routeId ?? (selectedId && lines?.features.some((f) => f.properties!.a === selectedId || f.properties!.b === selectedId) ? selectedId : null)}
+            {...(game && player && !shown ? { routeTip: (id: string) => <RouteTip game={game} world={engineWorld} airline={player} id={id} /> } : {})}
           />
         ) : (
           <div className="mapview__loading">{t('map.loading')}</div>
@@ -158,6 +192,7 @@ export default function MapScreen() {
                 {t('map.results')}
               </button>
             )}
+            {game && !shown && <MapFilters s={filters} code={(id) => world.airportById.get(id)?.iata ?? id} />}
           </div>
         )}
 
@@ -194,11 +229,10 @@ export default function MapScreen() {
 
         {world && !selected && !route && (
           <div className="mapview__legend">
-            <span className="mono">{formatNumber(settings.language, world.airports.length)}</span> {t('map.airportsCount')}
+            <span className="mapview__count"><span className="mono">{formatNumber(settings.language, world.airports.length)}</span> {t('map.airportsCount')}{overlay && overlay.routes.features.length > 0 && ' · '}</span>
             {overlay && overlay.routes.features.length > 0 && (
               <>
-                {' · '}
-                <span className="mono text--info">{overlay.routes.features.length}</span> {t('map.legendRoutes')} ·{' '}
+                <span className="mono text--info">{ids ? t('mapFilter.of', { count: overlay.routes.features.length, all: filters.total }) : overlay.routes.features.length}</span> {t('map.legendRoutes')} ·{' '}
                 <span className="mono text--info">{overlay.planes.features.length}</span> {t('map.legendAirborne')}
               </>
             )}

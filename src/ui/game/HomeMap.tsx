@@ -3,7 +3,6 @@
 // (a day in about a minute, with the real delays and cancellations); other games show the aircraft where they are now.
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { distanceKm } from '../../engine/geo';
 import type { Airline, GameState } from '../../engine/state';
 import { MINUTES_PER_DAY, startOfDay, toDate } from '../../engine/time';
 import { formatGameDate, formatNumber, formatZulu } from '../../i18n/format';
@@ -11,6 +10,8 @@ import { updateSettings, useSettings } from '../../settings/settings';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
+import { networkBounds, ownAirports } from '../map/networkArea';
+import { RouteTip } from '../map/MapFilters';
 import { WorldMap, type MapBounds } from '../map/WorldMap';
 import { hrefFor } from '../navigation';
 import { useEngineWorld, useGameWorld } from './useEngineWorld';
@@ -66,21 +67,11 @@ export default function HomeMap({ game, airline }: { game: GameState; airline: A
 
   const fit = useMemo((): MapBounds | undefined => {
     const hub = airports.find((a) => a.id === airline.hubId);
-    if (!hub) return undefined;
-    // Longitudes counted from the hub, so a network across the Pacific stays in one piece.
-    const near = airports
-      .map((a) => ({ km: distanceKm(hub, a), lat: a.lat, lon: hub.lon + ((((a.lon - hub.lon + 180) % 360) + 360) % 360) - 180 }))
-      .sort((a, b) => a.km - b.km);
-    const kept = near.slice(0, Math.max(4, Math.ceil(near.length * FIT_SHARE)));
-    const lats = kept.map((a) => a.lat);
-    const lons = kept.map((a) => a.lon);
-    // A new airline has only its hub: show the region around it.
-    const pad = kept.length < 2 ? 12 : 1;
-    return [
-      [Math.min(...lons) - pad, Math.max(-80, Math.min(...lats) - pad)],
-      [Math.max(...lons) + pad, Math.min(82, Math.max(...lats) + pad)],
-    ];
+    return hub && networkBounds(hub, airports, FIT_SHARE);
   }, [airports, airline.hubId]);
+  const week = game.finance[airline.id]?.history.at(-1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const own = useMemo(() => ownAirports(game, airline, null), [key, week, airline.id]);
 
   if (!world || !fit) return <div className="homemap mapview"><div className="mapview__loading">{t('map.loading')}</div></div>;
   const inAir = overlay?.planes.features.length ?? 0;
@@ -104,6 +95,8 @@ export default function HomeMap({ game, airline }: { game: GameState; airline: A
         initialZoom={3}
         embedded
         fit={fit}
+        own={own}
+        routeTip={(id) => <RouteTip game={game} world={engineWorld} airline={airline} id={id} />}
       />
       <div className="homemap__top">
         <button type="button" className="map-button" aria-pressed={settings.mapResults} onClick={() => updateSettings({ mapResults: !settings.mapResults })}>

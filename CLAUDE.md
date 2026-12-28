@@ -768,6 +768,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-28 | **Play-test of the deals**: an airport talks about growth only after about a year of the airline's traffic there; what crews already have (fleet promise, profit bonus) counts for 40 % when it is kept and against the offer when it is dropped; no wage talks before anybody is employed | Owner: "Play-test all deals". Austrian signed after two winter months and got about € 12 m a year for an ordinary summer; the same fleet promise and bonus counted in full every two years |
 | 2026-12-28 | **New start screen**: six key numbers (each a link), your own network on a map with your aircraft and the to-do list beside it, all without scrolling; turn-based games replay yesterday's flights on it; the four tiles moved into the Overview tab; on the phone "End week" (or the speed buttons) sits above the tab bar on every screen. Next interface ideas: split the long screens (Finance 16 screens long, Fares 11, Management 8, Cargo 7), map filters, watching the days pass | Owner: "New Ops start screen" (chosen from a list of interface ideas) |
 | 2026-12-28 | **Long screens split into tabs**: Finance (Result, Cash and balance, Loans, Hedging, Climate and tax), Fares (Fare buckets, One route, Overbooking), Management (Decisions, Departments, Meeting, Goals, Track record), Cargo (In passenger flights, Own freighters, Contracts); long tables show the first rows (Finance: the 8 best and 8 weakest routes) until asked for all | Owner: "Yes, split them"; with Austrian's 150 routes Finance was 16 screens long, now at most 2.8 |
+| 2026-12-28 | **Clearer map**: only your own airports carry codes (hub and bases first, then the busiest), all others are pale dots whose codes appear when you zoom in; filters (losing money, very full, half empty, no data, resting, long-haul over 4,000 km, aircraft type, station) also hide the other routes' aircraft and move the map; pointing at a line lights it up with load factor and result, a chosen route or airport fades the others | Owner: "Clearer map next" |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2127,6 +2128,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-28 — Session 203 (clearer map) ✅
+- WorldMap props: `own` (airport → weight; these carry codes, the rest step back; without it as before, e.g. when picking a hub), `highlight` (route or airport id), `routeTip`, `fit`. mapStyle.ts: airports have `tier`, `dim`, `weight`; layer
+  `labels-own` is drawn last so its codes get their place first.
+- `src/ui/map/MapFilters.tsx` (`useMapFilters`, kept while the app is open; `RouteTip`), `networkArea.ts` (`networkBounds`, `globeBounds`, `ownAirports`). The start screen's map uses the same codes and tips.
 
 ### 2026-12-28 — Session 202 (long screens split into tabs) ✅
 - `src/ui/components/Tabs.tsx`: `useTab(TABS, { oldShow: tab })` (the open tab is in the address, `#/finance?tab=loans`), `Tabs`, `useCut(items, first, last)` for long tables. **A new part of these screens goes into a tab, a new tab into

@@ -6104,7 +6104,7 @@
       },
       "map": {
         "what": "Your network, other airlines' networks and your aircraft in flight on the world map.",
-        "read": "Cyan lines are your routes, dots are airports (bigger = larger airport). Tap an airport for its runways, people, wealth, slots and night rules.",
+        "read": "Your routes are the bright lines and your airports carry their codes; all other airports are small dots whose codes appear when you zoom in. The filters above the map leave only some routes: losing money, very full or half empty, long-haul, one aircraft type or one station. Point at a line for its load and result, tap it for more. Results colours your routes by last week's margin. Tap an airport for its runways, people, wealth, slots and night rules.",
         "next": "Looking for a new destination? Tap airports to compare them, then open a route in Network."
       },
       "area": {
@@ -9471,5 +9471,13 @@
     "aircraftIntro": "Tap an aircraft to borrow against it or to sell it to a lessor and lease it back.",
     "searchCode": "Search airport code",
     "pledgedNote": "A loan is secured on this aircraft: it can be sold or used again once the loan is repaid (table above)."
+  },
+  "mapFilter": {
+    "long": "Long-haul",
+    "type": "All aircraft",
+    "station": "All stations",
+    "from": "From {{code}}",
+    "full": "{{value}} % full",
+    "of": "{{count}} of {{all}}"
   }
 }

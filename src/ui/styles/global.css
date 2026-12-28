@@ -5003,3 +5003,21 @@ button.short-row__line:hover {
 @media (max-width: 767px) {
   .screen-tabs .segmented__option { padding: 6px 10px; font-size: 0.875rem; }
 }
+
+/* ---------- Clearer map (2026-12-28): filters and the route under the mouse ---------- */
+.mapview__toolbar { flex-wrap: wrap; }
+.map-filters { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+.map-filters > *, .map-filters .filter-chip { pointer-events: auto; }
+.map-filters .filter-chips { pointer-events: none; }
+.map-filters .filter-chip, .map-filters__select { background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--shadow); }
+.map-filters__select { min-height: 32px; max-width: 11rem; padding: 4px 10px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--text-dim); font: inherit; font-size: 0.875rem; }
+.map-tip { position: absolute; z-index: 3; transform: translate(12px, 12px); padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); pointer-events: none; white-space: nowrap; }
+@media (max-width: 767px) {
+  .map-filters { flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; scrollbar-width: none; margin-right: -12px; padding-right: 12px; }
+  .map-filters::-webkit-scrollbar { display: none; }
+  .map-filters .filter-chips { flex: none; flex-wrap: nowrap; }
+  .map-filters .filter-chip, .map-filters__select { flex: none; }
+}
+@media (max-width: 767px) {
+  .mapview__count, .mapview__reslegend .muted { display: none; }
+}

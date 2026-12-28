@@ -36,14 +36,18 @@ function graticule(stepDeg: number): FeatureCollection {
   return { type: 'FeatureCollection', features };
 }
 
-export function airportsGeoJson(airports: Airport[]): FeatureCollection<Point> {
+/**
+ * With `own` (airport → weight), these airports carry their codes at every zoom, the most important first; all the
+ * others step back (small, pale dots whose codes appear only when you zoom in).
+ */
+export function airportsGeoJson(airports: Airport[], own?: ReadonlyMap<string, number>): FeatureCollection<Point> {
   const rank = { large: 3, medium: 2, small: 1 } as const;
   return {
     type: 'FeatureCollection',
     features: airports.map((a) => ({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [a.lon, a.lat] },
-      properties: { id: a.id, code: a.iata ?? a.icao ?? a.id, size: a.size, rank: rank[a.size] },
+      properties: { id: a.id, code: a.iata ?? a.icao ?? a.id, size: a.size, rank: rank[a.size] + (own?.has(a.id) ? 3 : 0), tier: own?.has(a.id) ? 'own' : a.size, dim: own && !own.has(a.id) ? 1 : 0, weight: own?.get(a.id) ?? 0 },
     })),
   };
 }
@@ -52,8 +56,19 @@ export function airportsGeoJson(airports: Airport[]): FeatureCollection<Point> {
 export const sizeValue = (large: number | string, medium: number | string, small: number | string) =>
   ['match', ['get', 'size'], 'large', large, 'medium', medium, small] as ExpressionSpecification;
 
+/** From which zoom the codes of large, medium and small airports appear; later when a network of your own is shown. */
+export const LABEL_ZOOM = { large: 2.5, medium: 5, small: 7 };
+export const QUIET_LABEL_ZOOM = { large: 5, medium: 6.5, small: 8 };
+
+const faded = (value: ExpressionSpecification, by: number): ExpressionSpecification => ['*', value, ['case', ['==', ['get', 'dim'], 1], by, 1]] as ExpressionSpecification;
+const airportColor = (): ExpressionSpecification => ['match', ['get', 'tier'], ['own', 'large'], token('--map-airport-large'), token('--map-airport')];
+
+/** Lines of the highlighted route (or of every route at the highlighted airport) stand out, the others fade. */
+export const routeOpacity = (highlight: string | null): ExpressionSpecification | number =>
+  highlight === null ? 0.75 : ['case', ['any', ['==', ['get', 'id'], highlight], ['==', ['get', 'a'], highlight], ['==', ['get', 'b'], highlight]], 1, 0.13];
+
 /** The complete map style, with all data included from the start (no waiting for a "loaded" event). */
-export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecification {
+export function baseStyle(basemap: Basemap, airports: Airport[], own?: ReadonlyMap<string, number>): StyleSpecification {
   return {
     version: 8,
     glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
@@ -61,7 +76,7 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
       graticule: { type: 'geojson', data: graticule(15) },
       land: { type: 'geojson', data: basemap.land },
       borders: { type: 'geojson', data: basemap.borders },
-      airports: { type: 'geojson', data: airportsGeoJson(airports) },
+      airports: { type: 'geojson', data: airportsGeoJson(airports, own) },
       routes: { type: 'geojson', data: EMPTY },
       'other-routes': { type: 'geojson', data: EMPTY },
       planes: { type: 'geojson', data: EMPTY },
@@ -111,14 +126,14 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
             ['linear'],
             ['zoom'],
             1,
-            sizeValue(2, 1.1, 0.7),
+            faded(sizeValue(2, 1.1, 0.7), 0.7),
             5,
-            sizeValue(4, 2.5, 1.6),
+            faded(sizeValue(4, 2.5, 1.6), 0.7),
             9,
-            sizeValue(7, 5, 3.5),
+            faded(sizeValue(7, 5, 3.5), 0.8),
           ],
-          'circle-color': sizeValue(token('--map-airport-large'), token('--map-airport'), token('--map-airport')),
-          'circle-opacity': sizeValue(0.95, 0.85, 0.7),
+          'circle-color': airportColor(),
+          'circle-opacity': faded(sizeValue(0.95, 0.85, 0.7), 0.5),
         },
       } as LayerSpecification,
       {
@@ -179,16 +194,16 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
         },
       },
       ...(['large', 'medium', 'small'] as const).map(
-        (size, i): LayerSpecification => ({
+        (size): LayerSpecification => ({
           id: `labels-${size}`,
           type: 'symbol',
           source: 'airports',
-          minzoom: [2.5, 5, 7][i],
-          filter: ['==', ['get', 'size'], size],
+          minzoom: (own ? QUIET_LABEL_ZOOM : LABEL_ZOOM)[size],
+          filter: ['==', ['get', 'tier'], size],
           layout: {
             'text-field': ['get', 'code'],
             'text-font': LABEL_FONT,
-            'text-size': [12, 11, 10][i]!,
+            'text-size': { large: 12, medium: 11, small: 10 }[size],
             'text-anchor': 'top',
             'text-offset': [0, 0.5],
             'text-padding': 3,
@@ -200,6 +215,27 @@ export function baseStyle(basemap: Basemap, airports: Airport[]): StyleSpecifica
           },
         }),
       ),
+      {
+        // Your own airports: drawn last, so their codes get their place first; hub and bases before the busiest others.
+        id: 'labels-own',
+        type: 'symbol',
+        source: 'airports',
+        filter: ['==', ['get', 'tier'], 'own'],
+        layout: {
+          'symbol-sort-key': ['-', 0, ['get', 'weight']],
+          'text-field': ['get', 'code'],
+          'text-font': LABEL_FONT,
+          'text-size': ['case', ['>=', ['get', 'weight'], 1e9], 14, 11.5],
+          'text-anchor': 'top',
+          'text-offset': [0, 0.5],
+          'text-padding': 4,
+        },
+        paint: {
+          'text-color': token('--map-airport-large'),
+          'text-halo-color': token('--map-label-halo'),
+          'text-halo-width': 1.6,
+        },
+      },
     ],
   };
 }
@@ -210,12 +246,14 @@ export function applyThemeColors(map: MapLibreMap) {
   map.setPaintProperty('graticule', 'line-color', token('--map-grid'));
   map.setPaintProperty('land', 'fill-color', token('--map-land'));
   map.setPaintProperty('borders', 'line-color', token('--map-border'));
-  map.setPaintProperty('airports', 'circle-color', sizeValue(token('--map-airport-large'), token('--map-airport'), token('--map-airport')));
+  map.setPaintProperty('airports', 'circle-color', airportColor());
   map.setPaintProperty('airport-selected', 'circle-stroke-color', token('--cyan'));
   map.setPaintProperty('routes', 'line-color', routeColor());
   map.setPaintProperty('planes', 'icon-halo-color', token('--map-label-halo'));
   map.setPaintProperty('plane-labels', 'text-color', token('--cyan'));
   map.setPaintProperty('plane-labels', 'text-halo-color', token('--map-label-halo'));
+  map.setPaintProperty('labels-own', 'text-color', token('--map-airport-large'));
+  map.setPaintProperty('labels-own', 'text-halo-color', token('--map-label-halo'));
   for (const size of ['large', 'medium', 'small']) {
     map.setPaintProperty(`labels-${size}`, 'text-color', token('--map-label'));
     map.setPaintProperty(`labels-${size}`, 'text-halo-color', token('--map-label-halo'));
