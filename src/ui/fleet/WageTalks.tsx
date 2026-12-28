@@ -37,8 +37,8 @@ export function OfferBuilder({ game, world, airline, agreement: a, talks, onSend
   const [years, setYears] = useState(last?.years ?? PAY_TALKS.usualYears);
   const [oneOff, setOneOff] = useState(last?.oneOff ?? 0);
   const [roster, setRoster] = useState(last?.roster ?? 0);
-  const [guarantee, setGuarantee] = useState(!!last?.guarantee);
-  const [bonus, setBonus] = useState(!!last?.bonus);
+  const [guarantee, setGuarantee] = useState(last ? !!last.guarantee : a.guarantee !== undefined);
+  const [bonus, setBonus] = useState(last ? !!last.bonus : !!a.bonus);
   const head = headAt(airline, 'hr');
   const o: WageTerms = { raise: Math.round(Number(raise) * 10) / 1000, years, oneOff, roster, guarantee, bonus };
   const valid = raise !== '' && !termsInvalid(a, o);

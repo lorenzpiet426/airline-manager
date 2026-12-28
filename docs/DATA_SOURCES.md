@@ -3576,3 +3576,20 @@ four years, a lump sum, profit sharing; [Fortune](https://fortune.com/2023/03/01
 
 What the parts are worth to the members and their sizes (`PAY_TALKS`) are modelled. Example, Austrian's pilots in February 2029: demand 4 % a year at 2.5 % inflation, a one-off payment of 3 % of a year's
 pay (€ 4.7 m) counts as 0.8 % a year, a promise to keep 80 of 88 aircraft as 0.8 %, more free days as 1.7 %.
+
+## Play-test of the deals (2026-12-28)
+Airlines played twice for 30 months, once ignoring aircraft, airport and wage deals (heads of department decide as usual), once negotiating everything as well as possible (all managers with 3 stars):
+
+| Airline | Margin without | Margin with | From growth deals |
+|---|---|---|---|
+| Austrian (takeover) | 3.4 % | 3.3 % | € 26 m of € 7.4 bn revenue, wrongly (see below) |
+| Munich, network | −13.0 % | −12.8 % | € 0.2 m |
+| Dublin, low-cost | −0.6 % | 3.1 % | € 1.2 m |
+| Sydney, low-cost | 18.0 % | 21.3 % | A$ 4 m |
+| Barcelona, leisure | 6.7 % | 3.3 % | € 1.6 m |
+| Chicago, network | 9.1 % | 8.3 % | US$ 3.4 m |
+
+Games drift apart after the first different decision, so differences of a few points either way are chance; the deals themselves bring at most about 1 % of revenue. The best wage package saves 10–35 % of the raise's cost.
+
+Found and fixed: Austrian's Vienna deal, signed after two winter months, took winter as normal and paid € 12–13 m a year for an ordinary summer. With a year of traffic as the condition (second round: Dublin, Barcelona,
+Singapore, New York, Sydney) promises of 15 % a year were kept in full, in part or not at all in about equal numbers.

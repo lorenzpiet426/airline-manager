@@ -51,6 +51,16 @@ describe('pay talks as a package', () => {
     expect(v({ raise: 0, roster: 1 })).toBeLessThan(0.01);
   });
 
+  it('what the members already have counts for less, and taking it away costs', () => {
+    const { state, airline, a } = setup();
+    const v = (o: Partial<WageTerms>) => offerValue(state, airline, a, { raise: 0.03, ...o });
+    const fresh = v({ guarantee: true });
+    a.guarantee = 9;
+    expect(v({ guarantee: true })).toBeLessThan(fresh);
+    expect(v({ guarantee: true })).toBeGreaterThan(0.03);
+    expect(v({})).toBeLessThan(0.03);
+  });
+
   it('losses make members want safe jobs, profits a share', () => {
     let poor = 0;
     let rich = 0;

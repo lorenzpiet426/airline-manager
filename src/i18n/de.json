@@ -1049,7 +1049,8 @@
     "talkRunning": "Mit diesem Flughafen hast du schon einen Wachstumsdeal oder sprichst darüber.",
     "talkSmall": "Du hast dort zu wenige Passagiere für einen Wachstumsdeal.",
     "talkTooSoon": "Du hast vor weniger als einem halben Jahr mit diesem Flughafen gesprochen. Versuch es später wieder.",
-    "talkPledge": "Wähle eine der Wachstumsstufen und Laufzeiten."
+    "talkPledge": "Wähle eine der Wachstumsstufen und Laufzeiten.",
+    "talkYear": "Der Flughafen will zuerst etwa ein Jahr lang deinen Verkehr sehen, damit man das Wachstum messen kann."
   },
   "fleet": {
     "title": "Flotte",

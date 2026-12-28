@@ -58,9 +58,13 @@ describe('growth deals', () => {
     expect(y.pax).toBe(6 * 2000 * 52);
     expect(y.usd / y.pax).toBeGreaterThan(5);
     expect(y.usd / y.pax).toBeLessThan(25);
-    // A route flown for half a year counts as a whole one.
+    // A route flown for half a year counts as a whole one, whichever half (summer twice as busy).
+    for (const [i, w] of s.state.finance[s.id]!.history.entries()) if (i >= 26) for (const r of Object.values(w.routes)) r.pax *= 2;
     for (const w of s.state.finance[s.id]!.history.slice(0, 26)) delete w.routes.R0;
-    expect(yearAt(s.state, world, s.airline, 'LOWW').pax).toBe(6 * 2000 * 52);
+    expect(yearAt(s.state, world, s.airline, 'LOWW').pax).toBe(6 * 2000 * 78);
+    // Less than a year of traffic: no deal yet.
+    s.state.finance[s.id]!.history = s.state.finance[s.id]!.history.slice(-30);
+    expect(s.ask()).toMatchObject({ ok: false, error: 'talkYear' });
   });
 
   it('refuses small customers, full airports and wrong pledges', () => {

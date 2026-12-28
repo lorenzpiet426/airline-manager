@@ -103,6 +103,8 @@ export const GROWTH = {
   from: 1995,
   /** Passengers a year (both ways) from which an airport talks about growth deals. */
   minPax: 40_000,
+  /** Weeks of the last year the airline must have flown there: growth is measured against a whole year. */
+  weeks: 48,
   /** Growth promised a year, and years. */
   steps: [0.03, 0.08, 0.15, 0.3] as const,
   years: [2, 3, 5] as const,

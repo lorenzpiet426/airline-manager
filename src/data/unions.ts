@@ -119,6 +119,10 @@ export const PAY_TALKS = {
   bonusPerMargin: 0.5,
   bonusMax: 0.1,
   bonusHope: 0.008,
+  /** … and at an airline that loses money. */
+  bonusHopeLoss: 0.003,
+  /** What the members already have (promise, bonus) counts for this share when it is kept, and against the offer when it isn't. */
+  kept: 0.4,
   bonusWorth: 0.8,
   /** What moves the members: the union's own leaning (±), pay behind the market, a rich or loss-making airline, … */
   wants: { own: 0.35, behind: 0.2, rich: 0.15, pilotsTime: 0.1, roster: 0.25, losses: 0.35, crisis: 0.2 },

@@ -25,6 +25,7 @@ import {
   type UnionGroup,
 } from '../data/unions';
 import { stationOf, stationsOf } from './bases';
+import { groupPayYearUsd } from './crews';
 import { book, postMessage } from './core';
 import { priceLevelAt } from './era';
 import { bookPnl } from './fleet';
@@ -33,7 +34,7 @@ import { addExperience } from './reputation';
 import { random } from './rng';
 import { pairDepartureUtc, datedPairs } from './schedule';
 import type { Agreement, Airline, FlightPair, GameState, Route, WageTerms } from './state';
-import { applyTerms, headPackage, lastYearMargin, offerValue, termsInvalid, termsMonthly, unionHint } from './payTalks';
+import { applyTerms, headPackage, keptTerms, lastYearMargin, offerValue, termsInvalid, termsMonthly, unionHint } from './payTalks';
 import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './time';
 import { managerWageOffer, propose } from './managers';
 import { headAt } from './posts';
@@ -176,7 +177,7 @@ export function acceptDemand(state: GameState, world: EngineWorld, airlineId: st
   const airline = state.airlines[airlineId]!;
   const a = airline.labour?.[key];
   if (!a?.talks) return 'noTalks';
-  sign(state, world, airline, a, { raise: a.talks.demand });
+  sign(state, world, airline, a, { raise: a.talks.demand, ...keptTerms(a) });
   return null;
 }
 
@@ -314,7 +315,11 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
       a.strikes = a.strikes.filter((s) => s.until > state.time - 2 * DAY);
       if (date.getUTCDate() === 1) a.mood = round3(Math.max(-1, Math.min(1, a.mood * 0.97 + leant(airline, 'hr', 0, { generous: LEAN.generousMood, firm: LEAN.firmMood }))));
       if (!a.talks) {
-        if (state.time >= a.until - TALKS_WEEKS_BEFORE * WEEK) openTalks(state, airline, a);
+        if (state.time >= a.until - TALKS_WEEKS_BEFORE * WEEK) {
+          // Nobody employed yet (a start-up before its first crews): nothing to negotiate, look again in a year.
+          if (groupPayYearUsd(state, world, airline, a.country, a.group) > 0) openTalks(state, airline, a);
+          else a.until = addMonths(startOfDay(state.time), 12);
+        }
         continue;
       }
       const t = a.talks;
@@ -356,7 +361,7 @@ export function labourDailyStep(state: GameState, world: EngineWorld): void {
         }
       } else if (!head && airline.crew?.auto && t.mediationUntil === undefined && state.time >= t.nextRound + WEEK) {
         const offer = round3(Math.min(t.demand, Math.max(t.inflation * 0.9 + (t.demand - t.inflation * 0.9) * (0.1 + 0.25 * t.round), t.offer ?? 0)));
-        offerWage(state, world, airline.id, key, { raise: offer }, true);
+        offerWage(state, world, airline.id, key, { raise: offer, ...keptTerms(a) }, true);
         if (!a.talks) continue;
       }
       if (date.getUTCDay() === 1) maybeStrike(state, airline, a);

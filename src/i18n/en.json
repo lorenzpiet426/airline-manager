@@ -1049,7 +1049,8 @@
     "talkRunning": "You already have a growth deal, or talks about one, at this airport.",
     "talkSmall": "You carry too few passengers there for a growth deal.",
     "talkTooSoon": "You talked to this airport less than half a year ago. Try again later.",
-    "talkPledge": "Choose one of the growth steps and terms."
+    "talkPledge": "Choose one of the growth steps and terms.",
+    "talkYear": "The airport wants to see about a year of your traffic first, so that growth can be measured."
   },
   "fleet": {
     "title": "Fleet",

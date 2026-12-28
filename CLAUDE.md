@@ -765,6 +765,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-27 | **Aircraft deals**: from two firm aircraft (three with options) up to three makers compete: offers after three weeks, up to three rounds with one wish per maker (price, earlier delivery, smaller payments before delivery, training and spares), claiming a rival is ahead helps when true and can backfire as a bluff; each maker's limit follows from order size, a real rival, whose aircraft you fly, year-end targets, its order book, your rating and its memory of you; the head of fleet guesses what is left or negotiates for you | Owner: "I like 2" (real deals instead of yes/no); details chosen by Claude after press reports of 20–60 % off the list price. Next: airport deals and wage talks |
 | 2026-12-27 | **Talks with airports**: offers for new routes can be negotiated (two rounds: lower charges, marketing money, fewer flights as the minimum; EU caps stay), and **growth deals** where the airline already carries 40,000 passengers a year: a rebate of about 2–15 % on all of an airport's charges for 3 / 8 / 15 / 30 % more passengers a year over 2, 3 or 5 years, paid each year for the part of the growth that came; the argument is another airport nearby (a bluff can be noticed) | Owner chose airport deals after the aircraft deals; details chosen by Claude after Ryanair at Shannon and Charleroi. Wage talks followed |
 | 2026-12-27 | **Wage talks as a package**: besides the raise an offer can hold a one-off payment, better or more flexible rosters, a promise to keep 90 % of the fleet in the country, a profit bonus and 2–4 years; the union counts it all as one yearly raise, weighted by what its members care about (money, time, safe jobs); the head of HR reads them (better with skill) and from 3 stars puts packages together; a broken fleet promise ends the agreement early | Owner chose it after airport deals; details chosen by Claude after Lufthansa 2017 and 2023 and Delta 2023. Real negotiation now covers aircraft, airports and unions |
+| 2026-12-28 | **Play-test of the deals**: an airport talks about growth only after about a year of the airline's traffic there; what crews already have (fleet promise, profit bonus) counts for 40 % when it is kept and against the offer when it is dropped; no wage talks before anybody is employed | Owner: "Play-test all deals". Austrian signed after two winter months and got about € 12 m a year for an ordinary summer; the same fleet promise and bonus counted in full every two years |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2124,6 +2125,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-28 — Session 200 (play-test of the deals) ✅
+- Probe `playtest6` (not committed; `DEALS=smart` negotiates everything with perfect knowledge, `off` ignores it): Austrian and eight start-ups, up to 30 months; results in DATA_SOURCES "Play-test of the deals".
+- airportTalks.ts: `weeksAt` ≥ `GROWTH.weeks` (error `talkYear`); `yearAt` stretches a new all-year route by how busy its weeks are at that airport. payTalks.ts `keptTerms`, `PAY_TALKS.kept`: **offers made by code must start
+  from `keptTerms(a)`**. unions.ts: empty stations get no talks.
+- Seen, not fixed: Sydney low-cost start-ups 17–25 % margin.
 
 ### 2026-12-27 — Session 199 (wage talks as a package) ✅
 - `src/engine/payTalks.ts` (numbers `PAY_TALKS` in src/data/unions.ts): `WageTerms` (state.ts) in `OfferWage`; `offerValue` (everything as a yearly raise: `WageTalks.demand/floor/offer` are in this measure), `wantsOf`,

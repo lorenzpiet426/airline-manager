@@ -58,15 +58,21 @@ export const bonusShare = (margin: number) => clamp(PAY_TALKS.bonusPerMargin * M
 /** What each part of an offer is worth to the union, as a yearly raise. */
 export function partValue(state: GameState, airline: Airline, a: Agreement, o: WageTerms, part: WagePart | 'years', wants = wantsOf(state, airline, a)): number {
   const years = o.years ?? PAY_TALKS.usualYears;
+  // Kept from the last agreement: they count it as theirs already; taking it away costs as much.
+  const has = (offered: boolean | undefined, had: boolean, worth: number) => (had ? (offered ? PAY_TALKS.kept : -PAY_TALKS.kept) : offered ? 1 : 0) * worth;
   switch (part) {
     case 'oneOff':
       return ((2 * (o.oneOff ?? 0)) / (years * (years + 1))) * PAY_TALKS.oneOffWorth * wants.pay;
     case 'roster':
       return perYear(PAY_TALKS.rosterHours, years) * ((o.roster ?? 0) > 0 ? wants.time : (o.roster ?? 0) < 0 ? -PAY_TALKS.flexibleCost * wants.time : 0);
     case 'guarantee':
-      return o.guarantee ? PAY_TALKS.guaranteeWorth * wants.security : 0;
+      return has(o.guarantee, a.guarantee !== undefined, PAY_TALKS.guaranteeWorth * wants.security);
     case 'bonus':
-      return o.bonus ? perYear(Math.max(bonusShare(lastYearMargin(state, airline.id)), PAY_TALKS.bonusHope), years) * PAY_TALKS.bonusWorth * wants.pay : 0;
+    {
+      const margin = lastYearMargin(state, airline.id);
+      const expected = Math.max(bonusShare(margin), margin < 0 ? PAY_TALKS.bonusHopeLoss : PAY_TALKS.bonusHope);
+      return has(o.bonus, !!a.bonus, perYear(expected, years) * PAY_TALKS.bonusWorth * wants.pay);
+    }
     case 'years':
       return -(years - PAY_TALKS.usualYears) * PAY_TALKS.yearCost;
   }
@@ -180,9 +186,12 @@ export function readOffer(state: GameState, airline: Airline, a: Agreement, t: W
   return { value, verdict: gap <= 0 ? 'sign' : gap < 0.01 ? 'close' : 'far' };
 }
 
+/** What the crews already have stays in unless somebody decides otherwise. */
+export const keptTerms = (a: Agreement): Pick<WageTerms, 'guarantee' | 'bonus'> => ({ ...(a.guarantee !== undefined ? { guarantee: true } : {}), ...(a.bonus ? { bonus: true } : {}) });
+
 /** A head of HR's package worth `target` to the union: parts that are worth more to it than they cost, the rest as pay. */
 export function headPackage(state: GameState, world: EngineWorld, airline: Airline, a: Agreement, m: Manager, target: number): WageTerms {
-  const o: WageTerms = { raise: target };
+  const o: WageTerms = { raise: target, ...keptTerms(a) };
   if (m.skill >= PAY_TALKS.headSkill) {
     const wants = wantsOf(state, airline, a);
     const healthy = lastYearMargin(state, airline.id) > 0 && !airline.crisis?.plan;

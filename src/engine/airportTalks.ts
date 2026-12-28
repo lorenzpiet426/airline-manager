@@ -25,7 +25,7 @@ const DAY = MINUTES_PER_DAY;
 const YEAR = 365 * DAY;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
-export type TalkError = 'talkUnknown' | 'talkNotNow' | 'talkOver' | 'talkAsk' | 'talkRunning' | 'talkSmall' | 'talkTooSoon' | 'talkPledge';
+export type TalkError = 'talkUnknown' | 'talkNotNow' | 'talkOver' | 'talkAsk' | 'talkRunning' | 'talkSmall' | 'talkTooSoon' | 'talkPledge' | 'talkYear';
 export type TalkReason = 'growth' | 'years' | 'big' | 'spare' | 'small' | 'tight' | 'slump';
 
 export interface AirportTalk {
@@ -84,6 +84,11 @@ export function yearAt(state: GameState, world: EngineWorld, airline: Airline, a
   if (!ap || !weeks.length) return { pax: 0, usd: 0 };
   const lv = conditionsOf(state, world).levels.costs;
   const f = airportFactor(world, ap) * lv;
+  // How the year runs here: each week's share of all the airline's passengers on its routes at this airport.
+  const here = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && touches(r, airportId));
+  const full = here.filter((r) => !r.season && weeks.every((w) => w.routes[r.id]?.flights));
+  const profile = weeks.map((w) => full.reduce((n, r) => n + (w.routes[r.id]?.pax ?? 0), 0));
+  const whole = profile.reduce((n, x) => n + x, 0);
   let pax = 0;
   let usd = 0;
   for (const r of Object.values(state.routes)) {
@@ -91,16 +96,19 @@ export function yearAt(state: GameState, world: EngineWorld, airline: Airline, a
     let p = 0;
     let flights = 0;
     let n = 0;
-    for (const w of weeks) {
+    let flown = 0;
+    for (const [i, w] of weeks.entries()) {
       const s = w.routes[r.id];
       if (!s?.flights) continue;
       p += s.pax;
       flights += s.flights;
       n++;
+      flown += profile[i]!;
     }
     if (!n) continue;
-    // Newer than a year: what it carried so far, over the weeks of a year it flies.
-    const k = Math.max(1, (52 * yearShare(r.season)) / n);
+    // Newer than a year: what it carried so far, over the weeks of a year it flies; an all-year route by how busy those
+    // weeks are here (2026-12-28: a route opened in spring counted a whole year of summer).
+    const k = Math.max(1, !r.season && weeks.length >= G.weeks && flown > 0 ? whole / flown : (52 * yearShare(r.season)) / n);
     const type = Object.values(state.flights).find((x) => x.routeId === r.id)?.aircraftId ?? r.aircraftId;
     const mtow = type && state.aircraft[type] ? getAircraftType(state.aircraft[type]!.typeId).mtowKg / 1000 : 75;
     pax += p * k;
@@ -110,6 +118,12 @@ export function yearAt(state: GameState, world: EngineWorld, airline: Airline, a
 }
 
 // ─── Leverage ─────────────────────────────────────────────────────────────────
+
+/** Weeks of the last year in which the airline flew there. */
+export function weeksAt(state: GameState, airline: Airline, airportId: string): number {
+  const ids = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight && touches(r, airportId)).map((r) => r.id);
+  return (state.finance[airline.id]?.history.slice(-52) ?? []).filter((w) => ids.some((id) => w.routes[id]?.flights)).length;
+}
 
 /** An airport close by where the airline could really fly instead (with free slots and a long enough runway). */
 export function alternativeTo(world: EngineWorld, airportId: string): Airport | null {
@@ -166,6 +180,8 @@ export function growthProblem(state: GameState, world: EngineWorld, airline: Air
   const last = growthDeals(airline).filter((d) => d.airportId === airportId && ['refused', 'declined', 'dropped'].includes(d.status)).at(-1);
   if (last && state.time - Math.max(last.askedAt, last.until ?? 0) < G.againDays * DAY) return 'talkTooSoon';
   if (yearAt(state, world, airline, airportId).pax < G.minPax) return 'talkSmall';
+  // Without a year of traffic nobody knows what growth is (2026-12-28: a deal signed after two winter months paid for summer).
+  if (weeksAt(state, airline, airportId) < G.weeks) return 'talkYear';
   return null;
 }
 
