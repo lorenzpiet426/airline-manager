@@ -494,6 +494,24 @@ describe('managers work together (2026-12-13)', () => {
     expect(protectedRoute(state, a(), route, 'timetable', state.time + 4 * 7 * DAY)).toBe(false);
   });
 
+  it('an idea about a route the CEO turned down rests for a while', () => {
+    const { state, airlineId, a: airlineNow } = airline();
+    const a = airlineNow();
+    const route = Object.values(state.routes)[0]!;
+    const idea = { kind: 'closeRoute', target: 'route|X', params: { route: 'VIE–XXX' }, forecastUsd: 5000, command: { type: 'CloseRoute', airlineId, payload: { routeId: route.id } } } as never;
+    const mine = () => a.mgmt!.proposals.filter((p) => p.target === 'route|X');
+    hire(state, airlineId, 'network', 3);
+    a.mgmt!.delegation.network = 'advise';
+    propose(state, world, a, 'network', idea);
+    expect(mine()).toHaveLength(1);
+    expect(applyCommand(state, world, { type: 'DeclineProposal', airlineId, payload: { id: mine()[0]!.id } }).ok).toBe(true);
+    propose(state, world, a, 'network', idea);
+    expect(mine()).toHaveLength(0);
+    state.time += 100 * DAY;
+    propose(state, world, a, 'network', idea);
+    expect(mine()).toHaveLength(1);
+  });
+
   it('proposals that cannot happen are never shown, and leave the inbox once they no longer work', () => {
     const { state, airlineId, a } = airline();
     const m = hire(state, airlineId, 'fleet', 3);

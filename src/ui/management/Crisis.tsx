@@ -36,7 +36,7 @@ export function CrisisPanel({ game, world, airline }: { game: GameState; world: 
   return (
     <Panel title={t('crisis.title')} code="CRIS" className="panel--wide">
       <p className="small">
-        {t(plan ? `crisis.why.${c.cause}` : waiting ? 'crisis.waiting' : `crisis.watch.${c.cause}`, { drop: 100 - pct(now) })} <span className="muted">{t('crisis.since', { date: date(c.since) })}</span>
+        {t(plan ? `crisis.why.${c.cause}` : waiting ? `crisis.waitingFor.${c.cause}` : `crisis.watch.${c.cause}`, { drop: 100 - pct(now) })} <span className="muted">{t('crisis.since', { date: date(c.since) })}</span>
       </p>
       {!plan && !(h.finance ?? h.network ?? h.fleet ?? h.revenue) && <p className="small text--caution">{t('crisis.nobody')}</p>}
       <dl className="facts">

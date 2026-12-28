@@ -40,6 +40,9 @@ export function marketBlocked(typeId: string, year: number, hubIcao: string): bo
   return why === 'sanctions' && year >= 2022 && !hubIcao.startsWith('U');
 }
 
+/** Airlines no western company may work with since the sanctions of 2022: no wet leases for them (2026-12-28). */
+export const sanctioned = (country: string, year: number): boolean => year >= 2022 && (country === 'RU' || country === 'BY');
+
 /** What airlines really pay compared with the list price (big orders get big discounts). */
 const PRICE_SHARE: Record<AircraftCategory, number> = { narrowbody: 0.5, widebody: 0.48, regional: 0.55, turboprop: 0.7 };
 

@@ -937,6 +937,8 @@ export interface SafetyState {
 }
 
 export interface Management {
+  /** Proposals about a route the CEO turned down (kind and target → when): not brought again for a while (2026-12-28). */
+  declined?: Record<string, SimTime>;
   /** Posts filled by the head of another department (post → that department), and when that ends for an airline that
    * outgrew it (2026-12-24, engine/posts.ts). */
   shared?: Partial<Record<Department, Department>>;
@@ -1657,6 +1659,8 @@ export interface OpsFlight {
   depDelay: number;
   arrDelay: number;
   cause: DelayCause | null;
+  /** What began it, for a delay carried over from earlier flights or into a night ban (2026-12-28). */
+  root?: DelayCause;
   status: 'ok' | 'diverted' | 'cancelled';
   /** Why it was cancelled (maintenance, technical, closure, crew, strike, curfew, noAircraft). */
   reason?: string;
@@ -1720,6 +1724,8 @@ export interface OpsState {
   history?: OpsFlight[];
   /** When each aircraft is ready again after its last flight of the day (delays carried into the next morning). */
   ready: Record<string, SimTime>;
+  /** What began the delay an aircraft carries (2026-12-28). */
+  roots?: Record<string, DelayCause>;
   /** Ops control (2026-12-08): which aircraft flies each rotation on a day (by UTC day, then by the rotation's own
    * aircraft). Absent = every rotation flies on its own aircraft. */
   lines?: Record<string, Record<string, LineDay>>;

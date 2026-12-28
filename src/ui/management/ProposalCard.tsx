@@ -131,7 +131,8 @@ function usePlainProposalText() {
       const where = kind === 'acmi' || kind === 'cargoAcmi' || kind === 'cmi' ? t('charter.acmiAt', { base: q.origin }) : `${q.origin}–${q.destination}`;
       return t(q.registration ? 'mgmt.proposal.charterBid' : 'mgmt.proposal.charterBidBlock', {
         ...q,
-        what: `${t(`charter.kind.${kind}`)} ${where}`,
+        // English writes the kind small inside a sentence (German nouns stay capital); ACMI and CMI are abbreviations.
+        what: `${language === 'en' ? t(`charter.kind.${kind}`).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) : t(`charter.kind.${kind}`)} ${where}`,
         client: clientLabel(t, language, String(q.client ?? ''), q.who),
       });
     }
@@ -287,6 +288,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key === 'payCutDate' || key === 'certificateDate') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'lastDelivery') return formatGameDate(language, new Date(String(v)), false);
     if (key === 'fuelPerSeat') return `${formatNumber(language, Number(v), 1)} kg`;
+    if (key === 'built') return String(v);
     if (key === 'distanceKm') return `${formatNumber(language, Number(v))} km`;
     return typeof v === 'number' ? formatNumber(language, v) : v;
   };

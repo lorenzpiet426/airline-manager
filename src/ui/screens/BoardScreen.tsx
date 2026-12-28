@@ -212,7 +212,7 @@ function MembersPanel({ airline }: { airline: Airline }) {
           </li>
         ))}
       </ul>
-      <p className="small muted">{t('directors.membersNote')}</p>
+      <p className="small muted">{t(country === 'AT' || country === 'DE' ? 'directors.membersNote' : 'directors.membersNoteOther')}</p>
     </Panel>
   );
 }

@@ -537,8 +537,12 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   const active = fleet.filter((a) => a.status === 'active' && a.id !== TEMP);
   const replacing = new Set(fleet.map((a) => a.plan?.replaces).filter((x): x is string => !!x));
   // One aircraft at a time, or as many as the business plan still needs, up to a quarter of the fleet (2026-12-27).
-  const onTheWay = fleet.filter((a) => a.status === 'delivering' && a.plan && !a.plan.replaces).length;
-  const wanted = (pursued(airline, 'fleet')?.target ?? 0) - fleet.length;
+  // Only those arriving in the next months: a factory order for years ahead had stopped every new aircraft until then
+  // (2026-12-28: a Porto start-up with 88 % full aircraft got no proposal from spring on, its order was for 2032).
+  const goal = pursued(airline, 'fleet');
+  const soonHere = (a: Aircraft) => a.status === 'active' || a.deliveryAt - state.time <= P.growthDays * DAY;
+  const onTheWay = fleet.filter((a) => a.status === 'delivering' && soonHere(a) && a.plan && !a.plan.replaces).length;
+  const wanted = (goal?.target ?? 0) - fleet.filter(soonHere).length;
   const growthComing = onTheWay > 0 && !(wanted > 0 && onTheWay < Math.max(1, Math.round(BUSINESS_PLAN.comingShare * active.length)));
   const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id) && !a.spare);
   const busy = (a: Aircraft) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
@@ -1610,9 +1614,14 @@ function openPlannedRoutes(state: GameState, world: EngineWorld, airline: Airlin
   let short: GameState | null = null;
   for (const i of plan.destinations.keys()) {
     const sim = lightCopy(short ?? state);
-    const command = commandFor(sim, i);
+    let command = commandFor(sim, i);
     if (!command) continue;
-    const res = applyCommand(sim, world, command);
+    let res = applyCommand(sim, world, command);
+    // Simple scheduling: fewer round trips where the week has no gap for all of them (2026-12-28).
+    while (!res.ok && res.error === 'aircraftBusy' && command.type === 'OpenRoute' && !command.payload.flights && command.payload.frequency > 2) {
+      command = { ...command, payload: { ...command.payload, frequency: command.payload.frequency - 1 } };
+      res = applyCommand(sim, world, command);
+    }
     if (!res.ok) {
       failure ??= { route: nameOf(i), error: res.error, ...(res.slots ? { airport: world.airportById.get(res.slots.airportId)?.iata ?? res.slots.airportId } : {}) };
       continue;

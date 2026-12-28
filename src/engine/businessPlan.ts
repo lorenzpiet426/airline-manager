@@ -83,7 +83,8 @@ export const demand = (kind: PlanGoalKind, from: number, target: number, years: 
 /** What a set of goals would need, roughly (shown before deciding): aircraft beyond today's and their monthly rent. */
 export function planNeeds(state: GameState, world: EngineWorld, airline: Airline, goals: readonly { kind: PlanGoalKind; from: number; target: number }[]): { aircraft: number; coming: number; pilots: number; rentUsd: number | null; long: number } {
   const fleet = activeFleet(state, airline).filter((a) => !isFreighter(getAircraftType(a.typeId)));
-  const coming = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'delivering' && !a.plan?.replaces).length;
+  // Orders for the 2030s don't help a plan of at most three years (2026-12-28).
+  const coming = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'delivering' && !a.plan?.replaces && a.deliveryAt - state.time <= 3 * 365 * DAY).length;
   const gap = (k: PlanGoalKind) => Math.max(0, goals.filter((g) => g.kind === k).map((g) => g.target - g.from)[0] ?? 0);
   const perPlane = Math.max(2, Math.min(6, (measurePlan(state, world, airline, 'destinations') ?? 0) / Math.max(1, fleet.length)));
   // A long-haul route flown most days keeps about one aircraft busy; a base starts with one.
@@ -109,16 +110,19 @@ export function setPlan(state: GameState, world: EngineWorld, airline: Airline, 
     goals.push({ kind, from, target });
   }
   const strategy = (airline.strategy ??= { past: [] });
-  if (strategy.now) drop(state, airline);
+  // A more demanding plan with the same goals isn't giving up: no loss of trust (2026-12-28).
+  const old = strategy.now;
+  const higher = !!old && old.goals.every((g) => (goals.find((x) => x.kind === g.kind)?.target ?? -Infinity) >= g.target);
+  if (old) drop(state, airline, higher);
   strategy.now = { startedAt: state.time, until: addMonths(state.time, 12 * years), goals, checks: [{ at: state.time, values: Object.fromEntries(goals.map((g) => [g.kind, g.from])) }] };
   return null;
 }
 
 /** Ends the running plan before its time (a new one replaces it, or the CEO drops it). */
-function drop(state: GameState, airline: Airline): void {
+function drop(state: GameState, airline: Airline, higher = false): void {
   const now = airline.strategy!.now!;
   // Changed soon after setting it, or everything already reached: nobody minds.
-  const free = state.time - now.startedAt <= BUSINESS_PLAN.freeChangeDays * DAY || now.goals.every((g) => g.reachedAt !== undefined);
+  const free = higher || state.time - now.startedAt <= BUSINESS_PLAN.freeChangeDays * DAY || now.goals.every((g) => g.reachedAt !== undefined);
   if (!free) {
     if (!playerControls(airline)) boardEvent(state, airline, 'planDropped', BUSINESS_PLAN.points.dropped);
     file(airline, { ...now, ended: { at: state.time, met: now.goals.filter((g) => g.reachedAt !== undefined).length, dropped: true } });
@@ -211,7 +215,7 @@ export function blockersOf(state: GameState, airline: Airline, plan: BusinessPla
       else if (!waiting) out.push({ key: 'longNoPay', params: { at: long.at, usd: long.bestUsd }, link: 'acquire' });
     }
     const report = airline.mgmt?.fleetReport;
-    if (report && !out.length && !coming.length && report.proposed === 0 && report.needs > 0) out.push(report.tooExpensive ? { key: 'rating', params: {}, link: 'finance' } : { key: 'nothingPays', params: {}, link: 'acquire' });
+    if (report && !out.length && !inTime && report.proposed === 0 && report.needs > 0) out.push(report.tooExpensive ? { key: 'rating', params: {}, link: 'finance' } : { key: 'nothingPays', params: {}, link: 'acquire' });
     if (kind === 'fleet' && coming.length > inTime) out.push({ key: 'late', params: { count: coming.length - inTime }, link: 'fleet', query: { show: 'coming' } });
     if (inTime) out.push({ key: 'coming', good: true, params: { count: inTime }, link: 'fleet', query: { show: 'coming' } });
   }

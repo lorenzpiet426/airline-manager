@@ -369,6 +369,18 @@ function awayWindows(state: GameState, a: Aircraft): [SimTime, SimTime][] {
   return out;
 }
 
+/**
+ * Charter flights the aircraft is signed for (2026-12-28: a C-check a week into a ski series cancelled its flights).
+ * Checks keep clear of them where another day works; a whole summer of weekly flights can't always wait.
+ */
+function charterWindows(state: GameState, a: Aircraft): [SimTime, SimTime][] {
+  return Object.values(state.charter?.contracts ?? {})
+    .filter((c) => (c.kind === "series" || c.kind === "adhoc") && c.aircraftId === a.id && (c.status === "upcoming" || c.status === "live"))
+    .map((c) => [c.from, c.until]);
+}
+const clashes = (windows: [SimTime, SimTime][], start: SimTime, days: number) =>
+  windows.some(([from, until]) => start < until && start + days * DAY > from);
+
 /** Does a planned check collide with a period the aircraft is away? */
 function checkAway(state: GameState, a: Aircraft, start: SimTime, days: number): boolean {
   return awayWindows(state, a).some(([from, until]) => start < until && start + days * DAY > from);
@@ -400,6 +412,12 @@ function autoStart(
     earliest + SHORT_NOTICE_DAYS * DAY,
     latest - PLAN_AHEAD_DAYS * DAY,
   );
+  const charter = charterWindows(state, a);
+  if (charter.length) {
+    const free = (day: SimTime) => !clashes(charter, day, days);
+    for (let day = latest; day >= first; day -= DAY) if (lowSeason(world, state, a, day) && clear(day) && free(day)) return day;
+    for (let day = latest; day >= first; day -= DAY) if (home(day) && free(day)) return day;
+  }
   for (let day = latest; day >= first; day -= DAY) {
     if (lowSeason(world, state, a, day) && clear(day)) return day;
   }
@@ -686,9 +704,11 @@ export function maintenanceDailyStep(
       m.plan.kind = due.next.kind;
       // A wet lease or winter sub-lease signed after the check was planned: the game plans it around them.
       const planDays = checkOffer(state, a, m.plan.kind, m.plan.start, m.plan.bookedAt).days;
-      if (!m.plan.moved && m.plan.start > state.time + SHORT_NOTICE_DAYS * DAY && checkAway(state, a, m.plan.start, planDays)) {
+      const booked = [...awayWindows(state, a), ...charterWindows(state, a)];
+      if (!m.plan.moved && m.plan.start > state.time + SHORT_NOTICE_DAYS * DAY && clashes(booked, m.plan.start, planDays)) {
         const start = autoStart(world, state, a, due.next.due, due.next.kind);
-        if (start !== m.plan.start && !checkAway(state, a, start, planDays)) {
+        // Off the charters where possible; off a wet lease or sub-lease in any case.
+        if (start !== m.plan.start && (!clashes(booked, start, planDays) || (checkAway(state, a, m.plan.start, planDays) && !checkAway(state, a, start, planDays)))) {
           m.plan = { ...m.plan, start, bookedAt: state.time };
           postMessage(state, { airlineId: a.airlineId, kind: "checkMoved", level: "info", params: { registration: a.registration, check: m.plan.kind, start, due: due.next.due } });
         }

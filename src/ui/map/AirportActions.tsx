@@ -7,7 +7,7 @@ import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
-import { seatMarket } from '../../engine/seatMarket';
+import { loadOn, seatMarket, withLoad } from '../../engine/seatMarket';
 import { hrefFor } from '../navigation';
 import { SeatMarketBar } from '../network/SeatMarketBar';
 
@@ -59,7 +59,7 @@ export function AirportActions({ game, world, airline, airportId, onRoute }: { g
                       : t('mapRoute.rivals', { count: rivals.length, flights: Math.round(flights), names: rivals.slice(0, 3).map((c) => c.name).join(', ') })}
                   </dd>
                 </dl>
-                <SeatMarketBar m={seatMarket(game, world, airline.id, from, here)} world={world} compact />
+                <SeatMarketBar m={withLoad(seatMarket(game, world, airline.id, from, here), loadOn(game, world, airline, from, here))} world={world} compact />
                 <a className="button button--primary button--small" href={hrefFor('network', { open: airportId, from: s })}>
                   {t('mapRoute.open', { from: code(s), to: code(airportId) })}
                 </a>

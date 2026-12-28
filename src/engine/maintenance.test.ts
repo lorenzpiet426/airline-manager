@@ -9,7 +9,7 @@ import { economyCabin } from './cabins';
 import { schedule } from './core';
 import { applyCommand } from './commands';
 import { createGame, migrate } from './game';
-import { checksDue, checkOffer, dueOf, ensureMaint, initialMaint, longestHubStayMin } from './maintenance';
+import { checksDue, checkOffer, dueOf, ensureMaint, initialMaint, longestHubStayMin, maintenanceDailyStep } from './maintenance';
 import { planFor } from './operations';
 import { SAVE_VERSION, type GameState } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay } from './time';
@@ -122,6 +122,23 @@ describe('heavy checks', () => {
     expect(m.c.at).toBeGreaterThan(start);
     expect(state.messages.some((x) => x.kind === 'checkDone')).toBe(true);
     expect(planFor(state, world, Object.values(state.routes)[0]!, state.time)).not.toBeNull();
+  });
+
+  it('move out of the way of charter flights signed for afterwards', () => {
+    const { state, airlineId, aircraft } = withAircraft('T9');
+    const m = aircraft.maint!;
+    m.c = { at: addMonths(state.time, -33), fh: m.fh - 2000 };
+    advance(state, world, state.time + 2 * DAY);
+    const planned = m.plan!.start;
+    // A three-week ski series around the planned check.
+    const from = planned - 8 * DAY;
+    const until = planned + 13 * DAY;
+    state.charter!.contracts.X = { id: 'X', kind: 'series', client: 'x', airlineId, originId: 'LOWW', aircraftId: 'T9', days: 32, from, until, seats: 180, priceUsd: 1, status: 'upcoming', flown: 0, cancelled: 0, revenue: 0, penalties: 0 };
+    maintenanceDailyStep(state, world);
+    const start = m.plan!.start;
+    const { days } = checkOffer(state, aircraft, m.plan!.kind, start, state.time);
+    expect(start >= until || start + days * DAY <= from).toBe(true);
+    expect(start).toBeLessThanOrEqual(dueOf(state, world, aircraft)!.next.due);
   });
 
   it('owned aircraft pay the check themselves and write it off until the next one', () => {

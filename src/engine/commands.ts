@@ -79,7 +79,7 @@ import { book, nextId, postMessage, schedule } from './core';
 import { roundTripHours, WEEKLY_AVAILABLE_HOURS } from './economics';
 import type { Airport } from '../data/types';
 import { convertAircraft, type ConversionError } from './conversion';
-import { aircraftHours, autoPlanAircraft, checkLegs, grounded, inRefit, makeDetailed, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
+import { aircraftHours, autoPlanAircraft, checkLegs, fitsWeek, grounded, inRefit, makeDetailed, pairsOfAircraft, pairsOfRoute, setRoutePairs, validateSpecs, type FlightSpec, type ScheduleError } from './schedule';
 import { distanceKm } from './geo';
 import { convert, money, roundNice, type FxRates, type Money } from './money';
 import { newFinance } from './operations';
@@ -2226,6 +2226,13 @@ export function validateRoute(
   const km = via ? distanceKm(from, via) + distanceKm(via, to) : distanceKm(from, to);
   const hours = aircraftHours(state, aircraft.id, exceptRouteId, season) + roundTripHours(type, km) * settings.frequency;
   if (hours > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return 'aircraftBusy';
+  // Enough hours isn't enough: the round trips must fit between the others and the nights (2026-12-28).
+  const unchanged = existing && existing.aircraftId === aircraft.id && existing.frequency === settings.frequency && JSON.stringify(existing.season) === JSON.stringify(season);
+  if (!unchanged) {
+    const { season: _was, ...base } = existing ?? draftRoute(airlineId, from, to, freight ? { ...freight, via } : undefined);
+    void _was;
+    if (!fitsWeek(state, world, aircraft.id, { ...base, aircraftId: aircraft.id, frequency: settings.frequency, ...(season ? { season } : {}) })) return 'aircraftBusy';
+  }
   return null;
 }
 

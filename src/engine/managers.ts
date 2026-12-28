@@ -46,7 +46,7 @@ import { acmiContractOf } from './charter';
 import { certificateDate, certified, groupExtra, groupStations, subsidiaryCosts } from './group';
 import { subsidiaryHandovers } from './handover';
 import { regulatedRange } from '../data/eras';
-import { crewHoursFactor, crewPayFactor, minTurn, modelContext, overheadFactor, ownerRefuses, setupOf, switchCostUsd, withModel } from './businessModel';
+import { crewHoursFactor, crewPayFactor, effectiveModel, minTurn, modelContext, overheadFactor, ownerRefuses, setupOf, switchCostUsd, withModel } from './businessModel';
 import { MODELS, SEVERANCE_WEEKS } from '../data/businessModels';
 import { getAircraftType, isFreighter, type AircraftType } from '../data/aircraft';
 import { HANGAR_LIFE_YEARS, HANGARS, OWN_HANGAR_PRICE_SHARE, PROGRAMME, type HangarSize } from '../data/maintenance';
@@ -81,7 +81,7 @@ import { book, postMessage } from './core';
 import { crewCostPerBlockHourUsd, crewPayPerDayUsd, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, homeFare, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, homeFare, market, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -420,6 +420,9 @@ function record(state: GameState, mg: Management, p: Proposal, by: 'manager' | '
   mg.biggest = [...(mg.biggest ?? []).filter((d) => quarter(d.decidedAt) === now - 1), ...same];
 }
 
+/** How long a head leaves a turned-down idea about a route alone (days): seasons come once a year. */
+const DECLINED_DAYS = { makeSeasonal: 330, other: 91 } as const;
+
 /** A manager's idea: done at once if the department decides alone, else waiting in the inbox (or as advice). */
 export function propose(state: GameState, world: EngineWorld, airline: Airline, dept: Department, idea: Idea): void {
   const mg = airline.mgmt!;
@@ -431,6 +434,8 @@ export function propose(state: GameState, world: EngineWorld, airline: Airline, 
   idea = { ...tone(idea), ...(idea.options ? { options: idea.options.map((o) => ({ ...tone(o), memo: { ...o.memo, low: coloured(head, o.memo.low), high: coloured(head, o.memo.high) } })) } : {}) };
   // The department's authority (2026-12-19): within it the head decides alone, the rest waits for the CEO.
   const alone = decidesAlone(state, airline, dept, idea.kind, idea.forecastUsd);
+  const declined = mg.declined?.[`${idea.kind}|${idea.target}`];
+  if (!alone && declined !== undefined && state.time - declined < (idea.kind === 'makeSeasonal' ? DECLINED_DAYS.makeSeasonal : DECLINED_DAYS.other) * DAY) return;
   // Checked against what can really happen before the player sees it (2026-12-13): options that fail now are left out.
   if (!alone) {
     if (idea.options?.length) {
@@ -601,7 +606,13 @@ export function approveProposal(state: GameState, world: EngineWorld, airlineId:
 
 export function declineProposal(state: GameState, airlineId: string, id: string): ManagerError | null {
   const mg = state.airlines[airlineId]!.mgmt!;
-  if (!mg.proposals.some((x) => x.id === id)) return 'proposalUnknown';
+  const p = mg.proposals.find((x) => x.id === id);
+  if (!p) return 'proposalUnknown';
+  // Advice about a route the CEO said no to rests for a while (2026-12-28: "fly only in the summer" came every month).
+  if (/^(route|fares|overbook|bk)\|/.test(p.target)) {
+    mg.declined = Object.fromEntries(Object.entries(mg.declined ?? {}).filter(([, at]) => state.time - at < DECLINED_DAYS.makeSeasonal * DAY));
+    mg.declined[`${p.kind}|${p.target}`] = state.time;
+  }
   mg.proposals = mg.proposals.filter((x) => x.id !== id);
   return null;
 }
@@ -2274,6 +2285,22 @@ function specialDaysReview(state: GameState, world: EngineWorld, airline: Airlin
 /** Below this one-off gain a holiday isn't worth a plan (USD). */
 const SPECIAL_MIN_USD = 5000;
 
+/**
+ * Travellers a week to a destination worth a letter from the head of network (0 = not): enough for a few flights, in reach
+ * of the business model, open to flights (2026-12-28: a low-cost airline from Porto asked Ibadan, Payam and Sana'a for
+ * deals and applied for rights to Kinshasa, only because millions live there).
+ */
+function worthAsking(state: GameState, world: EngineWorld, airline: Airline, station: Airport, d: Airport): number {
+  const { levers, model: chosen } = setupOf(airline);
+  const model = effectiveModel(levers, chosen);
+  if ((model === 'lowcost' || model === 'ultralowcost' || model === 'leisure') && distanceKm(station, d) > ASK_MAX_KM) return 0;
+  if (closureAt(state, d, state.time, station).share >= 0.5) return 0;
+  const pax = market(world, station, d).weeklyPax;
+  return pax >= ASK_MIN_PAX ? pax : 0;
+}
+const ASK_MAX_KM = 5000;
+const ASK_MIN_PAX = 250;
+
 function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): number | void {
   // A growth deal at the hub or a base (2026-12-27): a rebate on all charges there for a promise the airline can keep.
   if (toDate(state.time).getUTCMonth() % 3 === 1 && !airline.crisis?.plan && !isYoung(state, airline)) {
@@ -2303,7 +2330,8 @@ function dealReview(state: GameState, world: EngineWorld, airline: Airline, m: M
       if (km < 300 || km > range) continue;
       const e = eagerness(world, d, state.time);
       if (e < 0.3) continue;
-      ideas.push({ station: stationId, d: d.id, score: e * Math.sqrt(d.marketPop) });
+      const pax = worthAsking(state, world, airline, station, d);
+      if (pax) ideas.push({ station: stationId, d: d.id, score: e * Math.sqrt(pax) });
     }
   }
   const most = Math.min(2, Math.max(1, Math.round(m.skill / 2)));
@@ -2336,9 +2364,11 @@ function designationReview(state: GameState, world: EngineWorld, airline: Airlin
       if (km < 300 || km > range) continue;
       const r = legRights(state, world, airline, station, d, { fromStation: true });
       if (!('error' in r) || r.error !== 'noDesignation') continue;
+      const pax = worthAsking(state, world, airline, station, d);
+      if (!pax) continue;
       const k = `${station.country}|${d.country}`;
       const w = wanted.get(k) ?? { side: station.country, other: d.country, pop: 0 };
-      w.pop += d.marketPop;
+      w.pop += pax;
       wanted.set(k, w);
     }
   }

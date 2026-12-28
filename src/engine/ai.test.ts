@@ -97,6 +97,23 @@ describe('AI airlines react by type (2.1b)', () => {
     expect([...entrant.hubs, ...entrant.bases].some((b) => b === 'LOWW' || b === 'LFPG')).toBe(true);
   }, slow(60_000));
 
+  it('takes added flights off again when its aircraft fly half empty, down to what it really flies (2026-12-28)', () => {
+    const { state } = startup('LFPG', 14, 1);
+    const key = aiRouteKey('AUA', 'LOWW', 'LFPG');
+    const start = competitorsOn(world, ap('LOWW'), ap('LFPG'))!.find((c) => c.airlineId === 'AUA')!.weekly;
+    // Far too many flights, as after a year of only ever adding some.
+    state.ai.routes[key] = { weeklyAB: start * 5, weeklyBA: start * 5, fare: 1.05, defended: true, base: start * 2, badReviews: 0, since: state.time };
+    const seen: number[] = [];
+    for (let m = 2; m <= 7; m++) {
+      advance(state, world, simTime(2026, m, 5));
+      seen.push(state.ai.routes[key]!.weeklyAB);
+    }
+    expect(seen[0]!).toBeLessThan(start * 5);
+    expect(seen.at(-1)!).toBeLessThan(start * 3);
+    expect(Math.min(...seen)).toBeGreaterThanOrEqual(start - 0.01);
+    expect(aiMessages(state, 'aiExit').some((m) => m.params.airline === 'Austrian Airlines')).toBe(true);
+  }, slow(60_000));
+
   it('keeps the real world stable when the player does nothing, and stays fast and small', () => {
     const state = createGame({ seed: 9, startYear: 2026, timeMode: 'realtime', realism: 'realistic', scheduling: 'simple' });
     const t0 = performance.now();

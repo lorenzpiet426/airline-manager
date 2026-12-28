@@ -6,6 +6,8 @@ import type { Route } from '../navigation';
 import { fleetSummary } from '../game/opsSummary';
 
 const WEEK = 7 * MINUTES_PER_DAY;
+/** After this long in the air nobody needs first steps any more, whatever was never opened (2026-12-28). */
+const GUIDE_WEEKS = 26;
 
 export interface GuideLink {
   route: Route;
@@ -37,7 +39,7 @@ export function firstSteps(game: GameState, airline: Airline, seen: Seen): First
   const routes = Object.values(game.routes).filter((r) => r.airlineId === airline.id);
   const planned = fleet.some((a) => (a.plan?.destinations?.length ?? 0) > 0);
   const flown = firstFlownWeek(game, airline);
-  return [
+  const steps: FirstStep[] = [
     { id: 'plans', route: 'management', target: 'inbox', done: seen.management !== undefined || fleet.length > 0 },
     { id: 'aircraft', route: 'acquire', target: 'lease', done: fleet.length > 0 },
     { id: 'crews', route: 'crews', target: 'crews', done: f.pilots + f.training > 0 },
@@ -48,6 +50,7 @@ export function firstSteps(game: GameState, airline: Airline, seen: Seen): First
     // Without heads of department nobody proposes anything (2026-12-25: the guide ended before saying so).
     { id: 'heads', route: 'management', query: { tab: 'departments' }, target: 'departments', done: Object.values(airline.mgmt?.heads ?? {}).some(Boolean) },
   ];
+  return flown !== null && game.time >= flown + GUIDE_WEEKS * WEEK ? steps.map((s) => ({ ...s, done: true })) : steps;
 }
 
 export const firstStepsDone = (steps: FirstStep[]): boolean => steps.every((s) => s.done);

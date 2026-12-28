@@ -299,6 +299,7 @@ function FlightView({
               {t(
                 `flight.causeNote.${f.cause && f.depDelay > 0 ? f.cause : "none"}`,
               )}
+              {f.root && f.depDelay > 0 && ` ${t(`flight.root.${f.root === "airline" ? "own" : "notOwn"}`, { cause: t(`board.cause.${f.root}`) })}`}
             </p>
           )}
         </Panel>

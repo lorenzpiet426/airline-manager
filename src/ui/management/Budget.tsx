@@ -11,7 +11,7 @@ import type { Airline, Budget, BudgetGoal, GameState } from '../../engine/state'
 import { MINUTES_PER_DAY, simTime, toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber, formatSmallMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
@@ -24,7 +24,7 @@ function useFigure(airline: Airline) {
     const kind = ruleOf(g).kind;
     if (kind === 'brand' || kind === 'safety') return formatNumber(language, x, 1);
     if (!MONEY_GOALS.has(kind)) return `${formatNumber(language, x * 100, 1)} %`;
-    if (Math.abs(x) < 100) return `${formatNumber(language, x, Math.abs(x) < 2 ? 3 : 2)} ${airline.currency}`;
+    if (Math.abs(x) < 100) return formatSmallMoney(language, x, airline.currency, Math.abs(x) < 2 ? 3 : 2);
     return formatMoney(language, { amount: Math.round(x), currency: airline.currency });
   };
 }

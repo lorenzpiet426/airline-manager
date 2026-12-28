@@ -171,6 +171,7 @@ function simulateAirline(
   airline: Airline,
   day: SimTime,
   ready: Record<string, SimTime>,
+  roots: Record<string, DelayCause>,
 ): OpsFlight[] {
   const result: OpsFlight[] = [];
   const congested = (a: Airport) =>
@@ -255,6 +256,13 @@ function simulateAirline(
     const firstLeg = legs.find((f) => f.status !== "cancelled");
     let current = firstLeg ? rk(firstLeg) : a.id;
     let readyAt = ready[current] ?? 0;
+    // What began the delay the aircraft carries (2026-12-28; see `causedByAirline`).
+    let root: DelayCause | undefined = roots[current];
+    const leave = () => {
+      ready[current] = readyAt;
+      if (root) roots[current] = root;
+      else delete roots[current];
+    };
     let prevArr: number | null = null;
     let swappedTo: string | null = null;
     for (const f of legs) {
@@ -265,9 +273,10 @@ function simulateAirline(
         f.line = a.id;
         f.swapped = true;
       } else if (rk(f) !== current) {
-        ready[current] = readyAt;
+        leave();
         current = rk(f);
         readyAt = Math.max(ready[current] ?? 0, prevArr ?? 0);
+        root = roots[current];
       }
       // Very late at its base: ops control swaps in a free aircraft of the subfleet (2026-12-08).
       if (!swappedTo && !f.wet && f.dir === 0 && readyAt - f.dep >= swapAfter) {
@@ -277,10 +286,11 @@ function simulateAirline(
         );
         if (free) {
           swapsUsed.add(free.id);
-          ready[current] = readyAt;
+          leave();
           swappedTo = free.id;
           current = free.id;
           readyAt = ready[free.id] ?? 0;
+          root = roots[free.id];
           f.aircraftId = free.id;
           f.line = a.id;
           f.swapped = true;
@@ -350,11 +360,13 @@ function simulateAirline(
         f.status = "cancelled";
         f.reason = "lateAircraft";
         f.cause = "reactionary";
+        if (root) f.root = root;
         const back = legs.find((g) => g.pairId === f.pairId && g.dir === 1 && g.dep > f.dep);
         if (back && back.status !== "cancelled") {
           back.status = "cancelled";
           back.reason = "lateAircraft";
           back.cause = "reactionary";
+          if (root) back.root = root;
         }
         continue;
       }
@@ -373,6 +385,9 @@ function simulateAirline(
           : knockOn >= primary
             ? "reactionary"
             : primaryCause;
+      if (depDelay <= 0) root = undefined;
+      else if (knockOn < primary) root = primaryCause;
+      if (root && root !== f.cause) f.root = root;
       // Crew duty limits (2026-12-12): would the crew's duty end past its limit? The captain may extend it (sometimes
       // refuses); at a base a standby crew takes over; otherwise the flight (a turnaround: both) is cancelled, and a
       // crew out of hours at the destination rests first, so the aircraft comes back the next day.
@@ -404,6 +419,7 @@ function simulateAirline(
               back.status = "cancelled";
               back.reason = "crewDuty";
               back.cause = f.cause;
+              if (f.root) back.root = f.root;
             }
             if (!stations.has(f.fromId)) readyAt = f.dep + depDelay + REST_AWAY_MIN + 60;
             continue;
@@ -419,6 +435,7 @@ function simulateAirline(
         f.status = "cancelled";
         f.reason = "curfew";
         f.cause = "curfew";
+        if (root) f.root = root;
         readyAt = f.dep + depDelay;
         continue;
       }
@@ -431,7 +448,10 @@ function simulateAirline(
         if (alt) {
           f.status = "diverted";
           f.divertedTo = alt.id;
-          if (lateIntoBan) f.cause = "curfew";
+          if (lateIntoBan) {
+            f.cause = "curfew";
+            if (root) f.root = root;
+          }
           else if (!f.cause) f.cause = "weather";
           // Passengers reach their airport by bus; the aircraft is back after a ferry flight the next morning.
           f.arrDelay += 150;
@@ -445,7 +465,7 @@ function simulateAirline(
         (f.arrDelay > 0 ? turn * QUICK_TURN_SHARE : turn) +
         (f.status === "diverted" ? 120 : 0);
     }
-    ready[current] = readyAt;
+    leave();
     result.push(...legs);
   }
   return result;
@@ -470,14 +490,17 @@ export function opsDailyStep(state: GameState, world: EngineWorld): void {
   ops.prev = ops.day < day ? ops.flights : ops.prev;
   // Carried delays only matter until the next morning.
   for (const [id, t] of Object.entries(ops.ready))
-    if (t < day) delete ops.ready[id];
+    if (t < day) {
+      delete ops.ready[id];
+      delete ops.roots?.[id];
+    }
   ops.day = day;
   ops.flights = [];
   // Which aircraft flies each rotation today (ops control).
   planTails(state, world);
   for (const airline of Object.values(state.airlines)) {
     if (airline.controller !== "human") continue;
-    ops.flights.push(...simulateAirline(state, world, airline, day, ops.ready));
+    ops.flights.push(...simulateAirline(state, world, airline, day, ops.ready, (ops.roots ??= {})));
   }
 }
 
@@ -515,10 +538,7 @@ function settleDay(
       if (!route || !a) continue;
       const seats = a.seats;
       const people = Math.round(f.pax);
-      const own =
-        f.cause === "airline" ||
-        f.cause === "reactionary" ||
-        f.cause === "curfew";
+      const own = causedByAirline(f);
       const day = toDate(f.dep).toISOString().slice(0, 10);
       const covered =
         day >= EU261_FROM_DAY &&
@@ -615,6 +635,16 @@ function settleDay(
         },
       });
   }
+}
+
+/**
+ * Is the delay the airline's own fault, so that it owes compensation? A knock-on delay or a night ban isn't when the
+ * weather or air traffic control held up the aircraft's earlier flight (Court of Justice of the EU, press release 68/20,
+ * 11 June 2020: a direct link is enough). Until 2026-12-28 every knock-on delay was paid.
+ */
+export function causedByAirline(f: Pick<OpsFlight, "cause" | "root">): boolean {
+  if (f.cause === "reactionary" || f.cause === "curfew") return !f.root || f.root === "airline";
+  return f.cause === "airline";
 }
 
 /** Today's delay of a flight on the map (minutes), if known. */

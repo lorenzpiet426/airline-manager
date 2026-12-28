@@ -75,7 +75,7 @@ export function KeyNumbers({ game, airline }: { game: GameState; airline: Airlin
   const money = (v: number | null) => (v === null ? '—' : formatMoney(language, { amount: Math.round(v), currency: airline.currency }));
   const weeks = cashWeeks(airline.cash.amount, game.finance[airline.id]?.history ?? []);
   const change = (now: number | null, before: number | null, show: (v: number) => string) =>
-    now === null || before === null ? '' : `${now >= before ? '▲' : '▼'} ${show(Math.abs(now - before))}`;
+    now === null || before === null ? '' : show(Math.abs(now - before)) === show(0) ? t('home.same') : `${now >= before ? '▲' : '▼'} ${show(Math.abs(now - before))}`;
   const points = (v: number) => t('home.points', { value: formatNumber(language, v * 100, 0) });
   const board = airline.board?.confidence;
   const cells: { label: string; value: string; note: string; cls?: string; href: string }[] = [

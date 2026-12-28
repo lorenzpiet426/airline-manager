@@ -2490,7 +2490,11 @@
     "curve": "Buchungskurve",
     "curvePoint": "{{days}} Tage vorher: {{seats}} Sitze verkauft",
     "curveNote": "Verkaufte Sitze nach Tagen vor dem Abflug (links: früh, rechts: Abflug).",
-    "cargo": "Fracht: {{tonnes}} von {{capacity}} t im Frachtraum, {{revenue}}."
+    "cargo": "Fracht: {{tonnes}} von {{capacity}} t im Frachtraum, {{revenue}}.",
+    "root": {
+      "own": "Angefangen hat es mit einer Verspätung der Airline selbst, deshalb gibt es ab 3 Stunden Entschädigung.",
+      "notOwn": "Angefangen hat es mit: {{cause}}. Das kann die Airline nicht beeinflussen, deshalb schuldet sie keine Entschädigung, nur Betreuung."
+    }
   },
   "fares": {
     "tab": "Tarife",
@@ -2847,7 +2851,8 @@
     },
     "careerNote": "Dein Vermögen ist der Punktestand deiner Karriere. Nach einer Abberufung kannst du ein Start-up gründen, oder echte Airlines bieten dir einen Job an – nach mindestens 3 Jahren als CEO mit einer durchschnittlichen Marge von −2 % oder besser.",
     "opsDismissed": "Der Aufsichtsrat hat dich abberufen. Auf dem Aufsichtsrat-Bildschirm siehst du, wie es weitergeht.",
-    "open": "Aufsichtsrat öffnen"
+    "open": "Aufsichtsrat öffnen",
+    "membersNoteOther": "Sechs Sitze für die Anteilseigner, verteilt nach ihren Anteilen. Sie entscheiden über den CEO."
   },
   "invest": {
     "title": "Andere Airlines",
@@ -6722,7 +6727,8 @@
     "turnOn": "Wochenrückblick zeigen",
     "turnOff": "Wochenrückblick nicht zeigen",
     "young_one": "{{count}} Strecke füllt sich noch: Eine neue Strecke braucht etwa {{weeks}} Wochen bis zur vollen Passagierzahl, leere Sitze und Verluste sind dort normal.",
-    "young_other": "{{count}} Strecken füllen sich noch: Eine neue Strecke braucht etwa {{weeks}} Wochen bis zur vollen Passagierzahl, leere Sitze und Verluste sind dort normal."
+    "young_other": "{{count}} Strecken füllen sich noch: Eine neue Strecke braucht etwa {{weeks}} Wochen bis zur vollen Passagierzahl, leere Sitze und Verluste sind dort normal.",
+    "headStart": "Vor dem ersten Flug: Ergebnis {{result}}"
   },
   "grounding": {
     "engines": "Triebwerke",
@@ -8562,7 +8568,6 @@
     "noHours": "Dieses Flugzeug hat keine Zeit mehr für drei Hin- und Rückflüge pro Woche: Wähle ein anderes oder streiche woanders Flüge."
   },
   "crisis": {
-    "waiting": "Es reisen {{drop}} % weniger Menschen als in normalen Zeiten. Die Abteilungsleiter haben Pläne ausgearbeitet: Wähle unten einen aus.",
     "sinceShort": "seit {{date}}",
     "title": "Krise",
     "watch": {
@@ -8606,7 +8611,12 @@
       "firm": "entschlossen",
       "drastic": "hart"
     },
-    "rivals": "Flüge der anderen Airlines dort"
+    "rivals": "Flüge der anderen Airlines dort",
+    "waitingFor": {
+      "market": "Es reisen {{drop}} % weniger Menschen als in normalen Zeiten. Die Abteilungsleiter haben Pläne ausgearbeitet: Wähle unten einen aus.",
+      "fuel": "Treibstoff ist viel teurer als im letzten Jahr, und die Airline macht Verlust. Die Abteilungsleiter haben Pläne ausgearbeitet: Wähle unten einen aus.",
+      "cash": "Die Airline macht seit einem halben Jahr Verlust, und das Geld wird knapp. Die Abteilungsleiter haben Pläne ausgearbeitet: Wähle unten einen aus."
+    }
   },
   "products": {
     "all": "Alle Produkte",
@@ -9059,13 +9069,15 @@
       "none": "Niemand fliegt nonstop",
       "room": "Zu wenige Sitze",
       "balanced": "Etwa genug Sitze",
-      "crowded": "Zu viele Sitze"
+      "crowded": "Zu viele Sitze",
+      "cheap": "Voll dank Billigpreisen"
     },
     "meaning": {
       "none": "Niemand fliegt hier nonstop: Wer hin will, steigt heute um.",
       "room": "Mehr Menschen wollen fliegen, als Sitze da sind. Neue Flüge füllen sich leichter, und die Preise können steigen.",
       "balanced": "Sitze und Reisende passen etwa zusammen. Neue Flüge nehmen den anderen Passagiere weg.",
-      "crowded": "Die Airlines bieten mehr Sitze an, als gebraucht werden. Viele bleiben leer; neue Flüge sind hier schwer zu füllen."
+      "crowded": "Die Airlines bieten mehr Sitze an, als gebraucht werden. Viele bleiben leer; neue Flüge sind hier schwer zu füllen.",
+      "cheap": "Die Airlines bieten viel mehr Sitze an, als bei normalen Preisen gebraucht werden. Die Flüge sind nur voll, weil die Preise hier niedrig sind; teurere Tickets verlieren schnell Passagiere."
     },
     "note": "Deine eigenen Sitze sind genau. Preise, Zeiten und Komfort entscheiden, wer die Passagiere bekommt.",
     "nearby": "zusätzlich: näher an einem anderen Flughafen, kommen vielleicht",
@@ -9513,7 +9525,8 @@
     "board": "Aufsichtsrat",
     "meeting": "Sitzung {{date}}",
     "playOn": "Weiter ▸▸",
-    "cashYears": "mehr als 2 Jahre Kosten"
+    "cashYears": "mehr als 2 Jahre Kosten",
+    "same": "wie in der Vorwoche"
   },
   "tabs": {
     "finance": {

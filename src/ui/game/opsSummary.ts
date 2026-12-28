@@ -7,11 +7,11 @@ import { planOf, seasonCode, seasonDates, seasonsOpen } from '../../engine/seaso
 import { acmiContractOf, isCargoKind } from '../../engine/charter';
 import { ON_TIME_MIN } from '../../data/delays';
 import { crewShortages } from '../../engine/crews';
-import { getAircraftType } from '../../data/aircraft';
+import { getAircraftType, isFreighter } from '../../data/aircraft';
 import { WEEKLY_AVAILABLE_HOURS } from '../../engine/economics';
 import { RAMP_WEEKS, weeksFlown } from '../../engine/weekReview';
 import { aircraftHours, pairsOfAircraft, grounded } from '../../engine/schedule';
-import { pnlCosts, type Airline, type GameState, type RouteStats } from '../../engine/state';
+import { pnlCosts, type Airline, type CharterTender, type GameState, type RouteStats } from '../../engine/state';
 import { BUDGET } from '../../data/budget';
 import type { Department } from '../../data/managers';
 import { farBehind, isWarned, openBudget } from '../../engine/budget';
@@ -85,7 +85,8 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   for (const a of Object.values(airline.labour ?? {})) {
     const strike = a.strikes.find((s) => s.until > game.time);
     if (strike) add('warning', 'strike', { group: a.group, country: a.country }, 'crews');
-    else if (a.talks) add('caution', 'talks', { group: a.group, country: a.country }, 'crews');
+    // Only when it is your turn: not while the union discusses an offer or a mediator works (2026-12-28).
+    else if (a.talks && (a.talks.proposal !== undefined || (a.talks.mediationUntil === undefined && a.talks.nextRound <= game.time))) add('caution', 'talks', { group: a.group, country: a.country }, 'crews');
   }
   // Managers.
   for (const [dept, name] of Object.entries(airline.mgmt?.left ?? {})) add('caution', 'headLeft', { name, dept }, 'management', { dept });
@@ -143,7 +144,7 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   if (airline.allianceMembership?.status === 'invited') add('info', 'allianceInvited', {}, 'alliances');
   if (airline.takeover) add('info', 'takeoverRunning', { stage: airline.takeover.stage }, 'investments');
   // Charter requests deciding within a week without a bid (Phase 11.4).
-  const soon = Object.values(game.charter?.tenders ?? {}).filter((x) => x.airlineId === airline.id && !x.bid && x.closesAt - game.time <= 7 * DAY);
+  const soon = Object.values(game.charter?.tenders ?? {}).filter((x) => x.airlineId === airline.id && !x.bid && x.closesAt - game.time <= 7 * DAY && canServe(game, airline, x));
   const tenders = soon.filter((x) => !isCargoKind(x.kind)).length;
   if (tenders && !onIt(game, airline, 'charter')) add('info', 'charterRequests', { count: tenders }, 'charter');
   // Cargo blocks get a bid from whoever sells the space; freighter and crew requests need the player.
@@ -187,6 +188,19 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   return items.sort((a, b) => order[a.level] - order[b.level]);
 }
 
+/** Could one of the airline's aircraft fly this request at all (size and kind)? Others aren't worth a to-do (2026-12-28). */
+function canServe(game: GameState, airline: Airline, x: CharterTender): boolean {
+  if (x.kind === 'block' || x.kind === 'cargoBlock' || x.kind === 'cmi') return true;
+  return Object.values(game.aircraft).some((a) => {
+    if (a.airlineId !== airline.id || (a.status !== 'active' && a.deliveryAt > x.from)) return false;
+    const type = getAircraftType(a.typeId);
+    if ((x.kind === 'cargoAcmi') !== isFreighter(type) || a.seats < x.seats) return false;
+    // A wet lease takes the whole aircraft: only one without work.
+    if (x.kind === 'acmi' || x.kind === 'cargoAcmi') return !!x.wide === (type.category === 'widebody') && !pairsOfAircraft(game, a.id).length;
+    return true;
+  });
+}
+
 /** Earning money over the last eight weeks of flying, every aircraft busy, and cash for a quarter year of costs. */
 export function readyToGrow(game: GameState, airline: Airline): boolean {
   if (airline.crisis?.plan || airline.bankruptAt || weeksFlown(game, airline.id) < RAMP_WEEKS) return false;
@@ -195,9 +209,11 @@ export function readyToGrow(game: GameState, airline: Airline): boolean {
   if (weeks.reduce((n, w) => n + w.lines.revenue, 0) <= costs || airline.cash.amount < (costs / weeks.length) * 13) return false;
   const fleet = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id);
   // One on its way is growth already.
-  if (!fleet.length || fleet.some((a) => a.status !== 'active')) return false;
-  const used = fleet.reduce((n, a) => n + aircraftHours(game, a.id), 0);
-  const all = fleet.reduce((n, a) => n + WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category], 0);
+  // (An order for years ahead isn't: 2026-12-28.)
+  if (!fleet.length || fleet.some((a) => a.status !== 'active' && a.deliveryAt - game.time < 270 * DAY)) return false;
+  const flying = fleet.filter((a) => a.status === 'active');
+  const used = flying.reduce((n, a) => n + aircraftHours(game, a.id), 0);
+  const all = flying.reduce((n, a) => n + WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category], 0);
   return used >= all * 0.7;
 }
 

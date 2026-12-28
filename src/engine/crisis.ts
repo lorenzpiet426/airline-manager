@@ -71,6 +71,13 @@ function margin(state: GameState, airline: Airline, weeks: number, back = 0): nu
   return revenue > 0 ? list.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) / revenue : null;
 }
 
+/** Weeks the cash lasts at the average loss of the last weeks (Infinity while it earns money). */
+function runwayWeeks(state: GameState, airline: Airline, weeks: number): number {
+  const list = (state.finance[airline.id]?.history ?? []).slice(-weeks);
+  const loss = -list.reduce((n, w) => n + w.lines.revenue - pnlCosts(w.lines), 0) / Math.max(1, list.length);
+  return loss > 0 ? airline.cash.amount / loss : Infinity;
+}
+
 /** What is behind serious trouble now; null when a plan isn't needed. */
 export function planDue(state: GameState, world: EngineWorld, airline: Airline, index: number): CrisisCause | null {
   if (index <= C.severeIndex) return 'market';
@@ -79,7 +86,10 @@ export function planDue(state: GameState, world: EngineWorld, airline: Airline, 
   const ago = margin(state, airline, 8, 52);
   const worse = now < C.lossMargin || (ago !== null && ago - now >= C.worseBy);
   if (index <= C.planIndex && worse) return 'market';
-  if (now < C.lossMargin && fuelRatio(state, world) >= C.fuelRatio) return 'fuel';
+  // Dear fuel is a crisis only while the losses go on (not when fares have caught up or it was one week's crew training)
+  // and could use up the cash within some years (2026-12-28: a start-up with money for five years was told to stop
+  // growing, in a week it earned € 265,000).
+  if (now < C.lossMargin && fuelRatio(state, world) >= C.fuelRatio && (margin(state, airline, C.fuelWeeks) ?? 0) < C.lossMargin && runwayWeeks(state, airline, 8) < C.fuelRunwayWeeks) return 'fuel';
   const half = margin(state, airline, 26);
   const { costs, result } = monthlyCash(state, airline);
   if (half !== null && half < C.cashMargin && result < 0 && costs > 0 && airline.cash.amount < Math.max(1.5 * costs, -result * C.cashMonths)) return 'cash';
@@ -619,6 +629,8 @@ function proposePlans(state: GameState, world: EngineWorld, airline: Airline, h:
   const late = deferrable(state, airline);
   const help = ownerHelp(state, airline);
   const c = airline.crisis!;
+  // Dear fuel, but every flight still earns more than leaving it out would save: nothing to plan (2026-12-28).
+  if (c.cause === 'fuel' && !c.plan && !late.length && [...cuts.values()].every((x) => !x.proposal.cut && !x.proposal.parked.length)) return;
   const last = c.index.at(-1)?.[1] ?? 1;
   const old = c.plan ? MEASURES[c.plan.level].overhead : 0;
   const flights = Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).reduce((n, r) => n + r.frequency, 0);

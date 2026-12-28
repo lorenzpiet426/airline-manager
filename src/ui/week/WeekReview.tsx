@@ -54,7 +54,7 @@ export function WeekReviewScreen() {
   const usdSigned = (v: number) => (v >= 0 ? '+' : '−') + '\u2060' + usd(Math.abs(v));
   const date = (v: number) => formatGameDate(language, toDate(v), false);
   const change = review.previous ? review.result - review.previous.result : null;
-  const headline = change === null ? t('week.headFirst', { result: signed(review.result) }) : t(Math.abs(change) < Math.max(1000, Math.abs(review.revenue) * 0.01) ? 'week.headSame' : change > 0 ? 'week.headBetter' : 'week.headWorse', { result: signed(review.result), change: signed(change ?? 0) });
+  const headline = change === null ? t(review.pax > 0 ? 'week.headFirst' : 'week.headStart', { result: signed(review.result) }) : t(Math.abs(change) < Math.max(1000, Math.abs(review.revenue) * 0.01) ? 'week.headSame' : change > 0 ? 'week.headBetter' : 'week.headWorse', { result: signed(review.result), change: signed(change ?? 0) });
 
   return (
     <div className="screen week">

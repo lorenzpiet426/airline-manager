@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airport } from '../../data/types';
-import { seatMarket, type SeatBasis, type SeatMarket } from '../../engine/seatMarket';
+import { loadOn, seatMarket, withLoad, type SeatBasis, type SeatMarket } from '../../engine/seatMarket';
 import type { Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { formatNumber } from '../../i18n/format';
@@ -16,7 +16,7 @@ const HOUR = 60;
 
 export function VerdictChip({ m }: { m: SeatMarket }) {
   const { t } = useTranslation();
-  const tone = m.verdict === 'room' ? 'chip--normal' : m.verdict === 'crowded' ? 'chip--caution' : 'chip--planned';
+  const tone = m.verdict === 'room' ? 'chip--normal' : m.verdict === 'crowded' || m.verdict === 'cheap' ? 'chip--caution' : 'chip--planned';
   return <span className={`chip ${tone}`}>{t(`seatMarket.verdict.${m.verdict}`)}</span>;
 }
 
@@ -137,5 +137,5 @@ export function SeatMarketBar({ m, world, compact }: { m: SeatMarket; world: Eng
 /** The seat market of a pair as the game stands (worked out again at most once an hour of game time). */
 export function useSeatMarket(game: GameState, world: EngineWorld | null, airline: Airline, a: Airport | undefined, b: Airport | undefined): SeatMarket | null {
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => (world && a && b ? seatMarket(game, world, airline.id, a, b) : null), [world, airline.id, a, b, game.routes, Math.floor(game.time / HOUR)]);
+  return useMemo(() => (world && a && b ? withLoad(seatMarket(game, world, airline.id, a, b), loadOn(game, world, airline, a, b)) : null), [world, airline.id, a, b, game.routes, Math.floor(game.time / HOUR)]);
 }

@@ -100,3 +100,7 @@ export function formatMonthYear(language: Language, date: Date): string {
 export function formatZulu(date: Date): string {
   return `${String(date.getUTCHours()).padStart(2, '0')}${String(date.getUTCMinutes()).padStart(2, '0')}Z`;
 }
+
+/** Small amounts with their cents, e.g. a cost per 100 seat-km: €8.63 / 8,63 €. */
+export const formatSmallMoney = (language: Language, amount: number, currency: string, digits = 2): string =>
+  new Intl.NumberFormat(moneyLocale(language), { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);

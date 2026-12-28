@@ -74,6 +74,17 @@ const GROW_MARGIN = 0.05;
 const GROW_STEP = 0.2;
 const GROW_CAP = 1.6;
 const GROW_CHANCE = 2;
+/**
+ * The other half (2026-12-28): flights an airline added on a route it shares with the player come off again when its
+ * aircraft there fly this empty, a step a month down to what it really flies; a route it opened in the game is closed
+ * when too little is left. And nobody joins a route where they would lose money or fly this empty themselves. Before,
+ * flights only ever went up: Porto–Nantes, really 16 flights a week each way, had 46 after a year and a half.
+ */
+const SHRINK_LOAD = 0.7;
+const SHRINK_STEP = 0.2;
+const ENTRY_LOAD = 0.72;
+/** Airlines that look at a route before nobody joins this month. */
+const ENTRY_TRIES = 3;
 const HOME_RIVAL: Partial<Behaviour> = { priceMatch: 0.8, defend: 0.4, entryChance: 0.3 };
 
 const REVIEW_CYCLE_DAYS = 28;
@@ -664,12 +675,26 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
           message(ctx, 'aiFrequency', true, { airline: airline.name, from, to, value: more });
         }
       }
+      // d) Too many seats: the added flights come off again.
+      const real0 = change?.added ? 0 : (change?.base ?? 0) / 2;
+      const flown = change ? (change.weeklyAB + change.weeklyBA) / 2 : 0;
+      if (change && flown === weekly && now.loadFactor < SHRINK_LOAD && weekly > real0 + 0.5) {
+        const less = Math.max(1, Math.round(weekly * SHRINK_STEP));
+        const cut = (w: number) => Math.max(real0, Math.round((w - less) * 2) / 2);
+        const e = edit();
+        e.weeklyAB = cut(weeklyAB);
+        e.weeklyBA = cut(weeklyBA);
+        const left = (e.weeklyAB + e.weeklyBA) / 2;
+        if (e.added && left < 2) e.closed = true;
+        message(ctx, 'aiExit', true, { airline: airline.name, from, to, value: e.closed ? 0 : Math.round(left) });
+        if (e.closed) continue;
+      }
     } else if (change && change.fare < homeFare(airline) - 0.01) {
       // Price war over: fares slowly return to normal.
       change.fare = Math.min(homeFare(airline), change.fare + 0.05);
     }
 
-    // d) Losing money and clearly worse than the real starting point (or a new route that doesn't work) → fewer
+    // e) Losing money and clearly worse than the real starting point (or a new route that doesn't work) → fewer
     //    flights, and after a while the airline gives the route up.
     const worse = now.margin < -0.05 && (base ? now.margin < base.margin - 0.12 : true);
     if (worse) {
@@ -800,10 +825,17 @@ function watchPlayerRoutes(ctx: Ctx): void {
         return !!t && !noiseBanned(t.type, A, B, state) && aiRightsAllow(state, world, a, A, B);
       })
       .sort((x, y) => behaviourOf(y, ctx.playerHubs).entryChance - behaviourOf(x, ctx.playerHubs).entryChance || x.id.localeCompare(y.id));
-    const entrant = candidates[0];
-    if (!entrant || random(state) >= behaviourOf(entrant, ctx.playerHubs).entryChance) continue;
+    if (!candidates[0] || random(state) >= behaviourOf(candidates[0], ctx.playerHubs).entryChance) continue;
+    // The keenest airline that would earn money there and fill its aircraft (2026-12-28).
+    const players = playerSuppliers(state, world, A.id, B.id);
+    const wanted = Math.max(3, Math.round(route.frequency * 0.7));
+    const entrant = candidates.slice(0, ENTRY_TRIES).find((x) => {
+      const e = evaluate(world, state, x, A, B, wanted, homeFare(x), players, ctx.date, true);
+      return !!e && e.margin >= 0 && e.loadFactor >= ENTRY_LOAD;
+    });
+    if (!entrant) continue;
     const km = distanceKm(A, B);
-    const weekly = allowExtra(state, world, entrant, A, B, km, aircraftFor(withFleet(state.ai, entrant), km, yearOf(state.time))?.type.id ?? null, Math.max(3, Math.round(route.frequency * 0.7)));
+    const weekly = allowExtra(state, world, entrant, A, B, km, aircraftFor(withFleet(state.ai, entrant), km, yearOf(state.time))?.type.id ?? null, wanted);
     if (weekly < 3) continue;
     const key = aiRouteKey(entrant.id, A.id, B.id);
     state.ai.routes[key] = { weeklyAB: weekly, weeklyBA: weekly, fare: homeFare(entrant), added: true, base: 0, badReviews: 0, since: state.time };

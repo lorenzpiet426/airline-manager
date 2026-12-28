@@ -6,7 +6,7 @@ import { getAircraftType } from '../../data/aircraft';
 import type { Airport } from '../../data/types';
 import { stationsOf } from '../../engine/bases';
 import { distanceKm } from '../../engine/geo';
-import { marketDestinations, seatMarket, trialFare, trialLoad, trialPlane, type SeatMarket } from '../../engine/seatMarket';
+import { marketDestinations, seatMarket, trialFare, trialLoad, trialPlane, withLoad, type SeatMarket } from '../../engine/seatMarket';
 import type { Airline, GameState } from '../../engine/state';
 import { rightsAllow } from '../../engine/trafficRights';
 import type { EngineWorld } from '../../engine/world';
@@ -79,11 +79,12 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
           );
           const closed = !route && !rightsAllow(game, world, airline, from, to, true);
           const st = route ? last?.routes[route.id] : undefined;
+          const load = route ? (st && st.seats > 0 ? st.pax / st.seats : null) : closed ? null : trialLoad(game, world, airline, from, to, km, conditions);
           return {
             to,
             km,
-            m: seatMarket(game, world, airline.id, from, to, { conditions }),
-            load: route ? (st && st.seats > 0 ? st.pax / st.seats : null) : closed ? null : trialLoad(game, world, airline, from, to, km, conditions),
+            m: withLoad(seatMarket(game, world, airline.id, from, to, { conditions }), load),
+            load,
             ...(route ? { routeId: route.id } : {}),
             ...(closed ? { closed } : {}),
           };

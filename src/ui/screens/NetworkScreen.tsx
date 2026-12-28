@@ -6,7 +6,7 @@ import { CHANGE } from '../../data/seasonPlan';
 import { priceLevelAt } from '../../engine/era';
 import { closingCost } from '../../engine/seasonPlan';
 import { Waterfall } from '../charts/Bars';
-import { seatMarket } from '../../engine/seatMarket';
+import { seatMarket, withLoad } from '../../engine/seatMarket';
 import { SeatMarketBar, useSeatMarket } from '../network/SeatMarketBar';
 import { RouteList, signedPercent as signed } from '../network/RouteList';
 import { groupExtra } from '../../engine/group';
@@ -491,7 +491,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
       marketFare: marketFareUsd(engineWorld, hub, dest, date, conditions.fuelSpot / conditions.levels.prices) * conditions.levels.fares,
       week,
       // Travellers and everybody's seats with these flights (2026-12-27).
-      seats: seatMarket(game, engineWorld, airline.id, hub, dest, { plan: { weekly: week.flights / 2, seats: week.seats / 2, connecting: week.transferPax / 2 }, conditions, at: forecastAt }),
+      seats: withLoad(seatMarket(game, engineWorld, airline.id, hub, dest, { plan: { weekly: week.flights / 2, seats: week.seats / 2, connecting: week.transferPax / 2 }, conditions, at: forecastAt }), week.loadFactor),
       flightNumbers: week.timetable.map((f, i) => pairs[i >> 1]!.flightNumber + f.dir),
       aircraftWeekUsd: used.reduce(
         (sum, a) =>

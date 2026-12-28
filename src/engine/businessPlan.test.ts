@@ -137,6 +137,18 @@ describe('business plan', () => {
     expect(s.state.messages.some((m) => m.kind === 'planEnded')).toBe(true);
   });
 
+  it('raising the bar later costs no trust, lowering it does (2026-12-28)', () => {
+    const s = setup();
+    s.set([{ kind: 'fleet', target: 4 }]);
+    s.state.time += 200 * 1440;
+    s.airline.board!.confidence = 60;
+    s.set([{ kind: 'fleet', target: 6 }]);
+    expect(s.airline.board!.confidence).toBe(60);
+    s.state.time += 200 * 1440;
+    s.set([{ kind: 'fleet', target: 5 }]);
+    expect(s.airline.board!.confidence).toBeLessThan(60);
+  });
+
   it('can be changed freely at first; later the earlier plan is filed as dropped', () => {
     const s = setup();
     s.set([{ kind: 'fleet', target: 4 }]);

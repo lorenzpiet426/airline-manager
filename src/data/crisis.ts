@@ -17,6 +17,9 @@ export const CRISIS = {
   slotWaiver: 0.85,
   /** Fuel price against its own average of the last year. */
   fuelRatio: 1.25,
+  /** … and the last weeks still lose money, and the cash wouldn't last this long at that rate. */
+  fuelWeeks: 3,
+  fuelRunwayWeeks: 104,
   /** The last eight weeks against the same weeks a year ago (points of margin), or simply a loss this big. */
   worseBy: 0.05,
   lossMargin: -0.03,

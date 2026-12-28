@@ -16,7 +16,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
-import { marketDestinations, seatMarket, trialLoad, trialPlane, verdictOf } from './seatMarket';
+import { marketDestinations, seatMarket, trialLoad, trialPlane, verdictOf, withLoad } from './seatMarket';
 import { simTime } from './time';
 import { buildEngineWorld } from './world';
 
@@ -80,6 +80,15 @@ describe('travellers and seats', () => {
     expect(basis('KJFK', 'KLAX')).toBe('passengers'); // US tickets
     expect(basis('OEJN', 'OERK')).toBe('estimate');
     expect(basis('LOWW', 'LFPG', simTime(1990, 5, 4))).toBe('estimate');
+  });
+
+  it('the verdict listens to how full flights really are: many seats, full at low fares (2026-12-28)', () => {
+    const m = { ratio: 0.5, verdict: 'crowded' } as never;
+    expect(withLoad(m, 0.88).verdict).toBe('cheap');
+    expect(withLoad(m, 0.65).verdict).toBe('balanced');
+    expect(withLoad(m, 0.4).verdict).toBe('crowded');
+    expect(withLoad({ ratio: 1.3, verdict: 'room' } as never, 0.9).verdict).toBe('room');
+    expect(withLoad(m, null).verdict).toBe('crowded');
   });
 
   it('verdicts and the trial aircraft', () => {

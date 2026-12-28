@@ -15,10 +15,11 @@ import { competitorDepartures, routeWeek, type PlannedFlight } from './economics
 import { weeklyLegs } from './flights';
 import { createGame, migrate } from './game';
 import { buildRealAirlines } from './realAirlines';
-import { ensureFlights, pairsOfRoute } from './schedule';
+import { slow } from '../testing/slow';
+import { busyIntervals, ensureFlights, pairsOfRoute } from './schedule';
 import { SAVE_VERSION, type GameState } from './state';
 import { fromDate, simTime, utcOffsetMin } from './time';
-import { blockMinutes, DAYS_ALL } from './timetable';
+import { blockMinutes, dayCount, DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
 import { slotHolding } from './slots';
 
@@ -167,6 +168,37 @@ describe('Detailed scheduling', () => {
     expect(lastWeek.routes[routeId]!.flights).toBe(10);
     expect(weeklyLegs(state, world, 'T1')).toHaveLength(10);
   });
+
+  it('never plans one aircraft for two flights at once in Simple games, summer and winter routes included', () => {
+    const { state, airlineId } = startup('simple');
+    const open = (destinationId: string, frequency: number, season?: 'summer' | 'winter') =>
+      applyCommand(state, world, { type: 'OpenRoute', airlineId, payload: { destinationId, aircraftId: 'T1', frequency, fareFactor: 1, ...(season ? { season: { kind: season } } : {}) } });
+    const weekly = (id: string) => pairsOfRoute(state, id).reduce((n, p) => n + dayCount(p.days), 0);
+    const clash = (season: 'summer' | 'winter') => {
+      const at = Object.values(state.flights)
+        .filter((p) => (state.routes[p.routeId]!.season?.kind ?? season) === season)
+        .flatMap((p) => busyIntervals(world, 'A20N', state.routes[p.routeId]!, p));
+      return at.some((x, i) => at.some((y, j) => j > i && [-10080, 0, 10080].some((s) => x[0] < y[1] + s && y[0] + s < x[1])));
+    };
+    expect(open('LGAV', 7).ok).toBe(true);
+    expect(open('LEPA', 10, 'summer').ok).toBe(true);
+    expect(open('GCTS', 5, 'winter').ok).toBe(true);
+    for (const r of Object.values(state.routes)) expect(weekly(r.id)).toBe(r.frequency);
+    expect(clash('summer') || clash('winter')).toBe(false);
+    // Filled up one round trip at a time: refused once there is no gap, and what is promised is planned.
+    let ok = 0;
+    for (const d of ['LIRF', 'EDDF', 'LSZH', 'EPWA', 'LFPG', 'EHAM', 'LROP', 'LIMC']) for (let f = 7; f > 0; f--) if (open(d, f).ok) { ok++; break; }
+    expect(ok).toBeGreaterThan(0);
+    expect(ok).toBeLessThan(8);
+    for (const r of Object.values(state.routes)) expect(weekly(r.id)).toBe(r.frequency);
+    expect(clash('summer') || clash('winter')).toBe(false);
+    // An older save with a double-booked aircraft is put right on loading.
+    const [a, b] = Object.values(state.flights);
+    b!.dep = a!.dep;
+    b!.days = a!.days;
+    ensureFlights(state, world);
+    expect(clash('summer') || clash('winter')).toBe(false);
+  }, slow(60_000));
 
   it('switches a Simple game to Detailed and keeps its timetable', () => {
     const { state, airlineId } = startup('simple');

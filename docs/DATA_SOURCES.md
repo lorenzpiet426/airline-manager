@@ -3615,3 +3615,36 @@ Change of the market price against normal times, before and after (one-off calcu
 | Recession 20 % (0.72, 0.52) | −93 % | −64 % | −66 % | −70 % | −66 % | −53 % | −56 % |
 | Pandemic 40 % (0.80, 0.64) | −91 % | −56 % | −58 % | −63 % | −58 % | −45 % | −48 % |
 | Pandemic 75 % (0.63, 0.39) | −95 % | −70 % | −72 % | −76 % | −72 % | −61 % | −63 % |
+
+## First two years of a start-up, played by hand (2026-12-28)
+
+A low-cost start-up from Porto played in the browser from 3 aircraft (August 2026) to 11 (September 2028).
+
+**Rivals only ever added flights.** Airlines sharing a full route with the player add flights (+20 % a month, up to 1.6 ×,
+since 2026-12-11), home rivals defend, others join; nobody took flights off again. Porto–Nantes had 46 flights a week each way
+after 20 months, 16 in the data. Now added flights come off by 20 % a month while the airline's aircraft there are less than
+70 % full, never below what it really flies; an airline joins a route only if it would earn money and fill 72 %.
+Two simulated years, before → after, with all changes of this section (operating margin of the second year; one random world each):
+
+| Start-up | Before | After |
+|---|---|---|
+| Porto, low-cost | 2.0 % | 4.5 % |
+| Vienna, network | −8.4 % | −5.6 % |
+| London Gatwick, low-cost | 5.5 % | 6.3 % |
+| Barcelona, leisure | 6.3 % | 5.1 % |
+
+**Compensation for knock-on delays.** Every knock-on delay of three hours or more was paid like the airline's own fault. The
+Court of Justice of the EU ruled on 11 June 2020 (press release 68/20) that an extraordinary circumstance on an earlier flight
+of the same aircraft frees the airline too, if the link is direct. Each delay now remembers what began it.
+Source: https://curia.europa.eu/jcms/upload/docs/application/pdf/2020-06/cp200068en.pdf
+
+**One aircraft, two flights at once (Simple scheduling).** Trips the week had no time for were laid over Monday's flights, and
+summer and winter routes were planned as if they flew together. The aircraft was three hours late every Monday: disruption cost
+up to € 1.3 m a week, now mostly € 0.1–0.4 m. Older saves are put right on loading.
+
+**"Too many seats" on full routes.** Travellers are counted at normal fares; at 50–60 % of them many more fly. The verdict now
+also looks at how full flights are: from 78 % full it says "short of seats", or "full at low fares" when the seats are more than
+people need at normal fares.
+
+Seen, not changed: Porto is slot-coordinated in reality but not in slots.ts; a D-check planned only 120 days ahead can fall into
+the summer peak.

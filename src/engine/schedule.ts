@@ -398,24 +398,11 @@ export function syncRoute(state: GameState, route: Route): void {
 const FIRST_DEPARTURE = 6 * 60;
 const LAST_DEPARTURE = 21 * 60;
 
-/**
- * Plans an aircraft's week from its routes' frequencies (Simple scheduling): round trips one after the other from
- * 06:00 hub time, no departures from the hub after 21:00, routes interleaved so each spreads over the week.
- */
-export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftId: string): void {
-  for (const p of pairsOfAircraft(state, aircraftId)) delete state.flights[p.id];
-  const aircraft = state.aircraft[aircraftId];
-  if (!aircraft) return;
-  const routes = Object.values(state.routes)
-    .filter((r) => r.aircraftId === aircraftId)
-    .sort((a, b) => a.flightNumber - b.flightNumber);
-  if (!routes.length) return;
-  const turn = minTurn(state, aircraft.airlineId, getAircraftType(aircraft.typeId).category);
-
-  // Interleave the routes: per pass, a route with three times the frequency of the smallest gets three round trips.
+/** Interleaves routes' round trips: per pass, a route with three times the frequency of the smallest gets three. */
+function interleave(routes: readonly Route[]): Route[] {
   const queue: Route[] = [];
   const left = new Map(routes.map((r) => [r.id, r.frequency]));
-  const smallest = Math.min(...routes.map((r) => r.frequency));
+  const smallest = Math.max(1, Math.min(...routes.map((r) => r.frequency)));
   while ([...left.values()].some((n) => n > 0)) {
     for (const r of routes) {
       const per = Math.max(1, Math.round(r.frequency / smallest));
@@ -425,13 +412,50 @@ export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftI
       }
     }
   }
+  return queue;
+}
+
+/** One round trip of a planned week. */
+interface PlannedPair { route: Route; dep: number; ground: number; days: number }
+/** Steps in which a gap in the week is looked for (minutes). */
+const GAP_STEP = 15;
+
+/**
+ * Plans an aircraft's week from its routes' frequencies (Simple scheduling): round trips one after the other from
+ * 06:00 hub time, no departures from the hub after 21:00, routes interleaved so each spreads over the week.
+ *
+ * All-year and summer flights are planned in a row; winter flights, and trips the row has no time for, go into real
+ * gaps. `missing`: round trips no gap was found for (2026-12-28: they were laid over Monday's flights, and summer and
+ * winter routes were planned as if they flew together; a double-booked aircraft was three hours late every week).
+ */
+export function planWeek(state: GameState, world: EngineWorld, aircraftId: string, routes: readonly Route[]): { pairs: PlannedPair[]; missing: number } {
+  const aircraft = state.aircraft[aircraftId];
+  if (!aircraft || !routes.length) return { pairs: [], missing: 0 };
+  const turn = minTurn(state, aircraft.airlineId, getAircraftType(aircraft.typeId).category);
+  // Charter flights keep the times agreed with the client.
+  const fixed = contractBusy(state, world, aircraftId);
+  for (const p of pairsOfAircraft(state, aircraftId)) {
+    const r = state.routes[p.routeId];
+    if (r?.charter) fixed.push(...busyIntervals(world, aircraft.typeId, r, p, turn));
+  }
+  const winter = routes.some((r) => r.season?.kind !== 'winter') ? routes.filter((r) => r.season?.kind === 'winter') : [];
+  const queue = interleave(routes.filter((r) => !winter.includes(r)));
+  const later = interleave(winter);
 
   // Same route, departure time and ground time on several days = one pair with several weekdays. First with good times
   // for long flights and a few spare minutes after each trip (2026-12-23); the fuller the week, the tighter.
   // `patience`: how long an aircraft waits at the base for a good departure (minutes); 0 = back to back.
+  const add = (pairs: Map<string, PlannedPair>, route: Route, dep: number, ground: number, day: number) => {
+    const key = `${route.id}|${dep}|${ground}`;
+    const entry = pairs.get(key) ?? { route, dep, ground, days: 0 };
+    entry.days |= dayBit(day);
+    pairs.set(key, entry);
+  };
   const plan = (patience: number) => {
     const good = patience > 0;
-    const pairs = new Map<string, { route: Route; dep: number; ground: number; days: number }>();
+    const pairs = new Map<string, PlannedPair>();
+    const busy: { route: Route; at: [number, number] }[] = [];
+    const over: Route[] = [];
     let cursor = FIRST_DEPARTURE; // hub local minutes since Monday 00:00
     for (const route of queue) {
       const shape = tripShape(world, aircraft.typeId, route, state.time);
@@ -460,24 +484,90 @@ export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftI
       const dep = cursor % 1440;
       const stay = ground();
       const day = Math.floor(cursor / 1440) % 7;
-      const key = `${route.id}|${dep}`;
-      const entry = pairs.get(key) ?? { route, dep, ground: stay, days: 0 };
-      entry.days |= dayBit(day);
-      pairs.set(key, entry);
+      const start = day * 1440 + dep;
+      const at: [number, number] = [start, start + out + stay + back + turn];
+      if (busy.some((x) => overlaps(x.at, at)) || fixed.some((x) => overlaps(x, at))) over.push(route);
+      else {
+        busy.push({ route, at });
+        add(pairs, route, dep, stay, day);
+      }
       cursor += out + stay + back + turn + (good ? PLANNED_BUFFER_MIN : 0);
     }
-    return { pairs, end: cursor };
+    return { pairs, busy, over, end: cursor };
   };
   let chosen = plan(MINUTES_PER_DAY);
   for (const patience of [480, 240, 120, 0]) {
     if (chosen.end <= FIRST_DEPARTURE + MINUTES_PER_WEEK) break;
     chosen = plan(patience);
   }
-  const { pairs } = chosen;
-  for (const { route, dep, ground, days } of pairs.values()) {
+  const { pairs, busy, over } = chosen;
+  // What is left goes into gaps, each route's trips spread over the week.
+  let missing = 0;
+  const placed = new Map<string, number>();
+  for (const route of [...over, ...later]) {
+    const shape = tripShape(world, aircraft.typeId, route, state.time);
+    const long = !route.freight && shape.out >= LONG_FLIGHT_MIN;
+    const n = placed.get(route.id) ?? 0;
+    placed.set(route.id, n + 1);
+    const taken = [...busy.filter((x) => periodsOverlap(x.route.season, route.season)).map((x) => x.at), ...fixed];
+    let found = false;
+    for (let k = 0; k < 7 && !found; k++) {
+      const day = (Math.floor((n * 7) / Math.max(1, route.frequency)) + k) % 7;
+      for (let dep = FIRST_DEPARTURE; dep <= (long ? 23 * 60 + 30 : LAST_DEPARTURE); dep += GAP_STEP) {
+        const ground = long ? goodGround(shape, dep, turn) : turn;
+        const start = day * 1440 + dep;
+        const at: [number, number] = [start, start + shape.out + ground + shape.back + turn];
+        if (taken.some((x) => overlaps(x, at))) continue;
+        const spec = { dep, groundMin: ground };
+        if (curfewProblem(world, aircraft.typeId, route, spec, state.time) || dutyProblem(world, aircraft.typeId, route, spec, state.time)) continue;
+        busy.push({ route, at });
+        add(pairs, route, dep, ground, day);
+        found = true;
+        break;
+      }
+    }
+    if (!found) missing++;
+  }
+  return { pairs: [...pairs.values()], missing };
+}
+
+/** The scheduled routes an aircraft flies in Simple scheduling (charter routes keep their own times). */
+const simpleRoutes = (state: GameState, aircraftId: string): Route[] =>
+  Object.values(state.routes)
+    .filter((r) => r.aircraftId === aircraftId && !r.charter)
+    .sort((a, b) => a.flightNumber - b.flightNumber);
+
+/** Is there time in the aircraft's week for a route as set (instead of what it is now)? A week that was already too full
+ * may stay so, but not get fuller. */
+export function fitsWeek(state: GameState, world: EngineWorld, aircraftId: string, route: Route): boolean {
+  const now = simpleRoutes(state, aircraftId);
+  const { missing } = planWeek(state, world, aircraftId, [...now.filter((r) => r.id !== route.id), route]);
+  return missing === 0 || missing <= planWeek(state, world, aircraftId, now).missing;
+}
+
+/** Plans an aircraft's flights again (Simple scheduling). Round trips there is no time for are taken off the route. */
+export function autoPlanAircraft(state: GameState, world: EngineWorld, aircraftId: string): void {
+  const routes = simpleRoutes(state, aircraftId);
+  const { pairs } = planWeek(state, world, aircraftId, routes);
+  for (const p of pairsOfAircraft(state, aircraftId)) if (!state.routes[p.routeId]?.charter) delete state.flights[p.id];
+  for (const { route, dep, ground, days } of pairs) {
     const id = nextId(state, 'F');
     state.flights[id] = { id, airlineId: route.airlineId, routeId: route.id, aircraftId, flightNumber: route.flightNumber, dep, days, groundMin: ground };
   }
+  for (const r of routes) {
+    const flown = pairs.filter((p) => p.route.id === r.id).reduce((n, p) => n + dayCount(p.days), 0);
+    if (flown) r.frequency = flown;
+  }
+}
+
+/** Is the aircraft planned for two flights at once? */
+function doubleBooked(state: GameState, world: EngineWorld, a: Aircraft): boolean {
+  const turn = minTurn(state, a.airlineId, getAircraftType(a.typeId).category);
+  const all = pairsOfAircraft(state, a.id).flatMap((p) => {
+    const r = state.routes[p.routeId];
+    return r && !r.charter ? busyIntervals(world, a.typeId, r, p, turn).map((at) => ({ season: r.season, at })) : [];
+  });
+  return all.some((x, i) => all.some((y, j) => j > i && periodsOverlap(x.season, y.season) && overlaps(x.at, y.at)));
 }
 
 /** Saves from before 2.2 (and Simple games after loading): make sure every route has its pairs. */
@@ -485,6 +575,8 @@ export function ensureFlights(state: GameState, world: EngineWorld): void {
   if (state.options.scheduling !== 'simple') return;
   const planned = new Set(Object.values(state.flights).map((p) => p.routeId));
   const missing = new Set(Object.values(state.routes).filter((r) => !planned.has(r.id)).map((r) => r.aircraftId));
+  // Weeks planned before 2026-12-28 can have two flights at once (see planWeek).
+  for (const a of Object.values(state.aircraft)) if (doubleBooked(state, world, a)) missing.add(a.id);
   for (const id of missing) autoPlanAircraft(state, world, id);
 }
 

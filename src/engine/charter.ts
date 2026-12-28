@@ -9,6 +9,7 @@
 // Series and ad-hoc flights become a charter route (Route.charter) while the contract runs, so crews, maintenance,
 // delays, slots, the map and the accounts treat them like other flights; they sell no tickets and carry no connecting
 // passengers. Before and after, the contract's times keep the aircraft busy in the timetable checks.
+import { sanctioned } from '../data/factory';
 import { kitsOn } from './upgrades';
 import { noiseProblem } from './noise';
 import { ACMI_PROVIDERS, ACMI_PROVIDERS_SINCE, CHARTER, HOLIDAY_AIRPORTS, LAPLAND_AIRPORTS, referenceType, SKI_AIRPORTS, TOUR_OPERATORS, type AdhocClient, type CharterSeason } from '../data/charter';
@@ -350,7 +351,7 @@ function acmiTenders(state: GameState, world: EngineWorld, airline: Airline): nu
   const count = Math.floor(CHARTER.acmiPerMonth * season + h01(state, `${key}|n`));
   const candidates = [...world.realAirlines.byId.values()].filter((r) => {
     const base = r.hubs[0] && world.airportById.get(r.hubs[0]);
-    return base && r.model !== 'charter' && !r.modelled && world.countries[base.country]?.continent === continent && r.fleet.reduce((n, f) => n + f.inService, 0) >= 15 && r.id !== airline.realId && !(airline.partners ?? []).includes(r.id);
+    return base && r.model !== 'charter' && !r.modelled && sanctioned(base.country, toDate(state.time).getUTCFullYear()) === sanctioned(hub.country, toDate(state.time).getUTCFullYear()) && world.countries[base.country]?.continent === continent && r.fleet.reduce((n, f) => n + f.inService, 0) >= 15 && r.id !== airline.realId && !(airline.partners ?? []).includes(r.id);
   });
   let made = 0;
   for (let i = 0; i < count && candidates.length; i++) {

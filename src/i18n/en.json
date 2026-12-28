@@ -2490,7 +2490,11 @@
     "curve": "Booking curve",
     "curvePoint": "{{days}} days before: {{seats}} seats sold",
     "curveNote": "Seats sold against days before departure (left: early, right: departure).",
-    "cargo": "Freight: {{tonnes}} of {{capacity}} t in the holds, {{revenue}}."
+    "cargo": "Freight: {{tonnes}} of {{capacity}} t in the holds, {{revenue}}.",
+    "root": {
+      "own": "It began with a delay of the airline itself, so passengers are owed compensation from 3 hours.",
+      "notOwn": "It began with: {{cause}}. That is outside the airline’s control, so no compensation is owed, only care."
+    }
   },
   "fares": {
     "tab": "Fares",
@@ -2847,7 +2851,8 @@
     },
     "careerNote": "Your wealth is the score of your career. After a dismissal you can found a startup, or real airlines may offer you a job after at least 3 years as CEO with an average margin of −2 % or better.",
     "opsDismissed": "The board has dismissed you. See the Board screen for what happens next.",
-    "open": "Open the board"
+    "open": "Open the board",
+    "membersNoteOther": "Six seats for the shareholders, shared by their stakes. They decide about the CEO."
   },
   "invest": {
     "title": "Other airlines",
@@ -6722,7 +6727,8 @@
     "turnOn": "Show the week in review",
     "turnOff": "Don't show the week in review",
     "young_one": "{{count}} route is still filling up: a new route needs about {{weeks}} weeks to reach its full number of passengers, so empty seats and losses are normal there.",
-    "young_other": "{{count}} routes are still filling up: a new route needs about {{weeks}} weeks to reach its full number of passengers, so empty seats and losses are normal there."
+    "young_other": "{{count}} routes are still filling up: a new route needs about {{weeks}} weeks to reach its full number of passengers, so empty seats and losses are normal there.",
+    "headStart": "Before the first flight: result {{result}}"
   },
   "grounding": {
     "engines": "Engines",
@@ -8562,7 +8568,6 @@
     "noHours": "This aircraft has no time left for three round trips a week: choose another one or cut flights elsewhere."
   },
   "crisis": {
-    "waiting": "Travellers are {{drop}} % below normal times. The heads have worked out plans: choose one below.",
     "sinceShort": "since {{date}}",
     "title": "Crisis",
     "watch": {
@@ -8606,7 +8611,12 @@
       "firm": "firm",
       "drastic": "drastic"
     },
-    "rivals": "Other airlines' flights there"
+    "rivals": "Other airlines' flights there",
+    "waitingFor": {
+      "market": "Travellers are {{drop}} % below normal times. The heads have worked out plans: choose one below.",
+      "fuel": "Fuel is much dearer than last year and the airline loses money. The heads have worked out plans: choose one below.",
+      "cash": "The airline has been losing money for half a year and the cash is running low. The heads have worked out plans: choose one below."
+    }
   },
   "products": {
     "all": "All products",
@@ -9059,13 +9069,15 @@
       "none": "Nobody flies non-stop",
       "room": "Short of seats",
       "balanced": "About enough seats",
-      "crowded": "Too many seats"
+      "crowded": "Too many seats",
+      "cheap": "Full at low fares"
     },
     "meaning": {
       "none": "Nobody flies here non-stop: whoever wants to go changes planes today.",
       "room": "More people want to fly than the seats can take. New flights fill more easily and fares can go up.",
       "balanced": "Seats and travellers about match. New flights take passengers from the others.",
-      "crowded": "Airlines offer more seats than people need. Many leave empty; new flights here are hard to fill."
+      "crowded": "Airlines offer more seats than people need. Many leave empty; new flights here are hard to fill.",
+      "cheap": "The airlines offer far more seats than people need at normal fares. The flights are full only because fares are low here; dearer tickets lose passengers quickly."
     },
     "note": "Your own seats are exact. Prices, times and comfort decide who gets the passengers.",
     "nearby": "extra: near another airport, may come here",
@@ -9513,7 +9525,8 @@
     "board": "Board confidence",
     "meeting": "Meeting {{date}}",
     "playOn": "Play on ▸▸",
-    "cashYears": "more than 2 years of costs"
+    "cashYears": "more than 2 years of costs",
+    "same": "as the week before"
   },
   "tabs": {
     "finance": {

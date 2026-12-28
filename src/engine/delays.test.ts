@@ -13,7 +13,7 @@ import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
-import { findFlight, flightId, flightResult, knownFlights, opsDailyStep, punctuality, weatherAt } from './delays';
+import { causedByAirline, findFlight, flightId, flightResult, knownFlights, opsDailyStep, punctuality, weatherAt } from './delays';
 import { buildRealAirlines } from './realAirlines';
 import { simTime, startOfDay } from './time';
 import { DAYS_ALL } from './timetable';
@@ -103,6 +103,23 @@ describe('delays and punctuality (9.1)', () => {
     expect(own - wx).toBeGreaterThan(25_000);
     expect(own - wx).toBeLessThan(35_000);
   });
+
+  it('a knock-on delay is only paid for when the airline began it (EU Court, June 2020)', () => {
+    expect(causedByAirline({ cause: 'reactionary' })).toBe(true);
+    expect(causedByAirline({ cause: 'reactionary', root: 'airline' })).toBe(true);
+    expect(causedByAirline({ cause: 'reactionary', root: 'weather' })).toBe(false);
+    expect(causedByAirline({ cause: 'curfew', root: 'atc' })).toBe(false);
+    expect(causedByAirline({ cause: 'atc' })).toBe(false);
+    // Played through: knock-on delays know what began them, weather and air traffic control among them.
+    const { state } = airline();
+    const roots = new Set<string>();
+    for (let d = 0; d < 40; d++) {
+      advance(state, world, state.time + DAY);
+      for (const f of state.ops!.flights) if (f.cause === 'reactionary' && f.status === 'ok') roots.add(f.root ?? 'none');
+    }
+    expect(roots.has('airline')).toBe(true);
+    expect([...roots].some((r) => r !== 'airline' && r !== 'none')).toBe(true);
+  }, slow(120_000));
 
   it('every day of a game has its flights played through, with stable results', () => {
     const run = () => {

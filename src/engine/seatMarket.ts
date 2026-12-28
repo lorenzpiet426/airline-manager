@@ -7,6 +7,7 @@ import { getAircraftType } from '../data/aircraft';
 import { aircraftFor } from './ai';
 import { modelContext, setupOf } from './businessModel';
 import { competitorsOn, demandSeason, market, nearbyCounted, nearbyTravellers, routeWeek, seasonCapacity, unseatedShare } from './economics';
+import { distanceKm } from './geo';
 import { loyaltyPull } from './loyalty';
 import { pairsOfRoute } from './schedule';
 import { outOfSeason } from './seasons';
@@ -15,6 +16,7 @@ import { toDate } from './time';
 import { dayCount } from './timetable';
 import { realLegTransfers } from './transfers';
 import type { EngineWorld } from './world';
+import { RAMP_WEEKS } from './weekReview';
 import { conditionsOf, type Conditions } from './worldEvents';
 
 export interface SeatSupplier {
@@ -43,6 +45,8 @@ export interface SeatMarket {
    */
   ratio: number | null;
   verdict: SeatVerdict;
+  /** How full flights there really are (0–1): the airline's own, else a trial flight's (see `withLoad`). */
+  load?: number;
   /** What the numbers start from. */
   basis: SeatBasis;
 }
@@ -67,13 +71,36 @@ function basisOf(world: EngineWorld, a: Airport, b: Airport, m: ReturnType<typeo
  * trial daily flight on 2,700 routes from five hubs (docs/DATA_SOURCES.md): with 5,000 travellers a week or more it was
  * 85 % full above a ratio of 1.2, 60 % around 1 and 45 % below 0.85.
  */
-export type SeatVerdict = 'none' | 'room' | 'balanced' | 'crowded';
+export type SeatVerdict = 'none' | 'room' | 'balanced' | 'crowded' | 'cheap';
 
 export const SEAT_VERDICT = { room: 1.1, crowded: 0.9 };
 
 export function verdictOf(ratio: number | null): SeatVerdict {
   if (ratio === null) return 'none';
   return ratio >= SEAT_VERDICT.room ? 'room' : ratio >= SEAT_VERDICT.crowded ? 'balanced' : 'crowded';
+}
+
+/**
+ * The verdict with how full flights there are (2026-12-28). `travellers` are people at normal fares; where airlines fight
+ * with low fares many more fly, so a route with twice the seats it normally needs can still be 88 % full. It said "too
+ * many seats" there. cheap: well filled, but only thanks to low fares.
+ */
+export const LOAD_VERDICT = { full: 0.78, thin: 0.58 };
+export function withLoad(m: SeatMarket, load: number | null | undefined): SeatMarket {
+  if (load === null || load === undefined || m.ratio === null) return m;
+  const verdict: SeatVerdict = load >= LOAD_VERDICT.full ? (m.ratio >= SEAT_VERDICT.crowded ? 'room' : 'cheap') : load >= LOAD_VERDICT.thin ? 'balanced' : 'crowded';
+  return { ...m, load, verdict };
+}
+
+/** How full flights on a pair are: the airline's own over the last four weeks once people know the route, else a trial's. */
+export function loadOn(state: GameState, world: EngineWorld, airline: Airline, a: Airport, b: Airport, conditions = conditionsOf(state, world)): number | null {
+  const route = Object.values(state.routes).find((r) => r.airlineId === airline.id && !r.charter && !r.freight && ((r.originId === a.id && r.destinationId === b.id) || (r.originId === b.id && r.destinationId === a.id)));
+  if (route && !outOfSeason(route, state.time) && state.time - route.openedAt >= RAMP_WEEKS * 7 * 1440) {
+    const weeks = (state.finance[airline.id]?.history.slice(-4) ?? []).map((w) => w.routes[route.id]).filter((r): r is RouteStats => !!r);
+    const seats = weeks.reduce((n, r) => n + r.seats, 0);
+    if (seats > 0) return Math.min(1, weeks.reduce((n, r) => n + r.pax, 0) / seats);
+  }
+  return trialLoad(state, world, airline, a, b, distanceKm(a, b), conditions);
 }
 
 /** An airline's round trips and seats a week (each way) on its route, from the timetable. */

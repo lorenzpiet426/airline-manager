@@ -33,6 +33,12 @@ describe('guided game', () => {
     steps = firstSteps(state, airline, {});
     expect(steps.slice(0, 3).map((s) => s.done)).toEqual([true, true, true]);
     expect(firstStepsDone(steps)).toBe(false);
+    // Half a year after the first passengers the first steps are over, whatever was never opened.
+    const week = structuredClone(state.finance[r.id]!.week);
+    state.finance[r.id]!.history.push({ ...week, start: state.time, routes: { X: { pax: 100, seats: 200, flights: 2, revenue: 1, directCosts: 1 } } });
+    expect(firstStepsDone(firstSteps(state, airline, {}))).toBe(false);
+    state.time += 27 * 7 * 1440;
+    expect(firstStepsDone(firstSteps(state, airline, {}))).toBe(true);
     // Each step points at a screen.
     for (const s of steps) expect(s.route).toBeTruthy();
   });
