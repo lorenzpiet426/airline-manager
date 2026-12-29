@@ -21,6 +21,7 @@ import { pairTimes } from './schedule';
 import { slotUse } from './slots';
 import { stationsOf } from './bases';
 import { PIER } from '../data/gates';
+import { gatesKept, roomAt, waivedCharges } from './airportWorks';
 import { stationWork } from './facilities';
 import type { Airline, GameState, GateDeal, Lounge, LoungeQuality, Pier } from './state';
 import { addMonths, MINUTES_PER_DAY, type SimTime } from './time';
@@ -46,9 +47,9 @@ export const REMOTE_EXPERIENCE = -3;
 export const REMOTE_MCT_EXTRA = 10;
 
 /** Gates at an airport: contact gates and remote stands (slot-coordinated airports: from their capacity per hour). */
-export function gatesAt(airport: Airport): { contact: number; remote: number } {
+export function gatesAt(airport: Airport, state?: GameState): { contact: number; remote: number } {
   const capacity = slotAirport(airport.id)?.capacity ?? (airport.size === 'large' ? 50 : airport.size === 'medium' ? 18 : 6);
-  return { contact: airport.size === 'small' ? 0 : Math.round(capacity * 0.5), remote: Math.round(capacity * 0.9) };
+  return { contact: (airport.size === 'small' ? 0 : Math.round(capacity * 0.5)) + (roomAt(state, airport.id)?.gates ?? 0), remote: Math.round(capacity * 0.9) };
 }
 
 /** The gates the airline rents at one of its stations (the hub, or a base: Phase 7.4). */
@@ -75,11 +76,12 @@ export function setGatesOf(airline: Airline, airportId: string, gates: { contact
 export function freeGates(state: GameState, world: EngineWorld, airlineId: string, airportId: string): { contact: number; remote: number } {
   const airport = world.airportById.get(airportId);
   if (!airport) return { contact: 0, remote: 0 };
-  const total = gatesAt(airport);
-  const use = slotAirport(airportId) ? slotUse(world, airportId, state.time) : airport.size === 'large' ? 0.75 : airport.size === 'medium' ? 0.55 : 0.4;
+  const total = gatesAt(airport, state);
+  const kept = gatesKept(state, state.airlines[airlineId], airportId);
+  const use = slotAirport(airportId) ? slotUse(world, airportId, state.time, state) : airport.size === 'large' ? 0.75 : airport.size === 'medium' ? 0.55 : 0.4;
   const rented = gatesOf(state.airlines[airlineId], airportId) ?? { contact: 0, remote: 0 };
   return {
-    contact: Math.max(0, Math.floor(total.contact * (1 - use)) - rented.contact),
+    contact: Math.max(0, Math.floor((total.contact - kept) * (1 - use)) + kept - rented.contact),
     remote: Math.max(0, Math.floor(total.remote * (1 - 0.6 * use)) - rented.remote),
   };
 }
@@ -442,6 +444,7 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   for (const id of airline.partners ?? []) for (const h of world.realAirlines?.byId.get(id)?.hubs ?? []) partnerLounges.add(h);
   // Gates at the hub and every base (flight keys are unique, so one map serves all).
   const gateOf = new Map<string, 'contact' | 'remote'>();
+  const waived = waivedCharges(state, airline);
   const work = stationWork(airline, state.time);
   const piers = new Map<string, { points: number; share: number; shops: number }>();
   for (const at of stationsOf(airline)) {
@@ -454,6 +457,7 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
     ...(gateOf.size ? { gateOf } : {}),
     ...(piers.size ? { piers } : {}),
     ...(work.size ? { work } : {}),
+    ...(waived.size ? { waived } : {}),
     ...(lounges.size ? { lounges } : {}),
     ...(partnerLounges.size ? { partnerLounges } : {}),
   };

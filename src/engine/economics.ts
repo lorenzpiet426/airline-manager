@@ -1450,6 +1450,8 @@ export interface GroundContext {
   gateOf?: ReadonlyMap<string, 'contact' | 'remote'>;
   /** Flights at the airline's own piers: comfort, its share of them, and what passengers spend there (USD). */
   piers?: ReadonlyMap<string, { points: number; share: number; shops: number }>;
+  /** Charges you are spared because you helped pay a project, by airport (airportWorks.ts). */
+  waived?: ReadonlyMap<string, number>;
   /** Own handling and baggage work, by station (facilities.ts). */
   work?: ReadonlyMap<string, StationWork>;
   /** Own lounges (hub, bases) by airport: what one adds to a premium passenger's experience, and food and drinks per
@@ -2130,6 +2132,12 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     }
     // Fewer bags lost on the way between two flights (counted where the passengers arrive to change).
     if (ownB?.bags) costs.handling -= ownB.bags * result.transferPax * lv.costs;
+    // Dearer where the airport has built (less for who helped pay).
+    const dearer = ctx.conditions?.charges;
+    if (dearer) {
+      landingB *= Math.max(1, dearer(B.id) - (ctx.ground?.waived?.get(B.id) ?? 0));
+      paxA *= Math.max(1, dearer(A.id) - (ctx.ground?.waived?.get(A.id) ?? 0));
+    }
     costs.airport += landingB + paxA;
     charges[A.id] = (charges[A.id] ?? 0) + paxA * (1 - (incA?.off ?? 0));
     charges[B.id] = (charges[B.id] ?? 0) + landingB * (1 - (incB?.off ?? 0));

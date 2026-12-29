@@ -592,7 +592,13 @@
     "pierSold": "{{airport}} bought your pier; its {{gates}} gates are rented ones now.",
     "pierStopped": "You stopped the new pier at {{airport}}.",
     "facilityStarted": "{{airport}}: {{what}} is being set up and starts on {{date}}.",
-    "facilityOpened": "{{airport}}: {{what}} is working from today."
+    "facilityOpened": "{{airport}}: {{what}} is working from today.",
+    "workPlanned": "{{city}} ({{airport}}) plans {{project}}. Decision about {{date}}: you can support it, oppose it or help pay.",
+    "workApproved": "{{city}} ({{airport}}) may build {{project}}. Opening planned for {{date}}.",
+    "workRefused": "{{city}} ({{airport}}) may not build {{project}}: refused after protests and lawsuits.",
+    "workCourt": "{{city}} ({{airport}}): neighbours take {{project}} to court. Next decision about {{date}}.",
+    "workLate": "{{city}} ({{airport}}): {{project}} opens {{months}} months later, in {{date}}, and costs {{percent}} % more.",
+    "workOpened": "{{city}} ({{airport}}) opens {{project}}: {{slots}} % more take-offs and landings, {{gates}} more gates, charges {{rise}} % higher."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1085,7 +1091,13 @@
     "facilityExists": "You already have this here.",
     "facilityTooSmall": "Too small for this: a transfer team needs 500 connecting passengers a week, a baggage system 5,000, own handling at least one flight.",
     "handlingRules": "Before 1998 the airport or the national airline did all ground handling here; the EU opened it to others then.",
-    "facilityUnknown": "That doesn’t exist any more."
+    "facilityUnknown": "That doesn’t exist any more.",
+    "workUnknown": "That project doesn’t exist any more.",
+    "workDecided": "It has already been decided.",
+    "workNotThere": "You don’t fly to this airport.",
+    "workNoStation": "Only airlines based there can help pay.",
+    "workPaid": "You have already promised money for it.",
+    "workShare": "Choose 5, 10 or 20 %."
   },
   "fleet": {
     "title": "Fleet",
@@ -1387,7 +1399,8 @@
       "staffBonus": "Profit bonus and one-off payments to crews",
       "pier": "Own pier",
       "gateDeal": "Gate contract ended early",
-      "facility": "Own work at airports"
+      "facility": "Own work at airports",
+      "airportWork": "Money for airport projects"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -2184,7 +2197,12 @@
         "transferSystem": "An own baggage sorting system at {{airport}} for quicker connections, from {{date}} ({{cost}}).",
         "cargo": "An own cargo centre at {{airport}} for {{size}},000 t a year, from {{date}} ({{cost}})."
       },
-      "hangarOthers": "Open the free bays of our hangar at {{airport}} ({{sizeName}}) to other airlines’ aircraft."
+      "hangarOthers": "Open the free bays of our hangar at {{airport}} ({{sizeName}}) to other airlines’ aircraft.",
+      "airportWork": {
+        "support": "Support {{project}} at {{airport}}: we need the room. Decision {{date}}.",
+        "oppose": "Oppose {{project}} at {{airport}}: charges would go up {{rise}} % and new rivals come. Decision {{date}}.",
+        "pay": "Pay {{share}} % of {{project}} at {{airport}} ({{cost}}) and be spared the higher charges. Decision {{date}}."
+      }
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -8403,7 +8421,7 @@
       "care": "Cabin crew per class: a product or two, whether more or fewer would pay",
       "training": "Service training for the crews",
       "uniform": "The uniform: once it is nine years old",
-      "hubBuild": "Gate contracts, own handling, cargo centre, own pier"
+      "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects"
     }
   },
   "agenda": {
@@ -9811,5 +9829,60 @@
     "hangarNow": "Now {{bays}} bays with other airlines’ aircraft: {{usd}} a week after costs.",
     "noHangar": "With an own hangar you could also check other airlines’ aircraft. You build one on the maintenance page.",
     "savesTeam": "Saved: your team’s cost, less running it"
+  },
+  "works": {
+    "title": "What the airport plans",
+    "intro": "Airports plan new terminals and runways themselves, for years, often against protests. More room is good for everybody, rivals too, and the airport’s charges go up to pay for it. Until the decision you have a say.",
+    "kind": {
+      "terminal": "a new terminal",
+      "runway": "a new runway",
+      "newAirport": "a new airport for the city"
+    },
+    "none": "No projects here at the moment. Full airports begin to plan sooner or later.",
+    "since": "Since its last opening: {{slots}} more take-offs and landings, {{gates}} more gates, charges {{rise}} higher.",
+    "decision": "Decision",
+    "court": "In court, decision",
+    "building": "Building",
+    "opening": "Opening",
+    "done": "approved",
+    "now": "now",
+    "refused": "Refused. Plans like this can come back after some years.",
+    "brings": "{{slots}}{{gates}}Charges about {{rise}} higher. Costs {{cost}}.",
+    "slots": "{{pct}} more take-offs and landings. ",
+    "gates_one": "{{count}} more gate. ",
+    "gates_other": "{{count}} more gates. ",
+    "late_one": "{{count}} month late and {{percent}} % dearer.",
+    "late_other": "{{count}} months late and {{percent}} % dearer.",
+    "charges": "Higher charges for you a year",
+    "room": "More flights of your own",
+    "rivals": "New rivals",
+    "net": "For you a year",
+    "odds": "Chance of approval {{odds}}. Your word moves it by about {{weight}} points: you fly {{share}} % of the flights there.",
+    "do": {
+      "support": "Support it",
+      "oppose": "Oppose it",
+      "pay": "Help pay …"
+    },
+    "is": {
+      "support": "✓ You support it",
+      "oppose": "✓ You oppose it"
+    },
+    "share": "Your share",
+    "payText": "{{usd}} in all, {{now}} of it now, the rest month by month while it is built. In return no higher charges for {{years}} years and {{gates}} of the new gates kept for you. If it is refused you get half back.",
+    "payNet": "Saved charges less the cost of the money, a year:",
+    "sign": "Pay {{share}}",
+    "stake": "You pay {{share}} of it: {{usd}}, {{paid}} so far. The higher charges don’t apply to you for 15 years.",
+    "elsewhere_one": "{{count}} project at an airport you fly to",
+    "elsewhere_other": "{{count}} projects at airports you fly to",
+    "world_one": "{{count}} more in the world",
+    "world_other": "{{count}} more in the world",
+    "lineP": "decision {{date}}",
+    "lineB": "opens {{date}}",
+    "site": "Airport’s site until {{date}}",
+    "label": {
+      "terminal": "New terminal",
+      "runway": "New runway",
+      "newAirport": "New airport for the city"
+    }
   }
 }

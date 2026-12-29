@@ -82,10 +82,10 @@ export interface PierPlan {
 }
 
 /** Most gates a new pier of yours may have there. */
-export function mostPierGates(airline: Airline, world: EngineWorld, airportId: string): number {
+export function mostPierGates(airline: Airline, world: EngineWorld, airportId: string, state?: GameState): number {
   const airport = world.airportById.get(airportId);
   if (!airport) return 0;
-  const max = airport.size === 'small' ? PIER_RULES.smallMax : Math.max(PIER_RULES.smallMax, Math.round(gatesAt(airport).contact * PIER_RULES.maxShare));
+  const max = airport.size === 'small' ? PIER_RULES.smallMax : Math.max(PIER_RULES.smallMax, Math.round(gatesAt(airport, state).contact * PIER_RULES.maxShare));
   return max - (airline.piers ?? []).filter((p) => p.airportId === airportId).reduce((n, p) => n + p.gates, 0);
 }
 
@@ -104,7 +104,7 @@ export function pierProblem(state: GameState, world: EngineWorld, airlineId: str
   if (!stationsOf(airline).includes(airportId)) return 'baseUnknown';
   if (!PIER_STYLES.includes(p.style) || !Number.isInteger(p.gates) || p.gates < (p.joint ? PIER_RULES.jointMinGates : PIER_RULES.minGates)) return 'pierInvalid';
   if (airline.piers?.some((x) => x.airportId === airportId && !isPierOpen(x))) return 'pierExists';
-  if (p.gates > mostPierGates(airline, world, airportId)) return 'pierTooBig';
+  if (p.gates > mostPierGates(airline, world, airportId, state)) return 'pierTooBig';
   if (departuresPerDay(state, world, airlineId, airportId).all < Math.max(PIER_RULES.minDepartures, p.gates * 1.5)) return 'pierTraffic';
   return null;
 }
@@ -222,7 +222,7 @@ export function gatesSeasonStep(state: GameState, world: EngineWorld): void {
           else airline.gateDeals = airline.gateDeals!.filter((d) => d !== deal);
         }
       }
-      if (!slotAirport(at) || slotUse(world, at, state.time) < BUSY_AIRPORT) continue;
+      if (!slotAirport(at) || slotUse(world, at, state.time, state) < BUSY_AIRPORT) continue;
       const peak = hubGatesCached(state, world, airline.id, at).peak;
       if (!peak) continue;
       const idle = g.contact + pierGates(airline, at) - Math.ceil(peak * 1.1);

@@ -13,11 +13,12 @@ import type { Airline, GameState } from '../../engine/state';
 import { toDate, weekdayOf } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatMonthYear, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { HOUR_PROFILE } from '../../data/slots';
 import { unit } from '../../engine/hash';
 import { topPaint } from '../airport/AircraftTop';
+import { AirportPlans } from '../airport/AirportPlans';
 import { Services } from '../airport/Services';
 import { GateContract, OwnPier } from '../airport/Gates';
 import { pierForecast } from '../../engine/gates';
@@ -47,7 +48,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const code = (id: string) => world.airportById.get(id)?.iata ?? id;
   const gates = gatesOf(airline, airportId) ?? { contact: 0, remote: 0 };
   const free = freeGates(game, world, airline.id, airportId);
-  const total = airport ? gatesAt(airport) : { contact: 0, remote: 0 };
+  const total = airport ? gatesAt(airport, game) : { contact: 0, remote: 0 };
   const load = hubGatesCached(game, world, airline.id, airportId);
   const apron = useMemo(() => apronOf(game, world, airline.id, airportId), [game, world, airline.id, airportId]);
   const [day, setDay] = useState(() => (load.peak ? Math.floor(load.peakAt / DAY) : weekdayOf(game.time)));
@@ -61,6 +62,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     return () => clearInterval(timer);
   }, [playing]);
 
+  // The airport's own building site, while it builds.
+  const building = (game.airportWorks ?? []).filter((w) => w.airportId === airportId && w.status === 'building' && w.gates > 0);
   const sites = (airline.piers ?? []).filter((p) => p.airportId === airportId && !isPierOpen(p));
   const inPiers = pierGates(airline, airportId);
   const costs = gateCostUsdYear(airline, airportId, game.time);
@@ -70,7 +73,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     width: wideScreen ? 900 : 400,
     contact: { mine: gates.contact, wide: apron.contact.wide, free: free.contact, other: Math.max(0, total.contact - gates.contact - free.contact) },
     own: apron.piers,
-    sites,
+    sites: [...sites, ...building],
     remote: { mine: apron.remote.count, wide: apron.remote.wide, free: free.remote },
     parked: apron.parked,
     hangars: own.map((h) => ({ size: h.size, bays: HANGARS[h.size].bays })),
@@ -191,7 +194,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           <input type="range" min={0} max={DAY - STEP} step={STEP} value={minute} aria-label={t('station.time')} aria-valuetext={hhmm(minute)} onChange={(e) => { setPlaying(false); setMinute(Number(e.target.value)); }} />
         </div>
         <p className="small muted">{t('station.chartNote')}</p>
-        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} siteLabels={sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) }))} label={t('station.title', { city: airport?.city || airportId })} />
+        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} siteLabels={[...sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) })), ...building.map((w) => t('works.site', { date: formatMonthYear(language, toDate(w.opensAt)) }))]} label={t('station.title', { city: airport?.city || airportId })} />
         <p className="small muted">{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</p>
         {picked && (
           <div className="station__picked" aria-live="polite">
@@ -208,6 +211,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         </details>
       </Panel>
       <GateContract game={game} world={world} airline={airline} airportId={airportId} />
+      <AirportPlans game={game} world={world} airline={airline} airportId={airportId} />
       <Services game={game} world={world} airline={airline} airportId={airportId} />
       <OwnPier game={game} world={world} airline={airline} airportId={airportId} />
     </>

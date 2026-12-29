@@ -25,7 +25,7 @@ export const TABLE_DAYS = 28;
 const TABLE_DAYS_WEEKLY = 14;
 
 const QUARTERLY: ReadonlySet<string> = new Set([
-  'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier', 'facility',
+  'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier', 'facility', 'airportWork',
   'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
 ]);
 
@@ -65,7 +65,10 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
     return at - 21 * DAY < until ? { reason: 'date', at } : null;
   }
   for (const c of steps(p.command)) {
-    if (c.type === 'BidCharter') {
+    if (c.type === 'AirportStance') {
+      const at = state.airportWorks?.find((w) => w.id === c.payload.workId)?.decisionAt;
+      if (at !== undefined && at <= until) return { reason: 'closes', at };
+    } else if (c.type === 'BidCharter') {
       const at = state.charter?.tenders[c.payload.tenderId ?? '']?.closesAt;
       if (at !== undefined && at <= until) return { reason: 'closes', at };
     } else if (c.type === 'ExtendLease' || c.type === 'ReturnLease') {

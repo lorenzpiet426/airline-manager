@@ -20,6 +20,9 @@ import { earning } from './fleetPlanning';
 import { CARGO_CENTRE, CARGO_SIZES, HANDLING, TRANSFER } from '../data/facilities';
 import { MISSED_CONNECTION_EUR, missedShare } from '../data/delays';
 import { HANDLING_USD_PER_KG } from '../data/cargo';
+import { WORK_RULES } from '../data/airportProjects';
+import { approval, roomAt, sayAt, type Stance } from './airportWorks';
+import { yearAt } from './airportTalks';
 import { cargoChannel } from './cargo';
 import { facilitiesAt, facilityProblem, facilityQuote, facilityYear, ownFreightPerWeek, cargoFits, type FacilityPlan } from './facilities';
 import { dealRentUsd, mostDealGates, mostPierGates, pierProblem, pierQuote, type PierPlan } from './gates';
@@ -50,8 +53,8 @@ import { loungeEffect } from './productEffects';
 import { gauss, noiseOf, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
 import { connectionsValue } from './networkPlanning';
 import { outOfSeason } from './seasons';
-import { nextSeasonStart, slotNeeds, USE_IT_OR_LOSE_IT } from './slots';
-import type { Airline, GameState, LoungeQuality, Manager, Route } from './state';
+import { nextSeasonStart, slotNeeds, slotUse, USE_IT_OR_LOSE_IT } from './slots';
+import type { Airline, AirportWork, GameState, LoungeQuality, Manager, Route } from './state';
 import { addMonths, toDate } from './time';
 import type { EngineWorld } from './world';
 
@@ -219,7 +222,7 @@ export function pierReview(state: GameState, world: EngineWorld, airline: Airlin
   const bare = ['lowcost', 'ultralowcost', 'leisure'].includes(setupOf(airline).model);
   for (const station of stationsOf(airline)) {
     if (!gatesOf(airline, station)) continue;
-    const gates = Math.min(mostPierGates(airline, world, station), Math.round(hubGates(state, world, airline.id, station).peak * 0.5));
+    const gates = Math.min(mostPierGates(airline, world, station, state), Math.round(hubGates(state, world, airline.id, station).peak * 0.5));
     const plans: PierPlan[] = (bare ? (['simple'] as const) : (['simple', 'modern'] as const)).flatMap((style) => [{ gates, style, joint: false }, { gates, style, joint: true }]);
     const ideas: ChoiceIdea[] = [];
     for (const p of plans) {
@@ -321,6 +324,72 @@ export function facilityReview(state: GameState, world: EngineWorld, airline: Ai
       });
     }
     for (const list of ideas.values()) proposeChoice(state, world, airline, 'network', m, list, true);
+  }
+}
+
+// ─── Airports' own projects (2026-12-29, airportWorks.ts) ────────────────────────
+
+/** What a project would mean for the airline once it is open (USD a year). */
+export interface WorkOutlook {
+  /** The airport's higher charges on today's flights. */
+  charges: number;
+  /** Flights you could add where the airport is full. */
+  room: number;
+  /** What rivals with new slots take from you. */
+  rivals: number;
+  net: number;
+}
+export function workOutlook(state: GameState, world: EngineWorld, airline: Airline, w: AirportWork): WorkOutlook {
+  const weeks = state.finance[airline.id]?.history.slice(-8) ?? [];
+  let revenue = 0;
+  let left = 0;
+  for (const x of weeks)
+    for (const [id, r] of Object.entries(x.routes)) {
+      const route = state.routes[id];
+      if (!route || (route.originId !== w.airportId && route.destinationId !== w.airportId)) continue;
+      revenue += r.revenue;
+      // (Crews and aircraft take about a quarter of the revenue.)
+      left += r.revenue * 0.75 - r.directCosts;
+    }
+  const year = (52 / Math.max(1, weeks.length)) * ((state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1));
+  const full = slotAirport(w.airportId) ? Math.max(0, Math.min(1, (slotUse(world, w.airportId, w.opensAt, state) - 0.85) / 0.15)) : 0;
+  const charges = yearAt(state, world, airline, w.airportId).usd * (1 + (roomAt(state, w.airportId)?.charges ?? 0)) * w.rise;
+  const room = full * Math.min(0.15, w.slots) * Math.max(0, left * year);
+  // Where hardly anybody new could come in, everybody's fares are safer.
+  const rivals = full * w.slots * 0.04 * revenue * year;
+  return { charges, room, rivals, net: room - charges - rivals };
+}
+
+/** What paying a share is worth a year: no higher charges, less the money's yearly cost. */
+export const payValueYear = (w: AirportWork, o: WorkOutlook, share: number): number => o.charges - w.usd * share * (1 / WORK_RULES.waiverYears + PIER_INTEREST / 2);
+
+/** Quarterly: which side to take on projects still to be decided at your airports. */
+export function workReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const cashUsd = (airline.cash.amount * (state.fx.USD ?? 1)) / (state.fx[airline.currency] ?? 1);
+  for (const w of state.airportWorks ?? []) {
+    if (w.status !== 'planned' || w.says?.[airline.id] || !stationsOf(airline).includes(w.airportId)) continue;
+    const o = workOutlook(state, world, airline, w);
+    const { weight } = sayAt(state, world, airline, w.airportId);
+    const p = approval(state, world, w);
+    const ideas: ChoiceIdea[] = [];
+    const add = (stance: Stance, share: number, year: number, cost: number) => {
+      const est = judged(m, `work|${w.id}|${stance}|${state.time}`, year / 52, Math.abs(o.net) / 52);
+      if (est < 500) return;
+      ideas.push({
+        kind: 'airportWork',
+        target: `work|${w.id}`,
+        params: { airport: world.airportById.get(w.airportId)?.iata ?? w.airportId, what: w.kind, name: w.name ?? '', stance, share: Math.round(share * 100), cost: Math.round(cost), at: w.decisionAt!, rise: Math.round(w.rise * 100) },
+        command: { type: 'AirportStance', airlineId: airline.id, payload: { workId: w.id, stance, ...(share ? { share } : {}) } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(year / 52),
+        memo: { low: Math.round(est * 0.4), high: Math.round(est * 1.6), cashNowUsd: Math.round(cost * WORK_RULES.payFirst), startAt: w.opensAt, facts: {} },
+      });
+    };
+    // Your word changes the odds a little; against it, the charges too.
+    if (o.net > 0) add('support', 0, o.net * weight, 0);
+    else add('oppose', 0, -o.net * weight + p * o.charges * WORK_RULES.opposeRise * Math.min(1, 2 * sayAt(state, world, airline, w.airportId).share), 0);
+    for (const share of WORK_RULES.payShares) if (cashUsd > w.usd * share * 2) add('pay', share, p * payValueYear(w, o, share) + o.net * weight, w.usd * share);
+    proposeChoice(state, world, airline, 'network', m, ideas, true);
   }
 }
 
@@ -573,6 +642,7 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   if (day === 10 && month % 3 === 0 && heads.network) job('hubBuild', () => {
     gateContractReview(state, world, airline, heads.network!);
     if (month === 3) pierReview(state, world, airline, heads.network!);
+    workReview(state, world, airline, heads.network!);
     if (month === 0 || month === 6) facilityReview(state, world, airline, heads.network!);
   });
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));

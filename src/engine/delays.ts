@@ -6,6 +6,8 @@
 // delay, care and EU 261 compensation where the airline is to blame, missed connections at the hub, the passengers'
 // verdict for the reputation, and punctuality statistics per route. Random numbers come from stable hashes, so the
 // rest of the game's random events stay the same.
+import { WORK_RULES } from "../data/airportProjects";
+import { roomAt } from "./airportWorks";
 import { HANDLING } from "../data/facilities";
 import { stationWork } from "./facilities";
 import { leant } from "./directions";
@@ -175,7 +177,7 @@ function simulateAirline(
 ): OpsFlight[] {
   const result: OpsFlight[] = [];
   const congested = (a: Airport) =>
-    slotAirport(a.id) ? AIRPORT_DELAY.congested : 1;
+    (slotAirport(a.id) ? AIRPORT_DELAY.congested : 1) * (roomAt(state, a.id)?.slots ? WORK_RULES.delays : 1);
   const atcFactor = (a: Airport) =>
     (ATC_REGION[world.countries[a.country]?.continent ?? ""] ?? 0.5) *
     (toDate(day).getUTCMonth() >= 5 && toDate(day).getUTCMonth() <= 8

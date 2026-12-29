@@ -9,6 +9,7 @@
 // The other airlines don't hold explicit slots: the airport's `use` (how full its peak hours are) stands for their real
 // flights, and flights they add or drop during the game take or free slots from the same pool (2026-12-13,
 // `aiExtraMovements`): a rival defending Heathrow uses up slots the player could have had, and a rival leaving frees them.
+import { roomAt, useWithRoom } from './airportWorks';
 import { capFactor } from './noise';
 import { groupIds } from './group';
 import { demandIndex } from '../data/economyHistory';
@@ -44,12 +45,16 @@ export const slotHolding = (perHour = 0): SlotHolding => ({ ...emptyHolding(), h
 const emptyHolding = (): SlotHolding => ({ held: new Array(HOURS_OF_WEEK).fill(0), used: new Array(HOURS_OF_WEEK).fill(0), weeks: 0, requests: new Array(HOURS_OF_WEEK).fill(0) });
 
 /** How full the airport's peak hours are at `time` (today's value scaled with the air travel of the year). */
-export function slotUse(world: EngineWorld, airportId: string, time: SimTime): number {
+export function slotUse(world: EngineWorld, airportId: string, time: SimTime, state?: GameState): number {
   const a = slotAirport(airportId);
   const airport = world.airportById.get(airportId);
   if (!a || !airport) return 0;
   const date = toDate(time);
-  if (time >= REAL_DATA_END) return Math.min(1, a.use * (1 + TRAFFIC_GROWTH) ** ((time - REAL_DATA_END) / (365 * MINUTES_PER_DAY)));
+  if (time >= REAL_DATA_END) {
+    const wanted = a.use * (1 + TRAFFIC_GROWTH) ** ((time - REAL_DATA_END) / (365 * MINUTES_PER_DAY));
+    const room = roomAt(state, airportId);
+    return room ? useWithRoom(room, Math.min(1, wanted), wanted, time) : Math.min(1, wanted);
+  }
   const now = demandIndex(airport.country, 2024.5);
   const then = demandIndex(airport.country, fractionalYearOf(date));
   return Math.min(1, a.use * Math.min(1, then / Math.max(1e-9, now)) ** 0.8);
@@ -113,9 +118,11 @@ export function freeSlots(state: GameState, world: EngineWorld, airportId: strin
   if (!a) return Infinity;
   // A yearly movement cap other than today's scales the capacity (Phase 12.3).
   const cap = capFactor(airportId, state.time);
+  // What the airport has built since (2026-12-29).
+  const built = 1 + (roomAt(state, airportId)?.slots ?? 0);
   const h = hourOfWeek % 24;
   const rivals = h >= 6 && h < 23 ? aiExtraMovements(state, world, airportId) / DAY_HOURS_OF_WEEK : 0;
-  const total = Math.floor(a.capacity * cap - a.capacity * slotUse(world, airportId, state.time) * hourFill(a.use, h) - rivals);
+  const total = Math.floor(a.capacity * built * cap - a.capacity * built * slotUse(world, airportId, state.time, state) * hourFill(a.use, h) - rivals);
   return Math.max(0, total - (state.slots?.[airportId]?.held[hourOfWeek] ?? 0));
 }
 

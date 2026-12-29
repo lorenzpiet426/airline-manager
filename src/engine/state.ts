@@ -225,6 +225,8 @@ export interface Airline {
   gateDeals?: GateDeal[];
   /** Own handling, transfer team or baggage system, cargo centre (2026-12-29, facilities.ts). */
   facilities?: Facility[];
+  /** Money for airports' own projects (2026-12-29, airportWorks.ts). */
+  workStakes?: WorkStake[];
   piers?: Pier[];
   lounges?: Lounge[];
   /** Bases away from the hub (Phase 7.4). */
@@ -1219,6 +1221,51 @@ export interface GateDeal {
   rentUsd: number;
 }
 
+/** A project of an airport (airportWorks.ts). */
+export interface AirportWork {
+  id: string;
+  airportId: string;
+  kind: import('../data/airportProjects').WorkKind;
+  name?: string;
+  status: 'planned' | 'building' | 'open' | 'refused';
+  /** US dollars. */
+  usd: number;
+  /** Movements an hour gained (share of today's), contact gates, rise of the airport's charges. */
+  slots: number;
+  gates: number;
+  rise: number;
+  chance: number;
+  announcedAt: SimTime;
+  decisionAt?: SimTime;
+  buildFrom?: SimTime;
+  /** As planned; moves when a delay becomes known. */
+  opensAt: SimTime;
+  /** When it opened or was refused. */
+  endedAt?: SimTime;
+  courts?: number;
+  /** A delay to come: not to be shown before `known`. */
+  slip?: { months: number; dearer: number; knownAt: SimTime; known?: boolean };
+  /** What the player's airlines said about it. */
+  says?: Record<string, 'support' | 'oppose' | 'pay'>;
+}
+export interface AirportRoom {
+  /** Share of movements gained, and how much of it was there before the last project. */
+  slots: number;
+  before: number;
+  gates: number;
+  charges: number;
+  openedAt: SimTime;
+}
+export interface WorkStake {
+  workId: string;
+  airportId: string;
+  share: number;
+  usd: number;
+  paidUsd: number;
+  /** Paid so far in the books' currency. */
+  price: number;
+}
+
 /** Something the airline runs itself at a station (facilities.ts). */
 export interface Facility {
   id: string;
@@ -2107,7 +2154,7 @@ export interface GameMessage {
     | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
-    | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
+    | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2145,6 +2192,7 @@ export type LedgerKind =
   | 'pier'
   | 'gateDeal'
   | 'facility'
+  | 'airportWork'
   // Setting up a base (Phase 7.4).
   | 'base'
   // Type ratings, upgrades, cabin training, severance (Phase 8.1).
@@ -2245,6 +2293,9 @@ export interface GameState {
   airlines: Record<string, Airline>;
   aircraft: Record<string, Aircraft>;
   /** `availability`: the aircraft market's cycle this month (1 = normal, above = plenty, below = tight; 2026-12-09). */
+  /** Airports' own projects, and what those that opened have changed (2026-12-29, airportWorks.ts). */
+  airportWorks?: AirportWork[];
+  airportRoom?: Record<string, AirportRoom>;
   market: { offers: LeaseOffer[]; sales: SaleOffer[]; availability?: number };
   routes: Record<string, Route>;
   /** The timetable: flight pairs of all routes (Phase 2.2). */

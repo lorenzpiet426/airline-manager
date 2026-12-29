@@ -1,5 +1,6 @@
 // A manager's proposal as the player sees it (2026-12-23, out of ManagementScreen.tsx): the text, the options with their
 // decision memos, the other heads' views and the buttons to decide. Used by the inbox and the to-do list on Ops.
+import { workName } from '../airport/workName';
 import { useTermsText } from '../fleet/WageTalks';
 import { dealProblem, requestFromProposal } from '../../engine/deals';
 import { getAircraftType } from '../../data/aircraft';
@@ -180,6 +181,7 @@ function usePlainProposalText() {
       return t(`mgmt.proposal.${p.kind}`, { months: 6, ...q, qualityName: t(`lounge.quality.${q.quality}`), rooms: rooms.length ? `, ${rooms.join(', ')}` : '' });
     }
     if (p.kind === 'facility') return t(`mgmt.proposal.facility.${q.what}`, { ...q, cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
+    if (p.kind === 'airportWork') return t(`mgmt.proposal.airportWork.${q.stance}`, { ...q, project: workName(t, String(q.what), String(q.name)), cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'hangarOthers') return t('mgmt.proposal.hangarOthers', { airport: q.airport, sizeName: t(`maint.size.${q.size}`) });
     if (p.kind === 'gateContract') return t('mgmt.proposal.gateContract', { ...q, count: Number(q.n) });
     if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });

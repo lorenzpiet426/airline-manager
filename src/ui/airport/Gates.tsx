@@ -146,7 +146,7 @@ export function OwnPier({ game, world, airline, airportId }: Props) {
   const tools = useTools(game, airline);
   const { t, language, error, book, date, run } = tools;
   const mine = (airline.piers ?? []).filter((p) => p.airportId === airportId);
-  const most = mostPierGates(airline, world, airportId);
+  const most = mostPierGates(airline, world, airportId, game);
   const peak = hubGatesCached(game, world, airline.id, airportId).peak;
   const [style, setStyle] = useState<PierStyle>('modern');
   const [joint, setJoint] = useState(false);

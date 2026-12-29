@@ -281,6 +281,8 @@ export interface Conditions {
   levels: { prices: number; fares: number; costs: number };
   /** Carbon prices in US dollars per tonne (Phase 12.2). */
   carbon: CarbonUsd;
+  /** Airport charges against today's level where the airport has built since (2026-12-29). */
+  charges?: (airportId: string) => number;
   /** Units of a currency per US dollar now (for taxes in their currency). */
   perUsd: (currency: string) => number;
 }
@@ -418,6 +420,7 @@ export function conditionsOf(state: GameState, world: EngineWorld, time = state.
     growth: past ? (a, b) => Math.sqrt(demandIndex(a.country, year) * demandIndex(b.country, year)) : () => after,
     demand: demandAt(state, world, time) ?? (() => 1),
     capacity: capacityAt(state, world, time),
+    ...(state.airportRoom ? { charges: (id: string) => 1 + (state.airportRoom![id]?.charges ?? 0) } : {}),
   };
 }
 

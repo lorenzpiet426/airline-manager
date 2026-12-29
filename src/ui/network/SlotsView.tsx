@@ -29,7 +29,7 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
         const held = h?.held.reduce((s, n) => s + n, 0) ?? 0;
         const used = h && h.weeks > 0 && held > 0 ? h.used.reduce((s, n) => s + n, 0) / (h.weeks * held) : null;
         const requests = h?.requests.reduce((s, n) => s + n, 0) ?? 0;
-        return { id, perDay: slotsPerDay(h), need: need / 7, used, requests, full: slotUse(world, id, game.time) };
+        return { id, perDay: slotsPerDay(h), need: need / 7, used, requests, full: slotUse(world, id, game.time, game) };
       })
       .sort((a, b) => b.perDay - a.perDay);
   }, [game, world, airline.id]);

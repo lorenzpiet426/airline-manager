@@ -24,7 +24,8 @@ import { groupDailyStep, groupExtra } from './group';
 import { startupDailyStep } from './fleetPlanning';
 import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { crisisDailyStep, crisisOverhead } from './crisis';
-import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
+import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange, slotUse } from './slots';
+import { airportWorksDailyStep, stakesPerDay } from './airportWorks';
 import { facilitiesDailyStep, facilitiesPerDay } from './facilities';
 import { gatesDailyStep, gatesSeasonStep, pierDepreciationPerDay } from './gates';
 import { ensureHubFacilities, gateRentPerDayUsd, groundContext, loungeRunPerDayUsd } from './hub';
@@ -206,6 +207,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // Gate contracts that end, instalments and openings of own piers (2026-12-29).
   gatesDailyStep(state, world);
   facilitiesDailyStep(state, world);
+  // Airports plan, build and open new terminals and runways (2026-12-29).
+  airportWorksDailyStep(state, world, (id) => slotUse(world, id, state.time, state));
   plannedTimetablesDailyStep(state, world);
   // The next season: slot deadline, answers, tickets on sale, first day (2026-12-23).
   seasonPlanDailyStep(state, world);
@@ -368,7 +371,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     dayOf(airline.id).lines.handling += work;
     dayOf(airline.id).lines.depreciation += own.writeOff;
     dayOf(airline.id).lines.airport += gates;
-    dayOf(airline.id).lines.depreciation += pierDepreciationPerDay(airline, state.time - 1);
+    dayOf(airline.id).lines.depreciation += pierDepreciationPerDay(airline, state.time - 1) + stakesPerDay(state, airline);
     dayOf(airline.id).lines.service += lounges;
     cashChange[airline.id] = (cashChange[airline.id] ?? 0) - overhead - gates - lounges - work;
   }

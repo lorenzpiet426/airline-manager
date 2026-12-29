@@ -5286,6 +5286,27 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
   stroke: var(--line-strong);
   stroke-width: 1.5;
 }
+.works__steps {
+  align-self: stretch;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.works__steps li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  border-top: 3px solid var(--line-strong);
+}
+.works__steps .is-done {
+  border-color: var(--green);
+}
+.works__steps .is-now {
+  border-color: var(--amber);
+}
 .apron__door {
   fill: var(--apron);
 }

@@ -592,7 +592,13 @@
     "pierSold": "{{airport}} hat deinen Pier gekauft; seine {{gates}} Gates sind jetzt gemietet.",
     "pierStopped": "Du hast den neuen Pier in {{airport}} gestoppt.",
     "facilityStarted": "{{airport}}: {{what}} wird eingerichtet und startet am {{date}}.",
-    "facilityOpened": "{{airport}}: {{what}} arbeitet ab heute."
+    "facilityOpened": "{{airport}}: {{what}} arbeitet ab heute.",
+    "workPlanned": "{{city}} ({{airport}}) plant {{project}}. Entscheidung etwa {{date}}: Du kannst es unterstützen, dagegen sein oder mitzahlen.",
+    "workApproved": "{{city}} ({{airport}}) darf {{project}} bauen. Eröffnung geplant für {{date}}.",
+    "workRefused": "{{city}} ({{airport}}) darf {{project}} nicht bauen: nach Protesten und Klagen abgelehnt.",
+    "workCourt": "{{city}} ({{airport}}): Anwohner klagen gegen {{project}}. Nächste Entscheidung etwa {{date}}.",
+    "workLate": "{{city}} ({{airport}}): {{project}} – Eröffnung {{months}} Monate später, {{date}}, und {{percent}} % teurer.",
+    "workOpened": "{{city}} ({{airport}}) eröffnet {{project}}: {{slots}} % mehr Starts und Landungen, {{gates}} Gates mehr, Gebühren {{rise}} % höher."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1085,7 +1091,13 @@
     "facilityExists": "Das hast du hier schon.",
     "facilityTooSmall": "Dafür bist du hier zu klein: ein Umsteige-Team braucht 500 Umsteiger pro Woche, eine Gepäcksortierung 5.000, eigene Abfertigung mindestens einen Flug.",
     "handlingRules": "Vor 1998 machte hier der Flughafen oder die nationale Airline die ganze Abfertigung; dann öffnete die EU sie für andere.",
-    "facilityUnknown": "Das gibt es nicht mehr."
+    "facilityUnknown": "Das gibt es nicht mehr.",
+    "workUnknown": "Dieses Projekt gibt es nicht mehr.",
+    "workDecided": "Darüber ist schon entschieden.",
+    "workNotThere": "Du fliegst diesen Flughafen nicht an.",
+    "workNoStation": "Nur Airlines mit einer Basis dort können mitzahlen.",
+    "workPaid": "Du hast dafür schon Geld zugesagt.",
+    "workShare": "Wähle 5, 10 oder 20 %."
   },
   "fleet": {
     "title": "Flotte",
@@ -1387,7 +1399,8 @@
       "staffBonus": "Gewinnbeteiligung und Einmalzahlungen an Crews",
       "pier": "Eigener Pier",
       "gateDeal": "Gate-Vertrag früher beendet",
-      "facility": "Eigene Arbeit an Flughäfen"
+      "facility": "Eigene Arbeit an Flughäfen",
+      "airportWork": "Geld für Flughafenprojekte"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -2184,7 +2197,12 @@
         "transferSystem": "Eine eigene Gepäcksortierung in {{airport}} für schnelleres Umsteigen, ab {{date}} ({{cost}}).",
         "cargo": "Ein eigenes Frachtzentrum in {{airport}} für {{size}}.000 t im Jahr, ab {{date}} ({{cost}})."
       },
-      "hangarOthers": "Die freien Plätze unseres Hangars in {{airport}} ({{sizeName}}) für Flugzeuge anderer Airlines öffnen."
+      "hangarOthers": "Die freien Plätze unseres Hangars in {{airport}} ({{sizeName}}) für Flugzeuge anderer Airlines öffnen.",
+      "airportWork": {
+        "support": "{{airport}} plant {{project}}: Wir sollten das unterstützen, wir brauchen den Platz. Entscheidung {{date}}.",
+        "oppose": "{{airport}} plant {{project}}: Wir sollten dagegen sein, die Gebühren würden {{rise}} % steigen und neue Konkurrenten kommen. Entscheidung {{date}}.",
+        "pay": "{{airport}} plant {{project}}: Wir sollten {{share}} % zahlen ({{cost}}) und uns die höheren Gebühren sparen. Entscheidung {{date}}."
+      }
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -8403,7 +8421,7 @@
       "care": "Kabinencrew pro Klasse: ein, zwei Produkte, ob mehr oder weniger sich lohnt",
       "training": "Serviceschulung der Crews",
       "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
-      "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier"
+      "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen"
     }
   },
   "agenda": {
@@ -9811,5 +9829,60 @@
     "hangarNow": "Jetzt {{bays}} Plätze mit Flugzeugen anderer Airlines: {{usd}} pro Woche nach Kosten.",
     "noHangar": "Mit einem eigenen Hangar könntest du auch Flugzeuge anderer Airlines prüfen. Du baust ihn auf der Wartungsseite.",
     "savesTeam": "Gespart: Kosten des Teams minus Betrieb"
+  },
+  "works": {
+    "title": "Was der Flughafen plant",
+    "intro": "Flughäfen planen neue Terminals und Pisten selbst, jahrelang und oft gegen Proteste. Mehr Platz hilft allen, auch Konkurrenten, und die Gebühren steigen, um es zu bezahlen. Bis zur Entscheidung kannst du mitreden.",
+    "kind": {
+      "terminal": "ein neues Terminal",
+      "runway": "eine neue Piste",
+      "newAirport": "einen neuen Flughafen für die Stadt"
+    },
+    "none": "Hier gibt es gerade keine Projekte. Volle Flughäfen fangen früher oder später an zu planen.",
+    "since": "Seit der letzten Eröffnung: {{slots}} mehr Starts und Landungen, {{gates}} Gates mehr, Gebühren {{rise}} höher.",
+    "decision": "Entscheidung",
+    "court": "Vor Gericht, Entscheidung",
+    "building": "Bau",
+    "opening": "Eröffnung",
+    "done": "genehmigt",
+    "now": "jetzt",
+    "refused": "Abgelehnt. Solche Pläne können nach einigen Jahren wiederkommen.",
+    "brings": "{{slots}}{{gates}}Gebühren etwa {{rise}} höher. Kostet {{cost}}.",
+    "slots": "{{pct}} mehr Starts und Landungen. ",
+    "gates_one": "{{count}} Gate mehr. ",
+    "gates_other": "{{count}} Gates mehr. ",
+    "late_one": "{{count}} Monat später und {{percent}} % teurer.",
+    "late_other": "{{count}} Monate später und {{percent}} % teurer.",
+    "charges": "Höhere Gebühren für dich pro Jahr",
+    "room": "Mehr eigene Flüge",
+    "rivals": "Neue Konkurrenten",
+    "net": "Für dich pro Jahr",
+    "odds": "Chance auf Genehmigung {{odds}}. Dein Wort bewegt sie um etwa {{weight}} Punkte: {{share}} % der Flüge dort sind deine.",
+    "do": {
+      "support": "Unterstützen",
+      "oppose": "Dagegen sein",
+      "pay": "Mitzahlen …"
+    },
+    "is": {
+      "support": "✓ Du unterstützt es",
+      "oppose": "✓ Du bist dagegen"
+    },
+    "share": "Dein Anteil",
+    "payText": "Insgesamt {{usd}}, davon {{now}} jetzt und der Rest Monat für Monat während des Baus. Dafür {{years}} Jahre keine höheren Gebühren und {{gates}} der neuen Gates für dich reserviert. Bei einer Ablehnung bekommst du die Hälfte zurück.",
+    "payNet": "Gesparte Gebühren minus Kosten des Geldes, pro Jahr:",
+    "sign": "{{share}} zahlen",
+    "stake": "Du zahlst {{share}} davon: {{usd}}, bisher {{paid}}. Die höheren Gebühren gelten 15 Jahre lang nicht für dich.",
+    "elsewhere_one": "{{count}} Projekt an einem Flughafen, den du anfliegst",
+    "elsewhere_other": "{{count}} Projekte an Flughäfen, die du anfliegst",
+    "world_one": "{{count}} weiteres auf der Welt",
+    "world_other": "{{count}} weitere auf der Welt",
+    "lineP": "Entscheidung {{date}}",
+    "lineB": "öffnet {{date}}",
+    "site": "Baustelle bis {{date}}",
+    "label": {
+      "terminal": "Neues Terminal",
+      "runway": "Neue Piste",
+      "newAirport": "Neuer Flughafen für die Stadt"
+    }
   }
 }

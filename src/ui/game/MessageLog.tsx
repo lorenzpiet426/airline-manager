@@ -1,4 +1,5 @@
 import { useTermsText } from '../fleet/WageTalks';
+import { workLabel, workName } from '../airport/workName';
 import { Fragment } from 'react';
 import { routineGroup, type RoutineGroup } from '../../data/messages';
 import { useTranslation } from 'react-i18next';
@@ -334,6 +335,13 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.gatesRented', p);
       case 'loungeOrdered':
         return t('msg.loungeOrdered', p);
+      case 'workPlanned':
+      case 'workApproved':
+      case 'workRefused':
+      case 'workCourt':
+      case 'workLate':
+      case 'workOpened':
+        return t(`msg.${m.kind}`, { ...p, project: (m.kind === 'workLate' ? workLabel : workName)(t, String(p.what), String(p.name)), date: formatMonthYear(language, toDate(Number(p.at))), gates: Number(p.gates ?? 0) });
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });

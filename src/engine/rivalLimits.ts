@@ -110,7 +110,7 @@ function lateOn(state: GameState, world: EngineWorld, hubs: readonly Airport[], 
     for (const k of WX_KINDS) usual += (0.5 * monthlyShare(ap, k, date.getUTCMonth())) / 1000;
     late += WEATHER_LATE * (bad - Math.min(1, usual));
     late += CLOSURE_LATE * closureAt(state, ap, day * MINUTES_PER_DAY + 12 * 60).share;
-    late += CONGESTION_LATE * Math.max(0, slotUse(world, ap.id, day * MINUTES_PER_DAY) - 0.9);
+    late += CONGESTION_LATE * Math.max(0, slotUse(world, ap.id, day * MINUTES_PER_DAY, state) - 0.9);
   }
   return late / Math.max(1, hubs.length);
 }

@@ -3713,3 +3713,30 @@ Austrian in Vienna, November 2026 (US$ thousand a week, once customers have come
 
 With only three aircraft own handling loses about 22 a week. (First version: a baggage system made connections 10 minutes shorter for
 $ 29 m and earned $ 688,000 a week; now 5 minutes and twice the price.)
+
+## Airports' own projects (2026-12-29)
+
+Dates and costs as reported when read on 2026-12-29 (facts only, nothing copied); capacity gained, gates, chances of approval and
+later charges are estimates. Where reports differ, the later date was taken.
+
+| Project | In the game | Read in |
+|---|---|---|
+| Vienna, Terminal 3 South | 2027, € 420 m | <https://viennaairport.com/en/business__partner/infrastructure/suederweiterung> (third runway given up: <https://www.aviation24.be/airports/vienna/vienna-airport-scraps-third-runway-project-amid-rising-costs-and-changing-market-conditions/amp/>) |
+| Amsterdam, Pier A | April 2027, € 1.4 bn, 10 gates | <https://www.air-journal.fr/en/2026-12-27-amsterdam-schiphol-is-preparing-to-welcome-its-first-passengers-to-pier-a-which-has-ten-boarding-gates-5285328.html> |
+| New York JFK, New Terminal One | early 2027, $ 9.5 bn, 14 gates | <https://thepointsguy.com/news/new-york-jfk-new-terminal-one-delayed-2027/> |
+| Copenhagen, Terminal 3 | 2028, DKK 5 bn | <https://www.cph.dk/en/future-terminal-open-2028> |
+| Athens | 2032, € 1.3 bn, 40 m passengers | <https://greekcitytimes.com/2026/04/20/athens-airport-1-3-billion-expansion-40-million-passengers-2032/> |
+| Budapest, Terminal 3 | 2035 (other reports 2032), € 1 bn | <https://hungarytoday.hu/new-budapest-airport-terminal-foundation-laying-is-ahead-of-schedule/> |
+| London Gatwick, northern runway | about 2030, approved Sept. 2025; cost £ 2.2 bn from memory, not confirmed | <https://aviationweek.com/air-transport/airports-networks/london-gatwick-second-runway-project-proceed-after-court-ruling> |
+| London Heathrow, third runway | decision 2029, opening 2039, £ 49 bn | <https://www.air-journal.fr/en/2026-09-28-heathrows-third-runway-opening-could-be-delayed-from-2035-to-2039-5281562.html> |
+| Zurich, runways 28/32 | building from 2030 at the earliest, CHF 250 m | <https://www.swissinfo.ch/eng/workplace-switzerland/zurich-airport-to-start-runway-extensions-earliest-in-2030/73492033> |
+| Munich, Terminal 2 | 2035, more than a billion; no third runway | <https://www.airliners.de/lufthansa-flughafen-muenchen-verzichten-ausbau-startbahn/89171> |
+| Madrid / Barcelona | 2031, € 4.5 bn / runway plan 2027–31, € 3.2 bn | <https://centreforaviation.com/news/spanish-government-approves-eur13bn-investment-across-aena-airports-from-2027-to-2031-1372662> |
+| Lisbon, Luís de Camões | 2035–37, € 7.9–8.9 bn | <https://www.portugalresident.com/government-pushes-for-lisbon-airport-to-open-in-2034/> |
+| Warsaw, CPK | early 2030s; cost estimated | <https://aviationweek.com/air-transport/airports-networks/airport-updates-latest-news-global-market-wc-feb-23-2026> |
+| Singapore, runway 3 and Terminal 5 | about 2027 / mid-2030s; costs estimated | <https://onemileatatime.com/news/singapore-changi-terminal-5/> |
+| Bangkok, South Terminal and fourth runway | 2033; cost estimated | <https://aviationweek.com/air-transport/airports-networks/airport-updates-latest-news-global-market-wc-october-5-2026> |
+
+Delays: no average for airports found; Berlin opened nine years late, Frankfurt's Terminal 3 on time and on budget. In the game about a
+third are on time, the others 4–36 months late (new airports up to 60) and 5–60 % dearer (roads and railways: 20–45 % on average,
+Flyvbjerg). One 25-year run: 73 projects opened, 12 refused; Heathrow's runway opened in 2040, Barcelona was refused, Lisbon's airport came in 2041.
