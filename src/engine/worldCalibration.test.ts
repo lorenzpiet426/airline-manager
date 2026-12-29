@@ -113,7 +113,7 @@ const BASELINE: [string, number, number, number, string][] = [
   ['JBU', 32.6, 0.87, -0.031, 'JetBlue: ≈ −1 %'],
   ['FFT', 47.0, 0.89, 0.005, 'Frontier: ≈ 38 m, ≈ 2 % (known gap: too many passengers)'],
   ['AAY', 14.2, 0.55, 0.105, 'Allegiant: 16.8 m, LF 0.84, 7.7 % (known gap: load factor)'],
-  ['ACA', 33.5, 0.76, 0.228, 'Air Canada: ≈ 47 m incl. regional partners (known gap: too profitable)'],
+  ['ACA', 28.5, 0.69, 0.16, 'Air Canada: ≈ 47 m incl. regional partners (2026-12-30: Canada fitted to its airports; known gaps: too few passengers, too profitable)'],
 ];
 
 describe('world check: big airlines stay near their fitted results', () => {

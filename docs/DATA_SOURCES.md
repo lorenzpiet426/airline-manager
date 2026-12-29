@@ -3786,3 +3786,36 @@ before rents in year two (flightglobal.com, March 2021; a plan, Flyr closed in e
 
 Margins in the third year: Munich 10 %, Zurich 4 %, Vienna 9 %, Madrid 7 %; Boston, Toronto and Sydney 16–26 % (also before). No
 airline ran short of cash or lost its CEO. Johannesburg still finds no plan that pays.
+
+## Start-ups overseas (2026-12-30)
+
+Network start-ups in Boston, Toronto and Sydney earned 16–26 % in their third year. Compared with real accounts, fares were
+about right but costs too low: Sydney sold a seat-km for 13.9 Australian cents (Virgin Australia 16.5) and spent 8.7 without
+fuel (Virgin 11.7).
+
+**Costs** (`src/data/homeCosts.ts`, facts read 2026-12-30):
+- US: median wage of airline pilots $232,140, flight attendants $63,580 (BLS Occupational Outlook Handbook, May 2025, public
+  domain). The game paid ≈ $158,000 and $53,000 including pensions and insurance. Now × 1.65 and × 1.4.
+- Australia: Virgin Australia Appendix 4E, year to June 2025: revenue A$ 5,810 m, labour 1,380, airport/navigation/station
+  1,073, technology 154, other 352; 20.7 m passengers, load factor 84.9 %. Pilots × 1.3, cabin × 1.2, ground × 1.3.
+- Canada: press reports on WestJet's pilots' pay (rough): pilots × 1.2. Head office × 1.7 in all three (estimate after Virgin's).
+
+**Canada's travel** (`CANADA` in countryDemand.ts): Statistics Canada, passengers at Canadian airports 2024 (The Daily, 29 July
+2025): domestic 85.9 m, to the US 31.8 m, other 39.0 m; Toronto 45.7 m, Vancouver 25.3 m, Montréal 21.6 m, Calgary 18.5 m;
+smaller airports from Wikipedia. The model had 49.8 m to the US without connecting passengers, now ≈ 24 m; Montréal 35.7 → ≈ 17.5 m,
+Québec City 7.2 → 1.7 m, Vancouver 13.2 → 19.3 m (all without connecting passengers). Splits per airport and connecting shares
+are estimates.
+
+**Margin over all years flown / last three months** (different random worlds, so only the direction counts):
+
+| Start-up | Before | After |
+|---|---|---|
+| Boston network | 13–16 % / 18–21 % | 8 %, 2 % / 15 %, 9 % |
+| Toronto network | 11–20 % / 23–27 % | 5.5 % / 8 % |
+| Sydney network | 18 % / 14 % | 13 %, 9 % / 11 %, 0.5 % |
+| Sydney / Melbourne low-cost | 17–21 % / 20–24 % | 18 %, 21 % / 16 %, 18 % |
+| Chicago, Montréal network | not measured | 9 %, 12 % / 13 %, 16 % |
+| Denver, Calgary, Vancouver low-cost | not measured | −8 %, 5 %, −1 % / 13 %, 4 %, 2 % |
+
+(Boston's first value, Sydney's first values and Denver were run before Canada's fit.) For comparison: Virgin Australia 11.4 %,
+Breeze about 4 % in its first profitable quarter (late 2024), Porter still losing money.

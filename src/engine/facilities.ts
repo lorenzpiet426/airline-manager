@@ -2,6 +2,7 @@
 // team or a baggage sorting system, a cargo centre; each also for others where that is usual. What they change on the
 // flights (cheaper handling, bags, quicker connections, freight) is read by the route model through `stationWork`; running
 // costs, other customers' money and the write-off are booked here every day.
+import { homeCosts } from '../data/homeCosts';
 import {
   CARGO_CENTRE, CARGO_SIZES, FACILITY_FIRST_PAYMENT, FACILITY_KINDS, FACILITY_RESALE, HANDLING, HANGAR_OTHERS, OTHERS_RAMP_MONTHS, TRANSFER,
   TRANSFER_MIN_PAX, type CargoSize, type FacilityKind,
@@ -167,7 +168,8 @@ export function facilityYear(state: GameState, world: EngineWorld, airline: Airl
   const level = priceLevelAt(state.time);
   if (f.kind === 'handling') {
     const s = stationSize(state, world, airline.id, f.airportId);
-    const wage = wageFactor(world, world.airportById.get(f.airportId)?.country ?? '');
+    const country = world.airportById.get(f.airportId)?.country ?? '';
+    const wage = wageFactor(world, country) * homeCosts(country).ground;
     const week = Math.min(s.departures * HANDLING.othersOfOwn, othersDepartures(world, airline, f.airportId) * HANDLING.othersOfTheirs) * ramp;
     return { run: (HANDLING.fixedYear + s.peak * HANDLING.fixedPerStandYear) * wage * level, others: week * 52 * HANDLING.priceUsd * HANDLING.othersMargin * wage * level, othersWeek: week };
   }

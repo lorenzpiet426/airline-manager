@@ -11,6 +11,8 @@ export interface CountryDemand {
   abroad: Readonly<Record<string, number>>;
   /** Travel to every country not listed in `abroad` (default 1). */
   abroadOther?: number;
+  /** Travel abroad from single airports, on top of the factors above (default 1; 2026-12-30). */
+  airportsAbroad?: Readonly<Record<string, number>>;
 }
 
 // ─── India ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -229,8 +231,25 @@ const FITTED_ABROAD: Readonly<Record<string, CountryDemand>> = {
 /** Zhuhai shares its people with Macau, Hong Kong and Guangzhou: 39 m modelled, ≈ 12.7 m real (approximate). */
 const CHINA_AIRPORT_DEMAND: Readonly<Record<string, number>> = { ZGSD: 0.28 };
 
+/**
+ * Canada, fitted to real totals (2026-12-30). The region's factor (× 3.5) had been set by the airlines' size alone: Canada–US
+ * routes carried 49.8 m passengers a year (31.8 m in 2024), Montréal and Québec City were far too busy, Vancouver and
+ * Edmonton half empty. Statistics Canada, passengers at Canadian airports 2024: domestic 85.9 m, to the US 31.8 m,
+ * other countries 39.0 m; Toronto 45.7 m, Vancouver 25.3 m, Montréal 21.6 m, Calgary 18.5 m; smaller airports from
+ * Wikipedia's list of the busiest airports in Canada. Each airport's split by kind of travel and the share changing planes
+ * (about a quarter at the big hubs) are estimates.
+ */
+const CANADA: CountryDemand = {
+  airports: { CYYZ: 1.45, CYVR: 2.4, CYUL: 0.46, CYYC: 1.6, CYEG: 2.35, CYOW: 0.83, CYWG: 1.25, CYHZ: 1.25, CYLW: 1.1, CYTZ: 1.05, CYYJ: 0.85, CYQB: 0.29, CYXE: 0.6, CYYT: 1.25, CYQR: 0.85, CYXX: 1.3, CYHM: 0.09, CYQG: 0.16, CYXU: 0.27, CYKF: 0.95, CYHU: 0.05, CYQT: 1.5, CYQM: 1.1, CYXS: 1.05, CYFC: 0.87, CYYG: 1.9 },
+  other: 0.8,
+  abroad: { US: 0.48 },
+  abroadOther: 0.68,
+  airportsAbroad: { CYYZ: 0.4, CYVR: 1.75, CYUL: 0.38, CYYC: 0.3, CYEG: 0.6, CYOW: 0.43, CYWG: 2, CYHZ: 0.3, CYLW: 0.85, CYTZ: 0.35, CYQB: 0.27, CYXE: 0.7, CYYT: 0.3, CYQR: 0.55, CYHM: 0.12, CYQG: 0.4, CYHU: 0.3 },
+};
+
 /** All fitted countries (see each table's notes). */
 export const COUNTRY_DEMAND: Readonly<Record<string, CountryDemand>> = {
+  CA: CANADA,
   IN: { airports: INDIA_AIRPORT_DEMAND, other: INDIA_OTHER_AIRPORTS, abroad: INDIA_ABROAD },
   ID: { airports: INDONESIA_AIRPORT_DEMAND, other: INDONESIA_OTHER_AIRPORTS, abroad: {} },
   TH: { airports: THAILAND_AIRPORT_DEMAND, other: THAILAND_OTHER_AIRPORTS, abroad: {}, abroadOther: THAILAND_ABROAD },

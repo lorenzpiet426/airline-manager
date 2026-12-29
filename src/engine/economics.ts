@@ -2,6 +2,7 @@
 // what they pay, how long the flight takes and what it costs to operate. All amounts in US dollars;
 // they are converted into the airline's book currency when booked.
 // Calibration notes and sources: docs/DATA_SOURCES.md ("Economics model").
+import { homeCosts } from '../data/homeCosts';
 import { FAILURES } from '../data/rivalFailures';
 import { extraFuelKgPerHour, productAppeal, productDelta, rivalProduct, seenPoints, type Hardware, type OnboardContext, type ProductDelta } from './onboard';
 import { PUNCTUAL_REPUTATION, rivalPunctual } from './rivalLimits';
@@ -198,7 +199,7 @@ function countryFactor(world: EngineWorld, a: Airport, b: Airport): number {
   if (!da && !db) return 1;
   if (a.country === b.country) return homeAirportFactor(da!, a) * homeAirportFactor(da!, b);
   const abroad = (d: CountryDemand | undefined, o: Airport) => (d ? d.abroad[o.country] ?? d.abroad[demandRegion(o.country, world.countries[o.country]?.continent)] ?? d.abroadOther ?? 1 : 1);
-  return abroad(da, b) * abroad(db, a);
+  return abroad(da, b) * abroad(db, a) * (da?.airportsAbroad?.[a.id] ?? 1) * (db?.airportsAbroad?.[b.id] ?? 1);
 }
 
 export function gravityAnnualPax(world: EngineWorld, a: Airport, b: Airport, km = Math.max(distanceKm(a, b), 50)): number {
@@ -808,6 +809,8 @@ const TRANSFER_LOAD = 0.85;
  * measured routes keep theirs (their fleet lists are often incomplete: Wizz Air's lists 118 of its ≈ 230 aircraft).
  */
 const FLEET_USE = 0.8;
+/** Share of modelled flying from which the limit begins to count (fully from half). */
+const FLEET_LIMIT_FROM = 1 / 3;
 const fleetFactors = new WeakMap<EngineWorld, Map<string, Map<string, number>>>();
 /**
  * Per aircraft category (2026-12-11): hours of one size can't fly another size's routes. Counting the whole fleet let
@@ -885,7 +888,13 @@ function computeFleetFactors(world: EngineWorld, airline: RealAirline, out: Map<
       modelledAll += h;
     }
   }
-  const factor = (avail: number, meas: number, mod: number) => (avail > 0 && mod > meas ? Math.min(1, Math.max(0.25, (FLEET_USE * avail - meas) / mod)) : 1);
+  // Fully from half modelled flying, fading out down to a third (2026-12-30). As a hard limit British Airways, at almost
+  // exactly half, tripled its long-haul flights when Canada's demand was fitted (59 instead of 42 m passengers).
+  const factor = (avail: number, meas: number, mod: number) => {
+    const share = mod > 0 ? mod / (mod + meas) : 0;
+    const weight = Math.min(1, Math.max(0, (share - FLEET_LIMIT_FROM) / (0.5 - FLEET_LIMIT_FROM)));
+    return avail > 0 ? 1 - weight * (1 - Math.min(1, Math.max(0.25, (FLEET_USE * avail - meas) / (mod || 1)))) : 1;
+  };
   out.set('all', factor(all, measuredAll, modelledAll));
   // A category only where the airline flies mostly modelled routes (as for the whole fleet above).
   // Only for airlines whose fleet as a whole has hours to spare (where one size's spare hours hid another's shortage).
@@ -1218,7 +1227,7 @@ const OVERHEAD_BASE_USD = 1_500_000;
 const OVERHEAD_PER_AIRCRAFT_USD = 900_000;
 
 export function overheadPerDayUsd(world: EngineWorld, hubCountry: string, activeAircraft: number): number {
-  return ((OVERHEAD_BASE_USD + OVERHEAD_PER_AIRCRAFT_USD * activeAircraft) * wageFactor(world, hubCountry)) / 365;
+  return ((OVERHEAD_BASE_USD + OVERHEAD_PER_AIRCRAFT_USD * activeAircraft) * wageFactor(world, hubCountry) * homeCosts(hubCountry).office) / 365;
 }
 
 /** EUROCONTROL-style en-route charge per flight: distance × weight factor × unit rate. */
@@ -2114,7 +2123,9 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     const ownA = ctx.ground?.work?.get(A.id);
     const ownB = ctx.ground?.work?.get(B.id);
     const turnB = ownB?.handling ? HANDLING.variable : 1;
-    const deskA = ownA?.handling ? HANDLING.variable : 1;
+    // Ground staff's real pay (homeCosts.ts) only for the player's airlines, whose sums always bring the climate context.
+    const wagesB = wageFactor(world, B.country) * (ctx.climate ? homeCosts(B.country).ground : 1);
+    const deskA = (ownA?.handling ? HANDLING.variable : 1) * (ctx.climate ? homeCosts(A.country).ground : 1);
     let landingB: number;
     let paxA: number;
     if (hc) {
@@ -2124,11 +2135,11 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       const cB = airportCharges(world, B, long, airportFactor(world, B), (x) => airportFactor(world, x), hc);
       landingB = cB.perTonne * mtowT * n * night * (1 - offB) * lv.costs;
       paxA = cA.pax * result.pax * (1 - offA) * lv.costs;
-      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * localFactorAt(B, hc) * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc) * deskA) * lv.costs * (1 - 0.5 * offB);
+      costs.handling += ((250 + 7 * f.seats) * wagesB * n * localFactorAt(B, hc) * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc) * deskA) * lv.costs * (1 - 0.5 * offB);
     } else {
       landingB = 6 * mtowT * n * airportFactor(world, B) * night * (1 - offB) * lv.costs;
       paxA = 13 * result.pax * airportFactor(world, A) * (1 - offA) * lv.costs;
-      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * deskA) * lv.costs * (1 - 0.5 * offB);
+      costs.handling += ((250 + 7 * f.seats) * wagesB * n * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * deskA) * lv.costs * (1 - 0.5 * offB);
     }
     // Fewer bags lost on the way between two flights (counted where the passengers arrive to change).
     if (ownB?.bags) costs.handling -= ownB.bags * result.transferPax * lv.costs;

@@ -5,6 +5,7 @@
 // (shortages and surpluses over the years); pilots without the rating for the family need a type rating, first
 // officers can be upgraded to captain, pilots retrained to another family. Pay above the market hires faster and keeps
 // people; below it they leave. The HR department can plan all this automatically.
+import { homeCosts } from '../data/homeCosts';
 import { distanceKm } from './geo';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
@@ -390,6 +391,9 @@ export function crewCancelsPair(state: GameState, world: EngineWorld, route: Rou
 const familyIsLong = (state: GameState, airlineId: string, family: string): boolean =>
   Object.values(state.aircraft).some((a) => a.airlineId === airlineId && ratingFamily(a.typeId) === family && getAircraftType(a.typeId).category === 'widebody');
 
+/** Pay level of a country's pilots or cabin crew: its wage level, corrected where the real pay is known (2026-12-30). */
+const crewWages = (world: EngineWorld, country: string, group: 'pilots' | 'cabin'): number => wageFactor(world, country) * homeCosts(country)[group];
+
 /** Yearly pay of one crew member (USD of 2025, before the base country's wage level and the base's pay level). */
 function yearlyPayUsd(role: CrewRole, long: boolean): number {
   const pilot = long ? PILOT_COST_USD.long : PILOT_COST_USD.short;
@@ -415,19 +419,20 @@ export function crewCostPerBlockHourUsd(world: EngineWorld, airline: Airline, ty
   const reserve = 1 + reserveOf(airline);
   const care = careOf(airline, null, blockMin > 330);
   const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
-  const wages = wageFactor(world, country);
+  const wages = crewWages(world, country, 'pilots');
+  const cabinWages = crewWages(world, country, 'cabin');
   const pilotYear = captains * yearlyPayUsd('captain', long) + (p - captains) * yearlyPayUsd('firstOfficer', long);
   const pilots = ((pilotYear * groupPay(world, airline, station, 'pilots')) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * reserve;
   const cabinCrew = ((cabinCrewPerFlight(type, seats, cabin, care) * yearlyPayUsd('cabin', false) * groupPay(world, airline, station, 'cabin')) / (CABIN_HOURS_YEAR * cabinHours)) * reserve;
   // Training of new pilots (paid weeks and the rating) and cabin crew, per block hour over three years of flying.
   const pilotTraining = hiring ? ((p * reserve) / ((long ? PILOT_HOURS_YEAR.long : PILOT_HOURS_YEAR.short) * hours)) * (((pilotYear / p) * (HIRE_WEEKS + TYPE_RATING_WEEKS)) / 52 + TYPE_RATING_USD) / TRAINING_YEARS : 0;
   const cabinTraining = hiring ? ((cabinCrewPerFlight(type, seats, cabin, care) * reserve) / (CABIN_HOURS_YEAR * cabinHours)) * ((yearlyPayUsd('cabin', false) * CABIN_TRAINING_WEEKS) / 52 + CABIN_TRAINING_USD) / TRAINING_YEARS : 0;
-  return (pilots + cabinCrew + pilotTraining + cabinTraining) * wages;
+  return (pilots + pilotTraining) * wages + (cabinCrew + cabinTraining) * cabinWages;
 }
 
 /** What a cabin crew member's year costs at the hub, and an hour of their flying with the reserve (USD, 2025 level). */
 export function cabinYearUsd(world: EngineWorld, airline: Airline): number {
-  return yearlyPayUsd('cabin', false) * groupPay(world, airline, airline.hubId, 'cabin') * wageFactor(world, world.airportById.get(airline.hubId)?.country ?? 'AT');
+  return yearlyPayUsd('cabin', false) * groupPay(world, airline, airline.hubId, 'cabin') * crewWages(world, world.airportById.get(airline.hubId)?.country ?? 'AT', 'cabin');
 }
 export const cabinHourUsd = (world: EngineWorld, airline: Airline): number => (cabinYearUsd(world, airline) * (1 + reserveOf(airline))) / (CABIN_HOURS_YEAR * crewHoursFactor(airline) * rosterHours(world, airline, airline.hubId, 'cabin'));
 /** Cabin crew the timetable needs at all stations, with or without the extra ones for the service. */
@@ -448,7 +453,7 @@ export function groupPayYearUsd(state: GameState, world: EngineWorld, airline: A
       }
     yearly += own * groupPay(world, airline, station, group);
   }
-  return yearly * wageFactor(world, country);
+  return yearly * crewWages(world, country, group);
 }
 
 /** Salaries of all crews per day (USD; × the cost level of the year by the caller), incl. those still in training. */
@@ -459,8 +464,8 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
   const crisis = crisisCrewSaving(state, world, airline);
   for (const [station, s] of Object.entries(airline.crew?.stations ?? {})) {
     const country = world.airportById.get(station)?.country ?? world.airportById.get(airline.hubId)?.country ?? 'AT';
-    const pilotPay = groupPay(world, airline, station, 'pilots');
-    const cabinPay = groupPay(world, airline, station, 'cabin');
+    const pilotPay = groupPay(world, airline, station, 'pilots') * crewWages(world, country, 'pilots');
+    const cabinPay = groupPay(world, airline, station, 'cabin') * crewWages(world, country, 'cabin');
     let yearly = s.cabin * yearlyPayUsd('cabin', false) * cabinPay;
     for (const [family, p] of Object.entries(s.pilots)) {
       const long = familyIsLong(state, airline.id, family);
@@ -476,7 +481,7 @@ export function crewPayPerDayUsd(state: GameState, world: EngineWorld, airline: 
       }
     }
     // Crews on seasonal contracts aren't paid while the timetable doesn't need them (winter, 2026-12-12).
-    total += (yearly * wageFactor(world, country) * (1 - Math.max(seasonal.get(station) ?? 0, crisis.get(station) ?? 0))) / 365;
+    total += (yearly * (1 - Math.max(seasonal.get(station) ?? 0, crisis.get(station) ?? 0))) / 365;
   }
   // Hotel nights of crews away from base: night stops and slip crews (crew duty limits, 2026-12-12).
   if (airline.crew) {
@@ -711,7 +716,7 @@ export function releaseCrew(state: GameState, world: EngineWorld, airlineId: str
   }
   const long = family ? familyIsLong(state, airlineId, family) : false;
   const pay = groupPay(world, airline, station, role === 'cabin' ? 'cabin' : 'pilots');
-  trainingCost(state, airline, ((count * yearlyPayUsd(role, long) * wageFactor(world, country) * pay) / 12) * SEVERANCE_MONTHS);
+  trainingCost(state, airline, ((count * yearlyPayUsd(role, long) * crewWages(world, country, role === 'cabin' ? 'cabin' : 'pilots') * pay) / 12) * SEVERANCE_MONTHS);
   // Job cuts sour the union's mood (2026-12-19), the more the bigger the share of its members.
   const group = role === 'cabin' ? 'cabin' : 'pilots';
   const g = airline.labour?.[agreementKey(country, group)];
@@ -765,7 +770,7 @@ export function crewSurplus(state: GameState, world: EngineWorld, airlineId: str
       if (count < Math.max(2, 0.05 * have)) return;
       const n = Math.min(count, have);
       const long = family ? familyIsLong(state, airlineId, family) : false;
-      const payYearUsd = n * yearlyPayUsd(role, long) * wageFactor(world, country) * groupPay(world, airline, station, role === 'cabin' ? 'cabin' : 'pilots') * priceLevelAt(state.time);
+      const payYearUsd = n * yearlyPayUsd(role, long) * crewWages(world, country, role === 'cabin' ? 'cabin' : 'pilots') * groupPay(world, airline, station, role === 'cabin' ? 'cabin' : 'pilots') * priceLevelAt(state.time);
       out.push({ station, family, role, count: n, payYearUsd, severanceUsd: (payYearUsd / 12) * SEVERANCE_MONTHS });
     };
     const needCabin = Math.max(now.get(station)?.cabin ?? 0, later.get(station)?.cabin ?? 0);
