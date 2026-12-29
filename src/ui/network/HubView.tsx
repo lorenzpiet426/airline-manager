@@ -1,124 +1,314 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CONTACT_GATE_USD_YEAR,
-  freeGates,
-  gatesAt,
-  gatesOf,
-  hubGatesCached,
-  REMOTE_STAND_USD_YEAR,
-} from '../../engine/hub';
+import { getAircraftType } from '../../data/aircraft';
+import { HANGARS } from '../../data/maintenance';
+import { apronOf, onGround, WEEK_MIN, type Stand } from '../../engine/apron';
+import { stationOf } from '../../engine/bases';
+import type { CommandError } from '../../engine/commands';
 import { priceLevelAt } from '../../engine/era';
+import { CONTACT_GATE_USD_YEAR, freeGates, gatesAt, gatesOf, hubGatesCached, loungeCrowding, REMOTE_STAND_USD_YEAR } from '../../engine/hub';
+import { liveryOf } from '../../engine/livery';
 import { convert, money } from '../../engine/money';
 import type { Airline, GameState } from '../../engine/state';
+import { toDate, weekdayOf } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { sendCommand } from '../../game/store';
-import { formatMoney } from '../../i18n/format';
+import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { HOUR_PROFILE } from '../../data/slots';
+import { unit } from '../../engine/hash';
+import { topPaint } from '../airport/AircraftTop';
+import { terminalPlan } from '../airport/plan';
+import { samePick, TerminalMap, type Picked, type Standing, type Visitor } from '../airport/TerminalMap';
 import { Panel } from '../components/Panel';
+import { Segmented } from '../components/Segmented';
 import { weekdayNames } from '../game/timetableText';
-import type { CommandError } from '../../engine/commands';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor } from '../navigation';
 
+const DAY = 1440;
+const STEP = 5;
+const hhmm = (minute: number) => {
+  const m = ((Math.round(minute) % DAY) + DAY) % DAY;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+};
 const W = 720;
-const H = 140;
+const H = 70;
 
-/** Your hub on the ground (Phase 7.3): gates rented and needed over the day, and your lounge. */
+/** One of your airports (2026-12-29): the terminal from above with your aircraft, over the day; gates to rent or give back. */
 export function HubView({ game, world, airline, airportId }: { game: GameState; world: EngineWorld; airline: Airline; airportId: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  const hub = world.airportById.get(airportId);
+  const wideScreen = useMediaQuery('(min-width: 900px)');
+  const airport = world.airportById.get(airportId);
+  const code = (id: string) => world.airportById.get(id)?.iata ?? id;
   const gates = gatesOf(airline, airportId) ?? { contact: 0, remote: 0 };
-  const [contact, setContact] = useState(gates.contact);
-  const [remote, setRemote] = useState(gates.remote);
-  // After renting (or a timetable change renting stands) the fields show the new numbers.
-  useEffect(() => {
-    setContact(gates.contact);
-    setRemote(gates.remote);
-  }, [gates.contact, gates.remote]);
+  const free = freeGates(game, world, airline.id, airportId);
+  const total = airport ? gatesAt(airport) : { contact: 0, remote: 0 };
+  const load = hubGatesCached(game, world, airline.id, airportId);
+  const apron = useMemo(() => apronOf(game, world, airline.id, airportId), [game, world, airline.id, airportId]);
+  const [day, setDay] = useState(() => (load.peak ? Math.floor(load.peakAt / DAY) : weekdayOf(game.time)));
+  const [minute, setMinute] = useState(() => (load.peak ? load.peakAt % DAY : 12 * 60));
+  const [playing, setPlaying] = useState(false);
+  const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<CommandError | null>(null);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => setMinute((m) => (m + 10) % DAY), 90);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  const own = Object.values(game.hangars).filter((h) => h.airlineId === airline.id && h.airportId === airportId);
+  const lounge = airline.lounges?.find((l) => l.airportId === airportId);
+  const plan = terminalPlan({
+    width: wideScreen ? 900 : 400,
+    contact: { mine: gates.contact, wide: apron.contact.wide, free: free.contact, other: Math.max(0, total.contact - gates.contact - free.contact) },
+    remote: { mine: apron.remote.count, wide: apron.remote.wide, free: free.remote },
+    parked: apron.parked,
+    hangars: own.map((h) => ({ size: h.size, bays: HANGARS[h.size].bays })),
+    loungeSeats: lounge?.seats ?? 0,
+  });
+
+  const at = day * DAY + minute;
+  const ground = onGround(apron, at);
+  /** The next take-off and last landing of an aircraft here, seen from this minute. */
+  const flights = useMemo(() => {
+    const of = new Map<string, { at: number; pairId: string; out: boolean }[]>();
+    for (const s of apron.stands)
+      for (const k of s.keys) {
+        const out = k.endsWith(':0');
+        (of.get(s.aircraftId) ?? of.set(s.aircraftId, []).get(s.aircraftId)!).push({ at: (out ? s.to : s.from) % WEEK_MIN, pairId: k.slice(0, -2), out });
+      }
+    return of;
+  }, [apron]);
+  const around = (aircraftId: string, out: boolean) => {
+    const wait = (x: number) => (((out ? x - at : at - x) % WEEK_MIN) + WEEK_MIN) % WEEK_MIN;
+    const f = (flights.get(aircraftId) ?? []).filter((x) => x.out === out).sort((a, b) => wait(a.at) - wait(b.at))[0];
+    const pair = f && game.flights[f.pairId];
+    const route = pair && game.routes[pair.routeId];
+    return route ? { at: f.at, dest: code(route.destinationId), no: `${airline.iata} ${pair.flightNumber + (out ? 0 : 1)}` } : null;
+  };
+  const standing = new Map<string, Standing>();
+  for (const s of ground) {
+    const a = game.aircraft[s.aircraftId];
+    if (!a) continue;
+    // (Now and then two visits share a number for some minutes: the second one is drawn on a gate that is empty then.)
+    let no = s.no;
+    if (standing.has(`${s.place}|${no}`)) no = plan.spots.find((x) => x.place === s.place && x.owner === 'mine' && !ground.some((g) => g.place === s.place && g.no === x.no) && !standing.has(`${s.place}|${x.no}`))?.no ?? no;
+    standing.set(`${s.place}|${no}`, { stand: s, typeId: a.typeId, paint: topPaint(liveryOf(airline, a)), ...(s.place === 'contact' || s.place === 'remote' ? { next: around(a.id, true)?.dest ?? '' } : {}) });
+  }
+  // The airlines that really fly here, at their own gates: who stands where and when is made up from their flights a week.
+  const residents = useMemo(() => {
+    const weekly = new Map<string, number>();
+    for (const r of world.realAirlines?.routesAt(airportId) ?? []) if (r.airline !== airline.realId) weekly.set(r.airline, (weekly.get(r.airline) ?? 0) + ((r.weeklyAB ?? 5) + (r.weeklyBA ?? 5)) / 2);
+    return [...weekly].filter(([id]) => game.ai.airlines[id]?.status !== 'player' && game.ai.airlines[id]?.status !== 'bankrupt').sort((a, b) => b[1] - a[1]).slice(0, 20);
+  }, [world, airportId, airline.realId, game.ai]);
+  const others = new Map<number, Visitor>();
+  const flightsHere = residents.reduce((n, [, w]) => n + w, 0);
+  for (const s of plan.spots) {
+    if (s.owner !== 'other' || !flightsHere) continue;
+    // Each gate changes its aircraft about every 80 minutes.
+    const shift = unit(`gate|${airportId}|${s.no}`) * 80;
+    const turn = Math.floor((at + shift) / 80);
+    if (unit(`busy|${airportId}|${s.no}|${turn}`) > HOUR_PROFILE[Math.floor(minute / 60)]! * 0.8) continue;
+    let left = unit(`who|${airportId}|${s.no}|${turn}`) * flightsHere;
+    const id = (residents.find(([, w]) => (left -= w) < 0) ?? residents[0]!)[0];
+    const who = world.realAirlines!.byId.get(id);
+    if (who) others.set(s.no, { name: who.name, typeId: 'A320', paint: { body: '#e3e7ed', tail: who.colors.primary, engine: '#9aa5b5' } });
+  }
+  const count = (place: Stand['place']) => ground.filter((s) => s.place === place).length;
+
   const level = priceLevelAt(game.time);
   const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
-
-  const data = useMemo(() => {
-    const g = hubGatesCached(game, world, airline.id, airportId);
-    // The most aircraft at the gates in each hour of the day (any day of the week).
-    const perHour = new Array<number>(24).fill(0);
-    g.load.forEach((n, i) => {
-      const h = Math.floor((i * 5) / 60) % 24;
-      perHour[h] = Math.max(perHour[h]!, n);
-    });
-    const kinds = [...g.gateOf.values()];
-    return { peak: g.peak, peakAt: g.peakAt, perHour, contactShare: kinds.length ? kinds.filter((k) => k === 'contact').length / kinds.length : 0, short: g.short };
-  }, [game, world, airline.id, airportId]);
-  const free = freeGates(game, world, airline.id, airportId);
-  const total = hub ? gatesAt(hub) : { contact: 0, remote: 0 };
-  const max = Math.max(1, data.peak, gates.contact + gates.remote);
-  const bar = W / 24;
-  const run = async (command: Parameters<typeof sendCommand>[0]) => {
-    const r = await sendCommand(command);
-    setError(r.ok ? null : r.error);
-  };
   const days = weekdayNames(language);
+  const rent = async (contact: number, remote: number) => {
+    const r = await sendCommand({ type: 'RentGates', airlineId: airline.id, payload: { contact, remote, airportId } });
+    setError(r.ok ? null : r.error);
+    if (r.ok) setPicked(null);
+  };
+  const pick = (p: Picked) => {
+    setError(null);
+    setPlaying(false);
+    setPicked(samePick(picked, p) ? null : p);
+  };
+  // Landings and take-offs of the week, and how many of them at the building.
+  const movements = (places: Stand['place'][]) => apron.stands.reduce((n, s) => n + (places.includes(s.place) ? s.keys.length : 0), 0);
+  const all = movements(['contact', 'remote']);
+  const contactShare = all ? movements(['contact']) / all : null;
+  const based = Object.values(game.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active' && stationOf(airline, a) === airportId).length;
+  const departures = all / 2;
+  const cells = DAY / STEP;
+  const today = load.load.slice(day * cells, (day + 1) * cells);
+  const max = Math.max(1, gates.contact, ...load.load);
 
   return (
     <>
-      <Panel title={t('hub.gatesTitle', { hub: hub?.iata ?? airportId })} code="GATE">
-        <p className="muted small">{t('hub.gatesIntro')}</p>
-        <dl className="facts facts--compact">
-          <dt>{t('hub.rented')}</dt>
-          <dd className="mono">{t('hub.rentedValue', { contact: gates.contact, remote: gates.remote })}</dd>
-          <dt>{t('hub.peak')}</dt>
-          <dd className="mono">
-            {t('hub.peakValue', { count: data.peak, time: `${days[Math.floor(data.peakAt / 1440)]} ${String(Math.floor((data.peakAt % 1440) / 60)).padStart(2, '0')}:${String(data.peakAt % 60).padStart(2, '0')}` })}
-          </dd>
-          <dt>{t('hub.contactShare')}</dt>
-          <dd className="mono">{`${Math.round(data.contactShare * 100)} %`}</dd>
-          <dt>{t('hub.airportGates')}</dt>
-          <dd className="mono">{t('hub.airportGatesValue', { contact: total.contact, remote: total.remote, freeContact: free.contact, freeRemote: free.remote })}</dd>
-          <dt>{t('hub.rent')}</dt>
-          <dd className="mono">{t('hub.rentValue', { contact: book(CONTACT_GATE_USD_YEAR * level), remote: book(REMOTE_STAND_USD_YEAR * level) })}</dd>
-        </dl>
-        <figure className="waves">
-          <svg viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={t('hub.chartLabel')} className="waves__chart">
-            {data.perHour.map((n, h) => (
-              <rect key={h} x={h * bar + 2} width={bar - 4} y={H - (n / max) * (H - 4)} height={(n / max) * (H - 4)} rx={2} className={n > gates.contact ? 'hub__over' : 'waves__dep'}>
-                <title>{`${String(h).padStart(2, '0')}:00 · ${n}`}</title>
-              </rect>
-            ))}
+      <div className="station__facts">
+        {[
+          [t('station.based'), formatNumber(language, based)],
+          [t('station.departures'), formatNumber(language, Math.round(departures))],
+          [t('station.gatesUsed'), `${load.peak} / ${gates.contact + gates.remote}`],
+          [t('station.atBuilding'), contactShare === null ? '—' : `${Math.round(contactShare * 100)} %`],
+          [t('station.rentYear'), book((gates.contact * CONTACT_GATE_USD_YEAR + gates.remote * REMOTE_STAND_USD_YEAR) * level)],
+        ].map(([label, value]) => (
+          <div key={label} className="station__fact">
+            <span className="small muted">{label}</span>
+            <strong className="mono">{value}</strong>
+          </div>
+        ))}
+      </div>
+      <Panel title={t('station.title', { city: airport?.city || airportId })} code={code(airportId)} className="panel--wide">
+        <div className="toolbar-row">
+          <Segmented label={t('station.day')} value={String(day)} options={days.map((d, i) => ({ value: String(i), label: d }))} onChange={(d) => setDay(Number(d))} />
+        </div>
+        <div className="station__time">
+          <button type="button" className="button button--small" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+            {playing ? t('station.stop') : t('station.play')}
+          </button>
+          <strong className="mono station__clock">{hhmm(minute)}</strong>
+          <span className="small muted">{t('station.now', { gates: count('contact'), remote: count('remote'), parked: count('parked') + count('hangar') })}</span>
+        </div>
+        <div className="station__slider">
+          <svg viewBox={`0 0 ${W} ${H + 14}`} className="waves__chart" role="img" aria-label={t('hub.chartLabel')}>
+            {today.map((n, i) => n > 0 && <rect key={i} x={(i * W) / cells} width={W / cells + 0.4} y={H - (n / max) * (H - 4)} height={(n / max) * (H - 4)} className={n > gates.contact ? 'hub__over' : 'waves__dep'} />)}
             <line x1={0} x2={W} y1={H - (gates.contact / max) * (H - 4)} y2={H - (gates.contact / max) * (H - 4)} className="hub__line" />
+            <line x1={(minute / DAY) * W} x2={(minute / DAY) * W} y1={0} y2={H} className="station__hand" />
             {[0, 6, 12, 18].map((h) => (
-              <text key={h} x={h * bar + 2} y={H + 14} className="waves__tick">
+              <text key={h} x={(h / 24) * W + 2} y={H + 12} className="waves__tick">
                 {`${String(h).padStart(2, '0')}:00`}
               </text>
             ))}
           </svg>
-          <figcaption className="small muted">{t('hub.chartNote')}</figcaption>
-        </figure>
-        <div className="field-row">
-          <label className="field">
-            <span className="field__label">{t('hub.contactGates')}</span>
-            <input className="input mono" type="number" min={0} max={gates.contact + free.contact} value={contact} onChange={(e) => setContact(Math.max(0, Math.round(Number(e.target.value))))} />
-          </label>
-          <label className="field">
-            <span className="field__label">{t('hub.remoteStands')}</span>
-            <input className="input mono" type="number" min={0} max={gates.remote + free.remote} value={remote} onChange={(e) => setRemote(Math.max(0, Math.round(Number(e.target.value))))} />
-          </label>
+          <input type="range" min={0} max={DAY - STEP} step={STEP} value={minute} aria-label={t('station.time')} aria-valuetext={hhmm(minute)} onChange={(e) => { setPlaying(false); setMinute(Number(e.target.value)); }} />
         </div>
-        <button
-          type="button"
-          className="button button--primary"
-          disabled={contact === gates.contact && remote === gates.remote}
-          onClick={() => void run({ type: 'RentGates', airlineId: airline.id, payload: { contact, remote, airportId } })}
-        >
-          {t('hub.applyGates')}
-        </button>
-        {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
+        <p className="small muted">{t('station.chartNote')}</p>
+        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} label={t('station.title', { city: airport?.city || airportId })} />
+        <p className="small muted">{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</p>
+        {picked && (
+          <div className="station__picked" aria-live="polite">
+            {pickedInfo()}
+            {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
+          </div>
+        )}
+        <details className="station__more">
+          <summary>{t('station.several')}</summary>
+          <GateForm key={`${gates.contact}|${gates.remote}`} gates={gates} free={free} onRent={rent} />
+          <p className="small muted">{t('hub.rentValue', { contact: book(CONTACT_GATE_USD_YEAR * level), remote: book(REMOTE_STAND_USD_YEAR * level) })}</p>
+          <p className="small muted">{t('hub.gatesIntro')}</p>
+          {!picked && error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
+        </details>
       </Panel>
+    </>
+  );
 
-      <p className="small muted">
-        {t('hub.loungeMoved')} <a href={hrefFor('product', { tab: 'lounges' })}>{t('nav.product')} →</a>
-      </p>
+  /** What was tapped in the drawing, and what you can do with it. */
+  function pickedInfo() {
+    if (!picked) return null;
+    if (picked.kind === 'lounge') {
+      const crowd = lounge && lounge.readyAt <= game.time ? loungeCrowding(game, airline.id, lounge) : null;
+      return (
+        <>
+          <strong>{t('hub.lounge')}</strong>
+          <p className="small">
+            {lounge && t('hub.loungeValue', { seats: lounge.seats, quality: t(`lounge.quality.${lounge.quality}`) })}
+            {lounge && lounge.readyAt > game.time ? ` · ${t('lounge.closedUntil', { date: formatGameDate(language, toDate(lounge.readyAt), false) })}` : ''}
+            {crowd ? ` · ${t('hub.visitors')}: ${t('hub.visitorsValue', { peak: formatNumber(language, Math.round(crowd.peak)), load: Math.round(crowd.load * 100) })}` : ''}
+          </p>
+          <a className="button button--small" href={hrefFor('product', { tab: 'lounges' })}>
+            {t('station.toLounge')}
+          </a>
+        </>
+      );
+    }
+    if (picked.kind === 'hangar') {
+      const h = own[picked.index];
+      const inside = ground.filter((s) => s.place === 'hangar').map((s) => game.aircraft[s.aircraftId]?.registration);
+      return (
+        <>
+          <strong>{t('station.hangar')}</strong>
+          <p className="small">
+            {h && t(h.readyAt <= game.time ? 'maint.hangarReady' : 'maint.hangarBuilding', { size: t(`maint.size.${h.size}`), airport: code(h.airportId), date: formatGameDate(language, toDate(h.readyAt), false) })}
+            {inside.length ? ` · ${t('station.inside', { list: inside.join(', ') })}` : ''}
+          </p>
+          <a className="button button--small" href={hrefFor('maintenance')}>
+            {t('nav.maintenance')}
+          </a>
+        </>
+      );
+    }
+    const { place, no } = picked;
+    if (place === 'contact' && plan.spots.some((s) => s.place === place && s.no === no && s.owner === 'other'))
+      return (
+        <>
+          <strong>{`${t('station.place.contact')} ${no + 1}`}</strong>
+          <p className="small">{others.get(no) ? t('station.otherGate', { airline: others.get(no)!.name }) : t('station.otherEmpty')}</p>
+        </>
+      );
+    const mine = place === 'contact' ? no < gates.contact : place === 'remote' ? no < gates.remote : true;
+    const name = place === 'parked' ? t('station.place.parked') : `${t(`station.place.${place}`)} ${place === 'remote' ? 'R' : ''}${no + 1}`;
+    if (!mine)
+      return (
+        <>
+          <strong>{name}</strong>
+          <p className="small">{t(place === 'contact' ? 'station.freeGate' : 'station.freeStand', { rent: book((place === 'contact' ? CONTACT_GATE_USD_YEAR : REMOTE_STAND_USD_YEAR) * level) })}</p>
+          <button type="button" className="button button--small button--primary" onClick={() => void rent(gates.contact + (place === 'contact' ? 1 : 0), gates.remote + (place === 'remote' ? 1 : 0))}>
+            {t(place === 'contact' ? 'station.rentGate' : 'station.rentStand')}
+          </button>
+        </>
+      );
+    const here = standing.get(`${place}|${no}`);
+    const aircraft = here && game.aircraft[here.stand.aircraftId];
+    const came = aircraft ? around(aircraft.id, false) : null;
+    const goes = aircraft ? around(aircraft.id, true) : null;
+    const uses = apron.stands.filter((s) => s.place === place && s.no === no);
+    const hours = uses.reduce((n, s) => n + s.to - s.from, 0) / 60 / 7;
+    const flightDay = (minuteOfWeek: number) => (Math.floor(minuteOfWeek / DAY) === day ? '' : `${days[Math.floor(minuteOfWeek / DAY) % 7]} `);
+    return (
+      <>
+        <strong>{name}</strong>
+        {aircraft && (
+          <p className="small">
+            <a className="mono" href={hrefFor('plane', { id: aircraft.id })}>
+              {aircraft.registration}
+            </a>{' '}
+            · {getAircraftType(aircraft.typeId).name}
+            {came && ` · ${t('station.came', { from: came.dest, no: came.no, time: `${flightDay(came.at)}${hhmm(came.at)}` })}`}
+            {goes ? ` · ${t('station.goes', { to: goes.dest, no: goes.no, time: `${flightDay(goes.at)}${hhmm(goes.at)}` })}` : ` · ${t('station.noFlights')}`}
+          </p>
+        )}
+        {place !== 'parked' && (
+          <>
+            <p className="small muted">{uses.length ? t('station.used', { visits: uses.length, hours: formatNumber(language, hours, 1) }) : t('station.unused')}</p>
+            <button type="button" className="button button--small" onClick={() => void rent(gates.contact - (place === 'contact' ? 1 : 0), gates.remote - (place === 'remote' ? 1 : 0))}>
+              {t(place === 'contact' ? 'station.giveGate' : 'station.giveStand')}
+            </button>
+          </>
+        )}
+      </>
+    );
+  }
+}
+
+/** Several gates at once, as numbers. */
+function GateForm({ gates, free, onRent }: { gates: { contact: number; remote: number }; free: { contact: number; remote: number }; onRent: (contact: number, remote: number) => void }) {
+  const { t } = useTranslation();
+  const [contact, setContact] = useState(gates.contact);
+  const [remote, setRemote] = useState(gates.remote);
+  return (
+    <>
+      <div className="field-row">
+        <label className="field">
+          <span className="field__label">{t('hub.contactGates')}</span>
+          <input className="input mono" type="number" min={0} max={gates.contact + free.contact} value={contact} onChange={(e) => setContact(Math.max(0, Math.round(Number(e.target.value))))} />
+        </label>
+        <label className="field">
+          <span className="field__label">{t('hub.remoteStands')}</span>
+          <input className="input mono" type="number" min={0} max={gates.remote + free.remote} value={remote} onChange={(e) => setRemote(Math.max(0, Math.round(Number(e.target.value))))} />
+        </label>
+      </div>
+      <button type="button" className="button button--primary" disabled={contact === gates.contact && remote === gates.remote} onClick={() => onRent(contact, remote)}>
+        {t('hub.applyGates')}
+      </button>
     </>
   );
 }

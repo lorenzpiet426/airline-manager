@@ -4325,7 +4325,7 @@
     "requested": "Asked for (decided on {{date}})"
   },
   "hub": {
-    "tab": "Hub",
+    "tab": "Airport",
     "gatesTitle": "Gates at {{hub}}",
     "gatesIntro": "Every aircraft on the ground at your hub needs a gate: from landing until 30 minutes later and from 60 minutes before take-off (longer stays are towed to parking in between). Flights take your contact gates (jet bridge) in order of time; the others stand remote: a bus ride, a worse passenger rating and 10 more minutes to change planes. New flights rent the remote stands they need automatically.",
     "rented": "Rented",
@@ -5424,8 +5424,8 @@
           "check": "before flying to busy airports like Heathrow. Slots you don't use 80 % of the time are lost."
         },
         "hub": {
-          "title": "Gates and lounges",
-          "what": "Your gates at the hub, remote stands and lounges.",
+          "title": "Your airports",
+          "what": "Your part of the airport from above: gates, stands, lounge and hangars, with your aircraft over the day.",
           "check": "when the hub grows: passengers bussed to remote stands rate you lower."
         },
         "bases": {
@@ -6282,8 +6282,8 @@
         "next": "Raise fares or cut cheap seats on full routes; lower them where flights leave half empty."
       },
       "hub": {
-        "what": "Your stations: [[transfer|connecting passengers]] at the hub, gates, and crew [[base|bases]] away from the hub. Lounges are on the Product screen.",
-        "read": "Connections: arrivals above, departures below, per hour; good [[wave|waves]] show arrivals just before departures. Gates and lounges: aircraft on the ground against your gates. Bases: each station with its aircraft and routes.",
+        "what": "Your stations: the airport from above with your gates and aircraft, [[transfer|connecting passengers]], and crew [[base|bases]] away from the hub. Lounges are planned on the Product screen.",
+        "read": "Airport: move the slider to see which aircraft stands where; amber in the chart means more aircraft than contact gates. Connections: arrivals above, departures below, per hour; good [[wave|waves]] show arrivals just before departures. Bases: each station with its aircraft and routes.",
         "good": "Arrivals and departures in waves, most aircraft at contact gates, a lounge where many business travellers fly.",
         "next": "Retime flights to fit the waves; rent gates or build a lounge as the hub grows; open a base for routes that don't start at the hub."
       },
@@ -7342,7 +7342,7 @@
       "messages": "Messages",
       "today": "Today's departures and weather",
       "losing": "Routes losing money",
-      "gates": "Gates",
+      "gates": "Your airport from above (gates)",
       "idle": "Idle aircraft",
       "lease": "Lease an aircraft",
       "buy": "Buy used aircraft",
@@ -9616,5 +9616,49 @@
     },
     "summer": "summer",
     "winter": "winter"
+  },
+  "station": {
+    "title": "{{city}} from above",
+    "day": "Day",
+    "time": "Time of day",
+    "play": "Play the day",
+    "stop": "Stop",
+    "now": "{{gates}} at the building, {{remote}} on remote stands, {{parked}} parked",
+    "chartNote": "A normal week, local time. Blue: aircraft at your gates; amber: more than you have contact gates (dashed line), so the others stand remote.",
+    "tapNote": "Tap a gate, an aircraft, the lounge or a hangar. Dashed gates with a plus are free to rent ({{free}} at the building, {{freeRemote}} remote stands); the pale ones belong to other airlines.",
+    "several": "Rent or give back several gates",
+    "based": "Aircraft based here",
+    "departures": "Departures a week",
+    "gatesUsed": "Gates used at the peak",
+    "atBuilding": "Flights at the building",
+    "rentYear": "Rent a year",
+    "zone": {
+      "remote": "Remote stands (passengers go by bus)",
+      "parked": "Parking",
+      "hangar": "Hangars"
+    },
+    "place": {
+      "contact": "Gate",
+      "remote": "Stand",
+      "parked": "Parked"
+    },
+    "hangar": "Your hangar",
+    "inside": "inside now: {{list}}",
+    "loungeShort": "Lounge",
+    "toLounge": "Plan the lounge",
+    "freeGate": "Free. Passengers walk straight to the aircraft and rate you better, connections take 10 minutes less. Rent: {{rent}} a year.",
+    "freeStand": "Free. Passengers go by bus. Rent: {{rent}} a year.",
+    "rentGate": "Rent another gate",
+    "rentStand": "Rent another stand",
+    "giveGate": "Give one gate back",
+    "giveStand": "Give one stand back",
+    "came": "came from {{from}} ({{no}}) {{time}}",
+    "goes": "leaves for {{to}} ({{no}}) {{time}}",
+    "noFlights": "no flights planned",
+    "used": "{{visits}} visits a week, {{hours}} hours a day.",
+    "unused": "Not used in a normal week.",
+    "terminal": "Terminal",
+    "otherGate": "Another airline uses this gate, now {{airline}} (who stands here is made up from the real airlines at this airport).",
+    "otherEmpty": "Another airline uses this gate, it is empty now."
   }
 }

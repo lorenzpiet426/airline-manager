@@ -3,7 +3,7 @@
 // trips that collide on one aircraft.
 import { getAircraftType } from '../../data/aircraft';
 import { minTurn } from '../../engine/businessModel';
-import { busyIntervals, type FlightSpec } from '../../engine/schedule';
+import { busyIntervals, clashesItself, type FlightSpec } from '../../engine/schedule';
 import { periodsOverlap } from '../../engine/seasons';
 import type { GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
@@ -82,11 +82,13 @@ export function collisions(game: GameState, world: EngineWorld, pairs: readonly 
     const turn = minTurn(game, a.airlineId, getAircraftType(a.typeId).category);
     const busy = list.map((p) => busyIntervals(world, a.typeId, game.routes[p.routeId]!, p, turn));
     const hit = (x: readonly [number, number], y: readonly [number, number]) => [-WEEK, 0, WEEK].some((s) => x[0] < y[1] + s && y[0] + s < x[1]);
-    for (let i = 0; i < list.length; i++)
+    for (let i = 0; i < list.length; i++) {
+      if (clashesItself(busy[i]!)) out.add(list[i]!.key);
       for (let j = i + 1; j < list.length; j++) {
         if (!periodsOverlap(game.routes[list[i]!.routeId]?.season, game.routes[list[j]!.routeId]?.season)) continue;
         if (busy[i]!.some((x) => busy[j]!.some((y) => hit(x, y)))) out.add(list[i]!.key).add(list[j]!.key);
       }
+    }
   }
   return out;
 }

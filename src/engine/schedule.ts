@@ -293,6 +293,10 @@ export function busyIntervals(world: EngineWorld, typeId: string, route: Route, 
 const overlaps = (a: [number, number], b: [number, number]) =>
   [-MINUTES_PER_WEEK, 0, MINUTES_PER_WEEK].some((s) => a[0] < b[1] + s && b[0] + s < a[1]);
 
+/** A trip of more than a day can't leave on two days running with one aircraft (2026-12-29: Los Angeles on Sunday and
+ * Monday was accepted, as a flight was only compared with other flights). */
+export const clashesItself = (busy: readonly [number, number][]): boolean => busy.some((a, i) => busy.some((b, j) => j > i && overlaps(a, b)));
+
 /**
  * Checks a route's complete list of flight pairs (Detailed scheduling). Returns the first problem and the index of
  * the pair it concerns. Pairs of other routes are taken as they are.
@@ -352,6 +356,11 @@ export function validateSpecs(
       })
       .concat(contractBusy(state, world, aircraft.id));
     const mineOther = specs.flatMap((s, j) => (j !== i && s.aircraftId === spec.aircraftId ? busy[j]! : []));
+    // (Flights saved like this in older games may stay as they are; the timeline marks them.)
+    const s = specs[i]!;
+    const was = s.id ? state.flights[s.id] : undefined;
+    const kept = was && was.aircraftId === s.aircraftId && was.dep === s.dep && was.days === s.days && was.groundMin === s.groundMin;
+    if (!kept && clashesItself(busy[i]!)) return { error: 'overlap', index: i };
     if (busy[i]!.some((a) => [...others, ...mineOther].some((b) => overlaps(a, b)))) return { error: 'overlap', index: i };
     hours.set(aircraft.id, (hours.get(aircraft.id) ?? aircraftHours(state, aircraft.id, route.id, route.season)) + roundTripHours(type, route.distanceKm) * dayCount(spec.days));
     if (hours.get(aircraft.id)! > WEEKLY_AVAILABLE_HOURS[type.category] + 1e-9) return { error: 'aircraftBusy', index: i };

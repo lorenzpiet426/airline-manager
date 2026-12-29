@@ -77,10 +77,13 @@ export function freeGates(state: GameState, world: EngineWorld, airlineId: strin
 }
 
 /** One gate visit at the hub: [from, to) in minutes of the week (hub local), and the flights it serves. */
-interface Visit {
+export interface Visit {
+  aircraftId: string;
   from: number;
   to: number;
   keys: string[];
+  /** Where it stands (null: no gate was left). */
+  kind?: 'contact' | 'remote' | null;
 }
 
 export interface HubGates {
@@ -93,6 +96,9 @@ export interface HubGates {
   gateOf: Map<string, 'contact' | 'remote'>;
   /** Visits that found no gate at all (more aircraft than gates rented). */
   short: number;
+  visits: Visit[];
+  /** From every landing to the aircraft's next take-off (gate visits and the time parked in between). */
+  stays: { aircraftId: string; from: number; to: number }[];
 }
 
 /** The airline's gate visits at its hub (or a base) in a week, and the contact gates or remote stands they get. */
@@ -114,27 +120,29 @@ export function hubGates(state: GameState, world: EngineWorld, airlineId: string
     }
   }
   const visits: Visit[] = [];
-  for (const list of moves.values()) {
+  const stays: HubGates['stays'] = [];
+  for (const [aircraftId, list] of moves) {
     list.sort((a, b) => a.at - b.at);
     // Each landing is followed by the aircraft's next take-off (around the week).
     list.forEach((m, i) => {
       if (m.landing) {
         const next = list.slice(i + 1).find((x) => !x.landing) ?? list.find((x) => !x.landing);
         if (!next) {
-          visits.push({ from: m.at, to: m.at + AFTER_LANDING, keys: [m.key] });
+          visits.push({ aircraftId, from: m.at, to: m.at + AFTER_LANDING, keys: [m.key] });
           return;
         }
         const ground = (((next.at - m.at) % WEEK) + WEEK) % WEEK;
-        if (ground <= TOW_AFTER_MIN) visits.push({ from: m.at, to: m.at + ground, keys: [m.key, next.key] });
+        stays.push({ aircraftId, from: m.at, to: m.at + ground });
+        if (ground <= TOW_AFTER_MIN) visits.push({ aircraftId, from: m.at, to: m.at + ground, keys: [m.key, next.key] });
         else {
-          visits.push({ from: m.at, to: m.at + AFTER_LANDING, keys: [m.key] });
-          visits.push({ from: m.at + ground - BEFORE_TAKEOFF, to: m.at + ground, keys: [next.key] });
+          visits.push({ aircraftId, from: m.at, to: m.at + AFTER_LANDING, keys: [m.key] });
+          visits.push({ aircraftId, from: m.at + ground - BEFORE_TAKEOFF, to: m.at + ground, keys: [next.key] });
         }
       } else {
         const prev = [...list.slice(0, i)].reverse().find((x) => x.landing) ?? [...list].reverse().find((x) => x.landing);
         // A take-off whose landing is far before it gets its own boarding visit (added from the landing's side when
         // the ground time is long; here only when there is no landing at all, e.g. an aircraft's first flight).
-        if (!prev) visits.push({ from: m.at - BEFORE_TAKEOFF, to: m.at, keys: [m.key] });
+        if (!prev) visits.push({ aircraftId, from: m.at - BEFORE_TAKEOFF, to: m.at, keys: [m.key] });
       }
     });
   }
@@ -159,10 +167,11 @@ export function hubGates(state: GameState, world: EngineWorld, airlineId: string
     const fits = (use: number[], max: number) => cells.every((c) => use[c]! < max);
     const kind = fits(contactUse, rented.contact) ? 'contact' : fits(remoteUse, rented.remote) ? 'remote' : null;
     if (!kind) short++;
+    v.kind = kind;
     for (const c of cells) (kind === 'contact' ? contactUse : remoteUse)[c]!++;
     for (const k of v.keys) gateOf.set(k, kind ?? 'remote');
   }
-  return { peak, peakAt, load, gateOf, short };
+  return { peak, peakAt, load, gateOf, short, visits, stays };
 }
 
 const hubCache = new WeakMap<GameState, Map<string, { key: string; gates: HubGates }>>();

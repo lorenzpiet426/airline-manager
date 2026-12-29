@@ -777,6 +777,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-29 | **66 more slot airports** after IATA's own list (Porto, Faro, Madeira, Spain's and Italy's holiday airports, the Greek islands, Nice, Luton, Manila …; capacity and use estimated); older games keep the flights they already fly there. **Heavy checks stay out of the peak months**: planned 200 days ahead and done before the summer when they fall due in it | Owner: "Fix the two leftovers"; found while playing the start-up from Porto |
 | 2026-12-29 | **Faster game**: only the start screen and the language in use are in the first download, other screens follow in the background; weeks about a quarter shorter with a big airline (same results); save files with rounded ticket sales | Owner chose "Faster game" and "More to do at your airports" (next) |
 | 2026-12-29 | **Own airports** (hub and bases as places you develop): the terminal **drawn from above** with your aircraft at the gates; **everything a real airline can do there** (gate contracts, own pier or a share in a terminal, baggage and connections, own handling, hangars and cargo centre also for others); **airports change by themselves with your say** (real projects on their dates, later ones per game; support, oppose or help pay). Steps: 1 airport page with the drawing, 2 gate contracts and own terminal, 3 baggage, handling, hangar and cargo centre, 4 the airports' own projects | Owner interview |
+| 2026-12-29 | **One aircraft can't start a trip before it is back from the last one** (trips of more than a day on two days running): checked for new flights everywhere; takeovers share such routes between two aircraft; flights saved so in older games may stay | Found while drawing the gates: Austrian's Los Angeles flight left on Sunday and Monday with the same 777 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2136,6 +2137,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-29 — Session 211 (own airports, step 1: the terminal from above) ✅
+- Hub & bases → first tab **Airport** (`HubView.tsx`): the station drawn from above with your aircraft at gates, remote stands, parking and in the hangar; day, slider, "Play the day"; tap a gate to see who stands there, rent one or give one back.
+- `src/engine/apron.ts` (`apronOf`: which aircraft stands where in the normal week; wide-bodies choose first), `hubGates` also returns `visits`/`stays`. `src/ui/airport/`: `plan.ts` (pure layout in metres; **new things at an airport (piers, cargo centre) go in here**), `TerminalMap.tsx`, `AircraftTop.tsx`. Texts `station.*` (**`airport.*` belongs to the map's airport panel**).
+- schedule.ts `clashesItself` (in `validateSpecs`, takeover, timeline); takeover.ts `placeInParts`; fleetPlanning.ts `swapPackage` tries three orders and shortens night stops. `.panel` clips instead of hiding, so parts of it can be sticky.
+- Test `apron.test.ts`. Next: step 2, gate contracts and an own pier or a share in a terminal.
 
 ### 2026-12-29 — Session 210 (faster weeks and start) ✅
 - Austrian on this Mac: a game day 1,134 → 711 ms, "End week" in the built game 5.8 → 4.3 s, start 0.54 → 0.45 s, first code 4.4 → 2.1 MB. The whole game after 36 days was identical (hash per part of the state), except for one fixed bug: connecting passengers were counted with the old seats when the head of product tried a cabin.

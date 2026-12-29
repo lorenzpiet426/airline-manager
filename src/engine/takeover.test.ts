@@ -268,8 +268,10 @@ describe('taking over Austrian Airlines in past years (6.4)', () => {
     const routes = [...o.pkg].map(([routeId, flights]) => ({ routeId, flights }));
     const long = routes.filter((r) => state.routes[r.routeId]!.distanceKm > 5000);
     expect(long.length).toBeGreaterThanOrEqual(3);
+    // (A route with several added days, so that some are left.)
+    const more = (r: (typeof long)[number]) => r.flights.reduce((n, f) => n + dayCount(f.days & ~(f.id ? state.flights[f.id]?.days ?? 0 : 0)), 0);
     // One of the added flights' times is taken by another route meanwhile, and one of the routes is closed.
-    const added = long.flatMap((r) => r.flights.map((f) => ({ r, f, was: f.id ? state.flights[f.id]?.days ?? 0 : 0 }))).find((x) => x.f.days & ~x.was)!;
+    const added = long.filter((r) => more(r) > 1).flatMap((r) => r.flights.map((f) => ({ r, f, was: f.id ? state.flights[f.id]?.days ?? 0 : 0 }))).find((x) => x.f.days & ~x.was)!;
     const free = added.f.days & ~added.was;
     state.slots!.LOWW!.held = state.slots!.LOWW!.held.map((n) => n + 2);
     const taken = [0, 1, 2, 3, 4, 5, 6].filter((d) => free & (1 << d)).flatMap((d) => ['EGPF', 'LFBD', 'EFHK'].map((destinationId) => ({ d, destinationId }))).some(({ d, destinationId }) =>

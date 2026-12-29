@@ -3660,3 +3660,10 @@ Seen, not changed: the list has Budapest, Doha and Newark at Level 2, the game s
 **Heavy checks.** Airlines do them outside the peak season. The game planned them 120 days before they were due, so one due in
 August had to happen in the summer. Now it plans 200 days ahead: up to 120 days early for November–March, else early enough
 to be finished before June (in the southern hemisphere: before December).
+
+## Your airports from above (2026-12-29)
+
+The drawing is **not** a copy of the real terminal: it lays out as many gates as the game gives you there, in metres (narrow-body
+position about 36 m, wide-body about 65 m), and your own aircraft with their real dimensions. Which of your aircraft stands where
+follows from your timetable. The aircraft at other airlines' gates are made up ("modelled"): airlines that really fly to the
+airport, drawn by their flights a week and the usual traffic of the hour, always as an A320.

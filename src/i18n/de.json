@@ -4325,7 +4325,7 @@
     "requested": "Beantragt (Entscheidung am {{date}})"
   },
   "hub": {
-    "tab": "Drehkreuz",
+    "tab": "Flughafen",
     "gatesTitle": "Gates in {{hub}}",
     "gatesIntro": "Jedes Flugzeug am Boden deines Drehkreuzes braucht ein Gate: ab der Landung 30 Minuten lang und ab 60 Minuten vor dem Start (längere Aufenthalte werden dazwischen auf eine Parkposition geschleppt). Flüge bekommen deine Gates mit Fluggastbrücke in zeitlicher Reihenfolge; die anderen stehen auf Außenpositionen: Busfahrt, schlechtere Bewertung und 10 Minuten mehr zum Umsteigen. Neue Flüge mieten die nötigen Außenpositionen automatisch.",
     "rented": "Gemietet",
@@ -5424,9 +5424,9 @@
           "check": "bevor du volle Flughäfen wie Heathrow anfliegst. Slots, die du nicht zu 80 % nutzt, verfallen."
         },
         "hub": {
-          "title": "Gates und Lounges",
-          "what": "Deine Gates am Drehkreuz, Außenpositionen und Lounges.",
-          "check": "wenn das Drehkreuz wächst: Passagiere im Bus zur Außenposition bewerten dich schlechter."
+          "title": "Deine Flughäfen",
+          "what": "Dein Teil des Flughafens von oben: Gates, Positionen, Lounge und Hangars, mit deinen Flugzeugen über den Tag.",
+          "check": "wenn das Drehkreuz wächst: Passagiere, die mit dem Bus zur Außenposition fahren, bewerten dich schlechter."
         },
         "bases": {
           "title": "Basen",
@@ -6282,8 +6282,8 @@
         "next": "Auf vollen Strecken Preise rauf oder billige Sitze kürzen; wo Flüge halb leer fliegen, Preise runter."
       },
       "hub": {
-        "what": "Deine Stationen: [[transfer|Umsteiger]] am Drehkreuz, Gates und Crew-[[base|Basen]] außerhalb des Drehkreuzes. Die Lounges sind im Bildschirm Produkt.",
-        "read": "Umsteigen: Ankünfte oben, Abflüge unten, je Stunde; gute [[wave|Wellen]] zeigen Ankünfte kurz vor den Abflügen. Gates und Lounges: Flugzeuge am Boden gegen deine Gates. Basen: jede Station mit ihren Flugzeugen und Strecken.",
+        "what": "Deine Stationen: der Flughafen von oben mit deinen Gates und Flugzeugen, [[transfer|Umsteiger]] und Crew-[[base|Basen]] außerhalb des Drehkreuzes. Lounges planst du auf der Seite Produkt.",
+        "read": "Flughafen: Mit dem Schieber siehst du, welches Flugzeug wo steht; gelb im Diagramm heißt mehr Flugzeuge als Gates am Gebäude. Verbindungen: oben Ankünfte, unten Abflüge pro Stunde; gute [[wave|Wellen]] zeigen Ankünfte kurz vor Abflügen. Basen: jede Station mit ihren Flugzeugen und Strecken.",
         "good": "Ankünfte und Abflüge in Wellen, die meisten Flugzeuge an Gebäude-Gates, eine Lounge, wo viele Geschäftsreisende fliegen.",
         "next": "Flüge in die Wellen legen; mit wachsendem Drehkreuz Gates mieten oder eine Lounge bauen; eine Basis für Strecken eröffnen, die nicht am Drehkreuz beginnen."
       },
@@ -7342,7 +7342,7 @@
       "messages": "Meldungen",
       "today": "Heutige Abflüge und Wetter",
       "losing": "Strecken mit Verlust",
-      "gates": "Gates",
+      "gates": "Dein Flughafen von oben (Gates)",
       "idle": "Flugzeuge ohne Flüge",
       "lease": "Flugzeug leasen",
       "buy": "Gebrauchtes Flugzeug kaufen",
@@ -9616,5 +9616,49 @@
     },
     "summer": "Sommer",
     "winter": "Winter"
+  },
+  "station": {
+    "title": "{{city}} von oben",
+    "day": "Tag",
+    "time": "Uhrzeit",
+    "play": "Tag abspielen",
+    "stop": "Anhalten",
+    "now": "{{gates}} am Gebäude, {{remote}} auf Außenpositionen, {{parked}} geparkt",
+    "chartNote": "Eine normale Woche, Ortszeit. Blau: Flugzeuge an deinen Gates; gelb: mehr, als du Gates am Gebäude hast (gestrichelte Linie), die übrigen stehen auf Außenpositionen.",
+    "tapNote": "Tippe auf ein Gate, ein Flugzeug, die Lounge oder einen Hangar. Gestrichelte Gates mit Plus kannst du mieten ({{free}} am Gebäude, {{freeRemote}} Außenpositionen); die blassen gehören anderen Airlines.",
+    "several": "Mehrere Gates mieten oder zurückgeben",
+    "based": "Hier stationierte Flugzeuge",
+    "departures": "Abflüge pro Woche",
+    "gatesUsed": "Genutzte Gates zur Spitze",
+    "atBuilding": "Flüge am Gebäude",
+    "rentYear": "Miete pro Jahr",
+    "zone": {
+      "remote": "Außenpositionen (Passagiere fahren mit dem Bus)",
+      "parked": "Abstellplätze",
+      "hangar": "Hangars"
+    },
+    "place": {
+      "contact": "Gate",
+      "remote": "Position",
+      "parked": "Geparkt"
+    },
+    "hangar": "Dein Hangar",
+    "inside": "gerade drin: {{list}}",
+    "loungeShort": "Lounge",
+    "toLounge": "Lounge planen",
+    "freeGate": "Frei. Passagiere gehen direkt ins Flugzeug und bewerten dich besser, Umsteigen dauert 10 Minuten weniger. Miete: {{rent}} pro Jahr.",
+    "freeStand": "Frei. Passagiere fahren mit dem Bus. Miete: {{rent}} pro Jahr.",
+    "rentGate": "Ein Gate dazumieten",
+    "rentStand": "Eine Position dazumieten",
+    "giveGate": "Ein Gate zurückgeben",
+    "giveStand": "Eine Position zurückgeben",
+    "came": "kam aus {{from}} ({{no}}) {{time}}",
+    "goes": "fliegt nach {{to}} ({{no}}) {{time}}",
+    "noFlights": "keine Flüge geplant",
+    "used": "{{visits}} Belegungen pro Woche, {{hours}} Stunden am Tag.",
+    "unused": "In einer normalen Woche nicht genutzt.",
+    "terminal": "Terminal",
+    "otherGate": "Dieses Gate nutzt eine andere Airline, gerade {{airline}} (wer hier steht, ist aus den echten Airlines an diesem Flughafen nachgebildet).",
+    "otherEmpty": "Dieses Gate nutzt eine andere Airline, gerade ist es leer."
   }
 }

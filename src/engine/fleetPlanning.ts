@@ -54,7 +54,7 @@ import { convert } from './money';
 import { longDepartures } from './flightTimes';
 import { outOfSeason } from './seasons';
 import { applyPackage, fitsTimetable, preview, specsOf, tryPackage, type Package } from './networkPlanning';
-import { aircraftHours, pairsOfAircraft, pairsOfRoute, tripShape } from './schedule';
+import { aircraftHours, pairsOfAircraft, pairsOfRoute, tripShape, type FlightSpec } from './schedule';
 import { plannedTransfers } from './transfers';
 import { pnlCosts, type FleetReviewReport, type Aircraft, type AircraftPlan, type Airline, type GameState, type Manager, type PackagePart, type PlanReason, type Route, type AskReason } from './state';
 import { addMonths, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
@@ -320,6 +320,8 @@ function handOver(state: GameState, from: string, to: string, type: AircraftType
 /** Minutes a flight may move when a bigger aircraft takes over, and the share of flights that may drop out. */
 const SWAP_SHIFTS = [0, 5, 10, 15, 20, 30, 40, 50, 60, -10, -20, -30, 75, 90, 120];
 const SWAP_LOST = 0.2;
+/** A stop at the destination from this long on (a night stop) gets shorter instead of moving the return as well. */
+const LONG_STOP_MIN = 6 * 60;
 
 /**
  * The flights of an aircraft handed to another one, moved by a few minutes where the new one needs longer on the ground
@@ -329,23 +331,36 @@ const SWAP_LOST = 0.2;
 export function swapPackage(state: GameState, world: EngineWorld, from: string, to: string, type: AircraftType): Package {
   const plain = handOver(state, from, to, type);
   if (!plain.size || fitsTimetable(state, world, plain)) return plain;
-  const placed: Package = new Map([...plain].map(([id, specs]) => [id, specs.filter((s) => s.aircraftId !== to)]));
   const mine = [...plain].flatMap(([routeId, specs]) => specs.filter((s) => s.aircraftId === to).map((s) => ({ routeId, s }))).sort((x, y) => x.s.dep - y.s.dep);
-  let days = 0;
+  const days = mine.reduce((n, x) => n + dayCount(x.s.days), 0);
+  // In the day's order, else the flights on most weekdays first, else the longest stops first (2026-12-29).
+  const orders = [mine, [...mine].sort((x, y) => dayCount(y.s.days) - dayCount(x.s.days)), [...mine].sort((x, y) => y.s.groundMin - x.s.groundMin)];
+  for (const order of orders) {
+    const placed = placeInTurn(state, world, plain, to, order, SWAP_LOST * days);
+    if (placed) return placed;
+  }
+  // Too much would be lost, or a route would end: as before (the swap is refused).
+  return plain;
+}
+
+const moved = (s: FlightSpec, min: number): FlightSpec => ({ ...s, dep: s.dep + min, groundMin: s.groundMin >= LONG_STOP_MIN && min > 0 ? s.groundMin - min : s.groundMin });
+
+function placeInTurn(state: GameState, world: EngineWorld, plain: Package, to: string, order: { routeId: string; s: FlightSpec }[], mayLose: number): Package | null {
+  const placed: Package = new Map([...plain].map(([id, specs]) => [id, specs.filter((s) => s.aircraftId !== to)]));
   let lost = 0;
-  for (const { routeId, s } of mine) {
-    days += dayCount(s.days);
+  for (const { routeId, s } of order) {
     const before = placed.get(routeId)!;
     const shift = SWAP_SHIFTS.find((min) => {
       const dep = s.dep + min;
       if (dep < 0 || dep >= 24 * 60) return false;
-      return fitsTimetable(state, world, new Map([...placed].map(([id, specs]) => [id, id === routeId ? [...before, { ...s, dep }] : specs])));
+      return fitsTimetable(state, world, new Map([...placed].map(([id, specs]) => [id, id === routeId ? [...before, moved(s, min)] : specs])));
     });
-    if (shift === undefined) lost += dayCount(s.days);
-    else placed.set(routeId, [...before, { ...s, dep: s.dep + shift }]);
+    if (shift === undefined) {
+      lost += dayCount(s.days);
+      if (lost > mayLose) return null;
+    } else placed.set(routeId, [...before, moved(s, shift)]);
   }
-  // Too much would be lost, or a route would end: as before (the swap is refused).
-  return lost > SWAP_LOST * days || [...placed.values()].some((specs) => !specs.length) ? plain : placed;
+  return [...placed.values()].some((specs) => !specs.length) ? null : placed;
 }
 
 /** Shortest runway at the airports an aircraft flies to, and its longest route. */

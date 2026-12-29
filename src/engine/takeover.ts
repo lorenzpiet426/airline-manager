@@ -24,7 +24,7 @@ import type { RealAirline } from './realAirlines';
 import { newReputation } from './reputation';
 import { MODEL_REPUTATION } from './cabins';
 import { dutyProblem } from './duty';
-import { busyIntervals, curfewProblem, freeFlightNumber, pairsOfRoute, setRoutePairs, tripShape, type FlightSpec } from './schedule';
+import { busyIntervals, clashesItself, curfewProblem, freeFlightNumber, pairsOfRoute, setRoutePairs, tripShape, type FlightSpec } from './schedule';
 import { grantHistoricSlots } from './slots';
 import { grantHistoricGates, hubGates, LOUNGE_SEATS } from './hub';
 import { ensureCrew, grantCrewForNeeds } from './crews';
@@ -630,6 +630,8 @@ export function addNetwork(
       if (days !== DAYS_ALL) for (let d = 0; d < 7; d++) if (hasDay(days, d)) perDay[d]!++;
       break;
     }
+    // A long trip too often for one aircraft: its days shared between two or more.
+    if (!placed && u.long && placeInParts(world, u, lines, specs, seats(u.dest.id), state.time)) placed = true;
     if (!placed) unplannedFlights += countDays(u.days);
   }
 
@@ -793,7 +795,7 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
       if (curfewProblem(world, type.id, u.route, spec, time)) continue;
       if (dutyProblem(world, type.id, u.route, spec, time)) continue;
       const busy = busyIntervals(world, type.id, u.route, spec);
-      if (busy.some((a) => line.busy.some((b) => overlaps(a, b)))) continue;
+      if (clashesItself(busy) || busy.some((a) => line.busy.some((b) => overlaps(a, b)))) continue;
       // A few spare minutes before and after, so a small delay doesn't make the next flight late.
       const tight = busy.some(([x, y]) => line.busy.some((b) => overlaps([x - PLANNED_BUFFER_MIN, y + PLANNED_BUFFER_MIN], b)));
       if (!isWave) earliestTaken = true;
@@ -816,6 +818,14 @@ function placeUnit(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string
   best.line.hours += roundTripHours(best.line.type, u.route.distanceKm) * countDays(u.days);
   specs.set(u.route.id, [...own, best.spec]);
   return true;
+}
+
+/** Every other day of a unit on one aircraft, the days between on another; again in halves where that doesn't fit. */
+function placeInParts(world: EngineWorld, u: Unit, lines: Line[], specs: Map<string, FlightSpec[]>, seatsWanted: number | null, time: SimTime): boolean {
+  const days = [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(u.days, d));
+  if (days.length < 2) return false;
+  const halves = [0, 1].map((k) => days.filter((_, i) => i % 2 === k).reduce((mask, d) => mask | dayBit(d), 0));
+  return halves.map((mask) => placeUnit(world, { ...u, days: mask }, lines, specs, seatsWanted, time) || placeInParts(world, { ...u, days: mask }, lines, specs, seatsWanted, time)).some(Boolean);
 }
 
 /** The time a takeover game starts: today (UTC midnight), like a new startup today. */

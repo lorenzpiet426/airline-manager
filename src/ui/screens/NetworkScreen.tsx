@@ -132,7 +132,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
     window.location.replace(hrefFor(to, sub ? { tab: sub } : undefined));
   }, [page, wanted]);
   const [timetableTab, setTimetableTab] = useState<TimetableTab>('timeline');
-  const [hubTab, setHubTab] = useState<HubTab>('connections');
+  const [hubTab, setHubTab] = useState<HubTab>('gates');
   const [rulesTab, setRulesTab] = useState<RulesTab>('slots');
   useEffect(() => {
     if (page === 'timetable' && (wanted === 'timeline' || wanted === 'season' || wanted === 'dates' || wanted === 'board')) setTimetableTab(wanted);
@@ -279,8 +279,8 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
               label={t('nav.hub')}
               value={hubTab}
               options={[
-                { value: 'connections', label: t('connections.tab') },
                 { value: 'gates', label: t('hub.tab') },
+                { value: 'connections', label: t('connections.tab') },
                 { value: 'bases', label: t('bases.tab') },
               ]}
               onChange={setHubTab}
@@ -292,7 +292,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           {hubTab === 'connections' ? (
             <ConnectionsView game={game} world={engineWorld} airline={airline} code={code} airportId={stationId} />
           ) : hubTab === 'gates' ? (
-            <HubView game={game} world={engineWorld} airline={airline} airportId={stationId} />
+            <HubView key={stationId} game={game} world={engineWorld} airline={airline} airportId={stationId} />
           ) : (
             <BasesView game={game} world={engineWorld} airline={airline} code={code} />
           )}

@@ -42,6 +42,12 @@
   --cls-j: #7b93ff;
   --cls-w: #3cc4b0;
   --cls-y: #5d6e8c;
+  /* An airport from above */
+  --apron: #18233a;
+  --apron-stand: #1f2d49;
+  --apron-line: #3a4d72;
+  --apron-building: #33435f;
+  --apron-ink: #a9b7d0;
   color-scheme: dark;
 }
 
@@ -82,6 +88,11 @@
   --cls-j: #3c5bd6;
   --cls-w: #12866f;
   --cls-y: #8090a8;
+  --apron: #dfe5ed;
+  --apron-stand: #cfd8e4;
+  --apron-line: #9fb0c6;
+  --apron-building: #f7f9fb;
+  --apron-ink: #3f4e66;
   color-scheme: light;
 }
 
