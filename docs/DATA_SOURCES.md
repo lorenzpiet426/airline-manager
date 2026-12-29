@@ -3760,7 +3760,7 @@ Found and fixed: connecting passengers counted twice in forecasts; big buildings
 a few hundred dollars a week; Vienna's almost finished terminal 49 % dearer; "Spata-Artemida" for Athens in airport news.
 Real projects arrived as planned: Vienna Terminal 3 South 2027, Copenhagen 2029, Heathrow's third runway in court, El Prat refused.
 
-## Start-ups that never grew (2026-12-30)
+## Start-ups that never grew (2026-12-29)
 In a replay a Munich network start-up stayed at one aircraft for three years. Looked at eight network start-ups month by month: what
 the head of fleet would have found if growth had been allowed. Two rules held small airlines back:
 - **Growth only after eight profitable weeks, head office included.** Zurich and Toronto were refused aircraft worth $ 90,000–195,000
