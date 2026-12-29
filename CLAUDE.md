@@ -778,6 +778,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-29 | **Faster game**: only the start screen and the language in use are in the first download, other screens follow in the background; weeks about a quarter shorter with a big airline (same results); save files with rounded ticket sales | Owner chose "Faster game" and "More to do at your airports" (next) |
 | 2026-12-29 | **Own airports** (hub and bases as places you develop): the terminal **drawn from above** with your aircraft at the gates; **everything a real airline can do there** (gate contracts, own pier or a share in a terminal, baggage and connections, own handling, hangars and cargo centre also for others); **airports change by themselves with your say** (real projects on their dates, later ones per game; support, oppose or help pay). Steps: 1 airport page with the drawing, 2 gate contracts and own terminal, 3 baggage, handling, hangar and cargo centre, 4 the airports' own projects | Owner interview |
 | 2026-12-29 | **One aircraft can't start a trip before it is back from the last one** (trips of more than a day on two days running): checked for new flights everywhere; takeovers share such routes between two aircraft; flights saved so in older games may stay | Found while drawing the gates: Austrian's Los Angeles flight left on Sunday and Monday with the same 777 |
+| 2026-12-29 | Own airports, step 2: **gate contracts** (3/5/10 years, fixed cheaper rent, 2.5 departures a day per gate, up to a year's rent for leaving early; full airports take back gates that stand empty) and an **own pier** (simple / modern / flagship, alone or 40 % with the airport; about 3–4 years; terminal charge and shops' income, comfort, connections 10 minutes quicker) | Owner chose "everything a real airline can do" and "gates and own terminal"; details chosen by Claude after Munich T2 and JetBlue T5 |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2137,6 +2138,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-29 — Session 212 (own airports, step 2: gate contracts and own pier) ✅
+- `src/data/gates.ts` (all numbers), `src/engine/gates.ts` (contracts, `buildPier`, `givePierUp` = stop or sell, `gatesDailyStep` = instalments on the 1st, delay known half-way, opening; `gatesSeasonStep`). State `Airline.gateDeals/piers`; commands `SignGateDeal`, `EndGateDeal`, `BuildPier`, `GivePierUp`. No save version change.
+- hub.ts: own piers' gates come on top of `gatesOf` (rented only): **count gates with `gatesOf` + `pierGates`**, costs with `gateCostUsdYear`; `HubGates.pierOf`; pier flights get their money and comfort in `routeWeek` (`ctx.ground.piers`), quicker connections in transfers.ts (piers are in its cache key).
+- hubMgmt.ts (head of network; **operations always acts alone, so nothing that needs the CEO may be filed under it**): `gateContractReview` (January, April, July, October), `pierReview` (April; airlines that earn money, 15+ aircraft, 40 % of the price in cash), both the CEO's decision at the quarterly meeting. UI `src/ui/airport/Gates.tsx`; piers and building sites in plan.ts.
+- Test `gates.test.ts`. Next: step 3, baggage and connections, own handling, hangar work for others, cargo centre.
 
 ### 2026-12-29 — Session 211 (own airports, step 1: the terminal from above) ✅
 - Hub & bases → first tab **Airport** (`HubView.tsx`): the station drawn from above with your aircraft at gates, remote stands, parking and in the hangar; day, slider, "Play the day"; tap a gate to see who stands there, rent one or give one back.

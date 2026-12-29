@@ -582,7 +582,15 @@
     "meetingIssues_one": "{{count}} Thema braucht Aufmerksamkeit",
     "meetingIssues_other": "{{count}} Themen brauchen Aufmerksamkeit",
     "meetingWaiting_one": "{{count}} Vorschlag wartet auf dich",
-    "meetingWaiting_other": "{{count}} Vorschläge warten auf dich"
+    "meetingWaiting_other": "{{count}} Vorschläge warten auf dich",
+    "gateDealEnded": "Dein Vertrag für {{n}} Gates in {{airport}} ist zu Ende: sie sind wieder von Jahr zu Jahr gemietet. Einen neuen kannst du auf der Flughafenseite unterschreiben.",
+    "gateDealCut": "{{airport}}: zu wenige Abflüge an deinen Vertragsgates. {{n}} fielen aus dem Vertrag, {{left}} bleiben.",
+    "gatesTaken": "{{airport}} ist voll und hat {{n}} Gates am Gebäude zurückgenommen, die bei dir sogar zur Spitze leer standen.",
+    "pierStarted": "Dein neuer Pier in {{airport}} ({{gates}} Gates) wird geplant; er soll am {{date}} eröffnen.",
+    "pierLate": "Dein neuer Pier in {{airport}} verspätet sich und kostet {{percent}} % mehr: Eröffnung jetzt am {{date}}.",
+    "pierOpened": "Dein eigener Pier in {{airport}} ist offen: {{gates}} Gates mehr am Gebäude. Vielleicht brauchst du nicht mehr alle gemieteten Gates.",
+    "pierSold": "{{airport}} hat deinen Pier gekauft; seine {{gates}} Gates sind jetzt gemietet.",
+    "pierStopped": "Du hast den neuen Pier in {{airport}} gestoppt."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1059,7 +1067,18 @@
     "talkSmall": "Du hast dort zu wenige Passagiere für einen Wachstumsdeal.",
     "talkTooSoon": "Du hast vor weniger als einem halben Jahr mit diesem Flughafen gesprochen. Versuch es später wieder.",
     "talkPledge": "Wähle eine der Wachstumsstufen und Laufzeiten.",
-    "talkYear": "Der Flughafen will zuerst etwa ein Jahr lang deinen Verkehr sehen, damit man das Wachstum messen kann."
+    "talkYear": "Der Flughafen will zuerst etwa ein Jahr lang deinen Verkehr sehen, damit man das Wachstum messen kann.",
+    "gateDeal": "Diese Gates sind unter Vertrag: verlasse zuerst den Vertrag.",
+    "baseGates": "An dieser Basis hast du noch einen Pier oder einen Gate-Vertrag.",
+    "gateDealInvalid": "Wähle, wie viele deiner gemieteten Gates, und 3, 5 oder 10 Jahre.",
+    "gateDealUse": "Deine Gates haben nicht genug Abflüge am Tag für so viele.",
+    "gateDealExists": "Dein Vertrag umfasst schon mehr Gates oder läuft länger.",
+    "gateDealUnknown": "Es gibt keinen Vertrag, den du verlassen kannst.",
+    "pierInvalid": "Ein Pier braucht mindestens 4 Gates, mit dem Flughafen gebaut mindestens 8.",
+    "pierTooBig": "Der Flughafen hat keinen Platz für so viele eigene Gates.",
+    "pierTraffic": "Du fliegst hier zu wenig für einen Pier dieser Größe: mindestens 8 Abflüge am Tag und 1,5 am Tag für jedes Gate.",
+    "pierExists": "Hier wird schon ein Pier von dir gebaut.",
+    "pierUnknown": "Diesen Pier gibt es nicht mehr."
   },
   "fleet": {
     "title": "Flotte",
@@ -1358,7 +1377,9 @@
       "business": "Geschäftsmodell-Wechsel",
       "airportRebate": "Wachstumsnachlass eines Flughafens",
       "incentivePayback": "Flughafen-Deal zurückgezahlt",
-      "staffBonus": "Gewinnbeteiligung und Einmalzahlungen an Crews"
+      "staffBonus": "Gewinnbeteiligung und Einmalzahlungen an Crews",
+      "pier": "Eigener Pier",
+      "gateDeal": "Gate-Vertrag früher beendet"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -2142,7 +2163,13 @@
       "newUniform": "Eine neue Uniform für {{people}} Leute ({{tier}}), vorher von Crews getestet",
       "renewLounge": "Die Lounge in {{airport}} umbauen: {{qualityName}}, {{seats}} Plätze{{rooms}} ({{premium}} Business- und First-Gäste pro Woche); {{months}} Monate geschlossen.",
       "airportGrowth_one": "Bitte {{airport}} um einen Wachstumsdeal: Nachlass auf alle Gebühren, wenn wir {{growth}} % mehr Passagiere bringen, für {{count}} Jahr. Ich verhandle, du unterschreibst.",
-      "airportGrowth_other": "Bitte {{airport}} um einen Wachstumsdeal: Nachlass auf alle Gebühren, wenn wir {{growth}} % mehr Passagiere pro Jahr bringen, für {{count}} Jahre. Ich verhandle, du unterschreibst."
+      "airportGrowth_other": "Bitte {{airport}} um einen Wachstumsdeal: Nachlass auf alle Gebühren, wenn wir {{growth}} % mehr Passagiere pro Jahr bringen, für {{count}} Jahre. Ich verhandle, du unterschreibst.",
+      "gateContract_one": "{{count}} Gate am Gebäude in {{airport}} für {{years}} Jahre zu fester Miete mieten statt von Jahr zu Jahr.",
+      "gateContract_other": "{{count}} Gates am Gebäude in {{airport}} für {{years}} Jahre zu fester Miete mieten statt von Jahr zu Jahr.",
+      "ownPier_one": "Einen eigenen Pier in {{airport}} bauen: {{styleName}}, {{count}} Gate, {{how}}; Eröffnung etwa {{date}}.",
+      "ownPier_other": "Einen eigenen Pier in {{airport}} bauen: {{styleName}}, {{count}} Gates, {{how}}; Eröffnung etwa {{date}}.",
+      "pierJoint": "gemeinsam mit dem Flughafen (unser Teil {{cost}})",
+      "pierAlone": "allein ({{cost}})"
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -8360,7 +8387,8 @@
       "look": "Sitzbezüge und Licht: ob sich ein neuer Look lohnt",
       "care": "Kabinencrew pro Klasse: ein, zwei Produkte, ob mehr oder weniger sich lohnt",
       "training": "Serviceschulung der Crews",
-      "uniform": "Die Uniform: sobald sie neun Jahre alt ist"
+      "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
+      "hubBuild": "Gate-Verträge und einmal im Jahr ein eigener Pier"
     }
   },
   "agenda": {
@@ -9660,5 +9688,71 @@
     "terminal": "Terminal",
     "otherGate": "Dieses Gate nutzt eine andere Airline, gerade {{airline}} (wer hier steht, ist aus den echten Airlines an diesem Flughafen nachgebildet).",
     "otherEmpty": "Dieses Gate nutzt eine andere Airline, gerade ist es leer."
+  },
+  "gates": {
+    "dealTitle": "Gates auf Jahre",
+    "dealNow_one": "{{count}} Gate unter Vertrag bis {{date}}",
+    "dealNow_other": "{{count}} Gates unter Vertrag bis {{date}}",
+    "dealRent": "Du zahlst fest {{rent}} pro Gate und Jahr. Von Jahr zu Jahr gemietet kostet ein Gate heute {{now}}.",
+    "leave": "Vertrag verlassen …",
+    "leaveFor": "Für {{fee}} verlassen",
+    "keep": "Behalten",
+    "dealIntro": "Miete Gates am Gebäude auf Jahre statt von Jahr zu Jahr: billiger, und die Miete bleibt gleich, während die Preise steigen. Dafür braucht jedes Gate im Schnitt {{turns}} Abflüge am Tag (geprüft zu Beginn jeder Saison), und früher gehen kostet bis zu einer Jahresmiete. Ohne Vertrag nimmt ein voller Flughafen Gates zurück, die du leer lässt.",
+    "dealTooFew": "Deine Gates haben hier je {{turns}} Abflüge am Tag: zu wenig für einen Vertrag.",
+    "years": "Jahre",
+    "yearsValue": "{{count}} Jahre",
+    "howMany": "Wie viele Gates (bis zu {{most}})",
+    "dealOffer_one": "{{count}} Gate für {{rent}} im Jahr: du sparst im ersten Jahr {{saved}}.",
+    "dealOffer_other": "{{count}} Gates für je {{rent}} im Jahr: du sparst im ersten Jahr {{saved}}.",
+    "dealUse": "(Deine Gates haben jetzt je {{turns}} Abflüge am Tag.)",
+    "sign": "Vertrag unterschreiben",
+    "renew": "Neuen Vertrag unterschreiben",
+    "pierTitle": "Dein eigener Pier",
+    "pierIntro": "Große Airlines bauen an ihren Drehkreuzen: Lufthansa gehören 40 % des Terminals 2 in München, JetBlue bekam ein eigenes Terminal in New York. Das dauert Jahre und kostet viel Geld. Dafür gehören dir das Terminalentgelt der Passagiere und die Miete der Geschäfte, und Umsteigen geht schneller.",
+    "styleLabel": "Standard",
+    "style": {
+      "simple": "Einfach",
+      "modern": "Modern",
+      "flagship": "Vorzeigebau"
+    },
+    "styleHint": {
+      "simple": "Eine schlichte Halle mit kurzen Wegen und wenigen Geschäften. Billig zu bauen; Passagiere mögen sie etwas weniger.",
+      "modern": "Bequem, mit Geschäften und Essen; Umsteigen darin dauert 10 Minuten weniger.",
+      "flagship": "Das Aushängeschild: bester Komfort und beste Geschäfte, Umsteigen 10 Minuten schneller, aber sehr teuer."
+    },
+    "who": "Wer baut",
+    "alone": "Du allein",
+    "joint": "Mit dem Flughafen",
+    "aloneHint": "Du zahlst und verdienst alles.",
+    "jointHint": "Eine gemeinsame Gesellschaft wie in München: du zahlst und verdienst {{share}} % und mietest den Rest der Gates. Ab 8 Gates.",
+    "pierGates_one": "{{count}} Gate",
+    "pierGates_other": "{{count}} Gates",
+    "cost": "Deine Kosten",
+    "payNow": "Jetzt zu zahlen",
+    "opens": "Geplante Eröffnung",
+    "weekTitle": "Eine Woche nach der Eröffnung",
+    "gain": "Entgelte, Geschäfte, zufriedenere Passagiere, Umsteiger",
+    "rentSaved": "Gemietete Gates, die du nicht mehr brauchst",
+    "run": "Betrieb",
+    "writeOff": "Abschreibung (30 Jahre)",
+    "interest": "Zinsen auf das Geld",
+    "net": "Ergebnis pro Woche",
+    "weekNote": "Berechnet mit deinen heutigen Flügen. Komfort: {{points}} Punkte pro Passagier. Etwa die Hälfte solcher Projekte wird später fertig und teurer.",
+    "build": "Bauen",
+    "pierName_one": "Pier „{{style}}“, {{count}} Gate",
+    "pierName_other": "Pier „{{style}}“, {{count}} Gates",
+    "with": "{{share}} % gehören dir, der Rest dem Flughafen",
+    "pierOpen": "Offen seit {{date}}, Wert in deinen Büchern: {{value}}.",
+    "planning": "Planung und Genehmigungen. Eröffnung {{date}}; bezahlt {{paid}} von {{total}}.",
+    "building": "Im Bau. Eröffnung {{date}}; bezahlt {{paid}} von {{total}}.",
+    "late": "Geplant war {{date}}.",
+    "progress": "{{percent}} % der Zeit sind vorbei",
+    "sell": "An den Flughafen verkaufen …",
+    "sellFor": "Für {{price}} verkaufen",
+    "stopIt": "Projekt stoppen …",
+    "stopLose": "Stoppen und {{paid}} verlieren",
+    "keepPier": "Behalten",
+    "site": "Neuer Pier: {{date}}",
+    "inPier": "In deinem eigenen Pier."
   }
 }

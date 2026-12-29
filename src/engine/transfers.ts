@@ -16,7 +16,8 @@ import type { AiState, GameState, Route } from './state';
 import { getAircraftType } from '../data/aircraft';
 import { pairTimes, pairsByRoute } from './schedule';
 import { hasDay, LONG_HAUL_MIN } from './timetable';
-import { gatesOf, hubGatesCached, REMOTE_MCT_EXTRA } from './hub';
+import { PIER } from '../data/gates';
+import { gatesOf, hubGatesCached, openPiers, REMOTE_MCT_EXTRA } from './hub';
 import type { EngineWorld } from './world';
 
 /** Share of the travellers between two places that fly with a change of planes when no non-stop flight exists
@@ -779,7 +780,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     h2 = (Math.imul(h2, 31) + p.dep * 7 + p.days * 1441 + p.groundMin) | 0;
   }
   const gates = group.map((id) => gatesOf(state.airlines[id], hubId));
-  const key = `${group.join(',')}@${hubId}#${Math.floor(state.time / 1440)}#${n}#${h1 >>> 0}#${h2}#${gates.map((g) => `${g?.contact ?? '-'}/${g?.remote ?? '-'}`).join(',')}`;
+  const key = `${group.join(',')}@${hubId}#${Math.floor(state.time / 1440)}#${n}#${h1 >>> 0}#${h2}#${gates.map((g) => `${g?.contact ?? '-'}/${g?.remote ?? '-'}`).join(',')}#${group.flatMap((id) => openPiers(state.airlines[id], hubId).map((p) => p.id)).join(',')}`;
   let known = playerCache.get(state);
   if (!known) playerCache.set(state, (known = new Map()));
   const hit = known.get(key);
@@ -803,10 +804,14 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
   const H = world.airportById.get(hubId);
   const flights = hubFlights(world, state, airlineId, hubId);
   let gateOf: Map<string, 'contact' | 'remote'> | null = null;
+  // Both flights at the same own pier: a shorter way (2026-12-29).
+  const quick = new Map<string, string>();
   for (const id of group) {
     if (!gatesOf(state.airlines[id], hubId)) continue;
     gateOf ??= new Map();
-    for (const [k, v] of hubGatesCached(state, world, id, hubId).gateOf) gateOf.set(k, v);
+    const g = hubGatesCached(state, world, id, hubId);
+    for (const [k, v] of g.gateOf) gateOf.set(k, v);
+    for (const [k, p] of g.pierOf) if (PIER[p.style].fasterMin) quick.set(k, p.id);
   }
   const dests = [...new Set([...flights.out.keys(), ...flights.in.keys()])].map((id) => world.airportById.get(id)).filter((a): a is Airport => !!a);
   const feeders = [...feed.keys()].filter((id) => !flights.out.has(id)).map((id) => world.airportById.get(id)).filter((a): a is Airport => !!a && a.id !== hubId);
@@ -839,7 +844,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     const legFare = new Map(dests.map((e) => [e.id, marketFareUsd(world, H, e, fareRef, 2.2)]));
     // Departures per destination in order of their minute of the week (ties kept in timetable order).
     const byTime = new Map([...flights.out].map(([id, list]) => [id, [...list].sort((x, y) => x.at - y.at)]));
-    const mctMin = mctAt(H, false);
+    const mctMin = mctAt(H, false) - (quick.size ? PIER.modern.fasterMin : 0);
     for (const E of dests) {
       const arrivals = flights.in.get(E.id) ?? [];
       for (const D of dests) {
@@ -862,7 +867,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
             const d = sorted[i]!;
             const wait = (((d.at - a.at) % WEEK) + WEEK) % WEEK;
             // A remote stand (bus) at either end of the change takes longer (Phase 7.3).
-            const bus = gateOf && (arrRemote || gateOf.get(d.key) === 'remote') ? REMOTE_MCT_EXTRA : 0;
+            const bus = gateOf && (arrRemote || gateOf.get(d.key) === 'remote') ? REMOTE_MCT_EXTRA : quick.size && quick.has(a.key) && quick.get(a.key) === quick.get(d.key) ? -PIER.modern.fasterMin : 0;
             const mct = mctAt(H, a.longHaul || d.longHaul) + bus;
             if (wait < mct) continue;
             const q = connectionQuality(wait, mct, km);

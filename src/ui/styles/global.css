@@ -5191,6 +5191,39 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
   fill: var(--apron-building);
   stroke: var(--line-strong);
 }
+.apron__building--own {
+  fill: color-mix(in srgb, var(--cyan) 22%, var(--apron-building));
+}
+.apron__site {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.pier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.pier p {
+  margin: 0;
+}
+.pier__bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.pier__bar span {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+}
 .apron__zone {
   fill: var(--apron-ink);
   font: 600 11px var(--font-sans);

@@ -179,6 +179,8 @@ function usePlainProposalText() {
       const rooms = String(q.features ?? '').split(',').filter(Boolean).map((f) => t(`lounge.feature.${f}`));
       return t(`mgmt.proposal.${p.kind}`, { months: 6, ...q, qualityName: t(`lounge.quality.${q.quality}`), rooms: rooms.length ? `, ${rooms.join(', ')}` : '' });
     }
+    if (p.kind === 'gateContract') return t('mgmt.proposal.gateContract', { ...q, count: Number(q.n) });
+    if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });
     if (p.kind === 'crewTraining') return t('mgmt.proposal.crewTraining', { from: t(`crewsvc.training.${q.from}`), to: t(`crewsvc.training.${q.to}`) });
     if (p.kind === 'newUniform') return t('mgmt.proposal.newUniform', { people: Number(q.people), tier: t(`crewsvc.tier.${q.tier}`) });

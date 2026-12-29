@@ -12,6 +12,7 @@ import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
 import { buildFuelFactor } from '../data/upgrades';
 import { curfewAtTime } from '../data/curfews';
+import { PIER_RULES } from '../data/gates';
 import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, LOUNGE_CHOICE, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
 import { getAircraftType, TURNAROUND_MIN, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { RECAPTURE } from '../data/specialDays';
@@ -1445,6 +1446,8 @@ export interface RouteContext {
 
 export interface GroundContext {
   gateOf?: ReadonlyMap<string, 'contact' | 'remote'>;
+  /** Flights at the airline's own piers: comfort, its share of them, and what passengers spend there (USD). */
+  piers?: ReadonlyMap<string, { points: number; share: number; shops: number }>;
   /** Own lounges (hub, bases) by airport: what one adds to a premium passenger's experience, and food and drinks per
    * visitor (USD). */
   lounges?: ReadonlyMap<string, { experience: number; visitorUsd: number }>;
@@ -2039,7 +2042,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         // On the ground (Phase 7.3): a bus to a remote stand at the hub; an own or a partner's lounge for business and first.
         const g = ctx.ground;
         if (g) {
-          let ground = g.gateOf && f.key && g.gateOf.get(f.key) === 'remote' ? REMOTE_EXPERIENCE : 0;
+          let ground = g.gateOf && f.key && g.gateOf.get(f.key) === 'remote' ? REMOTE_EXPERIENCE : ((f.key && g.piers?.get(f.key)?.points) ?? 0) || 0;
           if (s.cls === 'J' || s.cls === 'F') {
             const from = ends[f.dir].id;
             const own = g.lounges?.get(from);
@@ -2127,6 +2130,9 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       if (savedA) incentiveSaved[A.id] = (incentiveSaved[A.id] ?? 0) + savedA;
       if (savedB) incentiveSaved[B.id] = (incentiveSaved[B.id] ?? 0) + savedB;
     }
+    // Leaving from the airline's own pier: its part of the terminal charge and of the shops' rent (2026-12-29).
+    const pier = f.dir === 0 && f.key ? ctx.ground?.piers?.get(f.key) : undefined;
+    if (pier) costs.airport -= pier.share * (Math.min(PIER_RULES.chargePerPax * result.pax * lv.costs, PIER_RULES.chargeCap * paxA) + pier.shops * result.pax * lv.prices);
     // Buses to and from a remote stand at the hub (Phase 7.3).
     if (ctx.ground?.gateOf && f.key && ctx.ground.gateOf.get(f.key) === 'remote') costs.handling += BUS_USD_PER_FLIGHT * n * lv.costs;
     const navKey = `${f.type.id}|${f.dir}`;

@@ -25,7 +25,7 @@ export interface Visitor {
   paint: TopPaint;
 }
 
-export function TerminalMap({ plan, standing, others, picked, onPick, label }: { plan: TerminalPlan; standing: Map<string, Standing>; others: Map<number, Visitor>; picked: Picked | null; onPick: (p: Picked) => void; label: string }) {
+export function TerminalMap({ plan, standing, others, picked, onPick, label, siteLabels }: { plan: TerminalPlan; standing: Map<string, Standing>; others: Map<number, Visitor>; picked: Picked | null; onPick: (p: Picked) => void; label: string; siteLabels: string[] }) {
   const { t } = useTranslation();
   const press = (p: Picked) => ({
     role: 'button',
@@ -43,7 +43,15 @@ export function TerminalMap({ plan, standing, others, picked, onPick, label }: {
       <rect width={plan.width} height={plan.height} className="apron__ground" />
       <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={3} className="apron__building" />
       {plan.piers.map((p, i) => (
-        <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx={3} className="apron__building" />
+        <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} rx={3} className={`apron__building${p.own ? ' apron__building--own' : ''}`} />
+      ))}
+      {plan.sites.map((s) => (
+        <g key={`site${s.index}`}>
+          <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={3} className="apron__site" />
+          <text x={s.x + s.w / 2} y={s.y + s.h / 2 + 4} textAnchor="middle" className="apron__zone">
+            {siteLabels[s.index]}
+          </text>
+        </g>
       ))}
       {plan.piers.length > 0 && (
         <text transform={`translate(${b.x + b.w / 2 + 4} ${b.y + b.h - 10}) rotate(-90)`} className="apron__zone">

@@ -582,7 +582,15 @@
     "meetingIssues_one": "{{count}} matter needs attention",
     "meetingIssues_other": "{{count}} matters need attention",
     "meetingWaiting_one": "{{count}} proposal waits for you",
-    "meetingWaiting_other": "{{count}} proposals wait for you"
+    "meetingWaiting_other": "{{count}} proposals wait for you",
+    "gateDealEnded": "Your contract for {{n}} gates at {{airport}} has ended: they are rented from year to year again. You can sign a new one on the airport page.",
+    "gateDealCut": "{{airport}}: too few departures at your contracted gates. {{n}} fell out of the contract, {{left}} are left.",
+    "gatesTaken": "{{airport}} is full and took back {{n}} contact gates you left empty even at your busiest moment.",
+    "pierStarted": "Your new pier at {{airport}} ({{gates}} gates) is being planned; it should open on {{date}}.",
+    "pierLate": "Your new pier at {{airport}} is late and costs {{percent}} % more: it now opens on {{date}}.",
+    "pierOpened": "Your own pier at {{airport}} is open: {{gates}} more gates at the building. You may not need all your rented gates any more.",
+    "pierSold": "{{airport}} bought your pier; its {{gates}} gates are rented ones now.",
+    "pierStopped": "You stopped the new pier at {{airport}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1059,7 +1067,18 @@
     "talkSmall": "You carry too few passengers there for a growth deal.",
     "talkTooSoon": "You talked to this airport less than half a year ago. Try again later.",
     "talkPledge": "Choose one of the growth steps and terms.",
-    "talkYear": "The airport wants to see about a year of your traffic first, so that growth can be measured."
+    "talkYear": "The airport wants to see about a year of your traffic first, so that growth can be measured.",
+    "gateDeal": "Those gates are under contract: leave the contract first.",
+    "baseGates": "You still have a pier or a gate contract at this base.",
+    "gateDealInvalid": "Choose how many of your rented gates, and 3, 5 or 10 years.",
+    "gateDealUse": "Your gates don’t have enough departures a day for that many.",
+    "gateDealExists": "Your contract already covers more gates or runs longer.",
+    "gateDealUnknown": "There is no contract to leave.",
+    "pierInvalid": "A pier needs at least 4 gates, one built with the airport at least 8.",
+    "pierTooBig": "The airport has no room for that many own gates.",
+    "pierTraffic": "You fly too little here for a pier of that size: at least 8 departures a day, and 1.5 a day for each gate.",
+    "pierExists": "A pier of yours is already being built here.",
+    "pierUnknown": "This pier doesn’t exist any more."
   },
   "fleet": {
     "title": "Fleet",
@@ -1358,7 +1377,9 @@
       "business": "Business model change",
       "airportRebate": "Growth rebate from an airport",
       "incentivePayback": "Airport deal paid back",
-      "staffBonus": "Profit bonus and one-off payments to crews"
+      "staffBonus": "Profit bonus and one-off payments to crews",
+      "pier": "Own pier",
+      "gateDeal": "Gate contract ended early"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -2142,7 +2163,13 @@
       "newUniform": "A new uniform for {{people}} people ({{tier}}), tested by crews first",
       "renewLounge": "Rebuild the lounge at {{airport}}: {{qualityName}}, {{seats}} seats{{rooms}} ({{premium}} business and first class guests a week); closed for {{months}} months.",
       "airportGrowth_one": "Ask {{airport}} for a growth deal: a rebate on all its charges if we bring {{growth}} % more passengers, for {{count}} year. I negotiate, you sign.",
-      "airportGrowth_other": "Ask {{airport}} for a growth deal: a rebate on all its charges if we bring {{growth}} % more passengers a year, for {{count}} years. I negotiate, you sign."
+      "airportGrowth_other": "Ask {{airport}} for a growth deal: a rebate on all its charges if we bring {{growth}} % more passengers a year, for {{count}} years. I negotiate, you sign.",
+      "gateContract_one": "Rent {{count}} contact gate at {{airport}} for {{years}} years at a fixed rent, instead of from year to year.",
+      "gateContract_other": "Rent {{count}} contact gates at {{airport}} for {{years}} years at a fixed rent, instead of from year to year.",
+      "ownPier_one": "Build an own pier at {{airport}}: {{styleName}}, {{count}} gate, {{how}}; opens around {{date}}.",
+      "ownPier_other": "Build an own pier at {{airport}}: {{styleName}}, {{count}} gates, {{how}}; opens around {{date}}.",
+      "pierJoint": "together with the airport (our part {{cost}})",
+      "pierAlone": "on our own ({{cost}})"
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -8360,7 +8387,8 @@
       "look": "Seat covers and light: whether a new look would pay",
       "care": "Cabin crew per class: a product or two, whether more or fewer would pay",
       "training": "Service training for the crews",
-      "uniform": "The uniform: once it is nine years old"
+      "uniform": "The uniform: once it is nine years old",
+      "hubBuild": "Gate contracts, and once a year an own pier"
     }
   },
   "agenda": {
@@ -9660,5 +9688,71 @@
     "terminal": "Terminal",
     "otherGate": "Another airline uses this gate, now {{airline}} (who stands here is made up from the real airlines at this airport).",
     "otherEmpty": "Another airline uses this gate, it is empty now."
+  },
+  "gates": {
+    "dealTitle": "Gates for years",
+    "dealNow_one": "{{count}} gate under contract until {{date}}",
+    "dealNow_other": "{{count}} gates under contract until {{date}}",
+    "dealRent": "You pay {{rent}} a gate and year, fixed. Rented from year to year a gate costs {{now}} today.",
+    "leave": "Leave the contract …",
+    "leaveFor": "Leave for {{fee}}",
+    "keep": "Keep it",
+    "dealIntro": "Rent contact gates for years instead of from year to year: cheaper, and the rent stays the same while prices rise. In return each gate needs {{turns}} departures a day on average (checked at the start of each season), and leaving early costs up to a year’s rent. Without a contract, a full airport takes back gates you leave empty.",
+    "dealTooFew": "Your gates here have {{turns}} departures a day each: too few for a contract.",
+    "years": "Years",
+    "yearsValue": "{{count}} years",
+    "howMany": "How many gates (up to {{most}})",
+    "dealOffer_one": "{{count}} gate for {{rent}} a year: you save {{saved}} in the first year.",
+    "dealOffer_other": "{{count}} gates for {{rent}} each a year: you save {{saved}} in the first year.",
+    "dealUse": "(Your gates have {{turns}} departures a day each now.)",
+    "sign": "Sign the contract",
+    "renew": "Sign the new contract",
+    "pierTitle": "Your own pier",
+    "pierIntro": "Big airlines build at their hubs: Lufthansa owns 40 % of Munich’s Terminal 2, JetBlue got its own terminal in New York. It takes years and a lot of money. In return its passengers’ terminal charge and the shops’ rent are yours, and changing planes is quicker.",
+    "styleLabel": "Standard",
+    "style": {
+      "simple": "Simple",
+      "modern": "Modern",
+      "flagship": "Flagship"
+    },
+    "styleHint": {
+      "simple": "A plain hall with short ways and few shops. Cheap to build; passengers like it a little less.",
+      "modern": "Comfortable, with shops and food; connections inside it take 10 minutes less.",
+      "flagship": "The showpiece: best comfort and shops, connections 10 minutes quicker, but very expensive."
+    },
+    "who": "Who builds it",
+    "alone": "You alone",
+    "joint": "With the airport",
+    "aloneHint": "You pay and earn everything.",
+    "jointHint": "A joint company, as in Munich: you pay and earn {{share}} %, and rent the rest of the gates. From 8 gates.",
+    "pierGates_one": "{{count}} gate",
+    "pierGates_other": "{{count}} gates",
+    "cost": "Your cost",
+    "payNow": "To pay now",
+    "opens": "Planned to open",
+    "weekTitle": "A week once it is open",
+    "gain": "Charges, shops, happier passengers, connections",
+    "rentSaved": "Rented gates you no longer need",
+    "run": "Running it",
+    "writeOff": "Write-off (30 years)",
+    "interest": "Interest on the money",
+    "net": "Result a week",
+    "weekNote": "Worked out with today’s flights. Comfort: {{points}} points per passenger. About half of such projects open late and cost more.",
+    "build": "Build it",
+    "pierName_one": "{{style}} pier, {{count}} gate",
+    "pierName_other": "{{style}} pier, {{count}} gates",
+    "with": "{{share}} % yours, the rest the airport’s",
+    "pierOpen": "Open since {{date}}, worth {{value}} in your books.",
+    "planning": "Planning and permits. Opens {{date}}; paid {{paid}} of {{total}}.",
+    "building": "Under construction. Opens {{date}}; paid {{paid}} of {{total}}.",
+    "late": "It was planned for {{date}}.",
+    "progress": "{{percent}} % of the time has passed",
+    "sell": "Sell to the airport …",
+    "sellFor": "Sell for {{price}}",
+    "stopIt": "Stop the project …",
+    "stopLose": "Stop and lose {{paid}}",
+    "keepPier": "Keep it",
+    "site": "New pier: {{date}}",
+    "inPier": "In your own pier."
   }
 }

@@ -3667,3 +3667,20 @@ The drawing is **not** a copy of the real terminal: it lays out as many gates as
 position about 36 m, wide-body about 65 m), and your own aircraft with their real dimensions. Which of your aircraft stands where
 follows from your timetable. The aircraft at other airlines' gates are made up ("modelled"): airlines that really fly to the
 airport, drawn by their flights a week and the usual traffic of the hour, always as an A320.
+
+## Gate contracts and own piers (2026-12-29)
+
+All prices are modelled (2025 USD); these facts shaped them:
+
+- **Kinds of gate leases, minimum use:** exclusive, preferential and common-use gates; Nashville asks for 6 departures a day per
+  preferential gate, Philadelphia 5, Houston 5 (FAA competition plans, e.g.
+  https://flynashville.com/wp-content/uploads/2024/01/BNA-Competition-Plan-2023-Full-Document-6-20-2023.pdf). The game asks for 2.5,
+  because a hub's gates stand empty between two waves. Contract length and discount (3/5/10 years, −5/−10/−18 %): modelled.
+- **Building with the airport:** Munich's Terminal 2 company belongs 60 % to the airport and 40 % to Lufthansa
+  (https://www.munich-airport.com/press-joint-growth-strategy-39240475).
+- **Cost per gate:** Munich's satellite about € 900 m for 27 positions (Passenger Terminal Today, 2016); JetBlue's Terminal 5 in New
+  York US$ 750–875 m for 26 gates (ENR, FlightGlobal, 2008); Frankfurt's simple Pier G up to € 200 m for its first 13 positions
+  (2017). The game: US$ 18 m simple, 36 m modern, 52 m flagship. Time: 3 years plus three weeks per gate.
+- **Income:** US$ 8 per passenger leaving (at most half of the airport's charge) and US$ 2–6.50 from shops: modelled. Austrian with
+  12 modern gates in Vienna: about + US$ 0.16 m a week after running costs, write-off and interest; paid back after about 13 years.
+- 45 % of projects open on time and on budget, the others 3–18 months late and 4–25 % dearer: modelled.

@@ -27,7 +27,9 @@ export interface TerminalPlan {
   width: number;
   height: number;
   terminal: Box;
-  piers: Box[];
+  piers: (Box & { own?: boolean })[];
+  /** Own piers being built. */
+  sites: (Box & { index: number })[];
   lounge: Box | null;
   spots: Spot[];
   /** Headings of the parts of the apron. */
@@ -40,6 +42,9 @@ export interface PlanInput {
   contact: { mine: number; wide: number; free: number; other: number };
   remote: { mine: number; wide: number; free: number };
   parked: { count: number; wide: number };
+  /** Own piers (their first gate number), and those under construction. */
+  own?: { first: number; count: number; wide: number }[];
+  sites?: { gates: number }[];
   hangars: { size: 'narrow' | 'wide'; bays: number }[];
   loungeSeats: number;
 }
@@ -73,14 +78,17 @@ function rows(list: Draft[], room: number): Draft[][] {
   return out;
 }
 
-const drafts = (place: Spot['place'], mine: number, wide: number, free: number): Draft[] => [
+const drafts = (place: Spot['place'], mine: number, wide: number, free: number, freeFrom = mine): Draft[] => [
   ...Array.from({ length: mine }, (_, i): Draft => ({ place, no: i, owner: 'mine', wide: i < wide })),
-  ...Array.from({ length: Math.min(free, FREE_SHOWN) }, (_, i): Draft => ({ place, no: mine + i, owner: 'free', wide: false })),
+  ...Array.from({ length: Math.min(free, FREE_SHOWN) }, (_, i): Draft => ({ place, no: freeFrom + i, owner: 'free', wide: false })),
 ];
 
 export function terminalPlan(p: PlanInput): TerminalPlan {
   const spots: Spot[] = [];
-  const piers: Box[] = [];
+  const piers: TerminalPlan['piers'] = [];
+  const sites: TerminalPlan['sites'] = [];
+  // Numbers: the rented gates, the own piers', then the free ones and the other airlines'.
+  const freeFrom = p.contact.mine + (p.own ?? []).reduce((n, x) => n + x.count, 0);
   const zones: TerminalPlan['zones'] = [];
   const left = MARGIN + TERMINAL;
   const right = p.width - MARGIN;
@@ -96,13 +104,13 @@ export function terminalPlan(p: PlanInput): TerminalPlan {
   const depth = (row: Draft[] | undefined) => (!row?.length ? 0 : row.some((s) => s.wide) ? WIDE.d : NARROW.d);
 
   let y = MARGIN;
-  const gates = rows(drafts('contact', p.contact.mine, p.contact.wide, p.contact.free), right - left - 6);
+  const gates = rows(drafts('contact', p.contact.mine, p.contact.wide, p.contact.free, freeFrom), right - left - 6);
   // Other airlines' gates fill up the last pier.
   if (p.contact.other > 0) {
     if (!gates.length) gates.push([]);
     if (gates.length % 2) gates.push([]);
     let others = p.contact.other;
-    let no = p.contact.mine + Math.min(p.contact.free, FREE_SHOWN);
+    let no = freeFrom + Math.min(p.contact.free, FREE_SHOWN);
     for (const row of gates.slice(-2)) {
       let room = right - left - 6 - row.reduce((n, s) => n + (s.wide ? WIDE : NARROW).w, 0);
       while (room >= NARROW.w && others > 0) {
@@ -112,16 +120,27 @@ export function terminalPlan(p: PlanInput): TerminalPlan {
       }
     }
   }
-  for (let i = 0; i < gates.length; i += 2) {
-    const above = gates[i]!;
-    const below = gates[i + 1] ?? [];
+  const pier = (above: Draft[], below: Draft[], own: boolean) => {
     y += depth(above);
     const end = Math.max(lay(above, left + 6, y, false), lay(below, left + 6, y + PIER, true));
-    piers.push({ x: left - 2, y, w: end - left + 6, h: PIER });
+    piers.push({ x: left - 2, y, w: end - left + 6, h: PIER, ...(own ? { own } : {}) });
     y += PIER + depth(below) + TAXIWAY;
+  };
+  for (let i = 0; i < gates.length; i += 2) pier(gates[i]!, gates[i + 1] ?? [], false);
+  for (const o of p.own ?? []) {
+    // The first half of its gates above, the others below, as long as the drawing allows.
+    const list = Array.from({ length: o.count }, (_, i): Draft => ({ place: 'contact', no: o.first + i, owner: 'mine', wide: i < o.wide }));
+    const width = (l: Draft[]) => l.reduce((n, s) => n + (s.wide ? WIDE : NARROW).w, 0);
+    const half = rows(list, Math.min(right - left - 6, Math.max(WIDE.w, width(list) / 2 + NARROW.w)));
+    for (let i = 0; i < half.length; i += 2) pier(half[i]!, half[i + 1] ?? [], true);
   }
+  (p.sites ?? []).forEach((s, index) => {
+    const h = PIER + 16;
+    sites.push({ x: left - 2, y, w: Math.min(right - left, Math.max(196, (s.gates / 2) * NARROW.w)), h, index });
+    y += h + TAXIWAY;
+  });
   // Without gates at the building: a terminal along the top.
-  const terminal: Box = piers.length ? { x: MARGIN, y: MARGIN, w: TERMINAL, h: Math.max(90, y - TAXIWAY - MARGIN) } : { x: MARGIN, y: MARGIN, w: p.width - 2 * MARGIN, h: 34 };
+  const terminal: Box = piers.length || sites.length ? { x: MARGIN, y: MARGIN, w: TERMINAL, h: Math.max(90, y - TAXIWAY - MARGIN) } : { x: MARGIN, y: MARGIN, w: p.width - 2 * MARGIN, h: 34 };
   y = Math.max(y, terminal.y + terminal.h + TAXIWAY);
 
   const block = (kind: 'remote' | 'parked', list: Draft[]) => {
@@ -159,6 +178,6 @@ export function terminalPlan(p: PlanInput): TerminalPlan {
   }
   // The lounge is a room of the terminal: 3 m² a seat, at most half of the building.
   const area = Math.min(p.loungeSeats * 3, (terminal.w - 8) * terminal.h * 0.5);
-  const lounge: Box | null = !p.loungeSeats ? null : piers.length ? { x: terminal.x + 4, y: terminal.y + 6, w: terminal.w - 8, h: Math.max(22, area / (terminal.w - 8)) } : { x: terminal.x + 6, y: terminal.y + 5, w: Math.max(34, area / 24), h: 24 };
-  return { width: p.width, height: y + MARGIN - 6, terminal, piers, lounge, spots, zones, hangars };
+  const lounge: Box | null = !p.loungeSeats ? null : piers.length || sites.length ? { x: terminal.x + 4, y: terminal.y + 6, w: terminal.w - 8, h: Math.max(22, area / (terminal.w - 8)) } : { x: terminal.x + 6, y: terminal.y + 5, w: Math.max(34, area / 24), h: 24 };
+  return { width: p.width, height: y + MARGIN - 6, terminal, piers, sites, lounge, spots, zones, hangars };
 }

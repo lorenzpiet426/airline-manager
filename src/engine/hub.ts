@@ -20,7 +20,8 @@ import { convert, money } from './money';
 import { pairTimes } from './schedule';
 import { slotUse } from './slots';
 import { stationsOf } from './bases';
-import type { Airline, GameState, Lounge, LoungeQuality } from './state';
+import { PIER } from '../data/gates';
+import type { Airline, GameState, GateDeal, Lounge, LoungeQuality, Pier } from './state';
 import { addMonths, MINUTES_PER_DAY, type SimTime } from './time';
 import { LOUNGE_AGE, LOUNGE_AWAY_MIN, LOUNGE_FEATURE, LOUNGE_FEATURES, LOUNGE_REBUILD, type LoungeFeature } from '../data/lounges';
 import { hasDay } from './timetable';
@@ -55,7 +56,13 @@ export function gatesOf(airline: Airline | undefined, airportId: string): { cont
   return airportId === airline.hubId ? airline.gates : airline.bases?.find((b) => b.airportId === airportId)?.gates;
 }
 
-function setGatesOf(airline: Airline, airportId: string, gates: { contact: number; remote: number }): void {
+/** Own piers there that are open (2026-12-29, gates.ts), and the gates they have. */
+export const isPierOpen = (p: Pier): boolean => !!p.open;
+export const openPiers = (airline: Airline | undefined, airportId: string): Pier[] => (airline?.piers ?? []).filter((p) => p.airportId === airportId && isPierOpen(p));
+export const pierGates = (airline: Airline | undefined, airportId: string): number => openPiers(airline, airportId).reduce((n, p) => n + p.gates, 0);
+export const gateDealOf = (airline: Airline | undefined, airportId: string): GateDeal | undefined => airline?.gateDeals?.find((d) => d.airportId === airportId);
+
+export function setGatesOf(airline: Airline, airportId: string, gates: { contact: number; remote: number }): void {
   if (airportId === airline.hubId) airline.gates = gates;
   else {
     const base = airline.bases?.find((b) => b.airportId === airportId);
@@ -84,6 +91,8 @@ export interface Visit {
   keys: string[];
   /** Where it stands (null: no gate was left). */
   kind?: 'contact' | 'remote' | null;
+  /** The own pier its gate belongs to. */
+  pier?: Pier;
 }
 
 export interface HubGates {
@@ -94,6 +103,8 @@ export interface HubGates {
   load: number[];
   /** Each hub flight ("pairId:dir") on a contact gate or a remote stand. */
   gateOf: Map<string, 'contact' | 'remote'>;
+  /** Flights at the airline's own piers. */
+  pierOf: Map<string, Pier>;
   /** Visits that found no gate at all (more aircraft than gates rented). */
   short: number;
   visits: Visit[];
@@ -155,9 +166,13 @@ export function hubGates(state: GameState, world: EngineWorld, airlineId: string
   load.forEach((n, i) => {
     if (n > peak) [peak, peakAt] = [n, i * STEP];
   });
-  // Contact gates first come, first served; the others stand remote.
+  // Contact gates first come, first served, the own piers' first; the others stand remote.
   const rented = gatesOf(airline, hubId) ?? { contact: 0, remote: 0 };
   const contactUse = new Array<number>(slots).fill(0);
+  const piers = openPiers(airline, hubId)
+    .sort((a, b) => PIER[b.style].points - PIER[a.style].points)
+    .map((pier) => ({ pier, use: new Array<number>(slots).fill(0) }));
+  const pierOf = new Map<string, Pier>();
   const remoteUse = new Array<number>(slots).fill(0);
   const gateOf = new Map<string, 'contact' | 'remote'>();
   let short = 0;
@@ -165,13 +180,19 @@ export function hubGates(state: GameState, world: EngineWorld, airlineId: string
     const cells: number[] = [];
     for (let m = v.from; m < v.to; m += STEP) cells.push(cell(m));
     const fits = (use: number[], max: number) => cells.every((c) => use[c]! < max);
-    const kind = fits(contactUse, rented.contact) ? 'contact' : fits(remoteUse, rented.remote) ? 'remote' : null;
+    const own = piers.find((x) => fits(x.use, x.pier.gates));
+    const kind = own || fits(contactUse, rented.contact) ? 'contact' : fits(remoteUse, rented.remote) ? 'remote' : null;
     if (!kind) short++;
     v.kind = kind;
-    for (const c of cells) (kind === 'contact' ? contactUse : remoteUse)[c]!++;
-    for (const k of v.keys) gateOf.set(k, kind ?? 'remote');
+    if (own) v.pier = own.pier;
+    for (const c of cells) (own?.use ?? (kind === 'contact' ? contactUse : remoteUse))[c]!++;
+    for (const k of v.keys) {
+      gateOf.set(k, kind ?? 'remote');
+      if (own) pierOf.set(k, own.pier);
+      else pierOf.delete(k);
+    }
   }
-  return { peak, peakAt, load, gateOf, short, visits, stays };
+  return { peak, peakAt, load, gateOf, pierOf, short, visits, stays };
 }
 
 const hubCache = new WeakMap<GameState, Map<string, { key: string; gates: HubGates }>>();
@@ -179,7 +200,7 @@ const hubCache = new WeakMap<GameState, Map<string, { key: string; gates: HubGat
 export function hubGatesCached(state: GameState, world: EngineWorld, airlineId: string, airportId?: string): HubGates {
   const at = airportId ?? state.airlines[airlineId]?.hubId ?? '';
   const g = gatesOf(state.airlines[airlineId], at);
-  const key = `${airlineId}|${at}|${g?.contact ?? 0}|${g?.remote ?? 0}|${Object.values(state.flights)
+  const key = `${airlineId}|${at}|${g?.contact ?? 0}|${g?.remote ?? 0}|${openPiers(state.airlines[airlineId], at).map((p) => p.id).join(',')}|${Object.values(state.flights)
     .filter((p) => p.airlineId === airlineId)
     .map((p) => `${p.id}${p.dep}${p.days}${p.groundMin}${p.aircraftId}${state.routes[p.routeId] && outOfSeason(state.routes[p.routeId]!, state.time) ? 'r' : ''}`)
     .join('')}`;
@@ -204,7 +225,7 @@ export function ensureGates(state: GameState, world: EngineWorld, airlineId: str
     const gates = gatesOf(airline, airportId) ?? { contact: 0, remote: 0 };
     setGatesOf(airline, airportId, gates);
     const need = hubGates(state, world, airlineId, airportId).peak;
-    const missing = need - gates.contact - gates.remote;
+    const missing = need - gates.contact - gates.remote - pierGates(airline, airportId);
     if (missing <= 0) continue;
     const free = freeGates(state, world, airlineId, airportId);
     if (free.remote < missing) return false;
@@ -234,7 +255,7 @@ export function ensureHubFacilities(state: GameState, world: EngineWorld): void 
 }
 
 /** Renting or giving back gates (totals); fewer than the timetable needs at its peak is refused. */
-export function setGates(state: GameState, world: EngineWorld, airlineId: string, contact: number, remote: number, airportId?: string): 'gatesUnavailable' | 'gatesNeeded' | 'baseUnknown' | null {
+export function setGates(state: GameState, world: EngineWorld, airlineId: string, contact: number, remote: number, airportId?: string): 'gatesUnavailable' | 'gatesNeeded' | 'gateDeal' | 'baseUnknown' | null {
   const airline = state.airlines[airlineId]!;
   const at = airportId ?? airline.hubId;
   if (!stationsOf(airline).includes(at)) return 'baseUnknown';
@@ -242,17 +263,31 @@ export function setGates(state: GameState, world: EngineWorld, airlineId: string
   const free = freeGates(state, world, airlineId, at);
   if (!Number.isInteger(contact) || !Number.isInteger(remote) || contact < 0 || remote < 0) return 'gatesUnavailable';
   if (contact - now.contact > free.contact || remote - now.remote > free.remote) return 'gatesUnavailable';
-  if (contact + remote < hubGates(state, world, airlineId, at).peak) return 'gatesNeeded';
+  if (contact < Math.min(now.contact, gateDealOf(airline, at)?.contact ?? 0)) return 'gateDeal';
+  if (contact + remote + pierGates(airline, at) < hubGates(state, world, airlineId, at).peak) return 'gatesNeeded';
   setGatesOf(airline, at, { contact, remote });
   return null;
 }
 
-/** Daily gate rent (USD, prices of the year) for the accounts. */
+/** Yearly gate costs at one station (USD): rented gates (contracted ones at their fixed rent), stands, and running the own
+ * piers (built with the airport: its part of the gates is rented). */
+export function gateCostUsdYear(airline: Airline, airportId: string, time: SimTime): { rent: number; piers: number } {
+  const g = gatesOf(airline, airportId) ?? { contact: 0, remote: 0 };
+  const deal = gateDealOf(airline, airportId);
+  const level = priceLevelAt(time);
+  const fixed = Math.min(g.contact, deal?.contact ?? 0);
+  return {
+    rent: ((g.contact - fixed) * CONTACT_GATE_USD_YEAR + g.remote * REMOTE_STAND_USD_YEAR) * level + fixed * (deal?.rentUsd ?? 0),
+    piers: openPiers(airline, airportId).reduce((n, p) => n + p.gates * (p.share * PIER[p.style].runPerGateYear + (1 - p.share) * CONTACT_GATE_USD_YEAR), 0) * level,
+  };
+}
+
+/** Daily gate costs (USD, prices of the year) for the accounts. */
 export const gateRentPerDayUsd = (airline: Airline, time: SimTime): number =>
   stationsOf(airline).reduce((sum, id) => {
-    const g = gatesOf(airline, id);
-    return sum + ((g?.contact ?? 0) * CONTACT_GATE_USD_YEAR + (g?.remote ?? 0) * REMOTE_STAND_USD_YEAR) / 365;
-  }, 0) * priceLevelAt(time);
+    const c = gateCostUsdYear(airline, id, time);
+    return sum + (c.rent + c.piers) / 365;
+  }, 0);
 
 // ─── Lounges ─────────────────────────────────────────────────────────────────────
 
@@ -406,9 +441,16 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   for (const id of airline.partners ?? []) for (const h of world.realAirlines?.byId.get(id)?.hubs ?? []) partnerLounges.add(h);
   // Gates at the hub and every base (flight keys are unique, so one map serves all).
   const gateOf = new Map<string, 'contact' | 'remote'>();
-  for (const at of stationsOf(airline)) if (gatesOf(airline, at)) for (const [k, v] of hubGatesCached(state, world, airlineId, at).gateOf) gateOf.set(k, v);
+  const piers = new Map<string, { points: number; share: number; shops: number }>();
+  for (const at of stationsOf(airline)) {
+    if (!gatesOf(airline, at)) continue;
+    const g = hubGatesCached(state, world, airlineId, at);
+    for (const [k, v] of g.gateOf) gateOf.set(k, v);
+    for (const [k, p] of g.pierOf) piers.set(k, { points: PIER[p.style].points, share: p.share, shops: PIER[p.style].shopsPerPax });
+  }
   return {
     ...(gateOf.size ? { gateOf } : {}),
+    ...(piers.size ? { piers } : {}),
     ...(lounges.size ? { lounges } : {}),
     ...(partnerLounges.size ? { partnerLounges } : {}),
   };

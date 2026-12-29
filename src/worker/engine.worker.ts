@@ -11,6 +11,8 @@ import { ensureLabour } from '../engine/unions';
 import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
 import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, programmeEffect, type LookEffect, type LoungeEffect } from '../engine/productEffects';
+import type { PierPlan } from '../engine/gates';
+import { pierValueWeek, type PierValue } from '../engine/hubMgmt';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
 import { caterersFor } from '../engine/catering';
 import type { CabinLook } from '../data/cabinLook';
@@ -274,6 +276,12 @@ const api = {
   async lookEffect(airlineId: string, look: CabinLook): Promise<LookEffect | null> {
     const provider = await loadWorld();
     return state ? lookEffect(state, provider(state), airlineId, look) : null;
+  },
+
+  async pierEffect(airlineId: string, airportId: string, plan: PierPlan): Promise<PierValue | null> {
+    const provider = await loadWorld();
+    const airline = state?.airlines[airlineId];
+    return state && airline ? pierValueWeek(state, provider(state), airline, airportId, plan) : null;
   },
 
   async command(command: Command): Promise<Outcome> {

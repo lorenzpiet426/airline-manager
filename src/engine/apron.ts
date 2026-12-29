@@ -3,7 +3,7 @@
 // aircraft without a gate (towed away, night stops, idle, spare) a parking position. For the drawing only.
 import { getAircraftType } from '../data/aircraft';
 import { stationOf } from './bases';
-import { gatesOf, hubGatesCached } from './hub';
+import { gatesOf, hubGatesCached, openPiers } from './hub';
 import type { Aircraft, GameState } from './state';
 import type { EngineWorld } from './world';
 
@@ -27,6 +27,8 @@ export interface Apron {
   stands: Stand[];
   /** Positions by kind; the first `wide` of them are big enough for wide-bodies. */
   contact: { count: number; wide: number };
+  /** Own piers that are open: their gates are numbered on after the rented ones. */
+  piers: { id: string; first: number; count: number; wide: number }[];
   remote: { count: number; wide: number };
   parked: { count: number; wide: number };
 }
@@ -93,8 +95,16 @@ export function apronOf(state: GameState, world: EngineWorld, airlineId: string,
   const rented = gatesOf(airline, airportId) ?? { contact: 0, remote: 0 };
   const g = hubGatesCached(state, world, airlineId, airportId);
   const wanted = (v: { aircraftId: string; from: number; to: number; keys?: string[] }): Wanted => ({ aircraftId: v.aircraftId, from: v.from, to: v.to, keys: v.keys ?? [], wide: isWide(state.aircraft[v.aircraftId]) });
-  const contact = assign(g.visits.filter((v) => v.kind === 'contact').map(wanted), 'contact', rented.contact);
-  const remote = assign(g.visits.filter((v) => v.kind !== 'contact').map(wanted), 'remote', Math.max(rented.remote, rented.contact ? 0 : 1));
+  const contact = assign(g.visits.filter((v) => v.kind === 'contact' && !v.pier).map(wanted), 'contact', rented.contact);
+  let first = rented.contact;
+  const pierStands: Stand[] = [];
+  const piers = openPiers(airline, airportId).map((p) => {
+    const at = assign(g.visits.filter((v) => v.pier?.id === p.id).map(wanted), 'contact', p.gates);
+    for (const s of at.stands) pierStands.push({ ...s, no: s.no + first });
+    first += p.gates;
+    return { id: p.id, first: first - p.gates, count: p.gates, wide: at.wide };
+  });
+  const remote = assign(g.visits.filter((v) => v.kind !== 'contact').map(wanted), 'remote', Math.max(rented.remote, rented.contact || piers.length ? 0 : 1));
 
   // Parked: on the ground between two flights but away from the gate, or without any flights at all.
   const rest: Wanted[] = [];
@@ -120,8 +130,9 @@ export function apronOf(state: GameState, world: EngineWorld, airlineId: string,
   const parked = assign(rest, 'parked');
   const apron: Apron = {
     // (The normal week: while an aircraft is in a check, another one flies its rotation.)
-    stands: [...contact.stands, ...remote.stands, ...parked.stands, ...hangar],
+    stands: [...contact.stands, ...pierStands, ...remote.stands, ...parked.stands, ...hangar],
     contact: { count: contact.count, wide: contact.wide },
+    piers,
     remote: { count: remote.count, wide: remote.wide },
     parked: { count: parked.count, wide: parked.wide },
   };

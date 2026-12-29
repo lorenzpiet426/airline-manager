@@ -19,7 +19,7 @@ export const BASE_SETUP_USD = 2_000_000;
 /** Running a base per year: station management, crew planning, line maintenance staff (2025 USD; modelled). */
 export const BASE_RUN_USD_YEAR = 3_000_000;
 
-export type BaseError = 'baseNotAllowed' | 'baseExists' | 'baseUnknown' | 'baseInUse' | 'airportUnknown' | 'insufficientCash' | 'aircraftHasFlights' | 'aircraftUnknown';
+export type BaseError = 'baseNotAllowed' | 'baseExists' | 'baseUnknown' | 'baseInUse' | 'baseGates' | 'airportUnknown' | 'insufficientCash' | 'aircraftHasFlights' | 'aircraftUnknown';
 
 /** The airline's airports with stationed aircraft: the hub first, then its bases. */
 export const stationsOf = (airline: Airline): string[] => [airline.hubId, ...(airline.bases ?? []).map((b) => b.airportId)];
@@ -59,6 +59,7 @@ export function closeBase(state: GameState, airlineId: string, airportId: string
     Object.values(state.routes).some((r) => r.airlineId === airlineId && r.originId === airportId) ||
     Object.values(state.aircraft).some((a) => a.airlineId === airlineId && a.baseId === airportId);
   if (used) return 'baseInUse';
+  if (airline.piers?.some((p) => p.airportId === airportId) || airline.gateDeals?.some((d) => d.airportId === airportId)) return 'baseGates';
   airline.bases = airline.bases.filter((b) => b.airportId !== airportId);
   airline.lounges = airline.lounges?.filter((l) => l.airportId !== airportId);
   return null;

@@ -25,6 +25,7 @@ import { startupDailyStep } from './fleetPlanning';
 import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { crisisDailyStep, crisisOverhead } from './crisis';
 import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
+import { gatesDailyStep, gatesSeasonStep, pierDepreciationPerDay } from './gates';
 import { ensureHubFacilities, gateRentPerDayUsd, groundContext, loungeRunPerDayUsd } from './hub';
 import { baseRunPerDayUsd, stationOf } from './bases';
 import { crewDailyStep, crewPayPerDayUsd, ensureCrew } from './crews';
@@ -197,7 +198,12 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   alliancesDailyStep(state, world);
   // Timetable packages approved for a later day (the next season, network planning).
   // (First the old season's slots are settled: unused ones go back, before the new timetable takes its own.)
-  if (isSeasonStart(state.time)) seasonChange(state, world);
+  if (isSeasonStart(state.time)) {
+    seasonChange(state, world);
+    gatesSeasonStep(state, world);
+  }
+  // Gate contracts that end, instalments and openings of own piers (2026-12-29).
+  gatesDailyStep(state, world);
   plannedTimetablesDailyStep(state, world);
   // The next season: slot deadline, answers, tickets on sale, first day (2026-12-23).
   seasonPlanDailyStep(state, world);
@@ -355,6 +361,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const training = airline.crewTraining ? trainingPerDayUsd(airline, cabinYearUsd(world, airline), state.time - 1) : 0;
     const lounges = (loungeRunPerDayUsd(airline, state.time - 1) + training) * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.airport += gates;
+    dayOf(airline.id).lines.depreciation += pierDepreciationPerDay(airline, state.time - 1);
     dayOf(airline.id).lines.service += lounges;
     cashChange[airline.id] = (cashChange[airline.id] ?? 0) - overhead - gates - lounges;
   }

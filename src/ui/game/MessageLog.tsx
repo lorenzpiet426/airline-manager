@@ -336,12 +336,21 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.loungeOrdered', p);
       case 'uniformOrdered':
       case 'loungeRebuild':
+      case 'pierStarted':
+      case 'pierLate':
         return t(`msg.${m.kind}`, { ...p, date: date(p.at) });
       case 'uniformLaunched':
       case 'uniformTrouble':
         return t(`msg.${m.kind}`, { people: formatNumber(language, Number(p.people)) });
       case 'loungeReady':
         return t('msg.loungeReady', p);
+      case 'gateDealEnded':
+      case 'gateDealCut':
+      case 'gatesTaken':
+      case 'pierOpened':
+      case 'pierSold':
+      case 'pierStopped':
+        return t(`msg.${m.kind}`, p);
       case 'slotsBought':
         return t('msg.slotsBought', { ...p, count: Number(p.count) });
       case 'slotsAtRisk':

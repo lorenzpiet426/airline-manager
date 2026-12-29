@@ -221,6 +221,9 @@ export interface Airline {
   /** Gates rented at the hub (Phase 7.3): contact gates (jet bridge) and remote stands (bus). */
   gates?: { contact: number; remote: number };
   /** Own lounges (Phase 7.3). */
+  /** Contact gates rented for years, and own piers, planned and open (2026-12-29). */
+  gateDeals?: GateDeal[];
+  piers?: Pier[];
   lounges?: Lounge[];
   /** Bases away from the hub (Phase 7.4). */
   bases?: Base[];
@@ -1203,6 +1206,39 @@ export interface MaintState {
   nightCheck?: SimTime;
 }
 
+/** Contact gates at a station rented for years at a fixed rent (2026-12-29, gates.ts). */
+export interface GateDeal {
+  airportId: string;
+  contact: number;
+  years: import('../data/gates').GateDealYears;
+  signedAt: SimTime;
+  until: SimTime;
+  /** Per gate and year (USD). */
+  rentUsd: number;
+}
+
+/** An own pier: paid while it is built, open from `opensAt`. */
+export interface Pier {
+  id: string;
+  airportId: string;
+  gates: number;
+  style: import('../data/gates').PierStyle;
+  /** The airline's part (1 = all of it, else built with the airport). */
+  share: number;
+  startedAt: SimTime;
+  plannedAt: SimTime;
+  /** The real day and the extra cost, shown once `known`. */
+  opensAt: SimTime;
+  overrun: number;
+  known?: boolean;
+  open?: boolean;
+  /** The airline's part of the cost as planned, and what is paid so far (USD). */
+  usd: number;
+  paidUsd: number;
+  /** Paid so far in the books' currency. */
+  price: number;
+}
+
 /** An airline's own maintenance hangar (Phase 4.2). */
 export interface Hangar {
   id: string;
@@ -2048,6 +2084,7 @@ export interface GameMessage {
     | 'programmeLaunched' | 'programmeFirstFlight' | 'programmeCertified' | 'programmeInService' | 'programmeDelayed'
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
+    | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2082,6 +2119,8 @@ export type LedgerKind =
   | 'slotPurchase'
   // Building an own lounge (Phase 7.3).
   | 'lounge'
+  | 'pier'
+  | 'gateDeal'
   // Setting up a base (Phase 7.4).
   | 'base'
   // Type ratings, upgrades, cabin training, severance (Phase 8.1).

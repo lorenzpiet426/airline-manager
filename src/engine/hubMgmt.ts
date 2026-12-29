@@ -13,7 +13,11 @@ import { MEMBER_SHARE, MEMBER_SPEND, POINT_VALUE_EUR, BREAKAGE, ADMIN_EUR_MEMBER
 import { REAL_ALLIANCES } from '../data/allianceRules';
 import { slotAirport } from '../data/slots';
 import { allianceChecks, annualFeeUsd, codeshareRefusal, composePartners, joinFeeUsd, membershipOf } from './alliances';
+import { GATE_DEAL_YEARS, PIER_RULES } from '../data/gates';
 import { stationsOf } from './bases';
+import { setupOf } from './businessModel';
+import { earning } from './fleetPlanning';
+import { dealRentUsd, mostDealGates, mostPierGates, pierProblem, pierQuote, type PierPlan } from './gates';
 import type { Command } from './commands';
 import { postMessage } from './core';
 import { priceLevelAt } from './era';
@@ -27,9 +31,12 @@ import {
   loungeYears,
   LOUNGE_SEATS,
   freeGates,
+  gateCostUsdYear,
   gatesOf,
   groundContext,
+  gateDealOf,
   hubGates,
+  pierGates,
   premiumDeparturesPerWeek,
 } from './hub';
 import { programmeValue, startProgramme } from './loyalty';
@@ -79,7 +86,8 @@ export function gatesReview(state: GameState, world: EngineWorld, airline: Airli
     if (!hg.peak) continue;
     const code = world.airportById.get(station)?.iata ?? station;
     const spare = Math.max(1, Math.ceil(hg.peak * 0.1));
-    const excess = g.contact + g.remote - (hg.peak + spare);
+    const fixed = gateDealOf(airline, station)?.contact ?? 0;
+    const excess = Math.min(g.contact + g.remote + pierGates(airline, station) - (hg.peak + spare), g.contact - fixed + g.remote);
     if (excess > 0) {
       // Gates the timetable no longer needs: remote stands go back first, then contact gates.
       const remote = Math.max(0, g.remote - excess);
@@ -128,6 +136,105 @@ export function gatesReview(state: GameState, world: EngineWorld, airline: Airli
       });
     }
     proposeChoice(state, world, airline, 'operations', m, ideas, true);
+  }
+}
+
+// ─── Gate contracts and own piers (head of network: operations decides on its own, and these bind for years; 2026-12-29) ───────────────
+
+/** What inflation adds to a rent that isn't fixed, on average over a contract. */
+const RENT_GROWTH = 0.02;
+const DEAL_MIN_GATES = 3;
+/** Interest on the money in a pier, on average half of it over its life. */
+const PIER_INTEREST = 0.05;
+/** Cash an airline should have for a pier, of its price. */
+const PIER_CASH = 0.4;
+const PIER_FLEET = 15;
+
+/** Gates used all year: contracts of 3, 5 or 10 years instead of renting from year to year. */
+export function gateContractReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const level = priceLevelAt(state.time);
+  for (const station of stationsOf(airline)) {
+    const old = gateDealOf(airline, station);
+    if (old && old.until > addMonths(state.time, 3)) continue;
+    if (!Object.values(state.routes).some((r) => r.airlineId === airline.id && r.originId === station && state.time - r.openedAt > 180 * DAY)) continue;
+    // A few gates stay free to give back when the timetable shrinks.
+    const n = Math.max(old?.contact ?? 0, Math.floor(mostDealGates(state, world, airline, station) * 0.8));
+    if (n < DEAL_MIN_GATES || n > (gatesOf(airline, station)?.contact ?? 0)) continue;
+    const ideas: ChoiceIdea[] = GATE_DEAL_YEARS.map((years): ChoiceIdea => {
+      const rent = dealRentUsd(years, state.time);
+      const saving = (n * (CONTACT_GATE_USD_YEAR * level * (1 + (RENT_GROWTH * years) / 2) - rent)) / 52;
+      const est = judged(m, `deal|${station}|${years}|${state.time}`, saving, saving * 0.2);
+      return {
+        kind: 'gateContract',
+        target: `gateDeal|${station}`,
+        params: { airport: world.airportById.get(station)?.iata ?? station, n, years },
+        command: { type: 'SignGateDeal', airlineId: airline.id, payload: { airportId: station, contact: n, years } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(saving),
+        memo: { low: Math.round(est * 0.6), high: Math.round(est * 1.4), cashNowUsd: 0, startAt: state.time, facts: { rentWeekUsd: Math.round((rent * n) / 52) } },
+        // Long contracts save most; a head who judges well also sees that they bind.
+        rank: saving * (years === 10 ? 0.75 : 1),
+      };
+    });
+    proposeChoice(state, world, airline, 'network', m, ideas, true);
+  }
+}
+
+/** A pier's week once it is open (USD): `gain` = lower charges, shops, comfort, quicker connections; the rest its costs. */
+export interface PierValue {
+  gain: number;
+  rentSaved: number;
+  run: number;
+  writeOff: number;
+  interest: number;
+  net: number;
+}
+export function pierValueWeek(state: GameState, world: EngineWorld, airline: Airline, station: string, p: PierPlan): PierValue {
+  const q = pierQuote(p, state.time);
+  const sim = copyOf(state);
+  const a = sim.airlines[airline.id]!;
+  a.piers = [...(a.piers ?? []), { id: 'plan', airportId: station, gates: p.gates, style: p.style, share: q.share, startedAt: state.time, plannedAt: state.time, opensAt: state.time, overrun: 0, open: true, usd: q.usd, paidUsd: q.usd, price: 0 }];
+  // As many rented gates fewer, as far as the timetable and a contract allow.
+  const g = gatesOf(a, station)!;
+  g.contact -= Math.max(0, Math.min(p.gates, g.contact - (gateDealOf(a, station)?.contact ?? 0)));
+  const total = (s: GameState, x: Airline) => networkValue(s, world, x, station) + connectionsValue(s, world, x, station);
+  const [before, after] = [gateCostUsdYear(airline, station, state.time), gateCostUsdYear(a, station, state.time)];
+  const gain = total(sim, a) - total(state, airline);
+  const rentSaved = (before.rent - after.rent) / 52;
+  const run = (after.piers - before.piers) / 52;
+  const writeOff = q.usd / PIER_RULES.lifeYears / 52;
+  const interest = ((q.usd / 2) * PIER_INTEREST) / 52;
+  return { gain, rentSaved, run, writeOff, interest, net: gain + rentSaved - run - writeOff - interest };
+}
+
+/** Once a year: would an own pier pay at one of the stations? */
+export function pierReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  if (!earning(state, airline) || Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length < PIER_FLEET) return;
+  const cashUsd = (airline.cash.amount * (state.fx.USD ?? 1)) / (state.fx[airline.currency] ?? 1);
+  const bare = ['lowcost', 'ultralowcost', 'leisure'].includes(setupOf(airline).model);
+  for (const station of stationsOf(airline)) {
+    if (!gatesOf(airline, station)) continue;
+    const gates = Math.min(mostPierGates(airline, world, station), Math.round(hubGates(state, world, airline.id, station).peak * 0.5));
+    const plans: PierPlan[] = (bare ? (['simple'] as const) : (['simple', 'modern'] as const)).flatMap((style) => [{ gates, style, joint: false }, { gates, style, joint: true }]);
+    const ideas: ChoiceIdea[] = [];
+    for (const p of plans) {
+      if (pierProblem(state, world, airline.id, station, p)) continue;
+      const q = pierQuote(p, state.time);
+      if (cashUsd < q.usd * PIER_CASH) continue;
+      const value = pierValueWeek(state, world, airline, station, p).net;
+      const est = judged(m, `pier|${station}|${p.style}|${p.joint}|${state.time}`, value, value);
+      if (est <= 0) continue;
+      ideas.push({
+        kind: 'ownPier',
+        target: `pier|${station}`,
+        params: { airport: world.airportById.get(station)?.iata ?? station, n: gates, style: p.style, joint: p.joint ? 1 : 0, cost: Math.round(q.usd), at: q.opensAt },
+        command: { type: 'BuildPier', airlineId: airline.id, payload: { airportId: station, ...p } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(value),
+        memo: { low: Math.round(est * 0.5), high: Math.round(est * 1.5), cashNowUsd: Math.round(q.usd * PIER_RULES.firstPayment), startAt: q.opensAt, facts: {} },
+      });
+    }
+    proposeChoice(state, world, airline, 'network', m, ideas, true);
   }
 }
 
@@ -377,6 +484,10 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   const day = date.getUTCDate();
   const month = date.getUTCMonth();
   if (day === 8 && heads.operations) job('gates', () => gatesReview(state, world, airline, heads.operations!));
+  if (day === 10 && month % 3 === 0 && heads.network) job('hubBuild', () => {
+    gateContractReview(state, world, airline, heads.network!);
+    if (month === 3) pierReview(state, world, airline, heads.network!);
+  });
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
   if (day === 13 && month % 3 === 0 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
   if (day === 7 && month % 3 === 0 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));

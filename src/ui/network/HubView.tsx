@@ -6,7 +6,7 @@ import { apronOf, onGround, WEEK_MIN, type Stand } from '../../engine/apron';
 import { stationOf } from '../../engine/bases';
 import type { CommandError } from '../../engine/commands';
 import { priceLevelAt } from '../../engine/era';
-import { CONTACT_GATE_USD_YEAR, freeGates, gatesAt, gatesOf, hubGatesCached, loungeCrowding, REMOTE_STAND_USD_YEAR } from '../../engine/hub';
+import { CONTACT_GATE_USD_YEAR, freeGates, gateCostUsdYear, isPierOpen, pierGates, gatesAt, gatesOf, hubGatesCached, loungeCrowding, REMOTE_STAND_USD_YEAR } from '../../engine/hub';
 import { liveryOf } from '../../engine/livery';
 import { convert, money } from '../../engine/money';
 import type { Airline, GameState } from '../../engine/state';
@@ -18,6 +18,8 @@ import { useSettings } from '../../settings/settings';
 import { HOUR_PROFILE } from '../../data/slots';
 import { unit } from '../../engine/hash';
 import { topPaint } from '../airport/AircraftTop';
+import { GateContract, OwnPier } from '../airport/Gates';
+import { pierForecast } from '../../engine/gates';
 import { terminalPlan } from '../airport/plan';
 import { samePick, TerminalMap, type Picked, type Standing, type Visitor } from '../airport/TerminalMap';
 import { Panel } from '../components/Panel';
@@ -58,11 +60,16 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     return () => clearInterval(timer);
   }, [playing]);
 
+  const sites = (airline.piers ?? []).filter((p) => p.airportId === airportId && !isPierOpen(p));
+  const inPiers = pierGates(airline, airportId);
+  const costs = gateCostUsdYear(airline, airportId, game.time);
   const own = Object.values(game.hangars).filter((h) => h.airlineId === airline.id && h.airportId === airportId);
   const lounge = airline.lounges?.find((l) => l.airportId === airportId);
   const plan = terminalPlan({
     width: wideScreen ? 900 : 400,
     contact: { mine: gates.contact, wide: apron.contact.wide, free: free.contact, other: Math.max(0, total.contact - gates.contact - free.contact) },
+    own: apron.piers,
+    sites,
     remote: { mine: apron.remote.count, wide: apron.remote.wide, free: free.remote },
     parked: apron.parked,
     hangars: own.map((h) => ({ size: h.size, bays: HANGARS[h.size].bays })),
@@ -139,7 +146,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const departures = all / 2;
   const cells = DAY / STEP;
   const today = load.load.slice(day * cells, (day + 1) * cells);
-  const max = Math.max(1, gates.contact, ...load.load);
+  const max = Math.max(1, gates.contact + inPiers, ...load.load);
 
   return (
     <>
@@ -147,9 +154,9 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         {[
           [t('station.based'), formatNumber(language, based)],
           [t('station.departures'), formatNumber(language, Math.round(departures))],
-          [t('station.gatesUsed'), `${load.peak} / ${gates.contact + gates.remote}`],
+          [t('station.gatesUsed'), `${load.peak} / ${gates.contact + inPiers + gates.remote}`],
           [t('station.atBuilding'), contactShare === null ? '—' : `${Math.round(contactShare * 100)} %`],
-          [t('station.rentYear'), book((gates.contact * CONTACT_GATE_USD_YEAR + gates.remote * REMOTE_STAND_USD_YEAR) * level)],
+          [t('station.rentYear'), book(costs.rent + costs.piers)],
         ].map(([label, value]) => (
           <div key={label} className="station__fact">
             <span className="small muted">{label}</span>
@@ -170,8 +177,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         </div>
         <div className="station__slider">
           <svg viewBox={`0 0 ${W} ${H + 14}`} className="waves__chart" role="img" aria-label={t('hub.chartLabel')}>
-            {today.map((n, i) => n > 0 && <rect key={i} x={(i * W) / cells} width={W / cells + 0.4} y={H - (n / max) * (H - 4)} height={(n / max) * (H - 4)} className={n > gates.contact ? 'hub__over' : 'waves__dep'} />)}
-            <line x1={0} x2={W} y1={H - (gates.contact / max) * (H - 4)} y2={H - (gates.contact / max) * (H - 4)} className="hub__line" />
+            {today.map((n, i) => n > 0 && <rect key={i} x={(i * W) / cells} width={W / cells + 0.4} y={H - (n / max) * (H - 4)} height={(n / max) * (H - 4)} className={n > gates.contact + inPiers ? 'hub__over' : 'waves__dep'} />)}
+            <line x1={0} x2={W} y1={H - ((gates.contact + inPiers) / max) * (H - 4)} y2={H - ((gates.contact + inPiers) / max) * (H - 4)} className="hub__line" />
             <line x1={(minute / DAY) * W} x2={(minute / DAY) * W} y1={0} y2={H} className="station__hand" />
             {[0, 6, 12, 18].map((h) => (
               <text key={h} x={(h / 24) * W + 2} y={H + 12} className="waves__tick">
@@ -182,7 +189,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           <input type="range" min={0} max={DAY - STEP} step={STEP} value={minute} aria-label={t('station.time')} aria-valuetext={hhmm(minute)} onChange={(e) => { setPlaying(false); setMinute(Number(e.target.value)); }} />
         </div>
         <p className="small muted">{t('station.chartNote')}</p>
-        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} label={t('station.title', { city: airport?.city || airportId })} />
+        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} siteLabels={sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) }))} label={t('station.title', { city: airport?.city || airportId })} />
         <p className="small muted">{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</p>
         {picked && (
           <div className="station__picked" aria-live="polite">
@@ -198,6 +205,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           {!picked && error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
         </details>
       </Panel>
+      <GateContract game={game} world={world} airline={airline} airportId={airportId} />
+      <OwnPier game={game} world={world} airline={airline} airportId={airportId} />
     </>
   );
 
@@ -244,7 +253,9 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           <p className="small">{others.get(no) ? t('station.otherGate', { airline: others.get(no)!.name }) : t('station.otherEmpty')}</p>
         </>
       );
-    const mine = place === 'contact' ? no < gates.contact : place === 'remote' ? no < gates.remote : true;
+    const spot = plan.spots.find((s) => s.place === place && s.no === no);
+    const mine = place !== 'parked' ? spot?.owner === 'mine' : true;
+    const inPier = place === 'contact' && no >= gates.contact && mine;
     const name = place === 'parked' ? t('station.place.parked') : `${t(`station.place.${place}`)} ${place === 'remote' ? 'R' : ''}${no + 1}`;
     if (!mine)
       return (
@@ -279,9 +290,10 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         {place !== 'parked' && (
           <>
             <p className="small muted">{uses.length ? t('station.used', { visits: uses.length, hours: formatNumber(language, hours, 1) }) : t('station.unused')}</p>
-            <button type="button" className="button button--small" onClick={() => void rent(gates.contact - (place === 'contact' ? 1 : 0), gates.remote - (place === 'remote' ? 1 : 0))}>
+            {inPier && <p className="small muted">{t('gates.inPier')}</p>}
+            {!inPier && <button type="button" className="button button--small" onClick={() => void rent(gates.contact - (place === 'contact' ? 1 : 0), gates.remote - (place === 'remote' ? 1 : 0))}>
               {t(place === 'contact' ? 'station.giveGate' : 'station.giveStand')}
-            </button>
+            </button>}
           </>
         )}
       </>

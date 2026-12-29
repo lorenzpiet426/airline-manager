@@ -356,6 +356,9 @@ export const crewEffect = (airlineId: string, p: Parameters<typeof import('../en
 export const loungeEffect = (airlineId: string, airportId: string, plan: import('../engine/hub').LoungePlan): Promise<import('../engine/productEffects').LoungeEffect | null> => getEngine().loungeEffect(airlineId, airportId, plan);
 export const lookEffect = (airlineId: string, look: import('../data/cabinLook').CabinLook): Promise<import('../engine/productEffects').LookEffect | null> => getEngine().lookEffect(airlineId, look);
 
+/** What an own pier would bring a week (2026-12-29). */
+export const pierEffect = (airlineId: string, airportId: string, plan: import('../engine/gates').PierPlan): Promise<import('../engine/hubMgmt').PierValue | null> => getEngine().pierEffect(airlineId, airportId, plan);
+
 export async function sendCommand(command: Command): Promise<CommandResult> {
   return settle(await getEngine().command(command));
 }

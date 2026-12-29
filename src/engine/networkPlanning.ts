@@ -23,7 +23,7 @@ import { LONG_FLIGHT_MIN, ODD_MIN } from '../data/flightTimes';
 import { goodGround, longDepartures, tripMisfit } from './flightTimes';
 import { minTurn } from './businessModel';
 import { slotNeeds, slotsFit, type SlotNeeds } from './slots';
-import { freeGates, gatesOf, hubGates } from './hub';
+import { freeGates, gatesOf, hubGates, pierGates } from './hub';
 import type { Airline, FlightPair, GameState, Route, TimetableChangeView } from './state';
 import { MINUTES_PER_DAY, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
 import { dayCount, DAYS_ALL } from './timetable';
@@ -107,7 +107,7 @@ function fitsAirports(state: GameState, world: EngineWorld, airline: Airline, pk
   for (const station of new Set([...pkg.keys()].map((id) => state.routes[id]!.originId))) {
     const g = gatesOf(airline, station);
     if (!g) continue;
-    if (hubGates(state, world, airline.id, station).peak > g.contact + g.remote + freeGates(state, world, airline.id, station).remote) return false;
+    if (hubGates(state, world, airline.id, station).peak > g.contact + g.remote + pierGates(airline, station) + freeGates(state, world, airline.id, station).remote) return false;
   }
   return true;
 }
