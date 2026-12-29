@@ -14,7 +14,7 @@ import { groupIds } from './group';
 import { demandIndex } from '../data/economyHistory';
 import { fractionalYearOf } from '../data/eras';
 import { cpiOf } from '../data/inflation';
-import { HOUR_PROFILE, SLOT_PRICE_YEAR, slotAirport } from '../data/slots';
+import { ADDED_SLOT_AIRPORTS, HOUR_PROFILE, SLOT_PRICE_YEAR, slotAirport } from '../data/slots';
 import { book, postMessage } from './core';
 import { priceLevelAt } from './era';
 import { convert, money } from './money';
@@ -198,19 +198,25 @@ export function slotNeeds(state: GameState, world: EngineWorld, airlineId: strin
 }
 
 /** First use (old saves, a takeover): the flights the airline flies already keep their slots. */
-export function grantHistoricSlots(state: GameState, world: EngineWorld, airlineId: string): void {
+export function grantHistoricSlots(state: GameState, world: EngineWorld, airlineId: string, only?: ReadonlySet<string>): void {
   state.slots ??= {};
   for (const [airportId, need] of slotNeeds(state, world, airlineId)) {
+    if (only && !only.has(airportId)) continue;
     const h = (state.slots[airportId] ??= emptyHolding());
     need.forEach((n, i) => (h.held[i] = Math.max(h.held[i]!, n)));
   }
 }
 
+const SLOT_LIST = 2;
+
 /** Slots games started before Phase 7.2 never had: everybody's current timetable is grandfathered once. */
 export function ensureSlots(state: GameState, world: EngineWorld): void {
-  if (state.slots) return;
-  state.slots = {};
-  for (const airline of Object.values(state.airlines)) if (airline.controller === 'human') grantHistoricSlots(state, world, airline.id);
+  if (state.slots && state.slotList === SLOT_LIST) return;
+  // Airports that became coordinated in the game later: flights already flying there keep their times (2026-12-29).
+  const only = state.slots ? new Set(ADDED_SLOT_AIRPORTS.map((a) => a.id)) : undefined;
+  state.slots ??= {};
+  state.slotList = SLOT_LIST;
+  for (const airline of Object.values(state.airlines)) if (airline.controller === 'human') grantHistoricSlots(state, world, airline.id, only);
 }
 
 /** Slots a timetable needs: airport → movements per hour of the week. */

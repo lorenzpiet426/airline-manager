@@ -774,6 +774,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-28 | **Visual check of every screen** (computer and phone, dark and light, English and German): unstyled or oversized controls, cut labels and amounts, pale text in the light theme, missing and outdated texts fixed; German city names (Genf, Neapel) on German screens; German money always with the sign last (912.508 €); long lists shortened (history by decade, maintenance plan, aircraft that can change airline) | Owner: "Yes, do the full visual check"; details chosen by Claude |
 | 2026-12-28 | **Share prices in a slump**: investors look past a recession, so rivals' shares lose about 35–55 % in a normal one and 60–75 % in a deep pandemic (before: 80–95 %), more with much debt; company profits still follow today's economy | Owner: "Yes, fix the share prices too"; takeovers had become almost free. Fitted to 2008 (−50 … −60 %) and early 2020 (Southwest −44 %, United −69 %) |
 | 2026-12-28 | **First two years play-tested by hand**: rivals take added flights off again when they fly half empty and join a route only where it pays; one aircraft is never planned for two flights at once (Simple scheduling refuses a frequency that doesn't fit); knock-on delays are compensated only when the airline began them; an idea about a route you declined rests for 3 months (seasonal ones 11); aircraft ordered for years ahead no longer stop growth; a fuel crisis is called only when the airline really loses money and its cash is at risk; no letters to airports hardly anybody flies to | Owner: "Play first two years"; details chosen by Claude |
+| 2026-12-29 | **66 more slot airports** after IATA's own list (Porto, Faro, Madeira, Spain's and Italy's holiday airports, the Greek islands, Nice, Luton, Manila …; capacity and use estimated); older games keep the flights they already fly there. **Heavy checks stay out of the peak months**: planned 200 days ahead and done before the summer when they fall due in it | Owner: "Fix the two leftovers"; found while playing the start-up from Porto |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2133,6 +2134,11 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-29 — Session 209 (slot airports, checks before the summer) ✅
+- slots.ts (data) `ADDED_SLOT_AIRPORTS`; slots.ts (engine) `SLOT_LIST` / `GameState.slotList`: `ensureSlots` grants flights already flying there once. **When adding slot airports later: put them in a new list and raise `SLOT_LIST`.** No save version change.
+- maintenance.ts `touchesPeak`, `PLAN_AHEAD_DAYS` 200, `LOW_SEASON_PULL_DAYS` 120. Checks already planned before the update stay where they are.
+- Numbers and source in DATA_SOURCES "Slot airports and summer checks".
 
 ### 2026-12-28 — Session 208 (first two years played by hand) ✅
 - "Douro Jet" (low-cost, Porto) played from 3 to 11 aircraft, August 2026 to September 2028. Results in DATA_SOURCES "First two years of a start-up, played by hand".

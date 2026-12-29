@@ -33,6 +33,7 @@ import {
   HANGAR_LIFE_YEARS,
   HANGARS,
   OWN_HANGAR_PRICE_SHARE,
+  LOW_SEASON_PULL_DAYS,
   PLAN_AHEAD_DAYS,
   PROGRAMME,
   REPAIR_USD,
@@ -331,6 +332,17 @@ function lowSeason(
     : month >= 5 && month <= 9;
 }
 
+/** Would a check of `days` days touch the peak months (June–September; December–February in the south)? */
+function touchesPeak(world: EngineWorld, state: GameState, a: Aircraft, start: SimTime, days: number): boolean {
+  const north = (world.airportById.get(state.airlines[a.airlineId]?.hubId ?? "")?.lat ?? 1) >= 0;
+  for (let day = start; day < start + days * DAY; day += 7 * DAY) if (peakMonth(day, north)) return true;
+  return peakMonth(start + Math.max(0, days - 1) * DAY, north);
+}
+const peakMonth = (time: SimTime, north: boolean) => {
+  const month = toDate(time).getUTCMonth() + 1;
+  return north ? month >= 6 && month <= 9 : month === 12 || month <= 2;
+};
+
 /** Days other aircraft of the same subfleet are out for heavy checks (planned or under way). */
 function siblingChecks(state: GameState, a: Aircraft): [SimTime, SimTime][] {
   const airline = state.airlines[a.airlineId];
@@ -387,7 +399,7 @@ function checkAway(state: GameState, a: Aircraft, start: SimTime, days: number):
 }
 
 /**
- * The game's choice of start day: the latest low-season day before it is due on which no other aircraft of the
+ * The game's choice of start day: the latest low-season day (else outside the peak months, 2026-12-29) before it is due on which no other aircraft of the
  * subfleet is in a heavy check (2026-12-08: spread, so the rotations keep enough aircraft), else the latest day without
  * such an overlap, else a week before it is due.
  */
@@ -410,17 +422,21 @@ function autoStart(
     !others.some(([from, until]) => day < until && day + days * DAY > from);
   const first = Math.max(
     earliest + SHORT_NOTICE_DAYS * DAY,
-    latest - PLAN_AHEAD_DAYS * DAY,
+    latest - LOW_SEASON_PULL_DAYS * DAY,
   );
+  const far = Math.max(earliest + SHORT_NOTICE_DAYS * DAY, latest - PLAN_AHEAD_DAYS * DAY);
+  const offPeak = (day: SimTime) => !touchesPeak(world, state, a, day, days);
   const charter = charterWindows(state, a);
   if (charter.length) {
     const free = (day: SimTime) => !clashes(charter, day, days);
     for (let day = latest; day >= first; day -= DAY) if (lowSeason(world, state, a, day) && clear(day) && free(day)) return day;
+    for (let day = latest; day >= far; day -= DAY) if (offPeak(day) && home(day) && free(day)) return day;
     for (let day = latest; day >= first; day -= DAY) if (home(day) && free(day)) return day;
   }
   for (let day = latest; day >= first; day -= DAY) {
     if (lowSeason(world, state, a, day) && clear(day)) return day;
   }
+  for (let day = latest; day >= far; day -= DAY) if (offPeak(day) && clear(day)) return day;
   for (let day = latest; day >= first; day -= DAY) if (clear(day)) return day;
   for (let day = latest; day >= first; day -= DAY) {
     if (lowSeason(world, state, a, day) && home(day)) return day;

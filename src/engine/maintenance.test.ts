@@ -124,6 +124,23 @@ describe('heavy checks', () => {
     expect(planFor(state, world, Object.values(state.routes)[0]!, state.time)).not.toBeNull();
   });
 
+  it('due in August are done before the summer (2026-12-29)', () => {
+    const { state, airlineId, aircraft } = withAircraft('T8');
+    state.airlines[airlineId]!.occ = { wetLease: 'off' };
+    const m = aircraft.maint!;
+    state.time = simTime(2027, 2, 1);
+    // Heavy maintenance (D-check) due on 10 August, the C-check not before.
+    m.c = { at: state.time, fh: m.fh };
+    m.d = { at: addMonths(simTime(2027, 8, 10), -PROGRAMME.narrowbody.dYears * 12), fh: 0 };
+    maintenanceDailyStep(state, world);
+    const plan = m.plan!;
+    const { days } = checkOffer(state, aircraft, plan.kind, plan.start, state.time);
+    expect(plan.kind).toBe('D');
+    expect(plan.start + days * DAY).toBeLessThanOrEqual(simTime(2027, 6, 1));
+    // Not much earlier than needed for that.
+    expect(plan.start).toBeGreaterThan(simTime(2027, 3, 1));
+  });
+
   it('move out of the way of charter flights signed for afterwards', () => {
     const { state, airlineId, aircraft } = withAircraft('T9');
     const m = aircraft.maint!;

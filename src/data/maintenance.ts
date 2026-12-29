@@ -55,8 +55,11 @@ const AGE_DAYS = 0.015;
 /** MRO hangar slots are booked weeks ahead; a check moved closer than this costs extra. */
 export const SHORT_NOTICE_DAYS = 30;
 export const SHORT_NOTICE_PREMIUM = 0.25;
-/** The game plans a heavy check this many days before it is due. */
-export const PLAN_AHEAD_DAYS = 120;
+/** The game plans a heavy check this many days before it is due (2026-12-29: was 120, so a check due in August could not
+ * be moved out of the summer) … */
+export const PLAN_AHEAD_DAYS = 200;
+/** … and gives up at most this much of its interval for the quietest season; more only to keep it out of the peak months. */
+export const LOW_SEASON_PULL_DAYS = 120;
 
 export interface CheckQuote {
   usd: number;

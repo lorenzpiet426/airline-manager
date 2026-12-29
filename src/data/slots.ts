@@ -16,6 +16,87 @@ export interface SlotAirport {
 
 export const SLOT_PRICE_YEAR = 2016;
 
+/**
+ * Coordinated airports added on 2026-12-29 after IATA's own list (WASG Annex 12.7, read that day): holiday and regional
+ * airports the first list left out. Capacity and use are estimates. Some are coordinated in one season only (Faro, Ibiza,
+ * the Greek islands and Antalya in summer, Innsbruck in winter); the game treats them alike all year, which outside
+ * their busy season hardly ever refuses a flight.
+ */
+export const ADDED_SLOT_AIRPORTS: readonly SlotAirport[] = [
+  // Portugal and Spain
+  { id: 'LPPR', capacity: 26, use: 0.75 },
+  { id: 'LPMA', capacity: 14, use: 0.75 },
+  { id: 'LPFR', capacity: 26, use: 0.75 },
+  { id: 'LEMG', capacity: 50, use: 0.8 },
+  { id: 'LEAL', capacity: 40, use: 0.75 },
+  { id: 'LEIB', capacity: 36, use: 0.85 },
+  { id: 'LEMH', capacity: 24, use: 0.75 },
+  { id: 'GCTS', capacity: 44, use: 0.7 },
+  { id: 'GCXO', capacity: 30, use: 0.6 },
+  { id: 'GCLP', capacity: 50, use: 0.6 },
+  { id: 'GCRR', capacity: 30, use: 0.65 },
+  { id: 'GCFV', capacity: 28, use: 0.6 },
+  { id: 'LEVC', capacity: 36, use: 0.7 },
+  { id: 'LEBB', capacity: 28, use: 0.6 },
+  // Italy
+  { id: 'LIPZ', capacity: 38, use: 0.8 },
+  { id: 'LIME', capacity: 26, use: 0.9 },
+  { id: 'LIRN', capacity: 30, use: 0.85 },
+  { id: 'LICC', capacity: 22, use: 0.85 },
+  { id: 'LIPE', capacity: 24, use: 0.8 },
+  { id: 'LIRQ', capacity: 15, use: 0.9 },
+  { id: 'LICJ', capacity: 20, use: 0.65 },
+  { id: 'LIBD', capacity: 16, use: 0.65 },
+  { id: 'LIEE', capacity: 16, use: 0.6 },
+  { id: 'LIMF', capacity: 18, use: 0.5 },
+  { id: 'LIEO', capacity: 22, use: 0.75 },
+  // Greek islands and Antalya
+  { id: 'LGIR', capacity: 20, use: 0.8 },
+  { id: 'LGRP', capacity: 22, use: 0.75 },
+  { id: 'LGKR', capacity: 14, use: 0.75 },
+  { id: 'LGSA', capacity: 14, use: 0.7 },
+  { id: 'LGKO', capacity: 12, use: 0.7 },
+  { id: 'LGSR', capacity: 12, use: 0.9 },
+  { id: 'LGMK', capacity: 12, use: 0.85 },
+  { id: 'LGZA', capacity: 10, use: 0.8 },
+  { id: 'LTAI', capacity: 60, use: 0.8 },
+  // Rest of Europe and Israel
+  { id: 'LFMN', capacity: 50, use: 0.75 },
+  { id: 'LFRS', capacity: 20, use: 0.7 },
+  { id: 'EGGW', capacity: 35, use: 0.85 },
+  { id: 'EGBB', capacity: 40, use: 0.6 },
+  { id: 'EGGD', capacity: 26, use: 0.75 },
+  { id: 'EHEH', capacity: 20, use: 0.9 },
+  { id: 'EHRD', capacity: 14, use: 0.9 },
+  { id: 'EKBI', capacity: 24, use: 0.5 },
+  { id: 'EPKK', capacity: 30, use: 0.7 },
+  { id: 'EDDK', capacity: 52, use: 0.5 },
+  { id: 'EDDV', capacity: 35, use: 0.4 },
+  { id: 'LOWI', capacity: 14, use: 0.75 },
+  { id: 'ENBR', capacity: 38, use: 0.5 },
+  { id: 'ENZV', capacity: 30, use: 0.4 },
+  { id: 'ENVA', capacity: 28, use: 0.4 },
+  { id: 'LROP', capacity: 40, use: 0.6 },
+  { id: 'LLBG', capacity: 46, use: 0.8 },
+  // Asia, Australia, Africa
+  { id: 'RPLL', capacity: 48, use: 0.98 },
+  { id: 'VVTS', capacity: 44, use: 0.95 },
+  { id: 'VVNB', capacity: 42, use: 0.85 },
+  { id: 'VTBD', capacity: 57, use: 0.8 },
+  { id: 'VTSP', capacity: 25, use: 0.95 },
+  { id: 'WADD', capacity: 32, use: 0.9 },
+  { id: 'RKPC', capacity: 35, use: 0.98 },
+  { id: 'RKSS', capacity: 41, use: 0.85 },
+  { id: 'RKPK', capacity: 26, use: 0.9 },
+  { id: 'RJFF', capacity: 38, use: 0.95 },
+  { id: 'ZGSZ', capacity: 60, use: 0.95 },
+  { id: 'YMML', capacity: 56, use: 0.7 },
+  { id: 'YBBN', capacity: 60, use: 0.6 },
+  { id: 'OEJN', capacity: 60, use: 0.8 },
+  { id: 'FAOR', capacity: 60, use: 0.6 },
+  { id: 'FACT', capacity: 30, use: 0.7 },
+];
+
 export const SLOT_AIRPORTS: readonly SlotAirport[] = [
   // United Kingdom and Ireland (trading allowed in the UK)
   { id: 'EGLL', capacity: 88, use: 1.0, pairUsd: 60_000_000 },
@@ -81,6 +162,7 @@ export const SLOT_AIRPORTS: readonly SlotAirport[] = [
   { id: 'CYYZ', capacity: 90, use: 0.85 },
   { id: 'MMMX', capacity: 61, use: 0.98 },
   { id: 'SBGR', capacity: 58, use: 0.85 },
+  ...ADDED_SLOT_AIRPORTS,
 ];
 
 export const slotAirport = (() => {

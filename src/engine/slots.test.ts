@@ -14,7 +14,7 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
-import { freeSlots, seasonChange, seasonStarts, slotHolding, slotPriceUsd, slotUse } from './slots';
+import { ensureSlots, freeSlots, seasonChange, seasonStarts, slotHolding, slotPriceUsd, slotUse } from './slots';
 import { simTime, toDate } from './time';
 import { DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
@@ -86,6 +86,22 @@ describe('slots (7.2)', () => {
     expect(open(state, airlineId, 'EGLL', 7 * 60).ok).toBe(true);
     // Not tradable in the EU (Lisbon): requests instead.
     expect(applyCommand(state, world, { type: 'BuySlots', airlineId, payload: { airportId: 'LPPT', hours: [8] } })).toMatchObject({ ok: false, error: 'notTradable' });
+  });
+
+  it('Porto and other holiday airports need slots too; games flying there already keep their flights (2026-12-29)', () => {
+    const { state, airlineId } = startup();
+    expect(open(state, airlineId, 'LPPR', 9 * 60).ok).toBe(true);
+    const held = () => state.slots!.LPPR?.held.reduce((a, b) => a + b, 0) ?? 0;
+    expect(held()).toBe(14);
+    // A game from before: it has slots, but none at Porto.
+    delete state.slots!.LPPR;
+    delete state.slotList;
+    ensureSlots(state, world);
+    expect(held()).toBe(14);
+    // Only once: slots lost later stay lost.
+    delete state.slots!.LPPR;
+    ensureSlots(state, world);
+    expect(held()).toBe(0);
   });
 
   it('one flight short of a slot does not stop changes that need no more slots there', () => {

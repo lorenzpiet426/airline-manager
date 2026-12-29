@@ -2193,6 +2193,8 @@ export interface GameState {
   ai: AiState;
   /** The player's slots at coordinated airports (Phase 7.2), by airport; absent in games from before 7.2 until first used. */
   slots?: Record<string, SlotHolding>;
+  /** Which list of coordinated airports the slots were granted for (2 = since 2026-12-29; see ensureSlots). */
+  slotList?: number;
   /** Economy, fuel, exchange rates and events after the real data ends (Phase 5.1). */
   world: WorldState;
   /** Own maintenance hangars (Phase 4.2). */

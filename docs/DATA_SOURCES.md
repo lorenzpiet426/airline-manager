@@ -3646,5 +3646,17 @@ up to € 1.3 m a week, now mostly € 0.1–0.4 m. Older saves are put right on
 also looks at how full flights are: from 78 % full it says "short of seats", or "full at low fares" when the seats are more than
 people need at normal fares.
 
-Seen, not changed: Porto is slot-coordinated in reality but not in slots.ts; a D-check planned only 120 days ahead can fall into
-the summer peak.
+Both things seen there and left open (Porto's slots, big checks in the summer) were fixed on 2026-12-29, see below.
+
+## Slot airports and summer checks (2026-12-29)
+
+**Which airports are coordinated** (facts only): IATA, WASG Annex 12.7, list of Level 2 and Level 3 airports, read 2026-12-29
+(https://www.iata.org/contentassets/4ede2aabfcc14a55919e468054d714fe/wasg-annex-12.7.xlsx). 66 busy Level 3 airports the first
+list left out were added. Portugal's own publication says the same for Lisbon, Porto, Madeira and Faro (eAIP Portugal GEN 1.2).
+Movements per hour and how full the peaks are: estimates ("modelled"). Coordinated in one season only: Faro, Ibiza, Menorca,
+Olbia, Nantes, Antalya and the Greek islands (summer), Innsbruck (winter); the game treats them alike all year.
+Seen, not changed: the list has Budapest, Doha and Newark at Level 2, the game still treats them as Level 3.
+
+**Heavy checks.** Airlines do them outside the peak season. The game planned them 120 days before they were due, so one due in
+August had to happen in the summer. Now it plans 200 days ahead: up to 120 days early for November–March, else early enough
+to be finished before June (in the southern hemisphere: before December).
