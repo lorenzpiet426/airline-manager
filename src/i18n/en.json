@@ -2343,7 +2343,8 @@
       "proposed_other": "Last review ({{date}}): {{needs}} needs looked at, {{count}} proposals made.",
       "tooExpensive": "Last review ({{date}}): {{needs}} needs looked at, but the aircraft would eat into the cash reserve (about two months of costs).",
       "nothingFits": "Last review ({{date}}): {{needs}} needs looked at, but no aircraft on offer fits them (size, range, runways, delivery time).",
-      "notWorth": "Last review ({{date}}): {{needs}} needs looked at, none worth it — the best would bring {{best}} a week after all costs (it must clearly pay for the aircraft)."
+      "notWorth": "Last review ({{date}}): {{needs}} needs looked at, none worth it — the best would bring {{best}} a week after all costs (it must clearly pay for the aircraft).",
+      "losing": "Last review {{date}}: no aircraft is due for replacement, and I add none while the flights earn too little. First the routes have to pay better."
     },
     "founders": "Founding team",
     "choiceOneFounders": "The founding team found {{count}} options. Pick one (the others are then dropped).",

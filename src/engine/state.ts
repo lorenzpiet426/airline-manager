@@ -1000,6 +1000,8 @@ export interface Management {
 /** What the head of fleet's review found: needs looked at, proposals made, needs whose options were all too expensive, and
  * the best estimate seen (USD a week, null when nothing could be weighed). */
 export interface FleetReviewReport {
+  /** No growth because the flights don't earn enough (2026-12-29). */
+  losing?: boolean;
   at: SimTime;
   needs: number;
   proposed: number;

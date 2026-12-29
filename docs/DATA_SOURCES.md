@@ -3759,3 +3759,30 @@ After write-off and interest a year, as a share of the price: handling 6 %, bagg
 Found and fixed: connecting passengers counted twice in forecasts; big buildings proposed to airlines that had just started or for
 a few hundred dollars a week; Vienna's almost finished terminal 49 % dearer; "Spata-Artemida" for Athens in airport news.
 Real projects arrived as planned: Vienna Terminal 3 South 2027, Copenhagen 2029, Heathrow's third runway in court, El Prat refused.
+
+## Start-ups that never grew (2026-12-30)
+In a replay a Munich network start-up stayed at one aircraft for three years. Looked at eight network start-ups month by month: what
+the head of fleet would have found if growth had been allowed. Two rules held small airlines back:
+- **Growth only after eight profitable weeks, head office included.** Zurich and Toronto were refused aircraft worth $ 90,000–195,000
+  a week for weekly losses from € 2,000 up, with 66–116 m in the bank.
+- **An aircraft counted as busy from 70 % of its weekly hours.** Munich's stood at 69.8 %, Madrid's and Vienna's at 61–65 %, with
+  gaps too short for another round trip.
+
+Real start-ups plan their losses: Flyr (Norway) planned eight aircraft in its first year and 28 in its fifth, and to break even
+before rents in year two (flightglobal.com, March 2021; a plan, Flyr closed in early 2023); Breeze started in May 2021 with 13
+(Aviation Week, press). Wizz Air began with one A320. Now (all approved, heads of skill 3; aircraft in January 2028 / 2029):
+
+| Start-up | Before | After | Second random world, after |
+|---|---|---|---|
+| Munich | 1 / 1 | 4 / 12 | 4 / 7 |
+| Zurich | 2 / 5 | 4 / 9 | 2 / 6 |
+| Vienna | 3 / 3 | 6 / 10 | 6 / 9 |
+| Madrid | 2 / 6 | 4 / 12 | |
+| Warsaw | 3 / 7 | 3 / 7–9 | |
+| Boston | 5 / 10 | 5 / 11 | |
+| Toronto | 3 / 11 | 3 / 10–11 | |
+| Sydney | 4 / 9 | 5 / 12 | |
+| Nairobi (regional), São Paulo and Gatwick (low-cost) | | | 2 / 2, 1 / 5, 5 / 9 |
+
+Margins in the third year: Munich 10 %, Zurich 4 %, Vienna 9 %, Madrid 7 %; Boston, Toronto and Sydney 16–26 % (also before). No
+airline ran short of cash or lost its CEO. Johannesburg still finds no plan that pays.

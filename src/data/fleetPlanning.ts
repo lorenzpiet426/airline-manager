@@ -12,6 +12,8 @@ export const FLEET_PLAN = {
   /** An aircraft using this share of its weekly hours has no room for more flights (the network head looks for work
    * only with 30 % free). */
   busyShare: 0.7,
+  /** … or this share when the head of network found nothing that pays for the rest. */
+  busyShareFull: 0.5,
   /** Owned aircraft are replaced at this age; replacement orders are looked at this many years ahead. */
   renewAge: 25,
   renewLookYears: 8,

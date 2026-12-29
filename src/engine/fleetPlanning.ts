@@ -12,6 +12,7 @@ import { leaning, leant } from './directions';
 import { LEAN } from '../data/directions';
 import { climateOf } from './climate';
 import { crisisFreeze } from './crisis';
+import { weeksFlown } from './weekReview';
 import { BUSINESS_PLAN } from '../data/businessPlan';
 import { growing, pursued } from './planGoals';
 import { applyForRoutes, rightsAllow } from './trafficRights';
@@ -400,6 +401,28 @@ export function earning(state: GameState, airline: Airline): boolean {
   return fleet < ESTABLISHED_FLEET || year.length < 26 || growing(airline) || result(year) > 0;
 }
 
+/** A start-up may grow while it loses money (play-test, 2026-12-29): one or two aircraft can't pay for a head office, so
+ * real ones plan their first years with investors' money (Flyr: eight aircraft in year one, break-even in year two).
+ * Its flights must earn more than they and their aircraft cost, and the cash must last over a year at today's loss. */
+export function mayGrow(state: GameState, airline: Airline): boolean {
+  if (earning(state, airline)) return true;
+  if (crisisFreeze(airline)) return false;
+  const weeks = state.finance[airline.id]?.history.slice(-EARNING_WEEKS) ?? [];
+  const fleet = Object.values(state.aircraft).filter((a) => a.airlineId === airline.id && a.status === 'active').length;
+  if (fleet >= ESTABLISHED_FLEET || weeks.length < EARNING_WEEKS || weeksFlown(state, airline.id) < EARNING_WEEKS) return false;
+  const sum = (f: (w: (typeof weeks)[number]) => number) => weeks.reduce((n, w) => n + f(w), 0) / weeks.length;
+  const loss = -sum((w) => w.lines.revenue - pnlCosts(w.lines));
+  // (Without the interest the start capital earns in the bank: a negative cost.)
+  return sum((w) => w.lines.overhead + (w.lines.interest ?? 0)) - loss > RAMP_MARGIN * sum((w) => w.lines.revenue) && airline.cash.amount > RAMP_CASH_WEEKS * loss;
+}
+/** Share of the revenue the flights must leave before the head office, and weeks the cash must last. */
+const RAMP_MARGIN = 0.03;
+const RAMP_CASH_WEEKS = 60;
+
+/** The head of network looked for more work for this aircraft lately and found nothing that pays. */
+const nothingToAdd = (state: GameState, airline: Airline, a: Aircraft): boolean =>
+  Object.entries(airline.mgmt?.reviewed ?? {}).some(([k, at]) => k.startsWith(`idle|${a.id}|`) && state.time - at <= 60 * DAY);
+
 /** When aircraft are replaced: earlier with a young fleet asked for, later with a cheap one (directions, 2026-12-24). */
 const renewal = (airline: Airline) => {
   const by = leant(airline, 'fleet', 0, { young: -LEAN.renewYears, cheap: LEAN.renewYears });
@@ -560,7 +583,12 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   const wanted = (goal?.target ?? 0) - fleet.filter(soonHere).length;
   const growthComing = onTheWay > 0 && !(wanted > 0 && onTheWay < Math.max(1, Math.round(BUSINESS_PLAN.comingShare * active.length)));
   const idle = active.some((a) => !pairsOfAircraft(state, a.id).length && !acmiContractOf(state, a.id) && !a.spare);
-  const busy = (a: Aircraft) => aircraftHours(state, a.id) >= P.busyShare * WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
+  // Also one with a few hours left that nobody finds work for: gaps too short for another round trip (2026-12-29: a Munich
+  // start-up's only aircraft stood at 69.8 % for three years, so a second one was never looked at).
+  const busy = (a: Aircraft) => {
+    const share = aircraftHours(state, a.id) / WEEKLY_AVAILABLE_HOURS[getAircraftType(a.typeId).category];
+    return share >= P.busyShare || (share >= P.busyShareFull && nothingToAdd(state, airline, a));
+  };
   const soon = { from: state.time, to: state.time + P.growthDays * DAY };
   const needs: Need[] = [];
   const families = familiesOf(state, airline);
@@ -602,7 +630,7 @@ function findNeeds(state: GameState, world: EngineWorld, airline: Airline): Need
   // Growth: only when no aircraft stands idle and none is already coming for growth.
   // Growth only while the airline makes money (the last eight weeks, after all costs): a loss-making airline fixes its
   // network before it adds aircraft (2026-12-08). Replacements and resizing go on.
-  if (!idle && !growthComing && earning(state, airline)) {
+  if (!idle && !growthComing && mayGrow(state, airline)) {
     // Full routes whose aircraft are all busy: another aircraft for more flights.
     for (const route of Object.values(state.routes)) {
       if (route.airlineId !== airline.id || route.charter || route.freight) continue;
@@ -963,7 +991,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   if (!weak) spare -= fleetPlanOrders(state, world, airline, m, spare, dests);
   if (!weak) spare -= growthOrders(state, world, airline, m, spare, dests);
   // What the review found, for the Management screen: why the head proposed something or nothing.
-  const report: FleetReviewReport = { at: state.time, needs: needs.length, proposed: 0, tooExpensive: 0, bestUsd: null, ...(airline.mgmt!.fleetReport?.long ? { long: airline.mgmt!.fleetReport.long } : {}) };
+  const report: FleetReviewReport = { at: state.time, ...(!needs.length && !mayGrow(state, airline) ? { losing: true } : {}), needs: needs.length, proposed: 0, tooExpensive: 0, bestUsd: null, ...(airline.mgmt!.fleetReport?.long ? { long: airline.mgmt!.fleetReport.long } : {}) };
   for (const need of needs) {
     if (proposals >= max) break;
     const all = optionsFor(state, airline, need);

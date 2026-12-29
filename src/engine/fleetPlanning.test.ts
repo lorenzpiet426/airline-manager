@@ -14,12 +14,12 @@ import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { addCandidate } from './managers';
 import { ensureCrew } from './crews';
-import { plannedArrival } from './fleetPlanning';
+import { earning, mayGrow, plannedArrival } from './fleetPlanning';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfAircraft } from './schedule';
 import type { Department } from '../data/managers';
-import type { Aircraft, GameState } from './state';
+import { pnlCosts, type Aircraft, type GameState } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { startModel } from './businessModel';
@@ -113,6 +113,32 @@ describe('fleet planning (head of fleet)', () => {
     for (let w = 0; w < 12 && !flying(); w++) advance(state, world, state.time + 7 * 24 * 60);
     expect(flying()).toBe(true);
   }, slow(300_000));
+
+  it('a young airline may grow while only its head office makes the loss, not when its flights lose money or the cash runs out', () => {
+    const { state, airlineId } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
+    advance(state, world, simTime(2026, 7, 1));
+    const a = state.airlines[airlineId]!;
+    // Eight weeks with a result of `share` of the head office: 0 = the flights pay for themselves only.
+    const weeks = (share: number) => {
+      for (const w of state.finance[airlineId]!.history) {
+        w.lines.interest = 0;
+        w.lines.overhead = 100_000;
+        w.lines.revenue += (share - 1) * 100_000 - (w.lines.revenue - pnlCosts(w.lines));
+      }
+    };
+    weeks(0.9);
+    expect(earning(state, a)).toBe(false);
+    expect(mayGrow(state, a)).toBe(true);
+    // Not on interest: the start capital in the bank says nothing about the flights.
+    weeks(-0.5);
+    for (const w of state.finance[airlineId]!.history) w.lines.interest = -140_000;
+    expect(mayGrow(state, a)).toBe(false);
+    weeks(-0.5);
+    expect(mayGrow(state, a)).toBe(false);
+    weeks(0.9);
+    a.cash.amount = 300_000;
+    expect(mayGrow(state, a)).toBe(false);
+  });
 
   it('too big for its route: a smaller aircraft takes over all its flights and the old one leaves the fleet', () => {
     const { state, airlineId, mg } = airline('A320', 170, 2001, [6 * 60, 12 * 60], true, 1);

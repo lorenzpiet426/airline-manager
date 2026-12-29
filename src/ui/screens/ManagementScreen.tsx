@@ -267,7 +267,7 @@ function FleetReport({ game, airline }: { game: GameState; airline: Airline }) {
   const date = formatGameDate(language, toDate(r.at), false);
   const text =
     r.needs === 0
-      ? t('mgmt.fleetReport.noNeed', { date })
+      ? t(r.losing ? 'mgmt.fleetReport.losing' : 'mgmt.fleetReport.noNeed', { date })
       : r.proposed > 0
         ? t('mgmt.fleetReport.proposed', { date, count: r.proposed, needs: r.needs })
         : r.bestUsd === null && r.tooExpensive > 0

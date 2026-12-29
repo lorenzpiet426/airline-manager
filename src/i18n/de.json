@@ -2343,7 +2343,8 @@
       "proposed_other": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, {{count}} Vorschläge gemacht.",
       "tooExpensive": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber die Flugzeuge würden die Geldreserve (etwa zwei Monate Kosten) angreifen.",
       "nothingFits": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, aber kein angebotenes Flugzeug passt (Größe, Reichweite, Pisten, Lieferzeit).",
-      "notWorth": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, keiner lohnt sich — das beste brächte {{best}} pro Woche nach allen Kosten (es muss das Flugzeug klar bezahlen)."
+      "notWorth": "Letzte Prüfung ({{date}}): {{needs}} Bedarfe geprüft, keiner lohnt sich — das beste brächte {{best}} pro Woche nach allen Kosten (es muss das Flugzeug klar bezahlen).",
+      "losing": "Letzte Prüfung {{date}}: Kein Flugzeug muss ersetzt werden, und ich hole keines dazu, solange die Flüge zu wenig einbringen. Erst müssen sich die Strecken mehr lohnen."
     },
     "founders": "Gründungsteam",
     "choiceOneFounders": "Das Gründungsteam hat {{count}} Möglichkeiten gefunden. Wähle eine (die anderen fallen dann weg).",
