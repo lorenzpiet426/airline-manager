@@ -13,7 +13,7 @@ import { startupPlans } from '../engine/fleetPlanning';
 import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, programmeEffect, type LookEffect, type LoungeEffect } from '../engine/productEffects';
 import type { PierPlan } from '../engine/gates';
 import type { FacilityPlan } from '../engine/facilities';
-import { facilityEffect, pierValueWeek, type FacilityEffect, type PierValue } from '../engine/hubMgmt';
+import { facilityEffect, ownedWorth, pierValueWeek, type FacilityEffect, type PierValue } from '../engine/hubMgmt';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
 import { caterersFor } from '../engine/catering';
 import type { CabinLook } from '../data/cabinLook';
@@ -283,6 +283,12 @@ const api = {
     const provider = await loadWorld();
     const airline = state?.airlines[airlineId];
     return state && airline ? facilityEffect(state, provider(state), airline, airportId, plan) : null;
+  },
+
+  async ownedWorth(airlineId: string, id: string): Promise<number | null> {
+    const provider = await loadWorld();
+    const airline = state?.airlines[airlineId];
+    return state && airline ? ownedWorth(state, provider(state), airline, id) : null;
   },
 
   async pierEffect(airlineId: string, airportId: string, plan: PierPlan): Promise<PierValue | null> {

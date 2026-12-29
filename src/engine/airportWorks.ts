@@ -82,7 +82,7 @@ function startBuilding(state: GameState, w: AirportWork, at: SimTime): void {
   const bad = u('how');
   const months = Math.round(between(WORK_RULES.late[w.kind], bad) * Math.min(1, left / 4));
   if (months < 2) return;
-  w.slip = { months, dearer: between(WORK_RULES.dearer, bad), knownAt: startOfDay(at + (w.opensAt - at) * (0.4 + 0.3 * u('when'))) };
+  w.slip = { months, dearer: between(WORK_RULES.dearer, bad) * Math.min(1, left / 4), knownAt: startOfDay(at + (w.opensAt - at) * (0.4 + 0.3 * u('when'))) };
 }
 
 function addReal(state: GameState): void {

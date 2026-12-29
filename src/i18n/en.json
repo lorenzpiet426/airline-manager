@@ -1097,7 +1097,8 @@
     "workNotThere": "You don’t fly to this airport.",
     "workNoStation": "Only airlines based there can help pay.",
     "workPaid": "You have already promised money for it.",
-    "workShare": "Choose 5, 10 or 20 %."
+    "workShare": "Choose 5, 10 or 20 %.",
+    "facilityFreight": "You carry too little freight here: a hall of 50,000 t needs at least 2,500 t of your own a year, bigger ones more."
   },
   "fleet": {
     "title": "Fleet",
@@ -9828,7 +9829,8 @@
     "hangarCould": "Free now: about {{bays}} bays, worth {{usd}} a week once customers have come (up to two years).",
     "hangarNow": "Now {{bays}} bays with other airlines’ aircraft: {{usd}} a week after costs.",
     "noHangar": "With an own hangar you could also check other airlines’ aircraft. You build one on the maintenance page.",
-    "savesTeam": "Saved: your team’s cost, less running it"
+    "savesTeam": "Saved: your team’s cost, less running it",
+    "worth": "What it brings you a week, running costs already taken off:"
   },
   "works": {
     "title": "What the airport plans",

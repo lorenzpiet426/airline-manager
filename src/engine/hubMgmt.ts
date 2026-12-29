@@ -51,7 +51,6 @@ import { programmeValue, startProgramme } from './loyalty';
 import { LOUNGE_AGE, LOUNGE_REBUILD, type LoungeFeature } from '../data/lounges';
 import { loungeEffect } from './productEffects';
 import { gauss, noiseOf, propose, proposeChoice, routeOutlook, type ChoiceIdea } from './managers';
-import { connectionsValue } from './networkPlanning';
 import { outOfSeason } from './seasons';
 import { nextSeasonStart, slotNeeds, slotUse, USE_IT_OR_LOSE_IT } from './slots';
 import type { Airline, AirportWork, GameState, LoungeQuality, Manager, Route } from './state';
@@ -116,7 +115,7 @@ export function gatesReview(state: GameState, world: EngineWorld, airline: Airli
     const free = freeGates(state, world, airline.id, station);
     if (remoteFlights / Math.max(1, hg.gateOf.size) < 0.2 || free.contact <= 0) continue;
     const ideas: ChoiceIdea[] = [];
-    const before = networkValue(state, world, airline, station) + connectionsValue(state, world, airline, station);
+    const before = networkValue(state, world, airline, station);
     for (const n of [...new Set([Math.min(free.contact, Math.max(1, Math.round(hg.peak * 0.1))), Math.min(free.contact, Math.max(2, Math.round(hg.peak * 0.25)))])]) {
       const contact = g.contact + n;
       const remote = Math.max(0, g.remote - n);
@@ -128,7 +127,7 @@ export function gatesReview(state: GameState, world: EngineWorld, airline: Airli
         if (!b) continue;
         b.gates = { contact, remote };
       }
-      const after = networkValue(sim, world, a, station) + connectionsValue(sim, world, a, station);
+      const after = networkValue(sim, world, a, station);
       const rent = ((n * CONTACT_GATE_USD_YEAR - (g.remote - remote) * REMOTE_STAND_USD_YEAR) * level) / 52;
       const value = after - before - rent;
       const est = judged(m, `gates|${station}|${n}|${state.time}`, value, after - before);
@@ -156,7 +155,9 @@ const DEAL_MIN_GATES = 3;
 const PIER_INTEREST = 0.05;
 /** Cash an airline should have for a pier, of its price. */
 const PIER_CASH = 0.4;
-const PIER_FLEET = 15;
+const PIER_FLEET = 30;
+/** A building for 30 years may bring less a year than other investments. */
+const PIER_WORTH_YEAR = 0.03;
 
 /** Gates used all year: contracts of 3, 5 or 10 years instead of renting from year to year. */
 export function gateContractReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
@@ -205,7 +206,7 @@ export function pierValueWeek(state: GameState, world: EngineWorld, airline: Air
   // As many rented gates fewer, as far as the timetable and a contract allow.
   const g = gatesOf(a, station)!;
   g.contact -= Math.max(0, Math.min(p.gates, g.contact - (gateDealOf(a, station)?.contact ?? 0)));
-  const total = (s: GameState, x: Airline) => networkValue(s, world, x, station) + connectionsValue(s, world, x, station);
+  const total = (s: GameState, x: Airline) => networkValue(s, world, x, station);
   const [before, after] = [gateCostUsdYear(airline, station, state.time), gateCostUsdYear(a, station, state.time)];
   const gain = total(sim, a) - total(state, airline);
   const rentSaved = (before.rent - after.rent) / 52;
@@ -231,7 +232,7 @@ export function pierReview(state: GameState, world: EngineWorld, airline: Airlin
       if (cashUsd < q.usd * PIER_CASH) continue;
       const value = pierValueWeek(state, world, airline, station, p).net;
       const est = judged(m, `pier|${station}|${p.style}|${p.joint}|${state.time}`, value, value);
-      if (est <= 0) continue;
+      if (est * 52 < q.usd * PIER_WORTH_YEAR) continue;
       ideas.push({
         kind: 'ownPier',
         target: `pier|${station}`,
@@ -282,7 +283,8 @@ export function facilityEffect(state: GameState, world: EngineWorld, airline: Ai
     for (const [id, r] of Object.entries(week?.routes ?? {})) if ([state.routes[id]?.originId, state.routes[id]?.destinationId].includes(station)) revenue += (r.cargoRevenue ?? 0) * usd;
     gain = Math.min(ownFreightPerWeek(state, airline, station), ((p.size ?? 50) * 1000) / 52) * 1000 * HANDLING_USD_PER_KG * 0.5 * CARGO_CENTRE.saves * priceLevelAt(state.time) + revenue * CARGO_CENTRE.rate * cargoFits(state, airline, station, p.size ?? 50);
   } else {
-    const total = (s: GameState, x: Airline) => networkValue(s, world, x, station) + connectionsValue(s, world, x, station);
+    // (The routes' results hold their connecting passengers already; counted twice until 2026-12-29.)
+    const total = (s: GameState, x: Airline) => networkValue(s, world, x, station);
     a.facilities = [...(a.facilities ?? []).filter((x) => !(x.airportId === station && x.kind === 'transferTeam')), f];
     gain = total(sim, a) - total(state, airline);
     // Fewer passengers who miss their next flight, counted on the last days' flights.
@@ -295,9 +297,37 @@ export function facilityEffect(state: GameState, world: EngineWorld, airline: Ai
   return { gain, others: y.others / 52, othersWeek: y.othersWeek, run, writeOff, interest, net: gain + y.others / 52 - run - writeOff - interest };
 }
 
+/** What a facility or pier you have brings a week after its running costs (USD): the network with it and without it. */
+export function ownedWorth(state: GameState, world: EngineWorld, airline: Airline, id: string): number | null {
+  const bare = copyOf(state);
+  const a = bare.airlines[airline.id]!;
+  const f = airline.facilities?.find((x) => x.id === id);
+  if (f?.open) {
+    a.facilities = a.facilities!.filter((x) => x.id !== id);
+    const e = facilityEffect(bare, world, a, f.airportId, { kind: f.kind, ...(f.size ? { size: f.size } : {}) }, false);
+    // The last week's missed connections are already the fewer ones.
+    const missed = f.kind === 'transferTeam' || f.kind === 'transferSystem' ? TRANSFER[f.kind].missed : 1;
+    const more = missedUsdWeek(state, airline, f.airportId) * (1 - missed) * (1 / missed - 1);
+    return e.gain + more - e.run + (f.othersSince === undefined ? 0 : facilityYear(state, world, airline, f).others / 52);
+  }
+  const pier = airline.piers?.find((x) => x.id === id);
+  if (!pier?.open) return null;
+  a.piers = a.piers!.filter((x) => x.id !== id);
+  const g = gatesOf(a, pier.airportId);
+  if (!g) return null;
+  g.contact += pier.gates;
+  const e = pierValueWeek(bare, world, a, pier.airportId, { gates: pier.gates, style: pier.style, joint: pier.share < 1 });
+  return e.gain + e.rentSaved - e.run;
+}
+
+/** An investment must bring at least this share of its price a year, after write-off and interest (play-test, 2026-12-29:
+ * heads bought an $ 18 m hall for $ 300 a week). */
+export const WORTH_YEAR = 0.05;
+
 /** Twice a year: what would pay at the stations? (Filed with network planning: operations decides on its own.) */
 export function facilityReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const cashUsd = (airline.cash.amount * (state.fx.USD ?? 1)) / (state.fx[airline.currency] ?? 1);
+  const settled = (state.finance[airline.id]?.history.length ?? 0) >= 26 && earning(state, airline);
   // (A group's cargo company has its own halls.)
   const sizes = cargoChannel(state, airline).kind === 'group' ? [] : CARGO_SIZES;
   for (const station of stationsOf(airline)) {
@@ -307,10 +337,12 @@ export function facilityReview(state: GameState, world: EngineWorld, airline: Ai
     for (const p of plans) {
       if (facilityProblem(state, world, airline.id, station, p)) continue;
       const q = facilityQuote(state, world, airline, station, p);
-      if (cashUsd < q.usd * 1.5) continue;
+      // Only what the airline can spare; big things once it flies half a year and earns money (play-test, 2026-12-29).
+      if (cashUsd < q.usd * 3) continue;
+      if (q.usd > 2e6 && !settled) continue;
       const e = facilityEffect(state, world, airline, station, p);
       const est = judged(m, `facility|${station}|${p.kind}|${p.size ?? 0}|${state.time}`, e.net, e.gain + e.others);
-      if (est <= 0) continue;
+      if (est * 52 < q.usd * WORTH_YEAR) continue;
       const group = p.kind.startsWith('transfer') ? 'transfer' : p.kind;
       const list = ideas.get(group) ?? ideas.set(group, []).get(group)!;
       list.push({
@@ -374,7 +406,7 @@ export function workReview(state: GameState, world: EngineWorld, airline: Airlin
     const ideas: ChoiceIdea[] = [];
     const add = (stance: Stance, share: number, year: number, cost: number) => {
       const est = judged(m, `work|${w.id}|${stance}|${state.time}`, year / 52, Math.abs(o.net) / 52);
-      if (est < 500) return;
+      if (est < 2_000) return;
       ideas.push({
         kind: 'airportWork',
         target: `work|${w.id}`,

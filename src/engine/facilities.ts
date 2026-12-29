@@ -6,6 +6,7 @@ import {
   CARGO_CENTRE, CARGO_SIZES, FACILITY_FIRST_PAYMENT, FACILITY_KINDS, FACILITY_RESALE, HANDLING, HANGAR_OTHERS, OTHERS_RAMP_MONTHS, TRANSFER,
   TRANSFER_MIN_PAX, type CargoSize, type FacilityKind,
 } from '../data/facilities';
+import { getAircraftType } from '../data/aircraft';
 import { HANGARS } from '../data/maintenance';
 import { inSingleMarket } from '../data/aviationMarkets';
 import { stationsOf } from './bases';
@@ -20,7 +21,7 @@ import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, type SimTime } from './
 import type { EngineWorld } from './world';
 
 const YEAR = 365.25 * MINUTES_PER_DAY;
-export type FacilityError = 'baseUnknown' | 'facilityInvalid' | 'facilityExists' | 'facilityTooSmall' | 'handlingRules' | 'facilityUnknown' | 'insufficientCash';
+export type FacilityError = 'baseUnknown' | 'facilityInvalid' | 'facilityExists' | 'facilityTooSmall' | 'facilityFreight' | 'handlingRules' | 'facilityUnknown' | 'insufficientCash';
 export interface FacilityPlan {
   kind: FacilityKind;
   /** Cargo centre: thousand tonnes a year. */
@@ -90,6 +91,7 @@ export function facilityProblem(state: GameState, world: EngineWorld, airlineId:
     if (!stationSize(state, world, airlineId, airportId).departures) return 'facilityTooSmall';
   }
   if ((p.kind === 'transferTeam' || p.kind === 'transferSystem') && connectingPerWeek(state, airline, airportId) < TRANSFER_MIN_PAX[p.kind]) return 'facilityTooSmall';
+  if (p.kind === 'cargo' && ownFreightPerWeek(state, airline, airportId) * 52 < p.size! * 1000 * CARGO_CENTRE.minOwn) return 'facilityFreight';
   return null;
 }
 
@@ -182,7 +184,14 @@ export function facilityYear(state: GameState, world: EngineWorld, airline: Airl
 /** Other airlines' aircraft in the free bays of a hangar: how many bays, and the margin a day (USD). */
 export function hangarOthers(state: GameState, h: Hangar, ramp = othersRamp(h.othersSince, h.readyAt, state.time)): { bays: number; usdDay: number } {
   if (!h.ready) return { bays: 0, usdDay: 0 };
-  const own = Object.values(state.aircraft).filter((a) => a.airlineId === h.airlineId && a.maint?.inCheck?.where === 'hangar' && a.maint.inCheck.kind !== 'A').length;
+  // Own checks go first: wide-bodies in the wide hangars, narrow-bodies in the narrow ones, what doesn't fit there in the wide ones.
+  const mine = Object.values(state.hangars).filter((x) => x.airlineId === h.airlineId && x.ready);
+  const baysOf = (size: Hangar['size']) => mine.filter((x) => x.size === size).reduce((n, x) => n + HANGARS[x.size].bays, 0);
+  const inside = Object.values(state.aircraft).filter((a) => a.airlineId === h.airlineId && a.maint?.inCheck?.where === 'hangar' && a.maint.inCheck.kind !== 'A' && a.maint.inCheck.until > state.time);
+  const wide = inside.filter((a) => getAircraftType(a.typeId).category === 'widebody').length;
+  const narrow = inside.length - wide;
+  const used = h.size === 'wide' ? wide + Math.max(0, narrow - baysOf('narrow')) : Math.min(narrow, baysOf('narrow'));
+  const own = used / Math.max(1, mine.filter((x) => x.size === h.size).length);
   const month = toDate(state.time).getUTCMonth();
   const bays = Math.max(0, HANGARS[h.size].bays - own) * (month >= 10 || month <= 2 ? HANGAR_OTHERS.winter : HANGAR_OTHERS.summer) * ramp;
   return { bays, usdDay: bays * HANGAR_OTHERS.perBayDay[h.size] * priceLevelAt(state.time) };

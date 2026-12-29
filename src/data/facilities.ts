@@ -52,6 +52,8 @@ export const CARGO_CENTRE = {
   /** Others' freight: margin per tonne, at most this share of the airport's other freight. */
   othersPerTonne: 45,
   othersShare: 0.15,
+  /** Own freight an airport wants to see first: share of what the hall can take. */
+  minOwn: 0.05,
 } as const;
 
 /** Free hangar bays for other airlines: margin per bay and day, how many are filled in winter and summer. */

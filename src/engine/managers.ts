@@ -2026,7 +2026,7 @@ function maintenanceReview(state: GameState, world: EngineWorld, airline: Airlin
     const truth = yearly / 52;
     const sigma = noiseOf(m, m.specialty === (size === 'wide' ? 'widebody' : 'narrowbody'));
     const est = truth + (gauss(`hangar|${size}|${state.time}`) * sigma * 0.3 * savings) / 52;
-    if (est <= 0) continue;
+    if (est * 52 < HANGARS[size].usd * level * 0.05) continue;
     propose(state, world, airline, 'maintenance', {
       kind: 'buildHangar',
       target: `hangar|${size}`,

@@ -11,6 +11,7 @@ import { hrefFor } from '../navigation';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useTools, type Props } from './Gates';
+import { Worth } from './Worth';
 
 type Tools = ReturnType<typeof useTools>;
 
@@ -37,6 +38,7 @@ function Mine({ f, tools, ...p }: Props & { f: Facility; tools: Tools }) {
         <>
           <p className="small muted">{t(`services.does.${f.kind}`)}</p>
           <p className="small">{t('services.runs', { run: book(y.run / 52) })}</p>
+          <Worth airlineId={p.airline.id} id={f.id} week={p.game.finance[p.airline.id]?.history.length ?? 0} book={book} />
           {(f.kind === 'handling' || f.kind === 'cargo') && (
             <>
               {f.othersSince !== undefined && <p className="small">{t(`services.others.${unit}`, { n: formatNumber(language, Math.round(y.othersWeek)), usd: book(y.others / 52) })}</p>}

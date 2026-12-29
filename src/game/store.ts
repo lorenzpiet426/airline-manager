@@ -357,6 +357,7 @@ export const loungeEffect = (airlineId: string, airportId: string, plan: import(
 export const lookEffect = (airlineId: string, look: import('../data/cabinLook').CabinLook): Promise<import('../engine/productEffects').LookEffect | null> => getEngine().lookEffect(airlineId, look);
 
 /** What own handling, a baggage system or a cargo centre would bring a week (2026-12-29). */
+export const ownedWorth = (airlineId: string, id: string): Promise<number | null> => getEngine().ownedWorth(airlineId, id);
 export const facilityEffect = (airlineId: string, airportId: string, plan: import('../engine/facilities').FacilityPlan): Promise<import('../engine/hubMgmt').FacilityEffect | null> => getEngine().facilityEffect(airlineId, airportId, plan);
 
 /** What an own pier would bring a week (2026-12-29). */

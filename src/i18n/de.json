@@ -1097,7 +1097,8 @@
     "workNotThere": "Du fliegst diesen Flughafen nicht an.",
     "workNoStation": "Nur Airlines mit einer Basis dort können mitzahlen.",
     "workPaid": "Du hast dafür schon Geld zugesagt.",
-    "workShare": "Wähle 5, 10 oder 20 %."
+    "workShare": "Wähle 5, 10 oder 20 %.",
+    "facilityFreight": "Du hast hier zu wenig Fracht: Eine Halle für 50.000 t braucht mindestens 2.500 t eigene im Jahr, größere mehr."
   },
   "fleet": {
     "title": "Flotte",
@@ -9828,7 +9829,8 @@
     "hangarCould": "Jetzt frei: etwa {{bays}} Plätze, {{usd}} pro Woche wert, wenn die Kunden da sind (bis zu zwei Jahre).",
     "hangarNow": "Jetzt {{bays}} Plätze mit Flugzeugen anderer Airlines: {{usd}} pro Woche nach Kosten.",
     "noHangar": "Mit einem eigenen Hangar könntest du auch Flugzeuge anderer Airlines prüfen. Du baust ihn auf der Wartungsseite.",
-    "savesTeam": "Gespart: Kosten des Teams minus Betrieb"
+    "savesTeam": "Gespart: Kosten des Teams minus Betrieb",
+    "worth": "Bringt dir pro Woche, laufende Kosten schon abgezogen:"
   },
   "works": {
     "title": "Was der Flughafen plant",

@@ -13,6 +13,7 @@ import type { Airline, GameState, Pier } from '../../engine/state';
 import { toDate } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
 import { pierEffect, sendCommand } from '../../game/store';
+import { Worth } from './Worth';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
@@ -112,7 +113,10 @@ function PierCard({ game, airline, pier, tools }: { game: GameState; airline: Ai
         {pier.share < 1 ? ` · ${t('gates.with', { share: Math.round(pier.share * 100) })}` : ''}
       </strong>
       {open ? (
-        <p className="small muted">{t('gates.pierOpen', { date: date(pier.opensAt), value: own(pierValue(pier, game.time)) })}</p>
+        <>
+          <p className="small muted">{t('gates.pierOpen', { date: date(pier.opensAt), value: own(pierValue(pier, game.time)) })}</p>
+          <Worth airlineId={airline.id} id={pier.id} week={game.finance[airline.id]?.history.length ?? 0} book={book} />
+        </>
       ) : (
         <>
           <div className="pier__bar" role="img" aria-label={t('gates.progress', { percent: Math.round(share * 100) })}>

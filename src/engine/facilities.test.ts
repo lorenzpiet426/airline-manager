@@ -15,7 +15,7 @@ import { advance } from './advance';
 import { balanceSheet } from './debt';
 import { FACILITY_KINDS } from '../data/facilities';
 import { facilitiesDailyStep, facilityProblem, facilityQuote, facilityYear, hangarOthers, stationWork } from './facilities';
-import { facilityEffect, facilityReview } from './hubMgmt';
+import { facilityEffect, facilityReview, ownedWorth } from './hubMgmt';
 import { ensureMgmt } from './managers';
 import { MINUTES_PER_DAY, simTime } from './time';
 import { buildEngineWorld } from './world';
@@ -72,6 +72,15 @@ describe('what the airline runs itself', () => {
     expect(facilityProblem(state, world, id, 'EGLL', { kind: 'cargo', size: 50 })).toBe('baseUnknown');
   });
 
+  it('what you have is worth what was forecast before', () => {
+    const { state, airline } = austrian();
+    const before = facilityEffect(state, world, airline, VIE, { kind: 'handling' }, false);
+    airline.facilities = [{ id: 'h', airportId: VIE, kind: 'handling', startedAt: 0, readyAt: 0, open: true, dueUsd: 0, price: 0 }];
+    const now = ownedWorth(state, world, airline, 'h')!;
+    expect(Math.abs(now - (before.gain - before.run))).toBeLessThan(Math.abs(before.gain) * 0.02);
+    expect(ownedWorth(state, world, airline, 'none')).toBeNull();
+  });
+
   it('pays for a hub airline, not for a tiny station; the head proposes what pays', () => {
     const { state, airline } = austrian();
     const net = (kind: (typeof FACILITY_KINDS)[number], size?: 50 | 400) => facilityEffect(state, world, airline, VIE, { kind, ...(size ? { size } : {}) }).net;
@@ -85,6 +94,10 @@ describe('what the airline runs itself', () => {
     airline.cash.amount = 4e8;
     ensureMgmt(state, world);
     airline.mgmt!.proposals = [];
+    // Half a year of good weeks.
+    const h = state.finance[airline.id]!.history;
+    for (const w of h) w.lines.revenue *= 1.5;
+    while (h.length < 26) h.push(structuredClone(h.at(-1)!));
     facilityReview(state, world, airline, airline.mgmt!.heads.network!);
     const ideas = airline.mgmt!.proposals.filter((p) => p.kind === 'facility');
     expect(ideas.length).toBeGreaterThan(0);

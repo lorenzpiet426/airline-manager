@@ -3740,3 +3740,22 @@ later charges are estimates. Where reports differ, the later date was taken.
 Delays: no average for airports found; Berlin opened nine years late, Frankfurt's Terminal 3 on time and on budget. In the game about a
 third are on time, the others 4–36 months late (new airports up to 60) and 5–60 % dearer (roads and railways: 20–45 % on average,
 Flyvbjerg). One 25-year run: 73 projects opened, 12 refused; Heathrow's runway opened in 2040, Barcelona was refused, Lisbon's airport came in 2041.
+
+## Play-test of the own airports (2026-12-29)
+Austrian (4 years) and start-ups at Zurich, Gatwick, Porto, Munich, Singapore and Athens (5 years), every proposal approved, with and
+without the airport parts. No bad numbers, no failed runs. The yearly results of the pairs differ by up to 10 points in both
+directions, because small differences send whole games apart; they do not show whether the parts pay. Measured instead on one
+Austrian save, the same weeks with and without each part (a week, forecast after running costs → what the accounts showed):
+
+| Part | Forecast | Accounts |
+|---|---|---|
+| Own ground handling | $ 37k | € 36k (5 weeks) |
+| Cargo centre 50,000 t | $ 58k | € 42k (5 weeks) |
+| Transfer team | $ 13k | € 8k (5 weeks) |
+| Baggage system | $ 275k, corrected to $ 130k | about € 170k (after 130 days, without a hedging difference of € 104k) |
+
+After write-off and interest a year, as a share of the price: handling 6 %, baggage system 7 %, small cargo centre 12 %, a
+150,000 t one about 0, a simple pier 4 %, a modern one about 0, a flagship −2 % (Austrian; piers are for comfort and image).
+Found and fixed: connecting passengers counted twice in forecasts; big buildings proposed to airlines that had just started or for
+a few hundred dollars a week; Vienna's almost finished terminal 49 % dearer; "Spata-Artemida" for Athens in airport news.
+Real projects arrived as planned: Vienna Terminal 3 South 2027, Copenhagen 2029, Heathrow's third runway in court, El Prat refused.

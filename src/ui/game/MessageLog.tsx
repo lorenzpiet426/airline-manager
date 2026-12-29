@@ -341,7 +341,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'workCourt':
       case 'workLate':
       case 'workOpened':
-        return t(`msg.${m.kind}`, { ...p, project: (m.kind === 'workLate' ? workLabel : workName)(t, String(p.what), String(p.name)), date: formatMonthYear(language, toDate(Number(p.at))), gates: Number(p.gates ?? 0) });
+        return t(`msg.${m.kind}`, { ...p, city: world?.airports.find((a) => a.iata === p.airport)?.city ?? String(p.city), project: (m.kind === 'workLate' ? workLabel : workName)(t, String(p.what), String(p.name)), date: formatMonthYear(language, toDate(Number(p.at))), gates: Number(p.gates ?? 0) });
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });
