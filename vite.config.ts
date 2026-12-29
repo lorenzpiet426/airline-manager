@@ -56,6 +56,7 @@ export default defineConfig({
   resolve: { preserveSymlinks: true },
   base,
   define: {
+    __APP_BUILD__: JSON.stringify(String(Date.now())),
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? 'dev'),
   },
   plugins: [

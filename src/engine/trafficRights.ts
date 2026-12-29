@@ -13,6 +13,7 @@
 // - Existing routes keep their rights when a game first meets these rules (grandfathered), at their present flights.
 // - AI airlines' networks are real (or modelled from real ones) and need no check.
 
+import { pairsByRoute } from './schedule';
 import { inSingleMarket } from '../data/aviationMarkets';
 import { demandIndex } from '../data/economyHistory';
 import { ALLIED, faresFreeFrom, fractionalYearOf, GERMAN_REUNIFICATION, sameStateAs, stateOf, WEST_BERLIN } from '../data/eras';
@@ -401,10 +402,9 @@ export function bilateralView(state: GameState, world: EngineWorld, airline: Air
 }
 
 /** Weekly flights of a route (the round trips of its timetable; Simple routes their frequency). */
-function routeWeekly(state: GameState, route: Route): number {
+function routeWeekly(pairs: readonly { days: number }[] | undefined, route: Route): number {
   let n = 0;
-  for (const f of Object.values(state.flights)) {
-    if (f.routeId !== route.id) continue;
+  for (const f of pairs ?? []) {
     let d = f.days;
     while (d) {
       n += d & 1;
@@ -424,9 +424,10 @@ export function rightsUsage(state: GameState, world: EngineWorld, airline: Airli
   const hit = c.byAirline.get(airline.id);
   if (hit) return hit;
   const seasons: Record<'summer' | 'winter', Map<string, number>> = { summer: new Map(), winter: new Map() };
+  const pairs = pairsByRoute(state);
   for (const r of Object.values(state.routes)) {
     if (r.airlineId !== airline.id || r.charter) continue;
-    const weekly = routeWeekly(state, r);
+    const weekly = routeWeekly(pairs.get(r.id), r);
     if (!weekly) continue;
     for (const [a, b, fromStation] of routeLegs(world, r.originId, r.destinationId, r.freight?.viaId)) {
       const lr = legRights(state, world, airline, a, b, { fromStation, ...(r.freight && { freight: true }) });
@@ -549,9 +550,10 @@ export function ensureRights(state: GameState, world: EngineWorld): void {
     if (!hub) continue;
     // Usage by agreement, as if every bilateral were granted (to find which ones the routes use).
     const usage = new Map<string, number>();
+    const pairs = pairsByRoute(state);
     for (const r of Object.values(state.routes)) {
       if (r.airlineId !== airline.id || r.charter) continue;
-      const weekly = routeWeekly(state, r);
+      const weekly = routeWeekly(pairs.get(r.id), r);
       for (const [a, b, fromStation] of routeLegs(world, r.originId, r.destinationId, r.freight?.viaId)) {
         const lr = legRights(state, world, airline, a, b, { fromStation, ...(r.freight && { freight: true }) });
         if (!('error' in lr) || (lr.error !== 'noDesignation' && lr.error !== 'designationPending')) continue;

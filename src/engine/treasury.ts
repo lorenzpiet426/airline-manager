@@ -6,6 +6,7 @@
 //  - emission permits: when EU permits are expected to cost more later, buying some months ahead;
 //  - dividends: after a profitable year, a share of the profit for the shareholders.
 // Each idea is checked on a copy of the game before the player sees it (managers.ts `propose`).
+import { clonePlain } from './clone';
 import { leant } from './directions';
 import { LEAN } from '../data/directions';
 import { getAircraftType } from '../data/aircraft';
@@ -48,7 +49,7 @@ export function monthlyCash(state: GameState, airline: Airline): { costs: number
 /** The airline's cash right after a command, tried on a copy of the game (null if it can't be done). */
 export function cashAfter(state: GameState, world: EngineWorld, airline: Airline, command: Command): number | null {
   const { bookings, ops, ...rest } = state;
-  const copy = { ...structuredClone(rest), bookings, ops } as GameState;
+  const copy = { ...clonePlain(rest), bookings, ops } as GameState;
   return applyCommand(copy, world, command).ok ? copy.airlines[airline.id]!.cash.amount : null;
 }
 

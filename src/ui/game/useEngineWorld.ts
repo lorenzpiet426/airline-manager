@@ -12,22 +12,27 @@ import { useGame } from '../../game/store';
 type WorldAt = (startYear: number | undefined, date: Date) => EngineWorld;
 
 let cachePromise: Promise<WorldAt> | null = null;
+/** Once loaded, new screens have it at once (2026-12-29: every screen used to draw twice, first without the world). */
+let cached: WorldAt | null = null;
 
 /** The worlds of every date (built once; today's world for games started in 2026). */
 function useWorldAtFn(): WorldAt | null {
   const world = useWorld();
-  const [at, setAt] = useState<WorldAt | null>(null);
+  const [at, setAt] = useState<WorldAt | null>(() => cached);
   useEffect(() => {
-    if (!world) return;
+    if (!world || at) return;
     let alive = true;
     cachePromise ??= Promise.all([loadRealAirlines(), loadFxHistory(), loadAirportHistory()]).then(([realAirlines, fxHistory, airportHistory]) =>
       worldCache({ airports: world.airports, countries: world.countries, realAirlines, fxHistory, airportHistory }),
     );
-    void cachePromise.then((fn) => alive && setAt(() => fn));
+    void cachePromise.then((fn) => {
+      cached = fn;
+      if (alive) setAt(() => fn);
+    });
     return () => {
       alive = false;
     };
-  }, [world]);
+  }, [world, at]);
   return at;
 }
 

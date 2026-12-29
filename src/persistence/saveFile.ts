@@ -39,9 +39,21 @@ export function summarize(state: GameState): SaveSummary {
   };
 }
 
+/** Ticket sales are added up in tiny parts of passengers; the file keeps five decimals (2026-12-29: with all 17 digits they
+ * were most of a big airline's save, which is written after every decision and sent to the cloud). */
+const short = (x: number) => Math.round(x * 1e5) / 1e5;
+function shortNumbers<T>(value: T): T {
+  if (typeof value === 'number') return (Number.isInteger(value) ? value : short(value)) as T;
+  if (typeof value !== 'object' || value === null) return value;
+  if (Array.isArray(value)) return value.map(shortNumbers) as T;
+  const out: Record<string, unknown> = {};
+  for (const k in value) out[k] = shortNumbers(value[k]);
+  return out as T;
+}
+
 export function encodeSave(state: GameState, name: string, savedAt: number): Uint8Array {
-  const file: SaveFileJson = { format: SAVE_FORMAT, formatVersion: 1, savedAt, name, state };
-  return gzipSync(strToU8(JSON.stringify(file)), { level: 6 });
+  const file: SaveFileJson = { format: SAVE_FORMAT, formatVersion: 1, savedAt, name, state: state.bookings ? { ...state, bookings: shortNumbers(state.bookings) } : state };
+  return gzipSync(strToU8(JSON.stringify(file)), { level: 4 });
 }
 
 /**

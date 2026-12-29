@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { clonePlain } from './clone';
 import type { PlanGoalKind } from '../data/businessPlan';
 import { negotiate, signOffer, startCampaign, walkAway, type DealAsks, type DealError, type DealRequest } from './deals';
 import { dropPlan, setPlan, type PlanError } from './businessPlan';
@@ -1070,9 +1071,9 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   ensureHubFacilities(state, world);
   const airline = state.airlines[airlineId];
   const before = {
-    routes: structuredClone(state.routes),
-    flights: structuredClone(state.flights),
-    slots: structuredClone(state.slots),
+    routes: clonePlain(state.routes),
+    flights: clonePlain(state.flights),
+    slots: clonePlain(state.slots),
     gates: airline?.gates ? { ...airline.gates } : undefined,
     messages: state.messages.length,
     next: state.nextId,
@@ -1082,7 +1083,7 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
   const rightsBefore = airline ? usageNow(state, world, airline) : new Map<string, number>();
   ensureNightQuota(state, world);
   const quotaBefore = airline ? quotaUsage(state, world, airline) : new Map();
-  const nightHeld = airline?.nightQuota ? structuredClone(airline.nightQuota) : undefined;
+  const nightHeld = airline?.nightQuota ? clonePlain(airline.nightQuota) : undefined;
   const undo = (result: CommandResult): CommandResult => {
     state.routes = before.routes;
     state.flights = before.flights;
@@ -1385,7 +1386,7 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
     }
     case 'ApplyPlan': {
       // All or nothing: the game as it was comes back if one step fails.
-      const before = structuredClone(state);
+      const before = clonePlain(state);
       let last: CommandResult = { ok: true };
       for (const c of command.payload.commands) {
         last = applyCommand(state, world, c);

@@ -45,7 +45,7 @@ import { careEur, eu261Eur } from '../data/maintenance';
 import { demandSeason, routeWeek, type FlightClass, type RouteWeek } from './economics';
 import { groundContext } from './hub';
 import { planFor, rampUp } from './operations';
-import { pairBlocks, pairDepartureUtc, pairsOfRoute, extrasOf } from './schedule';
+import { pairBlocks, pairDepartureUtc, pairsByRoute, pairsOfRoute, extrasOf } from './schedule';
 import type { Airline, BookingRecord, CabinClass, FlightPair, GameState, Route } from './state';
 import { MINUTES_PER_DAY, startOfDay, startOfWeek, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
 import { routeTransfers } from './transfers';
@@ -370,9 +370,8 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
 function times(busy: Record<Segment, number>, k: number): Record<Segment, number> {
   return { business: busy.business * k, leisure: busy.leisure * k, transfer: busy.transfer * k };
 }
-function busyOn(world: EngineWorld, state: GameState, route: Route, pair: Pick<FlightPair, 'days'> & { date?: SimTime }, outDep: SimTime, dep: SimTime, day: SimTime): Record<Segment, number> {
+function busyOn(world: EngineWorld, route: Route, pair: Pick<FlightPair, 'days'> & { date?: SimTime }, outDep: SimTime, dep: SimTime, split: number): Record<Segment, number> {
   const special = dayFactor(world, route.originId, route.destinationId, dep);
-  const split = daySplit(state, route, day);
   const later = Math.floor(dep / DAY) - Math.floor(outDep / DAY);
   const wd = weekdayOf(dep);
   const weekday = (segment: 'business' | 'leisure') => {
@@ -395,7 +394,8 @@ function busyOn(world: EngineWorld, state: GameState, route: Route, pair: Pick<F
 export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
   const today = startOfDay(state.time);
   const all = (state.bookings ??= {});
-  for (const [id, rec] of Object.entries(all)) if (rec.dep < today - DAY) delete all[id];
+  for (const id in all) if (all[id]!.dep < today - DAY) delete all[id];
+  const byRoute = pairsByRoute(state);
   for (const route of Object.values(state.routes)) {
     const airline = state.airlines[route.airlineId];
     // Charter routes sell no tickets (Phase 11.4).
@@ -403,7 +403,14 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
     const demand = routeForecast(state, world, route);
     const open = salesOpenDays(route.distanceKm);
     // Extra flights on single dates (2026-12-23) sell to the route's own travellers, like an average flight of the route.
-    const regular = pairsOfRoute(state, route.id);
+    const regular = byRoute.get(route.id) ?? [];
+    // Asked for every flight on sale: once per day of the route is enough (2026-12-29).
+    const splits = new Map<SimTime, number>();
+    const splitOn = (date: SimTime): number => {
+      let s = splits.get(date);
+      if (s === undefined) splits.set(date, (s = daySplit(state, route, date, regular)));
+      return s;
+    };
     // The new season's flights, once on sale (2026-12-23), sell for its days like the flights nearest to them today;
     // more flights share the travellers and win a few, fewer keep some of them.
     const later = changesOnSale(state, route);
@@ -446,7 +453,7 @@ export function bookingsDailyStep(state: GameState, world: EngineWorld): void {
           })());
           // Far from departure only every third day (the bookings in between are counted together).
           const far = dep - today > FAR_DAYS * DAY && rec.last > 0 && today - rec.last < 3 * DAY;
-          if (rec.last !== today && !far) processDay(state, world, rec, route, fd, today, planned ? times(busyOn(world, state, route, pair, outDep, dep, date), spread / daySplit(state, route, date)) : busyOn(world, state, route, pair, outDep, dep, date));
+          if (rec.last !== today && !far) processDay(state, world, rec, route, fd, today, planned ? times(busyOn(world, route, pair, outDep, dep, splitOn(date)), spread / splitOn(date)) : busyOn(world, route, pair, outDep, dep, splitOn(date)));
         }
       }
     }

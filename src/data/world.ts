@@ -53,12 +53,19 @@ export function loadWorld(): Promise<World> {
   return worldPromise;
 }
 
+/** Once loaded, new screens have it at once. */
+let loadedWorld: World | null = null;
+
 /** React hook: the world data, or null while it is still loading. */
 export function useWorld(): World | null {
-  const [world, setWorld] = useState<World | null>(null);
+  const [world, setWorld] = useState<World | null>(() => loadedWorld);
   useEffect(() => {
+    if (loadedWorld) return setWorld(loadedWorld);
     let alive = true;
-    void loadWorld().then((w) => alive && setWorld(w));
+    void loadWorld().then((w) => {
+      loadedWorld = w;
+      if (alive) setWorld(w);
+    });
     return () => {
       alive = false;
     };

@@ -427,14 +427,18 @@ export function conditionsOf(state: GameState, world: EngineWorld, time = state.
  */
 export function closureAt(state: GameState, airport: Airport | undefined, time: SimTime, other?: Airport): { share: number; events: WorldEvent[] } {
   if (!airport) return { share: 0, events: [] };
-  const events = eventsOf(state).filter(
-    (e) =>
-      CLOSING.has(e.kind) &&
-      e.start <= time &&
-      e.end > time &&
-      ((e.airports ?? []).includes(airport.id) || (e.countries ?? []).includes(airport.country)) &&
-      (!e.pairWith || (other !== undefined && e.pairWith.includes(other.country))),
-  );
+  const events: WorldEvent[] = [];
+  const look = (list: readonly WorldEvent[]) => {
+    for (const e of list) {
+      if (e.start > time || e.end <= time || !CLOSING.has(e.kind)) continue;
+      if (!e.airports?.includes(airport.id) && !e.countries?.includes(airport.country)) continue;
+      if (e.pairWith && (other === undefined || !e.pairWith.includes(other.country))) continue;
+      events.push(e);
+    }
+  };
+  // Asked for every flight and planned route: no copy of all 170 events each time (2026-12-29).
+  look(historicEvents(state.seed));
+  if (state.world) look(state.world.events);
   return { share: events.reduce((m, e) => Math.max(m, e.depth * intensity(e, time)), 0), events };
 }
 

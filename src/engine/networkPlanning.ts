@@ -6,6 +6,7 @@
 // whole station: the routes' own results plus every connecting passenger there (moving one flight changes others'
 // connections); then it is put back. Packages are applied all at once or not at all; season packages on the season's
 // first day.
+import { clonePlain } from './clone';
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { stationOf } from './bases';
 import { applyCommand, type CommandResult } from './commands';
@@ -64,7 +65,7 @@ function put(state: GameState, pkg: Package): () => void {
   const saved = new Map<string, { pairs: Record<string, FlightPair>; frequency: number; aircraftId: string }>();
   for (const routeId of pkg.keys()) {
     const route = state.routes[routeId]!;
-    saved.set(routeId, { pairs: structuredClone(Object.fromEntries(pairsOfRoute(state, routeId).map((p) => [p.id, p]))), frequency: route.frequency, aircraftId: route.aircraftId });
+    saved.set(routeId, { pairs: clonePlain(Object.fromEntries(pairsOfRoute(state, routeId).map((p) => [p.id, p]))), frequency: route.frequency, aircraftId: route.aircraftId });
   }
   const next = state.nextId;
   for (const [routeId, specs] of pkg) setRoutePairs(state, state.routes[routeId]!, specs);

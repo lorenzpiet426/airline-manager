@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { clonePlain } from './clone';
 import { POSTS } from '../data/safety';
 import { headAt, postsDailyStep, tidyPosts } from './posts';
 import { auditReview, flyingReview, measureReview } from './safety';
@@ -95,7 +96,7 @@ import { pnlCosts, type Aircraft, type Airline, type ClassFares, type GameState,
 import { MINUTES_PER_DAY, simTime, startOfDay, toDate, weekdayOf, yearOf, type SimTime } from './time';
 import { availability } from './marketCycle';
 import { dayCount } from './timetable';
-import { plannedTransfers, playerConnections, routeTransfers } from './transfers';
+import { plannedTransfers, playerConnections, routeTransfers, shareConnections } from './transfers';
 import { fleetPlanReview, moreOnOwnRoutes, retireReview, idleCostUsdWeek, unflown } from './fleetPlanning';
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
@@ -742,13 +743,15 @@ export function protectedRoute(state: GameState, airline: Airline, route: Route,
  */
 export function tryCommand(state: GameState, world: EngineWorld, command: Command): CommandResult {
   const deep = JSON.stringify(command).includes('BreakCharter');
-  return applyCommand(deep ? structuredClone(state) : lightCopy(state), world, command);
+  return applyCommand(deep ? clonePlain(state) : lightCopy(state), world, command);
 }
 
 /** A copy of the game that shares the bookings and the day's operations with it (most of its size; read only). */
 export function lightCopy(state: GameState): GameState {
   const { bookings, ops, ...rest } = state;
-  return { ...structuredClone(rest), bookings, ops } as GameState;
+  const copy = { ...clonePlain(rest), bookings, ops } as GameState;
+  shareConnections(state, copy);
+  return copy;
 }
 
 /**

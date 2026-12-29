@@ -3,6 +3,7 @@
 // (fleet for an aircraft, network for a route); they answer with a memo like their own proposals — what it would do
 // and earn, a verdict with the reasons, each department's part, the other heads' views and better alternatives they
 // see — and the player carries it out (or one of the alternatives) from the inbox, or leaves it.
+import { clonePlain } from './clone';
 import type { Department } from '../data/managers';
 import { stationOf } from './bases';
 import { applyCommand, draftRoute, type Command } from './commands';
@@ -52,7 +53,7 @@ function routeIdea(state: GameState, world: EngineWorld, airline: Airline, m: Ma
   } else command = { type: 'OpenRoute', airlineId: airline.id, payload: { destinationId: best.d.id, originId: origin.id, aircraftId: a.id, frequency: freq, fareFactor: best.fare, ...(season ? { season } : {}) } };
   // Tried on a copy: slots, curfews, rights and the timetable must work; it gives the true effect.
   const { bookings, ops, ...rest } = state;
-  const sim = { ...structuredClone(rest), bookings, ops } as GameState;
+  const sim = { ...clonePlain(rest), bookings, ops } as GameState;
   const r = applyCommand(sim, world, command);
   const simRoute = r.ok && r.id ? sim.routes[r.id] : undefined;
   // The year's value of the flights really planned (as the head of network counts it, 2026-12-17).

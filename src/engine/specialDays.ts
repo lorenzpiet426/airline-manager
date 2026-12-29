@@ -10,7 +10,7 @@ import {
   type Curve,
 } from '../data/specialDays';
 import { extrasOf, pairsOfRoute, restsOn } from './schedule';
-import type { GameState, Route } from './state';
+import type { FlightPair, GameState, Route } from './state';
 import { hasDay } from './timetable';
 import { simTime, startOfDay, toDate, weekdayOf, type SimTime } from './time';
 import type { EngineWorld } from './world';
@@ -149,9 +149,10 @@ export function specialPeriods(state: GameState, world: EngineWorld, airlineId: 
  * week): extra flights take their share of everybody and win a few more; travellers of a resting flight partly move to
  * the others.
  */
-export function daySplit(state: GameState, route: Route, day: SimTime): number {
+export function daySplit(state: GameState, route: Route, day: SimTime, all: readonly FlightPair[] = pairsOfRoute(state, route.id)): number {
   const extras = extrasOf(state, route.id).filter((x) => x.date === day).length;
-  const pairs = pairsOfRoute(state, route.id).filter((p) => hasDay(p.days, weekdayOf(day)));
+  if (!extras && !all.some((p) => p.off && restsOn(p, day))) return 1;
+  const pairs = all.filter((p) => hasDay(p.days, weekdayOf(day)));
   const resting = pairs.filter((p) => restsOn(p, day)).length;
   if (!extras && !resting) return 1;
   const flying = pairs.length - resting;

@@ -3,6 +3,7 @@
 // a passenger-to-freighter conversion would pay. Each idea is tried on a copy of the game in the freighter model
 // (freighterRouteOutlook), with crews costed as the accounts pay them. Without a head of cargo the general sales agent
 // sends a monthly report: what it sold, its commission, and whether an own cargo department would pay for itself.
+import { clonePlain } from './clone';
 import { getAircraftType, isFreighter } from '../data/aircraft';
 import { FREIGHT_PLAN, SALES } from '../data/cargo';
 import { SALARY_USD } from '../data/managers';
@@ -30,7 +31,7 @@ const usdPerBook = (state: GameState, currency: string) => (state.fx.USD ?? 1) /
 /** A copy of the game to try things on (bookings and today's operations shared: they aren't changed here). */
 function copyOf(state: GameState): GameState {
   const { bookings, ops, ...rest } = state;
-  return { ...structuredClone(rest), bookings, ops } as GameState;
+  return { ...clonePlain(rest), bookings, ops } as GameState;
 }
 
 interface FreightPlan {

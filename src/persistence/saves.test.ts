@@ -15,6 +15,14 @@ const game = () => {
 };
 
 describe('save files', () => {
+  it('ticket sales are kept to five decimals, whole numbers as they are (2026-12-29)', () => {
+    const state = { version: 1, airlines: {}, bookings: { 'F1:0:9': { dep: 40504345, sold: { Y: { basic: 26.760849779060397 } }, cap: [0, 180.5] } } } as unknown as Parameters<typeof encodeSave>[0];
+    const back = decodeSave(encodeSave(state, 'test', 1)).state as typeof state;
+    expect(back.bookings).toEqual({ 'F1:0:9': { dep: 40504345, sold: { Y: { basic: 26.76085 } }, cap: [0, 180.5] } });
+    // The running game keeps its own numbers.
+    expect((state.bookings as never as Record<string, { sold: { Y: { basic: number } } }>)['F1:0:9']!.sold.Y.basic).toBe(26.760849779060397);
+  });
+
   it('packs a game small and reads it back unchanged', () => {
     const state = game();
     const bytes = encodeSave(state, 'test', 1);

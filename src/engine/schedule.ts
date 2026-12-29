@@ -67,6 +67,19 @@ export const pairsOfRoute = (state: GameState, routeId: string) =>
     .filter((p) => p.routeId === routeId)
     .sort((a, b) => a.dep - b.dep || a.flightNumber - b.flightNumber);
 
+/** Every route's pairs at once, each list as pairsOfRoute gives it: for steps that look at all routes (2026-12-29). */
+export function pairsByRoute(state: GameState): Map<string, FlightPair[]> {
+  const out = new Map<string, FlightPair[]>();
+  for (const id in state.flights) {
+    const p = state.flights[id]!;
+    const list = out.get(p.routeId);
+    if (list) list.push(p);
+    else out.set(p.routeId, [p]);
+  }
+  for (const list of out.values()) list.sort((a, b) => a.dep - b.dep || a.flightNumber - b.flightNumber);
+  return out;
+}
+
 /** Timetables planned for a later day: the season plan once handed in, and packages approved earlier. */
 export function futureTimetables(airline: Airline): { at: SimTime; label: string; routes: { routeId: string; flights: FlightSpec[] }[] }[] {
   const season = (airline.seasonPlans ?? [])

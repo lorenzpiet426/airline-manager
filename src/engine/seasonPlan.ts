@@ -3,6 +3,7 @@
 // four months ahead and flown from the season's first day. Tickets for the new season are sold on the new flights
 // (`pairsOnSale`). Changes to flights already on sale, now or in the new season, move or lose their passengers
 // (`rebook`), whoever makes them.
+import { clonePlain } from './clone';
 import { careEur, CLAIM_SHARE, EU261_COUNTRIES, eu261Eur } from '../data/maintenance';
 import { CHANGE, OFFER_WITHIN_MIN, SEASON_PLAN } from '../data/seasonPlan';
 import { applyCommand, type CommandResult } from './commands';
@@ -75,7 +76,7 @@ function withRoutes(state: GameState, routes: Record<string, FlightPair[]>): Gam
 /** The game as it will be in the season: the plan's flights in place of those before, a month into the season. Shares
  * everything else with the game: read only. */
 export function inSeason(state: GameState, airlineId: string, plan: Pick<SeasonPlan, 'start' | 'routes' | 'slots'>): GameState {
-  const slots = state.slots && structuredClone(state.slots);
+  const slots = state.slots && clonePlain(state.slots);
   if (slots) for (const [id, hours] of Object.entries(plan.slots ?? {})) hours.forEach((n, h) => ((slots[id] ??= slotHolding()).held[h]! += n));
   return { ...withRoutes(beforeSeason(state, airlineId, plan.start), plan.routes), time: plan.start + 30 * DAY, ...(slots ? { slots } : {}) };
 }
@@ -461,7 +462,10 @@ export function rebook(state: GameState, world: EngineWorld, airline: Airline, r
   if (!all || !routeIds.length) return out;
   const wanted = new Set(routeIds);
   const byRoute = new Map<string, [string, BookingRecord][]>();
-  for (const e of Object.entries(all)) if (wanted.has(e[1].routeId) && e[1].dep > state.time) (byRoute.get(e[1].routeId) ?? byRoute.set(e[1].routeId, []).get(e[1].routeId)!).push(e);
+  for (const id in all) {
+    const r = all[id]!;
+    if (wanted.has(r.routeId) && r.dep > state.time) (byRoute.get(r.routeId) ?? byRoute.set(r.routeId, []).get(r.routeId)!).push([id, r]);
+  }
   for (const [routeId, records] of byRoute) {
     const route = state.routes[routeId];
     const gone: BookingRecord[] = [];
@@ -582,7 +586,7 @@ export function settleChanges(state: GameState, world: EngineWorld, airline: Air
 export function changeCost(state: GameState, world: EngineWorld, airlineId: string, routes: { routeId: string; flights: FlightSpec[] }[], when: { season?: SimTime; at?: SimTime } = {}): Rebooked {
   const airline = state.airlines[airlineId]!;
   const wanted = new Set(routes.map((r) => r.routeId));
-  const bookings = structuredClone(Object.fromEntries(Object.entries(state.bookings ?? {}).filter(([, r]) => wanted.has(r.routeId))));
+  const bookings = clonePlain(Object.fromEntries(Object.entries(state.bookings ?? {}).filter(([, r]) => wanted.has(r.routeId))));
   const plan = when.season === undefined ? undefined : planOf(airline, when.season);
   if (plan && plan.publishedAt === undefined) return { moved: 0, gone: 0, pax: 0, refunded: 0, eur: 0, mood: 0 };
   let n = 0;
@@ -603,7 +607,7 @@ export function changeCost(state: GameState, world: EngineWorld, airlineId: stri
 
 /** The same for closing a route, at once or from an announced day. */
 export function closingCost(state: GameState, world: EngineWorld, route: Route, at: SimTime): Rebooked {
-  const bookings = structuredClone(Object.fromEntries(Object.entries(state.bookings ?? {}).filter(([, r]) => r.routeId === route.id)));
+  const bookings = clonePlain(Object.fromEntries(Object.entries(state.bookings ?? {}).filter(([, r]) => r.routeId === route.id)));
   const next: GameState = { ...state, bookings, routes: { ...state.routes, [route.id]: { ...route, closesAt: at } } };
   return rebook(next, world, state.airlines[route.airlineId]!, [route.id]);
 }

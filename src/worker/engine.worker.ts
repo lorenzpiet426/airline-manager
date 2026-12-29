@@ -92,12 +92,17 @@ function loadWorld(): Promise<WorldProvider> {
   return worldPromise;
 }
 
-/** Sends the new state to the screen and returns the same snapshot. */
-function emit(): EngineSnapshot {
+/** The new state for the screen, as the answer to a call. The whole game is copied on the way (16 MB for a big airline),
+ * so it is sent once: either as an answer or, when nobody asked, with `emit` (2026-12-29: it went both ways). */
+function snap(): EngineSnapshot {
   const snapshot: EngineSnapshot = { rev: ++rev, state, speed, ...(catchingUp ? { catchingUp } : {}), ...(away ? { away } : {}) };
   away = null;
-  listener?.(snapshot);
   return snapshot;
+}
+
+/** Sends the new state to the screen without being asked (the clock, a catch-up). */
+function emit(): void {
+  if (listener) listener(snap());
 }
 
 function tick() {
@@ -171,7 +176,7 @@ function setSpeed(next: Speed): EngineSnapshot {
     clearInterval(timer);
     timer = null;
   }
-  return emit();
+  return snap();
 }
 
 async function loadState(raw: unknown): Promise<EngineSnapshot | null> {
@@ -196,6 +201,8 @@ const api = {
   subscribe(callback: (snapshot: EngineSnapshot) => void) {
     listener = callback;
     emit();
+    // The world data can load while the saved game is still being fetched.
+    void loadWorld().catch(() => (worldPromise = null));
   },
 
   /** Creates a new world and founds the player's airline in it. */
@@ -270,11 +277,11 @@ const api = {
   },
 
   async command(command: Command): Promise<Outcome> {
-    if (!state) return { result: { ok: false, error: 'airlineUnknown' }, snapshot: emit() };
+    if (!state) return { result: { ok: false, error: 'airlineUnknown' }, snapshot: snap() };
     const result = applyCommand(state, (await loadWorld())(state), command);
     // Switching to the real clock starts it (and catches up to today).
     if (result.ok && command.type === 'SetTimeMode') return { result, snapshot: setSpeed(0) };
-    return { result, snapshot: emit() };
+    return { result, snapshot: snap() };
   },
 
   /** Real clock: catch up now (the app came back to the foreground). */
@@ -287,7 +294,7 @@ const api = {
   /** Turn-based mode: play to the end of the week (Monday, when the accounts close and the team meets; until 2026-12-28 always seven days, so after "Play on" weeks ended on a Sunday and the review was a week old). With `watchId` (an airline), day by day, telling the screen about each one (2026-12-28). */
   async endWeek(watchId?: string, onDay?: (day: WatchDay) => void): Promise<EngineSnapshot> {
     const s = state;
-    if (busy || s?.options.timeMode !== 'weekly') return emit();
+    if (busy || s?.options.timeMode !== 'weekly') return snap();
     busy = true;
     try {
       const w = await loadWorld();
@@ -299,7 +306,7 @@ const api = {
         onDay?.(watchDay(s, mark));
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
-      return emit();
+      return snap();
     } finally {
       busy = false;
     }
@@ -311,10 +318,10 @@ const api = {
    */
   async playOn(weeks: number, kinds: StopKind[]): Promise<EngineSnapshot> {
     const s = state;
-    if (!s || s.options.timeMode !== 'weekly' || busy) return emit();
+    if (!s || s.options.timeMode !== 'weekly' || busy) return snap();
     const w = await loadWorld();
     const player = Object.values(s.airlines).find((a) => a.controller === 'human' && !a.parentId);
-    if (!player) return emit();
+    if (!player) return snap();
     busy = true;
     stopPlay = false;
     try {
@@ -337,7 +344,7 @@ const api = {
         const summary = awaySummary(s, away0);
         if (summary) away = { ...summary, played: { stops, stopped: stopPlay } };
       }
-      return emit();
+      return snap();
     } finally {
       busy = false;
       catchingUp = null;
@@ -352,7 +359,7 @@ const api = {
   /** Turn-based mode: play on to the next monthly management meeting (2026-12-19). */
   async toMeeting(): Promise<EngineSnapshot> {
     if (!busy && state?.options.timeMode === 'weekly') advance(state, await loadWorld(), nextMeetingAt(state.time));
-    return emit();
+    return snap();
   },
 
   /** Packs the running game into a compressed save file (here, so the screen never stalls). */
