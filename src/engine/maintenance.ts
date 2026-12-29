@@ -4,6 +4,7 @@
 // by an MRO (maintenance company) or in the airline's own hangar. Leased aircraft pay maintenance reserves to the lessor,
 // who pays the heavy checks from them. Technical failures ground aircraft for hours or days: flights are cancelled,
 // passengers are compensated (EU 261) and the reputation suffers.
+import { hangarOthers } from "./facilities";
 import { refitWithCheck } from "./layouts";
 import { onboardWithCheck } from "./onboard";
 import { programmesWithCheck } from "./cabinProgramme";
@@ -1042,5 +1043,8 @@ function hangarDailyStep(state: GameState): void {
       "depreciation",
       h.price / (HANGAR_LIFE_YEARS * 365.25),
     );
+    // Other airlines' aircraft in the free bays (2026-12-29): their margin makes the hangar cheaper.
+    const { usdDay } = hangarOthers(state, h);
+    if (usdDay) pay(state, h.airlineId, "maintenance", -usdToBook(state, usdDay, airline.currency));
   }
 }

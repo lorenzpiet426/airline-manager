@@ -590,7 +590,9 @@
     "pierLate": "Dein neuer Pier in {{airport}} verspätet sich und kostet {{percent}} % mehr: Eröffnung jetzt am {{date}}.",
     "pierOpened": "Dein eigener Pier in {{airport}} ist offen: {{gates}} Gates mehr am Gebäude. Vielleicht brauchst du nicht mehr alle gemieteten Gates.",
     "pierSold": "{{airport}} hat deinen Pier gekauft; seine {{gates}} Gates sind jetzt gemietet.",
-    "pierStopped": "Du hast den neuen Pier in {{airport}} gestoppt."
+    "pierStopped": "Du hast den neuen Pier in {{airport}} gestoppt.",
+    "facilityStarted": "{{airport}}: {{what}} wird eingerichtet und startet am {{date}}.",
+    "facilityOpened": "{{airport}}: {{what}} arbeitet ab heute."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1069,7 +1071,7 @@
     "talkPledge": "Wähle eine der Wachstumsstufen und Laufzeiten.",
     "talkYear": "Der Flughafen will zuerst etwa ein Jahr lang deinen Verkehr sehen, damit man das Wachstum messen kann.",
     "gateDeal": "Diese Gates sind unter Vertrag: verlasse zuerst den Vertrag.",
-    "baseGates": "An dieser Basis hast du noch einen Pier oder einen Gate-Vertrag.",
+    "baseGates": "An dieser Basis hast du noch einen Pier, einen Gate-Vertrag, eigene Abfertigung oder ein Frachtzentrum.",
     "gateDealInvalid": "Wähle, wie viele deiner gemieteten Gates, und 3, 5 oder 10 Jahre.",
     "gateDealUse": "Deine Gates haben nicht genug Abflüge am Tag für so viele.",
     "gateDealExists": "Dein Vertrag umfasst schon mehr Gates oder läuft länger.",
@@ -1078,7 +1080,12 @@
     "pierTooBig": "Der Flughafen hat keinen Platz für so viele eigene Gates.",
     "pierTraffic": "Du fliegst hier zu wenig für einen Pier dieser Größe: mindestens 8 Abflüge am Tag und 1,5 am Tag für jedes Gate.",
     "pierExists": "Hier wird schon ein Pier von dir gebaut.",
-    "pierUnknown": "Diesen Pier gibt es nicht mehr."
+    "pierUnknown": "Diesen Pier gibt es nicht mehr.",
+    "facilityInvalid": "Das geht hier nicht.",
+    "facilityExists": "Das hast du hier schon.",
+    "facilityTooSmall": "Dafür bist du hier zu klein: ein Umsteige-Team braucht 500 Umsteiger pro Woche, eine Gepäcksortierung 5.000, eigene Abfertigung mindestens einen Flug.",
+    "handlingRules": "Vor 1998 machte hier der Flughafen oder die nationale Airline die ganze Abfertigung; dann öffnete die EU sie für andere.",
+    "facilityUnknown": "Das gibt es nicht mehr."
   },
   "fleet": {
     "title": "Flotte",
@@ -1379,7 +1386,8 @@
       "incentivePayback": "Flughafen-Deal zurückgezahlt",
       "staffBonus": "Gewinnbeteiligung und Einmalzahlungen an Crews",
       "pier": "Eigener Pier",
-      "gateDeal": "Gate-Vertrag früher beendet"
+      "gateDeal": "Gate-Vertrag früher beendet",
+      "facility": "Eigene Arbeit an Flughäfen"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -2169,7 +2177,14 @@
       "ownPier_one": "Einen eigenen Pier in {{airport}} bauen: {{styleName}}, {{count}} Gate, {{how}}; Eröffnung etwa {{date}}.",
       "ownPier_other": "Einen eigenen Pier in {{airport}} bauen: {{styleName}}, {{count}} Gates, {{how}}; Eröffnung etwa {{date}}.",
       "pierJoint": "gemeinsam mit dem Flughafen (unser Teil {{cost}})",
-      "pierAlone": "allein ({{cost}})"
+      "pierAlone": "allein ({{cost}})",
+      "facility": {
+        "handling": "Unsere Abfertigung in {{airport}} ab {{date}} selbst machen, statt eine Firma zu bezahlen ({{cost}}).",
+        "transferTeam": "Ein Umsteige-Team in {{airport}}, das verspätete Passagiere und Koffer zum nächsten Flug bringt, ab {{date}} ({{cost}}).",
+        "transferSystem": "Eine eigene Gepäcksortierung in {{airport}} für schnelleres Umsteigen, ab {{date}} ({{cost}}).",
+        "cargo": "Ein eigenes Frachtzentrum in {{airport}} für {{size}}.000 t im Jahr, ab {{date}} ({{cost}})."
+      },
+      "hangarOthers": "Die freien Plätze unseres Hangars in {{airport}} ({{sizeName}}) für Flugzeuge anderer Airlines öffnen."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -8388,7 +8403,7 @@
       "care": "Kabinencrew pro Klasse: ein, zwei Produkte, ob mehr oder weniger sich lohnt",
       "training": "Serviceschulung der Crews",
       "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
-      "hubBuild": "Gate-Verträge und einmal im Jahr ein eigener Pier"
+      "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier"
     }
   },
   "agenda": {
@@ -9663,7 +9678,8 @@
     "zone": {
       "remote": "Außenpositionen (Passagiere fahren mit dem Bus)",
       "parked": "Abstellplätze",
-      "hangar": "Hangars"
+      "hangar": "Hangars",
+      "cargo": "Dein Frachtzentrum"
     },
     "place": {
       "contact": "Gate",
@@ -9754,5 +9770,46 @@
     "keepPier": "Behalten",
     "site": "Neuer Pier: {{date}}",
     "inPier": "In deinem eigenen Pier."
+  },
+  "services": {
+    "title": "Was du selbst machst",
+    "intro": "An ihren Drehkreuzen machen große Airlines mehr selbst und arbeiten auch für andere. Das lohnt sich erst ab einer gewissen Größe: Eigene Leute kosten {{off}} % weniger pro Flug, müssen aber für deinen vollsten Moment da sein.",
+    "kind": {
+      "handling": "Eigene Abfertigung",
+      "transferTeam": "Umsteige-Team",
+      "transferSystem": "Eigene Gepäcksortierung",
+      "cargo": "Eigenes Frachtzentrum"
+    },
+    "does": {
+      "handling": "Eigene Leute und Geräte laden Koffer, weisen Flugzeuge ein und besetzen die Schalter, statt einer Abfertigungsfirma. Weniger eigene Verspätungen.",
+      "transferTeam": "Leute holen verspätete Umsteiger ab und bringen sie und ihre Koffer zum nächsten Flug: ein Viertel weniger verpasste Anschlüsse und weniger verlorene Koffer.",
+      "transferSystem": "Eigene Bänder und Scanner für Umsteigegepäck: Umsteigen 5 Minuten kürzer (nie unter 20), fast die Hälfte weniger verpasste Anschlüsse, viel weniger verlorene Koffer. Das Team ist dabei.",
+      "cargo": "Eine eigene Halle mit Kühlräumen für Medikamente und frische Lebensmittel: billigere Abfertigung der Fracht, die hineinpasst, 2 % bessere Preise und Arbeit für andere Airlines."
+    },
+    "size": "{{size}}.000 t",
+    "sizeLabel": "Tonnen pro Jahr",
+    "coming": "Startet am {{date}}; dann sind noch {{due}} zu zahlen.",
+    "runs": "Kostet {{run}} pro Woche, egal wie viel du fliegst.",
+    "others": {
+      "flights": "{{n}} Flüge anderer Airlines pro Woche bringen nach Kosten {{usd}} pro Woche.",
+      "tonnes": "{{n}} t Fracht anderer Airlines pro Woche bringen nach Kosten {{usd}} pro Woche."
+    },
+    "open": "Auch für andere Airlines arbeiten",
+    "onlyOwn": "Wieder nur für uns",
+    "close": "Aufgeben …",
+    "closeFor": "Aufgeben für {{got}}",
+    "gain": "Auf deinen Flügen",
+    "fromOthers": "Von anderen Airlines",
+    "capital": "Abschreibung und Zinsen",
+    "price": "{{usd}} jetzt, arbeitet ab {{date}}.",
+    "priceLater": "{{usd}}: {{now}} jetzt, der Rest zum Start am {{date}}.",
+    "othersNoteFlights": "Mit etwa {{n}} Flügen anderer Airlines pro Woche; bis dahin dauert es zwei Jahre.",
+    "othersNoteTonnes": "Mit etwa {{n}} t Fracht anderer Airlines pro Woche; bis dahin dauert es zwei Jahre.",
+    "start": "Einrichten",
+    "hangar": "Plätze, die deine eigenen Checks nicht brauchen, können Flugzeuge anderer Airlines aufnehmen. Im Winter ist viel los, im Sommer fliegen alle.",
+    "hangarCould": "Jetzt frei: etwa {{bays}} Plätze, {{usd}} pro Woche wert, wenn die Kunden da sind (bis zu zwei Jahre).",
+    "hangarNow": "Jetzt {{bays}} Plätze mit Flugzeugen anderer Airlines: {{usd}} pro Woche nach Kosten.",
+    "noHangar": "Mit einem eigenen Hangar könntest du auch Flugzeuge anderer Airlines prüfen. Du baust ihn auf der Wartungsseite.",
+    "savesTeam": "Gespart: Kosten des Teams minus Betrieb"
   }
 }

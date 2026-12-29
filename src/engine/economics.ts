@@ -12,7 +12,9 @@ import type { ModelContext } from './businessModel';
 import { CHECK_SHARE } from '../data/maintenance';
 import { buildFuelFactor } from '../data/upgrades';
 import { curfewAtTime } from '../data/curfews';
+import { HANDLING } from '../data/facilities';
 import { PIER_RULES } from '../data/gates';
+import type { StationWork } from './facilities';
 import { BUS_USD_PER_FLIGHT, CONTRACT_LOUNGE_USD, LOUNGE_CHOICE, PARTNER_LOUNGE_EXPERIENCE, REMOTE_EXPERIENCE } from './hub';
 import { getAircraftType, TURNAROUND_MIN, type AircraftCategory, type AircraftType } from '../data/aircraft';
 import { RECAPTURE } from '../data/specialDays';
@@ -1448,6 +1450,8 @@ export interface GroundContext {
   gateOf?: ReadonlyMap<string, 'contact' | 'remote'>;
   /** Flights at the airline's own piers: comfort, its share of them, and what passengers spend there (USD). */
   piers?: ReadonlyMap<string, { points: number; share: number; shops: number }>;
+  /** Own handling and baggage work, by station (facilities.ts). */
+  work?: ReadonlyMap<string, StationWork>;
   /** Own lounges (hub, bases) by airport: what one adds to a premium passenger's experience, and food and drinks per
    * visitor (USD). */
   lounges?: ReadonlyMap<string, { experience: number; visitorUsd: number }>;
@@ -2105,6 +2109,10 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     // passenger departing from an airport that pays it.
     const incA = ctx.incentives?.(A.id, B.id) ?? null;
     const incB = ctx.incentives?.(B.id, A.id) ?? null;
+    const ownA = ctx.ground?.work?.get(A.id);
+    const ownB = ctx.ground?.work?.get(B.id);
+    const turnB = ownB?.handling ? HANDLING.variable : 1;
+    const deskA = ownA?.handling ? HANDLING.variable : 1;
     let landingB: number;
     let paxA: number;
     if (hc) {
@@ -2114,12 +2122,14 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       const cB = airportCharges(world, B, long, airportFactor(world, B), (x) => airportFactor(world, x), hc);
       landingB = cB.perTonne * mtowT * n * night * (1 - offB) * lv.costs;
       paxA = cA.pax * result.pax * (1 - offA) * lv.costs;
-      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * localFactorAt(B, hc) + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc)) * lv.costs * (1 - 0.5 * offB);
+      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * localFactorAt(B, hc) * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * localFactorAt(A, hc) * deskA) * lv.costs * (1 - 0.5 * offB);
     } else {
       landingB = 6 * mtowT * n * airportFactor(world, B) * night * (1 - offB) * lv.costs;
       paxA = 13 * result.pax * airportFactor(world, A) * (1 - offA) * lv.costs;
-      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n + result.pax * (1.5 + 0.0025 * m.distanceKm)) * lv.costs * (1 - 0.5 * offB);
+      costs.handling += ((250 + 7 * f.seats) * wageFactor(world, B.country) * n * turnB + result.pax * (1.5 + 0.0025 * m.distanceKm) * deskA) * lv.costs * (1 - 0.5 * offB);
     }
+    // Fewer bags lost on the way between two flights (counted where the passengers arrive to change).
+    if (ownB?.bags) costs.handling -= ownB.bags * result.transferPax * lv.costs;
     costs.airport += landingB + paxA;
     charges[A.id] = (charges[A.id] ?? 0) + paxA * (1 - (incA?.off ?? 0));
     charges[B.id] = (charges[B.id] ?? 0) + landingB * (1 - (incB?.off ?? 0));

@@ -67,6 +67,7 @@ import { ensureCrew, hireAgency, hireCrew, planCrew, releaseCrew, setCrewPay, tr
 import { certified, foundSubsidiary, transferAircraft, transferCapital, type FoundSubsidiaryPayload, type GroupError } from './group';
 import { closeBase, openBase, stationAircraft, stationOf, stationsOf, type BaseError } from './bases';
 import type { GateDealYears } from '../data/gates';
+import { buildFacility, closeFacility, serveOthers, type FacilityError, type FacilityPlan } from './facilities';
 import { buildPier, endGateDeal, givePierUp, signGateDeal, type GateError, type PierPlan } from './gates';
 import { buildLounge, closeLounge, rebuildLounge, ensureGates, ensureHubFacilities, setGates } from './hub';
 import { acquireSlots, buySlots, ensureSlots, grantHistoricSlots, requestSlots, slotNeeds, type SlotShortfall } from './slots';
@@ -358,6 +359,23 @@ export interface BuildPier {
   type: 'BuildPier';
   airlineId: string;
   payload: PierPlan & { airportId: string };
+}
+/** Own handling, transfer team, baggage system or cargo centre; giving it up; working for other airlines (2026-12-29). */
+export interface BuildFacility {
+  type: 'BuildFacility';
+  airlineId: string;
+  payload: FacilityPlan & { airportId: string };
+}
+export interface CloseFacility {
+  type: 'CloseFacility';
+  airlineId: string;
+  payload: { id: string };
+}
+export interface ServeOthers {
+  type: 'ServeOthers';
+  airlineId: string;
+  /** A facility or a hangar. */
+  payload: { id: string; on: boolean };
 }
 export interface GivePierUp {
   type: 'GivePierUp';
@@ -952,7 +970,7 @@ export interface StartEfficientFlying { type: 'EfficientFlying'; airlineId: stri
 export interface StartCrisis { type: 'StartCrisisPlan'; airlineId: string; payload: CrisisProposal }
 export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payload: { aircraft: string[]; end: boolean } }
 
-export type Command = SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
+export type Command = BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
   | DropPlan
   | StartCampaign
@@ -1055,6 +1073,7 @@ export type CommandError =
   | 'gateDeal'
   | 'baseGates'
   | GateError
+  | FacilityError
   | CrewServiceError
   | 'loungeInvalid'
   | 'loungeClosed'
@@ -1936,6 +1955,20 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       ensureHubFacilities(state, world);
       const error = setGates(state, world, command.airlineId, command.payload.contact, command.payload.remote, command.payload.airportId);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'BuildFacility':
+    case 'CloseFacility':
+    case 'ServeOthers': {
+      if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
+      ensureHubFacilities(state, world);
+      const id = command.airlineId;
+      const error =
+        command.type === 'BuildFacility'
+          ? buildFacility(state, world, id, command.payload.airportId, command.payload)
+          : command.type === 'CloseFacility'
+            ? closeFacility(state, id, command.payload.id)
+            : serveOthers(state, id, command.payload.id, command.payload.on);
       return error ? fail(error) : { ok: true };
     }
     case 'SignGateDeal':

@@ -9,6 +9,7 @@
 // (another hub, a truck to a bigger airport, the sea). The player's flights carry their share, up to 90 % of the
 // space by weight. Costs: handling at both ends, the extra fuel the weight burns, and selling the space (a general
 // sales agent's commission, the group's cargo company, or the airline's own cargo department with a head of cargo).
+import { CARGO_CENTRE } from '../data/facilities';
 import { looks } from './teams';
 import { fareLean } from './directions';
 import { getAircraftType, type AircraftType } from '../data/aircraft';
@@ -392,6 +393,18 @@ export function cargoOutlook(
   return [dirs[0]!, dirs[1]!];
 }
 
+/** An own cargo centre at an end of the route (2026-12-29): cheaper handling there, better rates. */
+function ownCentre(airline: Airline, ends: readonly string[], time: SimTime): { handling: number; rate: number } {
+  let n = 0;
+  let best = 0;
+  for (const f of airline.facilities ?? []) {
+    if (f.kind !== 'cargo' || f.readyAt > time || !ends.includes(f.airportId)) continue;
+    n += f.fits ?? 1;
+    best = Math.max(best, f.fits ?? 1);
+  }
+  return { handling: 1 - 0.5 * CARGO_CENTRE.saves * n, rate: 1 + CARGO_CENTRE.rate * best };
+}
+
 export interface CargoResult {
   tonnes: number;
   capacity: number;
@@ -423,6 +436,7 @@ export function addCargo(
   const km = distanceKm(from, to);
   const channel = cargoChannel(state, airline);
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
+  const own = ownCentre(airline, [from.id, to.id], time);
   const fuelUsdPerKg = ((cond?.fuelSpot ?? 2.5) + INTO_PLANE_USD_PER_GAL * levels.prices) / KG_PER_GALLON;
   const total: CargoResult = { tonnes: 0, capacity: 0, revenue: 0 };
   week.timetable.forEach((f, i) => {
@@ -437,8 +451,8 @@ export function addCargo(
     const free = (capacity - block) * load;
     const tonnes = free + block * CARGO_CONTRACTS.blockFill;
     const kg = tonnes * 1000;
-    const revenue = free * 1000 * d.rateUsd + block * 1000 * blocks.priceUsd;
-    const handling = kg * HANDLING_USD_PER_KG * levels.costs;
+    const revenue = free * 1000 * d.rateUsd * own.rate + block * 1000 * blocks.priceUsd;
+    const handling = kg * HANDLING_USD_PER_KG * levels.costs * own.handling;
     const fuel = kg * FUEL_KG_PER_KG_HOUR * (r.blockMin / 60) * fuelUsdPerKg;
     const sales = revenue * channel.commission;
     r.revenue += revenue;
@@ -807,6 +821,7 @@ function addFreight(state: GameState, world: EngineWorld, airline: Airline, rout
   const blocks = cargoBlockOn(state, route.id, time);
   const channel = cargoChannel(state, airline);
   const levels = cond?.levels ?? { prices: 1, fares: 1, costs: 1 };
+  const own = ownCentre(airline, [route.originId, route.destinationId], time);
   const total: CargoResult = { tonnes: 0, capacity: 0, revenue: 0 };
   week.timetable.forEach((f, i) => {
     const r = week.byFlight[i];
@@ -821,9 +836,9 @@ function addFreight(state: GameState, world: EngineWorld, airline: Airline, rout
     const tonnes = share * peak + block * CARGO_CONTRACTS.blockFill;
     const perT = d.tonnes > 0 ? d.revenueUsd / d.tonnes : 0;
     const carried = share * d.tonnes;
-    const revenue = carried * perT + block * 1000 * blocks.priceUsd;
+    const revenue = carried * perT * own.rate + block * 1000 * blocks.priceUsd;
     const handledT = share * d.segments.reduce((s, g) => s + g.tonnes * (g.connecting ? 1.5 : 1), 0) + block * CARGO_CONTRACTS.blockFill;
-    const handling = handledT * 1000 * HANDLING_USD_PER_KG * levels.costs;
+    const handling = handledT * 1000 * HANDLING_USD_PER_KG * levels.costs * own.handling;
     const sales = revenue * channel.commission;
     r.revenue += revenue;
     r.costs.handling += handling;

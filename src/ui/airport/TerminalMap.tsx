@@ -63,6 +63,14 @@ export function TerminalMap({ plan, standing, others, picked, onPick, label, sit
           {t(`station.zone.${z.kind}`)}
         </text>
       ))}
+      {plan.cargo && (
+        <g>
+          <rect x={plan.cargo.x} y={plan.cargo.y} width={plan.cargo.w} height={plan.cargo.h} rx={2} className="apron__hangar" />
+          {Array.from({ length: Math.floor(plan.cargo.w / 14) - 1 }, (_, i) => (
+            <rect key={i} x={plan.cargo!.x + 10 + i * 14} y={plan.cargo!.y + plan.cargo!.h - 9} width={8} height={9} className="apron__door" />
+          ))}
+        </g>
+      )}
       {plan.hangars.map((h) => {
         const on = samePick(picked, { kind: 'hangar', index: h.index });
         return (

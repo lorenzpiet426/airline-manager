@@ -16,7 +16,9 @@ import type { AiState, GameState, Route } from './state';
 import { getAircraftType } from '../data/aircraft';
 import { pairTimes, pairsByRoute } from './schedule';
 import { hasDay, LONG_HAUL_MIN } from './timetable';
+import { SHORTEST_MCT } from '../data/facilities';
 import { PIER } from '../data/gates';
+import { stationWork } from './facilities';
 import { gatesOf, hubGatesCached, openPiers, REMOTE_MCT_EXTRA } from './hub';
 import type { EngineWorld } from './world';
 
@@ -669,6 +671,9 @@ const WEEK = 7 * 1440;
 export const mctAt = (hub: Airport, longHaul: boolean): number =>
   (MCT_MIN[hub.id] ?? (hub.size === 'large' ? 60 : 45)) + (longHaul ? LONG_HAUL_EXTRA_MIN : 0);
 
+/** Minutes saved on a connecting time, which never gets shorter than SHORTEST_MCT. */
+const shorter = (mct: number, minutes: number): number => Math.max(Math.min(mct, SHORTEST_MCT), mct - minutes);
+
 /** How good a connection with this wait is for the travellers (0 = impossible or useless, 1 = good). */
 export function connectionQuality(wait: number, mct: number, journeyKm: number): number {
   if (wait < mct) return 0;
@@ -779,8 +784,10 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     h1 = Math.imul(h1 ^ (state.aircraft[p.aircraftId]?.seats ?? 0), 16777619);
     h2 = (Math.imul(h2, 31) + p.dep * 7 + p.days * 1441 + p.groundMin) | 0;
   }
+  // A transfer team or a baggage system of the group (2026-12-29).
+  const faster = Math.max(0, ...group.map((id) => stationWork(state.airlines[id], state.time).get(hubId)?.fasterMin ?? 0));
   const gates = group.map((id) => gatesOf(state.airlines[id], hubId));
-  const key = `${group.join(',')}@${hubId}#${Math.floor(state.time / 1440)}#${n}#${h1 >>> 0}#${h2}#${gates.map((g) => `${g?.contact ?? '-'}/${g?.remote ?? '-'}`).join(',')}#${group.flatMap((id) => openPiers(state.airlines[id], hubId).map((p) => p.id)).join(',')}`;
+  const key = `${group.join(',')}@${hubId}#${Math.floor(state.time / 1440)}#${n}#${h1 >>> 0}#${h2}#${gates.map((g) => `${g?.contact ?? '-'}/${g?.remote ?? '-'}`).join(',')}#${group.flatMap((id) => openPiers(state.airlines[id], hubId).map((p) => p.id)).join(',')}#${faster}`;
   let known = playerCache.get(state);
   if (!known) playerCache.set(state, (known = new Map()));
   const hit = known.get(key);
@@ -844,7 +851,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
     const legFare = new Map(dests.map((e) => [e.id, marketFareUsd(world, H, e, fareRef, 2.2)]));
     // Departures per destination in order of their minute of the week (ties kept in timetable order).
     const byTime = new Map([...flights.out].map(([id, list]) => [id, [...list].sort((x, y) => x.at - y.at)]));
-    const mctMin = mctAt(H, false) - (quick.size ? PIER.modern.fasterMin : 0);
+    const mctMin = shorter(mctAt(H, false), faster + (quick.size ? PIER.modern.fasterMin : 0));
     for (const E of dests) {
       const arrivals = flights.in.get(E.id) ?? [];
       for (const D of dests) {
@@ -868,7 +875,7 @@ export function playerConnections(world: EngineWorld, state: GameState, airlineI
             const wait = (((d.at - a.at) % WEEK) + WEEK) % WEEK;
             // A remote stand (bus) at either end of the change takes longer (Phase 7.3).
             const bus = gateOf && (arrRemote || gateOf.get(d.key) === 'remote') ? REMOTE_MCT_EXTRA : quick.size && quick.has(a.key) && quick.get(a.key) === quick.get(d.key) ? -PIER.modern.fasterMin : 0;
-            const mct = mctAt(H, a.longHaul || d.longHaul) + bus;
+            const mct = shorter(mctAt(H, a.longHaul || d.longHaul) + Math.max(0, bus), faster + Math.max(0, -bus));
             if (wait < mct) continue;
             const q = connectionQuality(wait, mct, km);
             if (q > 0) {

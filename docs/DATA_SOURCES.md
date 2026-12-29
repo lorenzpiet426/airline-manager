@@ -3684,3 +3684,32 @@ All prices are modelled (2025 USD); these facts shaped them:
 - **Income:** US$ 8 per passenger leaving (at most half of the airport's charge) and US$ 2–6.50 from shops: modelled. Austrian with
   12 modern gates in Vienna: about + US$ 0.16 m a week after running costs, write-off and interest; paid back after about 13 years.
 - 45 % of projects open on time and on budget, the others 3–18 months late and 4–25 % dearer: modelled.
+
+## Own handling, baggage, hangar work and cargo centre (2026-12-29)
+
+Facts read on 2026-12-29 (no data copied); all prices in the game are modelled from them.
+
+- Baggage: SITA, reports 2025 and 2026: 4.9 mishandled bags per 1,000 passengers in 2025, about US$ 260 each; in 2024 41 % went wrong
+  on connections, Europe 12.3 per 1,000.
+  <https://www.passengerterminaltoday.com/news/baggage/mishandled-bag-rates-fell-by-23-in-2025-yet-still-cost-industry-us6-3bn.html>,
+  <https://www.businesstraveller.com/business-travel/2025/06/13/aviation-mishandled-baggage-rates-improve-in-2024/>
+- Handling: EU directive 96/67/EC opened ground handling to airlines and other companies (from 1998); airlines with own handling
+  companies: British Airways (Gatwick Ground Services), Ryanair (Blue Handling).
+  <https://migflug.com/afterburner/ground-handling-companies-swissport-menzies-dnata-wfs-self-handling-eu-directive/>
+- Cargo terminals: Finnair in Helsinki € 80 m for 450,000 t a year, dnata in Western Sydney A$ 32 m for 60,000 t.
+  <https://aircargoweek.com/cool-future-for-finnair-cargo-terminal-with-2017-start/>,
+  <https://aircargoweek.com/dnata-commits-a32m-to-western-sydney-cargo-hub-ahead-of-wsi-launch/>
+
+Austrian in Vienna, November 2026 (US$ thousand a week, once customers have come):
+
+| | Price | On own flights | From others | Running it | Write-off, interest | Result |
+|---|---|---|---|---|---|---|
+| Own handling | 24 m | 738 | 49 | −571 | −58 | +157 |
+| Transfer team | 1 m | 34 | – | −30 | −4 | about 0 |
+| Baggage system | 58 m | 364 | – | −27 | −84 | +253 |
+| Cargo centre 50,000 t | 18 m | 94 | – | −24 | −20 | +49 |
+| Cargo centre 150,000 t | 42 m | 112 | 31 | −72 | −47 | +24 |
+| Cargo centre 400,000 t | 90 m | 112 | 31 | −192 | −101 | −150 |
+
+With only three aircraft own handling loses about 22 a week. (First version: a baggage system made connections 10 minutes shorter for
+$ 29 m and earned $ 688,000 a week; now 5 minutes and twice the price.)

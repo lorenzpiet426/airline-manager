@@ -98,6 +98,7 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
     for (const pay of a.order?.payments ?? []) if (pay.paid !== undefined) pay.paid = scale(pay.paid);
   }
   for (const p of state.airlines[airlineId]?.piers ?? []) p.price = scale(p.price);
+  for (const f of state.airlines[airlineId]?.facilities ?? []) f.price = scale(f.price);
   for (const h of Object.values(state.hangars)) if (h.airlineId === airlineId) h.price = scale(h.price);
 }
 

@@ -4,6 +4,7 @@
 // unsecured bank loans, cheaper loans secured on owned aircraft, and — for big, sound airlines — bonds; an owned aircraft
 // can also be sold to a lessor and leased back. Interest is a cost of every day (P&L "interest", together with what the
 // cash earns); the cash goes out monthly. An airline whose cash stays below zero for 60 days is insolvent.
+import { facilityValue } from './facilities';
 import { pierValue } from './gates';
 import { permitsValue } from './climate';
 import { subsidiariesValue } from './group';
@@ -93,6 +94,7 @@ export function balanceSheet(state: GameState, airline: Airline): BalanceSheet {
   // Emission permits bought ahead (Phase 12.2), at today's price.
   let other = permitsValue(state, airline);
   for (const p of airline.piers ?? []) other += pierValue(p, state.time);
+  for (const f of airline.facilities ?? []) other += facilityValue(f, state.time);
   for (const h of Object.values(state.hangars ?? {})) {
     if (h.airlineId !== airline.id) continue;
     const age = Math.max(0, state.time - h.readyAt) / YEAR;

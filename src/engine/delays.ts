@@ -6,6 +6,8 @@
 // delay, care and EU 261 compensation where the airline is to blame, missed connections at the hub, the passengers'
 // verdict for the reputation, and punctuality statistics per route. Random numbers come from stable hashes, so the
 // rest of the game's random events stay the same.
+import { HANDLING } from "../data/facilities";
+import { stationWork } from "./facilities";
 import { leant } from "./directions";
 import { LEAN } from "../data/directions";
 import { charterOff } from "./charter";
@@ -25,9 +27,7 @@ import {
   MAX_PADDING_MIN,
   MEAL_EUR,
   MISSED_CONNECTION_EUR,
-  MISS_FROM_MIN,
-  MISS_MAX_SHARE,
-  MISS_RANGE_MIN,
+  missedShare,
   ON_TIME_MIN,
   PADDING_SHARE,
   QUICK_TURN_SHARE,
@@ -184,6 +184,8 @@ function simulateAirline(
   // Every rotation (the timetable's aircraft), flown by the aircraft ops control chose (2026-12-08).
   const swapAfter = swapThresholdMin(airline);
   // Told to put punctuality first (or cost): more or fewer ground staff and buffers (directions, 2026-12-24).
+  // Own ground staff keep more flights on time (2026-12-29).
+  const work = stationWork(airline, state.time);
   const ownDelays = leant(airline, "operations", 1, { punctual: LEAN.punctualDelays, thrifty: LEAN.thriftyDelays });
   const swapsUsed = new Set<string>();
   // Crew duty limits (2026-12-12): each flight's duty, the standby crews left today per base and family.
@@ -327,7 +329,7 @@ function simulateAirline(
           "airline",
           draw(
             `${key}|al`,
-            (AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0)) * ownDelays,
+            (AIRLINE_DELAY.chance + (tight ? TIGHT_EXTRA_CHANCE : 0)) * ownDelays * (work.get(f.fromId)?.handling ? HANDLING.delays : 1),
             AIRLINE_DELAY.mean,
           ),
         ],
@@ -525,6 +527,7 @@ function settleDay(
       world.airportById.get(airline.hubId)?.country ?? "",
     );
     const stations = new Set(stationsOf(airline));
+    const work = stationWork(airline, state.time);
     let eur = 0;
     let unhappy = 0;
     let pax = 0;
@@ -569,10 +572,8 @@ function settleDay(
         if (stations.has(f.toId) && f.transfer > 0) {
           const missed =
             f.transfer *
-            Math.min(
-              MISS_MAX_SHARE,
-              Math.max(0, (f.arrDelay - MISS_FROM_MIN) / MISS_RANGE_MIN),
-            );
+            (work.get(f.toId)?.missed ?? 1) *
+            missedShare(f.arrDelay);
           eur += missed * (MISSED_CONNECTION_EUR + comp);
           unhappy += missed * 20;
         }

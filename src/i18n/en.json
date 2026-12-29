@@ -590,7 +590,9 @@
     "pierLate": "Your new pier at {{airport}} is late and costs {{percent}} % more: it now opens on {{date}}.",
     "pierOpened": "Your own pier at {{airport}} is open: {{gates}} more gates at the building. You may not need all your rented gates any more.",
     "pierSold": "{{airport}} bought your pier; its {{gates}} gates are rented ones now.",
-    "pierStopped": "You stopped the new pier at {{airport}}."
+    "pierStopped": "You stopped the new pier at {{airport}}.",
+    "facilityStarted": "{{airport}}: {{what}} is being set up and starts on {{date}}.",
+    "facilityOpened": "{{airport}}: {{what}} is working from today."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1069,7 +1071,7 @@
     "talkPledge": "Choose one of the growth steps and terms.",
     "talkYear": "The airport wants to see about a year of your traffic first, so that growth can be measured.",
     "gateDeal": "Those gates are under contract: leave the contract first.",
-    "baseGates": "You still have a pier or a gate contract at this base.",
+    "baseGates": "You still have a pier, a gate contract, own handling or a cargo centre at this base.",
     "gateDealInvalid": "Choose how many of your rented gates, and 3, 5 or 10 years.",
     "gateDealUse": "Your gates don’t have enough departures a day for that many.",
     "gateDealExists": "Your contract already covers more gates or runs longer.",
@@ -1078,7 +1080,12 @@
     "pierTooBig": "The airport has no room for that many own gates.",
     "pierTraffic": "You fly too little here for a pier of that size: at least 8 departures a day, and 1.5 a day for each gate.",
     "pierExists": "A pier of yours is already being built here.",
-    "pierUnknown": "This pier doesn’t exist any more."
+    "pierUnknown": "This pier doesn’t exist any more.",
+    "facilityInvalid": "That isn’t possible here.",
+    "facilityExists": "You already have this here.",
+    "facilityTooSmall": "Too small for this: a transfer team needs 500 connecting passengers a week, a baggage system 5,000, own handling at least one flight.",
+    "handlingRules": "Before 1998 the airport or the national airline did all ground handling here; the EU opened it to others then.",
+    "facilityUnknown": "That doesn’t exist any more."
   },
   "fleet": {
     "title": "Fleet",
@@ -1379,7 +1386,8 @@
       "incentivePayback": "Airport deal paid back",
       "staffBonus": "Profit bonus and one-off payments to crews",
       "pier": "Own pier",
-      "gateDeal": "Gate contract ended early"
+      "gateDeal": "Gate contract ended early",
+      "facility": "Own work at airports"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -2169,7 +2177,14 @@
       "ownPier_one": "Build an own pier at {{airport}}: {{styleName}}, {{count}} gate, {{how}}; opens around {{date}}.",
       "ownPier_other": "Build an own pier at {{airport}}: {{styleName}}, {{count}} gates, {{how}}; opens around {{date}}.",
       "pierJoint": "together with the airport (our part {{cost}})",
-      "pierAlone": "on our own ({{cost}})"
+      "pierAlone": "on our own ({{cost}})",
+      "facility": {
+        "handling": "Do our own ground handling at {{airport}} instead of paying a company, from {{date}} ({{cost}}).",
+        "transferTeam": "A transfer team at {{airport}} that brings late passengers and bags to their next flight, from {{date}} ({{cost}}).",
+        "transferSystem": "An own baggage sorting system at {{airport}} for quicker connections, from {{date}} ({{cost}}).",
+        "cargo": "An own cargo centre at {{airport}} for {{size}},000 t a year, from {{date}} ({{cost}})."
+      },
+      "hangarOthers": "Open the free bays of our hangar at {{airport}} ({{sizeName}}) to other airlines’ aircraft."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -8388,7 +8403,7 @@
       "care": "Cabin crew per class: a product or two, whether more or fewer would pay",
       "training": "Service training for the crews",
       "uniform": "The uniform: once it is nine years old",
-      "hubBuild": "Gate contracts, and once a year an own pier"
+      "hubBuild": "Gate contracts, own handling, cargo centre, own pier"
     }
   },
   "agenda": {
@@ -9663,7 +9678,8 @@
     "zone": {
       "remote": "Remote stands (passengers go by bus)",
       "parked": "Parking",
-      "hangar": "Hangars"
+      "hangar": "Hangars",
+      "cargo": "Your cargo centre"
     },
     "place": {
       "contact": "Gate",
@@ -9754,5 +9770,46 @@
     "keepPier": "Keep it",
     "site": "New pier: {{date}}",
     "inPier": "In your own pier."
+  },
+  "services": {
+    "title": "What you run yourself",
+    "intro": "At their hubs big airlines do more themselves, and work for others too. It pays once you are big enough: your own staff costs {{off}} % less per flight, but has to be there for your busiest moment.",
+    "kind": {
+      "handling": "Own ground handling",
+      "transferTeam": "Transfer team",
+      "transferSystem": "Own baggage sorting system",
+      "cargo": "Own cargo centre"
+    },
+    "does": {
+      "handling": "Your own people and equipment load bags, guide aircraft and serve the counters, instead of a handling company. Fewer delays of your own.",
+      "transferTeam": "People meet late arrivals and bring passengers and bags to the next flight: a quarter fewer missed connections and fewer lost bags.",
+      "transferSystem": "Belts and scanners of your own for connecting bags: connections 5 minutes shorter (never under 20), almost half fewer missed ones, far fewer lost bags. Includes the team.",
+      "cargo": "Your own hall with cooled rooms for medicine and fresh food: cheaper handling of the freight that fits in, 2 % better rates, and work for other airlines."
+    },
+    "size": "{{size}},000 t",
+    "sizeLabel": "Tonnes a year",
+    "coming": "Starts on {{date}}; {{due}} still to pay then.",
+    "runs": "Costs {{run}} a week, whatever you fly.",
+    "others": {
+      "flights": "{{n}} flights a week of other airlines bring {{usd}} a week after costs.",
+      "tonnes": "{{n}} t a week of other airlines’ freight bring {{usd}} a week after costs."
+    },
+    "open": "Also work for other airlines",
+    "onlyOwn": "Only for us again",
+    "close": "Give it up …",
+    "closeFor": "Give it up for {{got}}",
+    "gain": "On your flights",
+    "fromOthers": "From other airlines",
+    "capital": "Write-off and interest",
+    "price": "{{usd}} now, works from {{date}}.",
+    "priceLater": "{{usd}}: {{now}} now, the rest when it opens on {{date}}.",
+    "othersNoteFlights": "With about {{n}} flights a week of other airlines, which takes two years to build up.",
+    "othersNoteTonnes": "With about {{n}} t a week of other airlines’ freight, which takes two years to build up.",
+    "start": "Set it up",
+    "hangar": "Bays your own checks don’t need can take other airlines’ aircraft. Winter is busy, in summer everybody flies.",
+    "hangarCould": "Free now: about {{bays}} bays, worth {{usd}} a week once customers have come (up to two years).",
+    "hangarNow": "Now {{bays}} bays with other airlines’ aircraft: {{usd}} a week after costs.",
+    "noHangar": "With an own hangar you could also check other airlines’ aircraft. You build one on the maintenance page.",
+    "savesTeam": "Saved: your team’s cost, less running it"
   }
 }

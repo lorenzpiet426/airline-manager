@@ -5,6 +5,7 @@
 // route; every decision keeps the manager's forecast next to the real effect, shown a few weeks later. Good heads also
 // help without deciding anything: fewer technical failures, more recruits, cheaper lease extensions. They cost a
 // salary, and the best ones are poached by other airlines.
+import { hangarOthers } from './facilities';
 import { clonePlain } from './clone';
 import { POSTS } from '../data/safety';
 import { headAt, postsDailyStep, tidyPosts } from './posts';
@@ -1995,6 +1996,12 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
 
 function maintenanceReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
   const level = priceLevelAt(state.time);
+  // An own hangar with free bays works for other airlines too (2026-12-29).
+  for (const h of Object.values(state.hangars ?? {})) {
+    if (h.airlineId !== airline.id || !h.ready || h.othersSince !== undefined) continue;
+    const week = hangarOthers(state, h, 1).usdDay * 7;
+    if (week > 0) propose(state, world, airline, 'maintenance', { kind: 'hangarOthers', target: `hangarOthers|${h.id}`, params: { size: h.size, airport: world.airportById.get(h.airportId)?.iata ?? h.airportId }, command: { type: 'ServeOthers', airlineId: airline.id, payload: { id: h.id, on: true } }, forecastUsd: Math.round(week), actualUsd: Math.round(week) });
+  }
   for (const size of ['narrow', 'wide'] as HangarSize[]) {
     if (Object.values(state.hangars ?? {}).some((h) => h.airlineId === airline.id && h.size === size)) continue;
     const fleet = Object.values(state.aircraft).filter(

@@ -179,6 +179,8 @@ function usePlainProposalText() {
       const rooms = String(q.features ?? '').split(',').filter(Boolean).map((f) => t(`lounge.feature.${f}`));
       return t(`mgmt.proposal.${p.kind}`, { months: 6, ...q, qualityName: t(`lounge.quality.${q.quality}`), rooms: rooms.length ? `, ${rooms.join(', ')}` : '' });
     }
+    if (p.kind === 'facility') return t(`mgmt.proposal.facility.${q.what}`, { ...q, cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
+    if (p.kind === 'hangarOthers') return t('mgmt.proposal.hangarOthers', { airport: q.airport, sizeName: t(`maint.size.${q.size}`) });
     if (p.kind === 'gateContract') return t('mgmt.proposal.gateContract', { ...q, count: Number(q.n) });
     if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });

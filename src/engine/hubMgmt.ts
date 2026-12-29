@@ -17,6 +17,11 @@ import { GATE_DEAL_YEARS, PIER_RULES } from '../data/gates';
 import { stationsOf } from './bases';
 import { setupOf } from './businessModel';
 import { earning } from './fleetPlanning';
+import { CARGO_CENTRE, CARGO_SIZES, HANDLING, TRANSFER } from '../data/facilities';
+import { MISSED_CONNECTION_EUR, missedShare } from '../data/delays';
+import { HANDLING_USD_PER_KG } from '../data/cargo';
+import { cargoChannel } from './cargo';
+import { facilitiesAt, facilityProblem, facilityQuote, facilityYear, ownFreightPerWeek, cargoFits, type FacilityPlan } from './facilities';
 import { dealRentUsd, mostDealGates, mostPierGates, pierProblem, pierQuote, type PierPlan } from './gates';
 import type { Command } from './commands';
 import { postMessage } from './core';
@@ -235,6 +240,87 @@ export function pierReview(state: GameState, world: EngineWorld, airline: Airlin
       });
     }
     proposeChoice(state, world, airline, 'network', m, ideas, true);
+  }
+}
+
+// ─── Own work at the stations (2026-12-29, facilities.ts) ─────────────────────────
+
+/** A week of own handling, a transfer team, a baggage system or a cargo centre once customers have come (USD). */
+export interface FacilityEffect {
+  /** Cheaper flights, fewer lost bags, more and quicker connections, better freight rates. */
+  gain: number;
+  others: number;
+  othersWeek: number;
+  run: number;
+  writeOff: number;
+  interest: number;
+  net: number;
+}
+/** What missed connections cost, over the last seven days (USD). */
+const missedUsdWeek = (state: GameState, airline: Airline, station: string): number => {
+  let n = 0;
+  for (const f of state.ops?.history ?? []) if (f.toId === station && state.routes[f.routeId]?.airlineId === airline.id && f.status === 'ok') n += f.transfer * missedShare(f.arrDelay);
+  return n * MISSED_CONNECTION_EUR * (state.fx.USD ?? 1);
+};
+export function facilityEffect(state: GameState, world: EngineWorld, airline: Airline, station: string, p: FacilityPlan, others = true): FacilityEffect {
+  const q = facilityQuote(state, world, airline, station, p);
+  const years = p.kind === 'handling' ? HANDLING.lifeYears : p.kind === 'cargo' ? CARGO_CENTRE.lifeYears : TRANSFER[p.kind].lifeYears;
+  const sim = copyOf(state);
+  const a = sim.airlines[airline.id]!;
+  const f = { id: 'plan', airportId: station, kind: p.kind, ...(p.size ? { size: p.size } : {}), startedAt: state.time, readyAt: state.time, open: true, dueUsd: 0, price: 0 };
+  // A sorting system replaces the team and its running costs.
+  const old = p.kind === 'transferSystem' ? facilitiesAt(airline, station).find((x) => x.kind === 'transferTeam') : undefined;
+  let gain: number;
+  if (p.kind === 'cargo') {
+    // From last week's freight: half of its handling is done at this end.
+    const week = state.finance[airline.id]?.history.at(-1);
+    const usd = (state.fx.USD ?? 1) / (state.fx[airline.currency] ?? 1);
+    let revenue = 0;
+    for (const [id, r] of Object.entries(week?.routes ?? {})) if ([state.routes[id]?.originId, state.routes[id]?.destinationId].includes(station)) revenue += (r.cargoRevenue ?? 0) * usd;
+    gain = Math.min(ownFreightPerWeek(state, airline, station), ((p.size ?? 50) * 1000) / 52) * 1000 * HANDLING_USD_PER_KG * 0.5 * CARGO_CENTRE.saves * priceLevelAt(state.time) + revenue * CARGO_CENTRE.rate * cargoFits(state, airline, station, p.size ?? 50);
+  } else {
+    const total = (s: GameState, x: Airline) => networkValue(s, world, x, station) + connectionsValue(s, world, x, station);
+    a.facilities = [...(a.facilities ?? []).filter((x) => !(x.airportId === station && x.kind === 'transferTeam')), f];
+    gain = total(sim, a) - total(state, airline);
+    // Fewer passengers who miss their next flight, counted on the last days' flights.
+    if (p.kind !== 'handling') gain += missedUsdWeek(state, airline, station) * ((old ? TRANSFER.transferTeam.missed : 1) - TRANSFER[p.kind].missed);
+  }
+  const y = facilityYear(state, world, airline, f, others ? 1 : 0);
+  const run = (y.run - (old ? facilityYear(state, world, airline, old).run : 0)) / 52;
+  const writeOff = q.usd / years / 52;
+  const interest = ((q.usd / 2) * PIER_INTEREST) / 52;
+  return { gain, others: y.others / 52, othersWeek: y.othersWeek, run, writeOff, interest, net: gain + y.others / 52 - run - writeOff - interest };
+}
+
+/** Twice a year: what would pay at the stations? (Filed with network planning: operations decides on its own.) */
+export function facilityReview(state: GameState, world: EngineWorld, airline: Airline, m: Manager): void {
+  const cashUsd = (airline.cash.amount * (state.fx.USD ?? 1)) / (state.fx[airline.currency] ?? 1);
+  // (A group's cargo company has its own halls.)
+  const sizes = cargoChannel(state, airline).kind === 'group' ? [] : CARGO_SIZES;
+  for (const station of stationsOf(airline)) {
+    if (!gatesOf(airline, station)) continue;
+    const plans: FacilityPlan[] = [{ kind: 'handling' }, { kind: 'transferSystem' }, { kind: 'transferTeam' }, ...sizes.map((size): FacilityPlan => ({ kind: 'cargo', size }))];
+    const ideas = new Map<string, ChoiceIdea[]>();
+    for (const p of plans) {
+      if (facilityProblem(state, world, airline.id, station, p)) continue;
+      const q = facilityQuote(state, world, airline, station, p);
+      if (cashUsd < q.usd * 1.5) continue;
+      const e = facilityEffect(state, world, airline, station, p);
+      const est = judged(m, `facility|${station}|${p.kind}|${p.size ?? 0}|${state.time}`, e.net, e.gain + e.others);
+      if (est <= 0) continue;
+      const group = p.kind.startsWith('transfer') ? 'transfer' : p.kind;
+      const list = ideas.get(group) ?? ideas.set(group, []).get(group)!;
+      list.push({
+        kind: 'facility',
+        target: `facility|${station}|${group}`,
+        params: { airport: world.airportById.get(station)?.iata ?? station, what: p.kind, size: p.size ?? 0, cost: Math.round(q.usd), at: q.readyAt },
+        command: { type: 'BuildFacility', airlineId: airline.id, payload: { airportId: station, ...p } },
+        forecastUsd: Math.round(est),
+        actualUsd: Math.round(e.net),
+        memo: { low: Math.round(est * 0.5), high: Math.round(est * 1.5), cashNowUsd: Math.round(q.now), startAt: q.readyAt, facts: {} },
+      });
+    }
+    for (const list of ideas.values()) proposeChoice(state, world, airline, 'network', m, list, true);
   }
 }
 
@@ -487,6 +573,7 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   if (day === 10 && month % 3 === 0 && heads.network) job('hubBuild', () => {
     gateContractReview(state, world, airline, heads.network!);
     if (month === 3) pierReview(state, world, airline, heads.network!);
+    if (month === 0 || month === 6) facilityReview(state, world, airline, heads.network!);
   });
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
   if (day === 13 && month % 3 === 0 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));

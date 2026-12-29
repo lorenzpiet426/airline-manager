@@ -779,6 +779,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-29 | **Own airports** (hub and bases as places you develop): the terminal **drawn from above** with your aircraft at the gates; **everything a real airline can do there** (gate contracts, own pier or a share in a terminal, baggage and connections, own handling, hangars and cargo centre also for others); **airports change by themselves with your say** (real projects on their dates, later ones per game; support, oppose or help pay). Steps: 1 airport page with the drawing, 2 gate contracts and own terminal, 3 baggage, handling, hangar and cargo centre, 4 the airports' own projects | Owner interview |
 | 2026-12-29 | **One aircraft can't start a trip before it is back from the last one** (trips of more than a day on two days running): checked for new flights everywhere; takeovers share such routes between two aircraft; flights saved so in older games may stay | Found while drawing the gates: Austrian's Los Angeles flight left on Sunday and Monday with the same 777 |
 | 2026-12-29 | Own airports, step 2: **gate contracts** (3/5/10 years, fixed cheaper rent, 2.5 departures a day per gate, up to a year's rent for leaving early; full airports take back gates that stand empty) and an **own pier** (simple / modern / flagship, alone or 40 % with the airport; about 3–4 years; terminal charge and shops' income, comfort, connections 10 minutes quicker) | Owner chose "everything a real airline can do" and "gates and own terminal"; details chosen by Claude after Munich T2 and JetBlue T5 |
+| 2026-12-29 | Own airports, step 3: **what you run yourself** at a station: own ground handling (38 % cheaper per flight, but staff for your busiest moment; EU from 1998), a transfer team or a baggage sorting system, a cargo centre (50,000 / 150,000 / 400,000 t a year), free hangar bays for other airlines; handling and cargo centre also work for others (two years to build up) | Owner chose "everything a real airline can do"; details chosen by Claude, prices modelled after SITA's baggage reports and the cargo terminals of Finnair and dnata |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2138,6 +2139,14 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-29 — Session 213 (own airports, step 3: handling, baggage, hangar work, cargo centre) ✅
+- `src/data/facilities.ts` (all numbers), `src/engine/facilities.ts` (`Airline.facilities`, `Hangar.othersSince`; commands `BuildFacility`, `CloseFacility`, `ServeOthers`; `facilitiesDailyStep` = openings, `facilitiesPerDay` = running less others' money in the handling line). No save version change.
+- **`stationWork(airline, time)` tells the route model, delays and connections what works at a station**: something new that changes flights goes in there. Cargo centre: `ownCentre` in cargo.ts, `Facility.fits` = share of the own freight that fits.
+- hubMgmt.ts `facilityEffect` (a week's forecast, also for the page), `facilityReview` (January and July, head of network, always the CEO's); the head of maintenance proposes opening the hangar to others.
+- UI `src/ui/airport/Services.tsx`. Test `facilities.test.ts`; Austrian's numbers in DATA_SOURCES. The head of cargo doesn't plan halls when a group's cargo company sells the space.
+- **vitest: write `--disable-console-intercept=true`**; without `=true` it swallows the file name and runs every test.
+- Next: step 4, the airports' own projects (real ones on their dates, later ones per game; support, oppose, help pay).
 
 ### 2026-12-29 — Session 212 (own airports, step 2: gate contracts and own pier) ✅
 - `src/data/gates.ts` (all numbers), `src/engine/gates.ts` (contracts, `buildPier`, `givePierUp` = stop or sell, `gatesDailyStep` = instalments on the 1st, delay known half-way, opening; `gatesSeasonStep`). State `Airline.gateDeals/piers`; commands `SignGateDeal`, `EndGateDeal`, `BuildPier`, `GivePierUp`. No save version change.

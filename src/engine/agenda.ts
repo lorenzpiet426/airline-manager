@@ -25,7 +25,7 @@ export const TABLE_DAYS = 28;
 const TABLE_DAYS_WEEKLY = 14;
 
 const QUARTERLY: ReadonlySet<string> = new Set([
-  'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier',
+  'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier', 'facility',
   'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
 ]);
 

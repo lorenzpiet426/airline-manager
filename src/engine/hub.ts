@@ -21,6 +21,7 @@ import { pairTimes } from './schedule';
 import { slotUse } from './slots';
 import { stationsOf } from './bases';
 import { PIER } from '../data/gates';
+import { stationWork } from './facilities';
 import type { Airline, GameState, GateDeal, Lounge, LoungeQuality, Pier } from './state';
 import { addMonths, MINUTES_PER_DAY, type SimTime } from './time';
 import { LOUNGE_AGE, LOUNGE_AWAY_MIN, LOUNGE_FEATURE, LOUNGE_FEATURES, LOUNGE_REBUILD, type LoungeFeature } from '../data/lounges';
@@ -441,6 +442,7 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   for (const id of airline.partners ?? []) for (const h of world.realAirlines?.byId.get(id)?.hubs ?? []) partnerLounges.add(h);
   // Gates at the hub and every base (flight keys are unique, so one map serves all).
   const gateOf = new Map<string, 'contact' | 'remote'>();
+  const work = stationWork(airline, state.time);
   const piers = new Map<string, { points: number; share: number; shops: number }>();
   for (const at of stationsOf(airline)) {
     if (!gatesOf(airline, at)) continue;
@@ -451,6 +453,7 @@ export function groundContext(state: GameState, world: EngineWorld, airlineId: s
   return {
     ...(gateOf.size ? { gateOf } : {}),
     ...(piers.size ? { piers } : {}),
+    ...(work.size ? { work } : {}),
     ...(lounges.size ? { lounges } : {}),
     ...(partnerLounges.size ? { partnerLounges } : {}),
   };

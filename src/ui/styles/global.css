@@ -5286,6 +5286,14 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
   stroke: var(--line-strong);
   stroke-width: 1.5;
 }
+.apron__door {
+  fill: var(--apron);
+}
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
 .apron__lounge {
   fill: var(--cls-f);
 }

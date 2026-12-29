@@ -18,14 +18,14 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 
-interface Props {
+export interface Props {
   game: GameState;
   world: EngineWorld;
   airline: Airline;
   airportId: string;
 }
 
-function useTools(game: GameState, airline: Airline) {
+export function useTools(game: GameState, airline: Airline) {
   const { t } = useTranslation();
   const { language } = useSettings();
   const [error, setError] = useState<CommandError | null>(null);

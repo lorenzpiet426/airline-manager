@@ -33,7 +33,8 @@ export interface TerminalPlan {
   lounge: Box | null;
   spots: Spot[];
   /** Headings of the parts of the apron. */
-  zones: { kind: 'remote' | 'parked' | 'hangar'; y: number }[];
+  zones: { kind: 'remote' | 'parked' | 'hangar' | 'cargo'; y: number }[];
+  cargo: Box | null;
   hangars: (Box & { index: number; bays: number })[];
 }
 
@@ -47,6 +48,8 @@ export interface PlanInput {
   sites?: { gates: number }[];
   hangars: { size: 'narrow' | 'wide'; bays: number }[];
   loungeSeats: number;
+  /** Own cargo centre: thousand tonnes a year. */
+  cargoKt?: number;
 }
 
 const MARGIN = 10;
@@ -176,8 +179,15 @@ export function terminalPlan(p: PlanInput): TerminalPlan {
     });
     y += deep + 8;
   }
+  let cargo: Box | null = null;
+  if (p.cargoKt) {
+    zones.push({ kind: 'cargo', y: y + HEADING - 9 });
+    y += HEADING;
+    cargo = { x: MARGIN, y, w: Math.min(right - MARGIN, 90 + p.cargoKt * 0.7), h: 46 };
+    y += 46 + 8;
+  }
   // The lounge is a room of the terminal: 3 m² a seat, at most half of the building.
   const area = Math.min(p.loungeSeats * 3, (terminal.w - 8) * terminal.h * 0.5);
   const lounge: Box | null = !p.loungeSeats ? null : piers.length || sites.length ? { x: terminal.x + 4, y: terminal.y + 6, w: terminal.w - 8, h: Math.max(22, area / (terminal.w - 8)) } : { x: terminal.x + 6, y: terminal.y + 5, w: Math.max(34, area / 24), h: 24 };
-  return { width: p.width, height: y + MARGIN - 6, terminal, piers, sites, lounge, spots, zones, hangars };
+  return { width: p.width, height: y + MARGIN - 6, terminal, piers, sites, lounge, spots, zones, hangars, cargo };
 }

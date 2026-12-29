@@ -59,7 +59,7 @@ export function closeBase(state: GameState, airlineId: string, airportId: string
     Object.values(state.routes).some((r) => r.airlineId === airlineId && r.originId === airportId) ||
     Object.values(state.aircraft).some((a) => a.airlineId === airlineId && a.baseId === airportId);
   if (used) return 'baseInUse';
-  if (airline.piers?.some((p) => p.airportId === airportId) || airline.gateDeals?.some((d) => d.airportId === airportId)) return 'baseGates';
+  if (airline.piers?.some((p) => p.airportId === airportId) || airline.gateDeals?.some((d) => d.airportId === airportId) || airline.facilities?.some((f) => f.airportId === airportId)) return 'baseGates';
   airline.bases = airline.bases.filter((b) => b.airportId !== airportId);
   airline.lounges = airline.lounges?.filter((l) => l.airportId !== airportId);
   return null;

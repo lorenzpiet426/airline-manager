@@ -25,6 +25,7 @@ import { startupDailyStep } from './fleetPlanning';
 import { businessDailyStep, modelContext, overheadFactor } from './businessModel';
 import { crisisDailyStep, crisisOverhead } from './crisis';
 import { ensureSlots, isSeasonStart, recordSlotUse, seasonChange } from './slots';
+import { facilitiesDailyStep, facilitiesPerDay } from './facilities';
 import { gatesDailyStep, gatesSeasonStep, pierDepreciationPerDay } from './gates';
 import { ensureHubFacilities, gateRentPerDayUsd, groundContext, loungeRunPerDayUsd } from './hub';
 import { baseRunPerDayUsd, stationOf } from './bases';
@@ -204,6 +205,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   }
   // Gate contracts that end, instalments and openings of own piers (2026-12-29).
   gatesDailyStep(state, world);
+  facilitiesDailyStep(state, world);
   plannedTimetablesDailyStep(state, world);
   // The next season: slot deadline, answers, tickets on sale, first day (2026-12-23).
   seasonPlanDailyStep(state, world);
@@ -360,10 +362,15 @@ function bookDay(state: GameState, world: EngineWorld): void {
     // Service training of the cabin crews against the usual (2026-12-26) goes with them.
     const training = airline.crewTraining ? trainingPerDayUsd(airline, cabinYearUsd(world, airline), state.time - 1) : 0;
     const lounges = (loungeRunPerDayUsd(airline, state.time - 1) + training) * usdTo(state.fx, airline.currency);
+    // Own handling, cargo centre …: running them less what other airlines pay (2026-12-29).
+    const own = facilitiesPerDay(state, world, airline);
+    const work = own.handlingUsd * usdTo(state.fx, airline.currency);
+    dayOf(airline.id).lines.handling += work;
+    dayOf(airline.id).lines.depreciation += own.writeOff;
     dayOf(airline.id).lines.airport += gates;
     dayOf(airline.id).lines.depreciation += pierDepreciationPerDay(airline, state.time - 1);
     dayOf(airline.id).lines.service += lounges;
-    cashChange[airline.id] = (cashChange[airline.id] ?? 0) - overhead - gates - lounges;
+    cashChange[airline.id] = (cashChange[airline.id] ?? 0) - overhead - gates - lounges - work;
   }
 
   for (const [airlineId, day] of Object.entries(days)) {

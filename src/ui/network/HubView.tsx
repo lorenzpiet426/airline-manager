@@ -18,6 +18,7 @@ import { useSettings } from '../../settings/settings';
 import { HOUR_PROFILE } from '../../data/slots';
 import { unit } from '../../engine/hash';
 import { topPaint } from '../airport/AircraftTop';
+import { Services } from '../airport/Services';
 import { GateContract, OwnPier } from '../airport/Gates';
 import { pierForecast } from '../../engine/gates';
 import { terminalPlan } from '../airport/plan';
@@ -74,6 +75,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     parked: apron.parked,
     hangars: own.map((h) => ({ size: h.size, bays: HANGARS[h.size].bays })),
     loungeSeats: lounge?.seats ?? 0,
+    cargoKt: airline.facilities?.find((f) => f.kind === 'cargo' && f.airportId === airportId && f.open)?.size ?? 0,
   });
 
   const at = day * DAY + minute;
@@ -206,6 +208,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         </details>
       </Panel>
       <GateContract game={game} world={world} airline={airline} airportId={airportId} />
+      <Services game={game} world={world} airline={airline} airportId={airportId} />
       <OwnPier game={game} world={world} airline={airline} airportId={airportId} />
     </>
   );

@@ -49,5 +49,7 @@ export const CURFEW_GRACE_MIN = 30;
 export const MISS_FROM_MIN = 30;
 export const MISS_RANGE_MIN = 150;
 export const MISS_MAX_SHARE = 0.8;
+/** Share of the connecting passengers who miss their next flight after an arrival this late. */
+export const missedShare = (arrDelay: number): number => Math.min(MISS_MAX_SHARE, Math.max(0, (arrDelay - MISS_FROM_MIN) / MISS_RANGE_MIN));
 /** Missed connections: rebooking and care per passenger. */
 export const MISSED_CONNECTION_EUR = 110;
