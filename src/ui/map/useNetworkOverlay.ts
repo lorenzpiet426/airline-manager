@@ -60,19 +60,22 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey, world, airlineId, byResult, lastWeek, game?.extraFlights, Math.floor((game?.time ?? 0) / 10080)]);
 
-  // Today's and yesterday's flights as they really go (delays, diversions, cancellations; Phase 9.1).
+  // The flights of the last days as they really go (delays, diversions, cancellations; Phase 9.1); a long flight home can belong to the day before.
   const ops = game?.ops;
-  const adjust = useMemo<LegAdjust | undefined>(() => {
-    if (!ops) return undefined;
+  const flown = useMemo(() => {
+    if (!ops) return null;
     // Flights are found by their rotation (another aircraft may fly it today).
-    const index = new Map([...ops.prev, ...ops.flights].map((f) => [`${f.line ?? f.aircraftId}|${f.flightNumber}|${f.dep}`, f]));
+    return new Map([...(ops.history ?? []), ...ops.prev, ...ops.flights].map((f) => [`${f.line ?? f.aircraftId}|${f.flightNumber}|${f.dep}`, f]));
+  }, [ops]);
+  const adjust = useMemo<LegAdjust | undefined>(() => {
+    if (!flown) return undefined;
     return (leg, dep) => {
-      const f = index.get(`${leg.aircraftId}|${leg.flightNumber}|${dep}`);
+      const f = flown.get(`${leg.aircraftId}|${leg.flightNumber}|${dep}`);
       if (!f) return { dep: 0, arr: 0 };
       if (f.status === 'cancelled') return null;
       return { dep: f.depDelay, arr: f.arrDelay, ...(f.divertedTo ? { toId: f.divertedTo } : {}) };
     };
-  }, [ops]);
+  }, [flown]);
 
   return useMemo(() => {
     if (!game || !world || !network || !airline) return null;
@@ -84,7 +87,9 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       const flight = airborne(legs, world, time, adjust);
       if (!flight) continue;
       // The aircraft ops control put on this rotation (2026-12-08): another of the subfleet, a wet-leased one, or none.
-      const tail = tailOn(game, line.id, flight.scheduledDep);
+      // Who really flew it, when the flight is on record (swaps during the day), else the plan.
+      const real = flown?.get(`${flight.leg.aircraftId}|${flight.leg.flightNumber}|${flight.scheduledDep}`);
+      const tail = real ? (real.wet ? 'wet' : real.aircraftId) : tailOn(game, line.id, flight.scheduledDep);
       if (tail === null) continue;
       const aircraft = tail === 'wet' ? line : game.aircraft[tail];
       if (!aircraft || grounded(aircraft, time)) continue;
@@ -93,7 +98,7 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       if (tail !== 'wet' && aog && time >= aog.from && time < aog.until) continue;
       planes.push({
         type: 'Feature',
-        properties: { route: flight.leg.routeId, heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
+        properties: { tail: tail === 'wet' ? '' : aircraft.id, route: flight.leg.routeId, heading: flight.heading, label: `${airline.iata}${flight.leg.flightNumber} ${tail === 'wet' ? 'ACMI' : aircraft.registration}`, flight: `${flight.leg.pairId}|${flight.leg.dir}|${flight.scheduledDep}` },
         geometry: { type: 'Point', coordinates: [flight.lon, flight.lat] },
       });
     }
@@ -102,5 +107,5 @@ export function useNetworkOverlay(game: GameState | null, world: EngineWorld | n
       planes: { type: 'FeatureCollection', features: planes },
       color: airline.colors.primary,
     };
-  }, [game, world, network, airline, adjust, at]);
+  }, [game, world, network, airline, adjust, flown, at]);
 }

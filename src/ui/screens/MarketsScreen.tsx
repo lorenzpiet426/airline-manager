@@ -1,16 +1,12 @@
 // Markets (2026-12-27): every destination from one of your stations with the people who want to fly there, the seats all
 // airlines offer and how full a new daily flight of yours would be. Built to find the next route.
-import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import type { Airport } from '../../data/types';
 import { stationsOf } from '../../engine/bases';
-import { distanceKm } from '../../engine/geo';
-import { marketDestinations, seatMarket, trialFare, trialLoad, trialPlane, withLoad, type SeatMarket } from '../../engine/seatMarket';
+import { trialFare, trialPlane } from '../../engine/seatMarket';
 import type { Airline, GameState } from '../../engine/state';
-import { rightsAllow } from '../../engine/trafficRights';
 import type { EngineWorld } from '../../engine/world';
-import { conditionsOf } from '../../engine/worldEvents';
 import { formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
@@ -19,26 +15,15 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { RichText } from '../help/Term';
 import { hrefFor } from '../navigation';
+import { useMarketRows, type MarketRow } from '../network/useMarketRows';
 import { lfClass } from '../network/lfClass';
 import { BasisTag, SeatMarketBar, VerdictChip } from '../network/SeatMarketBar';
 
 const FILTERS = ['all', 'chance', 'room', 'crowded', 'none', 'mine'] as const;
 type Filter = (typeof FILTERS)[number];
 type Sort = 'load' | 'travellers' | 'seats' | 'distance';
-const WEEK = 7 * 1440;
 /** A new daily flight at least this full is "worth a look". */
 const CHANCE = 0.6;
-
-interface Row {
-  to: Airport;
-  km: number;
-  m: SeatMarket;
-  /** How full a new daily flight of yours would be; on your own routes last week's load factor. */
-  load: number | null;
-  routeId?: string;
-  /** No traffic rights to be had, or a flight ban. */
-  closed?: boolean;
-}
 
 export function MarketsScreen() {
   const { game, airline } = usePlayer();
@@ -56,52 +41,15 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
   const [filter, setFilter] = useKept<Filter>('markets.filter', 'all');
   const [sort, setSort] = useKept<Sort>('markets.sort', 'load');
   const [search, setSearch] = useKept('markets.search', '');
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const routes = useMemo(
-    () => Object.values(game.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => `${r.id}:${r.originId}:${r.destinationId}:${r.frequency}`).join('|'),
-    [game.routes, airline.id],
-  );
-  const week = Math.floor(game.time / WEEK);
-
-  // About a second for a big airport: after the screen is there, and again only for a new week or changed routes.
-  useEffect(() => {
-    setRows(null);
-    const timer = setTimeout(() => {
-      const from = world.airportById.get(station);
-      if (!from) return;
-      const conditions = conditionsOf(game, world);
-      const last = game.finance[airline.id]?.history.at(-1);
-      setRows(
-        marketDestinations(game, world, from).map((to) => {
-          const km = Math.round(distanceKm(from, to));
-          const route = Object.values(game.routes).find(
-            (r) => r.airlineId === airline.id && !r.charter && !r.freight && ((r.originId === from.id && r.destinationId === to.id) || (r.destinationId === from.id && r.originId === to.id)),
-          );
-          const closed = !route && !rightsAllow(game, world, airline, from, to, true);
-          const st = route ? last?.routes[route.id] : undefined;
-          const load = route ? (st && st.seats > 0 ? st.pax / st.seats : null) : closed ? null : trialLoad(game, world, airline, from, to, km, conditions);
-          return {
-            to,
-            km,
-            m: withLoad(seatMarket(game, world, airline.id, from, to, { conditions }), load),
-            load,
-            ...(route ? { routeId: route.id } : {}),
-            ...(closed ? { closed } : {}),
-          };
-        }),
-      );
-    }, 30);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world.realAirlines, station, airline.id, routes, week]);
+  const rows = useMarketRows(game, world, airline, station);
 
   const n = (v: number) => formatNumber(language, v < 100 ? Math.round(v) : Math.round(v / 10) * 10);
   const code = (a: Airport | undefined, id: string) => a?.iata ?? id;
   const from = world.airportById.get(station);
-  const passes = (r: Row, f: Filter) =>
+  const passes = (r: MarketRow, f: Filter) =>
     f === 'all' ? true : f === 'mine' ? !!r.routeId : f === 'chance' ? !r.routeId && (r.load ?? 0) >= CHANCE : !r.closed && r.m.verdict === f;
   const pool = (rows ?? []).filter((r) => !search || matches(search, `${r.to.iata ?? ''} ${r.to.id} ${r.to.city} ${r.to.name}`));
-  const key = (r: Row) => (sort === 'load' ? (r.load ?? (r.closed ? -2 : -1)) : sort === 'travellers' ? r.m.travellers : sort === 'seats' ? r.m.seats : -r.km);
+  const key = (r: MarketRow) => (sort === 'load' ? (r.load ?? (r.closed ? -2 : -1)) : sort === 'travellers' ? r.m.travellers : sort === 'seats' ? r.m.seats : -r.km);
   const shown = pool.filter((r) => passes(r, filter)).sort((x, y) => key(y) - key(x) || y.m.travellers - x.m.travellers);
   const scale = Math.max(1, ...shown.slice(0, 200).map((r) => Math.max(r.m.travellers + r.m.connecting, r.m.seats)));
 
@@ -211,7 +159,7 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
   );
 }
 
-function TrialNote({ game, airline, row }: { game: GameState; airline: Airline; row: Row }) {
+function TrialNote({ game, airline, row }: { game: GameState; airline: Airline; row: MarketRow }) {
   const { t } = useTranslation();
   const { language } = useSettings();
   if (row.load === null) return null;

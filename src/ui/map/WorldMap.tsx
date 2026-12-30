@@ -60,6 +60,17 @@ interface Props {
   own?: ReadonlyMap<string, number>;
   /** A route, or an airport whose routes stand out while the others fade. */
   highlight?: string | null;
+  /** Where the sun is down (2026-12-30). */
+  night?: FeatureCollection | null;
+  /** Demand circles from one of your stations; your lines step back behind them. */
+  demand?: FeatureCollection | null;
+  /** The aircraft you watch, its flight's line, and where the camera goes with it. */
+  followed?: string | null;
+  trail?: FeatureCollection | null;
+  camera?: { lon: number; lat: number } | null;
+  onPlane?: (aircraftId: string) => void;
+  /** The map was moved by hand while the camera followed an aircraft. */
+  onDrag?: () => void;
   /** What to say about a route line under the mouse. */
   routeTip?: (routeId: string) => ReactNode;
 }
@@ -88,7 +99,7 @@ function planeImage(): ImageData {
   return ctx.getImageData(0, 0, size, size);
 }
 
-export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute, embedded = false, fit, own, highlight = null, routeTip }: Props) {
+export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSelect, focus, projection, theme, initialZoom, focusZoom, onRoute, embedded = false, fit, own, highlight = null, routeTip, night, demand, followed = null, trail, camera = null, onPlane, onDrag }: Props) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -102,6 +113,10 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
   tipRef.current = !!routeTip;
   const onRouteRef = useRef(onRoute);
   onRouteRef.current = onRoute;
+  const onPlaneRef = useRef(onPlane);
+  onPlaneRef.current = onPlane;
+  const onDragRef = useRef(onDrag);
+  onDragRef.current = onDrag;
 
   // Create the map once.
   useEffect(() => {
@@ -144,6 +159,7 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
       // One of your aircraft: open its flight (Phase 9.2). A small box around the finger makes it easy to hit.
       const box: [[number, number], [number, number]] = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
       const plane = map.getLayer('planes') ? map.queryRenderedFeatures(box, { layers: ['planes'] })[0] : undefined;
+      if (plane?.properties?.tail && onPlaneRef.current) return onPlaneRef.current(String(plane.properties.tail));
       if (plane?.properties?.flight) {
         window.location.hash = hrefFor('flight', { id: String(plane.properties.flight) });
         return;
@@ -162,6 +178,7 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
         .sort((a, b) => (b.f.properties.rank as number) - (a.f.properties.rank as number) || a.d - b.d)[0]!;
       onSelectRef.current(best.f.properties.id as string);
     });
+    map.on('dragstart', () => onDragRef.current?.());
     map.on('mouseenter', 'airport-hit', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseenter', 'planes', () => (map.getCanvas().style.cursor = 'pointer'));
     map.on('mouseenter', 'routes', () => (map.getCanvas().style.cursor = 'pointer'));
@@ -207,7 +224,9 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
     [selectedId],
   );
 
-  useEffect(() => whenReady((map) => applyThemeColors(map)), [theme]);
+  // With day and night shown, the day side is brighter.
+  const byDay = !!night;
+  useEffect(() => whenReady((map) => applyThemeColors(map, byDay)), [theme, byDay]);
 
   // The lines only change with the network: the aircraft move many times a second.
   const lines = overlay?.routes;
@@ -230,7 +249,33 @@ export function WorldMap({ overlay, weather, airports, basemap, selectedId, onSe
 
   // The line under the mouse (or the chosen route or airport) stands out.
   const lit = hover?.id ?? highlight;
-  useEffect(() => whenReady((map) => map.setPaintProperty('routes', 'line-opacity', routeOpacity(lit))), [lit]);
+  const faint = !!demand;
+  useEffect(() => whenReady((map) => map.setPaintProperty('routes', 'line-opacity', routeOpacity(lit, faint))), [lit, faint]);
+
+  useEffect(() => whenReady((map) => (map.getSource('night') as GeoJSONSource | undefined)?.setData(night ?? EMPTY)), [night]);
+  useEffect(() => whenReady((map) => (map.getSource('demand') as GeoJSONSource | undefined)?.setData(demand ?? EMPTY)), [demand]);
+  useEffect(() => whenReady((map) => (map.getSource('trail') as GeoJSONSource | undefined)?.setData(trail ?? EMPTY)), [trail]);
+  useEffect(() => whenReady((map) => map.setFilter('plane-followed', ['==', ['get', 'tail'], followed ?? '_'])), [followed]);
+
+  // The camera goes with the aircraft: a short glide to it, then step by step (never against a zoom by hand).
+  const arrived = useRef(false);
+  const riding = !!camera;
+  useEffect(() => {
+    arrived.current = false;
+  }, [followed, riding]);
+  useEffect(() => {
+    if (!camera) return;
+    whenReady((map) => {
+      const { clientWidth, clientHeight } = map.getContainer();
+      const padding = clientWidth >= 768 ? { right: 384, top: 0, bottom: 0, left: 0 } : { bottom: clientHeight * 0.5, top: 40, left: 0, right: 0 };
+      const center: [number, number] = [camera.lon, camera.lat];
+      if (!arrived.current) {
+        arrived.current = true;
+        map.easeTo({ center, zoom: Math.max(map.getZoom(), 4.8), duration: 700, padding });
+      } else if (!map.isMoving()) map.jumpTo({ center, padding });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [camera?.lon, camera?.lat]);
 
   const fitKey = fit?.flat().join();
   const drawnFit = useRef(fitKey);

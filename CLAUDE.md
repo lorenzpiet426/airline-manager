@@ -785,6 +785,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-29 | **Start-ups may grow while their head office still makes a loss**: under 10 aircraft, if the flights leave at least 3 % of revenue before the head office (interest on the start capital not counted) and the cash lasts 60 weeks at today's loss; an aircraft counts as busy from 50 % of its hours when the head of network finds nothing that pays for the rest (else 70 %) | Owner: "Yes, look into it" (a Munich start-up stayed at one aircraft for three years); details chosen by Claude after Flyr's plan (8 aircraft in year one, break-even in year two) |
 | 2026-12-30 | **Start-ups in the US, Canada and Australia pay real costs** (pilots, cabin crew, head office; ground staff in Australia) and **Canada's travel fitted to its airports' real totals**; real airlines keep their own fitted costs | Owner: "Yes, check them" (Boston, Toronto and Sydney earned 16–26 % in year three); fares were right, costs too low; details chosen by Claude after BLS wages, Virgin Australia's accounts and Statistics Canada |
 | 2026-12-30 | **Passenger flows** (Network → Passenger flows): for any two airports who the travellers choose (you, each rival, a nearby airport, a flight with a stop, or you but no seat left) and why, when they want to leave, and what would win you more (each idea tried on the route model, also after rivals react); for your hub where passengers come from and fly on to | Owner chose it from the ideas after watching Flightline: Airline Sim (own version, nothing copied); details chosen by Claude |
+| 2026-12-30 | **Livelier map**: day and night, demand from your hub as coloured circles (green = short of seats … red = too many), follow one of your aircraft (its flight, height, speed, day), a clock that replays yesterday's flights; all switches in one Layers menu | Owner: "Livelier map next" (from the Flightline ideas); details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2144,6 +2145,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-30 — Session 219 (livelier map) ✅
+- `src/ui/map/`: `night.ts` (sun position, night as seven stacked shapes; also on the start screen and "watch the week"), `DayBar.tsx` (`useDayClock`: weekly games always replay yesterday, others on request), `planeNow.ts` + `PlanePanel.tsx` (`#/map?plane=<id>`; height and speed are typical values, eastbound odd and westbound even thousands of feet), Layers menu in MapScreen. Settings `mapNight`, `mapDemand` (demand and results exclude each other).
+- `useMarketRows` (src/ui/network) = the Markets screen's numbers, shared with the demand circles.
+- Fixed: the map named the planned aircraft instead of the one that really flew, and ignored delays of long flights that left the day before (`useNetworkOverlay` now asks `ops.history` too).
+- Legends sit in `.mapview__stack`: new ones go in there. Tests `night.test.ts` (against Vienna's sunsets), `planeNow.test.ts`.
 
 ### 2026-12-30 — Session 218 (passenger flows) ✅
 - `RouteContext.trace` (`FlowTrace`, `newTrace` in economics.ts): `routeWeek` writes down whom the travellers choose and at which hour (`dayShares(…, hours)`); **it must never change a result** (tested). With a trace, days without own flights count too.

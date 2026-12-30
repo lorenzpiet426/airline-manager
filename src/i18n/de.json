@@ -149,7 +149,12 @@
       "thin": "0–10 %",
       "loss": "Verlust"
     },
-    "resultWidth": "letzte Woche · dicker = mehr Passagiere"
+    "resultWidth": "letzte Woche · dicker = mehr Passagiere",
+    "layers": "Ebenen",
+    "demand": "Nachfrage ab deinem Drehkreuz",
+    "resultsLayer": "Ergebnisse deiner Strecken",
+    "night": "Tag und Nacht",
+    "demandHint": "größer = mehr Reisende · Ring = du fliegst hin · tippen für Details"
   },
   "airport": {
     "size": {
@@ -6205,8 +6210,8 @@
       },
       "map": {
         "what": "Dein Netz, die Netze anderer Airlines und deine Flugzeuge in der Luft auf der Weltkarte.",
-        "read": "Deine Strecken sind die hellen Linien, und deine Flughäfen tragen ihre Codes; alle anderen sind kleine Punkte, deren Codes erst beim Hineinzoomen erscheinen. Die Filter über der Karte lassen nur bestimmte Strecken übrig: mit Verlust, sehr voll oder halb leer, Langstrecke, ein Flugzeugtyp oder eine Station. Zeig auf eine Linie für Auslastung und Ergebnis, tippe sie für mehr an. „Ergebnisse“ färbt deine Strecken nach der Marge der letzten Woche. Tippe einen Flughafen an für Pisten, Bevölkerung, Wohlstand, Slots und Nachtregeln.",
-        "next": "Suchst du ein neues Ziel? Vergleiche Flughäfen hier, dann eröffne die Strecke unter Netz."
+        "read": "Deine Strecken sind die hellen Linien, deine Flughäfen tragen ihre Codes; alle anderen Flughäfen sind kleine Punkte, deren Codes beim Hineinzoomen erscheinen. Die Filter lassen nur manche Strecken übrig. Ebenen: Nachfrage zeichnet einen Kreis für jedes Ziel ab deinem Drehkreuz (grün = zu wenige Sitze, rot = zu viele), Ergebnisse färbt deine Strecken nach der Marge der letzten Woche, Tag und Nacht schattiert, wo die Sonne unter ist. Die Uhr unten spielt die Flüge von gestern ab. Tippe auf ein Flugzeug, um ihm zu folgen, oder auf eine Linie oder einen Flughafen für Details.",
+        "next": "Du suchst ein neues Ziel? Schalte die Nachfrage ein, tippe auf einen großen grünen oder violetten Kreis und eröffne von dort eine Strecke."
       },
       "area": {
         "what": "Der Überblick über einen Teil der Airline: was dich dort braucht, ein paar Kennzahlen und wo du nachsehen kannst.",
@@ -10003,5 +10008,37 @@
       "rivalsFull": "Konkurrenz voll"
     },
     "full": "Fast voll"
+  },
+  "daybar": {
+    "title": "Auf der Karte gezeigte Zeit",
+    "start": "Flüge von gestern abspielen",
+    "time": "Uhrzeit",
+    "speed": "Abspieltempo",
+    "now": "Zurück zu jetzt"
+  },
+  "plane": {
+    "progress": "Anteil des Flugs, der geschafft ist",
+    "left": "noch {{time}}",
+    "height": "Höhe",
+    "speed": "Geschwindigkeit",
+    "onBoard": "Passagiere",
+    "timing": "Ankunft",
+    "late": "etwa {{min}} Min. verspätet",
+    "onTime": "pünktlich",
+    "diverted": "Umgeleitet: Ziel war {{planned}}, landet jetzt in {{to}}.",
+    "onGround": "Am Boden in {{city}}.",
+    "resting": "Am Boden, in diesen Tagen keine Flüge.",
+    "next": "Nächster Flug {{time}} nach {{city}}.",
+    "follow": "Karte mitbewegen",
+    "day": "Sein Tag",
+    "state": {
+      "waiting": "kommt noch",
+      "air": "in der Luft",
+      "landed": "gelandet",
+      "cancelled": "gestrichen"
+    },
+    "note": "Zeiten in UTC (Z). Höhe und Geschwindigkeit sind typisch für so einen Flug.",
+    "openFlight": "Flug öffnen",
+    "watch": "Auf der Karte verfolgen"
   }
 }

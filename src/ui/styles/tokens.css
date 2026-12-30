@@ -29,6 +29,9 @@
 
   /* Map: dark ocean, slightly lighter land, quiet borders */
   --map-ocean: #070d18;
+  --map-night: #000208;
+  --map-ocean-day: #0e1a30;
+  --map-land-day: #22355a;
   --map-land: #142037;
   --map-border: #2a3b5c;
   --map-grid: #101a2c;
@@ -76,6 +79,9 @@
   --shadow: 0 1px 2px rgb(13 22 38 / 0.06), 0 6px 18px rgb(13 22 38 / 0.06);
 
   --map-ocean: #d6e0ec;
+  --map-night: #1c2f52;
+  --map-ocean-day: #d6e0ec;
+  --map-land-day: #ffffff;
   --map-land: #f7f9fb;
   --map-border: #b8c3d4;
   --map-grid: #c9d5e3;

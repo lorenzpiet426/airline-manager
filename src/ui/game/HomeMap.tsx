@@ -1,7 +1,7 @@
 // The map on the start screen (2026-12-28): only your own airports, routes and aircraft, zoomed to your network.
 // Turn-based games always stand at midnight, when hardly anything flies, so they show yesterday's flights as a replay
 // (a day in about a minute, with the real delays and cancellations); other games show the aircraft where they are now.
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Airline, GameState } from '../../engine/state';
 import { MINUTES_PER_DAY, startOfDay, toDate } from '../../engine/time';
@@ -9,6 +9,7 @@ import { formatGameDate, formatNumber, formatZulu } from '../../i18n/format';
 import { updateSettings, useSettings } from '../../settings/settings';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { nightShapes } from '../map/night';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
 import { useOwnNetwork } from '../map/useOwnNetwork';
 import { RouteTip } from '../map/MapFilters';
@@ -46,6 +47,9 @@ export default function HomeMap({ game, airline }: { game: GameState; airline: A
   const at = replay ? startOfDay(game.time) - MINUTES_PER_DAY + (calm ? 10 * 60 : minute) : undefined;
   const overlay = useNetworkOverlay(game, engineWorld, settings.mapResults, at);
 
+  const nightAt = Math.floor((at ?? game.time) / 10) * 10;
+  const night = useMemo(() => (settings.mapNight ? nightShapes(nightAt) : null), [settings.mapNight, nightAt]);
+
   const { airports, fit, own } = useOwnNetwork(game, airline, world);
 
   if (!world || !fit) return <div className="homemap mapview"><div className="mapview__loading">{t('map.loading')}</div></div>;
@@ -55,6 +59,7 @@ export default function HomeMap({ game, airline }: { game: GameState; airline: A
       <WorldMap
         key={airline.id}
         overlay={overlay}
+        night={night}
         airports={airports}
         basemap={world.basemap}
         selectedId={null}

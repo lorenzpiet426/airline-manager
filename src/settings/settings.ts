@@ -15,6 +15,10 @@ export interface Settings {
   mapWeather: boolean;
   /** Your routes on the map coloured by last week's result (2026-12-22). */
   mapResults: boolean;
+  /** Where the sun is down (2026-12-30). */
+  mapNight: boolean;
+  /** Travellers and seats from your hub to every destination, as coloured circles (2026-12-30). */
+  mapDemand: boolean;
   /** The week in review opens after each game week (2026-12-13). */
   weekReview: boolean;
   /** "End week" shows the days passing on the map (2026-12-28), and how fast. */
@@ -36,6 +40,8 @@ function defaultSettings(): Settings {
     mapProjection: 'mercator',
     mapWeather: false,
     mapResults: false,
+    mapNight: true,
+    mapDemand: false,
     weekReview: true,
     watchWeek: 'normal',
     playStops: [...DEFAULT_STOPS],

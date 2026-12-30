@@ -3696,10 +3696,10 @@ a.button {
 span + .wx-possible { margin-left: 4px; }
 .climate-table td,
 .climate-table th { padding: 2px 4px; }
-.mapview__wxlegend {
-  position: absolute;
-  left: 12px;
-  bottom: 48px;
+.mapview__stack { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 64px); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.mapview__stack > * { pointer-events: auto; }
+.mapview:has(.airport-panel) .mapview__stack { max-width: calc(100% - 396px); }
+.mapview__key {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -4059,7 +4059,6 @@ span + .wx-possible { margin-left: 4px; }
   .calendar__month::first-letter { font-size: 0.62rem; }
 }
 /* Routes by result on the map (2026-12-22). */
-.mapview__wxlegend + .mapview__wxlegend, .mapview__reslegend + .mapview__wxlegend { bottom: 88px; }
 .res-line { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; }
 .res-line--good { background: var(--green); }
 .res-line--thin { background: var(--amber); }
@@ -5040,7 +5039,7 @@ h3.choice__title, h4.choice__title { margin: 8px 0; font-size: 0.95rem; }
   .map-filters .filter-chip, .map-filters__select { flex: none; }
 }
 @media (max-width: 767px) {
-  .mapview__count, .mapview__reslegend .muted { display: none; }
+  .mapview__count, .mapview__key .muted { display: none; }
 }
 
 /* ---------- Watch the week pass (2026-12-28) ---------- */
@@ -5361,3 +5360,41 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
 .flow-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-left: 8px; }
 .flow-legend i:first-child { margin-left: 0; }
 .flow-pick .airport-search { flex: none; width: 100%; }
+
+/* Livelier map (2026-12-30): layers, the day's clock, demand and the aircraft you follow. */
+.map-layers { position: relative; }
+.map-layers > summary { display: inline-flex; align-items: center; list-style: none; }
+.map-layers > summary::-webkit-details-marker { display: none; }
+.map-layers > summary::after { content: '▾'; margin-left: 6px; font-size: 0.7em; }
+.map-layers[open] > summary { border-color: var(--accent); color: var(--accent); }
+.map-layers__list { position: absolute; top: calc(100% + 4px); right: 0; z-index: 4; min-width: 240px; padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
+.map-layers__row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 8px; cursor: pointer; }
+@media (min-width: 768px) { .map-layers__list { right: auto; left: 0; } }
+.demand-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--text-dim); }
+.demand-dot--room { background: var(--green); }
+.demand-dot--cheap { background: var(--amber); }
+.demand-dot--crowded { background: var(--red); }
+.demand-dot--none { background: var(--magenta); }
+.daybar { display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 94%, transparent); box-shadow: var(--shadow); }
+.daybar input[type='range'] { flex: 1 1 220px; width: 220px; min-width: 60px; accent-color: var(--accent); }
+.daybar__time { white-space: nowrap; }
+.daybar__speed { min-width: 36px; min-height: 28px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--accent); cursor: pointer; }
+.daybar__start { min-height: 36px; }
+.plane-panel > * { flex: none; }
+.plane-panel dd { white-space: nowrap; }
+.plane-panel__route { margin: 0; font-size: 1.05rem; }
+.plane-panel__bar { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.plane-panel__bar > span { display: block; height: 100%; background: var(--cyan); }
+.plane-panel__ends { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0 6px; color: var(--text-dim); }
+.plane-panel__follow { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.plane-panel__day li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.plane-panel__now { font-weight: 600; }
+.plane-panel__clock { display: none; }
+@media (max-width: 767px) {
+  .mapview:has(.airport-panel) .mapview__stack { display: none; }
+  .plane-panel { max-height: 50%; }
+  .plane-panel__clock { display: block; }
+  .plane-panel__clock .daybar { box-shadow: none; }
+  .daybar__date { display: none; }
+  .mapview__toolbar .airport-search { flex: 1 1 160px; }
+}

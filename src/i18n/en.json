@@ -149,7 +149,12 @@
       "thin": "0–10 %",
       "loss": "loss"
     },
-    "resultWidth": "last week · thicker = more passengers"
+    "resultWidth": "last week · thicker = more passengers",
+    "layers": "Layers",
+    "demand": "Demand from your hub",
+    "resultsLayer": "Results of your routes",
+    "night": "Day and night",
+    "demandHint": "bigger = more travellers · ring = you fly there · tap for details"
   },
   "airport": {
     "size": {
@@ -6205,8 +6210,8 @@
       },
       "map": {
         "what": "Your network, other airlines' networks and your aircraft in flight on the world map.",
-        "read": "Your routes are the bright lines and your airports carry their codes; all other airports are small dots whose codes appear when you zoom in. The filters above the map leave only some routes: losing money, very full or half empty, long-haul, one aircraft type or one station. Point at a line for its load and result, tap it for more. Results colours your routes by last week's margin. Tap an airport for its runways, people, wealth, slots and night rules.",
-        "next": "Looking for a new destination? Tap airports to compare them, then open a route in Network."
+        "read": "Your routes are the bright lines and your airports carry their codes; all other airports are small dots whose codes appear when you zoom in. The filters leave only some routes. Layers: Demand draws a circle for every destination from your hub (green = short of seats, red = too many), Results colours your routes by last week's margin, Day and night shades where the sun is down. The clock at the bottom replays yesterday's flights. Tap an aircraft to follow it; tap a line or an airport for its details.",
+        "next": "Looking for a new destination? Switch on Demand, tap a big green or violet circle and open a route from there."
       },
       "area": {
         "what": "The overview of one part of the airline: what needs you there, a few key numbers and where to look.",
@@ -10003,5 +10008,37 @@
       "rivalsFull": "Rivals full"
     },
     "full": "Nearly full"
+  },
+  "daybar": {
+    "title": "Time shown on the map",
+    "start": "Replay yesterday’s flights",
+    "time": "Time of day",
+    "speed": "Replay speed",
+    "now": "Back to now"
+  },
+  "plane": {
+    "progress": "Share of the flight done",
+    "left": "{{time}} left",
+    "height": "Height",
+    "speed": "Ground speed",
+    "onBoard": "Passengers",
+    "timing": "Arrival",
+    "late": "about {{min}} min late",
+    "onTime": "on time",
+    "diverted": "Diverted: was going to {{planned}}, now lands in {{to}}.",
+    "onGround": "On the ground in {{city}}.",
+    "resting": "On the ground, no flights these days.",
+    "next": "Next flight {{time}} to {{city}}.",
+    "follow": "Move the map with it",
+    "day": "Its day",
+    "state": {
+      "waiting": "to come",
+      "air": "in the air",
+      "landed": "landed",
+      "cancelled": "cancelled"
+    },
+    "note": "Times are UTC (Z). Height and speed are typical for such a flight.",
+    "openFlight": "Open flight",
+    "watch": "Follow on the map"
   }
 }

@@ -3835,3 +3835,11 @@ are as sure as the route's label says (real data, real passengers or an estimate
 - **Hub:** who connects where follows from the timetable, the number of people from last week's accounts.
 - Checked on Boston (5 routes), Vienna (5), London–Dubai, Singapore–Kuala Lumpur, New York–Los Angeles, Stansted–Dublin: 76–233
   passengers per rival flight, all below the aircraft's seats.
+
+## Day and night, height and speed on the map (2026-12-30)
+
+- Sun position: low-precision formulas of the US Naval Observatory ("Approximate Solar Coordinates", public domain), good to about
+  0.01°. Night starts when the sun is 0.83° below the horizon; twilight ends at 6° (civil), 12° (nautical) and 18° (astronomical).
+  Checked against Vienna's sunsets on 21 June (18:58 UTC) and 21 December 2026 (15:03 UTC).
+- Height and speed of a flight are typical values, not measured: cruise by aircraft category and distance, ICAO's odd thousands of feet
+  eastbound and even westbound, about 22 minutes of climb and 26 of descent.

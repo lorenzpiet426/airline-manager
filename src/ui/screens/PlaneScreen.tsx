@@ -103,6 +103,9 @@ function PlanePage({ game, world, airline, aircraft }: { game: GameState; world:
           </p>
         </div>
         <div className="toolbar-row">
+          <a className="button" href={hrefFor('map', { plane: aircraft.id })}>
+            {t('plane.watch')}
+          </a>
           {isIdle(game, aircraft) && passenger && (
             <a className="button button--primary" href={hrefFor("network", { plan: aircraft.id })}>
               {t("lists.planRoute")}

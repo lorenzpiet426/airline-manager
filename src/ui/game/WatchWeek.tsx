@@ -14,6 +14,7 @@ import { updateSettings, useSettings } from '../../settings/settings';
 import { Segmented } from '../components/Segmented';
 import { useResolvedTheme } from '../hooks/useApplyTheme';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { nightShapes } from '../map/night';
 import { useNetworkOverlay } from '../map/useNetworkOverlay';
 import { useOwnNetwork } from '../map/useOwnNetwork';
 import { WorldMap, type MapOverlay } from '../map/WorldMap';
@@ -133,6 +134,9 @@ function Playback({ watch, game, airline }: { watch: WatchState; game: GameState
     return { ...lines, planes: { type: 'FeatureCollection', features: planes } };
   }, [lines, engineWorld, flights, time, airline.iata]);
 
+  const nightAt = Math.floor(time / 15) * 15;
+  const night = useMemo(() => (settings.mapNight ? nightShapes(nightAt) : null), [settings.mapNight, nightAt]);
+
   // Cash moves evenly through the day; flights and passengers count as they land.
   const before = index > 0 ? days[index - 1]!.cash : watch.cash;
   const share = today ? Math.min(1, Math.max(0, (now - today.from) / Math.max(1, today.to - today.from))) : 0;
@@ -209,6 +213,7 @@ function Playback({ watch, game, airline }: { watch: WatchState; game: GameState
         <div className="mapview watch__map">
           {world && fit ? (
             <WorldMap
+              night={night}
               overlay={overlay}
               airports={airports}
               basemap={world.basemap}
