@@ -58,6 +58,7 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
   if (p.kind === 'crisisPlan') return { reason: 'crisis' };
   if (p.kind === 'wageOffer') return { reason: 'talks' };
   if (p.kind === 'closeFindings') return { reason: 'date', at: Number(p.params.due) };
+  if (p.kind === 'matchSale') return { reason: 'closes', at: Number(p.params.until) };
   if (p.kind === 'crewPlan' || p.kind === 'payUp') return { reason: 'crews' };
   if (p.kind === 'financeLoan' || p.kind === 'financeSaleLeaseback') return (cashMonths(state, airline) ?? 9) < 1.5 ? { reason: 'cash' } : null;
   if (p.kind === 'specialDays') {

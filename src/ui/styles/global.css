@@ -5417,6 +5417,14 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
 .campaign h3 { margin: 0; font-size: 1rem; }
 .campaign p { margin: 4px 0; }
 .campaign__text .button { justify-self: start; }
+.rival-ads { margin: 0; padding: 0; list-style: none; }
+.rival-ad { padding: 12px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; justify-items: start; }
+.rival-ad > p { margin: 0; }
+.match { width: 100%; max-width: 640px; }
+.match > p { margin: 10px 0 0; }
+.match .toolbar-row { justify-content: flex-start; }
+.match__table { width: 100%; }
+.match__pick { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
 .answers__title { margin: 4px 0 0; }
 .answers { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 @media (max-width: 559px) { .campaign { grid-template-columns: minmax(0, 1fr); } }

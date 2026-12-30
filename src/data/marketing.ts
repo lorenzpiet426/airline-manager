@@ -184,3 +184,52 @@ export const ANSWERS = {
   /** Its adverts draw this much preference to it where everybody else's flights are its own. */
   pull: { business: 0.03, leisure: 0.05 },
 };
+
+// ─── Rivals' own campaigns (2026-12-30) ─────────────────────────────────────────
+
+/** sale = fares off on part of its routes; launch = it tells people about a new route of its own; brand = image adverts. */
+export type RivalAdKind = 'sale' | 'launch' | 'brand';
+export interface RivalAd {
+  id: string;
+  airlineId: string;
+  kind: RivalAdKind;
+  /** Fares off, as advertised (sale, launch). */
+  off?: number;
+  /** Its share of the flights on each of the player's routes it speaks about (route id → 0–1). */
+  shares: Record<string, number>;
+  from: SimTime;
+  until: SimTime;
+  /** Where the player's airlines match its fares: airline id → routes. */
+  matched?: Record<string, string[]>;
+}
+
+/**
+ * How often airlines run campaigns, a year. Sales cluster in January, after the summer and around Black Friday and cover
+ * selected routes only (easyJet's sales: up to 20 % off on part of the flights); in the autumn of 2008 at least eight US
+ * airlines began one. The numbers are modelled after that.
+ */
+export const RIVAL_ADS = {
+  sales: { legacy: 3, lowcost: 6, regional: 1, charter: 2 },
+  brand: { legacy: 1, lowcost: 0.5, regional: 0, charter: 0.5 },
+  /** Sales by month (average 1). */
+  months: [2, 1, 0.8, 0.7, 0.7, 0.6, 0.5, 0.7, 1.5, 1, 1.9, 0.6],
+  /** When travellers stay away everybody sells: chance × up to this. */
+  slump: 2,
+  /** Share of a rival's routes a sale covers. */
+  scope: 0.4,
+  weeks: [2, 3] as const,
+  off: { legacy: [0.1, 0.15, 0.2], lowcost: [0.15, 0.2, 0.3] },
+  /** Weeks between two campaigns of one rival. */
+  pause: 5,
+  /** A rival's new route on one of yours is advertised this often, for some weeks, with first fares off. */
+  launch: 0.8,
+  launchWeeks: 4,
+  launchOff: { legacy: 0.1, lowcost: 0.2 },
+  brandWeeks: [4, 8] as const,
+  /** Rivals with fewer of the flights than this don't matter on a route. */
+  minShare: 0.03,
+  /** You are told about a sale from this share of your passengers (weighted by the rival's share of the flights). */
+  tell: 0.01,
+  /** Finished ones stay in the list this long (days). */
+  keepDays: 60,
+};

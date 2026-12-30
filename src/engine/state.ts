@@ -2226,7 +2226,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
-    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise'
+    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2370,6 +2370,8 @@ export interface GameState {
   /** `availability`: the aircraft market's cycle this month (1 = normal, above = plenty, below = tight; 2026-12-09). */
   /** Airports' own projects, and what those that opened have changed (2026-12-29, airportWorks.ts). */
   airportWorks?: AirportWork[];
+  /** Rivals' own campaigns on the player's routes, running and lately finished (2026-12-30, engine/rivalAds.ts). */
+  rivalAds?: import('../data/marketing').RivalAd[];
   airportRoom?: Record<string, AirportRoom>;
   market: { offers: LeaseOffer[]; sales: SaleOffer[]; availability?: number; auctions?: AuctionLot[]; auctionResults?: AuctionResult[] };
   routes: Record<string, Route>;

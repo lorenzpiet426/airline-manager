@@ -39,6 +39,7 @@ import { opsDailyStep } from './delays';
 import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
 import { marketingDailyStep } from './marketing';
+import { rivalAdsDailyStep } from './rivalAds';
 import { debtDailyStep } from './debt';
 import { hedgingDailyStep } from './hedging';
 import { fundamentalValue, sharesDailyStep } from './shares';
@@ -176,6 +177,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   // The real airlines review their networks (a share of them each day) and react to the player.
   rivalFleetsDailyStep(state, world);
   aiDailyStep(state, world);
+  // Rivals' own campaigns, before the heads look at the week (2026-12-30).
+  rivalAdsDailyStep(state, world);
   rivalPunctualityStep(state, world);
   // Crews start or leave, the HR department plans, yesterday's flights without crew are paid for (Phase 8.1).
   crewDailyStep(state, world);

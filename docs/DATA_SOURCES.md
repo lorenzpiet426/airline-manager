@@ -3933,3 +3933,22 @@ Air New Zealand change by less than half a point.
 
 - Played out (Boston–Philadelphia −30 %, big, 3 weeks): 2,509 extra passengers without answers (forecast 2,483 with them), 2,168 when
   American matched it.
+
+## Rivals' own campaigns (2026-12-30)
+
+- easyJet's December sale: up to 20 % off, on selected flights only (press report); in the autumn of 2008 at least eight US airlines began a
+  fare sale (UPI). No source found counts sales per airline and year: how often, how long (2–3 weeks) and in which months is modelled.
+- A sale covers about 40 % of a rival's routes with you; it draws travellers by the route model's price exponents and the rival's share of
+  the flights. Matching takes your fares down by the same share of seats as an own sale (55 %), with the same quiet spell afterwards.
+- A year of Mondays, all sales left alone (share of yearly revenue), and on how many of the routes matching was the better choice:
+
+| Airline | Sales a year | Cost | Matching better |
+|---|---|---|---|
+| Austrian | 33 (most on one route) | 0.07 % | 38 of 67 |
+| Brisbane low-cost | 13 | 0.16 % | 10 of 31 |
+| Boston low-cost | 12 | 0.18 % | 15 of 36 |
+| Sydney network | 15 | 0.30 % | 26 of 46 |
+
+- Played through (a rival's three-week 20 % sale, 12 weeks, against the same game without it; result in US$, forecast in brackets): Boston left
+  alone −222k (−170k) and −232k (−178k), matched where it pays −13k (−47k); Sydney left alone −163k (−120k) and −100k (−97k). One matched
+  Sydney game came out +587k (−30k): small differences send whole games apart.

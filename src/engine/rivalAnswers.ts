@@ -74,7 +74,10 @@ export function likelyAnswers(state: GameState, world: EngineWorld, airline: Air
 /** On the campaign's first day: who answers, when and until when. */
 export function drawAnswers(state: GameState, world: EngineWorld, airline: Airline, c: Campaign, routes: readonly Route[]): RivalAnswer[] {
   const [lo, hi] = ANSWERS.days[c.kind];
+  // A rival with a sale of its own there is cheap already.
+  const onSale = new Set((state.rivalAds ?? []).filter((ad) => ad.off && ad.until > state.time && routes.some((r) => ad.shares[r.id])).map((ad) => ad.airlineId));
   return likelyAnswers(state, world, airline, c, routes).flatMap((x) => {
+    if (onSale.has(x.airlineId)) return [];
     const key = `answer|${state.seed}|${c.id}|${x.airlineId}`;
     if (unit(key) >= x.chance) return [];
     const from = startOfDay(c.startAt) + (lo + Math.floor(unit(`${key}|day`) * (hi - lo + 1))) * DAY;

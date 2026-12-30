@@ -6,7 +6,7 @@ export type RoutineGroup = 'rivals' | 'world' | 'operations' | 'fleet' | 'crews'
 type Kind = GameMessage['kind'];
 
 const GROUPS: Readonly<Record<RoutineGroup, readonly Kind[]>> = {
-  rivals: ['aiFare', 'aiFrequency'],
+  rivals: ['aiFare', 'aiFrequency', 'rivalSale'],
   world: ['aiNewRoute', 'aiExit', 'rivalOrder', 'rivalLastOf', 'startupFounded'],
   operations: ['occDay', 'occCover', 'failure', 'safetyEvent', 'flightDiverted', 'eventCancellations', 'strikeCancellations', 'extraCancelled', 'scheduleChanged'],
   fleet: [

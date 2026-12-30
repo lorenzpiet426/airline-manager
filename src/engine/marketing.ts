@@ -5,6 +5,7 @@
 import { ANSWERS, CAMPAIGN, FOCUS, GAIN, REACH, SPONSOR, SPONSOR_EXIT, THEME_FIT, type Campaign, type CampaignSpec } from '../data/marketing';
 import { RESORTS } from '../data/resorts';
 import { answering, answersDaily, drawAnswers, likelyAnswers, type LikelyAnswer } from './rivalAnswers';
+import { rivalAdEffect } from './rivalAds';
 import { stationsOf } from './bases';
 import { book, postMessage } from './core';
 import { wageFactor } from './economics';
@@ -82,8 +83,15 @@ function effectOf(list: { c: CampaignSpec & { tired?: boolean }; heard: number; 
   return any ? out : null;
 }
 
-/** What the airline's campaigns do on a route now, or null. */
+/** What the airline's campaigns and rivals' (2026-12-30) do on a route now, or null. */
 export function campaignEffect(state: GameState, route: Pick<Route, 'id' | 'originId' | 'airlineId'>): CampaignEffect | null {
+  const own = ownEffect(state, route);
+  const theirs = rivalAdEffect(state, route);
+  if (!theirs) return own;
+  return { business: (own?.business ?? 1) * theirs.business, leisure: (own?.leisure ?? 1) * theirs.leisure, off: Math.max(own?.off ?? 0, theirs.off), ramp: own?.ramp ?? 0 };
+}
+
+function ownEffect(state: GameState, route: Pick<Route, 'id' | 'originId' | 'airlineId'>): CampaignEffect | null {
   const list = activeOf(state.airlines[route.airlineId]);
   if (!list.length) return null;
   return effectOf(
@@ -362,7 +370,7 @@ export function marketingDailyStep(state: GameState, world: EngineWorld): void {
       }
       // Each Monday the week that just ended.
       if (monday && state.time > c.startAt && (c.heard > 0.02 || running(c, state.time))) {
-        const w = worthOn(state, world, airline, c, (r) => campaignEffect({ ...state, time: state.time - DAY, airlines: { ...state.airlines, [airline.id]: { ...airline, adverts: [c] } } }, r));
+        const w = worthOn(state, world, airline, c, (r) => ownEffect({ ...state, time: state.time - DAY, airlines: { ...state.airlines, [airline.id]: { ...airline, adverts: [c] } } }, r));
         c.pax += w.pax;
         c.usd += w.usd;
       }

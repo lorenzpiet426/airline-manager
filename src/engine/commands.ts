@@ -48,6 +48,7 @@ import type { Aircraft, AircraftPlan, Airline, CrewRole, FlightPair, LoungeQuali
 import { askManagers, type AskIdea } from './askManagers';
 import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from './bookings';
 import type { CampaignSpec } from '../data/marketing';
+import { matchRival, type RivalAdError } from './rivalAds';
 import { bookCampaign, stopCampaign, type CampaignError } from './marketing';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
 import { repayLoan, saleLeaseback, takeLoan, type DebtError } from './debt';
@@ -989,6 +990,8 @@ export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payloa
 
 /** Marketing campaigns (2026-12-30). */
 export interface BookCampaign { type: 'BookCampaign'; airlineId: string; payload: CampaignSpec }
+/** Fares down with a rival's sale on these routes until it ends; none = back to normal (2026-12-30). */
+export interface MatchRival { type: 'MatchRival'; airlineId: string; payload: { id: string; routeIds: string[] } }
 export interface StopCampaign { type: 'StopCampaign'; airlineId: string; payload: { id: string } }
 
 export type Command = AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
@@ -1003,6 +1006,7 @@ export type Command = AirportStance | BuildFacility | CloseFacility | ServeOther
   | StartCampaign
   | BookCampaign
   | StopCampaign
+  | MatchRival
   | Negotiate
   | SignOffer
   | EndCampaign
@@ -1107,6 +1111,7 @@ export type CommandError =
   | WorkError
   | CrewServiceError
   | CampaignError
+  | RivalAdError
   | 'loungeInvalid'
   | 'loungeClosed'
   | 'loungeExists'
@@ -2090,6 +2095,11 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
     case 'StopCampaign': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       const error = stopCampaign(state, command.airlineId, command.payload.id);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'MatchRival': {
+      if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
+      const error = matchRival(state, world, command.airlineId, command.payload.id, command.payload.routeIds);
       return error ? fail(error) : { ok: true };
     }
     case 'OrderUniform': {

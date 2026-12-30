@@ -27,6 +27,7 @@ import { cargoFleetReview } from './cargoMgmt';
 import { treasuryReview } from './treasury';
 import { hubDailyStep } from './hubMgmt';
 import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt';
+import { rivalSaleReview } from './rivalAds';
 import { askIncentive, eagerness } from './incentives';
 import { growthIdea } from './airportTalks';
 import { isYoung } from './agenda';
@@ -2172,6 +2173,7 @@ export function managersDailyStep(state: GameState, world: EngineWorld): void {
       job('crisis', () => crisisReview(state, world, airline, h));
       if (h.revenue) {
         job('fares', () => revenueReview(state, world, airline, revenue!));
+        job('rivalSales', () => rivalSaleReview(state, world, airline, revenue!));
         job('limits', () => limitReview(state, world, airline, revenue!));
         job('flightFares', () => flightFareReview(state, world, airline, revenue!));
       }

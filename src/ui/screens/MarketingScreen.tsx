@@ -20,9 +20,10 @@ import { usePlayer } from '../game/usePlayer';
 import { RichText } from '../help/Term';
 import { useMoney } from '../management/ProposalCard';
 import { Poster, useSlogan } from '../marketing/Poster';
+import { RivalCampaigns } from '../marketing/RivalCampaigns';
 import { hrefFor, useRouteParam } from '../navigation';
 
-const TABS = ['now', 'new'] as const;
+const TABS = ['now', 'new', 'rivals'] as const;
 const WEEK = 7 * MINUTES_PER_DAY;
 
 export function MarketingScreen() {
@@ -45,7 +46,7 @@ export function MarketingScreen() {
   return (
     <div className="screen">
       <Tabs route="marketing" value={tab} options={TABS.map((x) => ({ value: x, label: t(`marketing.tab.${x}`) }))} />
-      {tab === 'new' ? <Builder key={airline.id} game={game} world={world} airline={airline} /> : <Overview game={game} world={world} airline={airline} />}
+      {tab === 'new' ? <Builder key={airline.id} game={game} world={world} airline={airline} /> : tab === 'rivals' ? <RivalCampaigns key={airline.id} game={game} world={world} airline={airline} /> : <Overview game={game} world={world} airline={airline} />}
     </div>
   );
 }

@@ -625,7 +625,9 @@
       "launch": "{{rivals}} answered your new route from {{airport}} with {{off}} % off, until {{date}}."
     },
     "rivalsAdvertise": "{{rivals}} answered your campaign around {{airport}} with adverts of their own until {{date}}.",
-    "rivalsMore": "{{rivals}} and {{count}} more"
+    "rivalsMore": "{{rivals}} and {{count}} more",
+    "rivalSale_one": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}.",
+    "rivalSale_other": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1141,7 +1143,9 @@
     "auctionInspected": "It is being inspected already.",
     "auctionTooLate": "There is no time left for an inspection.",
     "auctionTooSoon": "Not possible yet: it was bought less than a year ago, was up for auction in the last two months, or is up for auction now.",
-    "auctionReserve": "Choose a price between the value of its parts and twice the usual price."
+    "auctionReserve": "Choose a price between the value of its parts and twice the usual price.",
+    "rivalAdUnknown": "This sale is over.",
+    "rivalAdRoutes": "The sale doesn't cover this route."
   },
   "fleet": {
     "title": "Fleet",
@@ -2256,7 +2260,8 @@
         "sale": "A fare sale on half-empty routes ({{routes}}): {{off}} off for {{count}} weeks, adverts for {{cost}}",
         "place": "Promote {{routes}} together with its tourist board: {{count}} weeks, our share {{cost}}",
         "sponsor": "Sponsoring at {{airport}} ({{theme}}, {{size}}): {{count}} years, {{cost}} in all"
-      }
+      },
+      "matchSale": "Match {{rival}}'s fare sale ({{off}} % off) on {{routes}} until {{date}}"
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -3219,7 +3224,9 @@
       "grow_one": "Your {{count}} aircraft is busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft.",
       "grow_other": "Your {{count}} aircraft are busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft.",
       "auctionLive": "{{name}} from {{seller}} is being auctioned now: the room closes when the week goes on.",
-      "auctionSoon": "{{name}} from {{seller}}: the sale you follow ends in {{count}} days."
+      "auctionSoon": "{{name}} from {{seller}}: the sale you follow ends in {{count}} days.",
+      "rivalSales_one": "A rival has a fare sale where many of your passengers fly: match it or leave it?",
+      "rivalSales_other": "{{count}} rivals have fare sales where many of your passengers fly: match them or leave them?"
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6486,7 +6493,7 @@
       },
       "marketing": {
         "what": "Campaigns on top of your everyday advertising: launch a route, sell empty seats, promote a holiday destination, sponsor a team.",
-        "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end. Rivals often match a fare sale within days; the forecast counts that.",
+        "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end. Rivals often match a fare sale within days; the forecast counts that. The tab “Rivals” shows what others advertise on your routes, and whether matching a sale pays.",
         "good": "Real airlines spend around 1 % of their revenue on advertising in all. A launch for a new route or a sale on half-empty flights can pay; adverts for full flights never do.",
         "next": "Launch campaigns for new routes, a short sale in the weak season. Your head of revenue suggests one a month when it should pay."
       }
@@ -8511,7 +8518,8 @@
       "training": "Service training for the crews",
       "uniform": "The uniform: once it is nine years old",
       "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects",
-      "campaigns": "Marketing campaigns: new routes, weak flights, being known"
+      "campaigns": "Marketing campaigns: new routes, weak flights, being known",
+      "rivalSales": "Rivals' fare sales: match them where seats would stay empty"
     }
   },
   "agenda": {
@@ -10115,7 +10123,8 @@
     "intro": "Everyday advertising is part of your head office. Campaigns come on top: for a new route, a weak season, or to be better known. An advert moves a few percent of travellers, not half the market, and it only helps where you still have empty seats.",
     "tab": {
       "now": "Campaigns",
-      "new": "New campaign"
+      "new": "New campaign",
+      "rivals": "Rivals"
     },
     "lastWeek": "Spent on campaigns last week",
     "ofRevenue": "{{share}} % of revenue",
@@ -10261,6 +10270,37 @@
       "match": "{{rivals}} cut fares by up to {{off}} % too, until {{date}}.",
       "matchPast": "{{rivals}} cut fares by up to {{off}} % too.",
       "ads": "{{rivals}} advertised against you."
+    },
+    "rivals": {
+      "title": "Rivals' campaigns",
+      "intro": "What other airlines advertise on your routes. While a sale runs, some of your travellers book with them. You can take your fares down too, route by route: that pays where your seats would stay empty, and gives money away on full flights.",
+      "none": "No rival advertises on your routes at the moment.",
+      "past": "Lately finished",
+      "kind": {
+        "sale": "Fare sale",
+        "launch": "New route",
+        "brand": "Image campaign"
+      },
+      "off": "up to {{off}} % off",
+      "on_one": "on {{count}} of your routes",
+      "on_other": "on {{count}} of your routes",
+      "until": "until {{date}}",
+      "matched": "You match it on {{routes}}.",
+      "head": "{{name}} looks at new sales every Monday and decides or asks you.",
+      "work": "Should we match it?",
+      "change": "Change where you match",
+      "route": "Route",
+      "full": "Full",
+      "leave": "Leave it",
+      "match": "Match it",
+      "total": "Your choice until {{date}}",
+      "note": "Compared with a week without this sale, until it ends. Ticked: where matching should be the better choice.",
+      "do_one": "Match on {{count}} route",
+      "do_other": "Match on {{count}} routes",
+      "stop": "Back to normal fares",
+      "onRoute": "{{rival}} has a sale here: up to {{off}} % off until {{date}}.",
+      "onRouteAds": "{{rival}} advertises here until {{date}}.",
+      "onRouteMatched": "You match it."
     }
   },
   "auction": {

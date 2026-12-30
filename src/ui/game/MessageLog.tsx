@@ -356,6 +356,8 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
           off: Math.round(Number(p.off) * 100),
           date: date(p.until),
         });
+      case 'rivalSale':
+        return t('msg.rivalSale', { count: Number(p.routes), rivals: Number(p.more) > 0 ? t('msg.rivalsMore', { rivals: p.rivals, count: Number(p.more) }) : p.rivals, off: Math.round(Number(p.off) * 100), date: date(p.until) });
       case 'campaignDone':
         return t(Number(p.result) >= 0 ? 'msg.campaignPaid' : 'msg.campaignLost', { airport: p.airport, what: t(`marketing.kind.${p.kind}.name`), pax: formatNumber(language, Number(p.pax)), amount: formatMoney(language, { amount: Math.abs(Number(p.result)), currency: String(p.currency) }) });
       case 'uniformOrdered':

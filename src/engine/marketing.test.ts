@@ -6,12 +6,13 @@ import airlinesJson from '../data/generated/airlines.json';
 import networksJson from '../data/generated/networks.json';
 import detailsJson from '../data/generated/airline-details.json';
 import registersJson from '../data/generated/registers.json';
-import type { CampaignSpec } from '../data/marketing';
+import type { CampaignSpec, RivalAd } from '../data/marketing';
 import type { Airport, Country } from '../data/types';
 import { routeForecast } from './bookings';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { campaignCost, campaignEffect, campaignQuote, earliestStart, marketingDailyStep } from './marketing';
+import { matchQuote, rivalAdsDailyStep } from './rivalAds';
 import { answering, drawAnswers, likelyAnswers, seenAnswers } from './rivalAnswers';
 import { buildRealAirlines } from './realAirlines';
 import type { GameState } from './state';
@@ -173,5 +174,78 @@ describe('rivals answer campaigns', () => {
     const q = campaignQuote(state, full, airline, spec({ kind: 'sale', off: 0.2, weeks: 2 }), true);
     expect(q.answers[0]!.chance).toBeGreaterThan(0.2);
     expect(q.quietUsd!).toBeGreaterThan(q.usd);
+  });
+});
+
+describe('rivals’ own campaigns', () => {
+  const rivals = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never));
+  // A year of Mondays from Vienna, the date moving on alone.
+  const year = (state: GameState) => {
+    const all = new Map<string, RivalAd>();
+    for (let w = 0; w < 52; w++) {
+      state.time += 7 * MINUTES_PER_DAY;
+      rivalAdsDailyStep(state, rivals);
+      for (const ad of state.rivalAds ?? []) all.set(ad.id, ad);
+    }
+    return [...all.values()];
+  };
+  const monday = (state: GameState) => {
+    while (weekdayOf(state.time) !== 0) state.time += MINUTES_PER_DAY;
+  };
+
+  it('come a few times a year, the same ones every time, one at a time per rival, and never from partners', () => {
+    const a = game();
+    const b = game();
+    monday(a.state);
+    monday(b.state);
+    const ads = year(a.state);
+    expect(year(b.state)).toEqual(ads);
+    const sales = ads.filter((x) => x.kind === 'sale');
+    expect(sales.length).toBeGreaterThan(1);
+    expect(sales.length).toBeLessThan(40);
+    for (const x of ads) for (const y of ads) if (x !== y && x.airlineId === y.airlineId) expect(x.until <= y.from || y.until <= x.from).toBe(true);
+    const c = game();
+    monday(c.state);
+    c.airline.partners = [...new Set(ads.map((x) => x.airlineId))];
+    expect(year(c.state).some((x) => c.airline.partners!.includes(x.airlineId))).toBe(false);
+  });
+
+  it('draw travellers away until they end, and matching brings some back for cheaper tickets', () => {
+    const { state, id } = game();
+    monday(state);
+    const usual = travellers(state, 'R1');
+    const ad: RivalAd = { id: 'RA1', airlineId: 'BAW', kind: 'sale', off: 0.2, shares: { R1: 0.5 }, from: state.time, until: state.time + 14 * MINUTES_PER_DAY };
+    state.rivalAds = [ad];
+    const during = travellers(state, 'R1');
+    expect(during).toBeLessThan(usual * 0.97);
+    expect(during).toBeGreaterThan(usual * 0.8);
+    expect(applyCommand(state, rivals, { type: 'MatchRival', airlineId: id, payload: { id: 'RA1', routeIds: ['R2'] } })).toMatchObject({ ok: false, error: 'rivalAdRoutes' });
+    expect(applyCommand(state, rivals, { type: 'MatchRival', airlineId: id, payload: { id: 'RA1', routeIds: ['R1'] } }).ok).toBe(true);
+    expect(travellers(state, 'R1')).toBeGreaterThan(during);
+    expect(campaignEffect(state, state.routes.R1!)!.off).toBeCloseTo(0.11, 2);
+    expect(applyCommand(state, rivals, { type: 'MatchRival', airlineId: id, payload: { id: 'RA1', routeIds: [] } }).ok).toBe(true);
+    expect(travellers(state, 'R1')).toBeCloseTo(during, 5);
+    // Matched to the end, a quiet spell follows; else nothing.
+    ad.matched = { [id]: ['R1'] };
+    state.time = ad.until;
+    expect(campaignEffect(state, state.routes.R1!)).toMatchObject({ off: 0, leisure: 0.94 });
+    delete ad.matched;
+    expect(campaignEffect(state, state.routes.R1!)).toBeNull();
+    expect(applyCommand(state, rivals, { type: 'MatchRival', airlineId: id, payload: { id: 'RA1', routeIds: ['R1'] } })).toMatchObject({ ok: false, error: 'rivalAdUnknown' });
+  });
+
+  it('are forecast route by route, and none are sales while fares are regulated', () => {
+    const { state, id } = game();
+    monday(state);
+    const ad: RivalAd = { id: 'RA1', airlineId: 'BAW', kind: 'sale', off: 0.2, shares: { R1: 0.5, R2: 0.2 }, from: state.time, until: state.time + 14 * MINUTES_PER_DAY };
+    const q = matchQuote(state, rivals, id, ad);
+    expect(q).toHaveLength(2);
+    for (const r of q) {
+      expect(r.leavePax).toBeLessThanOrEqual(0);
+      expect(r.matchPax).toBeGreaterThanOrEqual(r.leavePax);
+    }
+    const old = game(1975);
+    monday(old.state);
+    expect(year(old.state).some((x) => x.kind === 'sale')).toBe(false);
   });
 });

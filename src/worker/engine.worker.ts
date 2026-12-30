@@ -14,6 +14,7 @@ import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, p
 import type { PierPlan } from '../engine/gates';
 import type { CampaignSpec } from '../data/marketing';
 import { campaignQuote, type CampaignQuote } from '../engine/marketing';
+import { matchQuote, type MatchRoute } from '../engine/rivalAds';
 import type { FacilityPlan } from '../engine/facilities';
 import { facilityEffect, ownedWorth, pierValueWeek, type FacilityEffect, type PierValue } from '../engine/hubMgmt';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
@@ -277,6 +278,12 @@ const api = {
     const provider = await loadWorld();
     const airline = state?.airlines[airlineId];
     return state && airline ? campaignQuote(state, provider(state), airline, spec, true) : null;
+  },
+  /** A rival's sale: each route left alone and matched (2026-12-30). */
+  async matchQuote(airlineId: string, id: string): Promise<MatchRoute[] | null> {
+    const provider = await loadWorld();
+    const ad = state?.rivalAds?.find((x) => x.id === id);
+    return state && ad ? matchQuote(state, provider(state), airlineId, ad) : null;
   },
   async loungeEffect(airlineId: string, airportId: string, plan: LoungePlan): Promise<LoungeEffect | null> {
     const provider = await loadWorld();

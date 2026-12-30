@@ -625,7 +625,9 @@
       "launch": "Antwort auf deine neue Strecke ab {{airport}}: {{off}} % Rabatt bis {{date}} bei {{rivals}}."
     },
     "rivalsAdvertise": "Antwort auf deine Kampagne rund um {{airport}}: Eigene Werbung bis {{date}} von {{rivals}}.",
-    "rivalsMore": "{{rivals}} und {{count}} weiteren"
+    "rivalsMore": "{{rivals}} und {{count}} weiteren",
+    "rivalSale_one": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}.",
+    "rivalSale_other": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1141,7 +1143,9 @@
     "auctionInspected": "Es wird schon geprüft.",
     "auctionTooLate": "Für eine Prüfung reicht die Zeit nicht mehr.",
     "auctionTooSoon": "Noch nicht möglich: Es wurde vor weniger als einem Jahr gekauft, war in den letzten zwei Monaten in einer Auktion oder ist gerade in einer.",
-    "auctionReserve": "Wähle einen Preis zwischen dem Teilewert und dem Doppelten des üblichen Preises."
+    "auctionReserve": "Wähle einen Preis zwischen dem Teilewert und dem Doppelten des üblichen Preises.",
+    "rivalAdUnknown": "Diese Rabattaktion ist vorbei.",
+    "rivalAdRoutes": "Die Rabattaktion gilt auf dieser Strecke nicht."
   },
   "fleet": {
     "title": "Flotte",
@@ -2256,7 +2260,8 @@
         "sale": "Rabattaktion auf halb leeren Strecken ({{routes}}): {{off}} Rabatt für {{count}} Wochen, Werbung für {{cost}}",
         "place": "Mit dem Tourismusverband für {{routes}} werben: {{count}} Wochen, unser Anteil {{cost}}",
         "sponsor": "Sponsoring in {{airport}} ({{theme}}, {{size}}): {{count}} Jahre, insgesamt {{cost}}"
-      }
+      },
+      "matchSale": "Bei der Rabattaktion von {{rival}} ({{off}} %) mitziehen auf {{routes}}, bis {{date}}"
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -3219,7 +3224,9 @@
       "grow_one": "Dein {{count}} Flugzeug ist ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“.",
       "grow_other": "Deine {{count}} Flugzeuge sind ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“.",
       "auctionLive": "{{name}} von {{seller}} wird gerade versteigert: Der Saal schließt, wenn die Woche weitergeht.",
-      "auctionSoon": "{{name}} von {{seller}}: Der Verkauf, den du verfolgst, endet in {{count}} Tagen."
+      "auctionSoon": "{{name}} von {{seller}}: Der Verkauf, den du verfolgst, endet in {{count}} Tagen.",
+      "rivalSales_one": "Eine andere Airline hat eine Rabattaktion, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?",
+      "rivalSales_other": "{{count}} andere Airlines haben Rabattaktionen, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?"
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6486,7 +6493,7 @@
       },
       "marketing": {
         "what": "Kampagnen zusätzlich zur alltäglichen Werbung: eine Strecke bekannt machen, leere Plätze verkaufen, für ein Urlaubsziel werben, ein Team sponsern.",
-        "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen. Andere Airlines ziehen bei einer Rabattaktion oft nach wenigen Tagen nach; die Prognose rechnet das ein.",
+        "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen. Andere Airlines ziehen bei einer Rabattaktion oft nach wenigen Tagen nach; die Prognose rechnet das ein. Der Reiter „Konkurrenz“ zeigt, was andere auf deinen Strecken bewerben und ob sich Mitziehen lohnt.",
         "good": "Echte Airlines geben insgesamt rund 1 % ihres Umsatzes für Werbung aus. Eine neue Strecke bekannt zu machen oder ein Rabatt auf halb leeren Flügen kann sich lohnen; Werbung für volle Flüge nie.",
         "next": "Mach neue Strecken bekannt, starte eine kurze Rabattaktion in der schwachen Saison. Dein Revenue Management schlägt jeden Monat etwas vor, wenn es sich lohnt."
       }
@@ -8511,7 +8518,8 @@
       "training": "Serviceschulung der Crews",
       "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
       "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen",
-      "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit"
+      "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit",
+      "rivalSales": "Rabattaktionen der Konkurrenz: mitziehen, wo Sitze sonst leer blieben"
     }
   },
   "agenda": {
@@ -10115,7 +10123,8 @@
     "intro": "Alltägliche Werbung gehört zu deiner Zentrale. Kampagnen kommen dazu: für eine neue Strecke, eine schwache Saison oder um bekannter zu werden. Werbung bewegt ein paar Prozent der Reisenden, nicht den halben Markt, und sie hilft nur, wo noch Plätze frei sind.",
     "tab": {
       "now": "Kampagnen",
-      "new": "Neue Kampagne"
+      "new": "Neue Kampagne",
+      "rivals": "Konkurrenz"
     },
     "lastWeek": "Letzte Woche für Kampagnen",
     "ofRevenue": "{{share}} % vom Umsatz",
@@ -10261,6 +10270,37 @@
       "match": "Auch billiger, um bis zu {{off}} % bis {{date}}: {{rivals}}.",
       "matchPast": "Auch billiger, um bis zu {{off}} %: {{rivals}}.",
       "ads": "Eigene Werbung gegen dich: {{rivals}}."
+    },
+    "rivals": {
+      "title": "Kampagnen der Konkurrenz",
+      "intro": "Was andere Airlines auf deinen Strecken bewerben. Solange eine Rabattaktion läuft, bucht ein Teil deiner Reisenden dort. Du kannst deine Preise auch senken, Strecke für Strecke: Das lohnt sich, wo deine Sitze sonst leer blieben, und verschenkt Geld auf vollen Flügen.",
+      "none": "Im Moment wirbt keine andere Airline auf deinen Strecken.",
+      "past": "Vor Kurzem beendet",
+      "kind": {
+        "sale": "Rabattaktion",
+        "launch": "Neue Strecke",
+        "brand": "Imagekampagne"
+      },
+      "off": "bis zu {{off}} % Rabatt",
+      "on_one": "auf {{count}} deiner Strecken",
+      "on_other": "auf {{count}} deiner Strecken",
+      "until": "bis {{date}}",
+      "matched": "Du ziehst mit auf {{routes}}.",
+      "head": "{{name}} prüft neue Rabattaktionen jeden Montag und entscheidet oder fragt dich.",
+      "work": "Sollen wir mitziehen?",
+      "change": "Ändern, wo du mitziehst",
+      "route": "Strecke",
+      "full": "Voll",
+      "leave": "Nichts tun",
+      "match": "Mitziehen",
+      "total": "Deine Wahl bis {{date}}",
+      "note": "Verglichen mit einer Zeit ohne diese Aktion, bis sie endet. Angehakt: wo Mitziehen besser sein dürfte.",
+      "do_one": "Auf {{count}} Strecke mitziehen",
+      "do_other": "Auf {{count}} Strecken mitziehen",
+      "stop": "Zurück zu normalen Preisen",
+      "onRoute": "Rabattaktion bei {{rival}}: bis zu {{off}} % bis {{date}}.",
+      "onRouteAds": "{{rival}} wirbt hier bis {{date}}.",
+      "onRouteMatched": "Du ziehst mit."
     }
   },
   "auction": {

@@ -1,5 +1,6 @@
 // The page of one route (2026-12-23): last week against the week before, what stands out, proposals waiting, its flights
 // one by one, who flies on it, what it earns and costs, the rivals, seats sold ahead and what was decided about it.
+import { RivalSales } from '../marketing/RivalCampaigns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
@@ -318,6 +319,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
               <p className="small muted">{t('network.noCompetition')}</p>
             ) : (
               <>
+                <RivalSales game={game} world={world} route={route} />
                 <ul className="plain-list small">
                   {rivals.map((c) => (
                     <li key={c.airlineId}>

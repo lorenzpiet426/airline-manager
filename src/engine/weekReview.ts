@@ -63,7 +63,7 @@ export interface WeekReview {
   world: GameMessage[];
 }
 
-const RIVAL_KINDS = new Set<GameMessage['kind']>(['aiFare', 'aiFrequency', 'aiEnter', 'aiExit']);
+const RIVAL_KINDS = new Set<GameMessage['kind']>(['aiFare', 'aiFrequency', 'aiEnter', 'aiExit', 'rivalSale', 'rivalsMatch', 'rivalsAdvertise']);
 const WORLD_KINDS = new Set<GameMessage['kind']>(['eventAffects', 'eventCancellations', 'strikeAnnounced', 'strikeCancellations', 'crewCancellations']);
 
 /** Book-currency lines summed over the group's airlines (a parent and its subsidiaries are reviewed one by one). */
