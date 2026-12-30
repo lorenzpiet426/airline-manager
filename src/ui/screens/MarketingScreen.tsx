@@ -5,6 +5,7 @@ import { AUDIENCES, CAMPAIGN, CAMPAIGN_KINDS, mediaOf, SIZES, SPONSOR_YEARS, THE
 import { stationsOf } from '../../engine/bases';
 import type { CommandError } from '../../engine/commands';
 import { campaignProblem, campaignRoutes, earliestStart, running, stopCost, type CampaignQuote } from '../../engine/marketing';
+import { answering, seenAnswers } from '../../engine/rivalAnswers';
 import type { Airline, GameState } from '../../engine/state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from '../../engine/time';
 import type { EngineWorld } from '../../engine/world';
@@ -132,6 +133,20 @@ function Card({ c, game, world, airline }: { c: Campaign; game: GameState; world
             </>
           )}
         </p>
+        {(['match', 'ads'] as const).map((how) => {
+          const list = seenAnswers(c, game.time).filter((a) => a.how === how);
+          if (!list.length) return null;
+          const now = how === 'match' && answering(c, game.time).some((a) => a.how === how);
+          return (
+            <p key={how} className="small">
+              {t(`marketing.answered.${how === 'ads' ? 'ads' : now ? 'match' : 'matchPast'}`, {
+                rivals: list.map((a) => world.realAirlines?.byId.get(a.airlineId)?.name ?? a.airlineId).join(', '),
+                off: Math.round(Math.max(0, ...list.map((a) => a.off ?? 0)) * 100),
+                date: date(Math.max(...list.map((a) => a.until))),
+              })}
+            </p>
+          );
+        })}
         {(c.done || c.stopped) && c.paidUsd > 0 && <p className={`small ${result >= 0 ? 'text--normal' : 'text--warning'}`}>{t('marketing.net', { usd: signed(result) })}</p>}
         {(live || planned) &&
           (ask ? (
@@ -353,8 +368,32 @@ function Builder({ game, world, airline }: { game: GameState; world: EngineWorld
                 <dd className="mono">{signed(round(q.usd))}</dd>
                 <dt>{t('marketing.after')}</dt>
                 <dd className={`mono ${net >= 0 ? 'text--normal' : 'text--warning'}`}>{signed(round(net))}</dd>
+                {q.quietUsd !== undefined && round(q.quietUsd) !== round(q.usd) && (
+                  <>
+                    <dt>{t('marketing.quiet')}</dt>
+                    <dd className="mono">{signed(round(q.quietUsd - q.costUsd))}</dd>
+                  </>
+                )}
               </dl>
               <p className="small">{t(q.tired ? 'marketing.verdict.tired' : net >= q.costUsd * 0.15 ? 'marketing.verdict.good' : net >= -q.costUsd * 0.25 ? 'marketing.verdict.even' : kind === 'brand' || kind === 'sponsor' ? 'marketing.verdict.long' : 'marketing.verdict.bad')}</p>
+              {kind !== 'sponsor' && (
+                <>
+                  <h3 className="field__label answers__title">{t('marketing.answers.title')}</h3>
+                  {q.answers.length === 0 ? (
+                    <p className="small">{t('marketing.answers.none')}</p>
+                  ) : (
+                    <ul className="answers small">
+                      {q.answers.slice(0, 5).map((a) => (
+                        <li key={a.airlineId}>
+                          <strong>{a.name}</strong> {t(`marketing.answers.${a.how}`, { off: Math.round((a.off ?? 0) * 100) })} <span className="muted">· {t(`marketing.answers.chance.${a.chance >= 0.7 ? 'sure' : a.chance >= 0.45 ? 'likely' : a.chance >= 0.2 ? 'maybe' : 'rare'}`)}</span>
+                        </li>
+                      ))}
+                      {q.answers.length > 5 && <li className="muted">{t('marketing.answers.more', { count: q.answers.length - 5 })}</li>}
+                    </ul>
+                  )}
+                  {q.answers.length > 0 && <p className="small muted">{t('marketing.answers.counted')}</p>}
+                </>
+              )}
               <p className="small muted">{t('marketing.forecastNote')}</p>
             </>
           )}

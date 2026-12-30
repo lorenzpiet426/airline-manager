@@ -2226,7 +2226,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
-    | 'campaignStarted' | 'campaignDone'
+    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'

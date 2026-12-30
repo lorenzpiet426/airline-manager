@@ -5417,6 +5417,8 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
 .campaign h3 { margin: 0; font-size: 1rem; }
 .campaign p { margin: 4px 0; }
 .campaign__text .button { justify-self: start; }
+.answers__title { margin: 4px 0 0; }
+.answers { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 @media (max-width: 559px) { .campaign { grid-template-columns: minmax(0, 1fr); } }
 .poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin: 0; aspect-ratio: 4 / 3; padding: 18px; overflow: hidden; border-radius: var(--radius); color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--poster) 70%, #0b1622) 0%, color-mix(in srgb, var(--poster) 35%, #16283a) 58%, color-mix(in srgb, var(--poster-2) 30%, #6f8ca3) 100%); }
 .poster__slogan { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; text-shadow: 0 1px 6px rgb(0 0 0 / 45%); }

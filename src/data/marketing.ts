@@ -127,4 +127,60 @@ export interface Campaign extends CampaignSpec {
   pax: number;
   usd: number;
   done?: boolean;
+  /** Rivals' answers, drawn on the first day. Those with `from` in the future are secret. */
+  answers?: RivalAnswer[];
 }
+
+// ─── Rivals' answers (2026-12-30) ───────────────────────────────────────────────
+
+/** match = the rival takes its own fares down too; ads = it advertises against you. */
+export type AnswerKind = 'match' | 'ads';
+export interface RivalAnswer {
+  airlineId: string;
+  how: AnswerKind;
+  /** Fares off (match), as advertised. */
+  off?: number;
+  /** Its share of the flights on each of the campaign's routes it flies (route id → 0–1). */
+  shares: Record<string, number>;
+  from: SimTime;
+  until: SimTime;
+  /** The player has been told. */
+  told?: boolean;
+}
+
+/**
+ * How likely a rival on the same routes answers. A sale by Southwest was matched by American, Delta and United on many
+ * routes by the next morning (press reports, June 2017); adverts mostly get no answer at all, and those who react
+ * answer a price with a price and an advert with an advert (Steenkamp, Nijs, Hanssens and Dekimpe 2005). The numbers are
+ * modelled after that. `home` = the network airline at your airport.
+ */
+export const ANSWER: Record<CampaignKind, Record<'home' | 'legacy' | 'lowcost' | 'regional' | 'charter', number>> = {
+  sale: { home: 0.85, legacy: 0.6, lowcost: 0.8, regional: 0.3, charter: 0.15 },
+  launch: { home: 0.55, legacy: 0.25, lowcost: 0.35, regional: 0.1, charter: 0.05 },
+  place: { home: 0.2, legacy: 0.1, lowcost: 0.1, regional: 0, charter: 0.1 },
+  brand: { home: 0.2, legacy: 0.05, lowcost: 0.05, regional: 0, charter: 0 },
+  sponsor: { home: 0, legacy: 0, lowcost: 0, regional: 0, charter: 0 },
+};
+export const ANSWERS = {
+  /** Small campaigns are overlooked more often. */
+  size: { small: 0.8, normal: 1, big: 1.15 } as Record<CampaignSize, number>,
+  /** A newcomer with few flights is not worth an answer: chance × (base + slope × your share of the flights), at most 1. */
+  notice: [0.4, 1.8] as const,
+  max: 0.95,
+  /** Below this chance the forecast doesn't mention a rival. */
+  mention: 0.1,
+  /** Days until the answer comes. */
+  days: { sale: [1, 3], launch: [5, 12], place: [10, 20], brand: [10, 20], sponsor: [10, 20] } as Record<CampaignKind, readonly [number, number]>,
+  /** Network airlines match a sale only on part of their seats; low-cost airlines go all the way. */
+  part: { legacy: 0.75, lowcost: 1 },
+  /** A low-cost airline greets a new route with a sale of its own. */
+  launchOff: 0.1,
+  launchWeeks: 3,
+  adWeeks: 4,
+  /** Days a rival's cheaper fares stay after you stop your sale. */
+  afterStop: 3,
+  /** How strongly travellers choose between airlines by price: the exponents of the route model (economics.ts, `pull`). */
+  price: { business: 1.2, leisure: 2.6 },
+  /** Its adverts draw this much preference to it where everybody else's flights are its own. */
+  pull: { business: 0.03, leisure: 0.05 },
+};

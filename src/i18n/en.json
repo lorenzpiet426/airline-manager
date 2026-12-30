@@ -619,7 +619,13 @@
     "auctionLost": "{{winner}} won {{name}} with {{amount}}. Your highest bid was {{yours}}.",
     "auctionDefault": "You won the {{type}} but couldn't pay for it: the deposit of {{amount}} is lost.",
     "auctionSold": "{{type}} {{registration}} was auctioned to {{winner}}: {{amount}} for you after the fee.",
-    "auctionUnsold": "Nobody bid your lowest price for {{type}} {{registration}}. It stays with you."
+    "auctionUnsold": "Nobody bid your lowest price for {{type}} {{registration}}. It stays with you.",
+    "rivalsMatch": {
+      "sale": "{{rivals}} answered your fare sale from {{airport}}: up to {{off}} % off there too, until {{date}}.",
+      "launch": "{{rivals}} answered your new route from {{airport}} with {{off}} % off, until {{date}}."
+    },
+    "rivalsAdvertise": "{{rivals}} answered your campaign around {{airport}} with adverts of their own until {{date}}.",
+    "rivalsMore": "{{rivals}} and {{count}} more"
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -6480,7 +6486,7 @@
       },
       "marketing": {
         "what": "Campaigns on top of your everyday advertising: launch a route, sell empty seats, promote a holiday destination, sponsor a team.",
-        "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end.",
+        "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end. Rivals often match a fare sale within days; the forecast counts that.",
         "good": "Real airlines spend around 1 % of their revenue on advertising in all. A launch for a new route or a sale on half-empty flights can pay; adverts for full flights never do.",
         "next": "Launch campaigns for new routes, a short sale in the weak season. Your head of revenue suggests one a month when it should pay."
       }
@@ -10234,7 +10240,28 @@
       "sponsor_run": "Every kilometre counts"
     },
     "quote": "“{{text}}”",
-    "advertise": "Advertise this route"
+    "advertise": "Advertise this route",
+    "answers": {
+      "title": "Who may answer",
+      "none": "No rival is likely to answer.",
+      "chance": {
+        "sure": "very likely",
+        "likely": "likely",
+        "maybe": "possible",
+        "rare": "unlikely"
+      },
+      "match": "would cut its fares by {{off}} % too",
+      "ads": "would advertise against you",
+      "more_one": "and {{count}} more airline",
+      "more_other": "and {{count}} more airlines",
+      "counted": "Already counted in the result above, by how likely it is."
+    },
+    "quiet": "If nobody answers",
+    "answered": {
+      "match": "{{rivals}} cut fares by up to {{off}} % too, until {{date}}.",
+      "matchPast": "{{rivals}} cut fares by up to {{off}} % too.",
+      "ads": "{{rivals}} advertised against you."
+    }
   },
   "auction": {
     "intro": "Aircraft sold to the highest bidder, as they stand. Failed airlines' aircraft are sold in the room, where everybody sees the highest bid. Leasing companies and airlines take one secret bid from each buyer.",

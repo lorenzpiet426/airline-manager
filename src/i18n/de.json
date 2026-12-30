@@ -619,7 +619,13 @@
     "auctionLost": "{{winner}} hat {{name}} mit {{amount}} ersteigert. Dein höchstes Gebot war {{yours}}.",
     "auctionDefault": "Du hast die {{type}} ersteigert, konntest sie aber nicht bezahlen: Die Anzahlung von {{amount}} ist verloren.",
     "auctionSold": "{{type}} {{registration}} ging bei der Auktion an {{winner}}: {{amount}} für dich nach Gebühr.",
-    "auctionUnsold": "Niemand hat deinen niedrigsten Preis für {{type}} {{registration}} geboten. Es bleibt bei dir."
+    "auctionUnsold": "Niemand hat deinen niedrigsten Preis für {{type}} {{registration}} geboten. Es bleibt bei dir.",
+    "rivalsMatch": {
+      "sale": "Antwort auf deine Rabattaktion ab {{airport}}: Auch dort bis zu {{off}} % Rabatt bis {{date}} bei {{rivals}}.",
+      "launch": "Antwort auf deine neue Strecke ab {{airport}}: {{off}} % Rabatt bis {{date}} bei {{rivals}}."
+    },
+    "rivalsAdvertise": "Antwort auf deine Kampagne rund um {{airport}}: Eigene Werbung bis {{date}} von {{rivals}}.",
+    "rivalsMore": "{{rivals}} und {{count}} weiteren"
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -6480,7 +6486,7 @@
       },
       "marketing": {
         "what": "Kampagnen zusätzlich zur alltäglichen Werbung: eine Strecke bekannt machen, leere Plätze verkaufen, für ein Urlaubsziel werben, ein Team sponsern.",
-        "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen.",
+        "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen. Andere Airlines ziehen bei einer Rabattaktion oft nach wenigen Tagen nach; die Prognose rechnet das ein.",
         "good": "Echte Airlines geben insgesamt rund 1 % ihres Umsatzes für Werbung aus. Eine neue Strecke bekannt zu machen oder ein Rabatt auf halb leeren Flügen kann sich lohnen; Werbung für volle Flüge nie.",
         "next": "Mach neue Strecken bekannt, starte eine kurze Rabattaktion in der schwachen Saison. Dein Revenue Management schlägt jeden Monat etwas vor, wenn es sich lohnt."
       }
@@ -10234,7 +10240,28 @@
       "sponsor_run": "Jeder Kilometer zählt"
     },
     "quote": "„{{text}}“",
-    "advertise": "Für diese Strecke werben"
+    "advertise": "Für diese Strecke werben",
+    "answers": {
+      "title": "Wer reagieren könnte",
+      "none": "Wahrscheinlich reagiert keine andere Airline.",
+      "chance": {
+        "sure": "sehr wahrscheinlich",
+        "likely": "wahrscheinlich",
+        "maybe": "möglich",
+        "rare": "eher nicht"
+      },
+      "match": "würde die Preise auch um {{off}} % senken",
+      "ads": "würde gegen dich werben",
+      "more_one": "und {{count}} weitere Airline",
+      "more_other": "und {{count}} weitere Airlines",
+      "counted": "Im Ergebnis oben schon eingerechnet, je nach Wahrscheinlichkeit."
+    },
+    "quiet": "Wenn niemand reagiert",
+    "answered": {
+      "match": "Auch billiger, um bis zu {{off}} % bis {{date}}: {{rivals}}.",
+      "matchPast": "Auch billiger, um bis zu {{off}} %: {{rivals}}.",
+      "ads": "Eigene Werbung gegen dich: {{rivals}}."
+    }
   },
   "auction": {
     "intro": "Flugzeuge gehen an den Höchstbietenden, so wie sie sind. Flugzeuge gescheiterter Airlines werden im Saal versteigert, wo alle das höchste Gebot sehen. Leasingfirmen und Airlines nehmen von jedem Käufer ein geheimes Gebot an.",

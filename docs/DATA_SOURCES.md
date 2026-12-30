@@ -3912,3 +3912,24 @@ Air New Zealand change by less than half a point.
 | Melbourne low-cost (11) | not run → 21.1 % | 6.4 % |
 | Sydney network (7), Melbourne network (11) | not run → 2.6 %, 14.1 % | 12.0 %, 13.3 % |
 | Brisbane leisure (11) | not run → 8.1 % | 5.2 % |
+
+## Rivals' answers to campaigns (2026-12-30)
+
+- Fare sales: when Southwest held a sale in June 2017, American, Delta and United had matched a number of its fares by the next morning
+  (Fortune); an earlier Southwest sale was matched by American, Continental, US Airways and JetBlue (6abc).
+- Adverts: most get no answer; who reacts answers a price with a price and an advert with an advert (Steenkamp, Nijs, Hanssens and Dekimpe,
+  Marketing Science 2005).
+- The chances (a sale 60–85 % for network and low-cost airlines before size and your share of the flights count, a new route 25–55 %, an
+  image campaign 5–20 %) are modelled; so are days, lengths and that network airlines match three quarters of the reduction.
+- A matched fare wins travellers back with the route model's own price exponents (1.2 business, 2.6 leisure).
+
+| Campaign (US$, before its cost) | Forecast | If nobody answers |
+|---|---|---|
+| Austrian, Bologna −20 % / −30 % big | 22k / 31k | 30k / 48k |
+| Austrian, image campaign | 794k | 799k |
+| Boston low-cost, launch Chicago | 266k | 285k |
+| Boston low-cost, Philadelphia −20 % / −30 % big | 58k / 88k | 81k / 137k |
+| Brisbane low-cost, launch Canberra / −20 % / −30 % big | 273k / 14k / −1k | 285k / 30k / 24k |
+
+- Played out (Boston–Philadelphia −30 %, big, 3 weeks): 2,509 extra passengers without answers (forecast 2,483 with them), 2,168 when
+  American matched it.

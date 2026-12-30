@@ -2,8 +2,9 @@
 // remember it they prefer the airline a little more, know it better, and (route launches) book a new route sooner. Sales
 // take fares off for tickets bought during the campaign. Only sales of tickets and the day's flights ask this file:
 // forecasts and managers' sums stay those of a normal week.
-import { CAMPAIGN, FOCUS, GAIN, REACH, SPONSOR, SPONSOR_EXIT, THEME_FIT, type Campaign, type CampaignSpec } from '../data/marketing';
+import { ANSWERS, CAMPAIGN, FOCUS, GAIN, REACH, SPONSOR, SPONSOR_EXIT, THEME_FIT, type Campaign, type CampaignSpec } from '../data/marketing';
 import { RESORTS } from '../data/resorts';
+import { answering, answersDaily, drawAnswers, likelyAnswers, type LikelyAnswer } from './rivalAnswers';
 import { stationsOf } from './bases';
 import { book, postMessage } from './core';
 import { wageFactor } from './economics';
@@ -53,12 +54,15 @@ export interface CampaignEffect {
   ramp: number;
 }
 
-function effectOf(list: { c: CampaignSpec & { tired?: boolean }; heard: number; selling: boolean; dip: number }[], state: GameState, route: Pick<Route, 'id' | 'originId' | 'airlineId'>): CampaignEffect | null {
+/** What a rival's answer does: from the drawn answers, or in a forecast each weighted by its chance. */
+type Answer = { how: 'match' | 'ads'; off?: number; shares: Record<string, number>; weight?: number };
+
+function effectOf(list: { c: CampaignSpec & { tired?: boolean }; heard: number; selling: boolean; dip: number; answers?: readonly Answer[] }[], state: GameState, route: Pick<Route, 'id' | 'originId' | 'airlineId'>): CampaignEffect | null {
   const out: CampaignEffect = { business: 1, leisure: 1, off: 0, ramp: 0 };
   let any = false;
-  for (const { c, heard, selling, dip } of list) {
+  for (const { c, heard, selling, dip, answers } of list) {
     const here = speaksTo(c, route);
-    if (!here || (heard < 0.005 && !selling && !dip)) continue;
+    if (!here || (heard < 0.005 && !selling && !dip && !answers?.length)) continue;
     any = true;
     const weak = c.tired ? CAMPAIGN.tired : 1;
     const fit = c.theme ? THEME_FIT[c.theme] : { business: 1, leisure: 1 };
@@ -66,6 +70,14 @@ function effectOf(list: { c: CampaignSpec & { tired?: boolean }; heard: number; 
     if (selling && c.off) out.off = Math.max(out.off, c.off * CAMPAIGN.saleShare);
     if (dip) out.leisure *= 1 - CAMPAIGN.dip * dip;
     if (c.kind === 'launch') out.ramp = Math.max(out.ramp, CAMPAIGN.launchRamp * heard);
+    // Rivals' answers (2026-12-30): cheaper tickets on part of their seats too, or adverts that draw people back to them.
+    for (const a of answers ?? []) {
+      const share = (a.shares[route.id] ?? 0) * (a.weight ?? 1);
+      if (!share) continue;
+      // Cheaper rivals win travellers back by their share of the flights. Not done with their fares in the route model: there
+      // a cheaper rival overfills and its overflow would come to this airline, so an answer could even help.
+      for (const s of ['business', 'leisure'] as const) out[s] *= a.how === 'match' ? (1 - (a.off ?? 0) * CAMPAIGN.saleShare) ** (ANSWERS.price[s] * share * here) : 1 - ANSWERS.pull[s] * share * here;
+    }
   }
   return any ? out : null;
 }
@@ -75,7 +87,7 @@ export function campaignEffect(state: GameState, route: Pick<Route, 'id' | 'orig
   const list = activeOf(state.airlines[route.airlineId]);
   if (!list.length) return null;
   return effectOf(
-    list.map((c) => ({ c, heard: c.heard, selling: c.kind === 'sale' && running(c, state.time), dip: c.kind === 'sale' && !running(c, state.time) && state.time >= c.endAt ? Math.max(0, 1 - (state.time - c.endAt) / (CAMPAIGN.dipDays * DAY)) : 0 })),
+    list.map((c) => ({ c, heard: c.heard, selling: c.kind === 'sale' && running(c, state.time), dip: c.kind === 'sale' && !running(c, state.time) && state.time >= c.endAt ? Math.max(0, 1 - (state.time - c.endAt) / (CAMPAIGN.dipDays * DAY)) : 0, answers: answering(c, state.time) })),
     state,
     route,
   );
@@ -120,6 +132,9 @@ export interface CampaignQuote {
   /** Share of travellers who know the airline: now, and more by the end (0–1). */
   known: number;
   learn: number;
+  /** Rivals who may answer (the likeliest first), counted in the result by their chance; and the result if nobody does. */
+  answers: LikelyAnswer[];
+  quietUsd?: number;
 }
 
 export function campaignCost(state: GameState, world: EngineWorld, spec: CampaignSpec): { costUsd: number; boardUsd: number; people: number } {
@@ -181,7 +196,8 @@ function worthOn(state: GameState, world: EngineWorld, airline: Airline, spec: C
   return { pax: sum.pax * k, usd: sum.usd * k, routes: all.length };
 }
 
-export function campaignQuote(state: GameState, world: EngineWorld, airline: Airline, spec: CampaignSpec): CampaignQuote {
+/** `compare` also works out the result if no rival answers. */
+export function campaignQuote(state: GameState, world: EngineWorld, airline: Airline, spec: CampaignSpec, compare = false): CampaignQuote {
   const cost = campaignCost(state, world, spec);
   const tired = isTired(airline, spec);
   const a = attention(spec);
@@ -189,7 +205,13 @@ export function campaignQuote(state: GameState, world: EngineWorld, airline: Air
   const middle = spec.startAt + (spec.weeks * WEEK) / 2;
   const worth = (e: (r: Route) => CampaignEffect | null, at = middle) => worthOn(state, world, airline, spec, e, at, memo);
   // During the campaign; and afterwards, as if everybody who still remembers did so at once for fewer weeks.
-  const during = worth((r) => effectOf([{ c: { ...spec, tired }, heard: a.during, selling: spec.kind === 'sale', dip: 0 }], state, r));
+  const answers = likelyAnswers(state, world, airline, spec, spokenTo(state, airline, spec));
+  // Each answer lasts only part of the campaign, or goes on after it.
+  const days = (x: LikelyAnswer) => (spec.kind === 'sale' ? Math.max(0, spec.weeks * 7 - 2) : 7 * (x.how === 'match' ? ANSWERS.launchWeeks : ANSWERS.adWeeks));
+  const expected = answers.map((x) => ({ ...x, weight: (x.chance * days(x)) / (spec.weeks * 7) }));
+  const whileOn = (list: Answer[]) => worth((r) => effectOf([{ c: { ...spec, tired }, heard: a.during, selling: spec.kind === 'sale', dip: 0, answers: list }], state, r));
+  const during = whileOn(expected);
+  const quiet = compare && expected.length ? whileOn([]) : null;
   const after = worth((r) => effectOf([{ c: { ...spec, tired }, heard: a.during, selling: false, dip: 0 }], state, r), spec.startAt + spec.weeks * WEEK);
   const tail = a.after / a.during;
   // A sale's dip afterwards: about half its length at full strength.
@@ -208,8 +230,13 @@ export function campaignQuote(state: GameState, world: EngineWorld, airline: Air
     tired,
     known,
     learn,
+    answers: answers.filter((x) => x.chance >= ANSWERS.mention),
+    ...(quiet ? { quietUsd: quiet.usd * spec.weeks + after.usd * tail + dip.usd * dipWeeks + later.usd * CAMPAIGN.knownWeeks } : {}),
   };
 }
+
+/** The routes a campaign speaks about that fly now. */
+const spokenTo = (state: GameState, airline: Airline, spec: CampaignSpec): Route[] => campaignRoutes(state, airline, spec.stationId).filter((r) => speaksTo(spec, r) > 0 && !outOfSeason(r, state.time));
 
 const teaches = (kind: CampaignSpec['kind']) => kind === 'brand' || kind === 'sponsor' || kind === 'launch';
 
@@ -317,6 +344,8 @@ export function marketingDailyStep(state: GameState, world: EngineWorld): void {
         c.done = true;
         continue;
       }
+      if (running(c, state.time) && state.time - c.startAt < DAY && !c.answers) c.answers = drawAnswers(state, world, airline, c, spokenTo(state, airline, c));
+      answersDaily(state, world, airline, c);
       if (running(c, state.time)) {
         if (state.time - c.startAt < DAY) postMessage(state, { airlineId: airline.id, kind: 'campaignStarted', level: 'info', params: { kind: c.kind, airport: world.airportById.get(c.stationId)?.iata ?? c.stationId } });
         const top = c.kind === 'sponsor' ? SPONSOR[c.size].attention : REACH[c.size];

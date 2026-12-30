@@ -2,12 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import airportsJson from '../data/generated/airports.json';
 import countriesJson from '../data/generated/countries.json';
+import airlinesJson from '../data/generated/airlines.json';
+import networksJson from '../data/generated/networks.json';
+import detailsJson from '../data/generated/airline-details.json';
+import registersJson from '../data/generated/registers.json';
 import type { CampaignSpec } from '../data/marketing';
 import type { Airport, Country } from '../data/types';
 import { routeForecast } from './bookings';
 import { applyCommand } from './commands';
 import { createGame } from './game';
-import { campaignCost, campaignQuote, earliestStart, marketingDailyStep } from './marketing';
+import { campaignCost, campaignEffect, campaignQuote, earliestStart, marketingDailyStep } from './marketing';
+import { answering, drawAnswers, likelyAnswers, seenAnswers } from './rivalAnswers';
+import { buildRealAirlines } from './realAirlines';
 import type { GameState } from './state';
 import { MINUTES_PER_DAY, weekdayOf } from './time';
 import { buildEngineWorld } from './world';
@@ -104,5 +110,68 @@ describe('marketing campaigns', () => {
     expect(applyCommand(state, world, { type: 'StopCampaign', airlineId: id, payload: { id: c.id } }).ok).toBe(true);
     expect(c.paidUsd / c.costUsd).toBeCloseTo(1, 5);
     expect(applyCommand(state, world, { type: 'StopCampaign', airlineId: id, payload: { id: c.id } })).toMatchObject({ ok: false, error: 'campaignUnknown' });
+  });
+});
+
+describe('rivals answer campaigns', () => {
+  const real = buildRealAirlines(airlinesJson as never, networksJson as never, detailsJson as never, registersJson as never);
+  const full = buildEngineWorld(airportsJson as Airport[], countriesJson as unknown as Record<string, Country>, real);
+  const route = (state: GameState) => state.routes.R1!;
+
+  it('match a sale on their routes, hardly ever an image campaign, and partners never do', () => {
+    const { state, airline, spec } = game();
+    const sale = spec({ kind: 'sale', off: 0.2, weeks: 2 });
+    const list = likelyAnswers(state, full, airline, sale, [route(state)]);
+    const home = list.find((x) => x.airlineId === 'AUA')!;
+    expect(home).toMatchObject({ how: 'match' });
+    expect(home.off).toBeCloseTo(0.15, 5);
+    const brand = likelyAnswers(state, full, airline, spec({ kind: 'brand', routeIds: undefined }), [route(state)]).find((x) => x.airlineId === 'AUA')!;
+    expect(brand.how).toBe('ads');
+    expect(brand.chance).toBeLessThan(home.chance / 3);
+    expect(likelyAnswers(state, full, airline, spec({ kind: 'sponsor', routeIds: undefined, weeks: 52 }), [route(state)])).toEqual([]);
+    airline.partners = ['AUA'];
+    expect(likelyAnswers(state, full, airline, sale, [route(state)]).some((x) => x.airlineId === 'AUA')).toBe(false);
+  });
+
+  it('cost a sale some of its travellers while they last, and are over when the sale is', () => {
+    const { state, airline, spec, book } = game();
+    expect(book(spec({ kind: 'sale', off: 0.3, weeks: 3 })).ok).toBe(true);
+    const c = airline.adverts![0]!;
+    state.time = c.startAt;
+    marketingDailyStep(state, full);
+    const drawn = c.answers!;
+    // The same for the same game: loading again changes nothing.
+    expect(drawAnswers(state, full, airline, c, [route(state)]).map((a) => a.airlineId)).toEqual(drawn.map((a) => a.airlineId));
+    c.answers = [{ airlineId: 'AUA', how: 'match', off: 0.25, shares: { R1: 0.5 }, from: c.startAt + 2 * MINUTES_PER_DAY, until: c.endAt }];
+    const before = campaignEffect(state, route(state))!.leisure;
+    expect(before).toBeGreaterThanOrEqual(1);
+    expect(seenAnswers(c, state.time)).toEqual([]);
+    for (let i = 0; i < 4; i++) {
+      state.time += MINUTES_PER_DAY;
+      marketingDailyStep(state, full);
+    }
+    expect(campaignEffect(state, route(state))!.leisure).toBeLessThan(before);
+    expect(state.messages.filter((m) => m.kind === 'rivalsMatch')).toHaveLength(1);
+    const sold = (s: GameState) => {
+      let n = 0;
+      for (const f of routeForecast(s, full, route(s)).values()) for (const x of Object.values(f.classes)) n += x!.leisure + x!.business;
+      return n;
+    };
+    const quiet = structuredClone(state);
+    quiet.airlines[airline.id]!.adverts![0]!.answers = [];
+    const plain = structuredClone(state);
+    plain.airlines[airline.id]!.adverts = [];
+    expect(sold(state)).toBeLessThan(sold(quiet));
+    expect(sold(quiet)).toBeGreaterThan(sold(plain));
+    // Matched, a sale still sells more than none: cheaper tickets bring people who would have stayed at home.
+    expect(sold(state)).toBeGreaterThan(sold(plain));
+    expect(answering(c, c.endAt)).toEqual([]);
+  });
+
+  it('are counted in the forecast', () => {
+    const { state, airline, spec } = game();
+    const q = campaignQuote(state, full, airline, spec({ kind: 'sale', off: 0.2, weeks: 2 }), true);
+    expect(q.answers[0]!.chance).toBeGreaterThan(0.2);
+    expect(q.quietUsd!).toBeGreaterThan(q.usd);
   });
 });

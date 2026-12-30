@@ -276,7 +276,7 @@ const api = {
   async campaignQuote(airlineId: string, spec: CampaignSpec): Promise<CampaignQuote | null> {
     const provider = await loadWorld();
     const airline = state?.airlines[airlineId];
-    return state && airline ? campaignQuote(state, provider(state), airline, spec) : null;
+    return state && airline ? campaignQuote(state, provider(state), airline, spec, true) : null;
   },
   async loungeEffect(airlineId: string, airportId: string, plan: LoungePlan): Promise<LoungeEffect | null> {
     const provider = await loadWorld();
