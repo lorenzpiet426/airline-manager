@@ -3883,3 +3883,32 @@ are as sure as the route's label says (real data, real passengers or an estimate
 - Checked over 300 sales of one 2014 A320: winning every sale costs 96 % of the usual price including repairs (10 % of them below 89 %,
   10 % above 103 %). Who never goes above the head of fleet's price wins about 3 in 10 sales and pays 92 %.
 - Five simulated years of the world: 30 sales a year, about four open at a time, half of them from airlines that closed.
+
+## Australian start-ups (2026-12-30)
+
+Low-cost start-ups earned 13–21 % over their first 28 months. Real figures (facts read 2026-12-30):
+- **Jetstar Domestic**, year to June 2025 (Qantas Group annual report and investor presentation, 28 August 2025): 15.8 m passengers, 22,150 m
+  seat-km, 89.5 % full, operating profit A$ 462 m at a margin of 16 % (a record). Worked out from these: revenue ≈ 13.0 and costs
+  ≈ 10.9 Australian cents a seat-km.
+- **Rex's jet company** (nine Boeing 737s, administrators' report by EY, 3 November 2025), years to June 2023 / 2024, A$ m: revenue 220.5 /
+  274.2; port costs 39.0 / 55.0, flight costs 71.9 / 87.8, selling 18.9 / 25.7, engineering 35.7 / 52.1, staff 50.2 / 68.7, loss before
+  tax 28.3 / 58.9. Reasons given: too small, too few flights a day, shortage of pilots and engine parts.
+- Bonza never made a profit and lost more than A$ 80 m in its last ten months (administrators, press reports).
+
+The start-ups took 11.9 cents a seat-km at a fuel price near 2025's (fits) but spent A$ 3.5 m an aircraft on maintenance (Rex 5.8 m) and
+1.5 % of revenue on selling (Rex 9 %). Now maintenance × 1.5 and selling + 3 points: about half of the gap, because part of Rex's
+costs were its own problems (an estimate).
+
+**Virgin Australia** flew 94 % full at a low-cost airline's fares, and its overflow filled newcomers' flights. At 1.3 × that level (cost
+factor 1.1 → 1.3): 23.5 m passengers (20.7 m), 84 % full (84.9 %), + 14 % before overheads (≈ + 11 % after). Qantas, Jetstar and
+Air New Zealand change by less than half a point.
+
+| Start-up (world) | Margin over all months, before → after | Last three months |
+|---|---|---|
+| Sydney low-cost (7) | 14.4 → 1.6 % | 6.6 → −10.3 % |
+| Sydney low-cost (11) | 21.1 → 9.1 % | 11.9 → 6.1 % |
+| Melbourne low-cost (7) | 13.3 → 10.0 % | 26.1 → 8.9 % |
+| Brisbane low-cost (7) | 16.2 → 8.6 % | 18.6 → 2.9 % |
+| Melbourne low-cost (11) | not run → 21.1 % | 6.4 % |
+| Sydney network (7), Melbourne network (11) | not run → 2.6 %, 14.1 % | 12.0 %, 13.3 % |
+| Brisbane leisure (11) | not run → 8.1 % | 5.2 % |

@@ -32,6 +32,7 @@ import {
   type Levers,
   type ModelId,
 } from '../data/businessModels';
+import { homeCosts } from '../data/homeCosts';
 import type { Airport } from '../data/types';
 import { book, postMessage } from './core';
 import { nearbyAirports, overheadPerDayUsd } from './economics';
@@ -94,6 +95,10 @@ const ancillaryEurNow = (levers: Levers) =>
   (levers.catering === 'paid' ? ANCILLARY_EUR.catering : 0) +
   (levers.sales === 'direct' ? ANCILLARY_EUR.direct : 0);
 
+/** Cost of selling tickets as a share of revenue: by sales channel, dearer in some home countries (homeCosts.ts). */
+export const salesCost = (world: EngineWorld, airline: Airline | undefined): number =>
+  SALES[setupOf(airline).levers.sales].cost + homeCosts(airline && world.airportById.get(airline.hubId)?.country).selling;
+
 /** The context for the airline's routes, or undefined for the network way with no changes (the model as before). */
 export function modelContext(state: GameState, world: EngineWorld, airline: Airline | undefined): ModelContext | undefined {
   if (!airline?.business) return undefined;
@@ -112,7 +117,7 @@ export function modelContext(state: GameState, world: EngineWorld, airline: Airl
   return {
     ancillaryUsd: { short, long: short * LONG_HAUL_ANCILLARY },
     counted: { leisure: leisureCounted, business: 1 + FEE_DISLIKE_BUSINESS },
-    distribution: SALES[levers.sales].cost,
+    distribution: salesCost(world, airline),
     businessReach: SALES[levers.sales].businessReach,
     connections: SALES[levers.sales].connections,
     cateringCost: levers.catering === 'paid' ? PAID_CATERING_COST : 1,

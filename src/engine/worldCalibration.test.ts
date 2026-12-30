@@ -97,7 +97,7 @@ const BASELINE: [string, number, number, number, string][] = [
   // Oceania
   ['QFA', 24.8, 0.62, 0.155, 'Qantas brand: ≈ 28 m (2026-12-27: real passenger numbers on the busy routes)'],
   ['JST', 21.6, 0.9, 0.167, 'Jetstar (2026-12-27: real passenger numbers on the busy routes)'],
-  ['VOZ', 24.8, 0.94, 0.13, 'Virgin Australia: ≈ 20 m, ≈ +11 % (known gap: too full)'],
+  ['VOZ', 23.5, 0.84, 0.142, 'Virgin Australia: 20.7 m, LF 0.85, ≈ +11 % (2026-12-30: its own fare level)'],
   ['VIR', 4.8, 0.5, -0.053, 'Virgin Atlantic: ≈ 5.6 m (known gap: half empty; 1.2 m before the real numbers of the London routes)'],
   // Latin America
   ['AZU', 28.3, 0.86, 0.104, 'Azul: ≈ 30 m, ≈ $115 a passenger (Brazil fare and fuel fit)'],

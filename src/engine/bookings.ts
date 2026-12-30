@@ -10,8 +10,8 @@ import { climateOf } from './climate';
 import { outOfSeason } from './seasons';
 import { blockFlown, blockSeatsFor, noteBlockLeg } from './charter';
 import { groupExtra } from './group';
-import { FEE_DISLIKE_BUSINESS, SALES, UNNOTICED_LEISURE } from '../data/businessModels';
-import { bagShift, bagValueUsd, modelContext, setupOf } from './businessModel';
+import { FEE_DISLIKE_BUSINESS, UNNOTICED_LEISURE } from '../data/businessModels';
+import { bagShift, bagValueUsd, modelContext, salesCost } from './businessModel';
 import { emptyMix } from './travellerMix';
 import {
   BOOKING_DAYS,
@@ -602,7 +602,7 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     }
     week.revenue += revenue - r.revenue;
     // Block seats are sold directly to the tour operator: no sales costs on them.
-    const share = SALES[setupOf(state.airlines[route.airlineId]).levers.sales].cost;
+    const share = salesCost(world, state.airlines[route.airlineId]);
     week.costs.distribution += share * (revenue - blockRevenue) - r.costs.distribution;
     r.costs.distribution = share * (revenue - blockRevenue);
     if (blockRevenue) week.charter = (week.charter ?? 0) + blockRevenue;

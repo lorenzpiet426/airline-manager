@@ -559,6 +559,9 @@ const AIRLINE_FARE: Readonly<Record<string, number>> = {
   // Cathay Pacific 2024: 56.0 HK cents of passenger revenue per seat-km (≈ 7.2 US cents), 22.8 m passengers, 83 % full;
   // with Hong Kong's travel fitted to its airport (2026-12-23) the model gave 5.3 US cents.
   CPA: 1.2,
+  // Virgin Australia (year to June 2025): 84.9 % full, A$ 281 of revenue a passenger, between Jetstar and Qantas. At a low-cost
+  // airline's level it flew 94 % full and its overflow filled every newcomer's flights (2026-12-30).
+  VOZ: 1.3,
 };
 export function homeFare(airline: { id?: string; model: BusinessModel; country: string | null }): number {
   if (usLowcost(airline)) return US_LOWCOST_FARE;
@@ -2140,7 +2143,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
     climateDetail.saf += cl.saf;
     climateDetail.euTonnes += cl.euTonnes;
     climateDetail.co2 += cl.co2;
-    costs.maintenance += f.type.maintUsdPerBlockHour * (1 + 0.01 * f.ageYears) * (ctx.checksSeparate ? 1 - CHECK_SHARE : 1) * (f.tech?.maint ?? 1) * h * n * lv.prices;
+    costs.maintenance += f.type.maintUsdPerBlockHour * (1 + 0.01 * f.ageYears) * (ctx.checksSeparate ? 1 - CHECK_SHARE : 1) * (f.tech?.maint ?? 1) * (ctx.climate ? homeCosts(from.country).maintenance : 1) * h * n * lv.prices;
     // Landing fee per tonne of MTOW at the arrival airport, passenger fee at the departure airport; take-offs and
     // landings in a night quota period pay double landing fees (night noise charges, Phase 7.2).
     const year = date.getUTCFullYear();

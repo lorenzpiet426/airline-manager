@@ -14,6 +14,7 @@ import busiestJson from '../data/generated/routes-busiest.json';
 import { getAircraftType } from '../data/aircraft';
 import { homeCosts } from '../data/homeCosts';
 import { slow } from '../testing/slow';
+import { salesCost } from './businessModel';
 import { crewCostPerBlockHourUsd } from './crews';
 import { market, overheadPerDayUsd, PILOT_COST_USD, routeWeek, wageFactor } from './economics';
 import { buildRealAirlines } from './realAirlines';
@@ -44,6 +45,14 @@ describe('costs at home', () => {
     const plan = { type, seats: 180, frequency: 14, fareFactor: 0.8, ageYears: 5, rampUp: 1 };
     const week = (climate: boolean) => routeWeek(world, airport('SYD'), airport('ADL'), plan, new Date(Date.UTC(2026, 6, 15)), climate ? { climate: { free: 0, safExtra: 0 } } : {});
     expect(week(true).costs.handling / week(false).costs.handling).toBeCloseTo(1.3, 1);
+    // Maintenance too: after Rex's Boeing 737 company.
+    expect(week(true).costs.maintenance / week(false).costs.maintenance).toBeCloseTo(1.5, 2);
+  });
+
+  it('makes selling tickets dearer in Australia, whatever the sales channel', () => {
+    const at = (iata: string) => ({ hubId: airport(iata).id }) as Airline;
+    expect(salesCost(world, at('SYD')) - salesCost(world, at('VIE'))).toBeCloseTo(0.03, 6);
+    expect(salesCost(world, at('BOS'))).toBe(salesCost(world, at('VIE')));
   });
 });
 

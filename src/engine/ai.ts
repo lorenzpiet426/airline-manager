@@ -360,7 +360,7 @@ const AIRLINE_COSTS: Readonly<Record<string, number>> = {
   SWA: 1.13, // Southwest 2024: operating income $321 m on $27.5 bn (1.2 %) → ≈ +4 % (with US low-cost fares at 72 %)
   CPA: 0.99, // Cathay Pacific 2024: attributable profit HK$9.9 bn on HK$104.4 bn group revenue (9.5 %) → ≈ +11 % (with its fare level, AIRLINE_FARE)
   BKP: 0.84, // Bangkok Airways 2024: profitable (owns Samui airport) → ≈ +3 % (2026-12-27, real passenger numbers on its routes)
-  VOZ: 1.1, // Virgin Australia FY 2024/25: ≈ +11 % → ≈ +13 % (2026-12-27)
+  VOZ: 1.3, // Virgin Australia FY 2024/25: ≈ +11 % → ≈ +14 % (2026-12-30, with its own fare level)
   THA: 0.86, // Thai Airways 2024: EBIT 22.1 % (excl. one-time items) after its 2020–24 rehabilitation (staff halved, leases cut) → ≈ +22 % (freight, not in these sums, stands in for overheads)
   AAY: 1.08, // Allegiant 2024: adjusted airline operating margin 7.7 % → ≈ +11 % (with its extras, AIRLINE_EXTRAS_USD)
   FFT: 1.21, // Frontier 2024: pre-tax ≈ $85 m on $3.78 bn (≈ 2 %) → ≈ +4 %
