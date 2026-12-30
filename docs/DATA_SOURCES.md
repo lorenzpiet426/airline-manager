@@ -3819,3 +3819,19 @@ are estimates.
 
 (Boston's first value, Sydney's first values and Denver were run before Canada's fit.) For comparison: Virgin Australia 11.4 %,
 Breeze about 4 % in its first profitable quarter (late 2024), Porter still losing money.
+
+## Passenger flows (2026-12-30)
+
+No new data. The screen shows the choice the route model makes every day (`routeWeek`, written down in `ctx.trace`), so its numbers
+are as sure as the route's label says (real data, real passengers or an estimate).
+
+- **Seats:** the choice model spreads a full rival's overflow only once, so on some routes more people still want a rival than it has
+  seats (New York–Los Angeles, London Stansted–Dublin: about 30 % of everybody). A rival is therefore shown with at most the passengers
+  its aircraft hold (the same curve as for your own flights); the rest is "Rivals' flights full". That group is partly a limit of the
+  model, so the screen promises only "some of them".
+- **Ideas** (fares 10 % lower, one more flight a day at the best of six times, a quarter more seats, five points more reputation,
+  everybody knowing the airline): each is one run of the route model for this week, before and after rivals answer. Crews and the
+  aircraft are not in the result.
+- **Hub:** who connects where follows from the timetable, the number of people from last week's accounts.
+- Checked on Boston (5 routes), Vienna (5), London–Dubai, Singapore–Kuala Lumpur, New York–Los Angeles, Stansted–Dublin: 76–233
+  passengers per rival flight, all below the aircraft's seats.

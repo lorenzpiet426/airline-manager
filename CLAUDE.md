@@ -784,6 +784,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-29 | **Heads build at airports only what pays**: big buildings after half a year of flying and only while the airline earns money, with three times the price in cash and at least 5 % of the price a year left after write-off and interest (piers 3 %, from 30 aircraft); a cargo centre needs some own freight; **the airport page shows what each thing you built brings a week** | Owner: "Yes, play-test"; a one-aircraft airline bought an $ 18 m cargo hall in its second week; details chosen by Claude |
 | 2026-12-29 | **Start-ups may grow while their head office still makes a loss**: under 10 aircraft, if the flights leave at least 3 % of revenue before the head office (interest on the start capital not counted) and the cash lasts 60 weeks at today's loss; an aircraft counts as busy from 50 % of its hours when the head of network finds nothing that pays for the rest (else 70 %) | Owner: "Yes, look into it" (a Munich start-up stayed at one aircraft for three years); details chosen by Claude after Flyr's plan (8 aircraft in year one, break-even in year two) |
 | 2026-12-30 | **Start-ups in the US, Canada and Australia pay real costs** (pilots, cabin crew, head office; ground staff in Australia) and **Canada's travel fitted to its airports' real totals**; real airlines keep their own fitted costs | Owner: "Yes, check them" (Boston, Toronto and Sydney earned 16–26 % in year three); fares were right, costs too low; details chosen by Claude after BLS wages, Virgin Australia's accounts and Statistics Canada |
+| 2026-12-30 | **Passenger flows** (Network → Passenger flows): for any two airports who the travellers choose (you, each rival, a nearby airport, a flight with a stop, or you but no seat left) and why, when they want to leave, and what would win you more (each idea tried on the route model, also after rivals react); for your hub where passengers come from and fly on to | Owner chose it from the ideas after watching Flightline: Airline Sim (own version, nothing copied); details chosen by Claude |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2143,6 +2144,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-30 — Session 218 (passenger flows) ✅
+- `RouteContext.trace` (`FlowTrace`, `newTrace` in economics.ts): `routeWeek` writes down whom the travellers choose and at which hour (`dayShares(…, hours)`); **it must never change a result** (tested). With a trace, days without own flights count too.
+- `src/engine/flows.ts`: `marketFlow` (choices, reasons, ideas; reads only), `hubFlow` (connections from `playerConnections`, scaled to last week's real number). managers.ts `routeOutlook(…, tweak)` tries another timetable, cabin or brand; `rivalsWait` = before rivals answer.
+- UI `src/ui/screens/FlowsScreen.tsx` (`#/flows?from=&to=`, `?tab=hub&at=`), `src/ui/flows/` (`FlowPicture` = bands in SVG, reusable; hubs with more than 16 destinations show countries), link on the route page. Texts `flows.*`. Test `flows.test.ts`.
+- Not included: crews and the aircraft in the ideas' results (said on the screen). Next ideas from the same talk: marketing campaigns, livelier map, used-aircraft auctions.
 
 ### 2026-12-30 — Session 217 (start-ups overseas that earned too much) ✅
 - `src/data/homeCosts.ts` (`homeCosts(country)`: pilots, cabin, office, ground; 1 elsewhere): crews.ts `crewWages`, `overheadPerDayUsd`, handling in `routeWeek`, own handling. **Only the player's airlines: in `routeWeek` that is told by `ctx.climate`**; ai.ts keeps its fitted costs.

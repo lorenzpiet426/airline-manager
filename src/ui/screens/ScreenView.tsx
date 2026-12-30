@@ -15,6 +15,7 @@ const NewGameScreen = screen(() => import('./NewGameScreen').then((m) => m.NewGa
 const NetworkScreen = screen(() => import('./NetworkScreen').then((m) => m.NetworkScreen));
 const FinanceScreen = screen(() => import('./FinanceScreen').then((m) => m.FinanceScreen));
 const AirlinesScreen = screen(() => import('./AirlinesScreen').then((m) => m.AirlinesScreen));
+const FlowsScreen = screen(() => import('./FlowsScreen').then((m) => m.FlowsScreen));
 const MarketsScreen = screen(() => import('./MarketsScreen').then((m) => m.MarketsScreen));
 const ManagementScreen = screen(() => import('./ManagementScreen').then((m) => m.ManagementScreen));
 const FlightScreen = screen(() => import('./FlightScreen').then((m) => m.FlightScreen));
@@ -54,6 +55,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
     case 'hub':
     case 'rules':
       return <NetworkScreen page={route} />;
+    case 'flows':
+      return <FlowsScreen />;
     case 'markets':
       return <MarketsScreen />;
     case 'fleet':

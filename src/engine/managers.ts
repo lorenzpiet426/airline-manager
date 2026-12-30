@@ -83,7 +83,7 @@ import { book, postMessage } from './core';
 import { crewCostPerBlockHourUsd, crewPayPerDayUsd, crewShortfall, crewSurplus } from './crews';
 import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
-import { aiRouteKey, competitorsOn, homeFare, market, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext } from './economics';
+import { aiRouteKey, competitorsOn, homeFare, market, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext, type RoutePlan } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
 import { bookPnl, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
@@ -663,11 +663,21 @@ export function rivalsDefend(state: GameState, world: EngineWorld, airline: Airl
 }
 
 /** A route's week (USD) at its timetable with fares × `mult` (the prices it would really earn). */
-export function routeOutlook(state: GameState, world: EngineWorld, route: Route, mult = 1, rampUp?: number, at = state.time) {
+export function routeOutlook(
+  state: GameState,
+  world: EngineWorld,
+  route: Route,
+  mult = 1,
+  rampUp?: number,
+  at = state.time,
+  // Passenger flows (2026-12-30): another timetable or cabin, more context, or rivals who haven't answered yet.
+  tweak: { plan?: (p: RoutePlan) => RoutePlan; ctx?: Partial<RouteContext>; rivalsWait?: boolean } = {},
+) {
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
   // The route's potential: all its flights (also those a crew shortage, check or strike cancels today).
-  const plan = from && to ? planFor(state, world, route, at, true) : null;
+  const planned = from && to ? planFor(state, world, route, at, true) : null;
+  const plan = planned && tweak.plan ? tweak.plan(planned) : planned;
   if (!plan || !from || !to) return null;
   const [lo, hi] = fareRange(state, from, to);
   const fareFactor = Math.round(clamp(route.fareFactor * mult, Math.max(0.5, lo), Math.min(1.5, hi)) * 100) / 100;
@@ -687,8 +697,8 @@ export function routeOutlook(state: GameState, world: EngineWorld, route: Route,
     transfer: routeTransfers(world, state, route),
     ...(ground ? { ground } : {}),
     ...groupExtra(state, world, route.airlineId, from.id, to.id),
-    anticipate: rivalsSettle(state, world, state.airlines[route.airlineId]!),
-    anticipateWeekly: rivalsDefend(state, world, state.airlines[route.airlineId]!),
+    ...(tweak.rivalsWait ? {} : { anticipate: rivalsSettle(state, world, state.airlines[route.airlineId]!), anticipateWeekly: rivalsDefend(state, world, state.airlines[route.airlineId]!) }),
+    ...tweak.ctx,
   });
   // Freight in the holds counts too (Phase 11.5).
   addCargo(state, world, state.airlines[route.airlineId]!, route, week, plan.flights ?? [], conditionsOf(state, world, at), at);

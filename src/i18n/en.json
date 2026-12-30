@@ -50,7 +50,8 @@
     "plane": "Aircraft",
     "report": "Quarterly reports",
     "markets": "Markets",
-    "plan": "Business plan"
+    "plan": "Business plan",
+    "flows": "Passenger flows"
   },
   "status": {
     "sim": "SIM",
@@ -5499,6 +5500,11 @@
           "title": "Traffic rights",
           "what": "Which countries let you fly where, and how often.",
           "check": "before flying outside the EU single market."
+        },
+        "flows": {
+          "title": "Passenger flows",
+          "what": "Who flies a route, which airline they choose and why, and where the passengers at your hub come from and fly on to.",
+          "check": "when a route stays half empty, or before you change fares or times."
         }
       }
     },
@@ -6407,6 +6413,12 @@
         "read": "The cyan line is where you are, the magenta line the straight way to the target. Lines with “!” say what holds you back, with a link to it.",
         "good": "On track or ahead. A goal marked “realistic” is what a well-run airline of your size manages.",
         "next": "If a goal falls behind, work through its “!” lines from top to bottom, or change the plan."
+      },
+      "flows": {
+        "what": "Every week people decide which airline to take. This screen shows those decisions, worked out the same way the game fills your planes.",
+        "read": "One route: the bands show how many people choose you, each rival, another airport nearby or a flight with a stop. Orange tags say what a rival does better. Your hub: people arrive on the left and leave on the right; blue bands change planes, green ones start or end there.",
+        "good": "A big blue band for you, no amber band (people who wanted you but found no seat).",
+        "next": "Look at \"What would win you more\", then change the fare or the timetable. For a full route, think about more seats before a lower price."
       }
     }
   },
@@ -7485,7 +7497,9 @@
       "balance": "balance sheet rating equity assets cash payments",
       "loans": "loan bond borrow credit bank interest repay sale leaseback",
       "hedging": "hedge fuel price swap option dollar forward",
-      "climate": "climate CO2 ETS permits SAF tax"
+      "climate": "climate CO2 ETS permits SAF tax",
+      "flows": "passengers travellers choose rivals why share market share customers sankey",
+      "hubFlows": "connecting transfer origin destination hub passengers where from"
     }
   },
   "report": {
@@ -9887,5 +9901,107 @@
       "runway": "New runway",
       "newAirport": "New airport for the city"
     }
+  },
+  "flows": {
+    "open": "Who chooses whom, and why",
+    "tab": {
+      "route": "One route",
+      "hub": "Your hub"
+    },
+    "you": "You",
+    "everybody": "All travellers",
+    "kind": {
+      "noSeat": "Wanted you, no seat left",
+      "nearby": "Other airports nearby",
+      "connecting": "With a stop",
+      "rivalsFull": "Rivals’ flights full"
+    },
+    "kindHint": {
+      "noSeat": "These people chose you, but the flight was full.",
+      "nearby": "Flights between nearby airports: {{pairs}}",
+      "connecting": "They change planes somewhere, usually at another airline’s hub.",
+      "rivalsFull": "They wanted another airline, but its flights were full. With seats at good times and prices you could win some of them."
+    },
+    "viaYou": "Of them, {{n}} change planes at one of your airports.",
+    "through": "{{n}} more passengers on these planes are changing to or from another flight of yours.",
+    "flights_one": "{{n}} flight a week",
+    "flights_other": "{{n}} flights a week",
+    "price": "economy from {{price}}",
+    "rating": "rating {{rating}}",
+    "business": "{{share}} on business",
+    "why": {
+      "cheaper": "Cheaper than you",
+      "moreFlights": "More flights",
+      "betterLiked": "Better liked",
+      "frequentFlyers": "Frequent-flyer programme"
+    },
+    "market": {
+      "title": "Who flies this route?",
+      "intro": "Pick one of your routes, or any two airports, to see whom the travellers choose. All numbers are people a week in each direction.",
+      "yourRoutes": "Your routes",
+      "other": "Another route",
+      "from": "From",
+      "to": "To",
+      "choose": "Choose a destination.",
+      "nobody": "Hardly anybody travels between these two airports.",
+      "headline": "About {{total}} people a week want to fly from {{from}} to {{to}}. {{mine}} fly with you ({{share}}).",
+      "headlineNone": "About {{total}} people a week want to fly from {{from}} to {{to}}. You don’t fly there.",
+      "picture": "Whom the travellers between {{from}} and {{to}} choose",
+      "note": "As expected for this week. Orange tags show where an airline is ahead of you."
+    },
+    "hours": {
+      "title": "When they want to leave",
+      "intro": "The time of day people would like to fly, in both directions. A gap in the blue is a time you don’t serve well.",
+      "introNone": "The time of day people would like to fly, in both directions.",
+      "label": "Travellers by the hour they want to leave",
+      "tip": "{{hour}}: {{all}} % of travellers, {{mine}} % of them choose you",
+      "all": "All travellers",
+      "mine": "Choose you"
+    },
+    "ideas": {
+      "title": "What would win you more",
+      "intro": "Each idea tried on its own, for one week. Best result first.",
+      "cheaper": "Fares 10 % lower",
+      "extraFlight": "One more flight a day, leaving at {{at}}",
+      "moreSeats": "Aircraft with a quarter more seats",
+      "betterLiked": "A better reputation (5 points)",
+      "known": "Everybody knowing your airline",
+      "pax": "{{n}} passengers a week each way",
+      "answered": "{{first}} passengers a week each way at first, {{later}} once rivals react",
+      "note": "Result a week after fuel, airport fees and handling, once rivals have reacted. Crews and the aircraft itself still cost extra, and the ideas can’t be added up."
+    },
+    "hub": {
+      "title": "Passengers through {{hub}}",
+      "intro": "Where the people on your flights come from and where they go. [[transfer|Connecting passengers]] change planes here.",
+      "none": "No flights from here yet.",
+      "headline": "{{total}} passengers a week pass through {{hub}}. {{through}} of them ({{share}} %) change planes.",
+      "headlineLocal": "{{total}} passengers a week start or end their trip in {{hub}}. Nobody changes planes yet.",
+      "picture": "Where passengers arrive in {{hub}} from and where they go",
+      "start": "Start in {{city}}",
+      "end": "Stay in {{city}}",
+      "partners": "Partner airlines",
+      "more_one": "{{count}} more airport",
+      "more_other": "{{count}} more airports",
+      "legendLocal": "starts or ends in {{city}}",
+      "legendThrough": "changes planes",
+      "legendPartners": "to or from partner airlines",
+      "tap": "Tap an airport to follow only its passengers.",
+      "links": "Busiest connections (passengers a week)",
+      "linksOf": "Connections of {{airport}} (passengers a week)",
+      "noteCounted": "Last week’s passengers. Who connects where is worked out from your timetable.",
+      "notePlanned": "Worked out from your timetable. Real figures follow after your first full week.",
+      "moreCountries_one": "{{count}} more country",
+      "moreCountries_other": "{{count}} more countries",
+      "show": "Show",
+      "show_through": "Changing planes",
+      "show_all": "Everybody",
+      "tapCountry": "Tap a country to follow only its passengers."
+    },
+    "short": {
+      "noSeat": "No seat left",
+      "nearby": "Nearby airports",
+      "rivalsFull": "Rivals full"
+    },
+    "full": "Nearly full"
   }
 }

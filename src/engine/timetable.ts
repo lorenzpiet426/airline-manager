@@ -111,14 +111,22 @@ export interface DayOption {
   group: string;
 }
 
+/** One hour of the day: the share of travellers who want to leave then, and how much of it each flight gets. */
+export interface HourShare {
+  hour: number;
+  wish: number;
+  taken: number[];
+}
+
 /** Big frequencies attract more than proportionally ("S-curve"): flights × flights^0.3 in total. */
 const FREQUENCY_BONUS = 0.3;
 
 /**
  * Share of the day's travellers of one segment that each flight wins (in option order). The rest choose a one-stop
- * connection, worth `connectingPerDay` non-stop flights spread over the day (with `connectingPull` appeal).
+ * connection, worth `connectingPerDay` non-stop flights spread over the day (with `connectingPull` appeal). `hours`, when
+ * given, is filled with the hour each traveller would like to leave and who gets them (passenger flows, 2026-12-30).
  */
-export function dayShares(options: readonly DayOption[], segment: Segment, longHaul: boolean, connectingPerDay: number, connectingPull: number): number[] {
+export function dayShares(options: readonly DayOption[], segment: Segment, longHaul: boolean, connectingPerDay: number, connectingPull: number, hours?: HourShare[]): number[] {
   const wish = longHaul ? WISH.long : WISH[segment];
   const groups = new Map<string, number>();
   for (const o of options) groups.set(o.group, (groups.get(o.group) ?? 0) + o.weight);
@@ -139,6 +147,7 @@ export function dayShares(options: readonly DayOption[], segment: Segment, longH
       sum += u[i]!;
     }
     for (let i = 0; i < options.length; i++) shares[i]! += (p * u[i]!) / sum;
+    if (hours) hours.push({ hour: h, wish: p, taken: u.map((x) => (p * x) / sum) });
   }
   return shares;
 }

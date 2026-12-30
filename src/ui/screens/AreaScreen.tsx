@@ -30,6 +30,7 @@ const CARDS: Record<Exclude<AreaId, 'ops'>, Card[]> = {
   network: [
     { key: 'routes', route: 'network', icon: 'network' },
     { key: 'markets', route: 'markets', icon: 'stakes' },
+    { key: 'flows', route: 'flows', icon: 'people' },
     { key: 'fares', route: 'fares', icon: 'finance' },
     { key: 'timetable', route: 'timetable', icon: 'history' },
     { key: 'connections', route: 'hub', query: { tab: 'connections' }, icon: 'network' },

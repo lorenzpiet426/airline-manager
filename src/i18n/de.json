@@ -50,7 +50,8 @@
     "plane": "Flugzeug",
     "report": "Quartalsberichte",
     "markets": "Märkte",
-    "plan": "Unternehmensplan"
+    "plan": "Unternehmensplan",
+    "flows": "Passagierströme"
   },
   "status": {
     "sim": "SIM",
@@ -5499,6 +5500,11 @@
           "title": "Verkehrsrechte",
           "what": "Welche Länder dich wohin und wie oft fliegen lassen.",
           "check": "bevor du außerhalb des EU-Binnenmarkts fliegst."
+        },
+        "flows": {
+          "title": "Passagierströme",
+          "what": "Wer eine Strecke fliegt, welche Airline die Leute wählen und warum, und woher die Passagiere an deinem Drehkreuz kommen und wohin sie weiterfliegen.",
+          "check": "wenn eine Strecke halb leer bleibt oder bevor du Preise oder Zeiten änderst."
         }
       }
     },
@@ -6407,6 +6413,12 @@
         "read": "Die türkise Linie zeigt, wo du stehst, die magenta Linie den geraden Weg zum Ziel. Zeilen mit „!“ sagen, was dich aufhält, mit einem Link dorthin.",
         "good": "Im Plan oder davor. „Realistisch“ heißt: Das schafft eine gut geführte Airline deiner Größe.",
         "next": "Liegt ein Ziel zurück, geh die Zeilen mit „!“ von oben nach unten durch oder ändere den Plan."
+      },
+      "flows": {
+        "what": "Jede Woche entscheiden Menschen, mit welcher Airline sie fliegen. Hier siehst du diese Entscheidungen, genau so berechnet, wie das Spiel deine Flugzeuge füllt.",
+        "read": "Eine Strecke: Die Bänder zeigen, wie viele Leute dich wählen, einen Konkurrenten, einen anderen Flughafen in der Nähe oder einen Flug mit Umsteigen. Orange Hinweise sagen, was ein Konkurrent besser macht. Dein Drehkreuz: Links kommen die Leute an, rechts fliegen sie ab; blaue Bänder steigen um, grüne beginnen oder enden dort.",
+        "good": "Ein breites blaues Band für dich und kein oranges (Leute, die dich wollten, aber keinen Platz fanden).",
+        "next": "Schau auf „Was dir mehr bringen würde“ und ändere dann Preis oder Flugplan. Ist die Strecke voll, denk eher an mehr Sitze als an niedrigere Preise."
       }
     }
   },
@@ -7485,7 +7497,9 @@
       "balance": "Bilanz Bonität Rating Eigenkapital Vermögen Zahlungen",
       "loans": "Kredit Anleihe leihen Bank Zinsen zurückzahlen",
       "hedging": "Absicherung Hedging Treibstoffpreis Dollar Option",
-      "climate": "Klima CO2 ETS Zertifikate SAF Steuer"
+      "climate": "Klima CO2 ETS Zertifikate SAF Steuer",
+      "flows": "passagiere reisende wählen konkurrenz warum marktanteil kunden ströme",
+      "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin"
     }
   },
   "report": {
@@ -9887,5 +9901,107 @@
       "runway": "Neue Piste",
       "newAirport": "Neuer Flughafen für die Stadt"
     }
+  },
+  "flows": {
+    "open": "Wer wählt wen und warum",
+    "tab": {
+      "route": "Eine Strecke",
+      "hub": "Dein Drehkreuz"
+    },
+    "you": "Du",
+    "everybody": "Alle Reisenden",
+    "kind": {
+      "noSeat": "Wollten dich, kein Platz frei",
+      "nearby": "Andere Flughäfen in der Nähe",
+      "connecting": "Mit Umsteigen",
+      "rivalsFull": "Konkurrenz ausgebucht"
+    },
+    "kindHint": {
+      "noSeat": "Diese Leute haben dich gewählt, aber der Flug war voll.",
+      "nearby": "Flüge zwischen Flughäfen in der Nähe: {{pairs}}",
+      "connecting": "Sie steigen unterwegs um, meist am Drehkreuz einer anderen Airline.",
+      "rivalsFull": "Sie wollten eine andere Airline, aber deren Flüge waren voll. Mit Sitzen zu guten Zeiten und Preisen könntest du einige davon gewinnen."
+    },
+    "viaYou": "Davon steigen {{n}} an einem deiner Flughäfen um.",
+    "through": "{{n}} weitere Passagiere in diesen Flugzeugen steigen von oder zu einem anderen deiner Flüge um.",
+    "flights_one": "{{n}} Flug pro Woche",
+    "flights_other": "{{n}} Flüge pro Woche",
+    "price": "Economy ab {{price}}",
+    "rating": "Bewertung {{rating}}",
+    "business": "{{share}} geschäftlich",
+    "why": {
+      "cheaper": "Billiger als du",
+      "moreFlights": "Mehr Flüge",
+      "betterLiked": "Beliebter",
+      "frequentFlyers": "Vielfliegerprogramm"
+    },
+    "market": {
+      "title": "Wer fliegt diese Strecke?",
+      "intro": "Wähle eine deiner Strecken oder zwei beliebige Flughäfen und sieh, für wen sich die Reisenden entscheiden. Alle Zahlen: Menschen pro Woche je Richtung.",
+      "yourRoutes": "Deine Strecken",
+      "other": "Andere Strecke",
+      "from": "Von",
+      "to": "Nach",
+      "choose": "Wähle ein Ziel.",
+      "nobody": "Zwischen diesen beiden Flughäfen reist kaum jemand.",
+      "headline": "Etwa {{total}} Menschen pro Woche wollen von {{from}} nach {{to}} fliegen. {{mine}} fliegen mit dir ({{share}}).",
+      "headlineNone": "Etwa {{total}} Menschen pro Woche wollen von {{from}} nach {{to}} fliegen. Du fliegst dort nicht.",
+      "picture": "Wen die Reisenden zwischen {{from}} und {{to}} wählen",
+      "note": "So wie für diese Woche erwartet. Orange Hinweise zeigen, wo eine Airline besser ist als du."
+    },
+    "hours": {
+      "title": "Wann sie fliegen wollen",
+      "intro": "Die Uhrzeit, zu der die Leute gern fliegen würden, in beide Richtungen. Wo das Blau fehlt, passt dein Flugplan schlecht.",
+      "introNone": "Die Uhrzeit, zu der die Leute gern fliegen würden, in beide Richtungen.",
+      "label": "Reisende nach gewünschter Abflugstunde",
+      "tip": "{{hour}}: {{all}} % der Reisenden, {{mine}} % davon wählen dich",
+      "all": "Alle Reisenden",
+      "mine": "Wählen dich"
+    },
+    "ideas": {
+      "title": "Was dir mehr bringen würde",
+      "intro": "Jede Idee einzeln ausprobiert, für eine Woche. Das beste Ergebnis zuerst.",
+      "cheaper": "10 % niedrigere Preise",
+      "extraFlight": "Ein Flug mehr pro Tag, Abflug um {{at}}",
+      "moreSeats": "Flugzeuge mit einem Viertel mehr Sitzen",
+      "betterLiked": "Ein besserer Ruf (5 Punkte)",
+      "known": "Alle kennen deine Airline",
+      "pax": "{{n}} Passagiere pro Woche je Richtung",
+      "answered": "Zuerst {{first}} Passagiere pro Woche je Richtung, {{later}}, sobald die Konkurrenz reagiert",
+      "note": "Ergebnis pro Woche nach Treibstoff, Flughafengebühren und Abfertigung, sobald die Konkurrenz reagiert hat. Crews und das Flugzeug selbst kosten extra, und die Ideen lassen sich nicht zusammenzählen."
+    },
+    "hub": {
+      "title": "Passagiere über {{hub}}",
+      "intro": "Woher die Leute auf deinen Flügen kommen und wohin sie fliegen. [[transfer|Umsteiger]] wechseln hier das Flugzeug.",
+      "none": "Noch keine Flüge von hier.",
+      "headline": "{{total}} Passagiere pro Woche reisen über {{hub}}. {{through}} davon ({{share}} %) steigen um.",
+      "headlineLocal": "{{total}} Passagiere pro Woche beginnen oder beenden ihre Reise in {{hub}}. Noch steigt niemand um.",
+      "picture": "Woher Passagiere in {{hub}} ankommen und wohin sie fliegen",
+      "start": "Start in {{city}}",
+      "end": "Bleibt in {{city}}",
+      "partners": "Partner-Airlines",
+      "more_one": "{{count}} weiterer Flughafen",
+      "more_other": "{{count}} weitere Flughäfen",
+      "legendLocal": "beginnt oder endet in {{city}}",
+      "legendThrough": "steigt um",
+      "legendPartners": "von oder zu Partner-Airlines",
+      "tap": "Tippe auf einen Flughafen, um nur seinen Passagieren zu folgen.",
+      "links": "Wichtigste Verbindungen (Passagiere pro Woche)",
+      "linksOf": "Verbindungen von {{airport}} (Passagiere pro Woche)",
+      "noteCounted": "Passagiere der letzten Woche. Wer wohin umsteigt, ist aus deinem Flugplan berechnet.",
+      "notePlanned": "Aus deinem Flugplan berechnet. Echte Zahlen folgen nach deiner ersten vollen Woche.",
+      "moreCountries_one": "{{count}} weiteres Land",
+      "moreCountries_other": "{{count}} weitere Länder",
+      "show": "Anzeigen",
+      "show_through": "Nur Umsteiger",
+      "show_all": "Alle",
+      "tapCountry": "Tippe auf ein Land, um nur seinen Passagieren zu folgen."
+    },
+    "short": {
+      "noSeat": "Kein Platz frei",
+      "nearby": "Flughäfen nahebei",
+      "rivalsFull": "Konkurrenz voll"
+    },
+    "full": "Fast voll"
   }
 }

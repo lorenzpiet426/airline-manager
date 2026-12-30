@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'flows' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan';
 
 export interface NavItem {
   route: Route;
@@ -19,6 +19,7 @@ const NAV: Record<Route, NavItem> = {
   timetable: { route: 'timetable', icon: 'history', labelKey: 'nav.timetable' },
   // Travellers and seats to every destination from your stations (2026-12-27).
   markets: { route: 'markets', icon: 'stakes', labelKey: 'nav.markets' },
+  flows: { route: 'flows', icon: 'people', labelKey: 'nav.flows' },
   fares: { route: 'fares', icon: 'finance', labelKey: 'nav.fares' },
   hub: { route: 'hub', icon: 'ops', labelKey: 'nav.hub' },
   rules: { route: 'rules', icon: 'sources', labelKey: 'nav.rules' },
@@ -87,7 +88,7 @@ export interface Area {
 
 export const AREAS: Area[] = [
   { id: 'ops', icon: 'ops', labelKey: 'nav.ops', screens: ['ops', 'flight', 'flights'] },
-  { id: 'network', icon: 'network', labelKey: 'nav.network', screens: ['network', 'markets', 'timetable', 'fares', 'hub', 'rules'] },
+  { id: 'network', icon: 'network', labelKey: 'nav.network', screens: ['network', 'markets', 'flows', 'timetable', 'fares', 'hub', 'rules'] },
   { id: 'fleet', icon: 'fleet', labelKey: 'areas.fleet.name', screens: ['fleet', 'acquire', 'maintenance', 'crews', 'management', 'livery'] },
   { id: 'commercial', icon: 'charter', labelKey: 'areas.commercial.name', screens: ['business', 'product', 'loyalty', 'alliances', 'charter', 'cargo'] },
   { id: 'company', icon: 'finance', labelKey: 'areas.company.name', screens: ['plan', 'finance', 'report', 'shares', 'board', 'group', 'investments'] },

@@ -303,6 +303,9 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
         {seats && (
           <Panel title={t('seatMarket.panel')} code="MKT">
             <SeatMarketBar m={seats} world={world} />
+            <a className="button" href={hrefFor('flows', { from: route.originId, to: route.destinationId })}>
+              {t('flows.open')}
+            </a>
           </Panel>
         )}
 

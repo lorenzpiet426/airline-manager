@@ -73,6 +73,7 @@ import {
   weekdayFactor,
   wrapDay,
   type DayOption,
+  type HourShare,
 } from './timetable';
 import { longestHardRunwayM, type EngineWorld } from './world';
 import { cabinAgePoints } from './reputation';
@@ -601,7 +602,7 @@ const RIVAL_EXTRAS_EUR: Record<BusinessModel, number> = { legacy: 0, regional: 0
 const RIVAL_COUNTED = { leisure: 1 - UNNOTICED_LEISURE, business: 1 + FEE_DISLIKE_BUSINESS } as const;
 /** Network rivals' frequent-flyer programmes: the pull of an established programme (as the player's, loyalty.ts PULL). */
 const RIVAL_LOYALTY = { business: LOYALTY_PULL.business, leisure: LOYALTY_PULL.leisure } as const;
-const rivalExtrasUsd = (model: BusinessModel, longHaul: boolean, fareLevel: number) =>
+export const rivalExtrasUsd = (model: BusinessModel, longHaul: boolean, fareLevel: number) =>
   RIVAL_EXTRAS_EUR[model] * 1.08 * fareLevel * (longHaul ? LONG_HAUL_ANCILLARY : 1);
 
 /**
@@ -1389,7 +1390,7 @@ export interface RouteWeek {
 }
 
 /** "Smooth minimum": passengers carried approach the seats offered without a hard edge (some flights fill, some don't). */
-const carried = (demand: number, seats: number) => (seats <= 0 ? 0 : (demand * seats) / (demand ** 4 + seats ** 4) ** 0.25);
+export const carried = (demand: number, seats: number) => (seats <= 0 ? 0 : (demand * seats) / (demand ** 4 + seats ** 4) ** 0.25);
 
 /** A timed non-stop offer by somebody else, e.g. the player's flights when an AI airline does its sums. */
 export interface TimedSupplierFlight {
@@ -1410,8 +1411,23 @@ export interface Brand {
 /** Another airline's offer described in full (the player's, seen by an AI airline). */
 export type ExtraSupplier = Supplier & { flights?: TimedSupplierFlight[]; cabin?: CabinLayout; classFares?: ClassFares; brand?: Brand };
 
+/** The travellers' choice in one week, as the route model made it (both directions together). */
+export interface FlowTrace {
+  /** People flying a week: with the airline itself ('me'), each rival, `airline@airports` from the cities' other airports. */
+  groups: Map<string, { pax: number; business: number }>;
+  /** Seats a week of each rival on the route itself (both directions). */
+  seats: Map<string, number>;
+  /** People who take a connection with a stop. */
+  connecting: { pax: number; business: number };
+  /** By the hour they would like to leave: all of them, and those who choose the airline's own flights. */
+  hours: { wish: number[]; mine: number[] };
+}
+export const newTrace = (): FlowTrace => ({ groups: new Map(), seats: new Map(), connecting: { pax: 0, business: 0 }, hours: { wish: new Array<number>(24).fill(0), mine: new Array<number>(24).fill(0) } });
+
 /** Who else is on the route, seen from the airline being calculated. */
 export interface RouteContext {
+  /** Filled with who chose which airline (passenger flows, 2026-12-30); changes nothing. */
+  trace?: FlowTrace;
   /** Airport incentives at each end (2026-12-13): share off the airport's charges, marketing money per departing passenger. */
   incentives?: (airportId: string, otherId: string) => { off: number; perPaxUsd: number } | null;
   /** The airline's free allowances and voluntary SAF (Phase 12.2). Default: an established airline, no extra SAF. */
@@ -1795,7 +1811,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
       }
     });
     const mineIdx = timetable.map((f, i) => (f.dir === dir ? i : -1)).filter((i) => i >= 0);
-    if (!mineIdx.length) continue;
+    if (!mineIdx.length && !ctx.trace) continue;
 
     // Travellers living near the same cities' other airports who would use this airport too: they join this route's
     // travellers, counted by how readily they would come here (Phase 8.3 fix for cities with several airports).
@@ -1819,11 +1835,12 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         const flying = o.days === undefined ? 7 : [0, 1, 2, 3, 4, 5, 6].filter((d) => hasDay(o.days!, d) && hasDay(days, d)).length;
         cap.set(o.group, (cap.get(o.group) ?? 0) + (o.seats ?? totalSeats(o.cabin)) * otherWeight[j]! * flying);
       });
+      if (ctx.trace) for (const [g, c] of cap) ctx.trace.seats.set(g, (ctx.trace.seats.get(g) ?? 0) + c);
       for (const [g, want] of rivalWanted) {
         const c = cap.get(g);
         if (c && want > c * SPILL_LOAD) rivalScale.set(g, (c * SPILL_LOAD) / want);
       }
-      if (!rivalScale.size && !mineIdx.length) break;
+      if (!rivalScale.size && !mineIdx.length && !ctx.trace) break;
     }
     for (const segment of ['business', 'leisure'] as const) {
       // The first pass looks at holidaymakers only (the bulk of travellers), counted for everybody.
@@ -1860,10 +1877,11 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
         // Cheaper fares make more people fly at all, flight by flight (each flight's own fare level).
         const stimulation = mineIdx.map((i) => Math.max(0.3, myFactor(firstClass) * (timetable[i]!.fare ?? 1) * seen) ** (segment === 'business' ? -0.6 : -1.6));
         const cache = new Map<string, number[]>();
+        const hourCache = new Map<string, HourShare[]>();
         for (let day = 0; day < 7; day++) {
           if (!hasDay(days, day)) continue;
           const today = mineIdx.map((i, k) => (hasDay(timetable[i]!.days, day) && mine[k] ? k : -1)).filter((k) => k >= 0);
-          if (!today.length) continue;
+          if (!today.length && !(ctx.trace && !estimate)) continue;
           const otherIdx = others.map((o, j) => ((o.days === undefined || hasDay(o.days, day)) && otherWeight[j]! > 0 ? j : -1)).filter((j) => j >= 0);
           const scaleOf = (g: string) => rivalScale.get(g) ?? 1;
           const key = `${today.join(',')}|${otherIdx.length}`;
@@ -1879,7 +1897,7 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
                 return { dep: o.dep, arr: o.arr, pull: theirs[j]! * o.speed * theirBrand[j]!, weight: otherWeight[j]! * scaleOf(o.group), group: o.group };
               }),
             ];
-            shares = dayShares(options, segment, longHaul, M.m.connectingFlights / 7, CONNECTING_PULL);
+            shares = dayShares(options, segment, longHaul, M.m.connectingFlights / 7, CONNECTING_PULL, ctx.trace && !estimate ? hourCache.set(key, []).get(key) : undefined);
             cache.set(key, shares);
           }
           const world5 = (cond ? cond.growth(A, B) * cond.demand(A, B, segment) : 1) * taxFactor[dir]![segment];
@@ -1893,6 +1911,29 @@ export function routeWeek(world: EngineWorld, from: Airport, to: Airport, plan: 
               rivalWanted.set(g, (rivalWanted.get(g) ?? 0) + (travellers / Math.max(0.05, plan.rampUp)) * stim * shares![today.length + n]!);
             });
             continue;
+          }
+          if (ctx.trace) {
+            const isBusiness = segment === 'business';
+            const note = (g: string, pax: number) => {
+              const at = ctx.trace!.groups.get(g) ?? ctx.trace!.groups.set(g, { pax: 0, business: 0 }).get(g)!;
+              at.pax += pax;
+              if (isBusiness) at.business += pax;
+            };
+            let left = 1;
+            today.forEach((k, n) => { note('me', travellers * stimulation[k]! * shares![n]!); left -= shares![n]!; });
+            otherIdx.forEach((j, n) => {
+              const o = others[j]!;
+              // Rivals' cheap fares make more people fly too, as in the first pass.
+              const stim = Math.max(0.3, o.fare('Y') * (o.extras ? 1 + RIVAL_COUNTED[segment] * o.extras : 1)) ** (isBusiness ? -0.6 : -1.6);
+              note(o.group, travellers * stim * shares![today.length + n]!);
+              left -= shares![today.length + n]!;
+            });
+            ctx.trace.connecting.pax += travellers * Math.max(0, left);
+            if (isBusiness) ctx.trace.connecting.business += travellers * Math.max(0, left);
+            for (const h of hourCache.get(key) ?? []) {
+              ctx.trace.hours.wish[h.hour]! += travellers * h.wish;
+              for (let n = 0; n < today.length; n++) ctx.trace.hours.mine[h.hour]! += travellers * h.taken[n]!;
+            }
           }
           today.forEach((k, n) => {
             const pax = travellers * stimulation[k]! * shares[n]!;
