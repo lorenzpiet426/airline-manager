@@ -786,6 +786,7 @@ education", forbid making the data available to others (§3 iii) and require a w
 | 2026-12-30 | **Start-ups in the US, Canada and Australia pay real costs** (pilots, cabin crew, head office; ground staff in Australia) and **Canada's travel fitted to its airports' real totals**; real airlines keep their own fitted costs | Owner: "Yes, check them" (Boston, Toronto and Sydney earned 16–26 % in year three); fares were right, costs too low; details chosen by Claude after BLS wages, Virgin Australia's accounts and Statistics Canada |
 | 2026-12-30 | **Passenger flows** (Network → Passenger flows): for any two airports who the travellers choose (you, each rival, a nearby airport, a flight with a stop, or you but no seat left) and why, when they want to leave, and what would win you more (each idea tried on the route model, also after rivals react); for your hub where passengers come from and fly on to | Owner chose it from the ideas after watching Flightline: Airline Sim (own version, nothing copied); details chosen by Claude |
 | 2026-12-30 | **Livelier map**: day and night, demand from your hub as coloured circles (green = short of seats … red = too many), follow one of your aircraft (its flight, height, speed, day), a clock that replays yesterday's flights; all switches in one Layers menu | Owner: "Livelier map next" (from the Flightline ideas); details chosen by Claude |
+| 2026-12-30 | **Marketing campaigns** (Commercial → Marketing): be better known, launch a route, a fare sale, promote a destination with its tourist board (pays 20–50 %), sponsor a team for 1–3 years; everyday advertising stays in the overheads. An advert moves a few percent of travellers, full flights gain nothing, image campaigns rarely pay for airlines everybody knows; forecast before booking, estimated result every Monday; the head of revenue proposes them, sponsoring is always the CEO's | Owner: "Marketing campaigns next" (from the Flightline ideas); details chosen by Claude after airlines' advertising spending and research on how well advertising works |
 | 2026-10-27 | Demand uses a new "market population" (cities shared between airports) instead of the 100 km catchment | Catchments double-counted London etc.; calibration error fell from ×2.4 to ×1.9 |
 
 ## 8. Progress log
@@ -2145,6 +2146,12 @@ education", forbid making the data available to others (§3 iii) and require a w
   money and hours are right); mid-day swaps only use free aircraft (no exchange of two flying rotations); AI airlines
   have no ops control (their results are calibrated).
 - **Next:** 11.5 cargo (belly + freighters). Mid-December: refresh winter route data (§5b TODO).
+
+### 2026-12-30 — Session 220 (marketing campaigns) ✅
+- `src/data/marketing.ts` (all numbers), `src/engine/marketing.ts` (`Airline.adverts`, **not** `campaigns`, which are aircraft orders; commands `BookCampaign`, `StopCampaign`; `marketingDailyStep` before the day's bookings; P&L line and ledger `marketing`, paid day by day), `src/engine/marketingReview.ts` (head of revenue on the 26th, sponsoring in October). No save version change.
+- `campaignEffect(state, route)` acts on ticket sales only (`routeForecast`, `processDay` in bookings.ts: preference, faster ramp-up, fares off). **Forecasts and managers' sums leave campaigns out on purpose** (they are for a normal week); `routeOutlook(…, { pull })` tries one.
+- UI `src/ui/screens/MarketingScreen.tsx` (`?tab=new&route=<id>&kind=launch`), `src/ui/marketing/Poster.tsx`; the forecast is worked out in the worker (`campaignQuote`).
+- Test `marketing.test.ts`; numbers in DATA_SOURCES "Marketing campaigns". Not included: rivals don't answer campaigns.
 
 ### 2026-12-30 — Session 219 (livelier map) ✅
 - `src/ui/map/`: `night.ts` (sun position, night as seven stacked shapes; also on the start screen and "watch the week"), `DayBar.tsx` (`useDayClock`: weekly games always replay yesterday, others on request), `planeNow.ts` + `PlanePanel.tsx` (`#/map?plane=<id>`; height and speed are typical values, eastbound odd and westbound even thousands of feet), Layers menu in MapScreen. Settings `mapNight`, `mapDemand` (demand and results exclude each other).

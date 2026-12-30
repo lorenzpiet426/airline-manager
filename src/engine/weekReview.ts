@@ -82,7 +82,7 @@ function fuelAt(state: GameState, t: SimTime): number | null {
 }
 
 const FLYING: (keyof PnlLines)[] = ['maintenance', 'airport', 'handling', 'navigation', 'distribution', 'service', 'climate'];
-const COMPANY: (keyof PnlLines)[] = ['crew', 'lease', 'overhead', 'depreciation', 'loyalty', 'interest', 'hedging'];
+const COMPANY: (keyof PnlLines)[] = ['crew', 'lease', 'overhead', 'depreciation', 'loyalty', 'marketing', 'interest', 'hedging'];
 const ONE_OFF: (keyof PnlLines)[] = ['disposals', 'investments', 'manufacturer'];
 const line = (l: PnlLines, k: keyof PnlLines) => (l[k] as number | undefined) ?? 0;
 

@@ -21,6 +21,7 @@ const ManagementScreen = screen(() => import('./ManagementScreen').then((m) => m
 const FlightScreen = screen(() => import('./FlightScreen').then((m) => m.FlightScreen));
 const FlightsScreen = screen(() => import('./FlightScreen').then((m) => m.FlightsScreen));
 const SettingsScreen = screen(() => import('./SettingsScreen').then((m) => m.SettingsScreen));
+const MarketingScreen = screen(() => import('./MarketingScreen').then((m) => m.MarketingScreen));
 const LoyaltyScreen = screen(() => import('./LoyaltyScreen').then((m) => m.LoyaltyScreen));
 const ProductScreen = screen(() => import('./ProductScreen').then((m) => m.ProductScreen));
 const SharesScreen = screen(() => import('./SharesScreen').then((m) => m.SharesScreen));
@@ -82,6 +83,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <FlightsScreen />;
     case 'product':
       return <ProductScreen />;
+    case 'marketing':
+      return <MarketingScreen />;
     case 'loyalty':
       return <LoyaltyScreen />;
     case 'shares':

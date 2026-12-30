@@ -7,7 +7,7 @@ export const COST_GROUPS: Record<CostGroup, (keyof PnlLines)[]> = {
   crew: ['crew'],
   aircraft: ['lease', 'depreciation', 'maintenance', 'disposals', 'manufacturer'],
   airports: ['airport', 'handling', 'navigation', 'climate'],
-  sales: ['distribution', 'service', 'loyalty'],
+  sales: ['distribution', 'service', 'loyalty', 'marketing'],
   disruption: ['disruption'],
   overhead: ['overhead'],
   finance: ['interest', 'hedging', 'investments'],

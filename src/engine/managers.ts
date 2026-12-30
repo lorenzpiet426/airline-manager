@@ -671,7 +671,7 @@ export function routeOutlook(
   rampUp?: number,
   at = state.time,
   // Passenger flows (2026-12-30): another timetable or cabin, more context, or rivals who haven't answered yet.
-  tweak: { plan?: (p: RoutePlan) => RoutePlan; ctx?: Partial<RouteContext>; rivalsWait?: boolean } = {},
+  tweak: { plan?: (p: RoutePlan) => RoutePlan; ctx?: Partial<RouteContext>; rivalsWait?: boolean; /** A marketing campaign's pull (2026-12-30). */ pull?: { business: number; leisure: number } } = {},
 ) {
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
@@ -684,7 +684,8 @@ export function routeOutlook(
   const classFares = Object.fromEntries(Object.entries(route.classFares ?? {}).map(([k, v]) => [k, Math.round(clamp((v ?? 1) * mult, Math.max(0.5, lo), Math.min(1.5, hi)) * 100) / 100])) as ClassFares;
   const rep = state.reputation[route.airlineId];
   const ground = groundContext(state, world, route.airlineId);
-  const loyalty = loyaltyPull(state, state.airlines[route.airlineId]);
+  const own = loyaltyPull(state, state.airlines[route.airlineId]);
+  const loyalty = tweak.pull ? { business: (own?.business ?? 1) * tweak.pull.business, leisure: (own?.leisure ?? 1) * tweak.pull.leisure } : own;
   const model = modelContext(state, world, state.airlines[route.airlineId]);
   const week = routeWeek(world, from, to, { ...plan, fareFactor, classFares, ...(rampUp ? { rampUp } : {}) }, toDate(at), {
     ...(loyalty ? { loyalty } : {}),

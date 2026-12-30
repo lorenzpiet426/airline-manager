@@ -345,6 +345,10 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });
+      case 'campaignStarted':
+        return t('msg.campaignStarted', { airport: p.airport, what: t(`marketing.kind.${p.kind}.name`) });
+      case 'campaignDone':
+        return t(Number(p.result) >= 0 ? 'msg.campaignPaid' : 'msg.campaignLost', { airport: p.airport, what: t(`marketing.kind.${p.kind}.name`), pax: formatNumber(language, Number(p.pax)), amount: formatMoney(language, { amount: Math.abs(Number(p.result)), currency: String(p.currency) }) });
       case 'uniformOrdered':
       case 'loungeRebuild':
       case 'pierStarted':

@@ -3843,3 +3843,28 @@ are as sure as the route's label says (real data, real passengers or an estimate
   Checked against Vienna's sunsets on 21 June (18:58 UTC) and 21 December 2026 (15:03 UTC).
 - Height and speed of a flight are typical values, not measured: cruise by aircraft category and distance, ICAO's odd thousands of feet
   eastbound and even westbound, about 22 minutes of climb and 26 of descent.
+
+## Marketing campaigns (2026-12-30)
+
+- Size of airline advertising: Southwest spent about US$ 266 m in 2023 (Statista, from its filings), about 1 % of its revenue. The game
+  keeps everyday advertising in the overheads; campaigns come on top.
+- How well advertising works: Sethuraman, Tellis and Briesch (2011) find that 1 % more advertising brings about 0.12 % more sales at
+  first and 0.24 % in the long run; a 2025 meta-analysis (Korkames, Stanley and Stremersch) finds much less after correcting for
+  publication bias. So effects here are small: at most about 8–12 % more preference on the routes advertised, for some weeks.
+- Everything else is modelled: cost per person reached (× wages and price level), attention builds up within about nine days and halves
+  every 21 days after the end, tourist boards pay 20–50 %, a second sale within half a year works half as well, 6 % fewer
+  holidaymakers right after a sale.
+- Forecasts at two airlines (US$, January 2027 and October 2029):
+
+| Campaign | Cost | Brings before cost |
+|---|---|---|
+| Austrian, image campaign Vienna, 6 weeks, normal | 891k | 799k |
+| Austrian, launch of a new Palma route, normal | 66k | 127k |
+| Austrian, 20 % off on Palma (92 % full) | 29k | −40k |
+| Boston low-cost, launch of a new Chicago route, normal | 132k | 285k |
+| Boston low-cost, 20 % off on Philadelphia (50 % full) | 44k | 81k |
+| Boston low-cost, 20 % off on its 8 emptiest routes | 147k | −109k |
+| Boston low-cost, image campaign, known by 35 % / by everybody | 445k | 598k / 124k |
+
+- Played out for 17 weeks at the Boston airline, with and without the campaign: launch Chicago 1,017 extra passengers (forecast 1,109),
+  sale Philadelphia 1,338 (1,258), image campaign 1,604 (2,027).

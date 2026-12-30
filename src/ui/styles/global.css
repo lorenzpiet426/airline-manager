@@ -5398,3 +5398,32 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
   .daybar__date { display: none; }
   .mapview__toolbar .airport-search { flex: 1 1 160px; }
 }
+
+/* ---------- Marketing campaigns (2026-12-30) ---------- */
+.builder { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+.builder__side { position: sticky; top: 12px; }
+@media (max-width: 959px) {
+  .builder { grid-template-columns: minmax(0, 1fr); }
+  .builder__side { position: static; }
+}
+.choices--campaign { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.campaign-routes { max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.campaign-routes > p { margin: 10px 12px; }
+.campaign-routes__one { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 12px; cursor: pointer; }
+.campaign-routes__one + .campaign-routes__one { border-top: 1px solid var(--line); }
+.campaign-routes__one > :last-child { margin-left: auto; white-space: nowrap; }
+.campaigns { display: grid; gap: 12px; }
+.campaign { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 14px; align-items: center; }
+.campaign h3 { margin: 0; font-size: 1rem; }
+.campaign p { margin: 4px 0; }
+.campaign__text .button { justify-self: start; }
+@media (max-width: 559px) { .campaign { grid-template-columns: minmax(0, 1fr); } }
+.poster { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; margin: 0; aspect-ratio: 4 / 3; padding: 18px; overflow: hidden; border-radius: var(--radius); color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--poster) 70%, #0b1622) 0%, color-mix(in srgb, var(--poster) 35%, #16283a) 58%, color-mix(in srgb, var(--poster-2) 30%, #6f8ca3) 100%); }
+.poster__slogan { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; text-shadow: 0 1px 6px rgb(0 0 0 / 45%); }
+.poster__line { margin: 6px 0 0; font-size: 0.9rem; text-shadow: 0 1px 4px rgb(0 0 0 / 50%); }
+.poster__badge { float: right; margin-left: 10px; padding: 6px 10px; border-radius: 999px; background: #ffd23f; color: #1a1a1a; font-weight: 700; }
+.poster__plane { width: 100%; }
+.poster__name { font-weight: 600; font-size: 0.85rem; text-align: right; text-shadow: 0 1px 4px rgb(0 0 0 / 50%); }
+.poster--small { aspect-ratio: 16 / 9; padding: 10px; }
+.poster--small .poster__slogan { font-size: 0.95rem; }
+.poster--small .poster__badge { padding: 2px 7px; font-size: 0.75rem; }

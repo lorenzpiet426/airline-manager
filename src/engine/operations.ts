@@ -38,6 +38,7 @@ import { seasonPlanDailyStep } from './seasonPlan';
 import { opsDailyStep } from './delays';
 import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
+import { marketingDailyStep } from './marketing';
 import { debtDailyStep } from './debt';
 import { hedgingDailyStep } from './hedging';
 import { fundamentalValue, sharesDailyStep } from './shares';
@@ -220,6 +221,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   rightsDailyStep(state, world);
   climateDailyStep(state);
   noiseDailyStep(state, world);
+  // Marketing campaigns: who has heard of them, what they cost (2026-12-30).
+  marketingDailyStep(state, world);
   // Flights open for sale and today's bookings (Phase 9.3).
   bookingsDailyStep(state, world);
   if (startOfWeek(state.time) === state.time) {

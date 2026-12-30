@@ -22,7 +22,7 @@ import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 
-const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'overhead', 'interest', 'hedging', 'investments'];
+const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'marketing', 'overhead', 'interest', 'hedging', 'investments'];
 
 const TABS = ['result', 'cash', 'loans', 'hedging', 'climate'] as const;
 

@@ -8,7 +8,7 @@ import { competitorsOn } from '../../engine/economics';
 import { pairsOfRoute, pairTimes } from '../../engine/schedule';
 import { nextPeriod, outOfSeason } from '../../engine/seasons';
 import type { Airline, GameState, Route } from '../../engine/state';
-import { toDate } from '../../engine/time';
+import { MINUTES_PER_DAY, toDate } from '../../engine/time';
 import { routeCharacter } from '../../engine/travellerMix';
 import { weekRoutes } from '../../engine/weekReview';
 import type { EngineWorld } from '../../engine/world';
@@ -305,6 +305,9 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
             <SeatMarketBar m={seats} world={world} />
             <a className="button" href={hrefFor('flows', { from: route.originId, to: route.destinationId })}>
               {t('flows.open')}
+            </a>
+            <a className="button" href={hrefFor('marketing', { tab: 'new', route: route.id, kind: st && st.seats > 0 && game.time - route.openedAt > 56 * MINUTES_PER_DAY ? 'sale' : 'launch' })}>
+              {t('marketing.advertise')}
             </a>
           </Panel>
         )}

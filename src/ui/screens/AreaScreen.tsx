@@ -50,6 +50,7 @@ const CARDS: Record<Exclude<AreaId, 'ops'>, Card[]> = {
   commercial: [
     { key: 'business', route: 'business', icon: 'briefcase' },
     { key: 'product', route: 'product', icon: 'seat' },
+    { key: 'marketing', route: 'marketing', icon: 'megaphone' },
     { key: 'loyalty', route: 'loyalty', icon: 'star' },
     { key: 'alliances', route: 'alliances', icon: 'alliance' },
     { key: 'charter', route: 'charter', icon: 'charter' },

@@ -1,5 +1,5 @@
 // Small line icons drawn for this game (24×24 grid, colour follows the text colour).
-export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy' | 'medal' | 'help' | 'seat' | 'search';
+export type IconName = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'chevron' | 'types' | 'history' | 'people' | 'star' | 'megaphone' | 'shares' | 'board' | 'stakes' | 'alliance' | 'briefcase' | 'group' | 'charter' | 'cargo' | 'trophy' | 'medal' | 'help' | 'seat' | 'search';
 
 const PATHS: Record<IconName, string[]> = {
   // Magnifying glass: the quick search
@@ -56,6 +56,7 @@ const PATHS: Record<IconName, string[]> = {
   // Pie chart: a stake in a company
   stakes: ['M12 3a9 9 0 1 0 9 9h-9z', 'M15 3.5a8 8 0 0 1 5.5 5.5H15z'],
   board: ['M3 20h18', 'M5 20v-5h14v5', 'M12 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6', 'M6 12.5a1.8 1.8 0 1 1 0 .1', 'M18 12.5a1.8 1.8 0 1 1 0 .1'],
+  megaphone: ['M4 10v4h3l9 4.5v-13L7 10z', 'M7 14l1.5 5.5h2.5L9.6 15.3', 'M19 9.5a4 4 0 0 1 0 5'],
   star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
   people: ['M9 11a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4', 'M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6', 'M16 4.8a3 3 0 0 1 0 5.9', 'M17.5 14.3c2.1.6 3.5 2.6 3.5 5.2'],
   chevron: ['M9 6l6 6-6 6'],

@@ -51,7 +51,8 @@
     "report": "Quarterly reports",
     "markets": "Markets",
     "plan": "Business plan",
-    "flows": "Passenger flows"
+    "flows": "Passenger flows",
+    "marketing": "Marketing"
   },
   "status": {
     "sim": "SIM",
@@ -604,7 +605,10 @@
     "workRefused": "{{city}} ({{airport}}) may not build {{project}}: refused after protests and lawsuits.",
     "workCourt": "{{city}} ({{airport}}): neighbours take {{project}} to court. Next decision about {{date}}.",
     "workLate": "{{city}} ({{airport}}): {{project}} opens {{months}} months later, in {{date}}, and costs {{percent}} % more.",
-    "workOpened": "{{city}} ({{airport}}) opens {{project}}: {{slots}} % more take-offs and landings, {{gates}} more gates, charges {{rise}} % higher."
+    "workOpened": "{{city}} ({{airport}}) opens {{project}}: {{slots}} % more take-offs and landings, {{gates}} more gates, charges {{rise}} % higher.",
+    "campaignStarted": "Campaign started around {{airport}}: {{what}}.",
+    "campaignPaid": "Campaign over ({{what}}, {{airport}}): about {{pax}} extra passengers, {{amount}} earned after its cost.",
+    "campaignLost": "Campaign over ({{what}}, {{airport}}): about {{pax}} extra passengers, but it cost {{amount}} more than it brought."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1104,7 +1108,16 @@
     "workNoStation": "Only airlines based there can help pay.",
     "workPaid": "You have already promised money for it.",
     "workShare": "Choose 5, 10 or 20 %.",
-    "facilityFreight": "You carry too little freight here: a hall of 50,000 t needs at least 2,500 t of your own a year, bigger ones more."
+    "facilityFreight": "You carry too little freight here: a hall of 50,000 t needs at least 2,500 t of your own a year, bigger ones more.",
+    "campaignMany": "Six campaigns at once is the most your team can handle.",
+    "campaignWhere": "Campaigns run around your hub or a base.",
+    "campaignRoutes": "Choose the routes first (a launch: up to five, a destination: one).",
+    "campaignWeeks": "That length isn’t possible for this kind of campaign.",
+    "campaignStart": "Making the adverts and booking the space takes two weeks.",
+    "campaignCash": "You don’t have the money for this campaign.",
+    "campaignSale": "Choose between 10 and 30 % off.",
+    "campaignRegulated": "Governments still set the fares on one of these routes: no sales there.",
+    "campaignUnknown": "This campaign has already ended."
   },
   "fleet": {
     "title": "Fleet",
@@ -1349,7 +1362,8 @@
       "hedging": "Hedging (losses minus gains, option premiums)",
       "investments": "Other airlines (dividends, subsidiaries' results, integration; income negative)",
       "tax": "Corporate income tax",
-      "manufacturer": "Manufacturers' compensation for grounded aircraft"
+      "manufacturer": "Manufacturers' compensation for grounded aircraft",
+      "marketing": "Marketing campaigns"
     },
     "result": "Result",
     "margin": "Margin",
@@ -2209,6 +2223,13 @@
         "support": "Support {{project}} at {{airport}}: we need the room. Decision {{date}}.",
         "oppose": "Oppose {{project}} at {{airport}}: charges would go up {{rise}} % and new rivals come. Decision {{date}}.",
         "pay": "Pay {{share}} % of {{project}} at {{airport}} ({{cost}}) and be spared the higher charges. Decision {{date}}."
+      },
+      "campaign": {
+        "brand": "Make the airline better known around {{airport}}: {{count}} weeks of adverts ({{size}}), {{cost}}",
+        "launch": "Tell people about the new routes to {{routes}}: {{count}} weeks of adverts ({{size}}), {{cost}}",
+        "sale": "A fare sale on half-empty routes ({{routes}}): {{off}} off for {{count}} weeks, adverts for {{cost}}",
+        "place": "Promote {{routes}} together with its tourist board: {{count}} weeks, our share {{cost}}",
+        "sponsor": "Sponsoring at {{airport}} ({{theme}}, {{size}}): {{count}} years, {{cost}} in all"
       }
     },
     "effectiveAt": "Takes effect on {{date}}.",
@@ -2341,7 +2362,10 @@
       "flownOn": "Routes flying it",
       "cateringYearUsd": "Meals a year",
       "pricePct": "Price against local caterers (%)",
-      "clothesUsd": "Clothes, on the first day"
+      "clothesUsd": "Clothes, on the first day",
+      "campaignUsd": "Cost of the campaign",
+      "morePax": "Extra passengers in all",
+      "moreUsd": "Extra result before its cost"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -5582,6 +5606,11 @@
           "title": "Cargo",
           "what": "Freight in your passenger aircraft, freighters and cargo contracts.",
           "check": "now and then: freight adds a few percent of revenue."
+        },
+        "marketing": {
+          "title": "Marketing",
+          "what": "Campaigns for new routes, fare sales, sponsoring, and what they brought.",
+          "check": "when you open a route, and before a weak season."
         }
       }
     },
@@ -6424,6 +6453,12 @@
         "read": "One route: the bands show how many people choose you, each rival, another airport nearby or a flight with a stop. Orange tags say what a rival does better. Your hub: people arrive on the left and leave on the right; blue bands change planes, green ones start or end there.",
         "good": "A big blue band for you, no amber band (people who wanted you but found no seat).",
         "next": "Look at \"What would win you more\", then change the fare or the timetable. For a full route, think about more seats before a lower price."
+      },
+      "marketing": {
+        "what": "Campaigns on top of your everyday advertising: launch a route, sell empty seats, promote a holiday destination, sponsor a team.",
+        "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end.",
+        "good": "Real airlines spend around 1 % of their revenue on advertising in all. A launch for a new route or a sale on half-empty flights can pay; adverts for full flights never do.",
+        "next": "Launch campaigns for new routes, a short sale in the weak season. Your head of revenue suggests one a month when it should pay."
       }
     }
   },
@@ -7504,7 +7539,8 @@
       "hedging": "hedge fuel price swap option dollar forward",
       "climate": "climate CO2 ETS permits SAF tax",
       "flows": "passengers travellers choose rivals why share market share customers sankey",
-      "hubFlows": "connecting transfer origin destination hub passengers where from"
+      "hubFlows": "connecting transfer origin destination hub passengers where from",
+      "marketing": "advertising campaign advert poster sale discount sponsor tourism board brand known slogan"
     }
   },
   "report": {
@@ -8442,7 +8478,8 @@
       "care": "Cabin crew per class: a product or two, whether more or fewer would pay",
       "training": "Service training for the crews",
       "uniform": "The uniform: once it is nine years old",
-      "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects"
+      "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects",
+      "campaigns": "Marketing campaigns: new routes, weak flights, being known"
     }
   },
   "agenda": {
@@ -10040,5 +10077,137 @@
     "note": "Times are UTC (Z). Height and speed are typical for such a flight.",
     "openFlight": "Open flight",
     "watch": "Follow on the map"
+  },
+  "marketing": {
+    "title": "Marketing",
+    "intro": "Everyday advertising is part of your head office. Campaigns come on top: for a new route, a weak season, or to be better known. An advert moves a few percent of travellers, not half the market, and it only helps where you still have empty seats.",
+    "tab": {
+      "now": "Campaigns",
+      "new": "New campaign"
+    },
+    "lastWeek": "Spent on campaigns last week",
+    "ofRevenue": "{{share}} % of revenue",
+    "none": "No campaign is planned or running.",
+    "newOne": "Plan a campaign",
+    "past": "Finished campaigns",
+    "resultNote": "What a campaign brought is an estimate: each Monday your routes are worked out with and without it. Real airlines measure it the same way, and never exactly.",
+    "state": {
+      "planned": "Planned",
+      "running": "Running",
+      "echo": "Still remembered",
+      "stopped": "Stopped",
+      "done": "Finished"
+    },
+    "progress": "How far the campaign is",
+    "paid": "Paid {{paid}} of {{all}}",
+    "remember": "{{share}} % remember it",
+    "brought": "so far {{pax}} passengers, {{usd}}",
+    "net": "After its cost: {{usd}}",
+    "stop": "Stop campaign",
+    "stopAsk": "Stopping costs {{cost}} for what is already booked.",
+    "goal": "What do you want?",
+    "kind": {
+      "brand": {
+        "name": "Get better known",
+        "what": "Adverts around one of your airports, for the airline as a whole. Best while few people know you."
+      },
+      "launch": {
+        "name": "Launch a route",
+        "what": "Tell people at both ends about a new route, so it fills in weeks instead of months."
+      },
+      "sale": {
+        "name": "Fare sale",
+        "what": "Fares off for one to three weeks. Fills empty seats; on full flights it only gives money away."
+      },
+      "place": {
+        "name": "Promote a destination",
+        "what": "Together with its tourist board, which pays 20 to 50 %. For holiday routes."
+      },
+      "sponsor": {
+        "name": "Sponsor a team or event",
+        "what": "A contract for one to three years. Slow and expensive, but many people get to know you."
+      }
+    },
+    "around": "Around which airport?",
+    "whichRoutes": "Which routes?",
+    "whichPlace": "Which destination?",
+    "allRoutes": "All routes",
+    "noRoutes": "None",
+    "noRoute": "You have no routes from here yet.",
+    "fresh": "new",
+    "load": "{{share}} % full",
+    "offLabel": "How much off?",
+    "themeLabel": "Whom do you sponsor?",
+    "theme": {
+      "football": "Football club",
+      "ski": "Ski races",
+      "music": "Opera and concerts",
+      "run": "City marathon"
+    },
+    "whom": "Whom should it reach?",
+    "audience": {
+      "all": "Everybody",
+      "business": "Business travellers",
+      "leisure": "Holidaymakers"
+    },
+    "sizeLabel": "How big?",
+    "size": {
+      "small": "Small",
+      "normal": "Normal",
+      "big": "Big"
+    },
+    "media": "Where people see it: {{list}}",
+    "medium": {
+      "print": "newspapers",
+      "radio": "radio",
+      "tv": "television",
+      "posters": "posters",
+      "online": "online ads",
+      "social": "social media",
+      "video": "TV and streaming"
+    },
+    "length": "How long?",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "start": "First day",
+    "sloganLabel": "Words on the poster",
+    "sloganHint": "Leave empty and we write them",
+    "preview": "Your campaign",
+    "poster": "Poster of the campaign",
+    "from": "from {{price}}",
+    "places_one": "{{count}} destination",
+    "places_other": "{{count}} destinations",
+    "board": "Visit {{city}}",
+    "cost": "Your cost",
+    "boardPays": "The tourist board pays",
+    "reached": "People who will notice it",
+    "morePax": "Extra passengers",
+    "known": "Travellers who know you",
+    "moreMoney": "Extra result from them",
+    "after": "After the cost",
+    "working": "Working out what it brings…",
+    "verdict": {
+      "good": "Should pay for itself.",
+      "even": "Roughly breaks even, so luck decides.",
+      "long": "Costs more than it brings within half a year. Only for airlines that plan far ahead.",
+      "bad": "Will probably cost more than it brings. Try fewer people, other routes, or keep the money.",
+      "tired": "The last sale on these routes was less than half a year ago: people have got used to waiting for the next one, so it works half as well."
+    },
+    "forecastNote": "A forecast from your routes as they are now. Real campaigns often miss it by half, in both directions.",
+    "book": "Book it, start on {{date}}",
+    "slogan": {
+      "brand": "Closer than you think",
+      "launch": "Hello, {{city}}!",
+      "sale": "Get away for less",
+      "place": "{{city}} is waiting",
+      "sponsor_football": "Proud partner of the team",
+      "sponsor_ski": "First down the mountain",
+      "sponsor_music": "Front row, every night",
+      "sponsor_run": "Every kilometre counts"
+    },
+    "quote": "“{{text}}”",
+    "advertise": "Advertise this route"
   }
 }

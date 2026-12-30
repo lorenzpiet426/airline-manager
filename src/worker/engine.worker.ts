@@ -12,6 +12,8 @@ import { ensureMgmt } from '../engine/managers';
 import { startupPlans } from '../engine/fleetPlanning';
 import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, programmeEffect, type LookEffect, type LoungeEffect } from '../engine/productEffects';
 import type { PierPlan } from '../engine/gates';
+import type { CampaignSpec } from '../data/marketing';
+import { campaignQuote, type CampaignQuote } from '../engine/marketing';
 import type { FacilityPlan } from '../engine/facilities';
 import { facilityEffect, ownedWorth, pierValueWeek, type FacilityEffect, type PierValue } from '../engine/hubMgmt';
 import type { ProgrammeDraft } from '../engine/cabinProgramme';
@@ -269,6 +271,12 @@ const api = {
   async crewEffect(airlineId: string, p: Parameters<typeof crewEffect>[3]): Promise<number> {
     const provider = await loadWorld();
     return state ? crewEffect(state, provider(state), airlineId, p) : 0;
+  },
+  /** What a marketing campaign costs and may bring (2026-12-30). */
+  async campaignQuote(airlineId: string, spec: CampaignSpec): Promise<CampaignQuote | null> {
+    const provider = await loadWorld();
+    const airline = state?.airlines[airlineId];
+    return state && airline ? campaignQuote(state, provider(state), airline, spec) : null;
   },
   async loungeEffect(airlineId: string, airportId: string, plan: LoungePlan): Promise<LoungeEffect | null> {
     const provider = await loadWorld();

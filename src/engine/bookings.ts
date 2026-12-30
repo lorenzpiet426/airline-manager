@@ -50,6 +50,8 @@ import type { Airline, BookingRecord, CabinClass, FlightPair, GameState, Route }
 import { MINUTES_PER_DAY, startOfDay, startOfWeek, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
 import { routeTransfers } from './transfers';
 import { conditionsOf } from './worldEvents';
+import { campaignEffect, withCampaign } from './marketing';
+import type { ClassFares } from './cabins';
 import { loyaltyPull } from './loyalty';
 import type { EngineWorld } from './world';
 
@@ -108,7 +110,9 @@ const forecastCache = new WeakMap<GameState, Map<string, { sig: string; data: Ma
 /** The market model's travellers per flight of a route this week (cached until the week, fares or timetable change). */
 export function routeForecast(state: GameState, world: EngineWorld, route: Route): Map<string, FlightDemand> {
   const pairs = pairsOfRoute(state, route.id);
-  const sig = `${startOfWeek(state.time)}|${route.fareFactor}|${JSON.stringify(route.classFares)}|${pairs.map((p) => `${p.id}/${p.dep}/${p.days}/${p.aircraftId}/${p.groundMin}/${p.fares ?? ''}`).join(',')}`;
+  // Marketing campaigns people remember now (2026-12-30), and fares off during a sale.
+  const ad = campaignEffect(state, route);
+  const sig = `${startOfWeek(state.time)}|${route.fareFactor}|${JSON.stringify(route.classFares)}|${pairs.map((p) => `${p.id}/${p.dep}/${p.days}/${p.aircraftId}/${p.groundMin}/${p.fares ?? ''}`).join(',')}${ad ? `|${ad.business.toFixed(2)}/${ad.leisure.toFixed(2)}/${ad.off}` : ''}`;
   let cache = forecastCache.get(state);
   if (!cache) forecastCache.set(state, (cache = new Map()));
   const hit = cache.get(route.id);
@@ -120,9 +124,9 @@ export function routeForecast(state: GameState, world: EngineWorld, route: Route
   if (plan && from && to) {
     const rep = state.reputation[route.airlineId];
     const ground = groundContext(state, world, route.airlineId);
-    const loyalty = loyaltyPull(state, state.airlines[route.airlineId]);
+    const loyalty = withCampaign(loyaltyPull(state, state.airlines[route.airlineId]), ad);
     const model = modelContext(state, world, state.airlines[route.airlineId]);
-    const week = routeWeek(world, from, to, { ...plan, rampUp: 1 }, toDate(state.time), {
+    const week = routeWeek(world, from, to, { ...plan, ...(ad?.off ? { fareFactor: plan.fareFactor * (1 - ad.off), classFares: Object.fromEntries(Object.entries(plan.classFares ?? {}).map(([c, v]) => [c, (v ?? 1) * (1 - ad.off)])) as ClassFares } : {}), rampUp: 1 }, toDate(state.time), {
       ...(loyalty ? { loyalty } : {}),
       ...(model ? { model } : {}),
       ...climateOf(state, state.airlines[route.airlineId], world),
@@ -171,7 +175,7 @@ function capacity(state: GameState, aircraftId: string, demand: FlightDemand, aw
 }
 
 /** Travellers of one segment arriving for a class today buy the cheapest open bucket they accept (seats permitting). */
-function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number, bagRel = 0): void {
+function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number, bagRel = 0, pays = 1): void {
   if (arrivals <= 0) return;
   const cap = rec.cap[CLASS_INDEX[cls]] ?? 0;
   if (cap <= 0) return;
@@ -203,14 +207,14 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
       const take = Math.min(want, room);
       if (take > 0) {
         sold[b.id] = (sold[b.id] ?? 0) + take;
-        rec.value[cls] = (rec.value[cls] ?? 0) + take * b.factor;
+        rec.value[cls] = (rec.value[cls] ?? 0) + take * b.factor * pays;
         total += take;
         if (segment === 'transfer') {
           rec.transfer[cls] = (rec.transfer[cls] ?? 0) + take;
-          if (rec.mix) (rec.transferValue ??= {})[cls] = (rec.transferValue[cls] ?? 0) + take * b.factor;
+          if (rec.mix) (rec.transferValue ??= {})[cls] = (rec.transferValue[cls] ?? 0) + take * b.factor * pays;
         } else if (segment === 'business' && rec.mix) {
           (rec.business ??= {})[cls] = (rec.business[cls] ?? 0) + take;
-          (rec.businessValue ??= {})[cls] = (rec.businessValue[cls] ?? 0) + take * b.factor;
+          (rec.businessValue ??= {})[cls] = (rec.businessValue[cls] ?? 0) + take * b.factor * pays;
         }
       }
       // Those who found no seat at this price: the ones who would also pay the next bucket's price try that.
@@ -347,14 +351,17 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
   const to = world.airportById.get(route.destinationId);
   // The market model's numbers are for this week: the flight's own season and the route's ramp-up scale them.
   const season = from && to ? demandSeason(world, from, to, 0.25, toDate(rec.dep)) / Math.max(0.05, demandSeason(world, from, to, 0.25, toDate(today))) : 1;
-  const ramp = rampUp(route.openedAt, rec.dep);
+  const base = rampUp(route.openedAt, rec.dep);
+  // A campaign makes a new route fill sooner; during a sale the tickets cost less (2026-12-30).
+  const ad = campaignEffect(state, route);
+  const ramp = base + (1 - base) * (ad?.ramp ?? 0);
   for (const [cls, d] of Object.entries(demand.classes) as [CabinClass, NonNullable<FlightDemand['classes'][CabinClass]>][]) {
     for (const segment of ['transfer', 'leisure', 'business'] as const) {
       const share = (before === Infinity ? 1 : bookedWithin(segment, long, before)) - bookedWithin(segment, long, daysLeft);
       // The model's travellers are those who buy at the class's fare; all who consider the flight are more.
       const atFare = segment === 'business' ? d.business : segment === 'transfer' ? d.transfer : d.leisure;
       const potential = atFare / Math.max(0.05, willingToPay(segment, 1));
-      sell(rec, route, airline, cls, segment, potential * share * season * ramp * busy[segment], daysLeft, bagRelOf(state, airline, long, d.fareUsd));
+      sell(rec, route, airline, cls, segment, potential * share * season * ramp * busy[segment], daysLeft, bagRelOf(state, airline, long, d.fareUsd), 1 - (ad?.off ?? 0));
     }
   }
   const total = totalSold(rec);

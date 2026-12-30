@@ -8,6 +8,7 @@
 //  - alliances and codeshares (head of network, quarterly): applying to an alliance the airline qualifies for, and
 //    codeshares with airlines that would agree.
 // Each idea is valued on a copy of the game in the same route model the airline's results come from.
+import { campaignReview } from './marketingReview';
 import { clonePlain } from './clone';
 import { MEMBER_SHARE, MEMBER_SPEND, POINT_VALUE_EUR, BREAKAGE, ADMIN_EUR_MEMBER_YEAR, PARTNER_SALES_EUR_MEMBER_YEAR, TRIPS_PER_MEMBER } from '../data/loyalty';
 import { REAL_ALLIANCES } from '../data/allianceRules';
@@ -678,6 +679,7 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
     if (month === 0 || month === 6) facilityReview(state, world, airline, heads.network!);
   });
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
+  if (day === 26 && heads.revenue) job('campaigns', () => campaignReview(state, world, airline, heads.revenue!));
   if (day === 13 && month % 3 === 0 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
   if (day === 7 && month % 3 === 0 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));
   if (day === 21 && month % 3 === 0 && heads.product) job('lounges', () => loungeReview(state, world, airline, heads.product!));

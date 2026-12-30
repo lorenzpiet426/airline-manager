@@ -187,6 +187,7 @@ function usePlainProposalText() {
     if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });
     if (p.kind === 'crewTraining') return t('mgmt.proposal.crewTraining', { from: t(`crewsvc.training.${q.from}`), to: t(`crewsvc.training.${q.to}`) });
+    if (p.kind === 'campaign' || p.kind === 'sponsoring') return t(`mgmt.proposal.campaign.${q.what}`, { ...q, cost: fmt(Number(q.cost)), theme: q.theme ? t(`marketing.theme.${q.theme}`) : '', size: t(`marketing.size.${q.size}`), count: Number(q.weeks) / (q.what === 'sponsor' ? 52 : 1), off: `${Math.round(Number(q.off ?? 0) * 100)} %` });
     if (p.kind === 'newUniform') return t('mgmt.proposal.newUniform', { people: Number(q.people), tier: t(`crewsvc.tier.${q.tier}`) });
     if (p.kind === 'airportGrowth') return t('mgmt.proposal.airportGrowth', { ...q, count: Number(q.years) });
     if (p.kind === 'applyAlliance') return t('mgmt.proposal.applyAlliance', { ...q, sponsorText: q.sponsor ? t('mgmt.proposal.sponsorText', { sponsor: q.sponsor }) : '' });
@@ -285,7 +286,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     return weeks < 104 ? t('mgmt.memo.paybackMonths', { count: Math.max(1, Math.round(weeks / 4.33)) }) : t('mgmt.memo.paybackYears', { years: formatNumber(language, weeks / 52, 1) });
   };
   const fact = (key: string, v: string | number) => {
-    if (key === 'revenueUsd' || key === 'routesUsd' || key === 'brandUsd') return signed(Number(v));
+    if (key === 'revenueUsd' || key === 'routesUsd' || key === 'moreUsd' || key === 'brandUsd') return signed(Number(v));
     if (key.endsWith('Usd')) return fmt(Number(v));
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
     if (key === 'how') return t(`mgmt.how.${v}`);

@@ -246,6 +246,8 @@ export interface Airline {
   strategy?: { now?: BusinessPlan; past: BusinessPlan[] };
   /** Makers competing for an aircraft order, earlier campaigns, and what makers remember (2026-12-27, engine/deals.ts). */
   campaign?: OrderCampaign;
+  /** Marketing campaigns: planned, running and finished (2026-12-30, engine/marketing.ts). */
+  adverts?: import('../data/marketing').Campaign[];
   campaigns?: PastCampaign[];
   makers?: Record<string, { value: number; at: SimTime }>;
   /** Fare buckets per cabin class (Phase 9.3; absent until first used: the default buckets). */
@@ -1728,6 +1730,8 @@ export interface PnlLines {
   disruption: number;
   /** Frequent-flyer programme: running costs, status perks, group fees, minus partner income (Phase 9.4). */
   loyalty?: number;
+  /** Marketing campaigns on top of everyday advertising (2026-12-30). */
+  marketing?: number;
   /** Interest paid on loans and bonds minus interest earned on cash (Phase 10.1). */
   interest?: number;
   /** Losses minus gains on fuel and currency hedges, including option premiums (Phase 10.2). */
@@ -2157,6 +2161,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
+    | 'campaignStarted' | 'campaignDone'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2203,6 +2208,7 @@ export type LedgerKind =
   | 'management'
   // Frequent-flyer programme (Phase 9.4).
   | 'loyalty'
+  | 'marketing'
   // Loans and bonds: money borrowed, interest, repayments; sale-and-leaseback (Phase 10.1).
   | 'loan'
   | 'interest'
@@ -2334,7 +2340,7 @@ export const emptyPnl = (): PnlLines => ({
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +
-  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0) + (l.manufacturer ?? 0);
+  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.marketing ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0) + (l.manufacturer ?? 0);
 
 // ─── Charter (Phase 11.4) ──────────────────────────────────────────────────────
 

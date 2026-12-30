@@ -51,7 +51,8 @@
     "report": "Quartalsberichte",
     "markets": "Märkte",
     "plan": "Unternehmensplan",
-    "flows": "Passagierströme"
+    "flows": "Passagierströme",
+    "marketing": "Marketing"
   },
   "status": {
     "sim": "SIM",
@@ -604,7 +605,10 @@
     "workRefused": "{{city}} ({{airport}}) darf {{project}} nicht bauen: nach Protesten und Klagen abgelehnt.",
     "workCourt": "{{city}} ({{airport}}): Anwohner klagen gegen {{project}}. Nächste Entscheidung etwa {{date}}.",
     "workLate": "{{city}} ({{airport}}): {{project}} – Eröffnung {{months}} Monate später, {{date}}, und {{percent}} % teurer.",
-    "workOpened": "{{city}} ({{airport}}) eröffnet {{project}}: {{slots}} % mehr Starts und Landungen, {{gates}} Gates mehr, Gebühren {{rise}} % höher."
+    "workOpened": "{{city}} ({{airport}}) eröffnet {{project}}: {{slots}} % mehr Starts und Landungen, {{gates}} Gates mehr, Gebühren {{rise}} % höher.",
+    "campaignStarted": "Kampagne rund um {{airport}} gestartet: {{what}}.",
+    "campaignPaid": "Kampagne beendet ({{what}}, {{airport}}): etwa {{pax}} zusätzliche Fluggäste, nach Abzug der Kosten {{amount}} verdient.",
+    "campaignLost": "Kampagne beendet ({{what}}, {{airport}}): etwa {{pax}} zusätzliche Fluggäste, aber sie hat {{amount}} mehr gekostet als gebracht."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1104,7 +1108,16 @@
     "workNoStation": "Nur Airlines mit einer Basis dort können mitzahlen.",
     "workPaid": "Du hast dafür schon Geld zugesagt.",
     "workShare": "Wähle 5, 10 oder 20 %.",
-    "facilityFreight": "Du hast hier zu wenig Fracht: Eine Halle für 50.000 t braucht mindestens 2.500 t eigene im Jahr, größere mehr."
+    "facilityFreight": "Du hast hier zu wenig Fracht: Eine Halle für 50.000 t braucht mindestens 2.500 t eigene im Jahr, größere mehr.",
+    "campaignMany": "Mehr als sechs Kampagnen gleichzeitig schafft dein Team nicht.",
+    "campaignWhere": "Kampagnen laufen rund um dein Drehkreuz oder eine Basis.",
+    "campaignRoutes": "Wähle zuerst die Strecken (neue Strecken: bis zu fünf, Reiseziel: eines).",
+    "campaignWeeks": "Diese Dauer geht bei dieser Art von Kampagne nicht.",
+    "campaignStart": "Werbung zu machen und Plätze zu buchen dauert zwei Wochen.",
+    "campaignCash": "Für diese Kampagne reicht dein Geld nicht.",
+    "campaignSale": "Wähle zwischen 10 und 30 % Rabatt.",
+    "campaignRegulated": "Auf einer dieser Strecken legen noch die Staaten die Preise fest: dort gibt es keine Rabattaktionen.",
+    "campaignUnknown": "Diese Kampagne ist schon zu Ende."
   },
   "fleet": {
     "title": "Flotte",
@@ -1349,7 +1362,8 @@
       "hedging": "Absicherung (Verluste minus Gewinne, Optionsprämien)",
       "investments": "Andere Airlines (Dividenden, Ergebnisse der Töchter, Integration; Erträge negativ)",
       "tax": "Körperschaftsteuer",
-      "manufacturer": "Entschädigung der Hersteller für gegroundete Flugzeuge"
+      "manufacturer": "Entschädigung der Hersteller für gegroundete Flugzeuge",
+      "marketing": "Werbekampagnen"
     },
     "result": "Ergebnis",
     "margin": "Marge",
@@ -2209,6 +2223,13 @@
         "support": "{{airport}} plant {{project}}: Wir sollten das unterstützen, wir brauchen den Platz. Entscheidung {{date}}.",
         "oppose": "{{airport}} plant {{project}}: Wir sollten dagegen sein, die Gebühren würden {{rise}} % steigen und neue Konkurrenten kommen. Entscheidung {{date}}.",
         "pay": "{{airport}} plant {{project}}: Wir sollten {{share}} % zahlen ({{cost}}) und uns die höheren Gebühren sparen. Entscheidung {{date}}."
+      },
+      "campaign": {
+        "brand": "Die Airline rund um {{airport}} bekannter machen: {{count}} Wochen Werbung ({{size}}), {{cost}}",
+        "launch": "Die neuen Strecken nach {{routes}} bekannt machen: {{count}} Wochen Werbung ({{size}}), {{cost}}",
+        "sale": "Rabattaktion auf halb leeren Strecken ({{routes}}): {{off}} Rabatt für {{count}} Wochen, Werbung für {{cost}}",
+        "place": "Mit dem Tourismusverband für {{routes}} werben: {{count}} Wochen, unser Anteil {{cost}}",
+        "sponsor": "Sponsoring in {{airport}} ({{theme}}, {{size}}): {{count}} Jahre, insgesamt {{cost}}"
       }
     },
     "effectiveAt": "Gilt ab {{date}}.",
@@ -2341,7 +2362,10 @@
       "flownOn": "Strecken damit",
       "cateringYearUsd": "Essen pro Jahr",
       "pricePct": "Preis gegenüber Caterern vor Ort (%)",
-      "clothesUsd": "Kleidung, am ersten Tag"
+      "clothesUsd": "Kleidung, am ersten Tag",
+      "campaignUsd": "Kosten der Kampagne",
+      "morePax": "Zusätzliche Fluggäste insgesamt",
+      "moreUsd": "Zusätzliches Ergebnis vor Kosten"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -5582,6 +5606,11 @@
           "title": "Fracht",
           "what": "Fracht in deinen Passagierflugzeugen, Frachter und Frachtverträge.",
           "check": "ab und zu: Fracht bringt ein paar Prozent Umsatz."
+        },
+        "marketing": {
+          "title": "Marketing",
+          "what": "Kampagnen für neue Strecken, Rabattaktionen, Sponsoring und was sie gebracht haben.",
+          "check": "wenn du eine Strecke eröffnest und vor einer schwachen Saison."
         }
       }
     },
@@ -6424,6 +6453,12 @@
         "read": "Eine Strecke: Die Bänder zeigen, wie viele Leute dich wählen, einen Konkurrenten, einen anderen Flughafen in der Nähe oder einen Flug mit Umsteigen. Orange Hinweise sagen, was ein Konkurrent besser macht. Dein Drehkreuz: Links kommen die Leute an, rechts fliegen sie ab; blaue Bänder steigen um, grüne beginnen oder enden dort.",
         "good": "Ein breites blaues Band für dich und kein oranges (Leute, die dich wollten, aber keinen Platz fanden).",
         "next": "Schau auf „Was dir mehr bringen würde“ und ändere dann Preis oder Flugplan. Ist die Strecke voll, denk eher an mehr Sitze als an niedrigere Preise."
+      },
+      "marketing": {
+        "what": "Kampagnen zusätzlich zur alltäglichen Werbung: eine Strecke bekannt machen, leere Plätze verkaufen, für ein Urlaubsziel werben, ein Team sponsern.",
+        "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen.",
+        "good": "Echte Airlines geben insgesamt rund 1 % ihres Umsatzes für Werbung aus. Eine neue Strecke bekannt zu machen oder ein Rabatt auf halb leeren Flügen kann sich lohnen; Werbung für volle Flüge nie.",
+        "next": "Mach neue Strecken bekannt, starte eine kurze Rabattaktion in der schwachen Saison. Dein Revenue Management schlägt jeden Monat etwas vor, wenn es sich lohnt."
       }
     }
   },
@@ -7504,7 +7539,8 @@
       "hedging": "Absicherung Hedging Treibstoffpreis Dollar Option",
       "climate": "Klima CO2 ETS Zertifikate SAF Steuer",
       "flows": "passagiere reisende wählen konkurrenz warum marktanteil kunden ströme",
-      "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin"
+      "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin",
+      "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan"
     }
   },
   "report": {
@@ -8442,7 +8478,8 @@
       "care": "Kabinencrew pro Klasse: ein, zwei Produkte, ob mehr oder weniger sich lohnt",
       "training": "Serviceschulung der Crews",
       "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
-      "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen"
+      "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen",
+      "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit"
     }
   },
   "agenda": {
@@ -10040,5 +10077,137 @@
     "note": "Zeiten in UTC (Z). Höhe und Geschwindigkeit sind typisch für so einen Flug.",
     "openFlight": "Flug öffnen",
     "watch": "Auf der Karte verfolgen"
+  },
+  "marketing": {
+    "title": "Marketing",
+    "intro": "Alltägliche Werbung gehört zu deiner Zentrale. Kampagnen kommen dazu: für eine neue Strecke, eine schwache Saison oder um bekannter zu werden. Werbung bewegt ein paar Prozent der Reisenden, nicht den halben Markt, und sie hilft nur, wo noch Plätze frei sind.",
+    "tab": {
+      "now": "Kampagnen",
+      "new": "Neue Kampagne"
+    },
+    "lastWeek": "Letzte Woche für Kampagnen",
+    "ofRevenue": "{{share}} % vom Umsatz",
+    "none": "Keine Kampagne geplant oder am Laufen.",
+    "newOne": "Kampagne planen",
+    "past": "Beendete Kampagnen",
+    "resultNote": "Was eine Kampagne gebracht hat, ist geschätzt: Jeden Montag werden deine Strecken mit und ohne sie berechnet. Echte Airlines messen es genauso, und nie ganz genau.",
+    "state": {
+      "planned": "Geplant",
+      "running": "Läuft",
+      "echo": "Noch in Erinnerung",
+      "stopped": "Gestoppt",
+      "done": "Beendet"
+    },
+    "progress": "Wie weit die Kampagne ist",
+    "paid": "{{paid}} von {{all}} bezahlt",
+    "remember": "{{share}} % erinnern sich",
+    "brought": "bisher {{pax}} Fluggäste, {{usd}}",
+    "net": "Nach Abzug der Kosten: {{usd}}",
+    "stop": "Kampagne stoppen",
+    "stopAsk": "Stoppen kostet {{cost}} für schon Gebuchtes.",
+    "goal": "Was willst du erreichen?",
+    "kind": {
+      "brand": {
+        "name": "Bekannter werden",
+        "what": "Werbung rund um einen deiner Flughäfen, für die ganze Airline. Am besten, solange dich wenige kennen."
+      },
+      "launch": {
+        "name": "Strecke bekannt machen",
+        "what": "Den Leuten an beiden Enden von einer neuen Strecke erzählen, damit sie sich in Wochen statt Monaten füllt."
+      },
+      "sale": {
+        "name": "Rabattaktion",
+        "what": "Ein bis drei Wochen billigere Tickets. Füllt leere Plätze; auf vollen Flügen verschenkst du nur Geld."
+      },
+      "place": {
+        "name": "Für ein Reiseziel werben",
+        "what": "Gemeinsam mit dem Tourismusverband, der 20 bis 50 % zahlt. Für Urlaubsstrecken."
+      },
+      "sponsor": {
+        "name": "Team oder Event sponsern",
+        "what": "Ein Vertrag für ein bis drei Jahre. Langsam und teuer, aber viele lernen dich kennen."
+      }
+    },
+    "around": "Rund um welchen Flughafen?",
+    "whichRoutes": "Welche Strecken?",
+    "whichPlace": "Welches Reiseziel?",
+    "allRoutes": "Alle Strecken",
+    "noRoutes": "Keine",
+    "noRoute": "Du hast von hier noch keine Strecken.",
+    "fresh": "neu",
+    "load": "{{share}} % voll",
+    "offLabel": "Wie viel Rabatt?",
+    "themeLabel": "Wen sponserst du?",
+    "theme": {
+      "football": "Fußballklub",
+      "ski": "Skirennen",
+      "music": "Oper und Konzerte",
+      "run": "Stadtmarathon"
+    },
+    "whom": "Wen soll sie erreichen?",
+    "audience": {
+      "all": "Alle",
+      "business": "Geschäftsreisende",
+      "leisure": "Urlauber"
+    },
+    "sizeLabel": "Wie groß?",
+    "size": {
+      "small": "Klein",
+      "normal": "Normal",
+      "big": "Groß"
+    },
+    "media": "Wo man sie sieht: {{list}}",
+    "medium": {
+      "print": "Zeitungen",
+      "radio": "Radio",
+      "tv": "Fernsehen",
+      "posters": "Plakate",
+      "online": "Online-Werbung",
+      "social": "soziale Medien",
+      "video": "TV und Streaming"
+    },
+    "length": "Wie lange?",
+    "weeks_one": "{{count}} Woche",
+    "weeks_other": "{{count}} Wochen",
+    "years_one": "{{count}} Jahr",
+    "years_other": "{{count}} Jahre",
+    "start": "Erster Tag",
+    "sloganLabel": "Text auf dem Plakat",
+    "sloganHint": "Leer lassen, dann schreiben wir ihn",
+    "preview": "Deine Kampagne",
+    "poster": "Plakat der Kampagne",
+    "from": "ab {{price}}",
+    "places_one": "{{count}} Ziel",
+    "places_other": "{{count}} Ziele",
+    "board": "Tourismus {{city}}",
+    "cost": "Deine Kosten",
+    "boardPays": "Der Tourismusverband zahlt",
+    "reached": "Leute, denen sie auffällt",
+    "morePax": "Zusätzliche Fluggäste",
+    "known": "Reisende, die dich kennen",
+    "moreMoney": "Zusätzliches Ergebnis daraus",
+    "after": "Nach Abzug der Kosten",
+    "working": "Wird berechnet…",
+    "verdict": {
+      "good": "Sollte sich auszahlen.",
+      "even": "Trägt sich ungefähr, das Glück entscheidet.",
+      "long": "Kostet mehr, als sie in einem halben Jahr bringt. Nur für Airlines, die weit vorausplanen.",
+      "bad": "Kostet wahrscheinlich mehr, als sie bringt. Versuch es kleiner, mit anderen Strecken, oder behalte das Geld.",
+      "tired": "Die letzte Rabattaktion auf diesen Strecken ist kein halbes Jahr her: Die Leute warten schon auf die nächste, deshalb wirkt sie nur halb so gut."
+    },
+    "forecastNote": "Eine Prognose aus deinen Strecken, wie sie jetzt sind. Echte Kampagnen liegen oft um die Hälfte daneben, in beide Richtungen.",
+    "book": "Buchen, Start am {{date}}",
+    "slogan": {
+      "brand": "Näher, als du denkst",
+      "launch": "Hallo, {{city}}!",
+      "sale": "Weg für weniger",
+      "place": "{{city}} wartet",
+      "sponsor_football": "Stolzer Partner des Teams",
+      "sponsor_ski": "Als Erste im Tal",
+      "sponsor_music": "Jeden Abend erste Reihe",
+      "sponsor_run": "Jeder Kilometer zählt"
+    },
+    "quote": "„{{text}}“",
+    "advertise": "Für diese Strecke werben"
   }
 }
