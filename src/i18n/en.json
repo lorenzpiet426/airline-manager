@@ -608,7 +608,18 @@
     "workOpened": "{{city}} ({{airport}}) opens {{project}}: {{slots}} % more take-offs and landings, {{gates}} more gates, charges {{rise}} % higher.",
     "campaignStarted": "Campaign started around {{airport}}: {{what}}.",
     "campaignPaid": "Campaign over ({{what}}, {{airport}}): about {{pax}} extra passengers, {{amount}} earned after its cost.",
-    "campaignLost": "Campaign over ({{what}}, {{airport}}): about {{pax}} extra passengers, but it cost {{amount}} more than it brought."
+    "campaignLost": "Campaign over ({{what}}, {{airport}}): about {{pax}} extra passengers, but it cost {{amount}} more than it brought.",
+    "auctionAnnounced": "{{airline}}: {{count}} of its aircraft will be auctioned on {{date}} (Get aircraft → Auctions).",
+    "auctionHint": "Your head of fleet points out a sale: {{name}}, built {{built}}, from {{seller}}, on {{date}}. You already fly this family (Get aircraft → Auctions).",
+    "inspectionReady": "Inspection report for the {{type}} from {{seller}}: {{list}}, about {{amount}} of repairs.",
+    "inspectionGood": "Inspection report for the {{type}} from {{seller}}: in good order.",
+    "auctionToday": "The auction of {{name}} from {{seller}} is on: the room is open until the week goes on (Get aircraft → Auctions).",
+    "auctionWon": "You won {{name}} from {{seller}} for {{amount}}. Arrival on {{date}}.",
+    "auctionWonRepair": "You won {{name}} from {{seller}} for {{amount}}, plus {{repair}} for repairs: {{list}}. Arrival on {{date}}.",
+    "auctionLost": "{{winner}} won {{name}} with {{amount}}. Your highest bid was {{yours}}.",
+    "auctionDefault": "You won the {{type}} but couldn't pay for it: the deposit of {{amount}} is lost.",
+    "auctionSold": "{{type}} {{registration}} was auctioned to {{winner}}: {{amount}} for you after the fee.",
+    "auctionUnsold": "Nobody bid your lowest price for {{type}} {{registration}}. It stays with you."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1117,7 +1128,14 @@
     "campaignCash": "You don’t have the money for this campaign.",
     "campaignSale": "Choose between 10 and 30 % off.",
     "campaignRegulated": "Governments still set the fares on one of these routes: no sales there.",
-    "campaignUnknown": "This campaign has already ended."
+    "campaignUnknown": "This campaign has already ended.",
+    "auctionGone": "This sale is over.",
+    "auctionBidLow": "This bid is too low.",
+    "auctionNotOpen": "You can't bid this way at this time.",
+    "auctionInspected": "It is being inspected already.",
+    "auctionTooLate": "There is no time left for an inspection.",
+    "auctionTooSoon": "Not possible yet: it was bought less than a year ago, was up for auction in the last two months, or is up for auction now.",
+    "auctionReserve": "Choose a price between the value of its parts and twice the usual price."
   },
   "fleet": {
     "title": "Fleet",
@@ -1265,7 +1283,8 @@
     "cabinArrival": "Cabin on arrival",
     "arrivesStandard": "your standard “{{name}}”, fitted free",
     "arrivesPlanned": "your head of product suggests one right after signing; fitting it before delivery is free",
-    "arrivesOld": "as it is now; you can change it free before delivery"
+    "arrivesOld": "as it is now; you can change it free before delivery",
+    "tabAuction": "Auctions ({{count}})"
   },
   "network": {
     "title": "Network",
@@ -1421,7 +1440,8 @@
       "pier": "Own pier",
       "gateDeal": "Gate contract ended early",
       "facility": "Own work at airports",
-      "airportWork": "Money for airport projects"
+      "airportWork": "Money for airport projects",
+      "inspection": "Aircraft inspection"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
@@ -2242,7 +2262,8 @@
       "lease": "Lease a {{type}} ({{seats}} seats, built {{built}}) for {{price}} a month, arriving {{arrival}}.",
       "buy": "Buy a used {{type}} ({{seats}} seats, built {{built}}) for {{price}}, arriving {{arrival}}.",
       "order": "Order a new {{type}} ({{seats}} seats) from the factory for {{price}}, delivered {{arrival}}.",
-      "option": "Firm up a purchase option for a {{type}} ({{seats}} seats) at the agreed {{price}}, delivered {{arrival}}."
+      "option": "Firm up a purchase option for a {{type}} ({{seats}} seats) at the agreed {{price}}, delivered {{arrival}}.",
+      "auction": "Bid up to {{price}} for a {{type}} ({{seats}} seats, built {{built}}) at auction. If you win, it arrives {{arrival}}."
     },
     "acquirePurpose": {
       "more": "For more flights on {{route}}: it is full and its aircraft are busy. On arrival your head of network plans the flights.",
@@ -2272,7 +2293,8 @@
       "buy": "buy used",
       "order": "factory order",
       "option": "purchase option",
-      "mixed": "buy some used, lease the rest"
+      "mixed": "buy some used, lease the rest",
+      "auction": "auction"
     },
     "memo": {
       "week": "Result a week",
@@ -3189,7 +3211,9 @@
       "charterRequests_one": "{{count}} charter request is decided within a week.",
       "charterRequests_other": "{{count}} charter requests are decided within a week.",
       "grow_one": "Your {{count}} aircraft is busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft.",
-      "grow_other": "Your {{count}} aircraft are busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft."
+      "grow_other": "Your {{count}} aircraft are busy and the airline earns money: time to grow? A head of fleet looks for the next aircraft and works out what it would earn, or choose one yourself under Get aircraft.",
+      "auctionLive": "{{name}} from {{seller}} is being auctioned now: the room closes when the week goes on.",
+      "auctionSoon": "{{name}} from {{seller}}: the sale you follow ends in {{count}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6396,8 +6420,8 @@
         "next": "Ask for slots before a new season or buy them where allowed; apply for a designation before planning routes to countries without open skies."
       },
       "acquire": {
-        "what": "The markets for aircraft: lease from lessors, buy used, or order new from the factory.",
-        "read": "Each offer shows the aircraft, its seats and cabin, when it can arrive and what it costs per month or to buy. Amber notes warn when your hub's runway is too short. For three aircraft or more, “Aircraft deals” under Order new lets makers compete: compare their offers, negotiate up to three rounds and sign one.",
+        "what": "The markets for aircraft: lease from lessors, buy used, bid at auctions, or order new from the factory.",
+        "read": "Each offer shows the aircraft, its seats and cabin, when it can arrive and what it costs per month or to buy. Amber notes warn when your hub's runway is too short. For three aircraft or more, “Aircraft deals” under Order new lets makers compete: compare their offers, negotiate up to three rounds and sign one. Under Auctions the highest bid wins and aircraft are sold as they stand: an inspection shows what needs repair before you bid.",
         "good": "An aircraft whose size fits the routes you plan and that arrives when your crews are ready.",
         "next": "After leasing or buying, check Crews: hiring and type ratings take weeks."
       },
@@ -7469,7 +7493,8 @@
       "look": "Cabin look",
       "crewsvc": "Crew service and uniform",
       "deals": "Aircraft deals (makers compete)",
-      "airportDeals": "Airport deals (incentives, growth deals)"
+      "airportDeals": "Airport deals (incentives, growth deals)",
+      "auctions": "Aircraft auctions"
     },
     "words": {
       "ops": "home dashboard overview to-do operations control",
@@ -7540,7 +7565,8 @@
       "climate": "climate CO2 ETS permits SAF tax",
       "flows": "passengers travellers choose rivals why share market share customers sankey",
       "hubFlows": "connecting transfer origin destination hub passengers where from",
-      "marketing": "advertising campaign advert poster sale discount sponsor tourism board brand known slogan"
+      "marketing": "advertising campaign advert poster sale discount sponsor tourism board brand known slogan",
+      "auctions": "auction bid used aircraft bankrupt hammer"
     }
   },
   "report": {
@@ -10209,5 +10235,113 @@
     },
     "quote": "“{{text}}”",
     "advertise": "Advertise this route"
+  },
+  "auction": {
+    "intro": "Aircraft sold to the highest bidder, as they stand. Failed airlines' aircraft are sold in the room, where everybody sees the highest bid. Leasing companies and airlines take one secret bid from each buyer.",
+    "coming": "Sales coming up",
+    "none": "No sales at the moment. Leasing companies and airlines offer aircraft now and then, and when an airline closes, its own aircraft come to auction a few weeks later.",
+    "seller": "Seller",
+    "ends": "Date",
+    "from": "From",
+    "yours": "Your aircraft for sale",
+    "yourSale": "{{name}} {{registration}}: at least {{usd}}, bids are opened on {{date}}. It flies on until then.",
+    "withdraw": "Take it back",
+    "results": "How sales ended",
+    "result": {
+      "none": "nobody bid enough.",
+      "won": "you won with {{usd}}.",
+      "sold": "sold to {{winner}} for {{usd}}.",
+      "other": "{{winner}} won with {{usd}}.",
+      "next": "The next best bid was {{usd}}.",
+      "yours": "Your highest bid was {{usd}}."
+    },
+    "kind": {
+      "open": "auction in the room",
+      "sealed": "secret bids"
+    },
+    "chip": {
+      "bid": "Your bid {{usd}}",
+      "follow": "You follow it",
+      "fits": "Fits your fleet"
+    },
+    "why": "Why it is sold",
+    "reason": {
+      "failed": "{{seller}} has closed",
+      "court": "{{seller}} is shrinking under court protection",
+      "lessor": "A leasing company or trader is selling",
+      "airline": "{{seller}} is renewing its fleet",
+      "own": "Your aircraft"
+    },
+    "how": {
+      "open": "Auction on {{date}}. Follow it to bid in the room yourself, or set a limit and have somebody bid for you.",
+      "sealed": "Bids are opened on {{date}}: the highest one wins and pays what it offered."
+    },
+    "firstOffer": "First offer to beat",
+    "minimum": "Lowest bid accepted",
+    "market": "Usual price in good order",
+    "advice": "{{name}} would bid at most",
+    "report": "Inspection report",
+    "clean": "Nothing wrong: it is in good order.",
+    "fresh": "In good order, and its heavy checks were just done.",
+    "repairNote": "You pay for these repairs on top of your bid. They take about {{days}} more days.",
+    "inspecting": "Engineers are looking at it. Their report comes on {{date}}.",
+    "unknown": "Condition unknown: you would buy it as it stands and pay for any repairs.",
+    "inspect": "Have it inspected: {{usd}}, {{days}} days",
+    "finding": {
+      "engines": "Engines due for overhaul",
+      "records": "Gaps in the maintenance records",
+      "corrosion": "Corrosion",
+      "gear": "Landing gear due for overhaul",
+      "parts": "Missing parts"
+    },
+    "limit": "Bid for me up to",
+    "secret": "Your secret bid",
+    "millions": "million US$",
+    "lowest": "Lowest: {{usd}}",
+    "asAdvised": "As advised: {{usd}}",
+    "limitBy": "{{name}} bids for you, only as much as needed and never above your limit.",
+    "limitAgent": "An agent bids for you, only as much as needed and never above your limit.",
+    "secretNote": "Nobody sees your bid before the date.",
+    "deposit": "You pay {{pct}} % as a deposit now. It comes back if you don't win. If you win but can't pay, it is lost.",
+    "blind": "Without an inspection, leave room for repairs.",
+    "change": "Change bid",
+    "setLimit": "Set limit",
+    "send": "Send bid",
+    "takeBack": "Take bid back",
+    "follow": "Follow",
+    "followRoom": "Follow and bid myself",
+    "unfollow": "Stop following",
+    "room": "Auction today: {{name}} from {{seller}}",
+    "highest": "Highest bid",
+    "you": "You",
+    "overAdvice": "{{name}} would stop here: at most {{usd}}.",
+    "underAdvice": "{{name}} would go up to {{usd}}.",
+    "stillIn_one": "{{count}} other bidder still in",
+    "stillIn_other": "{{count}} other bidders still in",
+    "gone": "out",
+    "bidder": {
+      "airline": "airline",
+      "lessor": "leasing company or trader",
+      "breaker": "buys for parts"
+    },
+    "log": "Bids so far",
+    "leaves": "{{who}} gives up",
+    "bid": "Bid {{usd}}",
+    "jump": "Jump to {{usd}}",
+    "jumpHint": "A big step can make nervous bidders give up, but you may pay more than needed.",
+    "wait": "Let the others bid",
+    "waitHint": "If nobody else bids, the highest bidder wins.",
+    "stop": "Stop bidding",
+    "leave": "Leave the room",
+    "roomNote": "The room closes when the week goes on. If you let the others bid and nobody does, the aircraft is sold.",
+    "youWon": "Sold to you: {{name}} for {{usd}}.",
+    "youLost": "{{winner}} gets the {{name}} for {{usd}}.",
+    "sell": {
+      "action": "Auction",
+      "ask": "The lowest price you accept, in million US$. Similar aircraft usually cost {{market}}; selling at once brings {{now}}. Bids are opened on {{date}}; the auction house keeps {{fee}} % of the price.",
+      "price": "Lowest price",
+      "done": "Up for auction until {{date}}.",
+      "start": "Put up for auction"
+    }
   }
 }

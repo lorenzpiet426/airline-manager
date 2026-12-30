@@ -39,6 +39,7 @@ import { plannedFlights } from './schedule';
 import type { AiRouteState, CabinLayout, GameState } from './state';
 import { costAge, withFleet } from './rivalFleets';
 import { failureReview, refill } from './rivalFailures';
+import { auctionFleet, cohortsOf } from './auctions';
 import { allowExtra, markBase, noiseBanned } from './rivalLimits';
 import { aiRightsAllow } from './trafficRights';
 import { MINUTES_PER_DAY, toDate, yearOf } from './time';
@@ -742,6 +743,7 @@ function reviewAirline(ctx: Ctx, airline: RealAirline): void {
     status.status = 'bankrupt';
     status.since = state.time;
     message(ctx, 'aiBankrupt', currentRoutesShared(ctx, airline), { airline: airline.name, routes: ctx.world.realAirlines!.routesOf(airline.id).length });
+    if (!airline.startup) auctionFleet(state, airline, cohortsOf(state, airline), 'failed');
     return;
   }
   // f) Money worries of its own, in recessions and fuel shocks more often (2026-12-26).

@@ -8,12 +8,14 @@ import { convert, money } from '../../engine/money';
 import { pairsOfAircraft } from '../../engine/schedule';
 import { conversionFor, conversionQuote } from '../../engine/conversion';
 import type { Aircraft, Airline, GameState } from '../../engine/state';
-import { addMonths, toDate, yearOf } from '../../engine/time';
+import { AUCTIONS } from '../../data/auctions';
+import { lotMarketUsd, lotsOf, sellProblem } from '../../engine/auctions';
+import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, yearOf } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 
-type Action = 'sell' | 'scrap' | 'return' | 'extend' | 'cancel' | 'convert';
+type Action = 'sell' | 'scrap' | 'return' | 'extend' | 'cancel' | 'convert' | 'auction';
 
 /**
  * How the airline holds an aircraft (leased, owned or on order) with the matching facts, and what it can do with it:
@@ -24,6 +26,7 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
   const { language } = useSettings();
   const [asking, setAsking] = useState<Action | null>(null);
   const [years, setYears] = useState(3);
+  const [reserve, setReserve] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<CommandError | null>(null);
   const local = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx));
@@ -43,6 +46,8 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
           ? { type: 'ReturnLease', airlineId: airline.id, payload: { aircraftId: id } }
           : action === 'extend'
             ? { type: 'ExtendLease', airlineId: airline.id, payload: { aircraftId: id, years } }
+            : action === 'auction'
+              ? { type: 'SellAtAuction', airlineId: airline.id, payload: { aircraftId: id, reserveUsd: Math.round(Number(reserve.replace(',', '.')) * 1e6) } }
             : action === 'convert'
               ? { type: 'ConvertAircraft', airlineId: airline.id, payload: { aircraftId: id } }
               : { type: 'CancelOrder', airlineId: airline.id, payload: { aircraftId: id } },
@@ -76,6 +81,10 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
       [t('fleet.marketValue'), local(market)],
     ];
     actions = aircraft.status === 'active' ? ['sell', 'scrap'] : [];
+    const sale = lotsOf(game).find((l) => l.own?.aircraftId === aircraft.id);
+    if (sale) facts.push([t('auction.sell.action'), t('auction.sell.done', { date: date(sale.closesAt) })]);
+    else if (!sellProblem(game, airline, aircraft)) actions.splice(1, 0, 'auction');
+    if (asking === 'auction') question = t('auction.sell.ask', { market: formatMoney(language, money(Math.round(lotMarketUsd(game, { typeId: aircraft.typeId, builtYear: aircraft.builtYear, count: 1 })), 'USD')), now: formatMoney(language, money(Math.round(market * 0.97), 'USD')), date: date(startOfDay(now) + AUCTIONS.sellDays * MINUTES_PER_DAY), fee: AUCTIONS.sellFee * 100 });
     // Passenger-to-freighter conversion (Phase 11.5b): where a real programme takes this type now.
     const c = aircraft.conversion;
     if (c) {
@@ -138,13 +147,19 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
             </label>
           )}
           <p className="small">{question}</p>
+          {asking === 'auction' && (
+            <label className="field">
+              <span className="field__label">{t('auction.sell.price')} ({t('auction.millions')})</span>
+              <input className="input mono" inputMode="decimal" value={reserve} onChange={(e) => setReserve(e.target.value)} />
+            </label>
+          )}
           {error && <p className="notice notice--error small">{t(`errors.${error}`)}</p>}
           <div className="confirm__actions">
             <button type="button" className="button" onClick={() => (setAsking(null), setError(null))}>
               {t('common.cancel')}
             </button>
-            <button type="button" className={`button ${asking === 'extend' ? 'button--primary' : 'button--danger'}`} disabled={busy} onClick={() => void run(asking)}>
-              {t(`fleet.action.${asking}`)}
+            <button type="button" className={`button ${asking === 'extend' || asking === 'auction' ? 'button--primary' : 'button--danger'}`} disabled={busy} onClick={() => void run(asking)}>
+              {t(asking === 'auction' ? 'auction.sell.start' : `fleet.action.${asking}`)}
             </button>
           </div>
         </div>
@@ -152,8 +167,8 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
         actions.length > 0 && (
           <div className="button-row">
             {actions.map((a) => (
-              <button key={a} type="button" className="button button--small" onClick={() => setAsking(a)}>
-                {t(`fleet.action.${a}`)}
+              <button key={a} type="button" className="button button--small" onClick={() => { if (a === 'auction') setReserve(String(Math.ceil((aircraftMarketValueUsd(aircraft, now) * 0.97) / (1 - AUCTIONS.sellFee) / 1e5) / 10)); setAsking(a); }}>
+                {t(a === 'auction' ? 'auction.sell.action' : `fleet.action.${a}`)}
               </button>
             ))}
           </div>

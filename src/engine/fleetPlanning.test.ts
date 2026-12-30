@@ -15,6 +15,7 @@ import { applyCommand } from './commands';
 import { addCandidate } from './managers';
 import { ensureCrew } from './crews';
 import { earning, mayGrow, plannedArrival } from './fleetPlanning';
+import { auctionFleet } from './auctions';
 import { createGame } from './game';
 import { buildRealAirlines } from './realAirlines';
 import { pairsOfAircraft } from './schedule';
@@ -90,7 +91,7 @@ describe('fleet planning (head of fleet)', () => {
     // A startup with a weak rating: leases, or used aircraft paid from plenty of own cash — no factory orders. Forecasts
     // are after crews, rent or ownership, and head office.
     const hows = (p!.options ?? [p!]).map((o) => String(o.params.how));
-    expect(hows.every((h) => h === 'lease' || h === 'buy')).toBe(true);
+    expect(hows.every((h) => h === 'lease' || h === 'buy' || h === 'auction')).toBe(true);
     expect(p!.actualUsd!).toBeGreaterThan(0);
     // The review is reported on the Management screen.
     expect(mg().fleetReport!.needs).toBeGreaterThan(0);
@@ -112,6 +113,37 @@ describe('fleet planning (head of fleet)', () => {
     expect(flying() || state.messages.some((m) => m.kind === 'planWaitsCrews' || m.kind === 'planWaitsRights')).toBe(true);
     for (let w = 0; w < 12 && !flying(); w++) advance(state, world, state.time + 7 * 24 * 60);
     expect(flying()).toBe(true);
+  }, slow(300_000));
+
+  it('an aircraft at auction: the head proposes a limit, a won one arrives with its plan (2026-12-30)', () => {
+    const { state, airlineId, mg } = airline('A20N', 180, 2018, [6 * 60, 12 * 60, 18 * 60]);
+    hire(state, airlineId, 'fleet', 4);
+    advance(state, world, simTime(2026, 7, 1));
+    for (const w of state.finance[airlineId]!.history.slice(-8)) w.lines.revenue += 1_000_000;
+    // Nothing else on the market: only an auction.
+    state.market.auctions = [];
+    auctionFleet(state, { id: 'gone', name: 'Gone Air' }, [['A20N', 2017, 8]], 'failed');
+    const lot = state.market.auctions[0]!;
+    lot.floorUsd /= lot.count;
+    lot.count = 1;
+    state.market.auctions = [lot];
+    state.market.offers = [];
+    state.market.sales = [];
+    advance(state, world, simTime(2026, 7, 3));
+    const p = mg().proposals.find((x) => x.kind === 'acquire');
+    expect(p).toBeDefined();
+    const o = p!.options?.find((x) => x.params.how === 'auction');
+    expect((o ?? p!).params.how).toBe('auction');
+    expect(applyCommand(state, world, { type: 'ApproveProposal', airlineId, payload: { id: p!.id, ...(o ? { optionId: o.id } : {}) } }).ok).toBe(true);
+    const bid = state.market.auctions!.find((l) => l.id === lot.id)!.bid!;
+    expect(bid.plan).toBeDefined();
+    // High enough to win in any case.
+    bid.usd *= 1.6;
+    advance(state, world, lot.closesAt + 24 * 60);
+    const a = Object.values(state.aircraft).find((x) => x.plan)!;
+    expect(a.typeId).toBe('A20N');
+    expect(a.owned).toBeDefined();
+    expect(state.messages.some((m) => m.kind === 'auctionWon')).toBe(true);
   }, slow(300_000));
 
   it('a young airline may grow while only its head office makes the loss, not when its flights lose money or the cash runs out', () => {

@@ -608,7 +608,18 @@
     "workOpened": "{{city}} ({{airport}}) eröffnet {{project}}: {{slots}} % mehr Starts und Landungen, {{gates}} Gates mehr, Gebühren {{rise}} % höher.",
     "campaignStarted": "Kampagne rund um {{airport}} gestartet: {{what}}.",
     "campaignPaid": "Kampagne beendet ({{what}}, {{airport}}): etwa {{pax}} zusätzliche Fluggäste, nach Abzug der Kosten {{amount}} verdient.",
-    "campaignLost": "Kampagne beendet ({{what}}, {{airport}}): etwa {{pax}} zusätzliche Fluggäste, aber sie hat {{amount}} mehr gekostet als gebracht."
+    "campaignLost": "Kampagne beendet ({{what}}, {{airport}}): etwa {{pax}} zusätzliche Fluggäste, aber sie hat {{amount}} mehr gekostet als gebracht.",
+    "auctionAnnounced": "{{airline}}: {{count}} Flugzeuge werden am {{date}} versteigert (Flugzeuge holen → Auktionen).",
+    "auctionHint": "Dein Flottenchef weist auf einen Verkauf hin: {{name}}, Baujahr {{built}}, von {{seller}}, am {{date}}. Diese Familie fliegst du schon (Flugzeuge holen → Auktionen).",
+    "inspectionReady": "Prüfbericht für die {{type}} von {{seller}}: {{list}}, Reparaturen für etwa {{amount}}.",
+    "inspectionGood": "Prüfbericht für die {{type}} von {{seller}}: in gutem Zustand.",
+    "auctionToday": "Die Auktion von {{name}} von {{seller}} läuft: Der Saal ist offen, bis die Woche weitergeht (Flugzeuge holen → Auktionen).",
+    "auctionWon": "Du hast {{name}} von {{seller}} für {{amount}} ersteigert. Ankunft am {{date}}.",
+    "auctionWonRepair": "Du hast {{name}} von {{seller}} für {{amount}} ersteigert, dazu {{repair}} für Reparaturen: {{list}}. Ankunft am {{date}}.",
+    "auctionLost": "{{winner}} hat {{name}} mit {{amount}} ersteigert. Dein höchstes Gebot war {{yours}}.",
+    "auctionDefault": "Du hast die {{type}} ersteigert, konntest sie aber nicht bezahlen: Die Anzahlung von {{amount}} ist verloren.",
+    "auctionSold": "{{type}} {{registration}} ging bei der Auktion an {{winner}}: {{amount}} für dich nach Gebühr.",
+    "auctionUnsold": "Niemand hat deinen niedrigsten Preis für {{type}} {{registration}} geboten. Es bleibt bei dir."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1117,7 +1128,14 @@
     "campaignCash": "Für diese Kampagne reicht dein Geld nicht.",
     "campaignSale": "Wähle zwischen 10 und 30 % Rabatt.",
     "campaignRegulated": "Auf einer dieser Strecken legen noch die Staaten die Preise fest: dort gibt es keine Rabattaktionen.",
-    "campaignUnknown": "Diese Kampagne ist schon zu Ende."
+    "campaignUnknown": "Diese Kampagne ist schon zu Ende.",
+    "auctionGone": "Dieser Verkauf ist vorbei.",
+    "auctionBidLow": "Dieses Gebot ist zu niedrig.",
+    "auctionNotOpen": "So kannst du gerade nicht bieten.",
+    "auctionInspected": "Es wird schon geprüft.",
+    "auctionTooLate": "Für eine Prüfung reicht die Zeit nicht mehr.",
+    "auctionTooSoon": "Noch nicht möglich: Es wurde vor weniger als einem Jahr gekauft, war in den letzten zwei Monaten in einer Auktion oder ist gerade in einer.",
+    "auctionReserve": "Wähle einen Preis zwischen dem Teilewert und dem Doppelten des üblichen Preises."
   },
   "fleet": {
     "title": "Flotte",
@@ -1265,7 +1283,8 @@
     "cabinArrival": "Kabine bei Ankunft",
     "arrivesStandard": "dein Standard „{{name}}“, kostenlos eingebaut",
     "arrivesPlanned": "deine Leitung Produkt schlägt gleich nach der Unterschrift eine vor; der Einbau vor der Lieferung ist kostenlos",
-    "arrivesOld": "wie jetzt; vor der Lieferung kannst du sie kostenlos ändern"
+    "arrivesOld": "wie jetzt; vor der Lieferung kannst du sie kostenlos ändern",
+    "tabAuction": "Auktionen ({{count}})"
   },
   "network": {
     "title": "Netz",
@@ -1421,7 +1440,8 @@
       "pier": "Eigener Pier",
       "gateDeal": "Gate-Vertrag früher beendet",
       "facility": "Eigene Arbeit an Flughäfen",
-      "airportWork": "Geld für Flughafenprojekte"
+      "airportWork": "Geld für Flughafenprojekte",
+      "inspection": "Flugzeugprüfung"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -2242,7 +2262,8 @@
       "lease": "Lease eine {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}} im Monat, Ankunft {{arrival}}.",
       "buy": "Kaufe eine gebrauchte {{type}} ({{seats}} Sitze, Baujahr {{built}}) für {{price}}, Ankunft {{arrival}}.",
       "order": "Bestelle eine neue {{type}} ({{seats}} Sitze) beim Hersteller für {{price}}, Auslieferung {{arrival}}.",
-      "option": "Löse eine Kaufoption für eine {{type}} ({{seats}} Sitze) zum vereinbarten Preis von {{price}} ein, Auslieferung {{arrival}}."
+      "option": "Löse eine Kaufoption für eine {{type}} ({{seats}} Sitze) zum vereinbarten Preis von {{price}} ein, Auslieferung {{arrival}}.",
+      "auction": "Biete bei einer Auktion bis zu {{price}} für eine {{type}} ({{seats}} Sitze, Baujahr {{built}}). Gewinnst du, kommt sie am {{arrival}}."
     },
     "acquirePurpose": {
       "more": "Für mehr Flüge auf {{route}}: die Strecke ist voll und ihre Flugzeuge sind ausgelastet. Bei Ankunft plant deine Netzplanung die Flüge.",
@@ -2272,7 +2293,8 @@
       "buy": "gebraucht kaufen",
       "order": "Bestellung beim Hersteller",
       "option": "Kaufoption",
-      "mixed": "teils gebraucht kaufen, teils leasen"
+      "mixed": "teils gebraucht kaufen, teils leasen",
+      "auction": "Auktion"
     },
     "memo": {
       "week": "Ergebnis pro Woche",
@@ -3189,7 +3211,9 @@
       "charterRequests_one": "{{count}} Charteranfrage wird innerhalb einer Woche entschieden.",
       "charterRequests_other": "{{count}} Charteranfragen werden innerhalb einer Woche entschieden.",
       "grow_one": "Dein {{count}} Flugzeug ist ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“.",
-      "grow_other": "Deine {{count}} Flugzeuge sind ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“."
+      "grow_other": "Deine {{count}} Flugzeuge sind ausgelastet und die Airline verdient Geld: Zeit zu wachsen? Eine Flottenleitung sucht das nächste Flugzeug und rechnet aus, was es bringen würde; oder du wählst selbst eines unter „Flugzeuge holen“.",
+      "auctionLive": "{{name}} von {{seller}} wird gerade versteigert: Der Saal schließt, wenn die Woche weitergeht.",
+      "auctionSoon": "{{name}} von {{seller}}: Der Verkauf, den du verfolgst, endet in {{count}} Tagen."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6396,8 +6420,8 @@
         "next": "Slots vor einer neuen Saison beantragen oder kaufen, wo erlaubt; vor Strecken in Länder ohne Open Skies eine Benennung beantragen."
       },
       "acquire": {
-        "what": "Die Märkte für Flugzeuge: von Leasinggebern leasen, gebraucht kaufen oder neu beim Hersteller bestellen.",
-        "read": "Jedes Angebot zeigt das Flugzeug, Sitze und Kabine, wann es kommen kann und was es im Monat oder im Kauf kostet. Gelbe Hinweise warnen, wenn die Piste deines Drehkreuzes zu kurz ist. Ab drei Flugzeugen lässt du unter Neu bestellen mit „Flugzeug-Deals“ die Hersteller gegeneinander antreten: Angebote vergleichen, bis zu drei Runden verhandeln, eines unterschreiben.",
+        "what": "Die Märkte für Flugzeuge: von Leasinggebern leasen, gebraucht kaufen, bei Auktionen bieten oder neu beim Hersteller bestellen.",
+        "read": "Jedes Angebot zeigt das Flugzeug, Sitze und Kabine, wann es kommen kann und was es im Monat oder im Kauf kostet. Gelbe Hinweise warnen, wenn die Piste deines Drehkreuzes zu kurz ist. Ab drei Flugzeugen lässt du unter Neu bestellen mit „Flugzeug-Deals“ die Hersteller gegeneinander antreten: Angebote vergleichen, bis zu drei Runden verhandeln, eines unterschreiben. Unter Auktionen gewinnt das höchste Gebot, und Flugzeuge werden verkauft, wie sie sind: Eine Prüfung zeigt vor dem Bieten, was repariert werden muss.",
         "good": "Ein Flugzeug, dessen Größe zu den geplanten Strecken passt und das kommt, wenn deine Crews bereit sind.",
         "next": "Nach dem Leasen oder Kaufen Crews prüfen: Einstellen und Musterberechtigungen dauern Wochen."
       },
@@ -7469,7 +7493,8 @@
       "look": "Kabinen-Look",
       "crewsvc": "Crew-Service und Uniform",
       "deals": "Flugzeug-Deals (Hersteller bieten)",
-      "airportDeals": "Flughafen-Deals (Anreize, Wachstumsdeals)"
+      "airportDeals": "Flughafen-Deals (Anreize, Wachstumsdeals)",
+      "auctions": "Flugzeugauktionen"
     },
     "words": {
       "ops": "Start Übersicht Aufgaben Betrieb Leitstelle",
@@ -7540,7 +7565,8 @@
       "climate": "Klima CO2 ETS Zertifikate SAF Steuer",
       "flows": "passagiere reisende wählen konkurrenz warum marktanteil kunden ströme",
       "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin",
-      "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan"
+      "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan",
+      "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite"
     }
   },
   "report": {
@@ -10209,5 +10235,113 @@
     },
     "quote": "„{{text}}“",
     "advertise": "Für diese Strecke werben"
+  },
+  "auction": {
+    "intro": "Flugzeuge gehen an den Höchstbietenden, so wie sie sind. Flugzeuge gescheiterter Airlines werden im Saal versteigert, wo alle das höchste Gebot sehen. Leasingfirmen und Airlines nehmen von jedem Käufer ein geheimes Gebot an.",
+    "coming": "Kommende Verkäufe",
+    "none": "Zurzeit keine Verkäufe. Leasingfirmen und Airlines bieten ab und zu Flugzeuge an. Schließt eine Airline, werden ihre eigenen Flugzeuge einige Wochen später versteigert.",
+    "seller": "Verkäufer",
+    "ends": "Datum",
+    "from": "Ab",
+    "yours": "Deine Flugzeuge im Verkauf",
+    "yourSale": "{{name}} {{registration}}: mindestens {{usd}}, die Gebote werden am {{date}} geöffnet. Bis dahin fliegt es weiter.",
+    "withdraw": "Zurückziehen",
+    "results": "So gingen Verkäufe aus",
+    "result": {
+      "none": "niemand hat genug geboten.",
+      "won": "du hast mit {{usd}} gewonnen.",
+      "sold": "für {{usd}} an {{winner}} verkauft.",
+      "other": "{{winner}} hat mit {{usd}} gewonnen.",
+      "next": "Das nächstbeste Gebot war {{usd}}.",
+      "yours": "Dein höchstes Gebot war {{usd}}."
+    },
+    "kind": {
+      "open": "Auktion im Saal",
+      "sealed": "geheime Gebote"
+    },
+    "chip": {
+      "bid": "Dein Gebot {{usd}}",
+      "follow": "Du verfolgst sie",
+      "fits": "Passt zu deiner Flotte"
+    },
+    "why": "Verkaufsgrund",
+    "reason": {
+      "failed": "{{seller}} hat geschlossen",
+      "court": "{{seller}} schrumpft unter Gläubigerschutz",
+      "lessor": "Eine Leasingfirma oder ein Händler verkauft",
+      "airline": "{{seller}} erneuert die Flotte",
+      "own": "Dein Flugzeug"
+    },
+    "how": {
+      "open": "Auktion am {{date}}. Verfolge sie, um im Saal selbst zu bieten, oder setze ein Limit und lass für dich bieten.",
+      "sealed": "Die Gebote werden am {{date}} geöffnet: Das höchste gewinnt und zahlt, was es geboten hat."
+    },
+    "firstOffer": "Erstes Gebot, das zu schlagen ist",
+    "minimum": "Niedrigstes erlaubtes Gebot",
+    "market": "Üblicher Preis in gutem Zustand",
+    "advice": "{{name}} würde höchstens bieten",
+    "report": "Prüfbericht",
+    "clean": "Keine Mängel: in gutem Zustand.",
+    "fresh": "In gutem Zustand, und die großen Checks wurden gerade gemacht.",
+    "repairNote": "Diese Reparaturen zahlst du zusätzlich zu deinem Gebot. Sie dauern etwa {{days}} Tage länger.",
+    "inspecting": "Techniker sehen es sich an. Ihr Bericht kommt am {{date}}.",
+    "unknown": "Zustand unbekannt: Du kaufst es, wie es ist, und zahlst nötige Reparaturen.",
+    "inspect": "Prüfen lassen: {{usd}}, {{days}} Tage",
+    "finding": {
+      "engines": "Triebwerke müssen überholt werden",
+      "records": "Lücken in den Wartungsunterlagen",
+      "corrosion": "Korrosion",
+      "gear": "Fahrwerk muss überholt werden",
+      "parts": "Fehlende Teile"
+    },
+    "limit": "Für mich bieten bis",
+    "secret": "Dein geheimes Gebot",
+    "millions": "Mio. US$",
+    "lowest": "Mindestens: {{usd}}",
+    "asAdvised": "Wie empfohlen: {{usd}}",
+    "limitBy": "{{name}} bietet für dich, nur so viel wie nötig und nie über deinem Limit.",
+    "limitAgent": "Ein Agent bietet für dich, nur so viel wie nötig und nie über deinem Limit.",
+    "secretNote": "Vor dem Termin sieht niemand dein Gebot.",
+    "deposit": "Du zahlst jetzt {{pct}} % Anzahlung. Gewinnst du nicht, kommt sie zurück. Gewinnst du und kannst nicht zahlen, ist sie verloren.",
+    "blind": "Lass ohne Prüfung Spielraum für Reparaturen.",
+    "change": "Gebot ändern",
+    "setLimit": "Limit setzen",
+    "send": "Gebot abgeben",
+    "takeBack": "Gebot zurückziehen",
+    "follow": "Verfolgen",
+    "followRoom": "Verfolgen und selbst bieten",
+    "unfollow": "Nicht mehr verfolgen",
+    "room": "Heute Auktion: {{name}} von {{seller}}",
+    "highest": "Höchstes Gebot",
+    "you": "Du",
+    "overAdvice": "{{name}} würde hier aufhören: höchstens {{usd}}.",
+    "underAdvice": "{{name}} würde bis {{usd}} gehen.",
+    "stillIn_one": "noch {{count}} anderer Bieter dabei",
+    "stillIn_other": "noch {{count}} andere Bieter dabei",
+    "gone": "ausgestiegen",
+    "bidder": {
+      "airline": "Airline",
+      "lessor": "Leasingfirma oder Händler",
+      "breaker": "kauft für Ersatzteile"
+    },
+    "log": "Bisherige Gebote",
+    "leaves": "{{who}} steigt aus",
+    "bid": "{{usd}} bieten",
+    "jump": "Auf {{usd}} springen",
+    "jumpHint": "Ein großer Schritt kann nervöse Bieter zum Aufgeben bringen, aber vielleicht zahlst du mehr als nötig.",
+    "wait": "Die anderen bieten lassen",
+    "waitHint": "Bietet niemand sonst, gewinnt der Höchstbietende.",
+    "stop": "Aufhören",
+    "leave": "Saal verlassen",
+    "roomNote": "Der Saal schließt, wenn die Woche weitergeht. Lässt du die anderen bieten und niemand tut es, ist das Flugzeug verkauft.",
+    "youWon": "An dich verkauft: {{name}} für {{usd}}.",
+    "youLost": "{{winner}} bekommt {{name}} für {{usd}}.",
+    "sell": {
+      "action": "Versteigern",
+      "ask": "Der niedrigste Preis, den du annimmst, in Mio. US$. Ähnliche Flugzeuge kosten meist {{market}}; sofort verkaufen bringt {{now}}. Die Gebote werden am {{date}} geöffnet; das Auktionshaus behält {{fee}} % vom Preis.",
+      "price": "Niedrigster Preis",
+      "done": "Bis {{date}} in der Auktion.",
+      "start": "Zur Auktion geben"
+    }
   }
 }

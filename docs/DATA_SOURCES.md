@@ -3868,3 +3868,18 @@ are as sure as the route's label says (real data, real passengers or an estimate
 
 - Played out for 17 weeks at the Boston airline, with and without the campaign: launch Chicago 1,017 extra passengers (forecast 1,109),
   sale Philadelphia 1,338 (1,258), image campaign 1,604 (2,027).
+
+## Used-aircraft auctions (2026-12-30)
+
+- How bankrupt airlines sell: Spirit Airlines 2026 (press reports: FlightGlobal, Aviation Week, Aerospace Global News, View from the
+  Wing): a first offer others must beat (US$ 533.5 m for 20 Airbus, about US$ 630 m for 27 more), eight groups of bidders, the 27 sold
+  for about US$ 668 m.
+- How far results spread: two Boeing 777s of Jet Airways brought 1.6 times their reserve in April 2026 (Free Press Journal); six Dash 8s
+  of Ravn Air found no buyer at auction in 2020 and later got an offer of US$ 8 m against the 19 m hoped for (Alaska Public Media).
+- "As is, where is", hidden reserves, deposits and paid or limited inspections: terms of US state and insurance sales of aircraft.
+- Everything else is modelled: about one secret-bid sale a month in a normal market, 20–50 % of a closed airline's aircraft were its
+  own, 2–5 other bidders whose limits lie around 88 % of the aircraft's worth as it stands, repairs of 0.4–6 % of a new aircraft's price
+  in 55 % of the sales, 10 % deposit, 3 % fee for selling.
+- Checked over 300 sales of one 2014 A320: winning every sale costs 96 % of the usual price including repairs (10 % of them below 89 %,
+  10 % above 103 %). Who never goes above the head of fleet's price wins about 3 in 10 sales and pays 92 %.
+- Five simulated years of the world: 30 sales a year, about four open at a time, half of them from airlines that closed.

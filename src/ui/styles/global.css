@@ -5427,3 +5427,25 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
 .poster--small { aspect-ratio: 16 / 9; padding: 10px; }
 .poster--small .poster__slogan { font-size: 0.95rem; }
 .poster--small .poster__badge { padding: 2px 7px; font-size: 0.75rem; }
+
+/* Used-aircraft auctions (2026-12-30) */
+.auction__lot { display: grid; gap: 10px; min-width: 0; }
+.auction__lot p, .auction__room p { margin: 0; }
+.auction__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px 24px; align-items: start; }
+.auction__cols > div { display: grid; gap: 10px; min-width: 0; }
+.auction__state { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: var(--radius-small); justify-items: start; }
+.auction__state ul { margin: 0; padding-left: 18px; }
+.auction__state--good { border-left-color: var(--green); }
+.auction__state--bad { border-left-color: var(--amber); }
+.auction__bid { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.auction__input { display: flex; align-items: center; gap: 8px; }
+.auction__input .input { max-width: 140px; }
+.auction__room { display: grid; gap: 12px; }
+.auction__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.auction__price strong { font-size: 1.75rem; }
+.auction__mine { color: var(--cyan); font-weight: 600; }
+.auction__out { opacity: 0.65; text-decoration: line-through; }
+.auction__bidders, .auction__log, .auction__own, .auction__results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.auction__log li { display: flex; justify-content: space-between; gap: 12px; }
+.auction__results { gap: 8px; }
+.auction__own li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }

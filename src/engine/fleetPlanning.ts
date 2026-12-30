@@ -7,6 +7,8 @@
 // afford with a cash reserve is proposed (weak ratings: leases only). A replacement is one decision: on arrival the new
 // aircraft takes the old one's flights and the old one leaves. Aircraft for more flights or a new route are planned by
 // the head of network when they arrive.
+import { adviceUsd, inspected, lotsOf } from './auctions';
+import { AUCTIONS } from '../data/auctions';
 import { guaranteeHolds } from './payTalks';
 import { leaning, leant } from './directions';
 import { LEAN } from '../data/directions';
@@ -67,7 +69,7 @@ const DAY = MINUTES_PER_DAY;
 /** The aircraft being tried on the timetable (never saved: removed right after). */
 const TEMP = '__plan';
 
-export type Acquisition = 'lease' | 'buy' | 'order' | 'option';
+export type Acquisition = 'lease' | 'buy' | 'order' | 'option' | 'auction';
 
 /** One way to get an aircraft. */
 interface FleetOption {
@@ -232,6 +234,12 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
     .map((o) => ({ ...o, ...arrives(o.typeId, o.cabin) }))
     .filter((o) => fits(getAircraftType(o.typeId), o.seats, arrivalIn(o.deliveryDays)))
     .map((o) => ({ how: 'buy', type: getAircraftType(o.typeId), seats: o.seats, cabin: o.cabin, builtYear: o.builtYear, arrival: arrivalIn(o.deliveryDays), weeklyUsd: ownWeeklyUsd(o.priceUsd, year - o.builtYear), upfrontUsd: o.priceUsd, priceUsd: o.priceUsd, offerId: o.id }));
+  // Single aircraft coming to auction, at the most the head would bid (2026-12-30).
+  const auctions: FleetOption[] = lotsOf(state)
+    .filter((l) => l.count === 1 && !l.own && !l.bid && l.closesAt - state.time > 3 * DAY)
+    .map((l) => ({ l, usd: adviceUsd(state, airline, l) ?? 0, ...arrives(l.typeId, l.cabin), arrival: startOfDay(l.closesAt) + l.deliveryDays * DAY + 9 * 60 }))
+    .filter(({ l, usd, seats, arrival }) => usd > 0 && fits(getAircraftType(l.typeId), seats, arrival))
+    .map(({ l, usd, seats, cabin, arrival }) => ({ how: 'auction', type: getAircraftType(l.typeId), seats, cabin, builtYear: l.builtYear, arrival, weeklyUsd: ownWeeklyUsd(usd * (1 + (inspected(l, state.time) ? 0 : AUCTIONS.repairUsual)), year - l.builtYear), upfrontUsd: usd, priceUsd: usd, offerId: l.id }));
   const orders: FleetOption[] = [];
   for (const type of AIRCRAFT_TYPES) {
     if (isFreighter(type) || orderBlockIn(state, type) || (need.category && type.category !== need.category)) continue;
@@ -259,7 +267,7 @@ function optionsFor(state: GameState, airline: Airline, need: Need): FleetOption
   const oldest = young ? LEAN.youngMaxAge / young : Infinity;
   const ageFits = (o: FleetOption) => year - o.builtYear <= oldest && !(need.reason === 'renewal' && need.old && o.builtYear <= need.old.builtYear);
   const best = (list: FleetOption[]) => list.filter(ageFits).sort((x, y) => x.weeklyUsd / x.seats - y.weeklyUsd / y.seats).slice(0, P.optionsPerKind);
-  return [...best(held), ...best(leases), ...best(used), ...best(orders)];
+  return [...best(held), ...best(leases), ...best(used), ...best(auctions).slice(0, 1), ...best(orders)];
 }
 
 /**
@@ -965,7 +973,10 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   // A few needs a month, taking turns: the ones looked at longest ago first (urgency breaks ties).
   const seen = airline.mgmt!.reviewed;
   const longDue = (n: Need) => n.key === LONG_NEED && state.time - (seen[`f|${n.key}`] ?? -Infinity) >= 55 * DAY;
+  // A bid at an auction is already out for it (2026-12-30).
+  const bidFor = (n: Need) => lotsOf(state).some((l) => l.bid?.airlineId === airline.id && l.bid.plan?.reason === n.reason && l.bid.plan.replaces === n.old?.id);
   const needs = findNeeds(state, world, airline)
+    .filter((n) => !bidFor(n))
     .map((n, i) => ({ n, i }))
     // The plan's long-haul aircraft gets a look every other month; it had never got its turn (2026-12-27).
     .sort((x, y) => Number(longDue(y.n)) - Number(longDue(x.n)) || (seen[`f|${x.n.key}`] ?? 0) - (seen[`f|${y.n.key}`] ?? 0) || x.i - y.i)
@@ -982,7 +993,7 @@ export function fleetPlanReview(state: GameState, world: EngineWorld, airline: A
   const weak = P.weakRatings.includes(creditView(state, airline).rating);
   const affordable = (o: FleetOption) =>
     o.upfrontUsd * toBook <= spare &&
-    (!weak || o.how === 'lease' || (o.how === 'buy' ? o.upfrontUsd * toBook <= spare / 2 : o.priceUsd * P.weakOrderShare * toBook <= spare));
+    (!weak || o.how === 'lease' || (o.how === 'buy' || o.how === 'auction' ? o.upfrontUsd * toBook <= spare / 2 : o.priceUsd * P.weakOrderShare * toBook <= spare));
   let proposals = 0;
   const max = 1 + (m.skill >= 4 ? 1 : 0);
   const hub = world.airportById.get(airline.hubId);
@@ -1060,7 +1071,7 @@ export function acquireIdea(state: GameState, world: EngineWorld, airline: Airli
   const command: Command = {
     type: 'AcquireAircraft',
     airlineId: airline.id,
-    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId, builtYear: o.builtYear } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), typeId: o.type.id, ...(o.how === 'order' ? { cabin: o.style! } : {}), ...(o.fit ? { fit: o.fit } : {}), plan },
+    payload: { how: o.how, ...(o.offerId ? { offerId: o.offerId, builtYear: o.builtYear } : {}), ...(o.how === 'auction' ? { bidUsd: o.priceUsd } : {}), ...(o.optionId ? { optionId: o.optionId } : {}), typeId: o.type.id, ...(o.how === 'order' ? { cabin: o.style! } : {}), ...(o.fit ? { fit: o.fit } : {}), plan },
   };
   const newFamily = familyExtraUsd(state, airline, o.type) > 0;
   return {

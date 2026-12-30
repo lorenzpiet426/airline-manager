@@ -109,6 +109,14 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
     const over = deal.round >= DEALS.rounds || deal.offers.every((o) => o.mood === 'final');
     add(count <= 14 ? 'caution' : 'info', over ? 'dealFinal' : 'dealOffers', { makers: deal.offers.map((o) => o.maker).join(', '), count }, 'acquire', { tab: 'order' });
   }
+  // Aircraft auctions the airline follows (2026-12-30): the room is open, or a sale ends soon without a bid.
+  for (const l of game.market.auctions ?? []) {
+    if (!l.watch || l.own || l.bid || airline.parentId) continue;
+    const name = `${l.count > 1 ? `${l.count} × ` : ''}${getAircraftType(l.typeId).name}`;
+    const count = Math.ceil((l.closesAt - game.time) / DAY);
+    if (l.kind === 'open' && count <= 0) add('caution', 'auctionLive', { name, seller: l.seller }, 'acquire', { tab: 'auction' });
+    else if (count <= 14 && (l.kind === 'sealed' || count <= 7)) add('info', 'auctionSoon', { name, seller: l.seller, count }, 'acquire', { tab: 'auction' });
+  }
   // An airport's offer for a growth deal waits for an answer or a signature (2026-12-27).
   for (const d of growthDeals(airline))
     if (d.status === 'offered' && d.talk?.dueAt === undefined) {

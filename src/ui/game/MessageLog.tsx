@@ -25,6 +25,7 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
 
   const money = (p: GameMessage['params']) => formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) });
   const date = (v: string | number | undefined) => formatGameDate(language, toDate(Number(v)), false);
+  const findings = (keys: unknown) => String(keys ?? '').split(',').filter(Boolean).map((k) => t(`auction.finding.${k}`)).join(', ');
   // Where a world event happens: airports by code, countries and continents by name.
   const placeNames = (area: string, where: string) =>
     area === 'world'
@@ -398,6 +399,23 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.orderCancelled', { ...p, amount: money(p) });
       case 'bought':
         return t('msg.bought', { ...p, amount: money(p), date: date(p.deliveryAt) });
+      // Used-aircraft auctions (2026-12-30).
+      case 'auctionAnnounced':
+        return t('msg.auctionAnnounced', { ...p, date: date(p.at) });
+      case 'auctionDefault':
+      case 'auctionSold':
+      case 'auctionUnsold':
+        return t(`msg.${m.kind}`, { ...p, amount: money(p) });
+      case 'inspectionReady':
+        return t(p.findings ? 'msg.inspectionReady' : 'msg.inspectionGood', { ...p, list: findings(p.findings), amount: formatMoney(language, { amount: Number(p.usd), currency: 'USD' }) });
+      case 'auctionHint':
+      case 'auctionToday':
+      case 'auctionWon':
+      case 'auctionLost': {
+        const cash = (v: unknown) => formatMoney(language, { amount: Number(v), currency: String(p.currency ?? 'USD') });
+        const name = `${Number(p.count) > 1 ? `${p.count} × ` : ''}${p.type}`;
+        return t(m.kind === 'auctionWon' && Number(p.repair) > 0 ? 'msg.auctionWonRepair' : `msg.${m.kind}`, { ...p, name, amount: cash(p.amount), yours: cash(p.yours), repair: cash(p.repair), list: findings(p.findings), date: p.at ? date(p.at) : '' });
+      }
       // Passenger-to-freighter conversions (Phase 11.5b).
       case 'conversionBooked':
         return t('msg.conversionBooked', { ...p, amount: money(p), start: date(p.startAt), until: date(p.until) });

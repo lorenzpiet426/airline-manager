@@ -28,7 +28,7 @@ import { typicalRentUsd } from './market';
 import { initialMaint } from './maintenance';
 import { makerRemembers } from './goodwill';
 import { autoPlanAircraft, pairsOfAircraft } from './schedule';
-import type { Aircraft, GameState, Ownership, PnlLines } from './state';
+import type { Aircraft, Airline, GameState, Ownership, PnlLines, SaleOffer } from './state';
 import { addMonths, MINUTES_PER_DAY, startOfDay, yearOf, type SimTime } from './time';
 import type { EngineWorld } from './world';
 
@@ -331,9 +331,15 @@ export function buyAircraft(state: GameState, airlineId: string, offerId: string
   const price = convert(money(offer.priceUsd, 'USD'), airline.currency, state.fx).amount;
   if (airline.cash.amount < price) return fail('insufficientCash');
   state.market.sales.splice(index, 1);
+  return { ok: true, id: receiveUsed(state, airline, offer, offer.priceUsd, newRegistration, hubCountry) };
+}
+
+/** Pays for a used aircraft and puts it on its way to the airline; returns its id. */
+export function receiveUsed(state: GameState, airline: Airline, offer: Omit<SaleOffer, 'priceUsd' | 'expiresAt'>, priceUsd: number, newRegistration: (country: string) => string, hubCountry: string, quiet = false): string {
+  const airlineId = airline.id;
   const id = nextId(state, 'AC');
   const deliveryAt = startOfDay(state.time) + offer.deliveryDays * MINUTES_PER_DAY + 9 * 60;
-  const paid = -book(state, airlineId, 'purchase', money(-offer.priceUsd, 'USD'), id).amount;
+  const paid = -book(state, airlineId, 'purchase', money(-priceUsd, 'USD'), id).amount;
   const registration = newRegistration(hubCountry);
   state.aircraft[id] = {
     id,
@@ -351,17 +357,17 @@ export function buyAircraft(state: GameState, airlineId: string, offerId: string
     maint: initialMaint(offer.id, getAircraftType(offer.typeId), offer.builtYear, deliveryAt, 'used'),
   };
   schedule(state, { at: deliveryAt, kind: 'delivery', aircraftId: id });
-  postMessage(state, {
+  if (!quiet) postMessage(state, {
     airlineId,
     kind: 'bought',
     level: 'info',
     params: { type: getAircraftType(offer.typeId).name, registration, amount: Math.round(paid), currency: airline.currency, deliveryAt, seller: offer.seller },
   });
-  return { ok: true, id };
+  return id;
 }
 
 /** Selling (to a lessor or another airline: market value less a broker's fee) or scrapping (parts value). */
-export function disposeAircraft(state: GameState, world: EngineWorld, airlineId: string, aircraftId: string, how: 'sell' | 'scrap'): Result {
+export function disposeAircraft(state: GameState, world: EngineWorld, airlineId: string, aircraftId: string, how: 'sell' | 'scrap', bidUsd?: number): Result {
   const a = state.aircraft[aircraftId];
   const airline = state.airlines[airlineId];
   if (!a || !airline || a.airlineId !== airlineId) return fail('aircraftUnknown');
@@ -372,11 +378,11 @@ export function disposeAircraft(state: GameState, world: EngineWorld, airlineId:
   const type = getAircraftType(a.typeId);
   // A nearly new aircraft: buyers know what the maker charged, so a cheap deal can't be resold at a profit (2026-12-27).
   const paid = ageOf(a, state.time) <= 1 ? convert(money(bookValue(a.owned, state.time), airline.currency), 'USD', state.fx).amount : Infinity;
-  const usd = how === 'sell' ? Math.round(Math.min(paid, aircraftMarketValueUsd(a, state.time) * 0.97)) : partsValueUsd(type, yearOf(state.time));
+  const usd = bidUsd !== undefined ? bidUsd : how === 'sell' ? Math.round(Math.min(paid, aircraftMarketValueUsd(a, state.time) * 0.97)) : partsValueUsd(type, yearOf(state.time));
   const got = book(state, airlineId, 'sale', money(usd, 'USD'), a.id).amount;
   bookPnl(state, airlineId, 'disposals', bookValue(a.owned, state.time) - got);
   removeAircraft(state, world, aircraftId);
-  postMessage(state, {
+  if (bidUsd === undefined) postMessage(state, {
     airlineId,
     kind: how === 'sell' ? 'sold' : 'scrapped',
     level: 'info',

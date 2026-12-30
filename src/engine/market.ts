@@ -173,6 +173,25 @@ function marketTypes(state: GameState, freighters: boolean): AircraftType[] {
   return out;
 }
 
+/**
+ * One used aircraft as the market would offer it, for sales outside the monthly market (auctions.ts), with its own random
+ * numbers and without using up an id: everything else in the game stays as it was. Null when nothing fits.
+ */
+export function sampleSale(state: GameState, key: string, typeId?: string): SaleOffer | null {
+  const { rng, nextId } = state;
+  state.rng = seedOf(`${state.seed}|${key}`);
+  try {
+    const year = yearOf(state.time);
+    const hub = Object.values(state.airlines).find((a) => a.controller === 'human' && !a.parentId)?.hubId ?? '';
+    const types = marketTypes(state, false).filter((t) => !marketBlocked(t.id, year, hub) && (!typeId || t.id === typeId));
+    if (!types.length) return null;
+    return makeSale(state, pick(state, types, types.map((t) => Math.sqrt(t.fleetWeight))), state.time, availability(state));
+  } finally {
+    state.rng = rng;
+    state.nextId = nextId;
+  }
+}
+
 /** A market size for this month: the normal size × the cycle × chance. */
 function sizeNow(state: GameState, normal: number, avail: number, power: number, [lo, hi]: readonly [number, number]): number {
   const g = Math.sqrt(-2 * Math.log(Math.max(1e-9, random(state)))) * Math.cos(2 * Math.PI * random(state));

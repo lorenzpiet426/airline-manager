@@ -92,6 +92,8 @@ export function balanceSheet(state: GameState, airline: Airline): BalanceSheet {
       leases += usdToBook(state, a.lease.monthlyRent.amount * months, airline.currency) * 0.85;
     }
   }
+  // Deposits paid for bids at aircraft auctions (2026-12-30).
+  for (const l of state.market.auctions ?? []) if (l.bid?.airlineId === airline.id) deposits += usdToBook(state, l.bid.depositUsd, airline.currency);
   // Emission permits bought ahead (Phase 12.2), at today's price.
   let other = permitsValue(state, airline);
   for (const p of airline.piers ?? []) other += pierValue(p, state.time);

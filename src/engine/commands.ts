@@ -1,5 +1,6 @@
 // Commands: the only way to change the game. The player (and later AI airlines and other players)
 // send a command; the engine checks it against the rules and either applies it or explains why not.
+import { inspectLot, placeAuctionBid, roomTurn, sellAtAuction, watchLot, withdrawSale, type AuctionError, type Hire, type RoomAction } from './auctions';
 import { clonePlain } from './clone';
 import type { PlanGoalKind } from '../data/businessPlan';
 import { negotiate, signOffer, startCampaign, walkAway, type DealAsks, type DealError, type DealRequest } from './deals';
@@ -43,7 +44,7 @@ import { adoptCabin, layoutOnDelivery, layoutStatus, refitNow, refurbishCabin, r
 import { acmiContractOf, breakContract, placeBid, withdrawBid, type CharterError } from './charter';
 import { setLever, startModel, switchModel, type BusinessError } from './businessModel';
 import type { Lever, ModelId } from '../data/businessModels';
-import type { AircraftPlan, Airline, CrewRole, FlightPair, LoungeQuality } from './state';
+import type { Aircraft, AircraftPlan, Airline, CrewRole, FlightPair, LoungeQuality } from './state';
 import { askManagers, type AskIdea } from './askManagers';
 import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from './bookings';
 import type { CampaignSpec } from '../data/marketing';
@@ -246,7 +247,7 @@ export interface AcquireAircraft {
   type: 'AcquireAircraft';
   airlineId: string;
   /** `option`: firm up a purchase option (`optionId`). */
-  payload: { how: 'lease' | 'buy' | 'order' | 'option'; offerId?: string; typeId?: string; builtYear?: number; cabin?: CabinStyle; optionId?: string; plan?: AircraftPlan; fit?: PlannedCabin };
+  payload: { how: 'lease' | 'buy' | 'order' | 'option' | 'auction'; offerId?: string; /** auction: the highest price to bid. */ bidUsd?: number; typeId?: string; builtYear?: number; cabin?: CabinStyle; optionId?: string; plan?: AircraftPlan; fit?: PlannedCabin };
 }
 /** A fleet-plan order: firm aircraft (each with what it is for) and purchase options of one type. */
 export interface OrderFleet {
@@ -288,6 +289,13 @@ export interface BuyAircraft {
   airlineId: string;
   payload: { offerId: string };
 }
+/** Used-aircraft auctions (2026-12-30): follow, inspect, bid (0 takes the bid back), a turn in the room, sell your own. */
+export interface WatchLot { type: 'WatchLot'; airlineId: string; payload: { lotId: string; on: boolean } }
+export interface InspectLot { type: 'InspectLot'; airlineId: string; payload: { lotId: string } }
+export interface BidLot { type: 'BidLot'; airlineId: string; payload: { lotId: string; usd: number } }
+export interface RoomTurn { type: 'RoomTurn'; airlineId: string; payload: { lotId: string; action: RoomAction } }
+export interface SellAtAuction { type: 'SellAtAuction'; airlineId: string; payload: { aircraftId: string; reserveUsd: number } }
+export interface WithdrawSale { type: 'WithdrawSale'; airlineId: string; payload: { lotId: string } }
 export interface SellAircraft {
   type: 'SellAircraft';
   airlineId: string;
@@ -986,6 +994,12 @@ export interface StopCampaign { type: 'StopCampaign'; airlineId: string; payload
 export type Command = AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
   | DropPlan
+  | WatchLot
+  | InspectLot
+  | BidLot
+  | RoomTurn
+  | SellAtAuction
+  | WithdrawSale
   | StartCampaign
   | BookCampaign
   | StopCampaign
@@ -1007,6 +1021,7 @@ export const MAX_FREQUENCY = 84;
 
 export type CommandError =
   | DealError
+  | AuctionError
   | TalkError
   | CateringError
   | LookError
@@ -1193,6 +1208,29 @@ function withSlots(state: GameState, world: EngineWorld, airlineId: string, chan
 }
 
 /** A new aircraft on its way: the HR department starts hiring and training its crews at once (they take up to 13 weeks). */
+/** An aircraft with a plan was bought: what must start now for its routes. */
+function preparePlan(state: GameState, world: EngineWorld, airlineId: string, a: Aircraft): void {
+  const plan = a.plan;
+  const owner = state.airlines[airlineId];
+  if (!plan || !owner) return;
+  // Designations its routes need are asked for now, so the answers come before it arrives (Phase 12.1).
+  const station = world.airportById.get(plan.station ?? owner.hubId);
+  if (station && plan.destinations?.length) applyForRoutes(state, world, owner, station, plan.destinations);
+  // HR plans its crews now (station, family) so they are there when it arrives.
+  if (plan.station !== owner.hubId) a.baseId = plan.station;
+  planCrewsAhead(state, world, airlineId, { ok: true, id: a.id });
+}
+
+/** What auctions need from here: a registration, and the preparations for an aircraft won. */
+export const auctionHire = (state: GameState, world: EngineWorld): Hire => ({
+  newRegistration: (c) => newRegistration(state, c),
+  arrived: (airlineId, id) => {
+    const a = state.aircraft[id];
+    if (a?.plan) preparePlan(state, world, airlineId, a);
+    else planCrewsAhead(state, world, airlineId, { ok: true, id });
+  },
+});
+
 function planCrewsAhead(state: GameState, world: EngineWorld, airlineId: string, result: CommandResult): CommandResult {
   if (!result.ok) return result;
   ensureCrew(state, world);
@@ -1263,6 +1301,10 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       }
       // The offer has gone since the proposal was made (another airline took it): the same type from another lessor or
       // seller, the cheapest first (2026-12-20), not much older than the one chosen (2026-12-24).
+      if (how === 'auction') {
+        const e = planner ? placeAuctionBid(state, planner, offerId ?? '', command.payload.bidUsd ?? 0, { ...(plan ? { plan } : {}), ...(command.payload.fit ? { fit: command.payload.fit } : {}) }) : 'airlineUnknown';
+        return e ? fail(e) : { ok: true };
+      }
       const list = how === 'lease' ? state.market.offers : how === 'buy' ? state.market.sales : undefined;
       if (list && typeId && offerId && !list.some((o) => o.id === offerId)) {
         const price = (o: (typeof list)[number]) => ('priceUsd' in o ? o.priceUsd : convert(o.monthlyRent, 'USD', state.fx).amount);
@@ -1281,13 +1323,7 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       if (a && command.payload.fit && state.airlines[command.airlineId]) adoptCabin(state, state.airlines[command.airlineId]!, a, command.payload.fit);
       if (a && plan) {
         a.plan = plan;
-        // Designations its routes need are asked for now, so the answers come before it arrives (Phase 12.1).
-        const station = world.airportById.get(plan.station ?? state.airlines[command.airlineId]?.hubId ?? '');
-        const owner = state.airlines[command.airlineId];
-        if (station && owner && plan.destinations?.length) applyForRoutes(state, world, owner, station, plan.destinations);
-        // HR plans its crews now (station, family) so they are there when it arrives.
-        if (plan.station !== state.airlines[command.airlineId]?.hubId) a.baseId = plan.station;
-        planCrewsAhead(state, world, command.airlineId, r);
+        preparePlan(state, world, command.airlineId, a);
       }
       return r;
     }
@@ -1728,6 +1764,27 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       if (!airline) return fail('airlineUnknown');
       const error = command.type === 'StartCampaign' ? startCampaign(state, airline, command.payload) : command.type === 'Negotiate' ? negotiate(state, airline, command.payload.asks) : walkAway(state, airline);
       return error ? fail(error) : { ok: true };
+    }
+    case 'WatchLot':
+    case 'InspectLot':
+    case 'BidLot':
+    case 'SellAtAuction':
+    case 'WithdrawSale': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error =
+        command.type === 'WatchLot' ? watchLot(state, command.payload.lotId, command.payload.on)
+        : command.type === 'InspectLot' ? inspectLot(state, airline, command.payload.lotId)
+        : command.type === 'BidLot' ? placeAuctionBid(state, airline, command.payload.lotId, command.payload.usd)
+        : command.type === 'SellAtAuction' ? sellAtAuction(state, airline, command.payload.aircraftId, command.payload.reserveUsd)
+        : withdrawSale(state, airline, command.payload.lotId);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'RoomTurn': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const r = roomTurn(state, world, airline, command.payload.lotId, command.payload.action, auctionHire(state, world));
+      return typeof r === 'string' ? fail(r) : { ok: true, ...(r.ids[0] ? { id: r.ids[0] } : {}) };
     }
     case 'SetPlan':
     case 'DropPlan': {

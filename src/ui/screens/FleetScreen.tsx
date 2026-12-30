@@ -1,4 +1,5 @@
 import { arrivalText } from "../fleet/arrivalText";
+import { Auctions } from "../fleet/Auctions";
 import { useEffect, useMemo, useState } from "react";
 import { AIRLINE_LESSOR } from "../../engine/market";
 import { useTranslation } from "react-i18next";
@@ -28,7 +29,7 @@ import { ShortList, ShortRow } from "../components/ShortList";
 
 /** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
 export type FleetPage = "fleet" | "acquire" | "maintenance" | "crews";
-type AcquireTab = "market" | "buy" | "order";
+type AcquireTab = "market" | "buy" | "auction" | "order";
 /** Where the old tab links (#/fleet?tab=…) lead now. */
 const OLD_TABS: Record<string, [FleetPage, string?]> = {
   crew: ["crews"],
@@ -55,7 +56,7 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
   }, [page, wanted]);
   const [acquireTab, setAcquireTab] = useState<AcquireTab>("market");
   useEffect(() => {
-    if (page === "acquire" && (wanted === "market" || wanted === "buy" || wanted === "order")) setAcquireTab(wanted);
+    if (page === "acquire" && (wanted === "market" || wanted === "buy" || wanted === "auction" || wanted === "order")) setAcquireTab(wanted);
   }, [page, wanted]);
   const world = useGameWorld();
   const hubRunway = airline
@@ -103,6 +104,7 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
                 value: "buy",
                 label: t("fleet.tabBuy", { count: game.market.sales.length }),
               },
+              { value: "auction", label: t("fleet.tabAuction", { count: (game.market.auctions ?? []).filter((l) => !l.own).length }) },
               { value: "order", label: t("fleet.tabOrder") },
             ]}
             onChange={setAcquireTab}
@@ -111,6 +113,8 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
             <Market game={game} airline={airline} />
           ) : acquireTab === "buy" ? (
             <BuyUsed game={game} airline={airline} hubRunwayM={hubRunway} />
+          ) : acquireTab === "auction" ? (
+            <Auctions game={game} airline={airline} />
           ) : (
             <OrderNew game={game} airline={airline} />
           )}

@@ -4,6 +4,8 @@
 // into court protection, give up aircraft and flights and fly on, and in a collapse of travel rich countries pay for
 // theirs. Only in the simulated future: before October 2026 airlines close on their real days. Chances come from stable
 // hashes, so the game's other random events stay the same. Numbers: data/rivalFailures.ts.
+import { auctionFleet, cohortsOf } from './auctions';
+import type { Cohort } from './rivalFleets';
 import { FAILURES as F } from '../data/rivalFailures';
 import { LISTED_AIRLINES } from '../data/listedAirlines';
 import { postMessage } from './core';
@@ -142,16 +144,21 @@ function hitShareholders(state: GameState, world: EngineWorld, airline: RealAirl
 }
 
 /** It gives up its oldest aircraft and wants fewer. */
-function shrinkFleet(state: GameState, id: string): void {
+function shrinkFleet(state: GameState, airline: RealAirline): void {
+  const { id } = airline;
   const f = state.ai.fleets?.[id];
   if (!f) return;
   let give = Math.round(f.fleet.reduce((n, [, , k]) => n + k, 0) * F.courtFleetCut);
+  const gave: Cohort[] = [];
   const fleet = [...f.fleet].sort((a, b) => a[1] - b[1]).map(([type, built, n]): [string, number, number] => {
     const gone = Math.min(n, give);
     give -= gone;
+    if (gone) gave.push([type, built, gone]);
     return [type, built, n - gone];
   });
   state.ai.fleets![id] = { ...f, fleet: fleet.filter(([, , n]) => n > 0), target: Math.round(f.target * (1 - F.courtFleetCut)) };
+  // What it owned of them comes to auction (2026-12-30).
+  auctionFleet(state, airline, gave, 'court');
 }
 
 function close(state: GameState, world: EngineWorld, airline: RealAirline, s: AiAirlineState): void {
@@ -161,6 +168,7 @@ function close(state: GameState, world: EngineWorld, airline: RealAirline, s: Ai
   delete s.cut;
   aiMovementsChanged(state);
   tell(state, world, airline, 'aiBankrupt');
+  auctionFleet(state, airline, cohortsOf(state, airline), 'failed');
   hitShareholders(state, world, airline, 0);
 }
 
@@ -210,7 +218,7 @@ export function failureReview(state: GameState, world: EngineWorld, airline: Rea
     const months = F.courtMonths[0] + roll('months') * (F.courtMonths[1] - F.courtMonths[0]);
     s.court = { since: state.time, until: state.time + Math.round(months * 30.4) * DAY };
     s.cut = F.courtCut;
-    shrinkFleet(state, airline.id);
+    shrinkFleet(state, airline);
     tell(state, world, airline, 'aiCourt', { percent: Math.round(F.courtCut * 100) });
     hitShareholders(state, world, airline, F.oldShares);
     return false;

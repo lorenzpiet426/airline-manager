@@ -75,6 +75,8 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
       const at = state.aircraft[c.payload.aircraftId]?.lease?.endAt;
       if (at !== undefined && at - 30 * DAY < until) return { reason: 'leaseEnds', at };
     } else if (c.type === 'AcquireAircraft') {
+      const auction = c.payload.how === 'auction' ? state.market.auctions?.find((l) => l.id === c.payload.offerId)?.closesAt : undefined;
+      if (auction !== undefined && auction <= until) return { reason: 'closes', at: auction };
       const old = c.payload.plan?.replaces ? state.aircraft[c.payload.plan.replaces]?.lease?.endAt : undefined;
       if (old !== undefined && old - 90 * DAY < until) return { reason: 'leaseEnds', at: old };
     } else if (c.type === 'SetLayout') {

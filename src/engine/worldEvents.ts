@@ -14,10 +14,11 @@ import { eraLevels } from '../data/eras';
 import { RIVAL_CUTS } from '../data/rivalCuts';
 import type { Airport } from '../data/types';
 import { postMessage } from './core';
-import { airlineChangesToday } from './eraAirlines';
+import { airlineChangesToday, eraFleet } from './eraAirlines';
+import { auctionFleet, linesToCohorts } from './auctions';
 import { random } from './rng';
 import type { GameState, WorldEvent, WorldEventKind, WorldState } from './state';
-import { fromDate, MINUTES_PER_DAY, simTime, startOfDay, toDate, type SimTime } from './time';
+import { fromDate, MINUTES_PER_DAY, simTime, startOfDay, toDate, yearOf, type SimTime } from './time';
 import { seedOf } from './timetable';
 import type { EngineWorld } from './world';
 
@@ -565,6 +566,10 @@ function announceAirlineChanges(state: GameState, world: EngineWorld): void {
       level: 'info',
       params: { airline: c.name, ...(c.successor ? { successor: c.successor } : {}) },
     });
+    // Nobody took it over: what it owned is auctioned (2026-12-30).
+    const spans = c.kind === 'ceased' && !c.successor ? world.realAirlines?.history?.fleets[c.id] : undefined;
+    const year = yearOf(state.time);
+    if (spans) auctionFleet(state, c, linesToCohorts(state, c.id, eraFleet(spans, [], year, null, year)), 'failed');
   }
 }
 

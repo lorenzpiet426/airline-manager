@@ -1506,6 +1506,8 @@ export interface Aircraft {
   noiseWarned?: boolean;
   /** Passenger-to-freighter conversion (Phase 11.5b): a shop slot from `startAt`, back as `toTypeId` at `until`; the
    * price (USD) was paid when the slot was booked (`paid` in the book currency, added to the book value when done). */
+  /** No buyer at auction, or taken back (2026-12-30): not again so soon. */
+  auctionedAt?: SimTime;
   conversion?: { toTypeId: string; shop: string; startAt: SimTime; until: SimTime; costUsd: number; paid?: number; started?: boolean };
   /** Refit costs written off day by day (book currency), until `until`. */
   cabinDepreciation?: { perDay: number; until: SimTime };
@@ -1558,6 +1560,68 @@ export interface SaleOffer {
   /** Days for the inspection, paperwork and repaint until it flies for you. */
   deliveryDays: number;
   expiresAt: SimTime;
+}
+
+/** A sale of used aircraft by auction (2026-12-30, auctions.ts). */
+export interface AuctionLot {
+  id: string;
+  /** open: rounds in the room, everybody sees the highest bid; sealed: one secret bid each. */
+  kind: 'open' | 'sealed';
+  /** failed / court: an airline that closed or shrinks in court; lessor; airline (renewing its fleet); own: the player's. */
+  why: 'failed' | 'court' | 'lessor' | 'airline' | 'own';
+  seller: string;
+  typeId: string;
+  count: number;
+  builtYear: number;
+  seats: number;
+  cabin: CabinLayout;
+  /** The first offer (open) or the seller's minimum (sealed), for all aircraft together (USD). */
+  floorUsd: number;
+  deliveryDays: number;
+  listedAt: SimTime;
+  /** Bids are opened, or the auction begins. */
+  closesAt: SimTime;
+  /** The player follows it. */
+  watch?: boolean;
+  /** The head of fleet has looked at it. */
+  hinted?: boolean;
+  /** The inspection's report arrives (its result: `conditionOf` in auctions.ts, only to be shown from then on). */
+  inspectAt?: SimTime;
+  /** The player's secret bid, or the most somebody may bid for them in the room. */
+  bid?: { airlineId: string; usd: number; depositUsd: number; plan?: AircraftPlan; fit?: { name: string; cabin: CabinLayout } };
+  /** The room, once the auction has begun. Other bidders' limits are secret: never show them. */
+  room?: AuctionRoom;
+  /** The player's own aircraft. */
+  own?: { airlineId: string; aircraftId: string };
+}
+
+export interface AuctionRoom {
+  priceUsd: number;
+  /** Who leads: a bidder's name, or null for the player. */
+  leader: string | null;
+  bidders: { name: string; kind: 'airline' | 'lessor' | 'breaker'; limitUsd: number; out?: boolean }[];
+  round: number;
+  log: { who: string | null; usd: number; out?: boolean }[];
+}
+
+/** How a sale ended (the last ones the player had to do with, or airlines' ends). */
+export interface AuctionResult {
+  at: SimTime;
+  lotId: string;
+  kind: AuctionLot['kind'];
+  why: AuctionLot['why'];
+  seller: string;
+  typeId: string;
+  count: number;
+  builtYear: number;
+  /** null: nobody bid enough. */
+  winner: string | null;
+  usd: number;
+  /** The player's highest bid, and whether it won. */
+  yourUsd?: number;
+  won?: boolean;
+  /** The next best bid. */
+  nextUsd?: number;
 }
 
 export interface LeaseOffer {
@@ -2136,7 +2200,8 @@ export interface GameMessage {
     // Cabins (Phase 2).
     | 'cabinChanged' | 'refitStarted' | 'refitDone' | 'cabinRefurbished' | 'brandFalling'
     // Buying and selling (Phase 4.1).
-    | 'ordered' | 'orderPayment' | 'orderCancelled' | 'fleetOrdered' | 'optionFirmed' | 'optionLapsed' | 'bought' | 'sold' | 'scrapped' | 'leaseEnding' | 'leaseEnded' | 'leaseExtended'
+    | 'ordered' | 'orderPayment' | 'orderCancelled' | 'fleetOrdered' | 'optionFirmed' | 'optionLapsed' | 'bought' | 'sold' | 'scrapped'
+    | 'auctionAnnounced' | 'auctionHint' | 'inspectionReady' | 'auctionToday' | 'auctionWon' | 'auctionLost' | 'auctionDefault' | 'auctionSold' | 'auctionUnsold' | 'leaseEnding' | 'leaseEnded' | 'leaseExtended'
     | 'leaseReturned'
     // Historical games (Phase 5.3): the euro or a re-based currency, an airport closing.
     | 'currencyChanged' | 'airportMoved'
@@ -2194,6 +2259,8 @@ export type LedgerKind =
   | 'check' | 'repair' | 'compensation' | 'hangar' | 'repaint'
   // Slots bought at airports where trading is allowed (Phase 7.2): an asset, not a cost of the year.
   | 'slotPurchase'
+  // Looking at an aircraft before an auction (2026-12-30).
+  | 'inspection'
   // Building an own lounge (Phase 7.3).
   | 'lounge'
   | 'pier'
@@ -2304,7 +2371,7 @@ export interface GameState {
   /** Airports' own projects, and what those that opened have changed (2026-12-29, airportWorks.ts). */
   airportWorks?: AirportWork[];
   airportRoom?: Record<string, AirportRoom>;
-  market: { offers: LeaseOffer[]; sales: SaleOffer[]; availability?: number };
+  market: { offers: LeaseOffer[]; sales: SaleOffer[]; availability?: number; auctions?: AuctionLot[]; auctionResults?: AuctionResult[] };
   routes: Record<string, Route>;
   /** The timetable: flight pairs of all routes (Phase 2.2). */
   flights: Record<string, FlightPair>;
