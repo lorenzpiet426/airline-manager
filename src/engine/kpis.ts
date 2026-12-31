@@ -52,6 +52,9 @@ export function periodKpis(period: PnlPeriod, routes: Readonly<Record<string, Ro
   }
   const revenue = period.lines.revenue;
   const costs = pnlCosts(period.lines);
+  // The own holiday company's hotels aren't flying (2026-12-31): they stay out of the figures per seat-km.
+  const flying = revenue - (period.lines.holidays ?? 0);
+  const flyingCosts = costs - (period.lines.holidayCosts ?? 0);
   const per = (x: number, base: number) => (base > 0 ? x / base : null);
   return {
     revenue,
@@ -63,10 +66,10 @@ export function periodKpis(period: PnlPeriod, routes: Readonly<Record<string, Ro
     ask,
     rpk,
     loadFactor: per(rpk, ask),
-    rask: per(revenue, ask),
-    cask: per(costs, ask),
-    caskExFuel: per(costs - period.lines.fuel, ask),
-    yield: per(revenue, rpk),
+    rask: per(flying, ask),
+    cask: per(flyingCosts, ask),
+    caskExFuel: per(flyingCosts - period.lines.fuel, ask),
+    yield: per(flying, rpk),
     blockHours: block,
     utilisation: block !== null && activeAircraft > 0 && days > 0 ? block / activeAircraft / days : null,
     onTime: per(onTime, opsFlights),

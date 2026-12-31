@@ -28,6 +28,7 @@ import { treasuryReview } from './treasury';
 import { hubDailyStep } from './hubMgmt';
 import { bucketPriceReview, flightFareReview, limitReview } from './revenueMgmt';
 import { rivalSaleReview } from './rivalAds';
+import { holidayWorth } from './holidays';
 import { askIncentive, eagerness } from './incentives';
 import { growthIdea } from './airportTalks';
 import { isYoung } from './agenda';
@@ -1389,7 +1390,7 @@ function yearOutlook(state: GameState, world: EngineWorld, airline: Airline, rou
   const b = world.airportById.get(route.destinationId);
   const feed = legs && a && b ? (legs[0].pax * legs[0].yield + legs[1].pax * legs[1].yield) * marketFareUsd(world, a, b, toDate(state.time)) : 0;
   const yr = (x: number, y: number) => x * SEASON_SHARE.winter + y * SEASON_SHARE.summer;
-  return { result: yr(w.result, s.result) + feed * (1 + LEAN.hubFeed * leaning(airline, 'network', 'hub')), revenue: yr(w.revenue, s.revenue) };
+  return { result: yr(w.result, s.result) + holidayWorth(state, airline, route) + feed * (1 + LEAN.hubFeed * leaning(airline, 'network', 'hub')), revenue: yr(w.revenue, s.revenue) };
 }
 
 /** An aircraft's unused hours a week in the summer and in the winter (seasonal routes count only in their season). */

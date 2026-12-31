@@ -346,6 +346,8 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });
+      case 'holidaysOpen':
+        return t('msg.holidaysOpen', { name: String(p.name) });
       case 'campaignStarted':
         return t('msg.campaignStarted', { airport: p.airport, what: t(`marketing.kind.${p.kind}.name`) });
       case 'rivalsMatch':

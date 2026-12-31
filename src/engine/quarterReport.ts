@@ -179,7 +179,7 @@ function comment(state: GameState, airline: Airline, dept: Department, v: Report
     }
     case 'revenue': {
       if (k.pax <= 0) return null;
-      const tickets = (p: PnlPeriod) => p.lines.revenue - (p.lines.cargo ?? 0) - (p.lines.charter ?? 0);
+      const tickets = (p: PnlPeriod) => p.lines.revenue - (p.lines.cargo ?? 0) - (p.lines.charter ?? 0) - (p.lines.holidays ?? 0);
       const fare = tickets(now) / k.pax;
       const fareBefore = old && b && b.pax > 0 ? tickets(old) / b.pax : null;
       const pax = change(k.pax, b?.pax);

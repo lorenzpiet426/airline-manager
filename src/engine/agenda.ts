@@ -9,6 +9,7 @@ import type { Command } from './commands';
 import { pairsOfAircraft } from './schedule';
 import { outOfSeason } from './seasons';
 import { seasonDates } from './seasonPlan';
+import { bedSeasons } from './holidays';
 import type { Airline, GameState, Proposal } from './state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
 
@@ -26,7 +27,7 @@ const TABLE_DAYS_WEEKLY = 14;
 
 const QUARTERLY: ReadonlySet<string> = new Set([
   'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier', 'facility', 'airportWork',
-  'sponsoring', 'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
+  'sponsoring', 'foundHolidays', 'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
 ]);
 
 /** Everything the airline has flown so far is less than three months old (or it doesn't fly yet). */
@@ -71,6 +72,10 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
       if (at !== undefined && at <= until) return { reason: 'closes', at };
     } else if (c.type === 'BidCharter') {
       const at = state.charter?.tenders[c.payload.tenderId ?? '']?.closesAt;
+      if (at !== undefined && at <= until) return { reason: 'closes', at };
+    } else if (c.type === 'SignBeds') {
+      // The better price ends on that day.
+      const at = bedSeasons(state.time).find((s) => s.start === c.payload.season)?.until;
       if (at !== undefined && at <= until) return { reason: 'closes', at };
     } else if (c.type === 'ExtendLease' || c.type === 'ReturnLease') {
       const at = state.aircraft[c.payload.aircraftId]?.lease?.endAt;

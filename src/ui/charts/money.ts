@@ -1,13 +1,14 @@
-// Money grouped for the charts (2026-12-22): the P&L's cost lines in eight groups a beginner can follow.
+// Money grouped for the charts (2026-12-22): the P&L's cost lines in nine groups a beginner can follow.
 import { pnlCosts, type PnlLines, type PnlWeek } from '../../engine/state';
 
-export type CostGroup = 'fuel' | 'crew' | 'aircraft' | 'airports' | 'sales' | 'disruption' | 'overhead' | 'finance';
+export type CostGroup = 'fuel' | 'crew' | 'aircraft' | 'airports' | 'sales' | 'holidays' | 'disruption' | 'overhead' | 'finance';
 export const COST_GROUPS: Record<CostGroup, (keyof PnlLines)[]> = {
   fuel: ['fuel'],
   crew: ['crew'],
   aircraft: ['lease', 'depreciation', 'maintenance', 'disposals', 'manufacturer'],
   airports: ['airport', 'handling', 'navigation', 'climate'],
   sales: ['distribution', 'service', 'loyalty', 'marketing'],
+  holidays: ['holidayCosts'],
   disruption: ['disruption'],
   overhead: ['overhead'],
   finance: ['interest', 'hedging', 'investments'],

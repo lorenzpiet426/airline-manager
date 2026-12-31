@@ -23,7 +23,7 @@ import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
 
-const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'marketing', 'overhead', 'interest', 'hedging', 'investments'];
+const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'marketing', 'holidayCosts', 'overhead', 'interest', 'hedging', 'investments'];
 
 const TABS = ['result', 'cash', 'loans', 'hedging', 'climate'] as const;
 
@@ -259,6 +259,7 @@ export function FinanceScreen() {
               <dd className="mono">{m(lines.revenue)}</dd>
               {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {lines.cargo ? <FactLine label={t('finance.ofWhichCargo')} value={m(lines.cargo)} /> : null}
+              {lines.holidays ? <FactLine label={t('finance.ofWhichHolidays')} value={m(lines.holidays)} /> : null}
               {/* Only the lines there are (2026-12-25: a dozen "− €0"). */}
               {COST_LINES.filter((k) => Math.round(lines[k] ?? 0) !== 0).map((k) => (
                 <Fragment key={k}>

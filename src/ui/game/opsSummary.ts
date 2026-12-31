@@ -16,6 +16,8 @@ import { BUDGET } from '../../data/budget';
 import type { Department } from '../../data/managers';
 import { farBehind, isWarned, openBudget } from '../../engine/budget';
 import { openOutlook } from '../../engine/outlook';
+import { bedSeasons } from '../../engine/holidays';
+import { charterSeller } from '../../engine/charterSales';
 import { adWeight, rivalAdsOn } from '../../engine/rivalAds';
 import { behindGoals } from '../../engine/businessPlan';
 import { MINUTES_PER_DAY, simTime } from '../../engine/time';
@@ -159,6 +161,11 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Rivals' sales where many of your passengers fly, as long as nobody has answered them (2026-12-30).
   const sales = onIt(game, airline, 'revenue') ? 0 : rivalAdsOn(game, airline.id).filter((ad) => ad.off && !ad.matched?.[airline.id] && adWeight(game, airline.id, ad) >= 0.05).length;
   if (sales) add('info', 'rivalSales', { count: sales }, 'marketing', { tab: 'rivals' });
+  // The holiday company's beds for the next season: the best price ends soon, and nobody else looks after it (2026-12-31).
+  if (airline.holidays && !charterSeller(game, airline)) {
+    const season = bedSeasons(game.time).find((s) => s.start > game.time && s.until > game.time && s.until - game.time <= 28 * DAY);
+    if (season && !airline.holidays.beds.some((b) => b.until === season.end)) add('info', 'holidayBeds', { count: Math.ceil((season.until - game.time) / DAY) }, 'holidays', { tab: 'beds' });
+  }
   // Cargo blocks get a bid from whoever sells the space; freighter and crew requests need the player.
   const cargo = soon.filter((x) => x.kind === 'cargoAcmi' || x.kind === 'cmi').length;
   if (cargo && !onIt(game, airline, 'cargo')) add('info', 'cargoRequests', { count: cargo }, 'cargo', { tab: 'contracts' });

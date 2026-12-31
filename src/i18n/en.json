@@ -52,7 +52,8 @@
     "markets": "Markets",
     "plan": "Business plan",
     "flows": "Passenger flows",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "holidays": "Holidays"
   },
   "status": {
     "sim": "SIM",
@@ -629,7 +630,8 @@
     "rivalsAdvertise": "{{rivals}} answered your campaign around {{airport}} with adverts of their own until {{date}}.",
     "rivalsMore": "{{rivals}} and {{count}} more",
     "rivalSale_one": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}.",
-    "rivalSale_other": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}."
+    "rivalSale_other": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}.",
+    "holidaysOpen": "{{name}} is open: from today your passengers can book hotel and transfer with their flight."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1147,7 +1149,15 @@
     "auctionTooSoon": "Not possible yet: it was bought less than a year ago, was up for auction in the last two months, or is up for auction now.",
     "auctionReserve": "Choose a price between the value of its parts and twice the usual price.",
     "rivalAdUnknown": "This sale is over.",
-    "rivalAdRoutes": "The sale doesn't cover this route."
+    "rivalAdRoutes": "The sale doesn't cover this route.",
+    "holidaysHave": "You already have a holiday company.",
+    "holidaysNone": "You have no holiday company.",
+    "holidaysName": "The name needs 2 to 40 letters.",
+    "holidaysCash": "You don’t have the money for this.",
+    "holidaysPlace": "None of your flights goes to a holiday destination there.",
+    "holidaysPrice": "The price must be between 85 and 125 % of the usual one.",
+    "holidaysBeds": "Between 1 and 5,000 beds in one place.",
+    "holidaysSeason": "Beds can’t be signed for this season now."
   },
   "fleet": {
     "title": "Fleet",
@@ -1373,7 +1383,7 @@
     "period": "Period",
     "pnl": "Profit & loss",
     "line": {
-      "revenue": "Revenue (tickets, extras, charters, freight)",
+      "revenue": "Revenue (tickets, extras, charters, freight, holidays)",
       "fuel": "Fuel",
       "crew": "Crew salaries",
       "maintenance": "Maintenance",
@@ -1394,7 +1404,8 @@
       "investments": "Other airlines (dividends, subsidiaries' results, integration; income negative)",
       "tax": "Corporate income tax",
       "manufacturer": "Manufacturers' compensation for grounded aircraft",
-      "marketing": "Marketing campaigns"
+      "marketing": "Marketing campaigns",
+      "holidayCosts": "Holiday company (hotels, transfers, office)"
     },
     "result": "Result",
     "margin": "Margin",
@@ -1453,11 +1464,13 @@
       "gateDeal": "Gate contract ended early",
       "facility": "Own work at airports",
       "airportWork": "Money for airport projects",
-      "inspection": "Aircraft inspection"
+      "inspection": "Aircraft inspection",
+      "holidays": "Holiday company"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
-    "ofWhichIncentives": "of which saved by airport incentives"
+    "ofWhichIncentives": "of which saved by airport incentives",
+    "ofWhichHolidays": "of which package holidays"
   },
   "airlines": {
     "title": "Airlines",
@@ -2010,7 +2023,7 @@
     },
     "does": {
       "network": "Every month: reworks the timetable of one to three routes (more with a better head) — other times (also only on some days), other aircraft or trading flights between aircraft, moving an aircraft's run of flights, more or fewer days or flights, bigger aircraft on full routes or peak days — each judged for the whole hub's connections; before each season a re-plan of the hub's waves, in force from the season's first day (Detailed scheduling). Also proposes closing routes that lose money and a new route for an aircraft with unused hours. Also asks for slots for full routes before each season's allocation, warns about slots used too little, and each quarter looks at alliances and codeshares.",
-      "charter": "Every week looks at the open requests from tour operators, groups and other airlines (series, seat blocks, ad-hoc flights, ACMI wet leases): picks the aircraft and departure time that fit, works out what the flying costs on top of what you pay anyway, and proposes a few prices with the chance to win each. Leisure airlines run big charter teams; network airlines small ones.",
+      "charter": "Every week looks at the open requests from tour operators, groups and other airlines (series, seat blocks, ad-hoc flights, ACMI wet leases): picks the aircraft and departure time that fit, works out what the flying costs on top of what you pay anyway, and proposes a few prices with the chance to win each. Looks after your own holiday company: whether to found one, and how many hotel beds to guarantee each season. Leisure airlines run big charter teams; network airlines small ones.",
       "revenue": "Reviews a few routes every week (more with a better head) and proposes fares that should earn more, how many seats each fare bucket may sell on a route (fewer cheap seats on full flights, more on empty ones) and overbooking; once a quarter the bucket prices. Each quarter also checks whether an own frequent-flyer programme would pay.",
       "fleet": "Every month: leases ending within a year (extend them if the aircraft earns more than the new rent), aircraft standing idle for six weeks (give back or sell), and the fleet's future: another aircraft for full routes or new routes when all are busy, a bigger or smaller one where the size is wrong, and replacements for old aircraft and ending leases. Each is weighed as a lease, a used purchase or a factory order, with crews, a new aircraft family's costs and a cash reserve.",
       "maintenance": "Proposes an own hangar when it would save money. A good head also prevents technical failures (reliability engineering).",
@@ -2263,7 +2276,13 @@
         "place": "Promote {{routes}} together with its tourist board: {{count}} weeks, our share {{cost}}",
         "sponsor": "Sponsoring at {{airport}} ({{theme}}, {{size}}): {{count}} years, {{cost}} in all"
       },
-      "matchSale": "Match {{rival}}'s fare sale ({{off}} % off) on {{routes}} until {{date}}"
+      "matchSale": "Match {{rival}}'s fare sale ({{off}} % off) on {{routes}} until {{date}}",
+      "foundHolidays_one": "Found our own holiday company (flight, hotel and transfer together) for {{first}}: about {{customers}} customers a year once it is known, {{cost}} to set up",
+      "foundHolidays_other": "Found our own holiday company (flight, hotel and transfer together) for {{count}} destinations ({{first}} …): about {{customers}} customers a year once it is known, {{cost}} to set up",
+      "holidayBeds": {
+        "summer": "Guarantee {{beds}} hotel beds for summer {{year}}, {{off}} % cheaper than rooms on request ({{places}}): {{cost}} over the season, paid even when empty",
+        "winter": "Guarantee {{beds}} hotel beds for winter {{year}}, {{off}} % cheaper than rooms on request ({{places}}): {{cost}} over the season, paid even when empty"
+      }
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2476,7 +2495,7 @@
       "ceo": {
         "network": "Comes to you: new routes, closing routes, new bases, freighter routes.",
         "revenue": "Comes to you: changing the business model or unbundling fares, a frequent-flyer programme.",
-        "charter": "Comes to you: bids worth more than the limit a year.",
+        "charter": "Comes to you: bids worth more than the limit a year, founding a holiday company, hotel beds for a season.",
         "cargo": "Comes to you: leasing or converting freighters, opening or closing freighter routes.",
         "fleet": "Comes to you: leasing, buying, ordering, selling or returning aircraft, extending leases, winter plans.",
         "product": "Comes to you: lounges, crew numbers, uniforms, caterers, refits now and changes worth more than the limit.",
@@ -3228,7 +3247,9 @@
       "auctionLive": "{{name}} from {{seller}} is being auctioned now: the room closes when the week goes on.",
       "auctionSoon": "{{name}} from {{seller}}: the sale you follow ends in {{count}} days.",
       "rivalSales_one": "A rival has a fare sale where many of your passengers fly: match it or leave it?",
-      "rivalSales_other": "{{count}} rivals have fare sales where many of your passengers fly: match them or leave them?"
+      "rivalSales_other": "{{count}} rivals have fare sales where many of your passengers fly: match them or leave them?",
+      "holidayBeds_one": "Holiday company: the best price for next season’s hotel beds ends in {{count}} day.",
+      "holidayBeds_other": "Holiday company: the best price for next season’s hotel beds ends in {{count}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5650,6 +5671,11 @@
           "title": "Marketing",
           "what": "Campaigns for new routes, fare sales, sponsoring, and what they brought.",
           "check": "when you open a route, and before a weak season."
+        },
+        "holidays": {
+          "title": "Holiday company",
+          "what": "Your own package holidays: flight, hotel and transfer sold together.",
+          "check": "before each season, when hotels want to know how many beds you guarantee."
         }
       }
     },
@@ -5769,7 +5795,8 @@
       "year": "Year",
       "achievements": "Achievements",
       "awards": "Awards won",
-      "medals": "Scenario medals"
+      "medals": "Scenario medals",
+      "holidays": "Holiday company last week"
     }
   },
   "help": {
@@ -6267,6 +6294,11 @@
         "name": "Travellers and seats",
         "short": "How many people want to fly a route in a week, against the seats all airlines together offer. Passengers changing planes at a hub need seats too, so they count.",
         "real": "Airlines call this demand and capacity. Network planners look for routes where demand grows faster than seats; the world's airlines filled about 83 % of their seats in 2024 (IATA)."
+      },
+      "guaranteedBeds": {
+        "name": "Guaranteed beds",
+        "short": "Hotel beds a tour operator pays for the whole season, whether they are used or not, for a lower price.",
+        "real": "The other way is an allotment: rooms held for the operator, given back unsold some weeks before arrival."
       }
     },
     "screen": {
@@ -6498,6 +6530,12 @@
         "read": "The forecast compares your routes with and without the campaign. “After the cost” is what counts; people keep remembering it for some weeks after the end. Rivals often match a fare sale within days; the forecast counts that. The tab “Rivals” shows what others advertise on your routes, and whether matching a sale pays.",
         "good": "Real airlines spend around 1 % of their revenue on advertising in all. A launch for a new route or a sale on half-empty flights can pay; adverts for full flights never do.",
         "next": "Launch campaigns for new routes, a short sale in the weak season. Your head of revenue suggests one a month when it should pay."
+      },
+      "holidays": {
+        "what": "Your own holiday company sells flight, hotel and transfer together, like easyJet holidays, Jet2holidays or Austrian Holidays. The ticket stays with the airline; the company earns on the hotel.",
+        "read": "Some customers would have flown with you anyway, others come because of the package and fill seats. Rooms on request cost more and run short in July and August; guaranteed beds are cheaper but paid even when nobody sleeps in them.",
+        "good": "easyJet holidays earned about £80 per customer in 2025, six years after its start. A new company is hardly known and usually loses money at first.",
+        "next": "Sign beds for the next season four months ahead, a little fewer than you expect to need."
       }
     }
   },
@@ -6855,6 +6893,10 @@
       "oneOff": {
         "up": "One-off gains (sales, other airlines)",
         "down": "One-off costs (sales, write-offs, other airlines)"
+      },
+      "holidays": {
+        "up": "Holiday company earned more",
+        "down": "Holiday company earned less"
       }
     },
     "lookTitle": "Worth a look",
@@ -7197,7 +7239,8 @@
       "sales": "Sales, service and loyalty",
       "disruption": "Compensation and care",
       "overhead": "Head office",
-      "finance": "Interest, hedging, other airlines"
+      "finance": "Interest, hedging, other airlines",
+      "holidays": "Holiday company"
     },
     "runway": "Cash cushion",
     "runwayValue": "≈ {{weeks}} weeks of costs · usual 13",
@@ -7581,7 +7624,8 @@
       "flows": "passengers travellers choose rivals why share market share customers sankey",
       "hubFlows": "connecting transfer origin destination hub passengers where from",
       "marketing": "advertising campaign advert poster sale discount sponsor tourism board brand known slogan",
-      "auctions": "auction bid used aircraft bankrupt hammer"
+      "auctions": "auction bid used aircraft bankrupt hammer",
+      "holidays": "package holidays hotel tour operator beds vacation resort own holiday company"
     }
   },
   "report": {
@@ -8521,7 +8565,8 @@
       "uniform": "The uniform: once it is nine years old",
       "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects",
       "campaigns": "Marketing campaigns: new routes, weak flights, being known",
-      "rivalSales": "Rivals' fare sales: match them where seats would stay empty"
+      "rivalSales": "Rivals' fare sales: match them where seats would stay empty",
+      "holidays": "Own holiday company: worth founding? Hotel beds for the next season"
     }
   },
   "agenda": {
@@ -10411,6 +10456,114 @@
       "price": "Lowest price",
       "done": "Up for auction until {{date}}.",
       "start": "Put up for auction"
+    }
+  },
+  "holidays": {
+    "title": "Holiday company",
+    "tab": {
+      "overview": "Overview",
+      "places": "Destinations",
+      "beds": "Hotel beds"
+    },
+    "open": "Open the holiday company",
+    "onRoute": "{{name}}: {{usd}} a week with the customers of this route.",
+    "intro": "Sell flight, hotel and transfer together under your own name. You keep the ticket and earn on the hotel too, and some customers fly with you only because of the package.",
+    "steps": "It takes {{weeks}} weeks until it opens (licence, insurance for customers’ money, booking system, first hotels). Then it takes two or three years to become known.",
+    "none": "None of your routes goes to a beach, ski or city destination yet. Open one first.",
+    "name": "Name",
+    "defaultName": "{{name}} Holidays",
+    "forecast": "What it could bring in a year",
+    "firstYear": "First year",
+    "later": "Once it is known",
+    "customers": "Customers",
+    "profit": "Result after its costs",
+    "tickets": "Extra tickets for the airline",
+    "cost": "To set up",
+    "best": "Best destinations",
+    "bestLine": "{{city}}: {{customers}} customers",
+    "working": "Working it out …",
+    "forecastNote": "With rooms on request and your flights as they are now. A crisis or empty planes change it.",
+    "found": "Found it for {{cost}}",
+    "verdict": {
+      "good": "This should pay within a few years.",
+      "slow": "It would earn a little, but take long to pay back.",
+      "bad": "With today’s routes its office costs more than the hotels bring."
+    },
+    "opens": "Opens on {{date}}. You can choose hotels and guarantee beds until then.",
+    "lastWeek": "Last week",
+    "year": "Last 12 months",
+    "margin": "Margin on hotels and transfers",
+    "trust": "Known and trusted",
+    "trustNote": "It becomes better known over years, with good flights and good hotels.",
+    "share": "Of your passengers",
+    "empty": "Paid for empty beds",
+    "chart": "Result by week",
+    "noWeeks": "No customers yet.",
+    "price": "Prices",
+    "priceNote": "Cheaper packages sell more, dearer ones earn more on each.",
+    "usual": "usual",
+    "level": {
+      "simple": "Simple",
+      "mid": "Middle class",
+      "upscale": "Upscale"
+    },
+    "hotels": "Hotels",
+    "hotelsNote": "What you sell where you choose nothing else. Upscale hotels cost {{up}} % more, simple ones {{down}} % less.",
+    "yearNow": "A year with these settings",
+    "perYear": "{{value}} a year",
+    "settingsNote": "{{customers}} customers a year, {{profit}} after the office",
+    "kind": {
+      "sun": "Holiday resort",
+      "far": "Long-haul",
+      "city": "City break"
+    },
+    "head": {
+      "place": "Destination",
+      "package": "Hotel and transfer",
+      "customers": "Customers a year",
+      "kind": "Kind",
+      "result": "A year"
+    },
+    "nights_one": "{{count}} night",
+    "nights_other": "{{count}} nights",
+    "emptyList": "No destinations.",
+    "notSold": "not sold",
+    "sell": "Sell this destination",
+    "asCompany": "As the company ({{level}})",
+    "flown": "{{customers}} customers so far, {{result}} earned",
+    "extraTickets": "Those who fly only because of the package buy tickets for {{value}} a year.",
+    "bedsIntro": "Hotels give you a lower price for [[guaranteedBeds|guaranteed beds]], paid every night of the season. Without them you book rooms on request: dearer, and in July and August only about six in ten who ask get one.",
+    "season": {
+      "summer": "Summer {{year}}",
+      "winter": "Winter {{year}}"
+    },
+    "seasonLabel": "Season",
+    "discount": "{{off}} % cheaper than rooms on request if signed by {{date}}.",
+    "running": "The season is running: {{off}} % cheaper than rooms on request.",
+    "headBeds": {
+      "place": "Destination",
+      "need": "Needed at most",
+      "have": "Guaranteed",
+      "worth": "Would bring"
+    },
+    "needMonths": "Beds needed by month",
+    "guaranteeMore": "Guarantee {{count}} more beds",
+    "bedNight": "{{value}} per bed and night, {{total}} over the season",
+    "worth": "{{value}} over the season against rooms on request",
+    "sign": "Sign {{count}} beds",
+    "recommended": "Suggested: {{count}}",
+    "signAll": "Sign what is suggested in {{count}} places",
+    "signAllCost": "{{beds}} beds, {{total}} over the season, about {{worth}} better than rooms on request if everything goes as expected",
+    "allDone": "More guaranteed beds shouldn’t pay at the moment.",
+    "cantBack": "You can’t give them back: they are paid even in a crisis.",
+    "close": "Close the holiday company",
+    "closeAsk": "Close {{name}}? Hotels want {{cost}} for the beds you guaranteed.",
+    "closeAskFree": "Close {{name}}?",
+    "cancel": "Keep it",
+    "cell": {
+      "need": "{{value}} needed",
+      "have": "{{value}} signed",
+      "customers": "{{value}} customers"
     }
   }
 }

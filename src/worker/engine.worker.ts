@@ -14,6 +14,7 @@ import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, p
 import type { PierPlan } from '../engine/gates';
 import type { CampaignSpec } from '../data/marketing';
 import { campaignQuote, type CampaignQuote } from '../engine/marketing';
+import { holidayOutlook, type PlaceOutlook, type Terms } from '../engine/holidays';
 import { matchQuote, type MatchRoute } from '../engine/rivalAds';
 import type { FacilityPlan } from '../engine/facilities';
 import { facilityEffect, ownedWorth, pierValueWeek, type FacilityEffect, type PierValue } from '../engine/hubMgmt';
@@ -278,6 +279,12 @@ const api = {
     const provider = await loadWorld();
     const airline = state?.airlines[airlineId];
     return state && airline ? campaignQuote(state, provider(state), airline, spec, true) : null;
+  },
+  /** Every place an own holiday company could sell, over a year (2026-12-31). */
+  async holidayOutlook(airlineId: string, terms: Partial<Terms> = {}): Promise<PlaceOutlook[]> {
+    const provider = await loadWorld();
+    const airline = state?.airlines[airlineId];
+    return state && airline ? holidayOutlook(state, provider(state), airline, terms, true) : [];
   },
   /** A rival's sale: each route left alone and matched (2026-12-30). */
   async matchQuote(airlineId: string, id: string): Promise<MatchRoute[] | null> {

@@ -25,6 +25,7 @@ export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
   cargo: ['cargo'],
   finance: ['finance'],
   marketing: ['revenue'],
+  holidays: ['charter'],
   loyalty: ['revenue'],
   business: ['network', 'revenue'],
 };
@@ -33,7 +34,7 @@ export const ROUTE_DEPTS: Partial<Record<Route, Department[]>> = {
 export const DEPT_SCREENS: Record<Department, { route: Route; query?: Record<string, string> }[]> = {
   network: [{ route: 'network' }, { route: 'markets' }, { route: 'flows' }, { route: 'timetable' }, { route: 'hub' }, { route: 'rules' }, { route: 'alliances' }],
   revenue: [{ route: 'fares' }, { route: 'marketing' }, { route: 'loyalty' }, { route: 'business' }],
-  charter: [{ route: 'charter' }],
+  charter: [{ route: 'charter' }, { route: 'holidays' }],
   cargo: [{ route: 'cargo' }],
   fleet: [{ route: 'fleet' }, { route: 'acquire' }],
   product: [{ route: 'product' }],

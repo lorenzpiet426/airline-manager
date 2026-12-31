@@ -50,6 +50,7 @@ import type { Airline, BookingRecord, CabinClass, FlightPair, GameState, Route }
 import { MINUTES_PER_DAY, startOfDay, startOfWeek, toDate, utcOffsetMin, weekdayOf, type SimTime } from './time';
 import { routeTransfers } from './transfers';
 import { conditionsOf } from './worldEvents';
+import { customersOf, noteBooked, noteFlown, packageShare, withPackages } from './holidays';
 import { campaignEffect, withCampaign } from './marketing';
 import type { ClassFares } from './cabins';
 import { loyaltyPull } from './loyalty';
@@ -175,10 +176,11 @@ function capacity(state: GameState, aircraftId: string, demand: FlightDemand, aw
 }
 
 /** Travellers of one segment arriving for a class today buy the cheapest open bucket they accept (seats permitting). */
-function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number, bagRel = 0, pays = 1): void {
-  if (arrivals <= 0) return;
+function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cls: CabinClass, segment: Segment, arrivals: number, daysLeft: number, bagRel = 0, pays = 1): number {
+  if (arrivals <= 0) return 0;
   const cap = rec.cap[CLASS_INDEX[cls]] ?? 0;
-  if (cap <= 0) return;
+  if (cap <= 0) return 0;
+  let got = 0;
   // The cabin sells its seats plus a share of the passengers expected not to turn up (overbooking, 2026-12-12).
   const sellCap = sellable(rec, route, airline, cls);
   const sold = (rec.sold[cls] ??= {});
@@ -196,7 +198,7 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
       : [[arrivals, (b) => b.factor + bag(b)]];
   let total = Object.values(sold).reduce((n, x) => n + x, 0);
   for (const [mass, price] of groups) {
-    if (total >= sellCap) return;
+    if (total >= sellCap) return got;
     const order = [...buckets].sort((x, y) => price(x) - price(y));
     if (!order.length) continue;
     let want = mass * willingToPay(segment, price(order[0]!));
@@ -209,6 +211,7 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
         sold[b.id] = (sold[b.id] ?? 0) + take;
         rec.value[cls] = (rec.value[cls] ?? 0) + take * b.factor * pays;
         total += take;
+        got += take;
         if (segment === 'transfer') {
           rec.transfer[cls] = (rec.transfer[cls] ?? 0) + take;
           if (rec.mix) (rec.transferValue ??= {})[cls] = (rec.transferValue[cls] ?? 0) + take * b.factor * pays;
@@ -223,6 +226,7 @@ function sell(rec: BookingRecord, route: Route, airline: Airline | undefined, cl
       want = next && here > 0 ? ((want - take) * willingToPay(segment, price(next))) / here : 0;
     }
   }
+  return got;
 }
 
 // ─── No-shows and overbooking (2026-12-12) ─────────────────────────────────────
@@ -361,7 +365,15 @@ function processDay(state: GameState, world: EngineWorld, rec: BookingRecord, ro
       // The model's travellers are those who buy at the class's fare; all who consider the flight are more.
       const atFare = segment === 'business' ? d.business : segment === 'transfer' ? d.transfer : d.leisure;
       const potential = atFare / Math.max(0.05, willingToPay(segment, 1));
-      sell(rec, route, airline, cls, segment, potential * share * season * ramp * busy[segment], daysLeft, bagRelOf(state, airline, long, d.fareUsd), 1 - (ad?.off ?? 0));
+      const come = potential * share * season * ramp * busy[segment];
+      // The airline's own holiday company (2026-12-31): some take the hotel too, and some come because of it.
+      const packs = segment === 'leisure' && airline?.holidays ? packageShare(state, world, airline, route, rec.dep, come * willingToPay('leisure', 1)) : 0;
+      const got = sell(rec, route, airline, cls, segment, packs ? come * withPackages(packs) : come, daysLeft, bagRelOf(state, airline, long, d.fareUsd), 1 - (ad?.off ?? 0));
+      if (packs && got > 0) {
+        const customers = customersOf(got, packs);
+        rec.holiday = (rec.holiday ?? 0) + customers;
+        if (rec.key.endsWith(':0')) noteBooked(airline!, route, rec.dep, customers);
+      }
     }
   }
   const total = totalSold(rec);
@@ -609,6 +621,11 @@ export function applyBookings(state: GameState, world: EngineWorld, route: Route
     r.pax = pax;
     r.revenue = revenue;
     r.transferPax = transfer;
+    if (rec.holiday && f.dir === 0) {
+      const soldAll = totalSold(rec);
+      const flown = CLASSES.reduce((n, cls) => n + (r.classes[cls] ? (board.carried[cls] ?? 0) : 0), 0) * fit;
+      if (soldAll > 0) noteFlown(state.airlines[route.airlineId], route.destinationId, rec.holiday * Math.min(1, flown / soldAll));
+    }
     r.bookings = { sold: rec.sold, curve: rec.curve };
     r.mix = mix;
     const costUsd = (board.costEur / (state.fx.EUR ?? 1)) * (state.fx.USD ?? 1);

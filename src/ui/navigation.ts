@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'flows' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'marketing' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'flows' | 'aircraft' | 'history' | 'management' | 'flight' | 'flights' | 'marketing' | 'holidays' | 'loyalty' | 'shares' | 'board' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan';
 
 export interface NavItem {
   route: Route;
@@ -34,6 +34,7 @@ const NAV: Record<Route, NavItem> = {
   airlines: { route: 'airlines', icon: 'airlines', labelKey: 'nav.airlines' },
   management: { route: 'management', icon: 'people', labelKey: 'nav.management' },
   marketing: { route: 'marketing', icon: 'megaphone', labelKey: 'nav.marketing' },
+  holidays: { route: 'holidays', icon: 'holiday', labelKey: 'nav.holidays' },
   loyalty: { route: 'loyalty', icon: 'star', labelKey: 'nav.loyalty' },
   shares: { route: 'shares', icon: 'shares', labelKey: 'nav.shares' },
   board: { route: 'board', icon: 'board', labelKey: 'nav.board' },
@@ -91,7 +92,7 @@ export const AREAS: Area[] = [
   { id: 'ops', icon: 'ops', labelKey: 'nav.ops', screens: ['ops', 'flight', 'flights'] },
   { id: 'network', icon: 'network', labelKey: 'nav.network', screens: ['network', 'markets', 'flows', 'timetable', 'fares', 'hub', 'rules'] },
   { id: 'fleet', icon: 'fleet', labelKey: 'areas.fleet.name', screens: ['fleet', 'acquire', 'maintenance', 'crews', 'management', 'livery'] },
-  { id: 'commercial', icon: 'charter', labelKey: 'areas.commercial.name', screens: ['business', 'product', 'marketing', 'loyalty', 'alliances', 'charter', 'cargo'] },
+  { id: 'commercial', icon: 'charter', labelKey: 'areas.commercial.name', screens: ['business', 'product', 'marketing', 'loyalty', 'alliances', 'holidays', 'charter', 'cargo'] },
   { id: 'company', icon: 'finance', labelKey: 'areas.company.name', screens: ['plan', 'finance', 'report', 'shares', 'board', 'group', 'investments'] },
   { id: 'world', icon: 'airlines', labelKey: 'areas.world.name', screens: ['airlines', 'aircraft', 'rankings', 'achievements', 'history'] },
 ];

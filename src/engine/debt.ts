@@ -144,7 +144,7 @@ function lastYear(state: GameState, airline: Airline): { revenue: number; ebitda
   for (const m of months) {
     const l = m.lines;
     revenue += l.revenue;
-    costs += l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead + (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.marketing ?? 0) + (l.interest ?? 0) + (l.climate ?? 0);
+    costs += l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead + (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.marketing ?? 0) + (l.holidayCosts ?? 0) + (l.interest ?? 0) + (l.climate ?? 0);
     lease += l.lease;
     depr += l.depreciation ?? 0;
     interest += l.interest ?? 0;

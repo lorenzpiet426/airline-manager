@@ -53,6 +53,7 @@ const CARDS: Record<Exclude<AreaId, 'ops'>, Card[]> = {
     { key: 'marketing', route: 'marketing', icon: 'megaphone' },
     { key: 'loyalty', route: 'loyalty', icon: 'star' },
     { key: 'alliances', route: 'alliances', icon: 'alliance' },
+    { key: 'holidays', route: 'holidays', icon: 'holiday' },
     { key: 'charter', route: 'charter', icon: 'charter' },
     { key: 'cargo', route: 'cargo', icon: 'cargo' },
   ],
@@ -194,6 +195,7 @@ function factsOf(
         [t('areas.f.extras'), money(week?.lines.ancillary ?? 0)],
         [t('areas.f.members'), members === undefined ? t('areas.f.none') : num(members)],
         [t('areas.f.alliance'), membership ? t(`areas.f.allianceStatus.${membership.status}`, { alliance: t(`areas.f.allianceName.${membership.alliance}`) }) : t('areas.f.none')],
+        ...(airline.holidays ? [[t('areas.f.holidays'), money((week?.lines.holidays ?? 0) - (week?.lines.holidayCosts ?? 0))] as [string, string]] : []),
         [t('areas.f.charter'), money(week?.lines.charter ?? 0)],
         [t('areas.f.cargo'), money(week?.lines.cargo ?? 0)],
       ];

@@ -3952,3 +3952,25 @@ Air New Zealand change by less than half a point.
 - Played through (a rival's three-week 20 % sale, 12 weeks, against the same game without it; result in US$, forecast in brackets): Boston left
   alone −222k (−170k) and −232k (−178k), matched where it pays −13k (−47k); Sydney left alone −163k (−120k) and −100k (−97k). One matched
   Sydney game came out +587k (−30k): small differences send whole games apart.
+
+## Own holiday company (2026-12-31)
+
+- easyJet holidays, year to September 2025 (easyJet plc results, Travel Weekly, TTG): 3.1 m customers (2.6 m the year before, started
+  2019), average package £698, revenue £1.4 bn (≈ £450 a customer without the flight), profit before tax £250 m (≈ £80 a customer),
+  target £450 m by 2030. Jet2's year to March 2025: revenue £7.17 bn, mostly package customers (Jet2 plc results).
+- Guaranteed beds or an allotment with a release date: Wikipedia, "Allotment (travel industry)"; it names tour operators' discounts of
+  10–50 % off the public price. The game's 5–14 % are against rooms on request, which are discounted already.
+- Modelled: share of holidaymakers who take the package (19 % to resorts, 16 % long-haul, 4.5 % city breaks; × the airline's kind and home
+  country), how many come only because of it (4 in 10), prices by country (from wages), room shortages in July and August, how
+  fast the company becomes known.
+- Played (US$; result after the company's office):
+
+| Airline | Customers | Result a customer | Margin on hotels | Share of passengers |
+|---|---|---|---|---|
+| Gatwick low-cost, already known, with guaranteed beds | ≈ 96,000 a year | 112–150 | 17–23 % | 11–14 % |
+| Toronto low-cost, new, rooms on request | 30,000 in the first full year | 70–107 | 11–16 % | 2–3 % |
+| Munich low-cost, new, rooms on request | 49,500 in the first full year | 56–90 | 11–16 % | 2–4 % |
+
+- The two new companies were played with trust growing a little faster (1/110 a week; the game uses 1/140), so they grow slower now.
+
+- Not simulated: hotels' own quality problems, rivals' holiday companies, exchange-rate risk on hotel contracts.

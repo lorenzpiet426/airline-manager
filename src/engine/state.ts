@@ -246,6 +246,8 @@ export interface Airline {
   strategy?: { now?: BusinessPlan; past: BusinessPlan[] };
   /** Makers competing for an aircraft order, earlier campaigns, and what makers remember (2026-12-27, engine/deals.ts). */
   campaign?: OrderCampaign;
+  /** The airline's own holiday company (2026-12-31, engine/holidays.ts). */
+  holidays?: import('./holidays').HolidayCompany;
   /** Marketing campaigns: planned, running and finished (2026-12-30, engine/marketing.ts). */
   adverts?: import('../data/marketing').Campaign[];
   campaigns?: PastCampaign[];
@@ -1796,6 +1798,10 @@ export interface PnlLines {
   loyalty?: number;
   /** Marketing campaigns on top of everyday advertising (2026-12-30). */
   marketing?: number;
+  /** The own holiday company: hotels, transfers, selling, its office (2026-12-31). */
+  holidayCosts?: number;
+  /** Part of the revenue: hotels and transfers sold by the own holiday company. Not a cost. */
+  holidays?: number;
   /** Interest paid on loans and bonds minus interest earned on cash (Phase 10.1). */
   interest?: number;
   /** Losses minus gains on fuel and currency hedges, including option premiums (Phase 10.2). */
@@ -2226,7 +2232,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
-    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale'
+    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale' | 'holidaysOpen'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2276,6 +2282,7 @@ export type LedgerKind =
   // Frequent-flyer programme (Phase 9.4).
   | 'loyalty'
   | 'marketing'
+  | 'holidays'
   // Loans and bonds: money borrowed, interest, repayments; sale-and-leaseback (Phase 10.1).
   | 'loan'
   | 'interest'
@@ -2326,6 +2333,8 @@ export interface BookingRecord {
   mix?: 1;
   businessValue?: Partial<Record<CabinClass, number>>;
   transferValue?: Partial<Record<CabinClass, number>>;
+  /** Of them customers of the airline's own holiday company (2026-12-31). */
+  holiday?: number;
   /** Economy seats kept for award passengers (frequent flyers paying with points; Phase 9.4). */
   awards?: number;
   /** Economy seats sold to a tour operator as a block (Phase 11.4), and its contract. */
@@ -2409,7 +2418,7 @@ export const emptyPnl = (): PnlLines => ({
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +
-  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.marketing ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0) + (l.manufacturer ?? 0);
+  (l.service ?? 0) + (l.depreciation ?? 0) + (l.disposals ?? 0) + (l.disruption ?? 0) + (l.loyalty ?? 0) + (l.marketing ?? 0) + (l.holidayCosts ?? 0) + (l.interest ?? 0) + (l.hedging ?? 0) + (l.investments ?? 0) + (l.climate ?? 0) + (l.manufacturer ?? 0);
 
 // ─── Charter (Phase 11.4) ──────────────────────────────────────────────────────
 

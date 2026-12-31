@@ -52,7 +52,8 @@
     "markets": "Märkte",
     "plan": "Unternehmensplan",
     "flows": "Passagierströme",
-    "marketing": "Marketing"
+    "marketing": "Marketing",
+    "holidays": "Reisen"
   },
   "status": {
     "sim": "SIM",
@@ -629,7 +630,8 @@
     "rivalsAdvertise": "Antwort auf deine Kampagne rund um {{airport}}: Eigene Werbung bis {{date}} von {{rivals}}.",
     "rivalsMore": "{{rivals}} und {{count}} weiteren",
     "rivalSale_one": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}.",
-    "rivalSale_other": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}."
+    "rivalSale_other": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}.",
+    "holidaysOpen": "{{name}} ist offen: Ab heute können deine Passagiere Hotel und Transfer zum Flug buchen."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1147,7 +1149,15 @@
     "auctionTooSoon": "Noch nicht möglich: Es wurde vor weniger als einem Jahr gekauft, war in den letzten zwei Monaten in einer Auktion oder ist gerade in einer.",
     "auctionReserve": "Wähle einen Preis zwischen dem Teilewert und dem Doppelten des üblichen Preises.",
     "rivalAdUnknown": "Diese Rabattaktion ist vorbei.",
-    "rivalAdRoutes": "Die Rabattaktion gilt auf dieser Strecke nicht."
+    "rivalAdRoutes": "Die Rabattaktion gilt auf dieser Strecke nicht.",
+    "holidaysHave": "Du hast schon einen Reiseveranstalter.",
+    "holidaysNone": "Du hast keinen Reiseveranstalter.",
+    "holidaysName": "Der Name braucht 2 bis 40 Zeichen.",
+    "holidaysCash": "Dafür fehlt dir das Geld.",
+    "holidaysPlace": "Keiner deiner Flüge geht dort zu einem Urlaubsziel.",
+    "holidaysPrice": "Der Preis muss zwischen 85 und 125 % des üblichen liegen.",
+    "holidaysBeds": "Zwischen 1 und 5.000 Betten pro Ort.",
+    "holidaysSeason": "Für diese Saison kannst du jetzt keine Betten garantieren."
   },
   "fleet": {
     "title": "Flotte",
@@ -1373,7 +1383,7 @@
     "period": "Zeitraum",
     "pnl": "Gewinn- und Verlustrechnung",
     "line": {
-      "revenue": "Erlöse (Tickets, Extras, Charter, Fracht)",
+      "revenue": "Erlöse (Tickets, Extras, Charter, Fracht, Reisen)",
       "fuel": "Treibstoff",
       "crew": "Crew-Gehälter",
       "maintenance": "Wartung",
@@ -1394,7 +1404,8 @@
       "investments": "Andere Airlines (Dividenden, Ergebnisse der Töchter, Integration; Erträge negativ)",
       "tax": "Körperschaftsteuer",
       "manufacturer": "Entschädigung der Hersteller für gegroundete Flugzeuge",
-      "marketing": "Werbekampagnen"
+      "marketing": "Werbekampagnen",
+      "holidayCosts": "Reiseveranstalter (Hotels, Transfers, Büro)"
     },
     "result": "Ergebnis",
     "margin": "Marge",
@@ -1453,11 +1464,13 @@
       "gateDeal": "Gate-Vertrag früher beendet",
       "facility": "Eigene Arbeit an Flughäfen",
       "airportWork": "Geld für Flughafenprojekte",
-      "inspection": "Flugzeugprüfung"
+      "inspection": "Flugzeugprüfung",
+      "holidays": "Reiseveranstalter"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
-    "ofWhichIncentives": "davon gespart durch Flughafen-Anreize"
+    "ofWhichIncentives": "davon gespart durch Flughafen-Anreize",
+    "ofWhichHolidays": "davon Pauschalreisen"
   },
   "airlines": {
     "title": "Airlines",
@@ -2010,7 +2023,7 @@
     },
     "does": {
       "network": "Jeden Monat: überarbeitet den Flugplan von ein bis drei Strecken (mehr mit einem besseren Leiter) – andere Zeiten (auch nur an manchen Tagen), andere Flugzeuge oder Flugtausch zwischen Flugzeugen, Verschieben der Flugkette eines Flugzeugs, mehr oder weniger Tage oder Flüge, größere Flugzeuge auf vollen Strecken oder an Spitzentagen – jeweils bewertet für die Anschlüsse am ganzen Drehkreuz; vor jeder Saison eine Neuplanung der Wellen am Drehkreuz, gültig ab dem ersten Saisontag (detaillierte Planung). Schlägt außerdem vor, Verluststrecken zu schließen, und eine neue Strecke für ein Flugzeug mit freien Stunden. Beantragt außerdem vor jeder Saisonvergabe Slots für volle Strecken, warnt vor zu wenig genutzten Slots und prüft jedes Quartal Allianzen und Codeshares.",
-      "charter": "Schaut jede Woche die offenen Anfragen von Reiseveranstaltern, Gruppen und anderen Airlines an (Serien, Sitzkontingente, Ad-hoc-Flüge, ACMI-Wet-Leases): wählt passendes Flugzeug und passende Abflugzeit, rechnet aus, was das Fliegen zusätzlich zu dem kostet, was du ohnehin zahlst, und schlägt ein paar Preise mit der Chance auf den Zuschlag vor. Ferienflieger haben große Charter-Teams, Netzwerk-Airlines kleine.",
+      "charter": "Schaut jede Woche die offenen Anfragen von Reiseveranstaltern, Gruppen und anderen Airlines an (Serien, Sitzkontingente, Ad-hoc-Flüge, ACMI-Wet-Leases): wählt passendes Flugzeug und passende Abflugzeit, rechnet aus, was das Fliegen zusätzlich zu dem kostet, was du ohnehin zahlst, und schlägt ein paar Preise mit der Chance auf den Zuschlag vor. Kümmert sich um deinen eigenen Reiseveranstalter: ob sich einer lohnt und wie viele Hotelbetten du pro Saison garantierst. Ferienflieger haben große Charter-Teams, Netzwerk-Airlines kleine.",
       "revenue": "Prüft jede Woche einige Strecken (mehr mit einer besseren Leitung) und schlägt Tarife vor, die mehr bringen sollten, wie viele Sitze jede Buchungsklasse auf einer Strecke verkaufen darf (weniger billige Sitze auf vollen Flügen, mehr auf leeren) und die Überbuchung; einmal im Quartal die Preise der Buchungsklassen. Prüft außerdem jedes Quartal, ob sich ein eigenes Vielfliegerprogramm lohnt.",
       "fleet": "Jeden Monat: Leasingverträge, die innerhalb eines Jahres enden (verlängern, wenn das Flugzeug mehr verdient als die neue Miete), Flugzeuge, die sechs Wochen stillstehen (zurückgeben oder verkaufen), und die Zukunft der Flotte: ein weiteres Flugzeug für volle Strecken oder neue Strecken, wenn alle ausgelastet sind, ein größeres oder kleineres, wo die Größe nicht passt, und Ersatz für alte Flugzeuge und endende Leasingverträge. Jede Möglichkeit wird als Leasing, Gebrauchtkauf oder Bestellung beim Hersteller abgewogen, mit Crews, den Kosten einer neuen Flugzeugfamilie und einer Geldreserve.",
       "maintenance": "Schlägt einen eigenen Hangar vor, wenn er Geld spart. Eine gute Leitung verhindert auch technische Störungen (Zuverlässigkeitstechnik).",
@@ -2263,7 +2276,13 @@
         "place": "Mit dem Tourismusverband für {{routes}} werben: {{count}} Wochen, unser Anteil {{cost}}",
         "sponsor": "Sponsoring in {{airport}} ({{theme}}, {{size}}): {{count}} Jahre, insgesamt {{cost}}"
       },
-      "matchSale": "Bei der Rabattaktion von {{rival}} ({{off}} %) mitziehen auf {{routes}}, bis {{date}}"
+      "matchSale": "Bei der Rabattaktion von {{rival}} ({{off}} %) mitziehen auf {{routes}}, bis {{date}}",
+      "foundHolidays_one": "Einen eigenen Reiseveranstalter gründen (Flug, Hotel und Transfer zusammen) für {{first}}: rund {{customers}} Kunden im Jahr, sobald er bekannt ist, {{cost}} für den Aufbau",
+      "foundHolidays_other": "Einen eigenen Reiseveranstalter gründen (Flug, Hotel und Transfer zusammen) für {{count}} Ziele ({{first}} …): rund {{customers}} Kunden im Jahr, sobald er bekannt ist, {{cost}} für den Aufbau",
+      "holidayBeds": {
+        "summer": "{{beds}} Hotelbetten für den Sommer {{year}} garantieren, {{off}} % billiger als Zimmer auf Anfrage ({{places}}): {{cost}} über die Saison, auch wenn sie leer bleiben",
+        "winter": "{{beds}} Hotelbetten für den Winter {{year}} garantieren, {{off}} % billiger als Zimmer auf Anfrage ({{places}}): {{cost}} über die Saison, auch wenn sie leer bleiben"
+      }
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2476,7 +2495,7 @@
       "ceo": {
         "network": "Kommt zu dir: neue Strecken, Streckenschließungen, neue Basen, Frachterstrecken.",
         "revenue": "Kommt zu dir: Wechsel des Geschäftsmodells oder Entbündelung der Tarife, ein Vielfliegerprogramm.",
-        "charter": "Kommt zu dir: Angebote, die mehr als die Grenze im Jahr wert sind.",
+        "charter": "Kommt zu dir: Angebote, die mehr als die Grenze im Jahr wert sind, die Gründung eines Reiseveranstalters, Hotelbetten für eine Saison.",
         "cargo": "Kommt zu dir: Frachter leasen oder umbauen, Frachterstrecken eröffnen oder schließen.",
         "fleet": "Kommt zu dir: Flugzeuge leasen, kaufen, bestellen, verkaufen oder zurückgeben, Leasingverlängerungen, Winterpläne.",
         "product": "Kommt zu dir: Lounges, Crew-Stärke, Uniformen, Caterer, sofortige Umbauten und Änderungen über dem Limit.",
@@ -3228,7 +3247,9 @@
       "auctionLive": "{{name}} von {{seller}} wird gerade versteigert: Der Saal schließt, wenn die Woche weitergeht.",
       "auctionSoon": "{{name}} von {{seller}}: Der Verkauf, den du verfolgst, endet in {{count}} Tagen.",
       "rivalSales_one": "Eine andere Airline hat eine Rabattaktion, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?",
-      "rivalSales_other": "{{count}} andere Airlines haben Rabattaktionen, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?"
+      "rivalSales_other": "{{count}} andere Airlines haben Rabattaktionen, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?",
+      "holidayBeds_one": "Reiseveranstalter: Der beste Preis für die Hotelbetten der nächsten Saison gilt noch {{count}} Tag.",
+      "holidayBeds_other": "Reiseveranstalter: Der beste Preis für die Hotelbetten der nächsten Saison gilt noch {{count}} Tage."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -5650,6 +5671,11 @@
           "title": "Marketing",
           "what": "Kampagnen für neue Strecken, Rabattaktionen, Sponsoring und was sie gebracht haben.",
           "check": "wenn du eine Strecke eröffnest und vor einer schwachen Saison."
+        },
+        "holidays": {
+          "title": "Eigener Reiseveranstalter",
+          "what": "Deine eigenen Pauschalreisen: Flug, Hotel und Transfer zusammen verkauft.",
+          "check": "vor jeder Saison, wenn die Hotels wissen wollen, wie viele Betten du garantierst."
         }
       }
     },
@@ -5769,7 +5795,8 @@
       "year": "Jahr",
       "achievements": "Erfolge",
       "awards": "Gewonnene Preise",
-      "medals": "Szenario-Medaillen"
+      "medals": "Szenario-Medaillen",
+      "holidays": "Reiseveranstalter letzte Woche"
     }
   },
   "help": {
@@ -6267,6 +6294,11 @@
         "name": "Reisende und Sitze",
         "short": "Wie viele Menschen eine Strecke pro Woche fliegen wollen, verglichen mit den Sitzen aller Airlines zusammen. Umsteiger an einem Drehkreuz brauchen auch Sitze und zählen deshalb mit.",
         "real": "Airlines nennen das Nachfrage und Kapazität. Netzplaner suchen Strecken, auf denen die Nachfrage schneller wächst als die Sitze; weltweit waren 2024 rund 83 % der Sitze besetzt (IATA)."
+      },
+      "guaranteedBeds": {
+        "name": "Garantierte Betten",
+        "short": "Hotelbetten, die ein Reiseveranstalter die ganze Saison bezahlt, ob belegt oder nicht, dafür billiger.",
+        "real": "Die andere Möglichkeit ist ein Kontingent (Allotment): Zimmer, die für den Veranstalter freigehalten und einige Wochen vor der Anreise zurückgegeben werden."
       }
     },
     "screen": {
@@ -6498,6 +6530,12 @@
         "read": "Die Prognose vergleicht deine Strecken mit und ohne Kampagne. Entscheidend ist „Nach Abzug der Kosten“; nach dem Ende erinnern sich die Leute noch einige Wochen. Andere Airlines ziehen bei einer Rabattaktion oft nach wenigen Tagen nach; die Prognose rechnet das ein. Der Reiter „Konkurrenz“ zeigt, was andere auf deinen Strecken bewerben und ob sich Mitziehen lohnt.",
         "good": "Echte Airlines geben insgesamt rund 1 % ihres Umsatzes für Werbung aus. Eine neue Strecke bekannt zu machen oder ein Rabatt auf halb leeren Flügen kann sich lohnen; Werbung für volle Flüge nie.",
         "next": "Mach neue Strecken bekannt, starte eine kurze Rabattaktion in der schwachen Saison. Dein Revenue Management schlägt jeden Monat etwas vor, wenn es sich lohnt."
+      },
+      "holidays": {
+        "what": "Dein eigener Reiseveranstalter verkauft Flug, Hotel und Transfer zusammen, wie easyJet holidays, Jet2holidays oder Austrian Holidays. Das Ticket bleibt bei der Airline, der Veranstalter verdient am Hotel.",
+        "read": "Ein Teil der Kunden wäre ohnehin mit dir geflogen, andere kommen wegen der Reise und füllen Plätze. Zimmer auf Anfrage sind teurer und im Juli und August knapp; garantierte Betten sind billiger, kosten aber auch, wenn niemand darin schläft.",
+        "good": "easyJet holidays verdiente 2025 rund 80 £ pro Kunde, sechs Jahre nach dem Start. Ein neuer Veranstalter ist kaum bekannt und macht anfangs meist Verlust.",
+        "next": "Garantiere die Betten vier Monate vor der Saison, etwas weniger, als du erwartest."
       }
     }
   },
@@ -6855,6 +6893,10 @@
       "oneOff": {
         "up": "Einmalige Gewinne (Verkäufe, andere Airlines)",
         "down": "Einmalige Kosten (Verkäufe, Abschreibungen, andere Airlines)"
+      },
+      "holidays": {
+        "up": "Reiseveranstalter verdiente mehr",
+        "down": "Reiseveranstalter verdiente weniger"
       }
     },
     "lookTitle": "Einen Blick wert",
@@ -7197,7 +7239,8 @@
       "sales": "Vertrieb, Service und Vielfliegerprogramm",
       "disruption": "Entschädigung und Betreuung",
       "overhead": "Verwaltung",
-      "finance": "Zinsen, Absicherung, andere Airlines"
+      "finance": "Zinsen, Absicherung, andere Airlines",
+      "holidays": "Reiseveranstalter"
     },
     "runway": "Geldpolster",
     "runwayValue": "≈ {{weeks}} Wochen Kosten · üblich 13",
@@ -7581,7 +7624,8 @@
       "flows": "passagiere reisende wählen konkurrenz warum marktanteil kunden ströme",
       "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin",
       "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan",
-      "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite"
+      "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite",
+      "holidays": "Pauschalreisen Hotel Reiseveranstalter Betten Urlaub Reisen eigener Veranstalter"
     }
   },
   "report": {
@@ -8521,7 +8565,8 @@
       "uniform": "Die Uniform: sobald sie neun Jahre alt ist",
       "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen",
       "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit",
-      "rivalSales": "Rabattaktionen der Konkurrenz: mitziehen, wo Sitze sonst leer blieben"
+      "rivalSales": "Rabattaktionen der Konkurrenz: mitziehen, wo Sitze sonst leer blieben",
+      "holidays": "Eigener Reiseveranstalter: lohnt er sich? Hotelbetten für die nächste Saison"
     }
   },
   "agenda": {
@@ -10411,6 +10456,114 @@
       "price": "Niedrigster Preis",
       "done": "Bis {{date}} in der Auktion.",
       "start": "Zur Auktion geben"
+    }
+  },
+  "holidays": {
+    "title": "Reiseveranstalter",
+    "tab": {
+      "overview": "Übersicht",
+      "places": "Ziele",
+      "beds": "Hotelbetten"
+    },
+    "open": "Zum Reiseveranstalter",
+    "onRoute": "{{name}}: {{usd}} pro Woche mit den Kunden dieser Strecke.",
+    "intro": "Verkaufe Flug, Hotel und Transfer zusammen unter deinem Namen. Das Ticket bleibt bei dir, am Hotel verdienst du mit, und manche Kunden fliegen nur wegen der Reise mit dir.",
+    "steps": "Bis zur Eröffnung dauert es {{weeks}} Wochen (Lizenz, Absicherung der Kundengelder, Buchungssystem, erste Hotels). Danach dauert es zwei bis drei Jahre, bis man ihn kennt.",
+    "none": "Noch geht keine deiner Strecken zu einem Strand-, Ski- oder Städteziel. Eröffne zuerst eine.",
+    "name": "Name",
+    "defaultName": "{{name}} Reisen",
+    "forecast": "Was er in einem Jahr bringen könnte",
+    "firstYear": "Erstes Jahr",
+    "later": "Sobald er bekannt ist",
+    "customers": "Kunden",
+    "profit": "Ergebnis nach allen Kosten",
+    "tickets": "Zusätzliche Tickets für die Airline",
+    "cost": "Aufbau",
+    "best": "Beste Ziele",
+    "bestLine": "{{city}}: {{customers}} Kunden",
+    "working": "Wird berechnet …",
+    "forecastNote": "Mit Zimmern auf Anfrage und deinen Flügen, wie sie jetzt sind. Eine Krise oder leere Flugzeuge ändern das.",
+    "found": "Für {{cost}} gründen",
+    "verdict": {
+      "good": "Das sollte sich in einigen Jahren rechnen.",
+      "slow": "Er würde etwas verdienen, sich aber erst spät rechnen.",
+      "bad": "Mit den heutigen Strecken kostet das Büro mehr, als die Hotels bringen."
+    },
+    "opens": "Eröffnet am {{date}}. Bis dahin kannst du Hotels wählen und Betten garantieren.",
+    "lastWeek": "Letzte Woche",
+    "year": "Letzte 12 Monate",
+    "margin": "Marge auf Hotels und Transfers",
+    "trust": "Bekanntheit und Vertrauen",
+    "trustNote": "Bekannter wird er über Jahre, mit guten Flügen und guten Hotels.",
+    "share": "Anteil deiner Passagiere",
+    "empty": "Für leere Betten bezahlt",
+    "chart": "Ergebnis pro Woche",
+    "noWeeks": "Noch keine Kunden.",
+    "price": "Preise",
+    "priceNote": "Billigere Reisen verkaufen sich besser, teurere bringen pro Kunde mehr.",
+    "usual": "üblich",
+    "level": {
+      "simple": "Einfach",
+      "mid": "Mittelklasse",
+      "upscale": "Gehoben"
+    },
+    "hotels": "Hotels",
+    "hotelsNote": "Was du verkaufst, wo du nichts anderes wählst. Gehobene Hotels kosten {{up}} % mehr, einfache {{down}} % weniger.",
+    "yearNow": "Ein Jahr mit diesen Einstellungen",
+    "perYear": "{{value}} im Jahr",
+    "settingsNote": "{{customers}} Kunden im Jahr, {{profit}} nach Bürokosten",
+    "kind": {
+      "sun": "Ferienort",
+      "far": "Fernreise",
+      "city": "Städtereise"
+    },
+    "head": {
+      "place": "Ziel",
+      "package": "Hotel und Transfer",
+      "customers": "Kunden im Jahr",
+      "kind": "Art",
+      "result": "Im Jahr"
+    },
+    "nights_one": "{{count}} Nacht",
+    "nights_other": "{{count}} Nächte",
+    "emptyList": "Keine Ziele.",
+    "notSold": "nicht im Angebot",
+    "sell": "Dieses Ziel verkaufen",
+    "asCompany": "Wie der Veranstalter ({{level}})",
+    "flown": "Bisher {{customers}} Kunden, {{result}} verdient",
+    "extraTickets": "Wer nur wegen der Reise fliegt, kauft Tickets für {{value}} im Jahr.",
+    "bedsIntro": "Für [[guaranteedBeds|garantierte Betten]] geben dir Hotels einen besseren Preis, bezahlt jede Nacht der Saison. Ohne sie buchst du Zimmer auf Anfrage: teurer, und im Juli und August bekommen nur etwa sechs von zehn eines.",
+    "season": {
+      "summer": "Sommer {{year}}",
+      "winter": "Winter {{year}}"
+    },
+    "seasonLabel": "Saison",
+    "discount": "{{off}} % billiger als Zimmer auf Anfrage, wenn du bis {{date}} unterschreibst.",
+    "running": "Die Saison läuft schon: {{off}} % billiger als Zimmer auf Anfrage.",
+    "headBeds": {
+      "place": "Ziel",
+      "need": "Höchstens nötig",
+      "have": "Garantiert",
+      "worth": "Würde bringen"
+    },
+    "needMonths": "Benötigte Betten pro Monat",
+    "guaranteeMore": "{{count}} weitere Betten garantieren",
+    "bedNight": "{{value}} pro Bett und Nacht, {{total}} über die Saison",
+    "worth": "{{value}} über die Saison gegenüber Zimmern auf Anfrage",
+    "sign": "{{count}} Betten unterschreiben",
+    "recommended": "Vorschlag: {{count}}",
+    "signAll": "Vorschläge für {{count}} Orte unterschreiben",
+    "signAllCost": "{{beds}} Betten, {{total}} über die Saison, rund {{worth}} besser als Zimmer auf Anfrage, wenn alles läuft wie erwartet",
+    "allDone": "Mehr garantierte Betten sollten sich derzeit nicht lohnen.",
+    "cantBack": "Zurückgeben geht nicht: Sie kosten auch in einer Krise.",
+    "close": "Reiseveranstalter schließen",
+    "closeAsk": "{{name}} schließen? Die Hotels verlangen {{cost}} für die garantierten Betten.",
+    "closeAskFree": "{{name}} schließen?",
+    "cancel": "Behalten",
+    "cell": {
+      "need": "{{value}} nötig",
+      "have": "{{value}} garantiert",
+      "customers": "{{value}} Kunden"
     }
   }
 }

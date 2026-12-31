@@ -44,7 +44,7 @@ export function goalFigure(state: GameState, airline: Airline, kind: GoalKind, m
     }
     // Per 100 seat-km, so the amounts can be read.
     case 'rask':
-      return per((l.revenue - (l.cargo ?? 0) - (l.charter ?? 0)) * 100, ask());
+      return per((l.revenue - (l.cargo ?? 0) - (l.charter ?? 0) - (l.holidays ?? 0)) * 100, ask());
     case 'aircraftCost':
       return per((l.lease + (l.depreciation ?? 0)) * 100, ask());
     case 'charter':

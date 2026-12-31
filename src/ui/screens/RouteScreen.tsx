@@ -1,5 +1,6 @@
 // The page of one route (2026-12-23): last week against the week before, what stands out, proposals waiting, its flights
 // one by one, who flies on it, what it earns and costs, the rivals, seats sold ahead and what was decided about it.
+import { holidayWorth } from '../../engine/holidays';
 import { RivalSales } from '../marketing/RivalCampaigns';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -308,6 +309,11 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
             <a className="button" href={hrefFor('flows', { from: route.originId, to: route.destinationId })}>
               {t('flows.open')}
             </a>
+            {airline.holidays?.places[route.destinationId] && (
+              <p className="small">
+                {t('holidays.onRoute', { name: airline.holidays.name, usd: money((holidayWorth(game, airline, route) * (game.fx[airline.currency] ?? 1)) / (game.fx.USD ?? 1)) })} <a href={hrefFor('holidays', { tab: 'places' })}>{t('holidays.open')}</a>
+              </p>
+            )}
             <a className="button" href={hrefFor('marketing', { tab: 'new', route: route.id, kind: st && st.seats > 0 && game.time - route.openedAt > 56 * MINUTES_PER_DAY ? 'sale' : 'launch' })}>
               {t('marketing.advertise')}
             </a>

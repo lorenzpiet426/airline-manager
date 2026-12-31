@@ -34,7 +34,10 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'campaigns', every: 'month', on: 26 },
     { id: 'loyalty', ...quarter(13, 0) },
   ],
-  charter: [{ id: 'charter', every: 'week', on: 1 }],
+  charter: [
+    { id: 'charter', every: 'week', on: 1 },
+    { id: 'holidays', every: 'month', on: 15 },
+  ],
   cargo: [
     { id: 'cargoBids', every: 'week', on: 1 },
     { id: 'cargoRates', every: 'month', on: 24 },
