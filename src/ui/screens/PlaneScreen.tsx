@@ -38,6 +38,7 @@ import { AircraftPaint } from "../livery/AircraftPaint";
 import { hrefFor, useRouteParam } from "../navigation";
 import { lfClass } from "../network/lfClass";
 import { FlightTable } from "./FlightScreen";
+import { Note } from '../components/Note';
 
 const LAST_FLIGHTS = 10;
 
@@ -127,7 +128,7 @@ function PlanePage({ game, world, airline, aircraft }: { game: GameState; world:
 
       <div className="grid detail-grid">
         {(aircraft.status === "active" || flights.length > 0) && (
-          <Panel title={t("detail.sevenDays")} code="KPI" className="panel--wide">
+          <Panel title={t("detail.sevenDays")} className="panel--wide">
             <div className="dept-figures">
               <Fact label={<Term id="utilisation">{t("lists.head.hours")}</Term>} value={`${num(used)} h`} sub={t("detail.ofHours", { max: num(max) })} />
               <Fact label={t("detail.flightsFlown")} value={num(sum.flown)} sub={sum.cancelled ? t("detail.cancelled", { count: sum.cancelled }) : undefined} />
@@ -144,7 +145,7 @@ function PlanePage({ game, world, airline, aircraft }: { game: GameState; world:
         <WaitingPanel game={game} airline={airline} id={aircraft.id} />
 
         {routeIds.length > 0 && (
-          <Panel title={t(flew.length ? "detail.itsRoutes" : "fleet.routesOf")} code="NET">
+          <Panel title={t(flew.length ? "detail.itsRoutes" : "fleet.routesOf")}>
             <div className="table-scroll">
               <table className="table">
                 <thead>
@@ -176,24 +177,24 @@ function PlanePage({ game, world, airline, aircraft }: { game: GameState; world:
                 </tbody>
               </table>
             </div>
-            <p className="small muted">{t("detail.itsRoutesNote")}</p>
+            <Note>{t("detail.itsRoutesNote")}</Note>
           </Panel>
         )}
 
         {sum.flown > 0 && (
-          <Panel title={t("detail.money")} code="P&L">
+          <Panel title={t("detail.money")}>
             <FlightMoney sum={sum} currency={airline.currency} label={t("detail.money")} extra={{ label: t(aircraft.lease ? "detail.rent" : "detail.writeOff"), value: cost }} />
-            <p className="small muted">{t("detail.planeMoneyNote")}</p>
+            <Note>{t("detail.planeMoneyNote")}</Note>
           </Panel>
         )}
 
         {pairs.length > 0 && (
-          <Panel title={t("timeline.title", { registration: aircraft.registration })} code="ROT" className="panel--wide">
+          <Panel title={t("timeline.title", { registration: aircraft.registration })} className="panel--wide">
             <AircraftTimeline game={game} world={world} aircraftId={aircraft.id} code={code} />
           </Panel>
         )}
 
-        <Panel title={t("detail.cabinLivery")} code="CAB">
+        <Panel title={t("detail.cabinLivery")}>
           <AircraftPaint game={game} airline={airline} aircraft={aircraft} />
           <CabinBar type={type} cabin={aircraft.cabin} compact />
           {passenger && (
@@ -208,30 +209,30 @@ function PlanePage({ game, world, airline, aircraft }: { game: GameState; world:
           )}
         </Panel>
 
-        <Panel title={t("detail.owning")} code="OWN">
+        <Panel title={t("detail.owning")}>
           <Ownership game={game} airline={airline} aircraft={aircraft} />
         </Panel>
 
         {editing && (
-          <Panel title={t("cabin.edit")} code="CAB" className="panel--wide">
+          <Panel title={t("cabin.edit")} className="panel--wide">
             <CabinEditor game={game} airline={airline} aircraft={aircraft} onDone={() => setEditing(false)} />
           </Panel>
         )}
 
-        <Panel title={t("detail.technical")} code="TECH">
+        <Panel title={t("detail.technical")}>
           <CheckFacts game={game} airline={airline} aircraft={aircraft} />
           <EngineFacts game={game} aircraft={aircraft} />
           <UpgradeFacts game={game} airline={airline} aircraft={aircraft} />
           <NoiseFacts game={game} airline={airline} aircraft={aircraft} />
         </Panel>
 
-        <Panel title={t("detail.story")} code="LOG">
-          {messages.length > 0 ? <MessageLog messages={messages} world={gameWorld} limit={10} /> : <p className="muted small">{t("detail.noStory")}</p>}
+        <Panel title={t("detail.story")}>
+          {messages.length > 0 ? <MessageLog messages={messages} world={gameWorld} limit={10} /> : <Note>{t("detail.noStory")}</Note>}
           <DecisionList game={game} airline={airline} id={aircraft.id} />
         </Panel>
 
         {flights.length > 0 && (
-          <Panel title={t("flight.lastFlights")} code="LOG" className="panel--wide">
+          <Panel title={t("flight.lastFlights")} className="panel--wide">
             <FlightTable game={game} world={world} airline={airline} flights={flights.slice(-LAST_FLIGHTS).reverse()} showDate />
             {flights.length > LAST_FLIGHTS && (
               <a className="button button--small" href={hrefFor("flights", { aircraft: aircraft.id })}>

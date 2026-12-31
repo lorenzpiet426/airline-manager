@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { GrowthPanel, TalkBox, useSend } from './AirportTalks';
+import { Note } from '../components/Note';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -101,8 +102,8 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
   return (
     <>
       <GrowthPanel game={game} world={world} airline={airline} />
-      <p className="muted small">{t('incentives.intro')}</p>
-      <Panel title={t('incentives.contracts')} code="INC">
+      <Note>{t('incentives.intro')}</Note>
+      <Panel title={t('incentives.contracts')}>
         {active.length ? (
           <ul className="plain-list">
             {active.map((c) => {
@@ -124,10 +125,10 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
             })}
           </ul>
         ) : (
-          <p className="muted small">{t('incentives.noContracts')}</p>
+          <Note>{t('incentives.noContracts')}</Note>
         )}
       </Panel>
-      <Panel title={t('incentives.offers')} code="OFR">
+      <Panel title={t('incentives.offers')}>
         {offers.length ? (
           <ul className="plain-list">
             {offers.map((o) => (
@@ -141,12 +142,12 @@ export function IncentivesView({ game, world, airline }: { game: GameState; worl
             ))}
           </ul>
         ) : (
-          <p className="muted small">{t('incentives.noOffers')}</p>
+          <Note>{t('incentives.noOffers')}</Note>
         )}
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
       {past.length > 0 && (
-        <Panel title={t('incentives.past')} code="END">
+        <Panel title={t('incentives.past')}>
           <ul className="plain-list">
             {past.map((c) => (
               <li key={c.id} className="small">

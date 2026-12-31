@@ -17,6 +17,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const YEAR = 365 * 1440;
 type Send = (c: Command) => Promise<boolean>;
@@ -81,7 +82,7 @@ export function TalkBox({ game, world, airline, offer, deal, send }: { game: Gam
     return (
       <>
         {answer}
-        <p className="small muted">{t(offer ? 'talks.finalRoute' : 'talks.finalGrowth')}</p>
+        <Note>{t(offer ? 'talks.finalRoute' : 'talks.finalGrowth')}</Note>
       </>
     );
   const alt = alternativeTo(world, x.airportId);
@@ -137,7 +138,7 @@ export function GrowthPanel({ game, world, airline }: { game: GameState; world: 
   const past = deals.filter((d) => !active.includes(d) && !talks.includes(d)).slice(-6).reverse();
   return (
     <Panel title={t('talks.title')}>
-      <p className="muted small">{t('talks.intro')}</p>
+      <Note>{t('talks.intro')}</Note>
       {active.map((d) => {
         const target = targetPax(d);
         const from = d.start! + d.settled.length * YEAR;
@@ -181,7 +182,7 @@ export function GrowthPanel({ game, world, airline }: { game: GameState; world: 
           ) : (
             <>
               <p>{t('talks.offerText', { off: pct(d.off), growth: pct(d.growth, 0), count: d.years })}</p>
-              <p className="small muted">{t('talks.offerWorth', { amount: usd(d.baseUsd * (1 + d.growth) * d.off), pax: num(d.basePax), target: num(targetPax(d, 1)), date: date(d.validUntil ?? game.time) })}</p>
+              <Note>{t('talks.offerWorth', { amount: usd(d.baseUsd * (1 + d.growth) * d.off), pax: num(d.basePax), target: num(targetPax(d, 1)), date: date(d.validUntil ?? game.time) })}</Note>
               <details className="deal__why">
                 <summary className="small">{t('talks.why', { airport: code(d.airportId) })}</summary>
                 <ul className="plain-list small">
@@ -242,7 +243,7 @@ function AskGrowth({ game, world, airline, send }: { game: GameState; world: Eng
       </button>
     );
   const list = growthAirports(game, world, airline);
-  if (!list.length) return <p className="small muted">{t('talks.nowhere', { count: GROWTH.minPax, pax: num(GROWTH.minPax) })}</p>;
+  if (!list.length) return <Note>{t('talks.nowhere', { count: GROWTH.minPax, pax: num(GROWTH.minPax) })}</Note>;
   const now = list.find((x) => x.airportId === picked) ?? list[0]!;
   const problem = growthProblem(game, world, airline, now.airportId, { growth, years });
   return (
@@ -257,10 +258,10 @@ function AskGrowth({ game, world, airline, send }: { game: GameState; world: Eng
           ))}
         </select>
       </label>
-      <p className="small muted">{t('talks.today', { pax: num(now.pax), amount: usd(now.usd), one: usd(now.usd / 100) })}</p>
+      <Note>{t('talks.today', { pax: num(now.pax), amount: usd(now.usd), one: usd(now.usd / 100) })}</Note>
       <span className="field__label">{t('talks.promise')}</span>
       <Segmented<string> label={t('talks.promise')} value={String(growth)} options={GROWTH.steps.map((g) => ({ value: String(g), label: `+${Math.round(g * 100)} %` }))} onChange={(v) => setGrowth(Number(v))} />
-      <p className="small muted">{t('talks.promiseHint', { target: num(now.pax * (1 + growth) ** years), count: years })}</p>
+      <Note>{t('talks.promiseHint', { target: num(now.pax * (1 + growth) ** years), count: years })}</Note>
       <span className="field__label">{t('talks.years')}</span>
       <Segmented<string> label={t('talks.years')} value={String(years)} options={GROWTH.years.map((y) => ({ value: String(y), label: String(y) }))} onChange={(v) => setYears(Number(v))} />
       <div className="deal__who">
@@ -272,9 +273,9 @@ function AskGrowth({ game, world, airline, send }: { game: GameState; world: Eng
             <input type="radio" name="growth-who" checked={byHead} onChange={() => setByHead(true)} /> {t('talks.head', { name: head.name, stars: '★'.repeat(head.skill) })}
           </label>
         ) : (
-          <p className="small muted">
+          <Note>
             {t('talks.noHead')} <a href={hrefFor('management', { dept: 'network' })}>{t('deals.hire')}</a>
-          </p>
+          </Note>
         )}
       </div>
       {problem && <p className="small text--caution">{t(`errors.${problem}`)}</p>}

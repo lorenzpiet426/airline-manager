@@ -13,6 +13,7 @@ import { getAircraftType } from '../../data/aircraft';
 import { liveryOf } from '../../engine/livery';
 import { AircraftSide } from '../livery/AircraftSide';
 import { usePlayer } from './usePlayer';
+import { Note } from '../components/Note';
 
 /** Real clock: shown on every screen while the game simulates the time the app was closed. */
 export function CatchUpBanner() {
@@ -52,7 +53,7 @@ export function AwayReportPanel() {
   const cashChange = report.cashAfter.amount - report.cashBefore.amount;
   const money = (amount: number) => formatMoney(language, { amount, currency: report.cashAfter.currency });
   return (
-    <Panel title={t(report.played ? 'playOn.title' : 'away.title')} code={report.played ? 'PLAY' : 'AWAY'} className="panel--wide">
+    <Panel title={t(report.played ? 'playOn.title' : 'away.title')} className="panel--wide">
       {report.played && <PlayedReasons played={report.played} messages={report.messages} />}
       <p className="lead">
         {report.played
@@ -85,7 +86,7 @@ export function AwayReportPanel() {
           <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />
         </details>
       ) : report.messages.length > 0 && <MessageLog messages={[...report.messages].reverse()} world={world} limit={40} grouped />}
-      {!report.played && <p className="muted small">{t('away.note')}</p>}
+      {!report.played && <Note>{t('away.note')}</Note>}
       <button type="button" className="button button--primary" onClick={dismissAwayReport}>
         {t('away.close')}
       </button>

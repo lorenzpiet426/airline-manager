@@ -9,6 +9,7 @@ import { toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const TREND_WEEKS = 12;
 
@@ -74,7 +75,7 @@ export function Dashboard({ game, airline }: { game: GameState; airline: Airline
   if (!now || !lastWeek) {
     return (
       <div className="dashboard">
-        <Tile label={t('dashboard.cash')} value={formatMoney(language, airline.cash, false)} hint={t('dashboard.hint.cash')} warning={airline.cash.amount < 0} />
+        <Tile label={t('dashboard.cash')} value={formatMoney(language, airline.cash)} hint={t('dashboard.hint.cash')} warning={airline.cash.amount < 0} />
         <p className="muted">{t('dashboard.waiting')}</p>
       </div>
     );
@@ -89,7 +90,7 @@ export function Dashboard({ game, airline }: { game: GameState; airline: Airline
 
   return (
     <div className="dashboard">
-      <p className="muted small">{t('dashboard.period', { week })}</p>
+      <Note>{t('dashboard.period', { week })}</Note>
       <div className="kpi-hero">
         <Tile
           hero
@@ -102,7 +103,7 @@ export function Dashboard({ game, airline }: { game: GameState; airline: Airline
           labels={weeks.map((w) => formatGameDate(language, toDate(w.start), false))}
           formatPoint={(v) => format(language, airline.currency, 'result', v)}
         />
-        <Tile label={t('dashboard.cash')} value={formatMoney(language, airline.cash, false)} hint={t('dashboard.hint.cash')} warning={airline.cash.amount < 0} />
+        <Tile label={t('dashboard.cash')} value={formatMoney(language, airline.cash)} hint={t('dashboard.hint.cash')} warning={airline.cash.amount < 0} />
       </div>
       <div className="kpi-grid">
         {TILES.map(({ key, good }) => (
@@ -125,9 +126,9 @@ export function Dashboard({ game, airline }: { game: GameState; airline: Airline
           {routes.length > 3 && <RouteList title={t('dashboard.worstRoutes')} items={routes.slice(-3).reverse()} code={code} currency={airline.currency} />}
         </div>
       )}
-      <p className="muted small">
+      <Note>
         {t('dashboard.note')} <a href={hrefFor('finance')}>{t('dashboard.toFinance')}</a>
-      </p>
+      </Note>
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { DivergingBars } from '../charts/Bars';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Board (Phase 10.4): the owners' targets, the board's confidence in the CEO, reviews, members and the career. */
 export function BoardScreen() {
@@ -62,7 +63,7 @@ function DismissedPanel({ game, airline, board }: { game: GameState; airline: Ai
   const job = game.career?.jobs.at(-1);
   const wealth = formatMoney(language, { amount: Math.round(game.career?.wealthEur ?? 0), currency: 'EUR' });
   return (
-    <Panel title={t(job?.reason === 'bankrupt' ? 'directors.bankruptTitle' : 'directors.dismissedTitle')} code="!" className="panel--wide">
+    <Panel title={t(job?.reason === 'bankrupt' ? 'directors.bankruptTitle' : 'directors.dismissedTitle')} className="panel--wide">
       <p className="text--warning">
         {t(job?.reason === 'bankrupt' ? 'directors.bankruptText' : 'directors.dismissedText', { name: airline.name, date: formatGameDate(language, toDate(board.dismissedAt!), false) })}
       </p>
@@ -70,7 +71,7 @@ function DismissedPanel({ game, airline, board }: { game: GameState; airline: Ai
       <a href={hrefFor('new', { career: '1' })} className="button button--primary">
         {t('directors.nextJob')}
       </a>
-      <p className="small muted">{t('directors.oldGameKept')}</p>
+      <Note>{t('directors.oldGameKept')}</Note>
     </Panel>
   );
 }
@@ -83,7 +84,7 @@ function ConfidencePanel({ game, airline, board }: { game: GameState; airline: A
   const honeymoon = game.time - board.since < HONEYMOON_MONTHS * 30.44 * MINUTES_PER_DAY;
   const status = board.dismissedAt !== undefined ? 'dismissed' : playerControls(airline) ? 'controls' : board.warnedAt !== undefined ? 'warned' : c < 50 ? 'doubts' : 'trust';
   return (
-    <Panel title={t('directors.confidence')} code="CONF">
+    <Panel title={t('directors.confidence')}>
       <p>
         <span className={`bignum mono ${tone}`}>{formatNumber(language, c, 0)}</span> <span className="muted small">/ 100</span>
       </p>
@@ -107,7 +108,7 @@ function ConfidencePanel({ game, airline, board }: { game: GameState; airline: A
       </dl>
       <ConfidenceLine board={board} now={game.time} />
       {honeymoon && board.dismissedAt === undefined && <p className="small text--info">{t('directors.honeymoon')}</p>}
-      <p className="small muted">{t('directors.confidenceNote', { warning: WARNING_BELOW, dismiss: DISMISS_BELOW })}</p>
+      <Note>{t('directors.confidenceNote', { warning: WARNING_BELOW, dismiss: DISMISS_BELOW })}</Note>
     </Panel>
   );
 }
@@ -131,7 +132,7 @@ function TargetsPanel({ game, airline, board }: { game: GameState; airline: Airl
     );
   };
   return (
-    <Panel title={t('directors.targetsTitle', { year: board.year })} code="TGT">
+    <Panel title={t('directors.targetsTitle', { year: board.year })}>
       <p className="small">{t(`directors.ownerWants.${board.owner}`)}</p>
       <div className="table-scroll">
         <table className="table">
@@ -160,11 +161,11 @@ function TargetsPanel({ game, airline, board }: { game: GameState; airline: Airl
                 text: `${fmt(r.kind, r.value)} / ${fmt(r.kind, r.goal)}`,
               }))}
             />
-            <p className="small muted">{t('charts.lastReviewNote')}</p>
+            <Note>{t('charts.lastReviewNote')}</Note>
           </>
         );
       })()}
-      <p className="small muted">{t('directors.targetsNote')}</p>
+      <Note>{t('directors.targetsNote')}</Note>
     </Panel>
   );
 }
@@ -174,9 +175,9 @@ function ReviewsPanel({ board }: { board: Board }) {
   const { language } = useSettings();
   const n = (v: number) => `${v > 0 ? '+' : ''}${formatNumber(language, v, 1)}`;
   return (
-    <Panel title={t('directors.reviews')} code="REV">
+    <Panel title={t('directors.reviews')}>
       {board.reviews.length === 0 && board.events.length === 0 ? (
-        <p className="muted small">{t('directors.noReviews')}</p>
+        <Note>{t('directors.noReviews')}</Note>
       ) : (
         <ul className="plain-list">
           {[...board.reviews].reverse().map((r) => (
@@ -204,7 +205,7 @@ function MembersPanel({ airline }: { airline: Airline }) {
   const country = world?.airportById.get(airline.hubId)?.country ?? '';
   const seats = boardSeats(airline, country);
   return (
-    <Panel title={t('directors.members')} code="SB">
+    <Panel title={t('directors.members')}>
       <ul className="plain-list">
         {seats.map((s) => (
           <li key={s.kind}>
@@ -212,7 +213,7 @@ function MembersPanel({ airline }: { airline: Airline }) {
           </li>
         ))}
       </ul>
-      <p className="small muted">{t(country === 'AT' || country === 'DE' ? 'directors.membersNote' : 'directors.membersNoteOther')}</p>
+      <Note>{t(country === 'AT' || country === 'DE' ? 'directors.membersNote' : 'directors.membersNoteOther')}</Note>
     </Panel>
   );
 }
@@ -224,7 +225,7 @@ function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
   const record = careerRecord(game.career);
   const pct = (v: number | null) => (v === null ? '—' : `${formatNumber(language, v * 100, 1)} %`);
   return (
-    <Panel title={t('directors.career')} code="CEO">
+    <Panel title={t('directors.career')}>
       <dl className="facts facts--compact">
         <dt>{t('directors.wealth')}</dt>
         <dd className="mono">
@@ -242,7 +243,7 @@ function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
         )}
       </dl>
       {jobs.length === 0 ? (
-        <p className="small muted">{t('directors.firstJob')}</p>
+        <Note>{t('directors.firstJob')}</Note>
       ) : (
         <ul className="plain-list small">
           {jobs.map((j) => (
@@ -264,7 +265,7 @@ function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
           </ul>
         </>
       )}
-      <p className="small muted">{t('directors.careerNote')}</p>
+      <Note>{t('directors.careerNote')}</Note>
     </Panel>
   );
 }

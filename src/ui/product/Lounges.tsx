@@ -20,6 +20,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { LoungeRoom } from './CrewPictures';
 import { Verdict } from './JourneyView';
 import { paintOf } from './Pictures';
+import { Note } from '../components/Note';
 
 export function Lounges({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ export function Lounges({ game, airline }: { game: GameState; airline: Airline }
   const code = (id: string) => world.airportById.get(id)?.iata ?? id;
   return (
     <>
-      <p className="small muted">{t('lounge.intro')}</p>
+      <Note>{t('lounge.intro')}</Note>
       {sites.length > 1 && <Segmented label={t('lounge.where')} value={here} options={sites.map((id) => ({ value: id, label: `${code(id)}${airline.lounges?.some((l) => l.airportId === id) ? ' ●' : ''}` }))} onChange={setAt} />}
       <LoungeEditor key={here} game={game} world={world} airline={airline} airportId={here} />
     </>
@@ -72,7 +73,7 @@ function LoungeEditor({ game, world, airline, airportId }: { game: GameState; wo
   const seatsOk = Number.isInteger(plan.seats) && plan.seats >= LOUNGE_SEATS[0] && plan.seats <= LOUNGE_SEATS[1];
   const names = (fs: readonly LoungeFeature[]) => fs.map((f) => t(`lounge.feature.${f}`)).join(', ');
   return (
-    <Panel title={t('lounge.title', { city: airport?.city || airportId })} code="LNG" className="panel--wide">
+    <Panel title={t('lounge.title', { city: airport?.city || airportId })} className="panel--wide">
       <dl className="facts facts--compact">
         <dt>{t('lounge.guests')}</dt>
         <dd className="mono">{formatNumber(language, Math.round(premium))}</dd>
@@ -109,7 +110,7 @@ function LoungeEditor({ game, world, airline, airportId }: { game: GameState; wo
         <div className="look__form">
           <h3 className="choice__title">{t('hub.qualityLabel')}</h3>
           <Segmented label={t('hub.qualityLabel')} value={plan.quality} options={LOUNGE_QUALITIES.map((q) => ({ value: q, label: t(`lounge.quality.${q}`) }))} onChange={(quality) => setPlan({ ...plan, quality })} />
-          <p className="small muted">{t(`lounge.qualityHint.${plan.quality}`)}</p>
+          <Note>{t(`lounge.qualityHint.${plan.quality}`)}</Note>
           <h3 className="choice__title">{t('lounge.rooms')}</h3>
           <div className="lounge-rooms">
             {LOUNGE_FEATURES.map((f) => {
@@ -138,7 +139,7 @@ function LoungeEditor({ game, world, airline, airportId }: { game: GameState; wo
             <dt>{t('lounge.week')}</dt>
             <dd className={`mono${effect && effect.weekUsd > 0 ? ' text--normal' : effect && effect.weekUsd < 0 ? ' text--caution' : ''}`}>{effect ? `${effect.weekUsd > 0 ? '+' : ''}${money(effect.weekUsd)}` : '…'}</dd>
           </dl>
-          <p className="small muted">{t(lounge ? 'lounge.rebuildNote' : 'lounge.buildNote', { months: lounge ? LOUNGE_REBUILD.months : LOUNGE_BUILD_MONTHS })}</p>
+          <Note>{t(lounge ? 'lounge.rebuildNote' : 'lounge.buildNote', { months: lounge ? LOUNGE_REBUILD.months : LOUNGE_BUILD_MONTHS })}</Note>
           {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
           <div className="toolbar-row toolbar-row--start">
             {lounge ? (

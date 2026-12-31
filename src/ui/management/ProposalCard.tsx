@@ -24,13 +24,14 @@ import type { World } from '../../data/world';
 import { useGameWorld } from '../game/useEngineWorld';
 import { AskReasons } from './AskPanel';
 import { StartupPlan } from './StartupChoice';
+import { Note } from '../components/Note';
 
 type Run = (command: Command) => Promise<void>;
 
 /** Money helpers in the airline's book currency. */
 export function useMoney(game: GameState, airline: Airline) {
   const { language } = useSettings();
-  const fmt = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
+  const fmt = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx));
   return { fmt, signed: (usd: number) => (usd >= 0 ? '+' : '') + fmt(usd) };
 }
 
@@ -208,10 +209,10 @@ export function ProposalCard({ p, game, airline, run, bare }: { p: Proposal; gam
   const text = useProposalText();
   return (
     <>
-        {(!bare || p.asked) && <p className="small muted">
+        {(!bare || p.asked) && <Note>
           {p.asked && <strong>{t('ask.question')} · </strong>}
           {t(`mgmt.dept.${p.dept}`)} · {headsOf(game, airline)[p.dept]?.name ?? (p.kind === 'startupPlan' ? t('mgmt.founders') : p.asked ? t('ask.staff') : '')} · {formatGameDate(language, toDate(p.at), false)}
-        </p>}
+        </Note>}
         {p.options?.length ? (
           <Choice p={p} airline={airline} game={game} run={run} text={(o) => text({ ...p, kind: o.kind, params: o.params }, fmt)} />
         ) : (
@@ -264,7 +265,7 @@ function Compete({ p, game, airline, run }: { p: Proposal; game: GameState; airl
     <div className="notice">
       <p className="small">{t('deals.fromProposal', { count: request.items.length, types: request.items.map((i) => getAircraftType(i.typeId).name).join(', ') })}</p>
       {problem ? (
-        <p className="small muted">{t(`errors.${problem}`)}</p>
+        <Note>{t(`errors.${problem}`)}</Note>
       ) : (
         <button type="button" className="button button--small" onClick={() => void run({ type: 'StartCampaign', airlineId: airline.id, payload: request }).then(() => window.location.assign(hrefFor('acquire', { tab: 'order' })))}>
           {t('deals.compete')}

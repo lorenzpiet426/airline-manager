@@ -21,6 +21,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { daysText, hhmmText, parseHhmm } from '../game/timetableText';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 type Filter = 'all' | CharterKind;
 
@@ -49,8 +50,8 @@ export function CharterScreen() {
       <h1 className="screen__title">{t('charter.title')}</h1>
       <div className="grid">
         <OverviewPanel game={game} airline={airline} />
-        <Panel title={t('charter.tendersTitle')} code="TNDR" className="panel--wide">
-          <p className="small muted">{t('charter.tendersIntro')}</p>
+        <Panel title={t('charter.tendersTitle')} className="panel--wide">
+          <Note>{t('charter.tendersIntro')}</Note>
           <Segmented
             label={t('charter.filter')}
             value={filter}
@@ -102,7 +103,7 @@ function OverviewPanel({ game, airline }: { game: GameState; airline: Airline })
   const contracts = contractsOf(game, airline.id);
   const running = contracts.filter((c) => c.status === 'live' || c.status === 'upcoming').length;
   return (
-    <Panel title={t('charter.overviewTitle')} code="CHTR" className="panel--wide">
+    <Panel title={t('charter.overviewTitle')} className="panel--wide">
       <p className="small">{t('charter.intro')}</p>
       <dl className="facts">
         <dt>{t('charter.openTenders')}</dt>
@@ -112,7 +113,7 @@ function OverviewPanel({ game, airline }: { game: GameState; airline: Airline })
         <dt>{t('charter.revenueYear', { year })}</dt>
         <dd className="mono">{formatMoney(language, { amount: Math.round(revenue), currency: airline.currency })}</dd>
       </dl>
-      <p className="small muted">{t('charter.howWin', { weight: Math.round(CHARTER.trustWeight * 100) })}</p>
+      <Note>{t('charter.howWin', { weight: Math.round(CHARTER.trustWeight * 100) })}</Note>
     </Panel>
   );
 }
@@ -293,7 +294,7 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
         </label>
       </div>
       {est && (
-        <p className="small muted">
+        <Note>
           {tender.kind === 'cmi'
             ? t('cargo.contracts.estimateCmi', { costs: money(est.costsUsd), crew: money(est.crewUsd), result: money(priceUsd - est.costsUsd - est.crewUsd) })
             : perHour(tender.kind)
@@ -304,12 +305,12 @@ function BidForm({ game, world, airline, tender, k, onDone }: { game: GameState;
                 crew: money(est.crewUsd),
                 result: money(priceUsd - est.costsUsd - est.crewUsd),
               })}
-        </p>
+        </Note>
       )}
-      {tender.kind === 'block' && <p className="small muted">{t('charter.blockNote', { total: money(priceUsd * tender.seats) })}</p>}
-      {tender.kind === 'cargoBlock' && <p className="small muted">{t('cargo.contracts.blockNote', { total: money(blockTermUsd(tender, priceUsd)) })}</p>}
-      {tender.kind === 'cmi' && <p className="small muted">{t('cargo.contracts.cmiNote')}</p>}
-      {!isCargoKind(tender.kind) && <p className="small muted">{t('charter.estimateNote')}</p>}
+      {tender.kind === 'block' && <Note>{t('charter.blockNote', { total: money(priceUsd * tender.seats) })}</Note>}
+      {tender.kind === 'cargoBlock' && <Note>{t('cargo.contracts.blockNote', { total: money(blockTermUsd(tender, priceUsd)) })}</Note>}
+      {tender.kind === 'cmi' && <Note>{t('cargo.contracts.cmiNote')}</Note>}
+      {!isCargoKind(tender.kind) && <Note>{t('charter.estimateNote')}</Note>}
       <div className="button-row">
         <button type="button" className="button button--primary" disabled={(needsAircraft && !aircraftId) || !(price > 0)} onClick={() => void submit()}>
           {t('charter.sendBid')}
@@ -336,7 +337,7 @@ export function ContractsPanel({ game, world, airline, kinds, title }: { game: G
     void sendCommand({ type: 'BreakCharter', airlineId: airline.id, payload: { contractId: c.id } }).then((r) => setError(r.ok ? null : r.error));
   };
   return (
-    <Panel title={title ?? t('charter.contractsTitle')} code="CNTR" className="panel--wide">
+    <Panel title={title ?? t('charter.contractsTitle')} className="panel--wide">
       {contracts.length ? (
         <div className="table-scroll">
           <table className="table">
@@ -391,7 +392,7 @@ export function ContractsPanel({ game, world, airline, kinds, title }: { game: G
       ) : (
         <p className="muted">{t('charter.noContracts')}</p>
       )}
-      <p className="small muted">{kinds.includes('series') ? t('charter.contractsNote', { sub: CHARTER.subCharter }) : t('cargo.contracts.contractsNote')}</p>
+      <Note>{kinds.includes('series') ? t('charter.contractsNote', { sub: CHARTER.subCharter }) : t('cargo.contracts.contractsNote')}</Note>
       {error && <p className="notice notice--error">{t(`charter.err.${error}`, { defaultValue: t(`errors.${error}`) })}</p>}
     </Panel>
   );
@@ -403,7 +404,7 @@ export function ResultsPanel({ game, world, airline, kinds }: { game: GameState;
   const { price } = useBook(game, airline);
   const results = (game.charter?.results ?? []).filter((r) => r.airlineId === airline.id && kinds.includes(r.kind)).slice(-12).reverse();
   return (
-    <Panel title={t('charter.resultsTitle')} code="RSLT">
+    <Panel title={t('charter.resultsTitle')}>
       {results.length ? (
         <ul className="plain-list small">
           {results.map((r) => (
@@ -417,7 +418,7 @@ export function ResultsPanel({ game, world, airline, kinds }: { game: GameState;
           ))}
         </ul>
       ) : (
-        <p className="muted small">{t('charter.noResults')}</p>
+        <Note>{t('charter.noResults')}</Note>
       )}
     </Panel>
   );
@@ -433,8 +434,8 @@ export function TrustPanel({ game, airline, kinds }: { game: GameState; airline:
   const names = new Map<string, string>();
   for (const x of [...Object.values(game.charter?.contracts ?? {}), ...(game.charter?.results ?? [])]) if (x.who) names.set(x.client, x.who);
   return (
-    <Panel title={t('charter.trustTitle')} code="TRST">
-      <p className="small muted">{t('charter.trustIntro')}</p>
+    <Panel title={t('charter.trustTitle')}>
+      <Note>{t('charter.trustIntro')}</Note>
       {clients.length ? (
         <ul className="plain-list small">
           {clients.map((c) => {
@@ -448,7 +449,7 @@ export function TrustPanel({ game, airline, kinds }: { game: GameState; airline:
           })}
         </ul>
       ) : (
-        <p className="muted small">{t('charter.noTrust')}</p>
+        <Note>{t('charter.noTrust')}</Note>
       )}
     </Panel>
   );

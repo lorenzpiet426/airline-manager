@@ -15,6 +15,7 @@ import { toDate } from '../../engine/time';
 import { sendCommand } from '../../game/store';
 import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { Note } from '../components/Note';
 
 const T = { short: 0, medium: 0.5, long: 1 } as const;
 
@@ -50,7 +51,7 @@ export function RouteService({ game, airline, route }: { game: GameState; airlin
       if (kit) weekly += (KIT_COST_USD[cls][kit] - KIT_COST_USD[cls][ctx.kit(cls)]) * pax;
     }
   }
-  if (!shown.length) return <p className="small muted">{t('routeService.noFlights')}</p>;
+  if (!shown.length) return <Note>{t('routeService.noFlights')}</Note>;
   return (
     <div className="route-service">
       <p className="product-chips">
@@ -63,7 +64,7 @@ export function RouteService({ game, airline, route }: { game: GameState; airlin
           ) : null;
         })}
       </p>
-      <p className="small muted">{t('routeService.intro', { band: t(`onboard.band.${band}`) })}</p>
+      <Note>{t('routeService.intro', { band: t(`onboard.band.${band}`) })}</Note>
       {ctx.cateringPaid && <p className="small">{t('onboard.paidCatering')}</p>}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       <div className="route-service__grid">
@@ -116,7 +117,7 @@ export function RouteService({ game, airline, route }: { game: GameState; airlin
       {route.service && stats && (
         <p className="small mono">{t('routeService.weekly', { amount: cost(weekly) })}</p>
       )}
-      <p className="small muted">{t('routeService.hint')}</p>
+      <Note>{t('routeService.hint')}</Note>
     </div>
   );
 }

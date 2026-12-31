@@ -12,6 +12,7 @@ import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { CloudPanel } from '../game/CloudPanel';
 import { useCloud } from '../../game/cloud';
+import { Note } from '../components/Note';
 
 /** Offers a file to the player (download on computers, share/save sheet on phones). */
 function downloadFile(bytes: Uint8Array, fileName: string) {
@@ -139,8 +140,8 @@ export function SavesScreen() {
       <CloudPanel />
 
       {game && currentId && (
-        <Panel title={t('saves.currentTitle')} code="AUTO">
-          <p className="muted small">{t('saves.autosave')}</p>
+        <Panel title={t('saves.currentTitle')}>
+          <Note>{t('saves.autosave')}</Note>
           <label className="field">
             <span className="field__label">{t('saves.copyName')}</span>
             <input className="input" value={copyName} maxLength={40} placeholder={t('saves.copyPlaceholder')} onChange={(e) => setCopyName(e.target.value)} />
@@ -200,12 +201,12 @@ export function SavesScreen() {
             }}
           />
         </div>
-        <p className="muted small">{t('saves.exportNote')}</p>
+        <Note>{t('saves.exportNote')}</Note>
         {storage && (
-          <p className="muted small">
+          <Note>
             {t('saves.storage', { used: formatNumber(language, mb(storage.usage), 1), quota: formatNumber(language, mb(storage.quota)) })}{' '}
             {storage.persisted ? t('saves.persisted') : t('saves.notPersisted')}
-          </p>
+          </Note>
         )}
       </Panel>
     </div>

@@ -12,14 +12,15 @@ import { sendCommand } from '../../game/store';
 import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 /** The fleet's Wi-Fi and entertainment (2026-12-13; meals and extras are part of the products since 2026-12-26). */
 export function FleetScreens({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
   const fleet = fleetHardware(game, airline);
   return (
-      <Panel title={t('onboard.fleetTitle')} code="WIFI" className="panel--wide">
-        <p className="small muted">{t('onboard.fleetIntro')}</p>
+      <Panel title={t('onboard.fleetTitle')} className="panel--wide">
+        <Note>{t('onboard.fleetIntro')}</Note>
         {fleet.length > 0 && (
           <ul className="plain-list">
             {fleet.map((f) => (

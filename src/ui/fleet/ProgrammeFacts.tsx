@@ -7,6 +7,7 @@ import type { GameState } from '../../engine/state';
 import { addMonths, simTime, toDate, type SimTime } from '../../engine/time';
 import { formatMonthYear } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { Note } from '../components/Note';
 
 const month = (ym: string): SimTime => {
   const [y, m] = ym.split('-').map(Number);
@@ -75,9 +76,9 @@ export function ProgrammePanelBody({ game, typeId }: { game: GameState | null | 
       </ul>
       {ended && tl.cancelledAt !== null && <p className="small">{t(`programme.ended.${v.stage}`, { date: formatMonthYear(language, toDate(tl.cancelledAt)) })}</p>}
       {v.delayMonths > 0 && !ended && <p className="small">{t('programme.delayed', { count: v.delayMonths })}</p>}
-      <p className="small muted">
+      <Note>
         {t('programme.explain', { first: Math.round(LAUNCH_DISCOUNT.beforeFirstFlight * 100), later: Math.round(LAUNCH_DISCOUNT.beforeService * 100) })}
-      </p>
+      </Note>
     </>
   );
 }

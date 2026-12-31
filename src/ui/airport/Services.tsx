@@ -12,6 +12,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useTools, type Props } from './Gates';
 import { Worth } from './Worth';
+import { Note } from '../components/Note';
 
 type Tools = ReturnType<typeof useTools>;
 
@@ -33,10 +34,10 @@ function Mine({ f, tools, ...p }: Props & { f: Facility; tools: Tools }) {
   return (
     <Card title={`${t(`services.kind.${f.kind}`)}${f.size ? ` · ${t('services.size', { size: f.size })}` : ''}`}>
       {!f.open ? (
-        <p className="small muted">{t('services.coming', { date: date(f.readyAt), due: book(f.dueUsd) })}</p>
+        <Note>{t('services.coming', { date: date(f.readyAt), due: book(f.dueUsd) })}</Note>
       ) : (
         <>
-          <p className="small muted">{t(`services.does.${f.kind}`)}</p>
+          <Note>{t(`services.does.${f.kind}`)}</Note>
           <p className="small">{t('services.runs', { run: book(y.run / 52) })}</p>
           <Worth airlineId={p.airline.id} id={f.id} week={p.game.finance[p.airline.id]?.history.length ?? 0} book={book} />
           {(f.kind === 'handling' || f.kind === 'cargo') && (
@@ -88,7 +89,7 @@ function Offer({ plan, size, tools, ...p }: Props & { plan: FacilityPlan; size?:
     : [];
   return (
     <Card title={t(`services.kind.${plan.kind}`)}>
-      <p className="small muted">{t(`services.does.${plan.kind}`)}</p>
+      <Note>{t(`services.does.${plan.kind}`)}</Note>
       {problem ? (
         <p className="small">{t(`errors.${problem}`)}</p>
       ) : (
@@ -111,9 +112,9 @@ function Offer({ plan, size, tools, ...p }: Props & { plan: FacilityPlan; size?:
               </dd>
             </dl>
           ) : (
-            <p className="small muted">…</p>
+            <Note>…</Note>
           )}
-          {e && e.others > 0 && <p className="small muted">{t(plan.kind === 'handling' ? 'services.othersNoteFlights' : 'services.othersNoteTonnes', { n: formatNumber(language, Math.round(e.othersWeek)) })}</p>}
+          {e && e.others > 0 && <Note>{t(plan.kind === 'handling' ? 'services.othersNoteFlights' : 'services.othersNoteTonnes', { n: formatNumber(language, Math.round(e.othersWeek)) })}</Note>}
           <button type="button" className="button button--small button--primary" onClick={() => run({ type: 'BuildFacility', airlineId: airline.id, payload: { airportId, ...plan } })}>
             {t('services.start')}
           </button>
@@ -137,8 +138,8 @@ export function Services(p: Props) {
   ];
   const hangars = Object.values(p.game.hangars).filter((h) => h.airlineId === p.airline.id && h.airportId === p.airportId && h.ready);
   return (
-    <Panel title={t('services.title')} code="OPS" className="panel--wide">
-      <p className="small muted">{t('services.intro', { off: Math.round((1 - HANDLING.variable) * 100) })}</p>
+    <Panel title={t('services.title')} className="panel--wide">
+      <Note>{t('services.intro', { off: Math.round((1 - HANDLING.variable) * 100) })}</Note>
       <div className="services">
         {there.map((f) => (
           <Mine key={f.id} {...p} f={f} tools={tools} />
@@ -148,7 +149,7 @@ export function Services(p: Props) {
           const full = hangarOthers(p.game, h, 1);
           return (
             <Card key={h.id} title={`${t('station.hangar')} · ${t(`maint.size.${h.size}`)}`}>
-              <p className="small muted">{t('services.hangar')}</p>
+              <Note>{t('services.hangar')}</Note>
               <p className="small">
                 {h.othersSince === undefined
                   ? t('services.hangarCould', { bays: formatNumber(language, full.bays, 1), usd: book(full.usdDay * 7) })
@@ -175,7 +176,7 @@ export function Services(p: Props) {
         ))}
         {!hangars.length && p.airportId === p.airline.hubId && (
           <Card title={t('station.hangar')}>
-            <p className="small muted">{t('services.noHangar')}</p>
+            <Note>{t('services.noHangar')}</Note>
             <a className="button button--small" href={hrefFor('maintenance')}>
               {t('nav.maintenance')}
             </a>

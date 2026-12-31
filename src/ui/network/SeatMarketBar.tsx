@@ -9,6 +9,7 @@ import { formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { airlineName } from '../game/airlineName';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 /** Rivals named under the bar; the smaller ones are added up. */
 const NAMED = 5;
@@ -16,7 +17,7 @@ const HOUR = 60;
 
 export function VerdictChip({ m }: { m: SeatMarket }) {
   const { t } = useTranslation();
-  const tone = m.verdict === 'room' ? 'chip--normal' : m.verdict === 'crowded' || m.verdict === 'cheap' ? 'chip--caution' : 'chip--planned';
+  const tone = m.verdict === 'room' ? 'chip--normal' : m.verdict === 'crowded' || m.verdict === 'cheap' ? 'chip--caution' : 'chip--plain';
   return <span className={`chip ${tone}`}>{t(`seatMarket.verdict.${m.verdict}`)}</span>;
 }
 
@@ -129,7 +130,7 @@ export function SeatMarketBar({ m, world, compact }: { m: SeatMarket; world: Eng
         </p>
       )}
       <p className="small">{t(`seatMarket.meaning.${m.verdict}`)}</p>
-      {!compact && <p className="small muted">{t(`seatMarket.basisHint.${m.basis}`)} {t('seatMarket.note')}</p>}
+      {!compact && <Note>{t(`seatMarket.basisHint.${m.basis}`)} {t('seatMarket.note')}</Note>}
     </div>
   );
 }

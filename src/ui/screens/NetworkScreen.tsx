@@ -96,6 +96,7 @@ import { nextSeasonStart, slotPriceUsd, type SlotShortfall } from '../../engine/
 /** Load factor colours (ECAM logic): green good, amber weak, red poor. */
 export { lfClass } from '../network/lfClass';
 import { lfClass } from '../network/lfClass';
+import { Note } from '../components/Note';
 
 type Editing = { mode: 'new'; destinationId?: string; originId?: string; aircraftId?: string } | { mode: 'edit'; routeId: string; page?: boolean } | null;
 
@@ -242,7 +243,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
             </span>
           </div>
           <div className="schedule__view">
-          <Segmented<TimetableTab>
+          <Segmented<TimetableTab> look="tabs"
             label={t('schedule.view')}
             value={timetableTab}
             options={[
@@ -261,12 +262,12 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
           ) : timetableTab === 'dates' ? (
             <SpecialDays key={airline.id} game={game} world={engineWorld} airline={airline} code={code} />
           ) : (
-            <Panel title={t('timetable.board')} code="FIDS">
+            <Panel title={t('timetable.board')}>
               <DeparturesBoard game={game} world={engineWorld} airline={airline} code={code} />
             </Panel>
           )}
-          <Panel title={t('occ.subfleetsTitle')} code="ROT">
-            <p className="small muted">{t('occ.rotationsIntro')}</p>
+          <Panel title={t('occ.subfleetsTitle')}>
+            <Note>{t('occ.rotationsIntro')}</Note>
             <SubfleetTable game={game} world={engineWorld} airline={airline} />
           </Panel>
         </>
@@ -275,7 +276,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
       ) : page === 'hub' ? (
         <>
           <div className="toolbar-row">
-            <Segmented<HubTab>
+            <Segmented<HubTab> look="tabs"
               label={t('nav.hub')}
               value={hubTab}
               options={[
@@ -300,7 +301,7 @@ export function NetworkScreen({ page = 'network' }: { page?: NetworkPage }) {
       ) : (
         <>
           <div className="toolbar-row">
-            <Segmented<RulesTab>
+            <Segmented<RulesTab> look="tabs"
               label={t('nav.rules')}
               value={rulesTab}
               options={[
@@ -652,7 +653,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
         )}
 
         <SeasonPicker value={season} onChange={setSeason} />
-        {period && <p className="muted small">{t('season.forecastFor', { date: formatGameDate(language, toDate(forecastAt), false) })}</p>}
+        {period && <Note>{t('season.forecastFor', { date: formatGameDate(language, toDate(forecastAt), false) })}</Note>}
 
         {!detailed && (
           <>
@@ -695,7 +696,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
               {forecast && <span className="muted small">{t('network.maxFrequency', { count: maxFrequency })}</span>}
             </div>
           )}
-          {regulated && <p className="muted small">{t('network.regulatedFares', { date: formatGameDate(language, new Date(`${faresFreeFrom(hub!.country, dest!.country)}T00:00:00Z`), false) })}</p>}
+          {regulated && <Note>{t('network.regulatedFares', { date: formatGameDate(language, new Date(`${faresFreeFrom(hub!.country, dest!.country)}T00:00:00Z`), false) })}</Note>}
           {(offered.length ? offered : (['Y'] as CabinClass[])).map((cls) => {
             const value = cls === 'Y' ? fareFactor : classFares[cls];
             const set = (v: number) => (cls === 'Y' ? setFareFactor(v) : setClassFares((f) => ({ ...f, [cls]: v })));
@@ -790,7 +791,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
 
       {/* Before the first flight is planned: the market as it is. */}
       {!forecast && marketNow && engineWorld && (
-        <Panel title={t('seatMarket.panel')} code="MKT">
+        <Panel title={t('seatMarket.panel')}>
           <SeatMarketBar m={marketNow} world={engineWorld} />
         </Panel>
       )}
@@ -938,7 +939,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
               { key: 'aircraft', label: t('charts.aircraftCrews'), value: -forecast.aircraftWeekUsd },
             ]}
           />
-          <p className="muted small">{t('charts.routeMoneyNote')}</p>
+          <Note>{t('charts.routeMoneyNote')}</Note>
 
           <span className="field__label">{t('timetable.perFlight')}</span>
           <div className="table-scroll">
@@ -977,15 +978,15 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
               </tbody>
             </table>
           </div>
-          <p className="muted small">{t('timetable.timesNote')}</p>
-          <p className="muted small">
+          <Note>{t('timetable.timesNote')}</Note>
+          <Note>
             {t(detailed ? 'network.fixedNoteDetailed' : 'network.fixedNote', {
               cost: fmt(forecast.aircraftWeekUsd),
               registration: forecast.registrations,
               hours: Math.round(w.blockHours),
             })}
-          </p>
-          <p className="muted small">{t('network.forecastNote')}</p>
+          </Note>
+          <Note>{t('network.forecastNote')}</Note>
         </Panel>
       )}
 
@@ -997,7 +998,7 @@ function RoutePlanner({ game, airline, route, onDone, initialDestination, initia
               <input type="checkbox" checked={whenCrewed} onChange={(e) => setWhenCrewed(e.target.checked)} /> {t('routeStart.wait')}
             </label>
           ) : (
-            <p className="small muted">{t('routeStart.cancelled')}</p>
+            <Note>{t('routeStart.cancelled')}</Note>
           )}
         </div>
       )}
@@ -1069,7 +1070,7 @@ export function SlotShortfallNote({
         {t('slots.missing', { count: shortfall.hours.length, airport: airport?.iata ?? shortfall.airportId })}{' '}
         <span className="mono small">{hours.slice(0, 8).map((h) => `${names[Math.floor(h / 24)]} ${String(h % 24).padStart(2, '0')}:00`).join(' · ')}{hours.length > 8 ? ' …' : ''}</span>
       </p>
-      <p className="muted small">{usd !== null ? t('slots.tradable') : t('slots.notTradable', { date: when })}</p>
+      <Note>{usd !== null ? t('slots.tradable') : t('slots.notTradable', { date: when })}</Note>
       <div className="toolbar-row">
         {usd !== null && (
           <button type="button" className="button button--primary" disabled={busy} onClick={onBuy}>

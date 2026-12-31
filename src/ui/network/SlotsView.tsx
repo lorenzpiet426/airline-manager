@@ -10,6 +10,7 @@ import type { EngineWorld } from '../../engine/world';
 import { formatGameDate, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 /**
  * Your slots (Phase 7.2): at every slot-coordinated airport you fly to, the slots you hold and need, how much of them you
@@ -55,8 +56,8 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
 
   return (
     <>
-      <Panel title={t('slots.title')} code="SLOT">
-        <p className="muted small">{t('slots.intro', { share: Math.round(USE_IT_OR_LOSE_IT * 100), date: when })}</p>
+      <Panel title={t('slots.title')}>
+        <Note>{t('slots.intro', { share: Math.round(USE_IT_OR_LOSE_IT * 100), date: when })}</Note>
         {rows.length ? (
           <table className="table">
             <thead>
@@ -87,9 +88,9 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
         ) : (
           <p className="muted">{t('slots.none')}</p>
         )}
-        <p className="muted small">{t('slots.tableNote')}</p>
+        <Note>{t('slots.tableNote')}</Note>
       </Panel>
-      <Panel title={t('slots.curfews')} code="NIGHT">
+      <Panel title={t('slots.curfews')}>
         {curfews.length ? (
           <table className="table">
             <thead>
@@ -114,9 +115,9 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
         ) : (
           <p className="muted">{t('slots.noCurfews')}</p>
         )}
-        <p className="muted small">{t('slots.curfewNote')}</p>
+        <Note>{t('slots.curfewNote')}</Note>
       </Panel>
-      <Panel title={t('noise.quotaTitle')} code="QUOTA">
+      <Panel title={t('noise.quotaTitle')}>
         {quotas.length ? (
           <div className="table-scroll">
             <table className="table">
@@ -143,7 +144,7 @@ export function SlotsView({ game, world, airline, code }: { game: GameState; wor
         ) : (
           <p className="muted">{t('noise.quotaNone')}</p>
         )}
-        <p className="muted small">{t('noise.quotaIntro')}</p>
+        <Note>{t('noise.quotaIntro')}</Note>
       </Panel>
     </>
   );

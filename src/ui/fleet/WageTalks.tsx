@@ -12,6 +12,7 @@ import type { EngineWorld } from '../../engine/world';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** What an offer or agreement holds besides the raise, in words ("…, plus a one-off payment of 3 % and …"). */
 export function useTermsText() {
@@ -102,9 +103,9 @@ export function OfferBuilder({ game, world, airline, agreement: a, talks, onSend
         {worth('bonus', { bonus: true })}
       </label>
       {head && (
-        <p className="small muted">
+        <Note>
           {t('pay.worthOthers', { oneOff: pct(partValue(game, airline, a, { raise: 0, years, oneOff: oneOff || PAY_TALKS.oneOffs[0] }, 'oneOff', wants)), pct: Math.round((oneOff || PAY_TALKS.oneOffs[0]) * 100), roster: pct(partValue(game, airline, a, { raise: 0, years, roster: 1 }, 'roster', wants)) })}
-        </p>
+        </Note>
       )}
       <p className="small">
         {t('pay.cost', { total: usd(cost.total), inflation: usd(offerCost(game, world, airline, a, { raise: talks.inflation, years }).total), pct: pct(talks.inflation) })}
@@ -114,9 +115,9 @@ export function OfferBuilder({ game, world, airline, agreement: a, talks, onSend
         <p className={`small ${read.verdict === 'sign' ? 'text--normal' : read.verdict === 'close' ? 'text--caution' : 'text--warning'}`}>{t(`pay.read.${read.verdict}`, { name: head.name, value: pct(read.value) })}</p>
       ) : (
         !head && (
-          <p className="small muted">
+          <Note>
             {t('pay.noHead')} <a href={hrefFor('management', { dept: 'hr' })}>{t('deals.hire')}</a>
-          </p>
+          </Note>
         )
       )}
       <button type="button" className="button button--primary" disabled={!valid} onClick={() => onSend(o)}>

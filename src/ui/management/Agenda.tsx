@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { ProposalCard, useMoney, useProposalText } from './ProposalCard';
 import { ProposalRow, UrgentChip } from './ProposalRow';
+import { Note } from '../components/Note';
 
 export function AgendaPanel({ game, airline, dept }: { game: GameState; airline: Airline; dept?: Department }) {
   const { t } = useTranslation();
@@ -49,10 +50,10 @@ export function AgendaPanel({ game, airline, dept }: { game: GameState; airline:
     return text(o ? { ...p, kind: o.kind, params: o.params } : p, fmt);
   };
   return (
-    <Panel title={t('agenda.title', { count: open.length })} code="AGENDA" guide="inbox" className="panel--wide">
-      <p className="muted small">
+    <Panel title={t('agenda.title', { count: open.length })} guide="inbox" className="panel--wide">
+      <Note>
         {t(isYoung(game, airline) ? 'agenda.introYoung' : 'agenda.intro')} {!isYoung(game, airline) && t(next.quarterly ? 'agenda.nextQuarterly' : 'agenda.nextMonthly', { date: date(next.at) })}
-      </p>
+      </Note>
       {open.length === 0 && <p className="text--normal">{t('agenda.empty')}</p>}
       {now.length > 0 && (
         <section>
@@ -92,7 +93,7 @@ export function AgendaPanel({ game, airline, dept }: { game: GameState; airline:
               </li>
             ))}
           </ul>
-          <p className="small muted">{t('agenda.callNote')}</p>
+          <Note>{t('agenda.callNote')}</Note>
           <button type="button" className="button button--small" onClick={() => void run({ type: 'CallMeeting', airlineId: airline.id, payload: {} })}>
             {t('agenda.call')}
           </button>

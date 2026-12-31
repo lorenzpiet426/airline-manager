@@ -8,6 +8,7 @@ import { formatGameDate, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from './useEngineWorld';
+import { Note } from '../components/Note';
 
 /** "Margin over 12 months: bronze −3 %, silver 0 %, gold +4 %". */
 export function goalText(t: TFunction, g: Goal): string {
@@ -30,7 +31,7 @@ export function GoalPanel({ game }: { game: GameState }) {
   const value = (g: Goal, v: number | null) =>
     v === null ? '—' : g.metric === 'survive' ? t(v ? 'goals.flying' : 'goals.notFlying') : g.metric === 'margin' ? `${formatNumber(language, v, 1)} %` : g.metric === 'countryShare' ? `${formatNumber(language, v)} %` : formatNumber(language, v);
   return (
-    <Panel title={t(`goals.name.${view.scenario.id}`)} code="GOAL">
+    <Panel title={t(`goals.name.${view.scenario.id}`)}>
       {view.scenario.kind === 'sandbox' ? (
         <p className="small">{t('goals.sandboxNote')}</p>
       ) : (
@@ -63,7 +64,7 @@ export function GoalPanel({ game }: { game: GameState }) {
               ))}
             </tbody>
           </table>
-          <p className="muted small">{t(view.result ? 'goals.afterNote' : 'goals.rule')}</p>
+          <Note>{t(view.result ? 'goals.afterNote' : 'goals.rule')}</Note>
         </>
       )}
     </Panel>

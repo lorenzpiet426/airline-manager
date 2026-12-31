@@ -13,6 +13,7 @@ import { formatGameDate } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 export function CrisisPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
   const { t } = useTranslation();
@@ -34,7 +35,7 @@ export function CrisisPanel({ game, world, airline }: { game: GameState; world: 
     setAsk(false);
   };
   return (
-    <Panel title={t('crisis.title')} code="CRIS" className="panel--wide">
+    <Panel title={t('crisis.title')} className="panel--wide">
       <p className="small">
         {t(plan ? `crisis.why.${c.cause}` : waiting ? `crisis.waitingFor.${c.cause}` : `crisis.watch.${c.cause}`, { drop: 100 - pct(now) })} <span className="muted">{t('crisis.since', { date: date(c.since) })}</span>
       </p>
@@ -79,7 +80,7 @@ export function CrisisPanel({ game, world, airline }: { game: GameState; world: 
       <IndexLine c={c} />
       {plan && (
         <>
-          <p className="small muted">{t('crisis.frozen')}</p>
+          <Note>{t('crisis.frozen')}</Note>
           <div className="toolbar-row">
             {ask ? (
               <>

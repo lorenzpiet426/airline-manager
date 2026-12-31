@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ownedWorth } from '../../game/store';
+import { Note } from '../components/Note';
 
 export function Worth({ airlineId, id, week, book }: { airlineId: string; id: string; /** Asks again when it changes. */ week: number; book: (usd: number) => string }) {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ export function Worth({ airlineId, id, week, book }: { airlineId: string; id: st
       live = false;
     };
   }, [airlineId, id, week]);
-  if (usd === null) return <p className="small muted">…</p>;
+  if (usd === null) return <Note>…</Note>;
   return (
     <p className="small">
       {t('services.worth')} <strong className={`mono ${usd >= 0 ? 'text--normal' : 'text--warning'}`}>{book(usd)}</strong>

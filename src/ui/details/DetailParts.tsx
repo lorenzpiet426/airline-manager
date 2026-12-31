@@ -14,6 +14,7 @@ import { ProposalCard, useMoney, useProposalText } from '../management/ProposalC
 import { hrefFor, type Route as ScreenRoute } from '../navigation';
 import { decisionsAbout, proposalsAbout, type FlightSum } from './about';
 import { stepsOf } from './listOrder';
+import { Note } from '../components/Note';
 
 /** Back to the list, and to the one before or after in the list as it was last sorted and filtered. */
 export function DetailNav({ list, id, back, label }: { list: 'network' | 'fleet'; id: string; back: string; label: (id: string) => string }) {
@@ -56,7 +57,7 @@ export function WaitingPanel({ game, airline, id }: { game: GameState; airline: 
   const waiting = proposalsAbout(airline, id);
   if (!waiting.length && !error) return null;
   return (
-    <Panel title={t('detail.waiting', { count: waiting.length })} code="OK?" className="panel--wide">
+    <Panel title={t('detail.waiting', { count: waiting.length })} className="panel--wide">
       <ul className="plain-list">
         {waiting.map((p) => (
           <li key={p.id} className="notice">
@@ -102,7 +103,7 @@ export function DecisionList({ game, airline, id }: { game: GameState; airline: 
 export function FlightMoney({ sum, currency, extra, label }: { sum: FlightSum; currency: string; extra?: { label: string; value: number }; label: string }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  if (!sum.flown) return <p className="muted small">{t('detail.noFlights')}</p>;
+  if (!sum.flown) return <Note>{t('detail.noFlights')}</Note>;
   const seen = new Set<string>();
   const steps = [{ key: 'revenue', label: t('detail.revenue'), value: sum.revenue }];
   for (const g of GROUP_ORDER) {

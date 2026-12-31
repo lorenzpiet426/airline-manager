@@ -10,6 +10,7 @@ import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 /** Climate costs (Phase 12.2): carbon prices, this year's emissions and costs, permits bought ahead, voluntary SAF. */
 export function ClimatePanel({ game, airline }: { game: GameState; airline: Airline }) {
@@ -24,8 +25,8 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
   const year = toDate(game.time).getUTCFullYear();
   if (year < 2012) {
     return (
-      <Panel title={t('climate.title')} code="CO2">
-        <p className="small muted">{t('climate.beforeEts')}</p>
+      <Panel title={t('climate.title')}>
+        <Note>{t('climate.beforeEts')}</Note>
       </Panel>
     );
   }
@@ -49,8 +50,8 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
     setDone(r.ok ? 'saf' : null);
   };
   return (
-    <Panel title={t('climate.title')} code="CO2">
-      <p className="small muted">{t('climate.intro')}</p>
+    <Panel title={t('climate.title')}>
+      <Note>{t('climate.intro')}</Note>
       <dl className="facts facts--compact">
         <dt>{t('climate.eua')}</dt>
         <dd className="mono">€{n(p.euaEur, 2)} / t</dd>
@@ -91,7 +92,7 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
       )}
 
       <h3 className="world-panel__title">{t('climate.permitsTitle')}</h3>
-      <p className="small muted">{t('climate.permitsIntro')}</p>
+      <Note>{t('climate.permitsIntro')}</Note>
       {c?.permits ? (
         <p className="mono small">
           {t('climate.held', { tonnes: n(c.permits), cost: n(c.permitCostEur ?? 0, 2), value: m(c.permits * p.euaEur * eurBook) })}
@@ -103,7 +104,7 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
           <input className="input mono" type="number" min={100} step={1000} value={tonnes} onChange={(e) => setTonnes(Math.max(0, Math.round(Number(e.target.value))))} />
         </label>
       </div>
-      <p className="small muted">{t('climate.buyQuote', { cost: m(tonnes * p.euaEur * 1.01 * eurBook) })}</p>
+      <Note>{t('climate.buyQuote', { cost: m(tonnes * p.euaEur * 1.01 * eurBook) })}</Note>
       <button type="button" className="button button--primary" onClick={() => void buy()}>
         {t('climate.buy')}
       </button>
@@ -118,7 +119,7 @@ export function ClimatePanel({ game, airline }: { game: GameState; airline: Airl
           </span>
         ))}
       </p>
-      <p className="small muted">{t('climate.safIntro', { max: SAF_VOLUNTARY.max * 100 })}</p>
+      <Note>{t('climate.safIntro', { max: SAF_VOLUNTARY.max * 100 })}</Note>
       <div className="field-row">
         <label className="field">
           <span className="field__label">{t('climate.safExtra')}</span>

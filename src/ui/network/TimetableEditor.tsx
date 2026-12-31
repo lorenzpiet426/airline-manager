@@ -10,6 +10,7 @@ import { useSettings } from '../../settings/settings';
 import { AircraftTimeline } from '../components/AircraftTimeline';
 import { crewPlan } from '../../engine/duty';
 import { hhmmText, weekdayNames } from '../game/timetableText';
+import { Note } from '../components/Note';
 
 /** A sensible next flight: after the last one of that aircraft on this route has come back, else 07:00. */
 export function nextSpec(game: GameState, world: EngineWorld, route: Route, specs: readonly FlightSpec[], fleet: string[]): FlightSpec {
@@ -169,7 +170,7 @@ export function TimetableEditor({
       >
         + {t('timetable.add')}
       </button>
-      <p className="muted small">{t('timetable.hint', { hub, dest })}</p>
+      <Note>{t('timetable.hint', { hub, dest })}</Note>
       {[...new Set(specs.map((s) => s.aircraftId))].map((id) => (
         <div key={id} className="tt-timeline">
           <span className="field__label">

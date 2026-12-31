@@ -13,6 +13,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
+import { Note } from '../components/Note';
 
 // The History screen (Phase 5.2): the real world since 1970 as the game knows it — jet fuel, exchange rates, air travel
 // and the timeline of real events with where, when, how strong and the source.
@@ -143,7 +144,7 @@ function FuelChart() {
         series={[{ values, label: t('history.fuelSeries'), className: 'history-chart__s1' }]}
         format={(v) => `$${v.toLocaleString(localeFor(language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
       />
-      <p className="small muted">{t('history.fuelNote')}</p>
+      <Note>{t('history.fuelNote')}</Note>
     </>
   );
 }
@@ -189,9 +190,9 @@ function FxChart({ defaultCurrency }: { defaultCurrency: string }) {
         series={[{ values, label: t('history.fxSeries', { currency }), className: 'history-chart__s1' }]}
         format={(v) => formatNumber(language, v, v < 10 ? digits : 1)}
       />
-      <p className="small muted">
+      <Note>
         {legacy ? t('history.fxLegacy', { currency, rate: formatNumber(language, legacy.perEur, 6), date: formatGameDate(language, new Date(`${legacy.euroFrom}T00:00:00Z`), false) }) : ''} {t('history.fxNote')}
-      </p>
+      </Note>
     </>
   );
 }
@@ -223,7 +224,7 @@ function TrafficChart() {
         ]}
         format={(v) => t('history.millions', { value: formatNumber(language, v, 0) })}
       />
-      <p className="small muted">{t('history.trafficNote')}</p>
+      <Note>{t('history.trafficNote')}</Note>
     </>
   );
 }
@@ -300,7 +301,7 @@ export function HistoryScreen() {
     <div className="screen">
       <h1 className="screen__title">{t('history.title')}</h1>
       <p className="muted">{t('history.intro')}</p>
-      <Panel title={t('history.charts')} code="1970–2026">
+      <Panel title={t('history.charts')}>
         <Segmented
           label={t('history.charts')}
           value={chart}
@@ -313,7 +314,7 @@ export function HistoryScreen() {
         <div className="types__filters">
           <Segmented label={t('history.filter')} value={filter} options={(Object.keys(FILTERS) as Filter[]).map((v) => ({ value: v, label: t(`history.filterOpt.${v}`) }))} onChange={setFilter} />
         </div>
-        <p className="small muted">{t('history.timelineNote')}</p>
+        <Note>{t('history.timelineNote')}</Note>
         <ol className="history-decades">{list}</ol>
       </Panel>
     </div>

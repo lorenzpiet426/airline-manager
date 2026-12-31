@@ -17,6 +17,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { JourneyView } from './JourneyView';
 import { KitPicture, MealPicture, ScreenPicture, SeatPicture, paintOf } from './Pictures';
 import { RatingBar, useProductName } from './shared';
+import { Note } from '../components/Note';
 
 export function ProductList({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export function ProductList({ game, airline }: { game: GameState; airline: Airli
   if (!views.length) return <p className="muted">{t('products.empty')}</p>;
   return (
     <>
-      <p className="small muted">{t('products.intro')}</p>
+      <Note>{t('products.intro')}</Note>
       <ul className="product-cards">
         {views.map((v) => (
           <li key={v.id}>

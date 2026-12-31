@@ -21,6 +21,7 @@ import { Segmented } from '../components/Segmented';
 import { CabinDesigner } from '../fleet/CabinDesigner';
 import { hrefFor, useRouteParam } from '../navigation';
 import { ScreenPicture, SeatPicture, paintOf } from './Pictures';
+import { Note } from '../components/Note';
 
 const STAGES = ['design', 'approval', 'first', 'rollout'] as const;
 const WIFIS: readonly WifiLevel[] = ['none', 'paid', 'free'];
@@ -53,8 +54,8 @@ export function Programmes({ game, airline, kind }: { game: GameState; airline: 
   const close = () => (window.location.hash = hrefFor('product', { tab: kind === 'seats' ? 'cabins' : 'wifi' }).replace(/^#/, ''));
   return (
     <>
-      <Panel title={t(kind === 'seats' ? 'cabinProg.title' : 'cabinProg.titleWifi')} code="PROG" className="panel--wide">
-        <p className="small muted">{t(kind === 'seats' ? 'cabinProg.intro' : 'cabinProg.introWifi')}</p>
+      <Panel title={t(kind === 'seats' ? 'cabinProg.title' : 'cabinProg.titleWifi')} className="panel--wide">
+        <Note>{t(kind === 'seats' ? 'cabinProg.intro' : 'cabinProg.introWifi')}</Note>
         {live.map((p) => (
           <Running key={p.id} game={game} airline={airline} p={p} />
         ))}
@@ -110,7 +111,7 @@ function Running({ game, airline, p }: { game: GameState; airline: Airline; p: C
       </ol>
       {p.expectedFirst !== p.plannedFirst && at < 2 && <p className="notice notice--error small">{t('cabinProg.late', { count: Math.max(1, Math.round(p.delayDays / 30)), date: f.date(p.expectedFirst), planned: f.date(p.plannedFirst) })}</p>}
       {p.short && <p className="notice notice--error small">{t('cabinProg.short')}</p>}
-      {p.paused ? <p className="small text--caution">{t('cabinProg.isPaused')}</p> : resting && <p className="small muted">{t('cabinProg.resting')}</p>}
+      {p.paused ? <p className="small text--caution">{t('cabinProg.isPaused')}</p> : resting && <Note>{t('cabinProg.resting')}</Note>}
       <div className="prog__bar" role="img" aria-label={t('cabinProg.budget', { spent: f.money(p.spentUsd), budget: f.money(p.budgetUsd) })}>
         <span style={{ width: `${Math.min(100, (p.spentUsd / Math.max(1, p.budgetUsd)) * 100)}%` }} />
       </div>
@@ -217,7 +218,7 @@ function Planner({ game, airline, kind, typeId, layoutId, onClose }: { game: Gam
   const months = (n: number) => t('cabinProg.months', { count: n });
 
   return (
-    <Panel title={t(kind === 'seats' ? 'cabinProg.new' : 'cabinProg.newWifi')} code="PLAN" className="panel--wide">
+    <Panel title={t(kind === 'seats' ? 'cabinProg.new' : 'cabinProg.newWifi')} className="panel--wide">
       <h3 className="choice__title">{t('cabinProg.step.type')}</h3>
       <div className="button-row">
         {types.map(([id, n]) => (
@@ -251,7 +252,7 @@ function Planner({ game, airline, kind, typeId, layoutId, onClose }: { game: Gam
           })}
         </ul>
       ) : (
-        <p className="small muted">{t('cabinProg.leaving')}</p>
+        <Note>{t('cabinProg.leaving')}</Note>
       )}
 
       {kind === 'seats' ? (
@@ -296,9 +297,9 @@ function Planner({ game, airline, kind, typeId, layoutId, onClose }: { game: Gam
         {draft.rollout === 'lines' && <span className="small">{t('cabinProg.lines')}</span>}
         {draft.rollout === 'lines' && <Segmented label={t('cabinProg.lines')} value={String(draft.lines)} options={['1', '2', '3'].map((v) => ({ value: v, label: v }))} onChange={(v) => setDraft({ ...draft, lines: Number(v) })} />}
       </div>
-      <p className="small muted">
+      <Note>
         {t(`cabinProg.modeHint.${draft.rollout!}`, { days: ok?.days ?? '…' })} {draft.rollout === 'lines' && t('cabinProg.linesHint')}
-      </p>
+      </Note>
       {draft.rollout === 'lines' && (
         <label className="check small">
           <input type="checkbox" checked={draft.restSummer!} onChange={(e) => setDraft({ ...draft, restSummer: e.target.checked })} /> {t('cabinProg.summer')}
@@ -386,7 +387,7 @@ function SeatChoice({ game, airline, typeId, section, paint, onPick }: { game: G
       </div>
       <div className="prog__finish">
         <Segmented label={t('cabinProg.finish')} value={section.finish ?? 'catalogue'} options={finishes.map((v) => ({ value: v, label: t(`cabinProg.finishName.${v}`) }))} onChange={(v) => onPick({ ...(section.model ? { model: section.model } : {}), ...(v === 'catalogue' ? {} : { finish: v as SeatFinish }) })} />
-        <p className="small muted">{t(`cabinProg.finishHint.${section.finish ?? 'catalogue'}`)}</p>
+        <Note>{t(`cabinProg.finishHint.${section.finish ?? 'catalogue'}`)}</Note>
       </div>
     </section>
   );

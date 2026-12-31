@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { AircraftType } from '../../data/aircraft';
 import { cabinLengthIn, CLASS_DIVIDER_IN, rowsOf, usedLengthIn } from '../../engine/cabins';
 import type { CabinLayout } from '../../engine/state';
+import { Note } from '../components/Note';
 
 /**
  * The cabin from nose (left) to tail as a bar: each class takes the length of its rows, the free length is hatched.
@@ -10,7 +11,7 @@ import type { CabinLayout } from '../../engine/state';
 export function CabinBar({ type, cabin, compact }: { type: AircraftType; cabin: CabinLayout; compact?: boolean }) {
   const { t } = useTranslation();
   // A freighter (Phase 11.5b): its payload instead of a cabin.
-  if (type.payloadT !== undefined) return <p className="small muted">{t('fleet.freighterPayload', { tonnes: type.payloadT })}</p>;
+  if (type.payloadT !== undefined) return <Note>{t('fleet.freighterPayload', { tonnes: type.payloadT })}</Note>;
   const length = cabinLengthIn(type);
   const used = usedLengthIn(type, cabin);
   const scale = Math.max(length, used);

@@ -22,6 +22,7 @@ import { useMoney } from '../management/ProposalCard';
 import { Poster, useSlogan } from '../marketing/Poster';
 import { RivalCampaigns } from '../marketing/RivalCampaigns';
 import { hrefFor, useRouteParam } from '../navigation';
+import { Note } from '../components/Note';
 
 const TABS = ['now', 'new', 'rivals'] as const;
 const WEEK = 7 * MINUTES_PER_DAY;
@@ -45,6 +46,7 @@ export function MarketingScreen() {
   if (!world) return null;
   return (
     <div className="screen">
+      <h1 className="screen__title">{t('marketing.title')}</h1>
       <Tabs route="marketing" value={tab} options={TABS.map((x) => ({ value: x, label: t(`marketing.tab.${x}`) }))} />
       {tab === 'new' ? <Builder key={airline.id} game={game} world={world} airline={airline} /> : tab === 'rivals' ? <RivalCampaigns key={airline.id} game={game} world={world} airline={airline} /> : <Overview game={game} world={world} airline={airline} />}
     </div>
@@ -64,7 +66,7 @@ function Overview({ game, world, airline }: { game: GameState; world: EngineWorl
   const spent = week?.lines.marketing ?? 0;
   return (
     <>
-      <Panel title={t('marketing.title')} code="ADS">
+      <Panel>
         <p className="muted">
           <RichText text={t('marketing.intro')} />
         </p>
@@ -83,13 +85,13 @@ function Overview({ game, world, airline }: { game: GameState; world: EngineWorl
         </a>
       </Panel>
       {past.length > 0 && (
-        <Panel title={t('marketing.past')} code="PAST">
+        <Panel title={t('marketing.past')}>
           <div className="campaigns">
             {past.map((c) => (
               <Card key={c.id} c={c} game={game} world={world} airline={airline} />
             ))}
           </div>
-          <p className="small muted">{t('marketing.resultNote')}</p>
+          <Note>{t('marketing.resultNote')}</Note>
         </Panel>
       )}
     </>
@@ -116,9 +118,9 @@ function Card({ c, game, world, airline }: { c: Campaign; game: GameState; world
         <h3>
           {t(`marketing.kind.${c.kind}.name`)} <span className={`chip${live ? ' chip--normal' : ''}`}>{t(`marketing.state.${planned ? 'planned' : live ? 'running' : c.stopped ? 'stopped' : c.done ? 'done' : 'echo'}`)}</span>
         </h3>
-        <p className="small muted">
+        <Note>
           {t('marketing.quote', { text: slogan(c, game, airline) })} · {where} · {date(c.startAt)} – {date(c.endAt)}
-        </p>
+        </Note>
         {live && (
           <div className="plane-panel__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)} aria-label={t('marketing.progress')}>
             <span style={{ width: `${share * 100}%` }} />
@@ -238,7 +240,7 @@ function Builder({ game, world, airline }: { game: GameState; world: EngineWorld
 
   return (
     <div className="builder">
-      <Panel title={t('marketing.newOne')} code="NEW">
+      <Panel title={t('marketing.newOne')}>
         <span className="field__label">{t('marketing.goal')}</span>
         <div className="choices choices--campaign" role="radiogroup" aria-label={t('marketing.goal')}>
           {CAMPAIGN_KINDS.map((k) => (
@@ -333,7 +335,7 @@ function Builder({ game, world, airline }: { game: GameState; world: EngineWorld
       </Panel>
 
       <div className="builder__side">
-        <Panel title={t('marketing.preview')} code="PLAN">
+        <Panel title={t('marketing.preview')}>
           <Poster game={game} world={world} airline={airline} campaign={spec} />
           {problem ? (
             <p className="muted">{t(`errors.${problem}`)}</p>
@@ -392,10 +394,10 @@ function Builder({ game, world, airline }: { game: GameState; world: EngineWorld
                       {q.answers.length > 5 && <li className="muted">{t('marketing.answers.more', { count: q.answers.length - 5 })}</li>}
                     </ul>
                   )}
-                  {q.answers.length > 0 && <p className="small muted">{t('marketing.answers.counted')}</p>}
+                  {q.answers.length > 0 && <Note>{t('marketing.answers.counted')}</Note>}
                 </>
               )}
-              <p className="small muted">{t('marketing.forecastNote')}</p>
+              <Note>{t('marketing.forecastNote')}</Note>
             </>
           )}
           {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}

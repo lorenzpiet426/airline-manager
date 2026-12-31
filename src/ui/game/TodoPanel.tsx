@@ -81,7 +81,7 @@ export function TodoPanel({ game, world, airline, limit }: { game: GameState; wo
   };
 
   return (
-    <Panel title={t('todo.title', { count: open.length })} code="TODO" className="panel--wide todo" guide="todo">
+    <Panel title={t('todo.title', { count: open.length })} className="panel--wide todo" guide="todo">
       {open.length === 0 && <p className="text--normal">{t(game.options.timeMode === 'weekly' ? 'todo.emptyWeekly' : 'todo.empty')}</p>}
       {TODO_GROUPS.map((g) => {
         const items = shown.filter((it) => it.group === g);

@@ -11,6 +11,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useTools, type Props } from './Gates';
 import { workLabel } from './workName';
+import { Note } from '../components/Note';
 
 type Tools = ReturnType<typeof useTools>;
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -139,8 +140,8 @@ export function AirportPlans(p: Props) {
   const world = works.filter((w) => open(w) && !here.includes(w) && !elsewhere.includes(w)).sort((a, b) => a.opensAt - b.opensAt);
   const room = roomAt(p.game, p.airportId);
   return (
-    <Panel title={t('works.title')} code="PLAN" className="panel--wide">
-      <p className="small muted">{t('works.intro')}</p>
+    <Panel title={t('works.title')} className="panel--wide">
+      <Note>{t('works.intro')}</Note>
       {room && <p className="small">{t('works.since', { slots: pct(room.slots), gates: room.gates, rise: pct(room.charges) })}</p>}
       {!here.length && <p>{t('works.none')}</p>}
       {here.length > 0 && (

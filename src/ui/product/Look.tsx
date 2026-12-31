@@ -16,6 +16,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { CabinPicture, paintOf } from './Pictures';
+import { Note } from '../components/Note';
 
 const keyOf = (l: CabinLook) => `${l.cover}|${l.light}|${l.theme}`;
 
@@ -55,7 +56,7 @@ export function Look({ game, airline }: { game: GameState; airline: Airline }) {
   const run = (look: CabinLook | null) => void sendCommand({ type: 'SetCabinLook', airlineId: airline.id, payload: { look } }).then((r) => setError(r.ok ? null : r.error));
   return (
     <>
-      <Panel title={t('look.title')} code="LOOK" className="panel--wide">
+      <Panel title={t('look.title')} className="panel--wide">
         {!fleet.length ? (
           <p className="muted">{t('onboard.noFleet')}</p>
         ) : (
@@ -64,15 +65,15 @@ export function Look({ game, airline }: { game: GameState; airline: Airline }) {
             <div className="look__form">
               <h3 className="choice__title">{t('look.themeTitle')}</h3>
               <Segmented label={t('look.themeTitle')} value={draft.theme} options={THEMES.map((v) => ({ value: v, label: t(`look.theme.${v}`) }))} onChange={(theme) => setDraft({ ...draft, theme })} />
-              <p className="small muted">{t('look.themeHint')}</p>
+              <Note>{t('look.themeHint')}</Note>
               <h3 className="choice__title">{t('look.coverTitle')}</h3>
               <Segmented label={t('look.coverTitle')} value={draft.cover} options={COVERS.filter((c) => COVER[c].from <= y).map((v) => ({ value: v, label: t(`look.cover.${v}`) }))} onChange={(cover) => setDraft({ ...draft, cover })} />
-              <p className="small muted">{t(`look.coverHint.${draft.cover}`)}</p>
+              <Note>{t(`look.coverHint.${draft.cover}`)}</Note>
               {y >= LIGHT.moodFrom && (
                 <>
                   <h3 className="choice__title">{t('look.lightTitle')}</h3>
                   <Segmented label={t('look.lightTitle')} value={draft.light} options={LIGHTS.map((v) => ({ value: v, label: t(`look.light.${v}`) }))} onChange={(light) => setDraft({ ...draft, light })} />
-                  <p className="small muted">{t(`look.lightHint.${draft.light}`)}</p>
+                  <Note>{t(`look.lightHint.${draft.light}`)}</Note>
                 </>
               )}
               <dl className="facts facts--compact">
@@ -100,7 +101,7 @@ export function Look({ game, airline }: { game: GameState; airline: Airline }) {
         )}
       </Panel>
       {looks.length > 0 && (
-        <Panel title={t('look.fleet')} code="FLT">
+        <Panel title={t('look.fleet')}>
           <ul className="plain-list">
             {looks.map((l) => (
               <li key={keyOf(l.look)}>

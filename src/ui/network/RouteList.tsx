@@ -24,6 +24,7 @@ import { passesRoute, ROUTE_FILTERS, routeLoad, routeResult, type RouteFilter } 
 import { RouteTrend } from './RouteTrend';
 import { SeatMarketBar, useSeatMarket } from './SeatMarketBar';
 import { seasonText } from './SeasonPicker';
+import { Note } from '../components/Note';
 
 type Sort = 'result' | 'load' | 'number' | 'business';
 
@@ -153,7 +154,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
           );
         }}
       />
-      <p className="small muted">{t('charts.routesNote')}</p>
+      <Note>{t('charts.routesNote')}</Note>
     </>
   );
 }

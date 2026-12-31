@@ -18,6 +18,7 @@ import { hrefFor } from '../navigation';
 import { useMarketRows, type MarketRow } from '../network/useMarketRows';
 import { lfClass } from '../network/lfClass';
 import { BasisTag, SeatMarketBar, VerdictChip } from '../network/SeatMarketBar';
+import { Note } from '../components/Note';
 
 const FILTERS = ['all', 'chance', 'room', 'crowded', 'none', 'mine'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -55,7 +56,8 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
 
   return (
     <div className="screen">
-      <Panel title={t('markets.title')} code={code(from, station)}>
+      <h1 className="screen__title">{t('markets.title')}</h1>
+      <Panel>
         <p className="muted">
           <RichText text={t('markets.intro')} />
         </p>
@@ -110,7 +112,7 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
                   chips={
                     <>
                       {r.closed ? <span className="chip chip--caution">{t('markets.closed')}</span> : <VerdictChip m={r.m} />}
-                      {r.routeId && <span className="chip chip--planned">{t('markets.yours')}</span>}
+                      {r.routeId && <span className="chip chip--plain">{t('markets.yours')}</span>}
                       <BasisTag basis={r.m.basis} />
                     </>
                   }
@@ -151,7 +153,7 @@ function Markets({ game, airline, world }: { game: GameState; airline: Airline; 
                 </ShortRow>
               )}
             />
-            <p className="small muted">{t('markets.note')}</p>
+            <Note>{t('markets.note')}</Note>
           </>
         )}
       </Panel>

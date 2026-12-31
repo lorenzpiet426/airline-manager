@@ -31,6 +31,7 @@ import { useWxText } from "../game/Weather";
 import { RichText } from "../help/Term";
 import { TravellerMixBar } from "../components/TravellerMixBar";
 import { SeatMap } from "../fleet/SeatMap";
+import { Note } from '../components/Note';
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
@@ -200,7 +201,7 @@ function FlightView({
         <span className={`chip ${s.cls}`}>{s.text}</span>
       </div>
       <div className="grid">
-        <Panel title={t("flight.title")} code="FLT">
+        <Panel title={t("flight.title")}>
           <dl className="facts">
             <dt>{t("flight.route")}</dt>
             <dd>
@@ -272,13 +273,13 @@ function FlightView({
             </dd>
           </dl>
           {f.wx && (f.wx[0] || f.wx[1]) && (
-            <p className="small muted">
+            <Note>
               {[...new Set(f.wx.filter((k) => k !== null))].map((k) => t(`weather.effect.${k}`)).join(" ")}
               {f.deiced && ` ${t("weather.deiced")}`}
-            </p>
+            </Note>
           )}
           {f.econ?.boarding && (f.econ.boarding.noShows >= 0.5 || f.econ.boarding.upgrades >= 0.5 || f.econ.boarding.volunteers + f.econ.boarding.denied >= 0.5) && (
-            <p className="small muted">
+            <Note>
               <RichText
                 text={t("overbook.flight", {
                   noShows: Math.round(f.econ.boarding.noShows),
@@ -287,24 +288,24 @@ function FlightView({
                   denied: Math.round(f.econ.boarding.denied),
                 })}
               />
-            </p>
+            </Note>
           )}
           {(f.duty || f.reason === "crewDuty" || f.reason === "lateAircraft") && (
-            <p className="small muted">
+            <Note>
               <RichText text={t(`duty.flight.${f.duty ?? f.reason}`)} />
-            </p>
+            </Note>
           )}
           {known && (
-            <p className="small muted">
+            <Note>
               {t(
                 `flight.causeNote.${f.cause && f.depDelay > 0 ? f.cause : "none"}`,
               )}
               {f.root && f.depDelay > 0 && ` ${t(`flight.root.${f.root === "airline" ? "own" : "notOwn"}`, { cause: t(`board.cause.${f.root}`) })}`}
-            </p>
+            </Note>
           )}
         </Panel>
 
-        <Panel title={t("flight.passengers")} code="PAX">
+        <Panel title={t("flight.passengers")}>
           {e ? (
             <>
               <div className="table-scroll">
@@ -375,17 +376,17 @@ function FlightView({
               )}
             </>
           ) : (
-            <p className="muted small">
+            <Note>
               {f.status === "cancelled"
                 ? t("flight.noPaxCancelled")
                 : t("flight.paxLater", { count: Math.round(f.pax) })}
-            </p>
+            </Note>
           )}
         </Panel>
 
         <BookingsPanel game={game} airline={airline} f={f} />
 
-        <Panel title={t("flight.money")} code="P&L">
+        <Panel title={t("flight.money")}>
           {e ? (
             <>
               <dl className="facts">
@@ -413,10 +414,10 @@ function FlightView({
                   <strong>{result !== null ? x.money(result) : "—"}</strong>
                 </dd>
               </dl>
-              <p className="small muted">{t("flight.resultNote")}</p>
+              <Note>{t("flight.resultNote")}</Note>
             </>
           ) : (
-            <p className="muted small">{t("flight.moneyLater")}</p>
+            <Note>{t("flight.moneyLater")}</Note>
           )}
         </Panel>
 
@@ -426,7 +427,7 @@ function FlightView({
           title={t("flight.rotation", {
             registration: aircraft?.registration ?? "",
           })}
-          code="ROT"
+         
           className="panel--wide"
         >
           <FlightTable
@@ -489,7 +490,7 @@ function BookingsPanel({
           ? t("flight.bookingsSoFar", { count: daysLeft })
           : t("flight.bookings")
       }
-      code="RM"
+     
     >
       {CLASSES.filter((c) => sold[c]).map((c) => {
         const cap = rec
@@ -608,7 +609,7 @@ export function FlightTable({
 }) {
   const { t } = useTranslation();
   const x = useFlightText(world, airline);
-  if (!flights.length) return <p className="muted small">{t("flight.none")}</p>;
+  if (!flights.length) return <Note>{t("flight.none")}</Note>;
   return (
     <div className="table-scroll">
       <table className="table flight-table">
@@ -697,8 +698,8 @@ export function FlightsScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{title}</h1>
-      <Panel title={title} code="LOG">
-        <p className="muted small">{t("flight.listNote")}</p>
+      <Panel title={title}>
+        <Note>{t("flight.listNote")}</Note>
         <FlightTable
           game={game}
           world={world}
@@ -733,7 +734,7 @@ function SeatsSold({ game, f }: { game: GameState; f: OpsFlight }) {
   }
   if (!Object.keys(sold).length) return null;
   return (
-    <Panel title={t("seatmap.soldTitle")} code="SEAT" className="panel--wide">
+    <Panel title={t("seatmap.soldTitle")} className="panel--wide">
       <SeatMap type={type} cabin={aircraft.cabin} sold={sold} seed={`${f.pairId}|${f.dir}|${f.dep}`} />
       <p className="seatmap-legend mono">
         {aircraft.cabin.map((sec) => (
@@ -743,7 +744,7 @@ function SeatsSold({ game, f }: { game: GameState; f: OpsFlight }) {
           </span>
         ))}
       </p>
-      <p className="small muted">{t("seatmap.soldNote")}</p>
+      <Note>{t("seatmap.soldNote")}</Note>
     </Panel>
   );
 }

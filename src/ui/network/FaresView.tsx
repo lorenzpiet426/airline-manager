@@ -19,6 +19,7 @@ import { daysText, hhmmText } from '../game/timetableText';
 import { Tabs, useTab } from '../components/Tabs';
 import { hrefFor, useRouteParam } from '../navigation';
 import { OverbookingPanel } from './Overbooking';
+import { Note } from '../components/Note';
 
 const TABS = ['classes', 'route', 'overbooking'] as const;
 
@@ -66,20 +67,20 @@ export function FaresView({ game, world, airline, code }: { game: GameState; wor
       {classes.length > 1 && (
         <Segmented label={t('fares.class')} value={cls} options={classes.map((c) => ({ value: c, label: t(`cabin.class.${c}`) }))} onChange={setCls} />
       )}
-      {tab === 'classes' && <Panel title={t('fares.title')} code="RM">
-        <p className="muted small">{t('fares.intro')}</p>
+      {tab === 'classes' && <Panel title={t('fares.title')}>
+        <Note>{t('fares.intro')}</Note>
         <BucketEditor key={`${cls}|${JSON.stringify(airline.fares?.[cls] ?? null)}`} airline={airline} cls={cls} />
       </Panel>}
       {tab === 'overbooking' && <OverbookingPanel game={game} airline={airline} cls={cls} code={code} />}
       {tab === 'route' && !route && <p className="muted">{t('fares.noFlights')}</p>}
       {tab === 'route' && route && (
-        <Panel title={t('fares.routeTitle')} code="SEATS">
+        <Panel title={t('fares.routeTitle')}>
           <RouteLimits key={`${route.id}|${cls}|${JSON.stringify(route.bucketLimits?.[cls] ?? null)}|${JSON.stringify(airline.fares?.[cls] ?? null)}`} game={game} airline={airline} route={route} cls={cls} />
           <SalesTable game={game} world={world} airline={airline} route={route} cls={cls} code={code} />
         </Panel>
       )}
       {tab === 'route' && route && (
-        <Panel title={t('fares.flightTitle')} code="FLT">
+        <Panel title={t('fares.flightTitle')}>
           <FlightFares key={`${route.id}|${pairsOfRoute(game, route.id).map((p) => `${p.id}${p.fares ?? ''}`).join(',')}`} game={game} world={world} airline={airline} route={route} code={code} />
         </Panel>
       )}
@@ -188,8 +189,8 @@ function BucketEditor({ airline, cls }: { airline: Airline; cls: CabinClass }) {
           </tbody>
         </table>
       </div>
-      <p className="small muted">{t('fares.columnsNote')}</p>
-      <p className="small muted">{t('fares.bagNote')}</p>
+      <Note>{t('fares.columnsNote')}</Note>
+      <Note>{t('fares.bagNote')}</Note>
       <div className="toolbar-row">
         {rows.length < MAX_BUCKETS && (
           <button type="button" className="button" onClick={add}>
@@ -226,7 +227,7 @@ function RouteLimits({ game, airline, route, cls }: { game: GameState; airline: 
   };
   return (
     <>
-      <p className="small muted">{t(own ? 'fares.limitsOwn' : 'fares.limitsDefault', { seats })}</p>
+      <Note>{t(own ? 'fares.limitsOwn' : 'fares.limitsDefault', { seats })}</Note>
       <div className="field-row fares-limits">
         {buckets.map((b) => {
           const v = values[b.id] ?? null;
@@ -271,7 +272,7 @@ function SalesTable({ game, world, airline, route, cls, code }: { game: GameStat
   const upcoming = Object.values(game.bookings ?? {})
     .filter((r) => r.routeId === route.id && r.dep >= game.time && r.dep < game.time + 14 * MINUTES_PER_DAY)
     .sort((a, b) => a.dep - b.dep);
-  if (!upcoming.length) return <p className="muted small">{t('fares.noSales')}</p>;
+  if (!upcoming.length) return <Note>{t('fares.noSales')}</Note>;
   const local = (airportId: string, time: number) => {
     const a = world.airportById.get(airportId);
     return hhmmText(time - startOfDay(time) + (a ? utcOffsetMin(a.tz, time) : 0));
@@ -343,7 +344,7 @@ function FlightFares({ game, world, airline, route, code }: { game: GameState; w
   const [saved, setSaved] = useState(false);
   const from = world.airportById.get(route.originId);
   const to = world.airportById.get(route.destinationId);
-  if (!pairs.length || !from || !to) return <p className="muted small">{t('fares.noFlights')}</p>;
+  if (!pairs.length || !from || !to) return <Note>{t('fares.noFlights')}</Note>;
   const [low, high] = fareRange(game, from, to);
   const min = Math.round((Math.max(FLIGHT_FARE_RANGE[0], low) - 1) * 100);
   const max = Math.round((Math.min(FLIGHT_FARE_RANGE[1], high) - 1) * 100);
@@ -401,7 +402,7 @@ function FlightFares({ game, world, airline, route, code }: { game: GameState; w
   );
   return (
     <>
-      <p className="muted small">{t('fares.flightIntro', { min, max })}</p>
+      <Note>{t('fares.flightIntro', { min, max })}</Note>
       {game.options.scheduling === 'simple' && <p className="small text--caution">{t('fares.flightSimple')}</p>}
       <div className="table-scroll">
         <table className="table">
@@ -439,7 +440,7 @@ function FlightFares({ game, world, airline, route, code }: { game: GameState; w
         </button>
       </div>
       {saved && <p className="small text--normal">{t('fares.flightsSaved')}</p>}
-      <p className="small muted">{t('fares.flightNote')}</p>
+      <Note>{t('fares.flightNote')}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </>
   );

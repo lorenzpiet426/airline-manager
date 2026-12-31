@@ -16,6 +16,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useGameWorld } from '../game/useEngineWorld';
 import { AirportSearch } from '../map/AirportSearch';
+import { Note } from '../components/Note';
 
 /** Your bases (Phase 7.4): the hub and the bases, the aircraft stationed at each, opening and closing bases. */
 export function BasesView({ game, world, airline, code }: { game: GameState; world: EngineWorld; airline: Airline; code: (id: string) => string }) {
@@ -38,8 +39,8 @@ export function BasesView({ game, world, airline, code }: { game: GameState; wor
 
   return (
     <>
-      <Panel title={t('bases.title')} code="BASE">
-        <p className="muted small">{t('bases.intro')}</p>
+      <Panel title={t('bases.title')}>
+        <Note>{t('bases.intro')}</Note>
         <table className="table">
           <thead>
             <tr>
@@ -104,8 +105,8 @@ export function BasesView({ game, world, airline, code }: { game: GameState; wor
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
 
-      <Panel title={t('bases.stationed')} code="ACFT">
-        <p className="muted small">{t('bases.stationedNote')}</p>
+      <Panel title={t('bases.stationed')}>
+        <Note>{t('bases.stationedNote')}</Note>
         <table className="table">
           <thead>
             <tr>

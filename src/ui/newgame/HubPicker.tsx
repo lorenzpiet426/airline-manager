@@ -22,6 +22,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { AirportSearch } from '../map/AirportSearch';
 import { unwrap } from '../map/useNetworkOverlay';
 import { WorldMap, type MapFocus } from '../map/WorldMap';
+import { Note } from '../components/Note';
 
 const NO_PLANES: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
 /** Range rings: the typical aircraft of each size in service in the start year. */
@@ -286,9 +287,9 @@ function HubFacts({
             ))}
           </ul>
         ) : (
-          <p className="muted small">{t('hubPick.noneBased')}</p>
+          <Note>{t('hubPick.noneBased')}</Note>
         )}
-        <p className="muted small">{t('hubPick.foreign', { count: foreign })}</p>
+        <Note>{t('hubPick.foreign', { count: foreign })}</Note>
       </section>
 
       <section className="hubfacts__section">
@@ -303,7 +304,7 @@ function HubFacts({
             ))}
           </ol>
         ) : (
-          <p className="muted small">{t('hubPick.noRoutes')}</p>
+          <Note>{t('hubPick.noRoutes')}</Note>
         )}
       </section>
 
@@ -334,7 +335,7 @@ function HubFacts({
 
       <section className="hubfacts__section">
         <h3>{t('hubPick.founders')}</h3>
-        <p className="muted small">{t('hubPick.foundersHint')}</p>
+        <Note>{t('hubPick.foundersHint')}</Note>
         <button type="button" className="button" disabled={asking} onClick={() => void ask()}>
           {asking ? t('hubPick.asking') : Object.keys(asked).length ? t('hubPick.askAgain') : t('hubPick.ask')}
         </button>

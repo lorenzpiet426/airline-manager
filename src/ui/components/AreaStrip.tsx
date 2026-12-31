@@ -24,7 +24,6 @@ export function AreaStrip({ route }: { route: Route }) {
   ];
   return (
     <nav ref={ref} className="areastrip" aria-label={t(area.labelKey)}>
-      <span className="areastrip__area">{t(area.labelKey)}</span>
       {links.map((l) => (
         <a key={l.key} href={l.href} className="areastrip__link" aria-current={l.current ? 'page' : undefined}>
           {l.label}

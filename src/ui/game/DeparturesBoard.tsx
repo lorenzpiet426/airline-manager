@@ -11,6 +11,7 @@ import { hhmmText } from './timetableText';
 import { flightId } from '../../engine/delays';
 import { hrefFor } from '../navigation';
 import { WxSymbol } from './Weather';
+import { Note } from '../components/Note';
 
 /** Delays become known this long before departure (until then a flight shows as scheduled). */
 const KNOWN_BEFORE_MIN = 120;
@@ -25,7 +26,7 @@ export function DeparturesBoard({ game, world, airline }: { game: GameState; wor
   const { language } = useSettings();
   const [filter, setFilter] = useState<Filter>('next');
   const ops = game.ops;
-  if (!ops) return <p className="muted small">{t('board.none')}</p>;
+  if (!ops) return <Note>{t('board.none')}</Note>;
   const mine = ops.flights.filter((f) => f.airlineId === airline.id).sort((a, b) => a.dep - b.dep);
   const now = game.time;
   const known = (f: OpsFlight) => now >= f.dep - KNOWN_BEFORE_MIN;
@@ -70,7 +71,7 @@ export function DeparturesBoard({ game, world, airline }: { game: GameState; wor
         onChange={setFilter}
       />
       {shown.length === 0 ? (
-        <p className="muted small">{t(filter === 'problems' ? 'board.noProblems' : 'board.empty')}</p>
+        <Note>{t(filter === 'problems' ? 'board.noProblems' : 'board.empty')}</Note>
       ) : (
         <div className="table-scroll">
           <table className="table board__table">
@@ -108,7 +109,7 @@ export function DeparturesBoard({ game, world, airline }: { game: GameState; wor
           </table>
         </div>
       )}
-      <p className="muted small">{t('board.note')}</p>
+      <Note>{t('board.note')}</Note>
     </div>
   );
 }

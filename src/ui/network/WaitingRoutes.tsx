@@ -8,6 +8,7 @@ import { formatGameDate } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 export function WaitingRoutes({ game, airline, code }: { game: GameState; airline: Airline; code: (id: string) => string }) {
   const { t } = useTranslation();
@@ -15,8 +16,8 @@ export function WaitingRoutes({ game, airline, code }: { game: GameState; airlin
   const rows = waitingRoutes(game, airline.id);
   if (!rows.length) return null;
   return (
-    <Panel title={t('routeStart.title', { count: rows.length })} code="SOON">
-      <p className="small muted">{t('routeStart.intro')}</p>
+    <Panel title={t('routeStart.title', { count: rows.length })}>
+      <Note>{t('routeStart.intro')}</Note>
       <ul className="action-list">
         {rows.map((r) => (
           <li key={`${r.aircraft.id}|${r.destinationId}`} className="action-list__item action-list__item--info">

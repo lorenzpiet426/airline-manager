@@ -16,7 +16,7 @@ export function Tabs<T extends string>({ route, value, options }: { route: Route
   const { t } = useTranslation();
   return (
     <div className="screen-tabs">
-      <Segmented<T> label={t('lists.view')} value={value} options={options} onChange={(tab) => (window.location.hash = hrefFor(route, { tab }))} />
+      <Segmented<T> look="tabs" label={t('lists.view')} value={value} options={options} onChange={(tab) => (window.location.hash = hrefFor(route, { tab }))} />
     </div>
   );
 }

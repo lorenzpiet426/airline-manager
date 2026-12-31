@@ -8,6 +8,7 @@ import { abreast, CLASSES, expectedScore, fillEconomy, PRODUCTS, PRODUCTS_OF, ro
 import { refillLast, rowsFree, seatMap, withPitch, withRows } from '../../engine/seatMap';
 import type { CabinClass, CabinLayout, CabinSection, SeatProduct } from '../../engine/state';
 import { SeatMap } from './SeatMap';
+import { Note } from '../components/Note';
 
 /** Classes this aircraft can have (first class only on wide-bodies, nothing but economy on the smallest types). */
 export const classesFor = (type: AircraftType) => CLASSES.filter((cls) => PRODUCTS_OF[cls].some((p) => abreast(type, p) > 0));
@@ -94,7 +95,7 @@ export function CabinDesigner({ type, cabin, onChange }: { type: AircraftType; c
         {t('cabin.summary', { seats: totalSeats(cabin), max: type.seats.max, used: Math.round(((geo.lengthIn - Math.max(0, geo.freeIn)) / geo.lengthIn) * 100) })}
         {geo.freeIn > 0 && cabin.length > 0 && ` · ${t('seatmap.freeRows', { count: rowsFree(geo, cabin[cabin.length - 1]!.pitch) })}`}
       </p>
-      <p className="muted small">{t('seatmap.hint')}</p>
+      <Note>{t('seatmap.hint')}</Note>
 
       {s && (
         <div className="cabin-designer__panel">
@@ -160,7 +161,7 @@ export function CabinDesigner({ type, cabin, onChange }: { type: AircraftType; c
           {t('cabin.fill')}
         </button>
       )}
-      <p className="muted small">{t('cabin.comfortNote')}</p>
+      <Note>{t('cabin.comfortNote')}</Note>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { RichText } from '../help/Term';
 import { severityOf, WxSymbol } from './Weather';
+import { Note } from '../components/Note';
 
 const DAY = 24 * 60;
 
@@ -59,7 +60,7 @@ export function ForecastPanel({ game, world, airline }: { game: GameState; world
       ))
     );
   return (
-    <Panel title={t('weather.forecastTitle')} code="WX" className="panel--wide">
+    <Panel title={t('weather.forecastTitle')} className="panel--wide">
       <div className="table-scroll">
         <table className="table">
           <thead>
@@ -96,9 +97,9 @@ export function ForecastPanel({ game, world, airline }: { game: GameState; world
           {t(`weather.effect.${k}`)}
         </p>
       ))}
-      <p className="small muted">
+      <Note>
         <RichText text={t('weather.forecastNote')} />
-      </p>
+      </Note>
     </Panel>
   );
 }

@@ -7,6 +7,7 @@ import { formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { durationText } from '../game/timetableText';
+import { Note } from '../components/Note';
 
 const W = 720;
 const H = 200;
@@ -59,8 +60,8 @@ export function ConnectionsView({ game, world, airline, code, airportId }: { gam
 
   return (
     <>
-      <Panel title={t('connections.title', { hub: hub?.iata ?? airportId })} code="HUB">
-        <p className="muted small">{t('connections.intro')}</p>
+      <Panel title={t('connections.title', { hub: hub?.iata ?? airportId })}>
+        <Note>{t('connections.intro')}</Note>
         <dl className="facts facts--compact">
           <dt>{t('connections.mct')}</dt>
           <dd className="mono">
@@ -99,7 +100,7 @@ export function ConnectionsView({ game, world, airline, code, airportId }: { gam
         </figure>
       </Panel>
 
-      <Panel title={t('connections.top')} code="XFR">
+      <Panel title={t('connections.top')}>
         {data.top.length ? (
           <table className="table">
             <thead>
@@ -127,11 +128,11 @@ export function ConnectionsView({ game, world, airline, code, airportId }: { gam
         ) : (
           <p className="muted">{t('connections.none')}</p>
         )}
-        <p className="muted small">{t('connections.topNote')}</p>
+        <Note>{t('connections.topNote')}</Note>
       </Panel>
 
-      <Panel title={t('connections.missed')} code="MISS">
-        <p className="muted small">{t('connections.missedNote', { hub: hub?.iata ?? '' })}</p>
+      <Panel title={t('connections.missed')}>
+        <Note>{t('connections.missedNote', { hub: hub?.iata ?? '' })}</Note>
         {data.missed.length ? (
           <table className="table">
             <thead>

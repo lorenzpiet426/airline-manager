@@ -18,6 +18,7 @@ import {
   formatUsd,
   localTimeIn,
 } from '../../i18n/format';
+import { Note } from '../components/Note';
 
 /** Everything we know about one airport. Docked on the right (computer) or a bottom sheet (phone). */
 export function AirportPanel({ airport, country, onClose, children }: { airport: Airport; country: Country | undefined; onClose: () => void; children?: ReactNode }) {
@@ -161,7 +162,7 @@ export function AirportPanel({ airport, country, onClose, children }: { airport:
             {country?.tourismArrivals ? `${formatCompact(language, country.tourismArrivals)} (${country.tourismYear})` : '—'}
           </dd>
         </dl>
-        <p className="muted small">{t('airport.marketNote')}</p>
+        <Note>{t('airport.marketNote')}</Note>
       </section>
     </aside>
   );
@@ -206,9 +207,9 @@ function ClimateSection({ airport }: { airport: Airport }) {
           </tbody>
         </table>
       </div>
-      <p className="muted small">
+      <Note>
         {t('weather.climateNote')} {prep >= 0.3 && t('weather.snowPrepared')}
-      </p>
+      </Note>
     </section>
   );
 }

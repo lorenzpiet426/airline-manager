@@ -52,7 +52,7 @@ export function GuidePanel({ game, airline }: { game: GameState; airline: Airlin
     const current = steps.find((s) => !s.done)!;
     const done = steps.filter((s) => s.done).length;
     return (
-      <Panel title={t('guide.firstTitle', { done, total: steps.length })} code="GUIDE" className="panel--wide guide">
+      <Panel title={t('guide.firstTitle', { done, total: steps.length })} className="panel--wide guide">
         {/* One line for the way ahead, the current step in full (2026-12-28: eight lines pushed the map and the to-do
             list off the screen). */}
         <ol className="guide__way" aria-label={t('guide.way')}>

@@ -21,6 +21,7 @@ import { useProposalText } from '../management/ProposalCard';
 import { hrefFor, useRouteParam } from '../navigation';
 import { Causes } from '../week/WeekReview';
 import { markWeekSeen, reportSeenKey } from '../week/weekSeen';
+import { Note } from '../components/Note';
 
 export function usePeriodName() {
   const { t } = useTranslation();
@@ -50,7 +51,7 @@ export function ReportScreen() {
     return (
       <div className="screen">
         <h1 className="screen__title">{t('report.title')}</h1>
-        <Panel title={t('report.title')} code="Q">
+        <Panel>
           <p className="muted">{t('report.none')}</p>
         </Panel>
       </div>
@@ -71,7 +72,7 @@ export function ReportScreen() {
           ← {t('nav.finance')}
         </a>
       </div>
-      <Panel title={t('report.pick')} code="Q" className="panel--wide">
+      <Panel title={t('report.pick')} className="panel--wide">
         {inWork.map((r) => (
           <p key={periodKey(r)} className="small">
             {t(r.quarter === 4 ? 'report.preparingYear' : 'report.preparing', { period: name(r), date: date(r.readyAt) })}
@@ -121,7 +122,7 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
   const proposalText = useProposalText();
   const fmt = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
   const signed = (amount: number) => (amount >= 0 ? '+' : '−') + '\u2060' + fmt(Math.abs(amount));
-  const usd = (n: number) => formatMoney(language, convert(money(n, 'USD'), airline.currency, game.fx), false);
+  const usd = (n: number) => formatMoney(language, convert(money(n, 'USD'), airline.currency, game.fx));
   const usdSigned = (n: number) => (n >= 0 ? '+' : '−') + '\u2060' + usd(Math.abs(n));
   const code = (id: string) => world?.airportById.get(id)?.iata ?? id;
   const routeName = (id: string) => {
@@ -143,7 +144,7 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
         </p>
         <h2 className={`week__headline ${k.result >= 0 ? 'text--normal' : 'text--warning'}`}>{t(`report.${head}`, { result: signed(k.result), change: signed(delta ?? 0), base })}</h2>
         {!v.figures.complete && <p className="small text--caution">{t('report.part', { count: v.figures.months })}</p>}
-        {v.baseKind === 'before' && <p className="small muted">{t('report.versusBefore')}</p>}
+        {v.baseKind === 'before' && <Note>{t('report.versusBefore')}</Note>}
         {v.period.quarter > 0 && v.report?.price && (
           <p className={v.report.price.move >= 0 ? 'text--normal' : 'text--caution'}>
             {t('report.priceMove', { move: `${v.report.price.move >= 0 ? '+' : '−'}${formatNumber(language, Math.abs(v.report.price.move) * 100, 1)} %` })}
@@ -152,7 +153,7 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
         <KeyTable v={v} currency={airline.currency} />
       </Panel>
 
-      <Panel title={t('report.notesTitle')} code="MGMT" className="panel--wide">
+      <Panel title={t('report.notesTitle')} className="panel--wide">
         {v.notes.length === 0 ? (
           <p className="muted">
             {t(v.report ? 'report.notesNone' : 'report.notesOld')} {v.report && <a href={hrefFor('management')}>{t('nav.management')}</a>}
@@ -173,16 +174,16 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
                 </li>
               ))}
             </ul>
-            <p className="small muted">{t('report.notesHint')}</p>
+            <Note>{t('report.notesHint')}</Note>
           </>
         )}
       </Panel>
 
       <div className="grid">
-        <Panel title={t('week.whyTitle')} code="WHY">
+        <Panel title={t('week.whyTitle')}>
           {v.causes.length === 0 ? <p className="muted">{t('report.whyNone')}</p> : <Causes causes={v.causes.slice(0, 7)} signed={signed} fmt={fmt} />}
         </Panel>
-        <Panel title={t('charts.whereMoney')} code="FLOW">
+        <Panel title={t('charts.whereMoney')}>
           <Waterfall
             label={t('charts.whereMoney')}
             totalLabel={t('finance.result')}
@@ -193,18 +194,18 @@ function ReportBody({ game, airline, v }: { game: GameState; airline: Airline; v
             ]}
           />
         </Panel>
-        <Panel title={t('report.routesTitle')} code="RTE">
+        <Panel title={t('report.routesTitle')}>
           {v.best.length + v.worst.length === 0 ? (
             <p className="muted">{t('report.routesNone')}</p>
           ) : (
             <DivergingBars label={t('report.routesTitle')} rows={[...v.best, ...v.worst].map((r) => ({ key: r.routeId, label: routeName(r.routeId), href: hrefFor('route', { id: r.routeId }), value: r.result, text: signed(r.result) }))} />
           )}
-          <p className="small muted">{t('report.routesNote')}</p>
+          <Note>{t('report.routesNote')}</Note>
         </Panel>
         {v.report && !airline.parentId && (
           <RivalsPanel airline={airline} rivals={v.rivals} you={{ revenue: k.revenue, margin: k.margin, growth: v.baseKind === 'lastYear' && v.baseKpis && v.baseKpis.revenue > 0 ? k.revenue / v.baseKpis.revenue - 1 : null }} />
         )}
-        <Panel title={t('report.decisionsTitle')} code="DEC">
+        <Panel title={t('report.decisionsTitle')}>
           {v.decisions.length === 0 ? (
             <p className="muted">{t('report.decisionsNone')}</p>
           ) : (

@@ -5,11 +5,11 @@
 :root,
 :root[data-theme='dark'] {
   /* OCC: dark ops-room screens */
-  --bg: #0b1220;
-  --bg-raised: #0f182a;
-  --panel: #131e33;
-  --panel-header: #17243c;
-  --line: #22304a;
+  --bg: #0a111d;
+  --bg-raised: #0e1727;
+  --panel: #121c2f;
+  --panel-header: #17233a;
+  --line: #1f2c45;
   --line-strong: #2e4062;
   --text: #e6edf7;
   --text-dim: #8b9bb6;
@@ -25,7 +25,8 @@
   --accent-ink: #04121c;
   --flap-bg: #05080f;
   --flap-text: #ffd36a;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.35);
+  /* Only for things that float above the page: menus, map panels. */
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 
   /* Map: dark ocean, slightly lighter land, quiet borders */
   --map-ocean: #070d18;
@@ -106,8 +107,16 @@
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --radius: 6px;
-  --radius-small: 4px;
+  /* Text sizes: use only these (2026-12-31; there were about 40 before). */
+  --fs-xs: 0.75rem; /* captions, chart labels */
+  --fs-sm: 0.8125rem; /* notes, tables, secondary text */
+  --fs-base: 0.9375rem; /* running text */
+  --fs-lg: 1.0625rem; /* headings of panels, figures in rows */
+  --fs-xl: 1.375rem; /* screen titles, key figures */
+  --fs-2xl: 1.75rem; /* the one big figure */
+
+  --radius: 8px;
+  --radius-small: 5px;
   --rail-width: 232px;
   --rail-width-collapsed: 64px;
   --statusbar-height: 48px;

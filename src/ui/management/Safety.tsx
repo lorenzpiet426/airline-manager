@@ -15,6 +15,7 @@ import { DivergingBars } from '../charts/Bars';
 import { Panel } from '../components/Panel';
 import { Sparkline } from '../game/Dashboard';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 function useRun() {
   const [error, setError] = useState<CommandError | null>(null);
@@ -29,15 +30,15 @@ export function SafetyPanel({ game, world, airline, fmt }: { game: GameState; wo
   const [hover, setHover] = useState<number | null>(null);
   const s = airline.safety;
   const date = (at: number) => formatGameDate(language, toDate(at), false);
-  if (!s) return <Panel title={t('safety.title')} code="SAFE"><p className="small muted">{t('safety.soon')}</p></Panel>;
+  if (!s) return <Panel title={t('safety.title')}><Note>{t('safety.soon')}</Note></Panel>;
   const factors = safetyFactors(game, world, airline);
   const target = Math.round(safetyTarget(factors));
   const f = s.findings;
   return (
-    <Panel title={t('safety.title')} code="SAFE" className="panel--wide">
-      <p className="small muted">
+    <Panel title={t('safety.title')} className="panel--wide">
+      <Note>
         <RichText text={t('safety.intro')} />
-      </p>
+      </Note>
       <p>
         <span className={`dept-figure__value mono ${tone(s.level)}`}>{Math.round(s.level)}</span> <span className="small muted">/ 100 · {t(Math.abs(target - s.level) < 1 ? 'safety.steady' : 'safety.heading', { target })}</span>
       </p>
@@ -83,7 +84,7 @@ export function SafetyPanel({ game, world, airline, fmt }: { game: GameState; wo
         ))}
       </ul>
       <p className="field__label">{t('safety.events')}</p>
-      {s.log.length === 0 ? <p className="small muted">{t('safety.noEvents')}</p> : (
+      {s.log.length === 0 ? <Note>{t('safety.noEvents')}</Note> : (
         <ul className="small career-events">
           {[...s.log].reverse().slice(0, 8).map((e, i) => (
             <li key={i}>
@@ -102,7 +103,7 @@ export function FlyingPanel({ game, airline, fmt }: { game: GameState; airline: 
   const { language } = useSettings();
   const { error, run } = useRun();
   return (
-    <Panel title={t('flying.title')} code="FUEL">
+    <Panel title={t('flying.title')}>
       <p className="small">{t('flying.does')}</p>
       {airline.efficientFlying !== undefined ? (
         <p className="small text--normal">{t('flying.runs', { date: formatGameDate(language, toDate(airline.efficientFlying), false), pct: formatNumber(language, (1 - flyingFactor(airline)) * 100, 1) })}</p>

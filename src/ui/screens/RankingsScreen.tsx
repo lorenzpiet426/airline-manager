@@ -11,6 +11,7 @@ import { airlineName } from '../game/airlineName';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const METRICS: readonly RankMetric[] = ['fleet', 'routes', 'margin', 'onTime', 'satisfaction'];
 const SHOWN = 50;
@@ -63,7 +64,7 @@ export function RankingsScreen() {
       <p className="muted">{t('rankings.intro', { count: rows.length })}</p>
 
       {airline && (
-        <Panel title={t('rankings.yourPlaces')} code="RANK">
+        <Panel title={t('rankings.yourPlaces')}>
           <table className="table">
             <thead>
               <tr>
@@ -89,7 +90,7 @@ export function RankingsScreen() {
               })}
             </tbody>
           </table>
-          <p className="muted small">{t('rankings.yourNote')}</p>
+          <Note>{t('rankings.yourNote')}</Note>
         </Panel>
       )}
 
@@ -101,8 +102,8 @@ export function RankingsScreen() {
         onChange={setRegion}
       />
 
-      <Panel title={`${t(`rankings.metric.${metric}`)} · ${region === 'world' ? t('rankings.world') : t(`rankings.region.${region}`)}`} code="TOP">
-        <p className="muted small">{t(`rankings.explain.${metric}`)}</p>
+      <Panel title={`${t(`rankings.metric.${metric}`)} · ${region === 'world' ? t('rankings.world') : t(`rankings.region.${region}`)}`}>
+        <Note>{t(`rankings.explain.${metric}`)}</Note>
         <div className="table-scroll">
           <table className="table">
             <thead>
@@ -120,7 +121,7 @@ export function RankingsScreen() {
             </tbody>
           </table>
         </div>
-        <p className="muted small">{t('rankings.modelledNote')}</p>
+        <Note>{t('rankings.modelledNote')}</Note>
       </Panel>
 
       <AwardsPanel awards={game.awards ?? []} mine={mineIds} />
@@ -137,8 +138,8 @@ function AwardsPanel({ awards, mine }: { awards: readonly Award[]; mine: readonl
   const won = awards.filter((a) => mine.includes(a.id));
   const label = (a: Award) => (a.kind === 'region' ? t('rankings.award.region', { region: t(`rankings.region.${a.region}`) }) : t(`rankings.award.${a.kind}`));
   return (
-    <Panel title={t('rankings.awardsTitle')} code="AWD">
-      <p className="muted small">{t('rankings.awardsIntro')}</p>
+    <Panel title={t('rankings.awardsTitle')}>
+      <Note>{t('rankings.awardsIntro')}</Note>
       {shown === undefined ? (
         <p className="small">{t('rankings.noAwards')}</p>
       ) : (

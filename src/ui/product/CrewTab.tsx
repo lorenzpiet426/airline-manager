@@ -17,6 +17,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { hrefFor } from '../navigation';
 import { TrainingPicture, UniformPicture } from './CrewPictures';
 import { paintOf } from './Pictures';
+import { Note } from '../components/Note';
 
 export function CrewTab({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
@@ -70,8 +71,8 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
   const yearUsd = world ? cabinYearUsd(world, airline) : 45_000;
   return (
     <>
-      <Panel title={t('crewsvc.title')} code="CREW" className="panel--wide">
-        <p className="small muted">{t('crewsvc.intro')}</p>
+      <Panel title={t('crewsvc.title')} className="panel--wide">
+        <Note>{t('crewsvc.intro')}</Note>
         <dl className="facts facts--compact">
           <dt>{t('crewsvc.people')}</dt>
           <dd className="mono">{formatNumber(language, cabin)}</dd>
@@ -97,7 +98,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
 
-      <Panel title={t('crewsvc.trainingTitle')} code="TRNG" className="panel--wide">
+      <Panel title={t('crewsvc.trainingTitle')} className="panel--wide">
         <div className="choice__options" role="radiogroup" aria-label={t('crewsvc.trainingTitle')}>
           {TRAININGS.map((level) => {
             const cost = trainingPerDayUsd(airline, yearUsd, game.time, level) * 365;
@@ -119,10 +120,10 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
             );
           })}
         </div>
-        <p className="small muted">{airline.crewTraining && Math.abs(airline.crewTraining.done) < 1 && now !== 'usual' ? t('crewsvc.trainingRuns', { pct: Math.round(Math.abs(airline.crewTraining.done) * 100) }) : t('crewsvc.trainingNote')}</p>
+        <Note>{airline.crewTraining && Math.abs(airline.crewTraining.done) < 1 && now !== 'usual' ? t('crewsvc.trainingRuns', { pct: Math.round(Math.abs(airline.crewTraining.done) * 100) }) : t('crewsvc.trainingNote')}</Note>
       </Panel>
 
-      <Panel title={t('crewsvc.uniformTitle')} code="UNIF" className="panel--wide">
+      <Panel title={t('crewsvc.uniformTitle')} className="panel--wide">
         <div className="look">
           <UniformPicture design={next ?? draft} paint={paint} label={t('crewsvc.uniformPicture', { style: t(`crewsvc.style.${(next ?? draft).style}`), colour: t(`crewsvc.colour.${(next ?? draft).colour}`) })} />
           <div className="look__form">
@@ -139,14 +140,14 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
               <>
                 <h3 className="choice__title">{t('crewsvc.styleTitle')}</h3>
                 <Segmented label={t('crewsvc.styleTitle')} value={draft.style} options={UNIFORM_STYLES.map((v) => ({ value: v, label: t(`crewsvc.style.${v}`) }))} onChange={(v) => setDraft({ ...draft, style: v })} />
-                <p className="small muted">{t(`crewsvc.styleHint.${draft.style}`)}</p>
+                <Note>{t(`crewsvc.styleHint.${draft.style}`)}</Note>
                 <h3 className="choice__title">{t('crewsvc.colourTitle')}</h3>
                 <Segmented label={t('crewsvc.colourTitle')} value={draft.colour} options={UNIFORM_COLOURS.map((v) => ({ value: v, label: t(`crewsvc.colour.${v}`) }))} onChange={(v) => setDraft({ ...draft, colour: v })} />
                 <h3 className="choice__title">{t('crewsvc.tierTitle')}</h3>
                 <Segmented label={t('crewsvc.tierTitle')} value={draft.tier} options={UNIFORM_TIERS.map((v) => ({ value: v, label: t(`crewsvc.tier.${v}`) }))} onChange={(v) => setDraft({ ...draft, tier: v })} />
                 <h3 className="choice__title">{t('crewsvc.testTitle')}</h3>
                 <Segmented label={t('crewsvc.testTitle')} value={tested} options={(['yes', 'no'] as const).map((v) => ({ value: v, label: t(`crewsvc.test.${v}`) }))} onChange={setTested} />
-                <p className="small muted">{t(`crewsvc.testHint.${tested}`)}</p>
+                <Note>{t(`crewsvc.testHint.${tested}`)}</Note>
                 <dl className="facts facts--compact">
                   <dt>{t('crewsvc.startCost')}</dt>
                   <dd className="mono">{money(q.startUsd)}</dd>

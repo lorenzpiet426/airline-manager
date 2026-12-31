@@ -12,6 +12,7 @@ import { aircraftIn } from '../../engine/payTalks';
 import { termsParams } from '../../engine/unions';
 import { Panel } from '../components/Panel';
 import { OfferBuilder, useTermsText } from './WageTalks';
+import { Note } from '../components/Note';
 
 /** Name of the union of a group in a country (real names where known). */
 export function unionName(t: (key: string) => string, country: string, group: UnionGroup): string {
@@ -30,8 +31,8 @@ export function UnionsPanel({ game, world, airline }: { game: GameState; world: 
   const agreements = Object.entries(airline.labour ?? {}).sort(([a], [b]) => a.localeCompare(b));
   if (!agreements.length) return null;
   return (
-    <Panel title={t('unions.title')} code="UNION">
-      <p className="muted small">{t('unions.intro')}</p>
+    <Panel title={t('unions.title')}>
+      <Note>{t('unions.intro')}</Note>
       {agreements.map(([key, a]) => (
         <AgreementCard key={key} game={game} world={world} airline={airline} agreementKey={key} a={a} />
       ))}
@@ -133,11 +134,11 @@ function AgreementCard({ game, world, airline, agreementKey, a }: { game: GameSt
               </div>
             </>
           ) : talks.mediationUntil !== undefined ? (
-            <p className="small muted">{t('unions.mediating', { date: date(talks.mediationUntil) })}</p>
+            <Note>{t('unions.mediating', { date: date(talks.mediationUntil) })}</Note>
           ) : (
             <>
               {game.time < talks.nextRound ? (
-                <p className="small muted">{t('unions.nextRound', { date: date(talks.nextRound) })}</p>
+                <Note>{t('unions.nextRound', { date: date(talks.nextRound) })}</Note>
               ) : (
                 <OfferBuilder key={talks.round} game={game} world={world} airline={airline} agreement={a} talks={talks} onSend={(o) => void run({ type: 'OfferWage', ...base, payload: { key: agreementKey, ...o } })} />
               )}
@@ -151,7 +152,7 @@ function AgreementCard({ game, world, airline, agreementKey, a }: { game: GameSt
                   </button>
                 )}
               </div>
-              <p className="small muted">{t('unions.talksNote')}</p>
+              <Note>{t('unions.talksNote')}</Note>
             </>
           )}
         </>

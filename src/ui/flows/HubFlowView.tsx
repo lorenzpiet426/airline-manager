@@ -13,6 +13,7 @@ import { useCut } from '../components/Tabs';
 import { hrefFor, useRouteParam } from '../navigation';
 import { RichText } from '../help/Term';
 import { FlowPicture, type FlowBand, type FlowNode } from './FlowPicture';
+import { Note } from '../components/Note';
 
 /** Airports with a band of their own on each side. */
 const NAMED = 9;
@@ -132,7 +133,7 @@ export function HubFlowView({ game, world, airline }: { game: GameState; world: 
               </>
             )}
           </p>
-          <p className="small muted">{t(countries ? 'flows.hub.tapCountry' : 'flows.hub.tap')}</p>
+          <Note>{t(countries ? 'flows.hub.tapCountry' : 'flows.hub.tap')}</Note>
           {links.length > 0 && (
             <>
               <h3 className="field__label">{chosen && links !== flow.links ? t('flows.hub.linksOf', { airport: label(chosen.slice(2), 'l') }) : t('flows.hub.links')}</h3>
@@ -151,7 +152,7 @@ export function HubFlowView({ game, world, airline }: { game: GameState; world: 
               {cut.button}
             </>
           )}
-          <p className="small muted">{t(flow.counted ? 'flows.hub.noteCounted' : 'flows.hub.notePlanned')}</p>
+          <Note>{t(flow.counted ? 'flows.hub.noteCounted' : 'flows.hub.notePlanned')}</Note>
         </>
       )}
     </Panel>

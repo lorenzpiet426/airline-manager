@@ -16,6 +16,7 @@ export function FlowsScreen() {
   if (!game || !airline || !world) return null;
   return (
     <div className="screen">
+      <h1 className="screen__title">{t('nav.flows')}</h1>
       <Tabs route="flows" value={tab} options={TABS.map((x) => ({ value: x, label: t(`flows.tab.${x}`) }))} />
       {tab === 'hub' ? <HubFlowView key={airline.id} game={game} world={world} airline={airline} /> : <MarketFlowView key={airline.id} game={game} world={world} airline={airline} />}
     </div>

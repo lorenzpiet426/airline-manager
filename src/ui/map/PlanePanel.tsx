@@ -10,6 +10,7 @@ import { formatNumber, formatZulu } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import type { PlaneNow } from './planeNow';
+import { Note } from '../components/Note';
 
 export function PlanePanel({ game, world, airline, aircraftId, at, now, follow, onFollow, onClose, bar }: { game: GameState; world: EngineWorld; airline: Airline; aircraftId: string; at: SimTime; now: PlaneNow | null; follow: boolean; onFollow: (on: boolean) => void; onClose: () => void; bar?: ReactNode }) {
   const { t } = useTranslation();
@@ -100,7 +101,7 @@ export function PlanePanel({ game, world, airline, aircraftId, at, now, follow, 
           </ul>
         </>
       )}
-      <p className="small muted">{t('plane.note')}</p>
+      <Note>{t('plane.note')}</Note>
       <div className="toolbar-row">
         {f && now?.inAir && (
           <a className="button button--primary" href={hrefFor('flight', { id: flightId(f) })}>

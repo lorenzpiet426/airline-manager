@@ -18,6 +18,7 @@ import { usePlayer } from '../game/usePlayer';
 import { AircraftSide } from '../livery/AircraftSide';
 import { ScaleToggle } from '../livery/ScaleToggle';
 import { hrefFor, useRouteParam } from '../navigation';
+import { Note } from '../components/Note';
 
 // The aircraft encyclopedia (Phase 4.4): every type in the database, today's and historical, with its specs, side view
 // and a timeline of when it was built and flown. Historical types can be flown in games starting in their years (Phase 5.3).
@@ -119,7 +120,7 @@ function TypeList() {
       </div>
 
       <Panel title={t('types.count', { count: types.length })} code={`${SPAN[0]}–${SPAN[1]}`}>
-        <p className="small muted">{t('types.legend')}</p>
+        <Note>{t('types.legend')}</Note>
         <ul className="type-list">
           {types.map((x) => (
             <li key={x.id}>
@@ -194,7 +195,7 @@ function TypeDetail({ type }: { type: AircraftType }) {
         )}
         <Panel title={t('types.timeline')} code={`${type.eis}`}>
           <Timeline type={type} now={now} large />
-          <p className="small muted">{t('types.legend')}</p>
+          <Note>{t('types.legend')}</Note>
         </Panel>
         <Panel title={t('types.specs')} code={type.icao}>
           <dl className="facts">
@@ -205,7 +206,7 @@ function TypeDetail({ type }: { type: AircraftType }) {
               </Fragment>
             ))}
           </dl>
-          <p className="small muted">{t('types.priceNote')}</p>
+          <Note>{t('types.priceNote')}</Note>
         </Panel>
         <Panel title={t('upgrade.typeTitle')}>
           <TypeUpgrades game={game} type={type} />
@@ -222,7 +223,7 @@ function TypeDetail({ type }: { type: AircraftType }) {
                   ? t('types.freighterLater')
                   : t('types.historical')}
           </p>
-          <p className="small muted">{t('types.source')}</p>
+          <Note>{t('types.source')}</Note>
         </Panel>
       </div>
     </div>

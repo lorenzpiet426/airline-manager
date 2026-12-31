@@ -8,6 +8,7 @@ import type { EngineWorld } from '../../engine/world';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { ContractsPanel, ResultsPanel, TenderCard, TrustPanel } from '../screens/CharterScreen';
+import { Note } from '../components/Note';
 
 type Filter = 'all' | CharterKind;
 
@@ -19,9 +20,9 @@ export function CargoContractsPanels({ game, world, airline }: { game: GameState
   const channel = cargoChannel(game, airline);
   return (
     <>
-      <Panel title={t('cargo.contracts.title')} code="CTND" className="panel--wide">
+      <Panel title={t('cargo.contracts.title')} className="panel--wide">
         <p className="small">{t('cargo.contracts.intro', { discount: Math.round((1 - CARGO_CONTRACTS.blockRate) * 100) })}</p>
-        <p className="small muted">{t(`cargo.contracts.autoBid.${channel.kind}`, { name: channel.name })}</p>
+        <Note>{t(`cargo.contracts.autoBid.${channel.kind}`, { name: channel.name })}</Note>
         <Segmented
           label={t('charter.filter')}
           value={filter}

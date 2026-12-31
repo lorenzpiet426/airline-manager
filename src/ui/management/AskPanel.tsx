@@ -16,6 +16,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useGameWorld } from '../game/useEngineWorld';
 import { AirportSearch } from '../map/AirportSearch';
+import { Note } from '../components/Note';
 
 type Kind = 'aircraft' | 'route';
 type How = 'lease' | 'buy' | 'order';
@@ -69,8 +70,8 @@ export function AskPanel({ game, airline }: { game: GameState; airline: Airline 
   };
   const ready = kind === 'aircraft' ? !!pick : !!dest;
   return (
-    <Panel title={t('ask.title')} code="ASK">
-      <p className="muted small">{t('ask.intro')}</p>
+    <Panel title={t('ask.title')}>
+      <Note>{t('ask.intro')}</Note>
       <Segmented label={t('ask.kind')} value={kind} options={(['aircraft', 'route'] as const).map((v) => ({ value: v, label: t(`ask.kindName.${v}`) }))} onChange={(v) => { setKind(v); setAsked(false); }} />
       {kind === 'aircraft' ? (
         <div className="ask-form">

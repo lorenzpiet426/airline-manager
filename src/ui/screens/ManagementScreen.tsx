@@ -36,6 +36,7 @@ import { BudgetPanel, DeptGoal, DeptGoalChip } from '../management/Budget';
 import { ForecastBars } from '../charts/Bars';
 import { Sparkline } from '../game/Dashboard';
 import { DEPT_SCREENS, deptFigures, type Figure } from '../management/departments';
+import { Note } from '../components/Note';
 
 const TABS = ['decisions', 'departments', 'meeting', 'goals', 'record'] as const;
 
@@ -93,8 +94,8 @@ function DepartmentGrid({ game, airline }: { game: GameState; airline: Airline }
   // Nobody hired yet: say what a head is for and where to start.
   const first = !Object.values(heads).some(Boolean);
   return (
-    <Panel title={t('dept.gridTitle')} code="DEPT" className="panel--wide" guide="departments">
-      <p className="small muted">{t(first ? 'dept.gridFirst' : 'dept.gridIntro')}</p>
+    <Panel title={t('dept.gridTitle')} className="panel--wide" guide="departments">
+      <Note>{t(first ? 'dept.gridFirst' : 'dept.gridIntro')}</Note>
       <PostsSummary game={game} airline={airline} />
       <ul className="dept-grid">
         {DEPARTMENTS.map((dept) => {
@@ -175,10 +176,10 @@ function DepartmentPage({ game, world, airline, dept }: { game: GameState; world
       <TeamPanel game={game} world={world} airline={airline} dept={dept} fmt={fmt} />
       <DirectionPanel game={game} airline={airline} dept={dept} />
       <DeptGoal game={game} airline={airline} dept={dept} />
-      <Panel title={t('dept.decidesTitle')} code="DOA">
+      <Panel title={t('dept.decidesTitle')}>
         <p className="small">{t(`mgmt.authority.own.${dept}`)}</p>
         {dept !== 'operations' && <p className="small">{t(`mgmt.authority.ceo.${dept}`)}</p>}
-        <p className="small muted">{t('dept.decidesNote')}</p>
+        <Note>{t('dept.decidesNote')}</Note>
         <p className="small">
           {t('dept.screens')}{' '}
           {DEPT_SCREENS[dept].map((l, i) => (
@@ -204,7 +205,7 @@ function LastSaid({ game, world, airline, dept }: { game: GameState; world: Engi
   if (!r || !n) return null;
   const code = (id: string | undefined) => (id ? (world.airportById.get(id)?.iata ?? id) : '');
   return (
-    <Panel title={t('report.lastSaid', { period: t('report.quarter', { quarter: r.quarter, year: r.year }) })} code="Q">
+    <Panel title={t('report.lastSaid', { period: t('report.quarter', { quarter: r.quarter, year: r.year }) })}>
       <NoteText n={n} currency={airline.currency} routeName={(id) => `${code(game.routes[id]?.originId)}–${code(game.routes[id]?.destinationId)}`} />
       <a className="button button--small" href={hrefFor('report', { p: `${r.year}-Q${r.quarter}` })}>
         {t('overview.open')}
@@ -218,8 +219,8 @@ function Figures({ game, airline, dept }: { game: GameState; airline: Airline; d
   const { t } = useTranslation();
   const figures = deptFigures(game, airline, dept);
   return (
-    <Panel title={t('dept.figuresTitle')} code="KPI" className="panel--wide">
-      {figures.length === 0 ? <p className="small muted">{t('dept.noWeeks')}</p> : (
+    <Panel title={t('dept.figuresTitle')} className="panel--wide">
+      {figures.length === 0 ? <Note>{t('dept.noWeeks')}</Note> : (
         <div className="dept-figures">
           {figures.map((f) => (
             <FigureTile key={f.key} airline={airline} f={f} />
@@ -275,7 +276,7 @@ function FleetReport({ game, airline }: { game: GameState; airline: Airline }) {
           : r.bestUsd === null
             ? t('mgmt.fleetReport.nothingFits', { date, needs: r.needs })
             : t('mgmt.fleetReport.notWorth', { date, needs: r.needs, best: signed(r.bestUsd) });
-  return <p className="small muted">{text}</p>;
+  return <Note>{text}</Note>;
 }
 
 function ManagerCard({ m, salary, extra, time }: { m: Manager; salary: string; extra?: ReactNode; time: number }) {
@@ -286,10 +287,10 @@ function ManagerCard({ m, salary, extra, time }: { m: Manager; salary: string; e
         <strong>{m.name}</strong> <span className="mono text--caution" aria-label={t('mgmt.skillLabel', { count: m.skill })}>{stars(m.skill)}</span> <TraitChips m={m} time={time} />
         {m.returning && !m.hiredAt && <span className="chip chip--normal">{t('career.returning')}</span>}
       </p>
-      <p className="small muted">
+      <Note>
         {t('mgmt.experience', { count: m.experience })}
         {m.specialty && ` · ${t(`mgmt.spec.${m.specialty}`)}`} · {t('mgmt.salary', { value: salary })}
-      </p>
+      </Note>
       {extra}
     </div>
   );
@@ -330,11 +331,11 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
               : null;
 
   return (
-    <Panel title={t(`mgmt.dept.${dept}`)} code={dept.slice(0, 4).toUpperCase()}>
+    <Panel title={t(`mgmt.dept.${dept}`)}>
       <p>{t(`dept.short.${dept}`)}</p>
       <details>
         <summary className="small">{t('dept.inDetail')}</summary>
-        <p className="muted small"><RichText text={t(`mgmt.does.${dept}`)} /></p>
+        <Note><RichText text={t(`mgmt.does.${dept}`)} /></Note>
       </details>
       {head ? (
         <ManagerCard
@@ -383,7 +384,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
             options={(['advise', 'approve', 'limits', 'auto'] as const).map((v) => ({ value: v, label: t(`mgmt.level.${v}`) }))}
             onChange={(level) => void run({ type: 'SetDelegation', airlineId: airline.id, payload: { dept, level } })}
           />
-          <p className="small muted">{t(`mgmt.levelNote.${mg.delegation[dept] ?? 'approve'}`)}</p>
+          <Note>{t(`mgmt.levelNote.${mg.delegation[dept] ?? 'approve'}`)}</Note>
           {mg.delegation[dept] === 'limits' && <AuthorityLimits game={game} airline={airline} dept={dept} run={run} />}
         </>
       )}
@@ -392,7 +393,7 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
       </button>
       {showCandidates && (
         <>
-          <p className="small muted">{t('mgmt.candidatesNote', { count: Math.round(candidateOutlook(game, airline) * 10) / 10 })}</p>
+          <Note>{t('mgmt.candidatesNote', { count: Math.round(candidateOutlook(game, airline) * 10) / 10 })}</Note>
           {!candidates.length && <p className="small">{t('mgmt.noCandidates')}</p>}
           {candidates.map((c) => (
             <ManagerCard
@@ -414,13 +415,13 @@ function DepartmentPanel({ game, world, airline, dept }: { game: GameState; worl
             />
           ))}
           {search ? (
-            <p className="small muted">{t('mgmt.headhuntRunning', { date: formatGameDate(language, toDate(search.readyAt), false) })}</p>
+            <Note>{t('mgmt.headhuntRunning', { date: formatGameDate(language, toDate(search.readyAt), false) })}</Note>
           ) : (
             <>
               <button type="button" className="button button--small" onClick={() => void run({ type: 'Headhunt', airlineId: airline.id, payload: { dept } })}>
                 {t('mgmt.headhunt', { fee: fmt(headhuntFeeUsd(game, world, airline)) })}
               </button>
-              <p className="small muted">{t('mgmt.headhuntNote')}</p>
+              <Note>{t('mgmt.headhuntNote')}</Note>
             </>
           )}
         </>
@@ -442,8 +443,8 @@ function TrackRecord({ game, airline, dept }: { game: GameState; airline: Airlin
   const shown = all.filter((d) => d.forecastUsd !== null && d.actualUsd !== null && game.time >= d.revealAt).slice(0, 10);
   const hit = dept ? hitRate(game, airline, dept) : null;
   return (
-    <Panel title={t('mgmt.record')} code="LOG" className="panel--wide">
-      <p className="muted small">{t('mgmt.recordIntro')}</p>
+    <Panel title={t('mgmt.record')} className="panel--wide">
+      <Note>{t('mgmt.recordIntro')}</Note>
       {hit && <p className="small">{t('dept.hitText', { pct: Math.round(hit.share * 100), count: hit.count })}</p>}
       {shown.length > 0 && (
         <ForecastBars
@@ -528,8 +529,8 @@ function MeetingPanel({ airline }: { airline: Airline }) {
   const m = meetings[Math.min(index, meetings.length - 1)];
   if (!m) {
     return (
-      <Panel title={t('committee.title')} code="MEET">
-        <p className="muted small">{t('committee.none')}</p>
+      <Panel title={t('committee.title')}>
+        <Note>{t('committee.none')}</Note>
       </Panel>
     );
   }
@@ -565,7 +566,7 @@ function MeetingPanel({ airline }: { airline: Airline }) {
           ))}
         </ul>
       ) : (
-        <p className="small muted">{t('committee.planNone')}</p>
+        <Note>{t('committee.planNone')}</Note>
       )}
       <p className="small">{t('committee.waiting', { count: m.waiting })}</p>
     </Panel>

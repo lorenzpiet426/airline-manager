@@ -5,6 +5,7 @@ import { resolve, signIn, signOutCloud, syncNow, useCloud } from '../../game/clo
 import { formatGameDate, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 /** Cloud sync on the Saves screen: sign in with Google, status, conflicts to settle. */
 export function CloudPanel() {
@@ -24,17 +25,17 @@ export function CloudPanel() {
 
   if (cloud.status === 'unavailable') {
     return (
-      <Panel title={t('cloud.title')} code="SYNC">
+      <Panel title={t('cloud.title')}>
         <p className="muted">{t('cloud.unavailable')}</p>
       </Panel>
     );
   }
 
   return (
-    <Panel title={t('cloud.title')} code="SYNC">
+    <Panel title={t('cloud.title')}>
       {!cloud.user ? (
         <>
-          <p className="muted small">{t('cloud.intro')}</p>
+          <Note>{t('cloud.intro')}</Note>
           <button type="button" className="button button--primary" disabled={busy || cloud.status === 'starting'} onClick={() => void act(signIn)}>
             {t('cloud.signIn')}
           </button>
@@ -47,8 +48,8 @@ export function CloudPanel() {
               {t(`cloud.status.${cloud.status}`)}
             </span>
           </p>
-          {cloud.lastSync && <p className="muted small">{t('cloud.lastSync', { when: when(cloud.lastSync) })}</p>}
-          <p className="muted small">{t('cloud.auto')}</p>
+          {cloud.lastSync && <Note>{t('cloud.lastSync', { when: when(cloud.lastSync) })}</Note>}
+          <Note>{t('cloud.auto')}</Note>
           <div className="button-row">
             <button type="button" className="button" disabled={busy || cloud.status === 'syncing'} onClick={() => void act(syncNow)}>
               {t('cloud.syncNow')}

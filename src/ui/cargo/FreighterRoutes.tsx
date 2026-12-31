@@ -17,6 +17,7 @@ import { AirportSearch } from '../map/AirportSearch';
 import { hrefFor } from '../navigation';
 import { nextSpec, TimetableEditor } from '../network/TimetableEditor';
 import { SlotShortfallNote } from '../screens/NetworkScreen';
+import { Note } from '../components/Note';
 
 const code = (world: EngineWorld, id: string) => world.airportById.get(id)?.iata ?? id;
 const stopsName = (world: EngineWorld, r: Pick<Route, 'originId' | 'destinationId' | 'freight'>) =>
@@ -47,8 +48,8 @@ export function FreighterPanel({ game, world, airline }: { game: GameState; worl
   }, [game, world, airline, day]);
 
   return (
-    <Panel title={t('cargo.freighters.title')} code="FRT" className="panel--wide">
-      <p className="small muted">{t('cargo.freighters.intro')}</p>
+    <Panel title={t('cargo.freighters.title')} className="panel--wide">
+      <Note>{t('cargo.freighters.intro')}</Note>
       {!freighters.length && (
         <p className="notice">
           {t('cargo.freighters.none')}{' '}
@@ -89,7 +90,7 @@ export function FreighterPanel({ game, world, airline }: { game: GameState; worl
                     {open === route.id && (
                       <tr>
                         <td colSpan={6}>
-                          {outlook?.dirs ? <FreightDetail world={world} route={route} dirs={outlook.dirs} usd={usd} /> : <p className="muted small">{t('cargo.freighters.noFlights')}</p>}
+                          {outlook?.dirs ? <FreightDetail world={world} route={route} dirs={outlook.dirs} usd={usd} /> : <Note>{t('cargo.freighters.noFlights')}</Note>}
                           {outlook && (
                             <p className="small">
                               {t('cargo.freighters.outlook', { revenue: usd(outlook.revenueUsd), costs: usd(outlook.costsUsd), result: usd(outlook.resultUsd) })}
@@ -268,7 +269,7 @@ function FreighterPlanner({ game, world, airline, onDone, usd }: { game: GameSta
             </p>
           ) : (
             <>
-              <p className="small muted">{t('cargo.freighters.stopHint')}</p>
+              <Note>{t('cargo.freighters.stopHint')}</Note>
               {mapWorld && <AirportSearch world={mapWorld} onPick={(a) => setViaId(a.id)} />}
             </>
           )}
@@ -328,7 +329,7 @@ function FreighterPlanner({ game, world, airline, onDone, usd }: { game: GameSta
         <>
           <FreightDetail world={world} route={draft} dirs={outlook.dirs} usd={usd} />
           <p className="small">{t('cargo.freighters.outlook', { revenue: usd(outlook.revenueUsd), costs: usd(outlook.costsUsd), result: usd(outlook.resultUsd) })}</p>
-          <p className="small muted">{t('cargo.freighters.outlookNote')}</p>
+          <Note>{t('cargo.freighters.outlookNote')}</Note>
         </>
       )}
       <div className="button-row">

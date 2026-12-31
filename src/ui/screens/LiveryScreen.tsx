@@ -28,6 +28,7 @@ import { usePlayer } from '../game/usePlayer';
 import { AircraftSide, slotColor } from '../livery/AircraftSide';
 import { SYMBOLS } from '../livery/symbols';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Aircraft the preview can show (the airline's own types come first). */
 const PREVIEW_TYPES = ['AT76', 'CRJ9', 'E295', 'A20N', 'B38M', 'B789', 'A359', 'B748', 'A388'];
@@ -200,7 +201,7 @@ export function LiveryScreen() {
           {notice && <p className={`notice notice--${notice.ok ? 'ok' : 'error'} small`}>{notice.text}</p>}
           {changed ? (
             <>
-              <p className="small muted">{t('livery.saveHint', { count: fleet.length })}</p>
+              <Note>{t('livery.saveHint', { count: fleet.length })}</Note>
               <div className="button-row">
                 <button type="button" className="button" onClick={() => (setDraft(null), setNotice(null))}>
                   {t('livery.discard')}
@@ -213,9 +214,9 @@ export function LiveryScreen() {
           ) : (
             old.length > 0 && (
               <>
-                <p className="small muted">
+                <Note>
                   {t('livery.oldFleet', { count: old.length, price: local(repaintQuote(old[0]!, priceLevelAt(game!.time)).usd), days: repaintQuote(old[0]!).days })}
-                </p>
+                </Note>
                 <div className="button-row">
                   <button type="button" className="button" onClick={() => void repaintAll()}>
                     {t('livery.allWithCheck')}
@@ -339,7 +340,7 @@ export function LiveryScreen() {
               <SlotPicker livery={livery} label={t('livery.logoColor')} value={logo.color} onChange={(color) => update({ logo: { ...logo, color } })} />
             </>
           )}
-          {logo.kind === 'image' && <p className="small muted">{t('livery.imageLoaded')}</p>}
+          {logo.kind === 'image' && <Note>{t('livery.imageLoaded')}</Note>}
           {(logo.kind === 'image' || logo.kind === 'none') && (
             <label className="field">
               <span className="field__label">{t('livery.upload')}</span>
@@ -394,7 +395,7 @@ export function LiveryScreen() {
         </Panel>
 
         <Panel title={t('livery.draw')}>
-          <p className="small muted">{t('livery.drawIntro')}</p>
+          <Note>{t('livery.drawIntro')}</Note>
           <div className="field-row">
             <label className="field">
               <span className="field__label">{t('livery.penColor')}</span>

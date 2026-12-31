@@ -11,6 +11,7 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate } from '../../i18n/format';
 import { fromDate, toDate } from '../../engine/time';
 import { PLAY_WEEKS, STOP_KINDS } from '../../engine/playOn';
+import { Note } from '../components/Note';
 
 export function SettingsScreen() {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export function SettingsScreen() {
     <div className="screen screen--narrow">
       <h1 className="screen__title">{t('settings.title')}</h1>
 
-      <Panel title={t('settings.language')} code="LANG">
+      <Panel title={t('settings.language')}>
         <Segmented<Language>
           label={t('settings.language')}
           value={settings.language}
@@ -44,7 +45,7 @@ export function SettingsScreen() {
         />
       </Panel>
 
-      <Panel title={t('settings.theme')} code="DISP">
+      <Panel title={t('settings.theme')}>
         <Segmented<ThemePreference>
           label={t('settings.theme')}
           value={settings.theme}
@@ -57,30 +58,30 @@ export function SettingsScreen() {
         />
       </Panel>
 
-      <Panel title={t('settings.game')} code="GAME">
+      <Panel title={t('settings.game')}>
         {airline ? (
           <>
             <p>
               {t('settings.currentGame', { name: airline.name })}
             </p>
-            <p className="muted small">{t('settings.autosaveNote')}</p>
+            <Note>{t('settings.autosaveNote')}</Note>
             <a href={hrefFor('saves')} className="button">
               {t('settings.toSaves')}
             </a>
             <span className="field__label">{t('guide.settingLabel')}</span>
-            <p className="muted small">{t('guide.settingHint')}</p>
+            <Note>{t('guide.settingHint')}</Note>
             <button type="button" className="button" onClick={() => setGuideOn(guideKey(game!.seed, airline.id), !guideOn)}>
               {t(guideOn ? 'guide.turnOff' : 'guide.turnOn')}
             </button>
             <span className="field__label">{t('week.settingLabel')}</span>
-            <p className="muted small">{t('week.settingHint')}</p>
+            <Note>{t('week.settingHint')}</Note>
             <button type="button" className="button" onClick={() => updateSettings({ weekReview: !settings.weekReview })}>
               {t(settings.weekReview ? 'week.turnOff' : 'week.turnOn')}
             </button>
             {game!.options.timeMode === 'weekly' && (
               <>
                 <span className="field__label">{t('watch.settingLabel')}</span>
-                <p className="muted small">{t('watch.settingHint')}</p>
+                <Note>{t('watch.settingHint')}</Note>
                 <Segmented<'off' | 'normal' | 'fast'>
                   label={t('watch.settingLabel')}
                   value={settings.watchWeek}
@@ -101,12 +102,12 @@ export function SettingsScreen() {
                   options={(['weekly', 'realtime'] as const).map((v) => ({ value: v, label: t(`ops.mode.${v}`) }))}
                   onChange={(timeMode) => void sendCommand({ type: 'SetTimeMode', airlineId: airline.id, payload: { timeMode } })}
                 />
-                <p className="muted small">{t('settings.timeModeHint')}</p>
+                <Note>{t('settings.timeModeHint')}</Note>
               </>
             )}
             {game!.options.timeMode !== 'realclock' && (
               <>
-                <p className="muted small">{t('settings.realClockHint', { date: formatGameDate(settings.language, toDate(game!.time), false) })}</p>
+                <Note>{t('settings.realClockHint', { date: formatGameDate(settings.language, toDate(game!.time), false) })}</Note>
                 <button type="button" className="button" onClick={() => void switchToRealClock(airline.id)}>
                   {t('settings.realClockSwitch')}
                 </button>
@@ -116,7 +117,7 @@ export function SettingsScreen() {
             <p className="mono">{t(game!.options.realism === 'hardcore' ? 'newGame.realismHardcore' : 'newGame.realismRealistic')}</p>
             {game!.options.realism !== 'hardcore' && (
               <>
-                <p className="muted small">{t('settings.hardcoreHint')}</p>
+                <Note>{t('settings.hardcoreHint')}</Note>
                 <button type="button" className="button" onClick={() => void switchToHardcore(airline.id)}>
                   {t('settings.hardcoreSwitch')}
                 </button>
@@ -130,7 +131,7 @@ export function SettingsScreen() {
 
       <DeviceStatus />
 
-      <Panel title={t('settings.about')} code="INFO">
+      <Panel title={t('settings.about')}>
         <dl className="facts">
           <dt>{t('settings.version')}</dt>
           <dd className="mono">{__APP_VERSION__}</dd>
@@ -149,7 +150,7 @@ function PlayOnSettings() {
   return (
     <>
       <span className="field__label">{t('playOn.settingLabel')}</span>
-      <p className="muted small">{t('playOn.settingHint')}</p>
+      <Note>{t('playOn.settingHint')}</Note>
       <div className="toolbar-row" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
         {STOP_KINDS.map((kind) => (
           <label key={kind} className="check">

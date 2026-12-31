@@ -28,6 +28,7 @@ import { Deals } from './Deals';
 import { cabinText } from './cabinText';
 import { MarketCycleNote } from './MarketCycle';
 import { SaleCheckFact } from './Maintenance';
+import { Note } from '../components/Note';
 
 export type Filter = 'all' | AircraftCategory | 'freighter';
 const FILTERS: Filter[] = ['all', 'turboprop', 'regional', 'narrowbody', 'widebody', 'freighter'];
@@ -171,17 +172,17 @@ export function OrderNew({ game, airline }: { game: GameState; airline: Airline 
         )}
       />
       {blocked.length > 0 && (
-        <p className="muted small">
+        <Note>
           {t('fleet.notOrderable')}{' '}
           {blocked.map((type) => `${type.name} (${t(`fleet.block.${orderBlockIn(game, type)}`)})`).join(' · ')}
-        </p>
+        </Note>
       )}
       {studied.length > 0 && (
-        <p className="muted small">
+        <Note>
           {t('fleet.inStudy')} {studied.map((type) => (type.name.startsWith(type.manufacturer) ? type.name : `${type.manufacturer} ${type.name}`)).join(' · ')}
-        </p>
+        </Note>
       )}
-      <p className="muted small">{t('fleet.orderNote')}</p>
+      <Note>{t('fleet.orderNote')}</Note>
     </>
   );
 }
@@ -200,7 +201,7 @@ function PurchaseOptions({ game, airline }: { game: GameState; airline: Airline 
       <p>
         <strong>{t('fleet.options.title', { count: list.length })}</strong>
       </p>
-      <p className="small muted">{t('fleet.options.intro')}</p>
+      <Note>{t('fleet.options.intro')}</Note>
       <ul className="plain-list">
         {list.map((o) => (
           <li key={o.id} className="toolbar-row">
@@ -332,19 +333,19 @@ function OrderCard({ type, game, airline }: { type: AircraftType; game: GameStat
         )}
       </div>
       {type.payloadT === undefined && (
-        <p className="muted small">
+        <Note>
           {t(own.length ? 'fleet.cabinHintStandard' : product ? 'fleet.cabinHintHead' : 'fleet.cabinHintNoHead', { name: product?.name, model: t(`business.model.${setupOf(airline).model}`), style: t(`cabin.style.${suggested}`) })}{' '}
           <a href={hrefFor('product', { tab: 'cabins' })}>{t('fleet.cabinDesign')}</a>
-        </p>
+        </Note>
       )}
-      {engines.length > 1 && <p className="muted small">{t('grounding.engineHint')}</p>}
-      <p className="muted small">
+      {engines.length > 1 && <Note>{t('grounding.engineHint')}</Note>}
+      <Note>
         {t('fleet.paymentPlan', {
           now: local(price * deposit * count),
           before: local(price * (1 - deposit - atDelivery) * count),
           delivery: local(price * atDelivery * count),
         })}
-      </p>
+      </Note>
       {result && <p className={`notice notice--${result.ok ? 'ok' : 'error'} small`}>{result.text}</p>}
       {asking ? (
         <div className="confirm">

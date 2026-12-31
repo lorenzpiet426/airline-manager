@@ -20,6 +20,7 @@ import { useGameWorld } from '../game/useEngineWorld';
 import type { RealAirline, RealAirlines } from '../../engine/realAirlines';
 import { countryName, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { Note } from '../components/Note';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -291,7 +292,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
           ) : (
             <p className="muted">{t('airlines.noFleet')}</p>
           )}
-          {a.era && <p className="muted small">{t(`airlines.eraFleet.${a.era.fleet}`, { year })}</p>}
+          {a.era && <Note>{t(`airlines.eraFleet.${a.era.fleet}`, { year })}</Note>}
           {a.registered.length > 0 && (
             <>
               <button type="button" className="button" onClick={() => setShowRegs((v) => !v)}>
@@ -308,7 +309,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
       </div>
 
       <Panel title={t('airlines.network')} code={t('airlines.routesShort', { count: routes.length })}>
-        <p className="muted small">{a.era ? t('airlines.eraNetworkNote', { year }) : t('airlines.networkNote', { season: real.season })}</p>
+        <Note>{a.era ? t('airlines.eraNetworkNote', { year }) : t('airlines.networkNote', { season: real.season })}</Note>
         {closedCount > 0 && <p className="small text--caution">{t('airlines.closedRoutes', { count: closedCount })}</p>}
         <table className="table">
           <thead>
@@ -334,7 +335,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
             ))}
           </tbody>
         </table>
-        {fromBase.length > 150 && <p className="muted small">{t('airlines.moreRoutes', { count: fromBase.length - 150 })}</p>}
+        {fromBase.length > 150 && <Note>{t('airlines.moreRoutes', { count: fromBase.length - 150 })}</Note>}
       </Panel>
     </>
   );
@@ -382,7 +383,7 @@ function LiveFleet({ rows, start }: { rows: FleetRow[]; start: RealAirline }) {
           ))}
         </tbody>
       </table>
-      <p className="muted small">{t('airlines.live.note')}</p>
+      <Note>{t('airlines.live.note')}</Note>
     </>
   );
 }

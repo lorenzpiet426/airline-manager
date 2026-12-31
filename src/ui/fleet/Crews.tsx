@@ -30,6 +30,7 @@ import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { UnionsPanel } from './Unions';
 import { DutyPanel, SeasonalCrewPanel } from './Duty';
+import { Note } from '../components/Note';
 
 /** Readable names of the licence families (aircraft names, not translated). */
 const FAMILY_NAMES: Record<string, string> = {
@@ -64,7 +65,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
   const shortages = crewShortages(game, world, airline.id);
   const totals = crewTotals(airline);
   const costLevel = eraLevels(fractionalYearOf(toDate(game.time))).costs;
-  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
+  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx));
   const yearly = crewPayPerDayUsd(game, world, airline) * 365 * costLevel;
   const auto = airline.crew?.auto ?? true;
   const run = async (command: Parameters<typeof sendCommand>[0]) => {
@@ -75,8 +76,8 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
 
   return (
     <>
-      <Panel title={t('crew.title')} code="CREW" guide="crews">
-        <p className="muted small">{t('crew.intro')}</p>
+      <Panel title={t('areas.numbers')} guide="crews">
+        <Note>{t('crew.intro')}</Note>
         <dl className="facts facts--compact">
           <dt>{t('crew.pilots')}</dt>
           <dd className="mono">{formatNumber(language, totals.pilots)}</dd>
@@ -91,7 +92,7 @@ export function CrewTab({ game, airline }: { game: GameState; airline: Airline }
           <input type="checkbox" checked={auto} onChange={(e) => void run({ type: 'SetCrewAuto', airlineId: airline.id, payload: { auto: e.target.checked } })} />
           <span>{t('crew.auto')}</span>
         </label>
-        <p className="muted small">{auto ? t('crew.autoOn') : t('crew.autoOff')}</p>
+        <Note>{auto ? t('crew.autoOn') : t('crew.autoOff')}</Note>
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
       {stationsOf(airline).map((station) => (
@@ -191,9 +192,9 @@ function StationPanel({
           : t('crew.quoteRelease', { months: SEVERANCE_MONTHS });
 
   return (
-    <Panel title={t('crew.station', { code, kind: station === airline.hubId ? t('bases.hub') : t('bases.base') })} code="STN">
+    <Panel title={t('crew.station', { code, kind: station === airline.hubId ? t('bases.hub') : t('bases.base') })}>
       {families.length === 0 && !need?.cabin && !s.cabin ? (
-        <p className="muted small">{t('crew.noNeed')}</p>
+        <Note>{t('crew.noNeed')}</Note>
       ) : (
         <div className="table-scroll">
           <table className="table">
@@ -227,7 +228,7 @@ function StationPanel({
               </tr>
             </tbody>
           </table>
-          <p className="muted small">{t('crew.tableNote')}</p>
+          <Note>{t('crew.tableNote')}</Note>
           {(contractPilots > 0 || (contract?.cabin ?? 0) > 0) && (
             <p className="small text--info">{t('crew.contract', { pilots: contractPilots, cabin: contract?.cabin ?? 0, premium: Math.round(AGENCY_PREMIUM * 100) })}</p>
           )}
@@ -305,7 +306,7 @@ function StationPanel({
           <input className="input mono" type="number" min={1} max={500} value={count} onChange={(e) => setCount(Math.max(1, Math.round(Number(e.target.value) || 1)))} />
         </label>
       </div>
-      <p className="small muted">{quote}</p>
+      <Note>{quote}</Note>
       <button type="button" className="button button--primary" disabled={action === 'rating' && !fromFamily} onClick={() => void submit()}>
         {t(`crew.do.${action}`)}
       </button>

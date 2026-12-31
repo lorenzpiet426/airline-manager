@@ -18,6 +18,7 @@ import { hrefFor, useRouteParam } from '../navigation';
 import { BasisTag } from '../network/SeatMarketBar';
 import { RichText } from '../help/Term';
 import { FlowPicture } from './FlowPicture';
+import { Note } from '../components/Note';
 
 /** Rivals with a band of their own; the smaller ones are added up. */
 const NAMED = 7;
@@ -187,7 +188,7 @@ function Choices({ flow, game, world, airline, a, b }: { flow: MarketFlow; game:
           </li>
         ))}
       </ul>
-      <p className="small muted">{t('flows.market.note')}</p>
+      <Note>{t('flows.market.note')}</Note>
       <div className="toolbar-row">
         {flow.route ? (
           <a className="button" href={hrefFor('route', { id: flow.route.id })}>
@@ -219,8 +220,8 @@ function Ideas({ flow, game, airline }: { flow: MarketFlow; game: GameState; air
     known: hrefFor('ops', { tab: 'world' }),
   };
   return (
-    <Panel title={t('flows.ideas.title')} code="WIN">
-      <p className="small muted">{t('flows.ideas.intro')}</p>
+    <Panel title={t('flows.ideas.title')}>
+      <Note>{t('flows.ideas.intro')}</Note>
       <ul className="flow-list">
         {ideas.map((i) => (
           <li key={i.kind} className="flow-list__row">
@@ -234,7 +235,7 @@ function Ideas({ flow, game, airline }: { flow: MarketFlow; game: GameState; air
           </li>
         ))}
       </ul>
-      <p className="small muted">{t('flows.ideas.note')}</p>
+      <Note>{t('flows.ideas.note')}</Note>
     </Panel>
   );
 }
@@ -245,8 +246,8 @@ function Hours({ flow, language }: { flow: MarketFlow; language: 'en' | 'de' }) 
   const max = Math.max(1, ...wish);
   const total = wish.reduce((s, x) => s + x, 0);
   return (
-    <Panel title={t('flows.hours.title')} code="TIME">
-      <p className="small muted">{t(flow.route ? 'flows.hours.intro' : 'flows.hours.introNone')}</p>
+    <Panel title={t('flows.hours.title')}>
+      <Note>{t(flow.route ? 'flows.hours.intro' : 'flows.hours.introNone')}</Note>
       <div className="flow-hours" role="img" aria-label={t('flows.hours.label')}>
         {wish.map((w, h) => (
           <span key={h} className="flow-hours__col" title={t('flows.hours.tip', { hour: `${String(h).padStart(2, '0')}:00`, all: formatNumber(language, Math.round((w / total) * 100)), mine: formatNumber(language, Math.round(w > 0 ? (mine[h]! / w) * 100 : 0)) })}>

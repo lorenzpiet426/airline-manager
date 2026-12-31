@@ -21,6 +21,7 @@ import { Look } from '../product/Look';
 import { Lounges } from '../product/Lounges';
 import { ProductList } from '../product/ProductList';
 import { Programmes } from '../product/Programmes';
+import { Note } from '../components/Note';
 
 type Tab = 'products' | 'crew' | 'catering' | 'cabins' | 'look' | 'wifi' | 'lounges' | 'brand';
 const TABS: readonly Tab[] = ['products', 'crew', 'catering', 'cabins', 'look', 'wifi', 'lounges', 'brand'];
@@ -53,7 +54,7 @@ export function ProductScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{t('nav.product')}</h1>
-      <Segmented<Tab> label={t('nav.product')} value={tab} options={TABS.map((v) => ({ value: v, label: t(`product.tab.${v}`) }))} onChange={(v) => (window.location.hash = hrefFor('product', { tab: v }).replace(/^#/, ''))} />
+      <Segmented<Tab> look="tabs" label={t('nav.product')} value={tab} options={TABS.map((v) => ({ value: v, label: t(`product.tab.${v}`) }))} onChange={(v) => (window.location.hash = hrefFor('product', { tab: v }).replace(/^#/, ''))} />
       {tab === 'products' ? (
         <ProductList game={game} airline={airline} />
       ) : tab === 'crew' ? (
@@ -91,11 +92,11 @@ function Brand({ game, airline }: { game: GameState; airline: Airline }) {
   return (
     <>
       {rep && (
-        <Panel title={t('product.brandTitle')} code="REP" className="panel--wide">
+        <Panel title={t('product.brandTitle')} className="panel--wide">
           <ReputationPanel rep={rep} />
           {parts.some((d) => d.points !== 0) && (
             <>
-              <p className="small muted">{t('charts.brandParts')}</p>
+              <Note>{t('charts.brandParts')}</Note>
               <DivergingBars
                 label={t('charts.brandParts')}
                 rows={parts.map((d) => ({ key: d.part, label: t(`mgmt.brandPart.${d.part}`), value: d.points, text: `${d.points > 0 ? '+' : d.points < 0 ? '−' : ''}${formatNumber(language, Math.abs(d.points), 1)}` }))}
@@ -104,7 +105,7 @@ function Brand({ game, airline }: { game: GameState; airline: Airline }) {
           )}
         </Panel>
       )}
-      <Panel title={t('product.moneyTitle')} code="PROD">
+      <Panel title={t('product.moneyTitle')}>
         <dl className="facts facts--compact">
           <dt>{t('product.extrasWeek')}</dt>
           <dd className="mono">{last ? money(last.lines.ancillary ?? 0) : '—'}</dd>

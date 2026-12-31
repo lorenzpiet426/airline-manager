@@ -26,6 +26,7 @@ import { MarketCycleNote } from "../fleet/MarketCycle";
 import { CrewTab } from "../fleet/Crews";
 import { FleetList } from "../fleet/FleetList";
 import { ShortList, ShortRow } from "../components/ShortList";
+import { Note } from '../components/Note';
 
 /** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
 export type FleetPage = "fleet" | "acquire" | "maintenance" | "crews";
@@ -92,7 +93,7 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
         <FleetList game={game} airline={airline} />
       ) : page === "acquire" ? (
         <>
-          <Segmented<AcquireTab>
+          <Segmented<AcquireTab> look="tabs"
             label={title}
             value={acquireTab}
             options={[
@@ -121,9 +122,9 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
         </>
       ) : page === "maintenance" ? (
         <>
-          <p className="small muted">
+          <Note>
             {t("product.cabinsMoved")} <a href={hrefFor("product", { tab: "cabins" })}>{t("nav.product")} →</a>
-          </p>
+          </Note>
           <MaintenanceTab game={game} airline={airline} />
         </>
       ) : (
@@ -318,7 +319,7 @@ function OfferCard({
       )}
       {confirming ? (
         <div className="confirm">
-          {summerEnd !== null && <p className="small muted">{t("winter.summerLeaseHint", { pct: Math.round((SUMMER_LEASE_RENT - 1) * 100) })}</p>}
+          {summerEnd !== null && <Note>{t("winter.summerLeaseHint", { pct: Math.round((SUMMER_LEASE_RENT - 1) * 100) })}</Note>}
           <p className="small">
             {t("fleet.confirmText", {
               deposit: formatMoney(language, depositLocal, false),

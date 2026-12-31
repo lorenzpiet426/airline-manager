@@ -38,6 +38,7 @@ import { PlannedDates } from '../network/SpecialDays';
 import { RouteTrend } from '../network/RouteTrend';
 import { seasonText } from '../network/SeasonPicker';
 import { FlightTable } from './FlightScreen';
+import { Note } from '../components/Note';
 
 const LAST_FLIGHTS = 10;
 
@@ -156,7 +157,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
             <RouteService game={game} airline={airline} route={route} />
           </Panel>
         )}
-        <Panel title={t('detail.lastWeek')} code="KPI" className="panel--wide">
+        <Panel title={t('detail.lastWeek')} className="panel--wide">
           {signals.length > 0 && (
             <ul className="plain-list">
               {signals.map((s) => (
@@ -237,11 +238,11 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
               <PlannedDates game={game} airline={airline} code={code} routeId={route.id} />
             </>
           )}
-          <p className="small muted">{t('detail.timetableNote')}</p>
+          <Note>{t('detail.timetableNote')}</Note>
         </Panel>
 
         {st && st.pax > 0 && (
-          <Panel title={t('flight.passengers')} code="PAX">
+          <Panel title={t('flight.passengers')}>
             {st.mix && (
               <>
                 <span className="field__label">
@@ -276,7 +277,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
         )}
 
         {plain && (
-          <Panel title={t('detail.ahead')} code="RM">
+          <Panel title={t('detail.ahead')}>
             {ahead.length ? (
               <>
                 <ul className="plain-list">
@@ -288,21 +289,21 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
                     </li>
                   ))}
                 </ul>
-                <p className="small muted">{t('detail.aheadNote')}</p>
+                <Note>{t('detail.aheadNote')}</Note>
               </>
             ) : (
-              <p className="muted small">{t('detail.aheadNone')}</p>
+              <Note>{t('detail.aheadNone')}</Note>
             )}
           </Panel>
         )}
 
-        <Panel title={t('detail.money')} code="P&L">
+        <Panel title={t('detail.money')}>
           <FlightMoney sum={sum} currency={airline.currency} label={t('detail.money')} />
-          <p className="small muted">{t('flight.resultNote')}</p>
+          <Note>{t('flight.resultNote')}</Note>
         </Panel>
 
         {seats && (
-          <Panel title={t('seatMarket.panel')} code="MKT">
+          <Panel title={t('seatMarket.panel')}>
             <SeatMarketBar m={seats} world={world} />
             <a className="button" href={hrefFor('flows', { from: route.originId, to: route.destinationId })}>
               {t('flows.open')}
@@ -314,9 +315,9 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
         )}
 
         {plain && (
-          <Panel title={t('network.competition')} code="VS">
+          <Panel title={t('network.competition')}>
             {rivals.length === 0 ? (
-              <p className="small muted">{t('network.noCompetition')}</p>
+              <Note>{t('network.noCompetition')}</Note>
             ) : (
               <>
                 <RivalSales game={game} world={world} route={route} />
@@ -335,7 +336,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
           </Panel>
         )}
 
-        <Panel title={t('flight.lastFlights')} code="LOG" className="panel--wide">
+        <Panel title={t('flight.lastFlights')} className="panel--wide">
           <FlightTable game={game} world={world} airline={airline} flights={flights.slice(-LAST_FLIGHTS).reverse()} showDate />
           {flights.length > LAST_FLIGHTS && (
             <a className="button button--small" href={hrefFor('flights', { route: route.id })}>
@@ -344,7 +345,7 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
           )}
         </Panel>
 
-        <Panel title={t('detail.story')} code="LOG" className="panel--wide">
+        <Panel title={t('detail.story')} className="panel--wide">
           <p className="small">{t('detail.opened', { date: date(route.openedAt) })}</p>
           <DecisionList game={game} airline={airline} id={route.id} />
           {messages.length > 0 && (

@@ -10,6 +10,7 @@ import { formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 type Kind = HedgeContract['kind'];
 
@@ -45,7 +46,7 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
   };
   return (
     <div className="grid">
-      <Panel title={t('hedge.marketTitle')} code="MKT">
+      <Panel title={t('hedge.marketTitle')}>
         <dl className="facts facts--compact">
           <dt>{t('hedge.fuelSpot')}</dt>
           <dd className="mono">${usd2(mk.fuel)}</dd>
@@ -64,10 +65,10 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
           <dt>{t('hedge.exposure')}</dt>
           <dd className="mono small">{t(usdBooks ? 'hedge.exposureFuel' : 'hedge.exposureBoth', { gallons: n(e.gallons), usd: n(e.usd) })}</dd>
         </dl>
-        <p className="small muted">{t('hedge.marketNote')}</p>
+        <Note>{t('hedge.marketNote')}</Note>
       </Panel>
 
-      <Panel title={t('hedge.statusTitle')} code="HEDGE">
+      <Panel title={t('hedge.statusTitle')}>
         <div className="table-scroll">
           <table className="table">
             <thead>
@@ -121,7 +122,7 @@ function HedgingView({ game, world, airline }: { game: GameState; world: EngineW
             </ul>
           </>
         )}
-        <p className="small muted">{t('hedge.statusNote')}</p>
+        <Note>{t('hedge.statusNote')}</Note>
       </Panel>
 
       <PolicyForm airline={airline} usdBooks={usdBooks} />
@@ -161,8 +162,8 @@ function PolicyForm({ airline, usdBooks }: { airline: Airline; usdBooks: boolean
     </div>
   );
   return (
-    <Panel title={t('hedge.policyTitle')} code="POLICY">
-      <p className="small muted">{t('hedge.policyIntro')}</p>
+    <Panel title={t('hedge.policyTitle')}>
+      <Note>{t('hedge.policyIntro')}</Note>
       {row(fuel, setFuel, t('hedge.fuel'))}
       {!usdBooks && row(fx, setFx, t('hedge.dollars'))}
       <div className="field-row">
@@ -210,7 +211,7 @@ function DealForm({ game, world, airline, usdBooks }: { game: GameState; world: 
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('hedge.dealTitle')} code="DEAL">
+    <Panel title={t('hedge.dealTitle')}>
       <div className="field-row">
         <label className="field">
           <span className="field__label">{t('hedge.kind')}</span>
@@ -231,7 +232,7 @@ function DealForm({ game, world, airline, usdBooks }: { game: GameState; world: 
           <input className="input mono" type="number" min={1000} step={10000} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
         </label>
       </div>
-      <p className="small muted">{quote}</p>
+      <Note>{quote}</Note>
       <button type="button" className="button button--primary" onClick={() => void deal()}>
         {t('hedge.deal')}
       </button>

@@ -18,6 +18,7 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
+import { Note } from '../components/Note';
 
 export interface Props {
   game: GameState;
@@ -53,13 +54,13 @@ export function GateContract({ game, world, airline, airportId }: Props) {
   const rent = dealRentUsd(years, game.time);
   const turns = departuresPerDay(game, world, airline.id, airportId).contact / Math.max(1, rented);
   return (
-    <Panel title={t('gates.dealTitle')} code="GATE">
+    <Panel title={t('gates.dealTitle')}>
       {deal && (
         <>
           <p>
             <strong>{t('gates.dealNow', { count: deal.contact, date: date(deal.until) })}</strong>
           </p>
-          <p className="small muted">{t('gates.dealRent', { rent: book(deal.rentUsd), now: book(now) })}</p>
+          <Note>{t('gates.dealRent', { rent: book(deal.rentUsd), now: book(now) })}</Note>
           {leaving ? (
             <div className="button-row">
               <button type="button" className="button button--small button--danger" onClick={() => { run({ type: 'EndGateDeal', airlineId: airline.id, payload: { airportId } }); setLeaving(false); }}>
@@ -76,7 +77,7 @@ export function GateContract({ game, world, airline, airportId }: Props) {
           )}
         </>
       )}
-      <p className="small muted">{t('gates.dealIntro', { turns: formatNumber(language, GATE_DEAL.minTurns, 1) })}</p>
+      <Note>{t('gates.dealIntro', { turns: formatNumber(language, GATE_DEAL.minTurns, 1) })}</Note>
       {most < 1 ? (
         <p className="small">{t('gates.dealTooFew', { turns: formatNumber(language, turns, 1) })}</p>
       ) : (
@@ -114,7 +115,7 @@ function PierCard({ game, airline, pier, tools }: { game: GameState; airline: Ai
       </strong>
       {open ? (
         <>
-          <p className="small muted">{t('gates.pierOpen', { date: date(pier.opensAt), value: own(pierValue(pier, game.time)) })}</p>
+          <Note>{t('gates.pierOpen', { date: date(pier.opensAt), value: own(pierValue(pier, game.time)) })}</Note>
           <Worth airlineId={airline.id} id={pier.id} week={game.finance[airline.id]?.history.length ?? 0} book={book} />
         </>
       ) : (
@@ -122,10 +123,10 @@ function PierCard({ game, airline, pier, tools }: { game: GameState; airline: Ai
           <div className="pier__bar" role="img" aria-label={t('gates.progress', { percent: Math.round(share * 100) })}>
             <span style={{ width: `${share * 100}%` }} />
           </div>
-          <p className="small muted">
+          <Note>
             {t(game.time < pier.startedAt + (f.opensAt - pier.startedAt) * 0.45 ? 'gates.planning' : 'gates.building', { date: date(f.opensAt), paid: book(pier.paidUsd), total: book(f.usd) })}
             {pier.known && pier.opensAt > pier.plannedAt ? ` ${t('gates.late', { date: date(pier.plannedAt) })}` : ''}
-          </p>
+          </Note>
         </>
       )}
       {sure ? (
@@ -184,18 +185,18 @@ export function OwnPier({ game, world, airline, airportId }: Props) {
       ]
     : [];
   return (
-    <Panel title={t('gates.pierTitle')} code="PIER">
+    <Panel title={t('gates.pierTitle')}>
       {mine.map((p) => (
         <PierCard key={p.id} game={game} airline={airline} pier={p} tools={tools} />
       ))}
-      <p className="small muted">{t('gates.pierIntro')}</p>
+      <Note>{t('gates.pierIntro')}</Note>
       {!building && (problem === 'pierTraffic' || problem === 'pierTooBig') && <p className="small">{t(`errors.${problem}`)}</p>}
       {!building && most >= PIER_RULES.minGates && (
         <>
           <Segmented label={t('gates.styleLabel')} value={style} options={PIER_STYLES.map((s) => ({ value: s, label: t(`gates.style.${s}`) }))} onChange={setStyle} />
-          <p className="small muted">{t(`gates.styleHint.${style}`)}</p>
+          <Note>{t(`gates.styleHint.${style}`)}</Note>
           <Segmented label={t('gates.who')} value={joint ? 'joint' : 'alone'} options={(['alone', 'joint'] as const).map((s) => ({ value: s, label: t(`gates.${s}`) }))} onChange={(s) => setJoint(s === 'joint')} />
-          <p className="small muted">{t(joint ? 'gates.jointHint' : 'gates.aloneHint', { share: Math.round(PIER_RULES.jointShare * 100) })}</p>
+          <Note>{t(joint ? 'gates.jointHint' : 'gates.aloneHint', { share: Math.round(PIER_RULES.jointShare * 100) })}</Note>
           <label className="field">
             <span className="field__label">{t('gates.pierGates', { count: gates })}</span>
             <input type="range" min={min} max={Math.max(min, most)} value={gates} onChange={(e) => setWanted(Number(e.target.value))} />
@@ -227,9 +228,9 @@ export function OwnPier({ game, world, airline, airportId }: Props) {
                   </dd>
                 </dl>
               ) : (
-                <p className="small muted">…</p>
+                <Note>…</Note>
               )}
-              <p className="small muted">{t('gates.weekNote', { points: formatNumber(language, PIER[style].points, 1) })}</p>
+              <Note>{t('gates.weekNote', { points: formatNumber(language, PIER[style].points, 1) })}</Note>
             </>
           )}
           <button type="button" className="button button--primary" disabled={!!problem} onClick={() => run({ type: 'BuildPier', airlineId: airline.id, payload: { airportId, ...plan } })}>

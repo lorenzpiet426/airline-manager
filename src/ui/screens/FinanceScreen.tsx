@@ -21,6 +21,7 @@ import { MINUTES_PER_DAY, simTime, toDate } from '../../engine/time';
 import { formatGameDate, formatMoney, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const COST_LINES: (keyof PnlLines)[] = ['fuel', 'crew', 'maintenance', 'airport', 'handling', 'service', 'navigation', 'climate', 'manufacturer', 'distribution', 'lease', 'depreciation', 'disposals', 'disruption', 'loyalty', 'marketing', 'overhead', 'interest', 'hedging', 'investments'];
 
@@ -138,7 +139,7 @@ export function FinanceScreen() {
             {formatMoney(language, airline.cash, false)}
           </span>
           <CashRunway cash={airline.cash.amount} history={fin.history} />
-          <p className="muted small">{t('finance.cashNote')}</p>
+          <Note>{t('finance.cashNote')}</Note>
         </Panel>
         <CashMovements game={game} airline={airline} />
       </div>
@@ -158,7 +159,7 @@ export function FinanceScreen() {
         }}
       />
 
-      <Panel title={t('finance.history')} code={t(`finance.granularity.${granularity}`)}>
+      <Panel title={t('finance.history')}>
         <ResultChart
           periods={periods.map((p) => ({ key: p.key, label: p.label, short: p.short, partial: p.partial, value: resultOf(p.data) }))}
           selectedKey={selected?.key ?? null}
@@ -167,14 +168,14 @@ export function FinanceScreen() {
           ariaLabel={t('finance.history')}
           soFar={t('finance.soFar')}
         />
-        <p className="muted small">
+        <Note>
           {t('finance.chartHint')} <a href={hrefFor('report')}>{t('report.title')} →</a>
-        </p>
+        </Note>
       </Panel>
 
       {selected && periodDetail({ period: selected, previous, currency: airline.currency, iata: airline.iata, m })}
 
-      <CostTrends periods={periods} currency={airline.currency} granularity={granularity} />
+      <CostTrends periods={periods} currency={airline.currency} />
         </>
       )}
 
@@ -232,14 +233,14 @@ export function FinanceScreen() {
             ))}
           </div>
           {change !== null && previous && (
-            <p className="muted small">
+            <Note>
               {t('finance.vsPrevious', { change: `${change >= 0 ? '+' : '−'}${m(Math.abs(change))}`, period: previous.label })}
-            </p>
+            </Note>
           )}
         </Panel>
 
-        <Panel title={t('charts.whereMoney')} code="FLOW" className="panel--wide">
-          <p className="muted small">{t('charts.whereMoneyIntro')}</p>
+        <Panel title={t('charts.whereMoney')} className="panel--wide">
+          <Note>{t('charts.whereMoneyIntro')}</Note>
           <Waterfall
             label={t('charts.whereMoney')}
             totalLabel={t('finance.result')}
@@ -276,7 +277,7 @@ export function FinanceScreen() {
                 </>
               ) : null}
             </dl>
-            <p className="muted small">{t('finance.pnlNote')}</p>
+            <Note>{t('finance.pnlNote')}</Note>
           </Panel>
 
           <Panel title={t('finance.routes')} code={t('finance.direct')}>
@@ -285,7 +286,7 @@ export function FinanceScreen() {
             ) : (
               <RouteResults key={period.key} rows={Object.entries(period.data.routes)} game={game!} iata={iata} code={(id) => world?.airportById.get(id)?.iata ?? ''} m={m} />
             )}
-            <p className="muted small">{t('finance.directNote')}</p>
+            <Note>{t('finance.directNote')}</Note>
           </Panel>
         </div>
       </>
@@ -363,7 +364,7 @@ function CashMovements({ game, airline }: { game: GameState; airline: Airline })
   const list = game.ledger.filter((l) => l.airlineId === airline.id && MOVEMENTS.has(l.kind) && !(l.kind === 'charter' && l.amount.amount > 0)).slice(-12).reverse();
   const what = (ref?: string) => (ref ? (game.aircraft[ref]?.registration ?? game.airlines[ref]?.name ?? '') : '');
   return (
-    <Panel title={t('finance.movementsTitle')} code="CASH">
+    <Panel title={t('finance.movementsTitle')}>
       {list.length ? (
         <table className="table">
           <tbody>
@@ -379,9 +380,9 @@ function CashMovements({ game, airline }: { game: GameState; airline: Airline })
           </tbody>
         </table>
       ) : (
-        <p className="muted small">{t('finance.noMovements')}</p>
+        <Note>{t('finance.noMovements')}</Note>
       )}
-      <p className="muted small">{t('finance.movementsNote')}</p>
+      <Note>{t('finance.movementsNote')}</Note>
     </Panel>
   );
 }
@@ -402,13 +403,13 @@ function CashRunway({ cash, history }: { cash: number; history: PnlWeek[] }) {
 }
 
 /** Each cost group over the periods shown (the last 13), as small trend lines. */
-function CostTrends({ periods, currency, granularity }: { periods: Period[]; currency: string; granularity: Granularity }) {
+function CostTrends({ periods, currency }: { periods: Period[]; currency: string }) {
   const { t } = useTranslation();
   const last = periods.filter((p) => !p.partial).slice(-13);
   if (last.length < 2) return null;
   return (
-    <Panel title={t('charts.costTrends')} code={t(`finance.granularity.${granularity}`)} className="panel--wide">
-      <p className="muted small">{t('charts.costTrendsIntro')}</p>
+    <Panel title={t('charts.costTrends')} className="panel--wide">
+      <Note>{t('charts.costTrendsIntro')}</Note>
       <div className="cost-trends">
         {GROUP_ORDER.map((g) => (
           <CostTile key={g} label={t(`charts.group.${g}`)} values={last.map((p) => groupCost(p.data.lines, g))} labels={last.map((p) => p.label)} revenue={last.map((p) => p.data.lines.revenue)} currency={currency} />

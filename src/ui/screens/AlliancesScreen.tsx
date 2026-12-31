@@ -27,6 +27,7 @@ import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Alliances and codeshares (Phase 11.1). */
 export function AlliancesScreen() {
@@ -89,8 +90,8 @@ function StatusPanel({ game, world, airline }: { game: GameState; world: EngineW
   const name = m ? (m.alliance === 'own' ? (airline.ownAlliance?.name ?? '') : (allianceById(m.alliance)?.name ?? m.alliance)) : '';
   const date = (time?: number) => (time === undefined ? '' : formatGameDate(language, toDate(time), false));
   return (
-    <Panel title={t('alliance.statusTitle')} code="ALLY" className="panel--wide">
-      <p className="small muted">{t('alliance.intro')}</p>
+    <Panel title={t('alliance.statusTitle')} className="panel--wide">
+      <Note>{t('alliance.intro')}</Note>
       {!m ? (
         <p>{t('alliance.none')}</p>
       ) : (
@@ -142,9 +143,9 @@ function AlliancePanel({ game, world, airline, alliance }: { game: GameState; wo
   };
   const m = membershipOf(game, world, airline);
   return (
-    <Panel title={alliance.name} code={alliance.id.slice(0, 4).toUpperCase()}>
+    <Panel title={alliance.name}>
       {!founded ? (
-        <p className="small muted">{t('alliance.notFounded', { date: formatGameDate(language, new Date(alliance.founded), false) })}</p>
+        <Note>{t('alliance.notFounded', { date: formatGameDate(language, new Date(alliance.founded), false) })}</Note>
       ) : (
         <>
           <p className="small">
@@ -164,7 +165,7 @@ function AlliancePanel({ game, world, airline, alliance }: { game: GameState; wo
               </li>
             ))}
           </ul>
-          <p className="small muted">{t('alliance.fees', { join: usd(joinFeeUsd(game, airline)), annual: usd(annualFeeUsd(game, airline)) })}</p>
+          <Note>{t('alliance.fees', { join: usd(joinFeeUsd(game, airline)), annual: usd(annualFeeUsd(game, airline)) })}</Note>
           {!m && (
             <button type="button" className="button button--primary" onClick={() => void run({ type: 'ApplyAlliance', airlineId: airline.id, payload: { alliance: alliance.id } })}>
               {t('alliance.apply')}
@@ -213,11 +214,11 @@ function OwnAlliancePanel({ game, world, airline }: { game: GameState; world: En
   const candidates = useCandidates(game, world, airline);
   const m = membershipOf(game, world, airline);
   return (
-    <Panel title={t('alliance.ownTitle')} code="OWN" className="panel--wide">
-      <p className="small muted">{t('alliance.ownIntro')}</p>
+    <Panel title={t('alliance.ownTitle')} className="panel--wide">
+      <Note>{t('alliance.ownIntro')}</Note>
       {!own ? (
         m && m.status !== 'rejected' ? (
-          <p className="small muted">{t('alliance.ownNotWhileMember')}</p>
+          <Note>{t('alliance.ownNotWhileMember')}</Note>
         ) : (
           <div className="field-row">
             <label className="field">
@@ -270,8 +271,8 @@ function CodesharePanel({ game, world, airline }: { game: GameState; world: Engi
   const { error, run } = useRun();
   const candidates = useCandidates(game, world, airline);
   return (
-    <Panel title={t('alliance.codeshareTitle')} code="CS" className="panel--wide">
-      <p className="small muted">{t('alliance.codeshareIntro', { setup: usd(CODESHARE_SETUP_USD * priceLevelAt(game.time)), annual: usd(CODESHARE_ANNUAL_USD * priceLevelAt(game.time)) })}</p>
+    <Panel title={t('alliance.codeshareTitle')} className="panel--wide">
+      <Note>{t('alliance.codeshareIntro', { setup: usd(CODESHARE_SETUP_USD * priceLevelAt(game.time)), annual: usd(CODESHARE_ANNUAL_USD * priceLevelAt(game.time)) })}</Note>
       {(airline.codeshares ?? []).length > 0 && (
         <ul className="plain-list small">
           {airline.codeshares!.map((c) => (
@@ -317,7 +318,7 @@ function CandidateTable({
 }) {
   const { t } = useTranslation();
   const { language } = useSettings();
-  if (!candidates.length) return <p className="small muted">{t('alliance.noCandidates')}</p>;
+  if (!candidates.length) return <Note>{t('alliance.noCandidates')}</Note>;
   return (
     <div className="table-scroll">
       <table className="table">

@@ -17,6 +17,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { hrefFor } from '../navigation';
 import { useMoney } from './ProposalCard';
+import { Note } from '../components/Note';
 
 function useFigure(airline: Airline) {
   const { language } = useSettings();
@@ -70,8 +71,8 @@ export function BudgetPanel({ game, world, airline }: { game: GameState; world: 
   const next = list.find((b) => b.year > year);
   const months = game.finance[airline.id]?.months.length ?? 0;
   return (
-    <Panel title={t('budget.title')} code="BDGT" className="panel--wide">
-      <p className="small muted">{t('budget.intro')}</p>
+    <Panel title={t('budget.title')} className="panel--wide">
+      <Note>{t('budget.intro')}</Note>
       {open && <OpenBudget game={game} world={world} airline={airline} budget={open} />}
       {next && <p className="small text--normal">{t('budget.approved', { year: next.year })}</p>}
       {running && <RunningYear game={game} airline={airline} budget={running} />}
@@ -113,19 +114,19 @@ function OpenBudget({ game, world, airline, budget }: { game: GameState; world: 
               <p className="small">
                 {t(`budget.goal.${ruleOf(g).kind}`)}: <span className="mono">{figure(g, g.base)}</span> → <strong className="mono">{figure(g, goalTarget(g))}</strong>
               </p>
-              {g.view && <p className="small muted">{t(`budget.view.${g.view}`)}</p>}
+              {g.view && <Note>{t(`budget.view.${g.view}`)}</Note>}
               <Segmented<Ambition>
                 label={t('budget.ambition')}
                 value={g.ambition}
                 options={AMBITIONS.map((v) => ({ value: v, label: t(`budget.level.${v}`) }))}
                 onChange={(ambition) => void send({ type: 'SetAmbition', airlineId: airline.id, payload: { dept: g.dept, ambition } })}
               />
-              {here && <p className="small muted">{t('budget.bonusNote', { amount: fmt(salary * BUDGET.bonus[g.ambition]) })}</p>}
+              {here && <Note>{t('budget.bonusNote', { amount: fmt(salary * BUDGET.bonus[g.ambition]) })}</Note>}
             </li>
           );
         })}
       </ul>
-      <p className="small muted">{t('budget.ambitionNote')}</p>
+      <Note>{t('budget.ambitionNote')}</Note>
       <button type="button" className="button button--primary" onClick={() => void send({ type: 'ApproveBudget', airlineId: airline.id, payload: {} })}>
         {t('budget.approve', { year: budget.year })}
       </button>
@@ -184,7 +185,7 @@ function RunningYear({ game, airline, budget }: { game: GameState; airline: Airl
   return (
     <section>
       <h3>{t('budget.runningTitle', { year: budget.year })}</h3>
-      {months.length === 0 && <p className="small muted">{t('budget.firstMonth')}</p>}
+      {months.length === 0 && <Note>{t('budget.firstMonth')}</Note>}
       <div className="table-scroll">
         <table className="table">
           <thead>
@@ -218,7 +219,7 @@ function RunningYear({ game, airline, budget }: { game: GameState; airline: Airl
           </tbody>
         </table>
       </div>
-      <p className="small muted">{t('budget.fairNote')}</p>
+      <Note>{t('budget.fairNote')}</Note>
       <PlanBars airline={airline} budget={budget} actual={actual} />
     </section>
   );
@@ -259,7 +260,7 @@ export function DeptGoal({ game, airline, dept }: { game: GameState; airline: Ai
   const past = (airline.mgmt?.budgets ?? []).filter((b) => b.settledAt !== undefined).flatMap((b) => b.goals.filter((g) => g.dept === dept && g.score !== undefined).map((g) => ({ year: b.year, g })));
   if (!head || (!now && !past.length && !openBudget(airline))) return null;
   return (
-    <Panel title={t('budget.deptTitle')} code="GOAL">
+    <Panel title={t('budget.deptTitle')}>
       {openBudget(airline) && (
         <p className="small">
           <a href={hrefFor('management', { tab: 'goals' })}>{t('budget.waiting', { year: openBudget(airline)!.year })}</a>
@@ -276,7 +277,7 @@ export function DeptGoal({ game, airline, dept }: { game: GameState; airline: Ai
               <p className="small">{t('budget.deptSoFar', { actual: figure(now.goal, s.actual), before: figure(now.goal, s.before), count: s.months })}</p>
             </>
           )}
-          <p className="small muted">{t('budget.fairNote')}</p>
+          <Note>{t('budget.fairNote')}</Note>
         </>
       )}
       {past.map(({ year, g }) => (
@@ -295,7 +296,7 @@ export function DeptGoal({ game, airline, dept }: { game: GameState; airline: Ai
           >
             {t('budget.warn')}
           </button>
-          <p className="small muted">{t('budget.warnNote')}</p>
+          <Note>{t('budget.warnNote')}</Note>
         </>
       )}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}

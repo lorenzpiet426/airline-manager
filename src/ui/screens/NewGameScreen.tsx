@@ -25,6 +25,7 @@ import { fromDate, MINUTES_PER_DAY, startOfDay, toDate, yearOf } from '../../eng
 import { fleetLinesIn, partnersAt, takeoverCashEur, takeoverStart } from '../../engine/takeover';
 import { TAKEOVERS } from '../../data/takeovers';
 import { getAircraftType } from '../../data/aircraft';
+import { Note } from '../components/Note';
 
 /** Colour pairs to start from; any colour can be picked afterwards. */
 const LIVERY_PRESETS: [string, string][] = [
@@ -225,7 +226,7 @@ export function NewGameScreen() {
     <header className="newgame__steps">
       <span className="muted small mono">{t('newGame.stepOf', { n: at + 1, of: steps.length })}</span>
       <h1 className="screen__title">{t(`newGame.step.${step}`)}</h1>
-      {step !== 'type' && <p className="muted small">{typeTitle}</p>}
+      {step !== 'type' && <Note>{typeTitle}</Note>}
     </header>
   );
   const nav = (
@@ -361,7 +362,7 @@ export function NewGameScreen() {
               }}
             />
           </label>
-          <p className="muted small">{historical ? t('newGame.historicalHint') : t('newGame.todayHint')}</p>
+          <Note>{historical ? t('newGame.historicalHint') : t('newGame.todayHint')}</Note>
         </Panel>
       )}
 
@@ -398,13 +399,13 @@ export function NewGameScreen() {
                   <dd className="small">{partners.length ? partners.join(', ') : t('newGame.takeoverNoPartners')}</dd>
                 </dl>
               </div>
-              <p className="muted small">
+              <Note>
                 {takeover.rescueOnly
                   ? t('goals.rescueNotes', { year: startYear })
                   : historical
                     ? t('newGame.takeoverNotesPast', { year: startYear })
                     : t('newGame.takeoverNotes')}
-              </p>
+              </Note>
             </>
           ) : (
             <p className="muted">{t('map.loading')}</p>
@@ -454,7 +455,7 @@ export function NewGameScreen() {
                 />
               </label>
             </div>
-            <p className="muted small">{t('newGame.codesHint')}</p>
+            <Note>{t('newGame.codesHint')}</Note>
           </div>
         </div>
         <span className="field__label">{t('newGame.livery')}</span>
@@ -492,7 +493,7 @@ export function NewGameScreen() {
             </button>
           ))}
         </div>
-        <p className="muted small">{t('business.wizardNote')}</p>
+        <Note>{t('business.wizardNote')}</Note>
       </Panel>
       )}
           </>
@@ -535,7 +536,7 @@ export function NewGameScreen() {
           ]}
           onChange={setTimeMode}
         />
-        <p className="muted small">{t(`ops.modeHint.${mode}`)}{mode !== 'realclock' && ` ${t('newGame.modeLater')}`}</p>
+        <Note>{t(`ops.modeHint.${mode}`)}{mode !== 'realclock' && ` ${t('newGame.modeLater')}`}</Note>
         <span className="field__label">{t('newGame.scheduling')}</span>
         {takeover ? (
           <p className="small">{t('newGame.takeoverScheduling')}</p>
@@ -550,7 +551,7 @@ export function NewGameScreen() {
               ]}
               onChange={setScheduling}
             />
-            <p className="muted small">{t(`timetable.modeHint.${scheduling}`)}</p>
+            <Note>{t(`timetable.modeHint.${scheduling}`)}</Note>
           </>
         )}
         <span className="field__label">{t('newGame.realism')}</span>
@@ -563,7 +564,7 @@ export function NewGameScreen() {
           ]}
           onChange={setRealism}
         />
-        <p className="muted small">{t(`newGame.realismHint.${realism}`)}</p>
+        <Note>{t(`newGame.realismHint.${realism}`)}</Note>
         <dl className="facts">
           <dt>{t('newGame.scenario')}</dt>
           <dd>{takeover ? t('newGame.takeoverTitle', { name: real?.name ?? takeover.realId }) : t('newGame.scenarioStartup')}</dd>

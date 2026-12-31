@@ -12,6 +12,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** The frequent-flyer programme (Phase 9.4): start one, see members, tiers, points and costs, change its rules. */
 export function LoyaltyScreen() {
@@ -51,8 +52,8 @@ function Start({ airline }: { airline: Airline }) {
   const [name, setName] = useState(`${airline.name} Miles`.slice(0, 30));
   const [error, setError] = useState<CommandError | null>(null);
   return (
-    <Panel title={t('loyalty.startTitle')} code="FFP">
-      <p className="muted small">{t('loyalty.intro')}</p>
+    <Panel title={t('loyalty.startTitle')}>
+      <Note>{t('loyalty.intro')}</Note>
       <label className="field">
         <span className="field__label">{t('loyalty.name')}</span>
         <input className="input" value={name} maxLength={30} onChange={(e) => setName(e.target.value)} />
@@ -78,7 +79,7 @@ function Overview({ game, airline, p }: { game: GameState; airline: Airline; p: 
   const w = p.weeks.at(-1);
   const pull = loyaltyPull(game, airline);
   return (
-    <Panel title={t(p.kind === 'own' ? 'loyalty.own' : 'loyalty.partner', { name: p.name })} code="FFP">
+    <Panel title={t(p.kind === 'own' ? 'loyalty.own' : 'loyalty.partner', { name: p.name })}>
       <dl className="facts">
         <dt>{t('loyalty.since')}</dt>
         <dd>{formatGameDate(language, toDate(p.startedAt), false)}</dd>
@@ -126,7 +127,7 @@ function Overview({ game, airline, p }: { game: GameState; airline: Airline; p: 
           </>
         )}
       </dl>
-      <p className="small muted">{t(p.kind === 'own' ? 'loyalty.howOwn' : 'loyalty.howPartner')}</p>
+      <Note>{t(p.kind === 'own' ? 'loyalty.howOwn' : 'loyalty.howPartner')}</Note>
     </Panel>
   );
 }
@@ -160,7 +161,7 @@ function Rules({ airline, p }: { airline: Airline; p: Loyalty }) {
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('loyalty.rules')} code="RULES">
+    <Panel title={t('loyalty.rules')}>
       <div className="field-row">
         <label className="field">
           <span className="field__label">{t('loyalty.name')}</span>
@@ -185,7 +186,7 @@ function Rules({ airline, p }: { airline: Airline; p: Loyalty }) {
           <input className="input mono" type="number" min={0} max={60} step={6} value={expiry} onChange={(e) => setExpiry(Math.round(Number(e.target.value)))} />
         </label>
       </div>
-      <p className="small muted">{t('loyalty.rulesNote', { earn: DEFAULT_PROGRAMME.earn })}</p>
+      <Note>{t('loyalty.rulesNote', { earn: DEFAULT_PROGRAMME.earn })}</Note>
       <div className="toolbar-row">
         <button type="button" className="button button--primary" onClick={() => void save()}>
           {t('loyalty.save')}
@@ -209,7 +210,7 @@ function PartnerRules({ airline, p }: { airline: Airline; p: Loyalty }) {
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('loyalty.rules')} code="RULES">
+    <Panel title={t('loyalty.rules')}>
       <p className="small">{t('loyalty.partnerRules', { name: p.name })}</p>
       <button type="button" className="button" onClick={() => void leave()}>
         {t('loyalty.leave', { name: p.name })}

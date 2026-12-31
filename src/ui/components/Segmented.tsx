@@ -4,14 +4,17 @@ export function Segmented<T extends string>({
   value,
   options,
   onChange,
+  look = 'switch',
 }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  /** 'tabs' for the parts of a whole screen (underlined), 'switch' for a choice within one. */
+  look?: 'tabs' | 'switch';
 }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={label}>
+    <div className={look === 'tabs' ? 'segmented segmented--tabs' : 'segmented'} role="radiogroup" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}

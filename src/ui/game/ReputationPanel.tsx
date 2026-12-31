@@ -7,6 +7,7 @@ import { toDate } from '../../engine/time';
 import { formatGameDate, formatNumber } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
 import { Sparkline } from './Dashboard';
+import { Note } from '../components/Note';
 
 const level = (score: number) => (score >= 62 ? 'normal' : score >= 52 ? 'caution' : 'warning');
 const signedPoints = (language: Language, v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${formatNumber(language, Math.abs(v), 1)}`;
@@ -92,7 +93,7 @@ export function ReputationPanel({ rep }: { rep: Reputation }) {
       ) : (
         <p className="muted">{t('reputation.noRatings')}</p>
       )}
-      <p className="muted small">{t('reputation.note')}</p>
+      <Note>{t('reputation.note')}</Note>
     </div>
   );
 }

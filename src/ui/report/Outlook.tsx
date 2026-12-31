@@ -14,6 +14,7 @@ import { DivergingBars } from '../charts/Bars';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 function useFormats(airline: Airline) {
   const { t } = useTranslation();
@@ -56,7 +57,7 @@ export function OutlookPanel({ game, airline }: { game: GameState; airline: Airl
   const done = list.filter((o) => o.settled?.verdict).slice(-3).reverse();
   if (airline.parentId) return null;
   return (
-    <Panel title={t('outlook.title')} code="FCST" className="panel--wide outlook">
+    <Panel title={t('outlook.title')} className="panel--wide outlook">
       {!open && !running && <p className="muted">{t('outlook.none')}</p>}
       {open && (open.change ? <ChangeForm key={`${open.year}c`} airline={airline} o={open} /> : <PublishForm key={open.year} airline={airline} o={open} />)}
       {running && !open?.change && <Running game={game} airline={airline} o={running} />}
@@ -73,9 +74,9 @@ export function OutlookPanel({ game, airline }: { game: GameState; airline: Airl
           </ul>
         </>
       )}
-      <p className="small muted">
+      <Note>
         <RichText text={t('outlook.trust', { trust: f.num(outlookTrust(airline)) })} />
-      </p>
+      </Note>
     </Panel>
   );
 }
@@ -112,7 +113,7 @@ function PublishForm({ airline, o }: { airline: Airline; o: Outlook }) {
           {t(airline.equity?.listed ? 'outlook.publish' : 'outlook.give')}
         </button>
       </div>
-      <p className="small muted">{t('outlook.due', { date: f.date(o.dueAt) })}</p>
+      <Note>{t('outlook.due', { date: f.date(o.dueAt) })}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </section>
   );
@@ -142,7 +143,7 @@ function ChangeForm({ airline, o }: { airline: Airline; o: Outlook }) {
           {t('outlook.keep')}
         </button>
       </div>
-      <p className="small muted">{t('outlook.due', { date: f.date(c.dueAt) })}</p>
+      <Note>{t('outlook.due', { date: f.date(c.dueAt) })}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </section>
   );
@@ -177,7 +178,7 @@ export function RivalsPanel({ airline, rivals, you }: { airline: Airline; rivals
   const f = useFormats(airline);
   const rows = [...rivals.map((r) => ({ ...r, mine: false, growth: r.growth as number | null })), ...(you.margin !== null ? [{ id: 'you', name: airline.name, revenue: you.revenue, margin: you.margin, growth: you.growth, shared: 0, mine: true }] : [])].sort((a, b) => b.margin - a.margin);
   return (
-    <Panel title={t('outlook.rivals')} code="COMP">
+    <Panel title={t('outlook.rivals')}>
       {rivals.length === 0 ? (
         <p className="muted">{t('outlook.rivalsNone')}</p>
       ) : (
@@ -208,7 +209,7 @@ export function RivalsPanel({ airline, rivals, you }: { airline: Airline; rivals
           </div>
         </>
       )}
-      <p className="small muted">{t('outlook.rivalsNote')}</p>
+      <Note>{t('outlook.rivalsNote')}</Note>
     </Panel>
   );
 }

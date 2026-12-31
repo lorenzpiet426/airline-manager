@@ -13,13 +13,14 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { ShortList, ShortRow } from '../components/ShortList';
 import { getAircraftType } from '../../data/aircraft';
+import { Note } from '../components/Note';
 
 /** Cash below zero or bankrupt: on top of every Finance tab. */
 export function CashTrouble({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
   if (!airline.bankruptAt && !airline.cashNegativeSince) return null;
   return (
-    <Panel title={t('debt.troubleTitle')} code="!">
+    <Panel title={t('debt.troubleTitle')}>
           <p className="text--warning">
             {airline.bankruptAt
               ? t('debt.bankrupt')
@@ -40,7 +41,7 @@ export function BalanceAndRating({ game, airline }: { game: GameState; airline: 
   const base = policyRate(airline.currency, toDate(game.time));
   return (
     <div className="grid">
-      <Panel title={t('debt.balanceTitle')} code="BS">
+      <Panel title={t('debt.balanceTitle')}>
         <dl className="facts">
           <dt>{t('debt.cash')}</dt>
           <dd className="mono">{m(Math.max(0, b.cash))}</dd>
@@ -105,7 +106,7 @@ export function BalanceAndRating({ game, airline }: { game: GameState; airline: 
             <strong>{m(b.equity)}</strong>
           </dd>
         </dl>
-        <p className="small muted">{t('debt.balanceNote')}</p>
+        <Note>{t('debt.balanceNote')}</Note>
       </Panel>
 
       <Panel title={t('debt.ratingTitle')} code={view.rating}>
@@ -127,7 +128,7 @@ export function BalanceAndRating({ game, airline }: { game: GameState; airline: 
           <dt>{t('debt.spread')}</dt>
           <dd className="mono">+{pct(SPREAD[view.rating])}</dd>
         </dl>
-        <p className="small muted">{t('debt.ratingNote')}</p>
+        <Note>{t('debt.ratingNote')}</Note>
       </Panel>
     </div>
   );
@@ -156,9 +157,9 @@ export function Loans({ game, airline }: { game: GameState; airline: Airline }) 
 
   return (
     <div className="grid">
-      <Panel title={t('debt.loansTitle')} code="DEBT" className="panel--wide">
+      <Panel title={t('debt.loansTitle')} className="panel--wide">
         {(airline.loans ?? []).length === 0 ? (
-          <p className="muted small">{t('debt.noLoans')}</p>
+          <Note>{t('debt.noLoans')}</Note>
         ) : (
           <div className="table-scroll">
             <table className="table">
@@ -194,12 +195,12 @@ export function Loans({ game, airline }: { game: GameState; airline: Airline }) 
             </table>
           </div>
         )}
-        <p className="small muted">{t('debt.loansNote')}</p>
+        <Note>{t('debt.loansNote')}</Note>
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
 
-      <Panel title={t('debt.borrowTitle')} code="LOAN" className="panel--wide">
-        <p className="small muted">{t('debt.borrowIntro')}</p>
+      <Panel title={t('debt.borrowTitle')} className="panel--wide">
+        <Note>{t('debt.borrowIntro')}</Note>
         {offers
           .filter((o) => o.kind !== 'aircraft')
           .map((o) => (
@@ -208,8 +209,8 @@ export function Loans({ game, airline }: { game: GameState; airline: Airline }) 
       </Panel>
 
       {owned.length > 0 && (
-        <Panel title={t('debt.aircraftTitle')} code="SEC" className="panel--wide">
-          <p className="small muted">{t('tabs.aircraftIntro')}</p>
+        <Panel title={t('debt.aircraftTitle')} className="panel--wide">
+          <Note>{t('tabs.aircraftIntro')}</Note>
           <ShortList
             id="loans"
             items={owned}
@@ -220,7 +221,7 @@ export function Loans({ game, airline }: { game: GameState; airline: Airline }) 
               return (
                 <ShortRow key={a.id} title={a.registration} chips={pledged.has(a.id) ? <span className="chip chip--caution">{t('debt.pledged')}</span> : undefined} cells={[getAircraftType(a.typeId).name]} value={m(value)}>
                   {offer && <OfferForm offer={offer} airline={airline} m={m} pct={pct} onDone={setError} />}
-                  {pledged.has(a.id) && <p className="small muted">{t('tabs.pledgedNote')}</p>}
+                  {pledged.has(a.id) && <Note>{t('tabs.pledgedNote')}</Note>}
                   {!pledged.has(a.id) && (
                     <button
                       type="button"
@@ -274,7 +275,7 @@ function OfferForm({ offer, airline, m, pct, onDone }: { offer: LoanOffer; airli
           </select>
         </label>
       </div>
-      <p className="small muted">{t(offer.kind === 'bond' ? 'debt.bondNote' : 'debt.monthly', { value: m((amount * offer.rate(years)) / 100 / 12) })}</p>
+      <Note>{t(offer.kind === 'bond' ? 'debt.bondNote' : 'debt.monthly', { value: m((amount * offer.rate(years)) / 100 / 12) })}</Note>
       <button type="button" className="button button--primary button--small" onClick={() => void take()}>
         {t(`debt.take.${offer.kind}`)}
       </button>

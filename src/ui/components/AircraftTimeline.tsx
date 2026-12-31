@@ -7,6 +7,7 @@ import { hasDay } from '../../engine/timetable';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
 import { hhmmText, weekdayNames } from '../game/timetableText';
+import { Note } from './Note';
 
 const WEEK = 7 * 1440;
 
@@ -131,7 +132,7 @@ export function AircraftTimeline({
           </div>
         </div>
       ))}
-      <p className="muted small">{t('timeline.note')}</p>
+      <Note>{t('timeline.note')}</Note>
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { useOwnNetwork } from '../map/useOwnNetwork';
 import { WorldMap, type MapOverlay } from '../map/WorldMap';
 import { MessageLog } from './MessageLog';
 import { useEngineWorld, useGameWorld } from './useEngineWorld';
+import { Note } from '../components/Note';
 
 /** Seconds a day takes on the screen. */
 const DAY_SECONDS = { normal: 4, fast: 1.5 };
@@ -238,7 +239,7 @@ function Playback({ watch, game, airline }: { watch: WatchState; game: GameState
               {last.cancelled > 0 && <span className="text--warning"> {t('watch.cancelled', { count: last.cancelled, reason: t(`board.reason.${last.reason ?? 'other'}`) })}</span>}
             </p>
           )}
-          {news.length ? <MessageLog messages={news} world={world} limit={40} /> : <p className="muted small">{t('watch.quiet')}</p>}
+          {news.length ? <MessageLog messages={news} world={world} limit={40} /> : <Note>{t('watch.quiet')}</Note>}
         </section>
       </div>
     </div>

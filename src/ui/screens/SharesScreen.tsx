@@ -11,6 +11,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Shares (Phase 10.3): price, value, shareholders, the player's stake and wealth, and the airline's capital decisions. */
 export function SharesScreen() {
@@ -62,7 +63,7 @@ function PricePanel({ game, airline, e }: { game: GameState; airline: Airline; e
   const span = Math.max(1e-9, max - min);
   const mood = game.stocks?.mood ?? 1;
   return (
-    <Panel title={t(e.listed ? 'shares.priceListed' : 'shares.priceUnlisted')} code="PX">
+    <Panel title={t(e.listed ? 'shares.priceListed' : 'shares.priceUnlisted')}>
       <p>
         <span className="bignum mono">{px(e.price)}</span>{'  '}
         <span className={`mono ${change >= 0 ? 'text--normal' : 'text--warning'}`}>
@@ -85,7 +86,7 @@ function PricePanel({ game, airline, e }: { game: GameState; airline: Airline; e
         <dt>{t('shares.count')}</dt>
         <dd className="mono">{n(e.shares)}</dd>
       </dl>
-      <p className="small muted">{t('shares.priceNote')}</p>
+      <Note>{t('shares.priceNote')}</Note>
     </Panel>
   );
 }
@@ -94,7 +95,7 @@ function HoldersPanel({ airline, e }: { airline: Airline; e: Equity }) {
   const { t } = useTranslation();
   const { n } = useMoney(airline);
   return (
-    <Panel title={t('shares.holders')} code="OWN">
+    <Panel title={t('shares.holders')}>
       <ul className="plain-list">
         {[...e.holders]
           .filter((h) => h.shares > 0)
@@ -105,7 +106,7 @@ function HoldersPanel({ airline, e }: { airline: Airline; e: Equity }) {
             </li>
           ))}
       </ul>
-      <p className="small muted">{t('shares.holdersNote')}</p>
+      <Note>{t('shares.holdersNote')}</Note>
     </Panel>
   );
 }
@@ -122,7 +123,7 @@ function YouPanel({ game, airline, e }: { game: GameState; airline: Airline; e: 
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('shares.you')} code="CEO">
+    <Panel title={t('shares.you')}>
       <dl className="facts facts--compact">
         <dt>{t('shares.yourShares')}</dt>
         <dd className="mono">
@@ -139,7 +140,7 @@ function YouPanel({ game, airline, e }: { game: GameState; airline: Airline; e: 
           <strong>{m(playerWealth(e))}</strong>
         </dd>
       </dl>
-      <p className="small muted">{t('shares.payNote')}</p>
+      <Note>{t('shares.payNote')}</Note>
       {e.listed && (
         <>
           <div className="field-row">
@@ -179,7 +180,7 @@ function CapitalPanel({ game, airline, e }: { game: GameState; airline: Airline;
   };
   const ready = ipoReady(game, airline);
   return (
-    <Panel title={t('shares.capital')} code="CAP" className="panel--wide">
+    <Panel title={t('shares.capital')} className="panel--wide">
       {!e.listed ? (
         <>
           <p className="small">{ready ? t(`shares.ipoNot.${ready}`) : t('shares.ipoReady')}</p>
@@ -189,7 +190,7 @@ function CapitalPanel({ game, airline, e }: { game: GameState; airline: Airline;
                 <span className="field__label">{t('shares.ipoShare')}</span>
                 <input className="input mono" type="number" min={10} max={40} value={ipo} onChange={(ev) => setIpo(Number(ev.target.value))} />
               </label>
-              <p className="small muted">{t('shares.ipoQuote', { amount: m(((e.shares * ipo) / (100 - ipo)) * e.price * 0.9 * 0.96) })}</p>
+              <Note>{t('shares.ipoQuote', { amount: m(((e.shares * ipo) / (100 - ipo)) * e.price * 0.9 * 0.96) })}</Note>
               <button type="button" className="button button--primary" onClick={() => window.confirm(t('shares.ipoConfirm')) && void run({ type: 'GoPublic', airlineId: airline.id, payload: { share: ipo / 100 } })}>
                 {t('shares.ipo')}
               </button>
@@ -229,15 +230,15 @@ function CapitalPanel({ game, airline, e }: { game: GameState; airline: Airline;
         </div>
       </div>
       {e.dividends.length > 0 && (
-        <p className="small muted">
+        <Note>
           {t('shares.lastDividends')}{' '}
           {e.dividends
             .slice(-4)
             .map((d) => `${formatGameDate(language, toDate(d.at), false)}: ${m(d.total)}`)
             .join(' · ')}
-        </p>
+        </Note>
       )}
-      <p className="small muted">{t('shares.capitalNote')}</p>
+      <Note>{t('shares.capitalNote')}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </Panel>
   );

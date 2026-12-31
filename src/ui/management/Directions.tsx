@@ -12,6 +12,7 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 const SHARES: ReadonlySet<WatchKind> = new Set(['routeMargin', 'transfer', 'load', 'onTime', 'disruption']);
 
@@ -69,8 +70,8 @@ export function DirectionPanel({ game, airline, dept }: { game: GameState; airli
   const run = (c: Command) => void sendCommand(c).then((r) => setError(r.ok ? null : r.error));
   const give = (to: Direction | null) => run({ type: 'GiveDirection', airlineId: airline.id, payload: { dept, to } });
   return (
-    <Panel title={t('directions.title')} code="DIR">
-      <p className="small muted">{t('directions.intro')}</p>
+    <Panel title={t('directions.title')}>
+      <Note>{t('directions.intro')}</Note>
       {objection && (
         <div className="notice">
           <p className="small">{t('directions.asked', { name: t(`directions.${dept}.${objection.to}.name`) })}</p>
@@ -87,7 +88,7 @@ export function DirectionPanel({ game, airline, dept }: { game: GameState; airli
               </button>
             ))}
           </div>
-          <p className="small muted">{t('directions.insistNote')}</p>
+          <Note>{t('directions.insistNote')}</Note>
         </div>
       )}
       <ul className="direction-list">
@@ -126,7 +127,7 @@ function Report({ dept, d, watch }: { dept: Department; d: DirectionState; watch
   const { kind } = WATCH[`${dept}|${d.to}`]!;
   const figure = t(`directions.watch.${kind}`);
   if (d.before === undefined) return null;
-  if (!d.report) return <p className="small muted">{t('directions.watching', { figure, before: watch(kind, d.before) })}</p>;
+  if (!d.report) return <Note>{t('directions.watching', { figure, before: watch(kind, d.before) })}</Note>;
   const r = d.report;
   const own = d.status === 'agreed' ? '' : r.verdict === 'helped' ? ` ${t('directions.cameRound')}` : r.verdict === 'hurt' ? ` ${t('directions.toldYou')}` : '';
   return (

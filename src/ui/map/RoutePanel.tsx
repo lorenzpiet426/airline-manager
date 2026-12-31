@@ -16,6 +16,7 @@ import { hrefFor } from '../navigation';
 import { lfClass } from '../network/lfClass';
 import { SeatMarketBar, useSeatMarket } from '../network/SeatMarketBar';
 import { RouteTrend } from '../network/RouteTrend';
+import { Note } from '../components/Note';
 
 export function RoutePanel({ game, world, airline, route, onClose, onAirport }: { game: GameState; world: EngineWorld | null; airline: Airline; route: Route; onClose: () => void; onAirport: (id: string) => void }) {
   const { t } = useTranslation();
@@ -97,7 +98,7 @@ export function RoutePanel({ game, world, airline, route, onClose, onAirport }: 
       {seats && world && <SeatMarketBar m={seats} world={world} compact />}
       <span className="field__label">{t('network.competition')}</span>
       {rivals.length === 0 ? (
-        <p className="small muted">{t('network.noCompetition')}</p>
+        <Note>{t('network.noCompetition')}</Note>
       ) : (
         <ul className="plain-list small">
           {rivals.slice(0, 6).map((c) => (

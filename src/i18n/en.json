@@ -132,7 +132,9 @@
   "common": {
     "close": "Close",
     "cancel": "Cancel",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "more": "Read more",
+    "less": "Show less"
   },
   "map": {
     "loading": "Loading world data…",

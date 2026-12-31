@@ -6,6 +6,7 @@ import { formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { familiesOf } from '../../engine/fleetMix';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 /** One line above the fleet: leased / owned / on order, what the owned aircraft are worth, what is still owed on orders. */
 export function FleetSummary({ game, airline }: { game: GameState; airline: Airline }) {
@@ -32,14 +33,14 @@ export function FleetFamilies({ game, airline }: { game: GameState; airline: Air
   const { language } = useSettings();
   const families = familiesOf(game, airline);
   if (families.length < 2) return null;
-  const local = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
+  const local = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx));
   const extra = families.reduce((n, f) => n + f.usdYear, 0);
   return (
-    <p className="muted small">
+    <Note>
       <RichText text={t('fleetMix.line', { count: families.length, cost: local(extra) })} />{' '}
       <span className="mono">
         {families.map((f) => `${f.family} ×${f.count}${f.main ? '' : ` (${local(f.usdYear)})`}`).join(' · ')}
       </span>
-    </p>
+    </Note>
   );
 }

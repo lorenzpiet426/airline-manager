@@ -10,6 +10,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { routeCode } from './opsSummary';
+import { Note } from '../components/Note';
 
 export function WeekOpsPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
   const { t } = useTranslation();
@@ -24,15 +25,15 @@ export function WeekOpsPanel({ game, world, airline }: { game: GameState; world:
   };
   if (!w) {
     return (
-      <Panel title={t('weekOps.title')} code="7D" className="panel--wide">
-        <p className="muted small">{t('weekOps.none')}</p>
+      <Panel title={t('weekOps.title')} className="panel--wide">
+        <Note>{t('weekOps.none')}</Note>
       </Panel>
     );
   }
   const share = w.flown ? w.onTime / w.flown : 0;
   return (
-    <Panel title={t('weekOps.title')} code="7D" className="panel--wide">
-      <p className="small muted">{t('weekOps.period', { from: day(w.from), to: day(w.until - 1), count: w.days })}</p>
+    <Panel title={t('weekOps.title')} className="panel--wide">
+      <Note>{t('weekOps.period', { from: day(w.from), to: day(w.until - 1), count: w.days })}</Note>
       <div className="key-numbers">
         <div className="key-numbers__cell">
           <span className="key-numbers__label">{t('weekOps.flights')}</span>
@@ -107,7 +108,7 @@ export function WeekOpsPanel({ game, world, airline }: { game: GameState; world:
           </>
         )}
       </dl>
-      <p className="small muted">{t('weekOps.note')}</p>
+      <Note>{t('weekOps.note')}</Note>
     </Panel>
   );
 }
@@ -119,9 +120,9 @@ export function WeekAheadPanel({ game, airline }: { game: GameState; airline: Ai
   const items = weekAhead(game, airline.id, 7);
   const day = (time: number) => toDate(time).toLocaleDateString(localeFor(language), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   return (
-    <Panel title={t('weekOps.aheadTitle')} code="NEXT" className="panel--wide">
+    <Panel title={t('weekOps.aheadTitle')} className="panel--wide">
       {items.length === 0 ? (
-        <p className="muted small">{t('weekOps.aheadNone')}</p>
+        <Note>{t('weekOps.aheadNone')}</Note>
       ) : (
         <ul className="plain-list">
           {items.map((x, i) => (

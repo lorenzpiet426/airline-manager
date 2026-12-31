@@ -60,11 +60,9 @@ export function GameClock({ compact = false }: { compact?: boolean }) {
 
 /** Top bar: simulation date with speed controls (once a game runs) and the real clocks. */
 export function StatusBar({ compact = false }: { compact?: boolean }) {
-  const { t } = useTranslation();
   return (
     <div className="statusbar">
       <div className="statusbar__sim">
-        <span className="tag">{t('status.sim')}</span>
         <GameClock />
         <SimControls />
         <AirlineSwitcher compact={compact} />

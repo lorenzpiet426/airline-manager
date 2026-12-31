@@ -29,6 +29,7 @@ import { hhmmText, weekdayNames } from '../game/timetableText';
 import { hrefFor } from '../navigation';
 import { changePair, collisions, packageOf, pairsWith, spareMinutes, toSpecs, type Draft, type DraftPair, type PairChange } from './timelineDraft';
 import { CrewLine } from './TimetableEditor';
+import { Note } from '../components/Note';
 
 const DAY = 1440;
 const WEEK = 7 * DAY;
@@ -165,8 +166,8 @@ export function TimelineView({ game, world, airline, code, plan }: { game: GameS
   const ticks = zoom === 'day' ? Array.from({ length: 12 }, (_, i) => ({ at: i / 12, text: String((4 + i * 2) % 24).padStart(2, '0') })) : names.map((n, i) => ({ at: i / 7, text: n }));
 
   return (
-    <Panel title={plan ? t('seasonPlan.timeline', { season: seasonCode(plan.start) }) : t('schedule.title')} code="LINES" className="panel--wide schedule">
-      <p className="small muted">{t(plan ? 'seasonPlan.timelineIntro' : editable ? 'schedule.intro' : 'schedule.introSimple')}</p>
+    <Panel title={plan ? t('seasonPlan.timeline', { season: seasonCode(plan.start) }) : t('schedule.title')} className="panel--wide schedule">
+      <Note>{t(plan ? 'seasonPlan.timelineIntro' : editable ? 'schedule.intro' : 'schedule.introSimple')}</Note>
       <div className="schedule__tools">
         <Segmented<Zoom> label={t('schedule.zoom')} value={zoom} options={(['day', 'week'] as const).map((value) => ({ value, label: t(`schedule.${value}`) }))} onChange={setZoom} />
         {zoom === 'day' && (
@@ -310,7 +311,7 @@ export function TimelineView({ game, world, airline, code, plan }: { game: GameS
         </div>
       )}
       </div>
-      <p className="small muted">{t('schedule.legend')}</p>
+      <Note>{t('schedule.legend')}</Note>
     </Panel>
   );
 }
@@ -532,7 +533,7 @@ function PairPanel({
         </button>
       </div>
       {!editable ? (
-        <p className="small muted">{t(route.charter ? 'schedule.charterFixed' : 'schedule.introSimple')}</p>
+        <Note>{t(route.charter ? 'schedule.charterFixed' : 'schedule.introSimple')}</Note>
       ) : (
         <>
           <div className="schedule__fields">

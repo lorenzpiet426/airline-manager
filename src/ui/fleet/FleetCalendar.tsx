@@ -12,6 +12,7 @@ import { MINUTES_PER_DAY, toDate, type SimTime } from '../../engine/time';
 import { formatGameDate } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 const DAY = MINUTES_PER_DAY;
 const SPAN_DAYS = 365;
@@ -74,8 +75,8 @@ export function FleetCalendar({ game, airline }: { game: GameState; airline: Air
   };
 
   return (
-    <Panel title={t('calendar.title')} code="12M" className="panel--wide">
-      <p className="small muted">{t('calendar.intro')}</p>
+    <Panel title={t('calendar.title')} className="panel--wide">
+      <Note>{t('calendar.intro')}</Note>
       <div className="toolbar-row">
         {types.length > 1 && (
           <label className="field field--inline">

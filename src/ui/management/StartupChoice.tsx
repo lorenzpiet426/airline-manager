@@ -9,6 +9,7 @@ import { toDate } from '../../engine/time';
 import { formatGameDate, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { useGameWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -37,7 +38,7 @@ export function StartupPlan({ o, pick, only, twin, money, memo, choose }: { o: P
         <strong className="startup__name">{q.strategy ? t(`mgmt.strategy.${q.strategy}`) : o.id.toUpperCase()}{twin && o.memo.facts.how ? ` · ${t(`mgmt.how.${o.memo.facts.how}`)}` : ''}</strong>
         {pick && !only && <span className="chip">{t('mgmt.pick')}</span>}
       </div>
-      {q.strategy && <p className="small muted">{sentence(t(`startup.hint.${q.strategy}`, { defaultValue: t(`mgmt.strategyHint.${q.strategy}`) }))}</p>}
+      {q.strategy && <Note>{sentence(t(`startup.hint.${q.strategy}`, { defaultValue: t(`mgmt.strategyHint.${q.strategy}`) }))}</Note>}
       <p>
         <strong className={`mono startup__result ${forecast >= 0 ? 'text--normal' : 'text--warning'}`}>
           {forecast >= 0 ? '+' : ''}
@@ -74,12 +75,12 @@ export function StartupPlan({ o, pick, only, twin, money, memo, choose }: { o: P
             );
           })}
         </ul>
-        <p className="small muted">
+        <Note>
           {fares.length === 1 ? t(fares[0]! < 0 ? 'startup.fareBelow' : 'startup.fareMarket', { pct: formatNumber(language, Math.abs(fares[0]!)) }) : t('startup.fareMixed', { pct: formatNumber(language, Math.abs(Math.min(...fares))) })}
-        </p>
+        </Note>
       </div>
       {q.charters ? <p className="small">{t('mgmt.proposal.startupCharters', { charters: q.charters })}</p> : null}
-      {q.stop && q.stop !== 'offers' && pick ? <p className="small muted">{t(`mgmt.proposal.startupStop.${q.stop}`)}</p> : null}
+      {q.stop && q.stop !== 'offers' && pick ? <Note>{t(`mgmt.proposal.startupStop.${q.stop}`)}</Note> : null}
       <details>
         <summary className="small">{t('mgmt.allFigures')}</summary>
         <Fragment>{memo}</Fragment>

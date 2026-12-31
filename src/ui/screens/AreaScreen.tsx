@@ -154,7 +154,7 @@ function factsOf(
   language: ReturnType<typeof useSettings>['language'],
 ): Fact[] {
   const money = (v: number | null | undefined, who: Airline = airline): string =>
-    v === null || v === undefined ? '—' : formatMoney(language, { amount: Math.round(v), currency: who.currency }, false);
+    v === null || v === undefined ? '—' : formatMoney(language, { amount: Math.round(v), currency: who.currency });
   const pct = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${formatNumber(language, v * 100, 0)} %`);
   const num = (v: number) => formatNumber(language, v);
   const sign = (v: number | null | undefined): Tone => (v === null || v === undefined ? '' : v >= 0 ? 'text--normal' : 'text--warning');

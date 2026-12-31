@@ -77,7 +77,7 @@ export function DeviceStatus() {
     },
   ];
   return (
-    <Panel title={t('ops.checksTitle')} code="STS">
+    <Panel title={t('ops.checksTitle')}>
       <ul className="checklist">
         {checks.map((check) => (
           <li key={check.label} className="checklist__item">
@@ -130,7 +130,7 @@ export function OpsScreen() {
         <h1 className="screen__title">{t('ops.title')}</h1>
         <FlapBoard lines={[t('ops.board'), 'VIE  LOWW  STBY']} width={isWide ? 20 : 17} />
         <div className="grid">
-          <Panel title={t('ops.airlineTitle')} code="—">
+          <Panel title={t('ops.airlineTitle')}>
             <p className="lead">{t('ops.noAirline')}</p>
             <p className="muted">{t('ops.noAirlineHint')}</p>
             <a href={hrefFor('new')} className={`button button--primary${booting ? ' button--disabled' : ''}`}>
@@ -161,7 +161,7 @@ export function OpsScreen() {
         <AwayReportPanel />
 
         {game.dismissed !== undefined && (
-          <Panel title={t('directors.dismissedTitle')} code="!" className="panel--wide">
+          <Panel title={t('directors.dismissedTitle')} className="panel--wide">
             <p className="text--warning">{t('directors.opsDismissed', { confidence: Math.round(airline.board?.confidence ?? 0) })}</p>
             <a href={hrefFor('board')} className="button">
               {t('directors.open')}
@@ -183,11 +183,11 @@ export function OpsScreen() {
         <GoalPanel game={game} />
 
         <div className="panel--wide ops-tabs">
-          <Segmented<OpsTab> label={t('overview.more')} value={shown} options={tabs.map((v) => ({ value: v, label: t(weekly && v === 'today' ? 'overview.tab.week' : `overview.tab.${v}`) }))} onChange={chooseTab} />
+          <Segmented<OpsTab> look="tabs" label={t('overview.more')} value={shown} options={tabs.map((v) => ({ value: v, label: t(weekly && v === 'today' ? 'overview.tab.week' : `overview.tab.${v}`) }))} onChange={chooseTab} />
         </div>
         {shown === 'overview' && <OverviewTiles game={game} world={engineWorld} airline={airline} />}
         {shown === 'kpi' && (
-          <Panel title={t('dashboard.title')} code="KPI" className="panel--wide">
+          <Panel title={t('dashboard.title')} className="panel--wide">
             <Dashboard game={game} airline={airline} />
           </Panel>
         )}
@@ -195,7 +195,7 @@ export function OpsScreen() {
           <>
             {weekly && <WeekOpsPanel game={game} world={engineWorld} airline={airline} />}
             {weekly && <WeekAheadPanel game={game} airline={airline} />}
-            <Panel title={t('board.title')} code="FIDS" className="panel--wide">
+            <Panel title={t('board.title')} className="panel--wide">
               <DeparturesBoard game={game} world={engineWorld} airline={airline} />
             </Panel>
             <ForecastPanel game={game} world={engineWorld} airline={airline} />
@@ -203,7 +203,7 @@ export function OpsScreen() {
           </>
         )}
         {shown === 'messages' && (
-          <Panel title={t(messageKind === 'yours' ? 'ops.messagesTitle' : 'ops.newsTitle')} code={messageKind === 'yours' ? 'ACARS' : 'NEWS'} className="panel--wide">
+          <Panel title={t(messageKind === 'yours' ? 'ops.messagesTitle' : 'ops.newsTitle')} className="panel--wide">
             <Segmented<'yours' | 'news'>
               label={t('overview.tab.messages')}
               value={messageKind}
@@ -221,12 +221,12 @@ export function OpsScreen() {
           </Panel>
         )}
         {shown === 'world' && engineWorld && game.world && (
-          <Panel title={t('world.title')} code="WX" className="panel--wide">
+          <Panel title={t('world.title')} className="panel--wide">
             <WorldPanel game={game} airline={airline} world={engineWorld} />
           </Panel>
         )}
         {shown === 'world' && game.reputation[airline.id] && (
-          <Panel title={t('reputation.title')} code="REP" className="panel--wide">
+          <Panel title={t('reputation.title')} className="panel--wide">
             <ReputationPanel rep={game.reputation[airline.id]!} />
           </Panel>
         )}

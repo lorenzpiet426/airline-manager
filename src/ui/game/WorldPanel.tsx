@@ -10,6 +10,7 @@ import { CLOSING, conditionsOf, rivalFlightsShare, eventsOf, intensity, REAL_DAT
 import { countryName, formatGameDate, formatNumber, localeFor } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Sparkline } from './Dashboard';
+import { Note } from '../components/Note';
 
 /** The last 52 weekly fuel prices: real ones before the real data ends, simulated ones after. */
 function fuelSeries(game: GameState): number[] {
@@ -89,9 +90,9 @@ export function WorldPanel({ game, airline, world }: { game: GameState; airline:
         </div>
       </div>
       <h3 className="world-panel__title">{t('world.now')}</h3>
-      {game.time < REAL_DATA_END && <p className="muted small">{t('world.realPeriod', { date: formatGameDate(language, toDate(REAL_DATA_END), false) })}</p>}
+      {game.time < REAL_DATA_END && <Note>{t('world.realPeriod', { date: formatGameDate(language, toDate(REAL_DATA_END), false) })}</Note>}
       {active.length === 0 ? (
-        <p className="muted small">{t('world.quiet')}</p>
+        <Note>{t('world.quiet')}</Note>
       ) : (
         <ul className="world-events">
           {active.map((e) => (
@@ -140,7 +141,7 @@ function TroubledAirlines({ game, world }: { game: GameState; world: EngineWorld
   return (
     <>
       <h3 className="world-panel__title">{t('world.trouble.title')}</h3>
-      <p className="muted small">{t('world.trouble.count', { closed: count('closed'), court: count('court'), rescued: count('rescued') })}</p>
+      <Note>{t('world.trouble.count', { closed: count('closed'), court: count('court'), rescued: count('rescued') })}</Note>
       <ul className="world-recent small">
         {list.slice(0, 8).map((x) => (
           <li key={x.airline.id}>
@@ -150,7 +151,7 @@ function TroubledAirlines({ game, world }: { game: GameState; world: EngineWorld
           </li>
         ))}
       </ul>
-      <p className="muted small">{t('world.trouble.hint')}</p>
+      <Note>{t('world.trouble.hint')}</Note>
     </>
   );
 }

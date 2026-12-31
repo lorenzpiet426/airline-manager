@@ -20,6 +20,7 @@ import { useEngineWorld, useGameWorld } from '../game/useEngineWorld';
 import { useParentAirline, usePlayer } from '../game/usePlayer';
 import { AirportSearch } from '../map/AirportSearch';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Own subsidiary airlines (Phase 11.3): the group's airlines, founding one, money and aircraft between them. */
 export function GroupScreen() {
@@ -88,8 +89,8 @@ function AirlinesPanel({ game, world, ids, shownId }: { game: GameState; world: 
     result += w?.result ?? 0;
   }
   return (
-    <Panel title={t('group.airlinesTitle')} code="GRP" className="panel--wide">
-      <p className="small muted">{t(ids.length > 1 ? 'group.intro' : 'group.introAlone')}</p>
+    <Panel title={t('group.airlinesTitle')} className="panel--wide">
+      <Note>{t(ids.length > 1 ? 'group.intro' : 'group.introAlone')}</Note>
       <div className="table-scroll">
         <table className="table">
           <thead>
@@ -148,7 +149,7 @@ function AirlinesPanel({ game, world, ids, shownId }: { game: GameState; world: 
           )}
         </table>
       </div>
-      <p className="small muted">{t('group.rules')}</p>
+      <Note>{t('group.rules')}</Note>
     </Panel>
   );
 }
@@ -164,8 +165,8 @@ function MoveMoneyPanel({ game, ids }: { game: GameState; ids: string[] }) {
   const source = game.airlines[from]!;
   const done = (ok: boolean) => ok && setMillions(5);
   return (
-    <Panel title={t('group.moneyTitle')} code="CASH">
-      <p className="small muted">{t('group.moneyIntro')}</p>
+    <Panel title={t('group.moneyTitle')}>
+      <Note>{t('group.moneyIntro')}</Note>
       <div className="field-row">
         <label className="field">
           <span className="field__label">{t('group.from')}</span>
@@ -192,7 +193,7 @@ function MoveMoneyPanel({ game, ids }: { game: GameState; ids: string[] }) {
           <input className="input mono" type="number" min={0.1} step={0.5} value={millions} onChange={(e) => setMillions(Number(e.target.value))} />
         </label>
       </div>
-      <p className="small muted">{t('group.available', { amount: formatMoney(language, source.cash) })}</p>
+      <Note>{t('group.available', { amount: formatMoney(language, source.cash) })}</Note>
       <button
         type="button"
         className="button button--primary"
@@ -216,8 +217,8 @@ function MoveAircraftPanel({ game, ids, shown }: { game: GameState; ids: string[
   /** Only aircraft without flights can move: the others are one line, not one row each. */
   const free = fleet.filter((a) => !pairsOfAircraft(game, a.id).length);
   return (
-    <Panel title={t('group.aircraftTitle', { name: shown.name })} code="ACFT">
-      <p className="small muted">{t('group.aircraftIntro')}</p>
+    <Panel title={t('group.aircraftTitle', { name: shown.name })}>
+      <Note>{t('group.aircraftIntro')}</Note>
       <label className="field">
         <span className="field__label">{t('group.to')}</span>
         <select className="input" value={to} onChange={(e) => setTo(e.target.value)}>
@@ -228,7 +229,7 @@ function MoveAircraftPanel({ game, ids, shown }: { game: GameState; ids: string[
           ))}
         </select>
       </label>
-      {fleet.length > free.length && <p className="small muted">{t('group.withFlights', { count: fleet.length - free.length })}</p>}
+      {fleet.length > free.length && <Note>{t('group.withFlights', { count: fleet.length - free.length })}</Note>}
       {free.length ? (
         <table className="table">
           <tbody>
@@ -286,8 +287,8 @@ function FoundPanel({ game, world, parent }: { game: GameState; world: EngineWor
     setSearching(false);
   };
   return (
-    <Panel title={t('group.foundTitle')} code="NEW" className="panel--wide">
-      <p className="small muted">{t('group.foundIntro')}</p>
+    <Panel title={t('group.foundTitle')} className="panel--wide">
+      <Note>{t('group.foundIntro')}</Note>
       <div className="identity">
         <TailFin primary={colors[0]} secondary={colors[1]} code={iata || '··'} size={80} />
         <div className="identity__fields">
@@ -359,7 +360,7 @@ function FoundPanel({ game, world, parent }: { game: GameState; world: EngineWor
         <dt>{t('group.cashAfter')}</dt>
         <dd className={`mono ${cashAfter < 0 ? 'text--warning' : ''}`}>{fmt(cashAfter)}</dd>
       </dl>
-      <p className="small muted">{t('group.afterFounding', { months: formatNumber(language, 3) })}</p>
+      <Note>{t('group.afterFounding', { months: formatNumber(language, 3) })}</Note>
       <button
         type="button"
         className="button button--primary"

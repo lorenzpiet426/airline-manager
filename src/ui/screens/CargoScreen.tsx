@@ -18,6 +18,7 @@ import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { FreighterPanel } from '../cargo/FreighterRoutes';
 import { CargoContractsPanels } from '../cargo/CargoContracts';
+import { Note } from '../components/Note';
 
 const TABS = ['belly', 'freighters', 'contracts'] as const;
 
@@ -111,8 +112,8 @@ function SalesPanel({ game, airline }: { game: GameState; airline: Airline }) {
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('cargo.salesTitle')} code="CGO" className="panel--wide">
-      <p className="small muted">{t('cargo.intro')}</p>
+    <Panel title={t('cargo.salesTitle')} className="panel--wide">
+      <Note>{t('cargo.intro')}</Note>
       <dl className="facts">
         <dt>{t('cargo.soldBy')}</dt>
         <dd>
@@ -137,7 +138,7 @@ function SalesPanel({ game, airline }: { game: GameState; airline: Airline }) {
             : t('cargo.noWeek')}
         </dd>
       </dl>
-      <p className="small muted">{t(`cargo.channelNote.${channel.kind}`)}</p>
+      <Note>{t(`cargo.channelNote.${channel.kind}`)}</Note>
       <label className="field">
         <span className="field__label">{t('cargo.rateAll')}</span>
         <select className="input" value={level} onChange={(e) => void setLevel(Number(e.target.value))}>
@@ -148,7 +149,7 @@ function SalesPanel({ game, airline }: { game: GameState; airline: Airline }) {
           ))}
         </select>
       </label>
-      <p className="small muted">{t('cargo.rateNote')}</p>
+      <Note>{t('cargo.rateNote')}</Note>
       {error && <p className="text--warning small">{t(`errors.${error}`)}</p>}
       <a className="button" href={hrefFor('management', { dept: 'cargo' })}>
         {t('cargo.toManagement')}
@@ -203,8 +204,8 @@ function RoutesPanel({ game, world, airline }: { game: GameState; world: EngineW
     });
   };
   return (
-    <Panel title={t('cargo.routesTitle')} code="RTE" className="panel--wide">
-      <p className="small muted">{t('cargo.routesIntro')}</p>
+    <Panel title={t('cargo.routesTitle')} className="panel--wide">
+      <Note>{t('cargo.routesIntro')}</Note>
       {rows.length > 15 && <SearchBox value={search} onChange={setSearch} placeholder={t('tabs.searchCode')} />}
       {rows.length ? (
         <div className="table-scroll">

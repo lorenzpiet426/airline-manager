@@ -28,6 +28,7 @@ import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Other airlines (Phase 10.5): the airline stock market, the player's stakes, takeover offers and mergers. */
 export function InvestmentsScreen() {
@@ -99,9 +100,9 @@ function BidPanel({ game, airline }: { game: GameState; airline: Airline }) {
   const { error, run } = useRun();
   const bid = airline.equity!.bid!;
   return (
-    <Panel title={t('invest.bidTitle')} code="BID" className="panel--wide">
+    <Panel title={t('invest.bidTitle')} className="panel--wide">
       <p className="text--caution">{t('invest.bidText', { bidder: bid.bidder, price: f.book(bid.price), date: f.date(bid.until) })}</p>
-      <p className="small muted">{t('invest.bidNote')}</p>
+      <Note>{t('invest.bidNote')}</Note>
       <label className="check">
         <input type="checkbox" checked={bid.tender} onChange={(e) => void run({ type: 'AnswerBid', airlineId: airline.id, payload: { tender: e.target.checked } })} />
         <span>{t('invest.tender')}</span>
@@ -117,8 +118,8 @@ function HoldingsPanel({ game, world, airline }: { game: GameState; world: Engin
   const entries = Object.entries(airline.holdings ?? {});
   const bid = airline.takeover;
   return (
-    <Panel title={t('invest.holdingsTitle')} code="STK" className="panel--wide">
-      <p className="small muted">{t('invest.holdingsIntro')}</p>
+    <Panel title={t('invest.holdingsTitle')} className="panel--wide">
+      <Note>{t('invest.holdingsIntro')}</Note>
       {bid && (
         <p className="notice">
           {t(bid.stage === 'offer' ? 'invest.offerRunning' : bid.phase2 ? 'invest.reviewPhase2' : 'invest.reviewRunning', {
@@ -178,8 +179,8 @@ function MarketPanel({ game, world, airline, selected }: { game: GameState; worl
   const list = listedNow(game, world).sort((a, b) => companyValue(game, world, b) - companyValue(game, world, a));
   const owned = Object.entries(game.stocks?.listed ?? {}).filter(([, s]) => s.ownedBy);
   return (
-    <Panel title={t('invest.marketTitle')} code="MKT" className="panel--wide">
-      <p className="small muted">{t('invest.marketIntro')}</p>
+    <Panel title={t('invest.marketTitle')} className="panel--wide">
+      <Note>{t('invest.marketIntro')}</Note>
       <div className="table-scroll">
         <table className="table">
           <thead>
@@ -214,10 +215,10 @@ function MarketPanel({ game, world, airline, selected }: { game: GameState; worl
         </table>
       </div>
       {owned.length > 0 && (
-        <p className="small muted">
+        <Note>
           {t('invest.takenOver')}{' '}
           {owned.map(([id, s]) => `${listedById.get(id)?.name ?? id} → ${listedById.get(s.ownedBy!)?.name ?? (s.ownedBy === airline.id ? airline.name : s.ownedBy)}`).join(' · ')}
-        </p>
+        </Note>
       )}
     </Panel>
   );
@@ -242,7 +243,7 @@ function CompanyPanel({ game, world, airline, x }: { game: GameState; world: Eng
   const blocks = blockHolders(x, game.time);
   const nextDisclosure = DISCLOSURE.find((d) => d > (h?.share ?? 0) + 1e-9);
   return (
-    <Panel title={x.name} code={x.id.slice(0, 4)} className="panel--wide">
+    <Panel title={x.name} className="panel--wide">
       <p className="small">
         {members.map((m) => m.name).join(' · ')} <span className="muted">· {x.country}</span>
       </p>
@@ -277,7 +278,7 @@ function CompanyPanel({ game, world, airline, x }: { game: GameState; world: Eng
       {listed ? (
         <>
           <span className="field__label">{t('invest.tradeTitle')}</span>
-          <p className="small muted">{t('invest.tradeNote', { week: f.pct(MAX_WEEKLY_BUY, 0), bid: f.pct(MANDATORY_BID, 0), next: nextDisclosure ? f.pct(nextDisclosure, 0) : '—' })}</p>
+          <Note>{t('invest.tradeNote', { week: f.pct(MAX_WEEKLY_BUY, 0), bid: f.pct(MANDATORY_BID, 0), next: nextDisclosure ? f.pct(nextDisclosure, 0) : '—' })}</Note>
           <div className="field-row">
             <label className="field">
               <span className="field__label">{t('invest.tradeShare')}</span>
@@ -299,7 +300,7 @@ function CompanyPanel({ game, world, airline, x }: { game: GameState; world: Eng
             <p className="small text--caution">{t('invest.stateBlocks')}</p>
           ) : (
             <>
-              <p className="small muted">{t('invest.offerNote')}</p>
+              <Note>{t('invest.offerNote')}</Note>
               <div className="field-row">
                 <label className="field">
                   <span className="field__label">{t('invest.premium')}</span>
@@ -331,13 +332,13 @@ function CompanyPanel({ game, world, airline, x }: { game: GameState; world: Eng
           )}
         </>
       ) : (
-        <p className="small muted">{t('invest.notListedNow')}</p>
+        <Note>{t('invest.notListedNow')}</Note>
       )}
 
       {controls(airline, x.id) && (
         <>
           <span className="field__label">{t('invest.membersTitle')}</span>
-          <p className="small muted">{t('invest.membersNote', { min: f.pct(MERGE_MIN_STAKE, 0) })}</p>
+          <Note>{t('invest.membersNote', { min: f.pct(MERGE_MIN_STAKE, 0) })}</Note>
           <ul className="plain-list">
             {members.map((m) => {
               const merged = h?.merged?.includes(m.id) || game.ai.airlines[m.id]?.status === 'player';

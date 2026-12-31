@@ -14,6 +14,7 @@ import { Segmented } from '../components/Segmented';
 import { SearchBox, matches } from '../components/ShortList';
 import { useCut } from '../components/Tabs';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 interface Counts {
   pax: number;
@@ -88,10 +89,10 @@ export function OverbookingPanel({ game, airline, cls, code }: { game: GameState
     );
   };
   return (
-    <Panel title={t('overbook.title')} code="OB">
-      <p className="muted small">
+    <Panel title={t('overbook.title')}>
+      <Note>
         <RichText text={t('overbook.intro')} />
-      </p>
+      </Note>
       <Segmented label={t('overbook.airlineLevel')} value={level} options={OVERBOOK_LEVELS.map((l) => ({ value: l, label: t(`overbook.short.${l}`) }))} onChange={(l) => void set(undefined, l)} />
       <p className="small">{t(`overbook.explain.${level}`, { share: Math.round(OVERBOOK_SHARE[level] * 100) })}</p>
       <dl className="facts facts--compact">

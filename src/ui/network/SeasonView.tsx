@@ -17,6 +17,7 @@ import { hhmmText } from '../game/timetableText';
 import { RichText } from '../help/Term';
 import { ChangesTable } from '../management/ProposalCard';
 import { TimelineView } from './TimelineView';
+import { Note } from '../components/Note';
 
 /** Routes listed before "Show all". */
 const SHOWN = 12;
@@ -41,7 +42,7 @@ export function SeasonView({ game, world, airline, code }: { game: GameState; wo
 
   if (game.options.scheduling !== 'detailed')
     return (
-      <Panel title={t('seasonPlan.title')} code="SEASON">
+      <Panel title={t('seasonPlan.title')}>
         <p className="muted">{t('seasonPlan.simple')}</p>
       </Panel>
     );
@@ -81,9 +82,9 @@ export function SeasonView({ game, world, airline, code }: { game: GameState; wo
   return (
     <>
       <Panel title={t('seasonPlan.title')} code={season} className="panel--wide">
-        <p className="small muted">
+        <Note>
           <RichText text={t('seasonPlan.intro')} />
-        </p>
+        </Note>
         {seasons.length > 1 && (
           <Segmented<string>
             label={t('schedule.season')}
@@ -115,7 +116,7 @@ export function SeasonView({ game, world, airline, code }: { game: GameState; wo
           )}
         </div>
         {error && <p className="small text--warning">{error}</p>}
-        {option === null && <p className="small muted">{t('seasonPlan.noIdea')}</p>}
+        {option === null && <Note>{t('seasonPlan.noIdea')}</Note>}
         {option && (
           <div className="season-idea">
             <p>
@@ -137,7 +138,7 @@ export function SeasonView({ game, world, airline, code }: { game: GameState; wo
         )}
       </Panel>
       {!!plan?.answers?.length && (
-        <Panel title={t('seasonPlan.answers')} code="SCR" className="panel--wide">
+        <Panel title={t('seasonPlan.answers')} className="panel--wide">
           <ul className="plain-list small">
             {plan.answers.map((a, i) => {
               const p = Object.values(then.flights).find((x) => x.id === a.pairId);
@@ -151,7 +152,7 @@ export function SeasonView({ game, world, airline, code }: { game: GameState; wo
           </ul>
         </Panel>
       )}
-      <Panel title={t('seasonPlan.changes', { count: routes.length })} code="PLAN" className="panel--wide">
+      <Panel title={t('seasonPlan.changes', { count: routes.length })} className="panel--wide">
         {routes.length === 0 ? (
           <p className="muted">{t('seasonPlan.same')}</p>
         ) : (

@@ -21,6 +21,7 @@ import { Panel } from '../components/Panel';
 import { ShortList, ShortRow } from '../components/ShortList';
 import { hrefFor } from '../navigation';
 import { cabinText } from './cabinText';
+import { Note } from '../components/Note';
 
 const DAY = MINUTES_PER_DAY;
 
@@ -142,7 +143,7 @@ function Condition({ game, airline, lot, x, send }: { game: GameState; airline: 
     <div className="auction__state">
       <p>{t('auction.unknown')}</p>
       {late ? (
-        <p className="small muted">{t('errors.auctionTooLate')}</p>
+        <Note>{t('errors.auctionTooLate')}</Note>
       ) : (
         <button type="button" className="button button--small" onClick={() => void send({ type: 'InspectLot', airlineId: airline.id, payload: { lotId: lot.id } })}>
           {t('auction.inspect', { usd: x.dollars(inspectionUsd(game, lot)), days: AUCTIONS.inspectDays })}
@@ -207,7 +208,7 @@ function LotRow({ game, airline, lot, x, send }: { game: GameState; airline: Air
     >
       <div className="auction__lot">
         <AircraftSide livery={currentLivery(airline)} typeId={lot.typeId} className="deal__pic" title={getAircraftType(lot.typeId).name} />
-        <p className="small muted">{t(`auction.how.${lot.kind}`, { date: x.date(lot.closesAt) })}</p>
+        <Note>{t(`auction.how.${lot.kind}`, { date: x.date(lot.closesAt) })}</Note>
         <div className="auction__cols">
           <LotFacts game={game} airline={airline} lot={lot} x={x} />
           <Condition game={game} airline={airline} lot={lot} x={x} send={send} />
@@ -248,10 +249,10 @@ function BidForm({ game, airline, lot, x, send }: { game: GameState; airline: Ai
           </button>
         )}
       </div>
-      <p className="small muted">
+      <Note>
         {open ? t(head ? 'auction.limitBy' : 'auction.limitAgent', { name: head?.name ?? '' }) : t('auction.secretNote')} {t('auction.deposit', { pct: formatNumber(language, AUCTIONS.deposit * 100, 0) })}
         {!inspected(lot, game.time) ? ` ${t('auction.blind')}` : ''}
-      </p>
+      </Note>
       <div className="button-row">
         <button type="button" className="button button--primary" disabled={!Number.isFinite(usd) || usd < least || usd === bid?.usd} onClick={() => void send({ type: 'BidLot', airlineId: airline.id, payload: { lotId: lot.id, usd } })}>
           {t(bid ? 'auction.change' : open ? 'auction.setLimit' : 'auction.send')}
@@ -323,8 +324,8 @@ function Room({ game, airline, lot, x, send }: { game: GameState; airline: Airli
                 {t(joined ? 'auction.stop' : 'auction.leave')}
               </button>
             </div>
-            <p className="small muted">{t('auction.roomNote')}</p>
-            <p className="small muted">{t('auction.stillIn', { count: others })}</p>
+            <Note>{t('auction.roomNote')}</Note>
+            <Note>{t('auction.stillIn', { count: others })}</Note>
             <ul className="auction__bidders">
               {room.bidders.map((b) => (
                 <li key={b.name} className={b.out ? 'auction__out' : ''}>

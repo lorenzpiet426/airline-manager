@@ -23,6 +23,7 @@ import { CrewPicture } from './CrewPictures';
 import type { CareLevel } from '../../data/crewService';
 import { crewWide } from '../../engine/crewService';
 import { RatingBar, useProductName } from './shared';
+import { Note } from '../components/Note';
 
 const partKey = (p: Part) => (p.part === 'meal' || p.part === 'drinks' ? `${p.part}|${p.band}` : p.part === 'kit' || p.part === 'menu' || p.part === 'style' || p.part === 'crew' ? p.part : `${p.part}|${p.extra}`);
 
@@ -83,7 +84,7 @@ export function JourneyView({ game, world, airline, view, onBack, manage }: { ga
             <dd>{j.rival ? <a href={hrefFor('airlines', { id: j.rival.id })}>{j.rival.name}</a> : t('products.noRival')}</dd>
           </div>
         </dl>
-        {ownMeals > 0 && <p className="small muted">{t('products.ownMeals', { count: ownMeals })}</p>}
+        {ownMeals > 0 && <Note>{t('products.ownMeals', { count: ownMeals })}</Note>}
         {manage}
       </Panel>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
@@ -107,7 +108,7 @@ export function JourneyView({ game, world, airline, view, onBack, manage }: { ga
           </li>
         ))}
       </ol>
-      <p className="small muted">{t('products.legend')}</p>
+      <Note>{t('products.legend')}</Note>
       <div ref={editor}>
         {step && (
           <Panel title={t(`products.step.${step.id}`)} code={view.cls} className="panel--wide">
@@ -303,7 +304,7 @@ function ChoiceEditor({ game, airline, view, choice, j, paint, small, money, onP
   return (
     <section className="picker">
       <h3 className="choice__title">{title}</h3>
-      {choice.locked && <p className="small muted">{t('onboard.paidCatering')}</p>}
+      {choice.locked && <Note>{t('onboard.paidCatering')}</Note>}
       <div className="choice__options" role="radiogroup" aria-label={title}>
         {choice.options.map((o) => {
           const chosen = o.value === choice.now;

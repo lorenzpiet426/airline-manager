@@ -17,6 +17,7 @@ import { useSettings } from '../../settings/settings';
 import { useMoney } from './ProposalCard';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 interface Props {
   game: GameState;
@@ -62,7 +63,7 @@ function Request({ r, m, world, airline, game, fmt, link }: Props & { r: HeadReq
           </button>
         ))}
       </div>
-      <p className="small muted">{t(`career.answerNote.${r.kind}`, { date: formatGameDate(language, toDate(r.until), false) })}</p>
+      <Note>{t(`career.answerNote.${r.kind}`, { date: formatGameDate(language, toDate(r.until), false) })}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </div>
   );
@@ -77,7 +78,7 @@ export function RequestsPanel(given: Omit<Props, 'fmt'>) {
   const open = (mg.requests ?? []).filter((r) => mg.heads[r.dept]?.id === r.managerId);
   if (!open.length) return null;
   return (
-    <Panel title={t('career.requests')} code="ASK" className="panel--wide">
+    <Panel title={t('career.requests')} className="panel--wide">
       {open.map((r) => (
         <Request key={r.id} {...props} r={r} m={mg.heads[r.dept]!} link />
       ))}
@@ -115,7 +116,7 @@ export function PersonPanel({ dept, ...props }: Props & { dept: Department }) {
   const empty = DEPARTMENTS.filter((d) => d !== dept && !mg.heads[d]);
   const trained = m?.trainedAt !== undefined && game.time - m.trainedAt < 365 * MINUTES_PER_DAY;
   return (
-    <Panel title={t('career.title')} code="PERS">
+    <Panel title={t('career.title')}>
       {m && (
         <>
           {request && <Request {...props} r={request} m={m} />}
@@ -156,10 +157,10 @@ export function PersonPanel({ dept, ...props }: Props & { dept: Department }) {
                   </button>
                 )}
               </div>
-              <p className="small muted">
+              <Note>
                 {t('career.trainNote')} {!m.chief && t(problem ? `career.promoteNot.${problem}` : 'career.promoteNote', { chief: t(`career.chief.${CHIEF_AREA[dept]}`) })}
                 {sour.length > 0 && ` ${t('career.passedOver', { names: sour.map((x) => x.name).join(', ') })}`}
-              </p>
+              </Note>
               {empty.length > 0 && (
                 <div className="direction-buttons">
                   <select className="input career-move" aria-label={t('career.move')} value={target} onChange={(e) => setTarget(e.target.value as Department)}>

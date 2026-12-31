@@ -7,6 +7,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
+import { Note } from '../components/Note';
 
 /** Achievements and milestones of the career (Phase 13.3): tracked and shown, no rewards. */
 export function AchievementsScreen() {
@@ -74,7 +75,7 @@ export function AchievementsScreen() {
           </Panel>
         ))}
       </div>
-      <p className="muted small">{t('achievements.note')}</p>
+      <Note>{t('achievements.note')}</Note>
     </div>
   );
 }

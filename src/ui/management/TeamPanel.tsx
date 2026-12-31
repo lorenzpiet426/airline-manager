@@ -17,6 +17,7 @@ import { HaveNeed } from '../charts/Bars';
 import { Panel } from '../components/Panel';
 import { RichText } from '../help/Term';
 import { TraitChips } from './Career';
+import { Note } from '../components/Note';
 
 const level = (x: number) => (x < TEAM.low ? 'low' : x > TEAM.high ? 'high' : 'usual');
 
@@ -37,15 +38,15 @@ export function TeamPanel({ game, world, airline, dept, fmt }: { game: GameState
   const d = team.deputy;
   const trained = d?.trainedAt !== undefined && game.time - d.trainedAt < 365 * MINUTES_PER_DAY;
   return (
-    <Panel title={t('team.title')} code="TEAM">
-      <p className="small muted">
+    <Panel title={t('team.title')}>
+      <Note>
         <RichText text={t('team.intro')} />
-      </p>
+      </Note>
       <div className="team-facts">
         <div>
           <p className="field__label">{t('team.people')}</p>
           <HaveNeed have={team.staff} need={team.need} text={t('team.needed', { count: team.need, staff: team.staff })} label={t('team.people')} />
-          {target !== team.staff && <p className="small muted">{t(target > team.staff ? 'team.hiring' : 'team.shrinking', { count: Math.abs(target - team.staff) })}</p>}
+          {target !== team.staff && <Note>{t(target > team.staff ? 'team.hiring' : 'team.shrinking', { count: Math.abs(target - team.staff) })}</Note>}
         </div>
         {(['experience', 'mood'] as const).map((k) => (
           <div key={k}>
@@ -68,9 +69,9 @@ export function TeamPanel({ game, world, airline, dept, fmt }: { game: GameState
           </button>
         ))}
       </div>
-      <p className="small muted">
+      <Note>
         {t(`team.sizeHint.${team.size}`)} {signed(cost({ staff: target, training: 'usual' }))}
-      </p>
+      </Note>
       <p className="field__label">{t('team.training')}</p>
       <div className="direction-buttons">
         {TEAM_TRAININGS.map((training) => (
@@ -79,7 +80,7 @@ export function TeamPanel({ game, world, airline, dept, fmt }: { game: GameState
           </button>
         ))}
       </div>
-      <p className="small muted">{t(`team.trainingHint.${team.training}`, { amount: fmt(Math.abs(cost({}) - cost({ training: 'usual' }))) })}</p>
+      <Note>{t(`team.trainingHint.${team.training}`, { amount: fmt(Math.abs(cost({}) - cost({ training: 'usual' }))) })}</Note>
       <p className="field__label">{t('team.deputy')}</p>
       {d ? (
         <>
@@ -91,10 +92,10 @@ export function TeamPanel({ game, world, airline, dept, fmt }: { game: GameState
               {trained ? t('career.trained', { date: formatGameDate(language, toDate(d.trainedAt!), false) }) : t('career.train', { cost: fmt(trainingUsd(game)) })}
             </button>
           </div>
-          <p className="small muted">{t(m && d.skill >= m.skill ? 'team.deputyReady' : 'team.deputyNote')}</p>
+          <Note>{t(m && d.skill >= m.skill ? 'team.deputyReady' : 'team.deputyNote')}</Note>
         </>
       ) : (
-        <p className="small muted">{t(m?.acting ? 'team.deputyActing' : team.need < TEAM.deputyFrom ? 'team.noDeputySmall' : 'team.noDeputy')}</p>
+        <Note>{t(m?.acting ? 'team.deputyActing' : team.need < TEAM.deputyFrom ? 'team.noDeputySmall' : 'team.noDeputy')}</Note>
       )}
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
     </Panel>

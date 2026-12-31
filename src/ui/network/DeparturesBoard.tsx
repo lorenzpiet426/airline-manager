@@ -10,6 +10,7 @@ import { dayBit, hasDay, shiftDays, wrapDay } from '../../engine/timetable';
 import type { EngineWorld } from '../../engine/world';
 import { useSettings } from '../../settings/settings';
 import { daysText, hhmm, weekdayNames } from '../game/timetableText';
+import { Note } from '../components/Note';
 
 interface Row {
   flight: string;
@@ -123,7 +124,7 @@ export function DeparturesBoard({ game, world, airline, code }: { game: GameStat
           </table>
         </div>
       )}
-      <p className="muted small">{t('timetable.boardNote')}</p>
+      <Note>{t('timetable.boardNote')}</Note>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { hhmmText } from '../game/timetableText';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 interface Props {
   game: GameState;
@@ -42,8 +43,8 @@ export function SpecialDays({ game, world, airline, code }: Props) {
   const period = periods.find((p) => keyOf(p) === picked) ?? [...periods].sort((a, b) => b.routes.length - a.routes.length || a.main - b.main)[0];
   return (
     <>
-      <Panel title={t('special.title')} code="CAL" className="panel--wide">
-        <p className="small muted">{t(editable ? 'special.intro' : 'special.introSimple')}</p>
+      <Panel title={t('special.title')} className="panel--wide">
+        <Note>{t(editable ? 'special.intro' : 'special.introSimple')}</Note>
         {!period ? (
           <p className="muted">{t('special.none')}</p>
         ) : (
@@ -60,7 +61,7 @@ export function SpecialDays({ game, world, airline, code }: Props) {
         )}
       </Panel>
       {editable && <OwnDate game={game} world={world} airline={airline} code={code} />}
-      <Panel title={t('special.planned')} code="ADHOC" className="panel--wide">
+      <Panel title={t('special.planned')} className="panel--wide">
         <PlannedDates game={game} airline={airline} code={code} />
       </Panel>
     </>
@@ -90,7 +91,7 @@ function Period({ game, world, airline, code, period, editable }: Props & { peri
         {t(`special.kind.${period.kind}`)} · {t('special.routes', { count: period.routes.length })}
       </p>
       {days.length === 0 ? (
-        <p className="small muted">{t('special.noFigures')}</p>
+        <Note>{t('special.noFigures')}</Note>
       ) : (
         <figure className="busy" aria-label={t('special.chart')}>
           <figcaption className="small muted">{t('special.chart')}</figcaption>
@@ -120,7 +121,7 @@ function Period({ game, world, airline, code, period, editable }: Props & { peri
         </button>
       )}
       {note && <p className={note.bad ? 'small text--warning' : 'small text--normal'} role="status">{note.text}</p>}
-      {ideas && ideas.length === 0 && <p className="small muted">{t('special.noIdeas')}</p>}
+      {ideas && ideas.length === 0 && <Note>{t('special.noIdeas')}</Note>}
       {!!ideas?.length && (
         <>
           <div className="table-scroll special__list">
@@ -183,7 +184,7 @@ function Period({ game, world, airline, code, period, editable }: Props & { peri
               {t('schedule.close')}
             </button>
           </div>
-          <p className="small muted">{t('special.effectNote')}</p>
+          <Note>{t('special.effectNote')}</Note>
         </>
       )}
     </>
@@ -218,7 +219,7 @@ function OwnDate({ game, world, airline, code }: Props) {
     setNote(null);
   };
   return (
-    <Panel title={t('special.own')} code="DATE" className="panel--wide">
+    <Panel title={t('special.own')} className="panel--wide">
       <div className="schedule__fields">
         <label className="field">
           <span className="field__label">{t('nav.route')}</span>
@@ -293,7 +294,7 @@ function OwnDate({ game, world, airline, code }: Props) {
               </button>
             </div>
           )}
-          <p className="small muted">{t('special.ownNote')}</p>
+          <Note>{t('special.ownNote')}</Note>
         </>
       )}
       {note && <p className={note.bad ? 'small text--warning' : 'small text--normal'} role="status">{note.text}</p>}
@@ -317,7 +318,7 @@ export function PlannedDates({ game, airline, code, routeId }: Omit<Props, 'worl
   ]
     .filter((r) => r.date + DAY > game.time && game.routes[r.routeId] && (!routeId || r.routeId === routeId))
     .sort((a, b) => a.date - b.date || a.dep - b.dep);
-  if (!rows.length) return <p className="small muted">{t('special.nonePlanned')}</p>;
+  if (!rows.length) return <Note>{t('special.nonePlanned')}</Note>;
   const undo = async (change: DateChange) => {
     const r = await sendCommand({ type: 'SetDates', airlineId: airline.id, payload: change });
     setError(r.ok ? null : t(`errors.${r.error}`));

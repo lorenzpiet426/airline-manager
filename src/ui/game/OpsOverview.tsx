@@ -8,6 +8,7 @@ import { cashWeeks } from '../charts/money';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { actionItems, fleetSummary, moneySummary, networkSummary, operationSummary, type ActionItem } from './opsSummary';
+import { Note } from '../components/Note';
 
 const pct = (language: string, v: number | null) => (v === null ? '—' : `${formatNumber(language as never, v * 100, 0)} %`);
 
@@ -22,7 +23,7 @@ export function useActionText() {
       ...(it.params.dept ? { deptName: t(`mgmt.dept.${it.params.dept}`) } : {}),
       ...(it.params.at !== undefined ? { date: formatGameDate(language, toDate(Number(it.params.at)), false) } : {}),
       ...(it.params.kind ? { kind: t(`weather.kind.${it.params.kind}`) } : {}),
-      ...(it.params.loss ? { loss: formatMoney(language, { amount: Number(it.params.loss), currency }, false) } : {}),
+      ...(it.params.loss ? { loss: formatMoney(language, { amount: Number(it.params.loss), currency }) } : {}),
     });
 }
 
@@ -45,7 +46,7 @@ export function ActionPanel({
   const text = useActionText();
   const items = actionItems(game, world, airline).filter((it) => !only || only(it));
   return (
-    <Panel title={t('overview.actionsTitle', { count: items.length })} code="TODO" className="panel--wide">
+    <Panel title={t('overview.actionsTitle', { count: items.length })} className="panel--wide">
       {items.length === 0 ? (
         <p className="text--normal">{emptyText ?? t('overview.allClear')}</p>
       ) : (
@@ -113,7 +114,7 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
   const tone = (v: number | null) => (v === null ? '' : v >= 0 ? 'text--normal' : 'text--warning');
   return (
     <>
-      <Panel title={t('overview.moneyTitle')} code="$">
+      <Panel title={t('overview.moneyTitle')}>
         <dl className="facts facts--compact">
           <dt>{t('overview.cash')}</dt>
           <dd className={`mono ${m.cash.amount < 0 ? 'text--warning' : ''}`}>{money(m.cash.amount)}</dd>
@@ -142,7 +143,7 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
         </a>
       </Panel>
 
-      <Panel title={t(o.week ? 'overview.opsTitleWeek' : 'overview.opsTitle')} code="OPS">
+      <Panel title={t(o.week ? 'overview.opsTitleWeek' : 'overview.opsTitle')}>
         <dl className="facts facts--compact">
           <dt>{t(o.week ? 'overview.flightsWeek' : 'overview.flightsToday')}</dt>
           <dd className="mono">{num(o.flights)}</dd>
@@ -155,10 +156,10 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
           <dt>{t('overview.grounded')}</dt>
           <dd className={`mono ${o.grounded ? 'text--caution' : ''}`}>{num(o.grounded)}</dd>
         </dl>
-        <p className="small muted">{t(o.week ? 'overview.opsNoteWeek' : 'overview.opsNote')}</p>
+        <Note>{t(o.week ? 'overview.opsNoteWeek' : 'overview.opsNote')}</Note>
       </Panel>
 
-      <Panel title={t('overview.networkTitle')} code="NET">
+      <Panel title={t('overview.networkTitle')}>
         <dl className="facts facts--compact">
           <dt>{t('overview.routes')}</dt>
           <dd className="mono">{num(n.routes)}</dd>
@@ -183,13 +184,13 @@ export function OverviewTiles({ game, world, airline }: { game: GameState; world
             </>
           )}
         </dl>
-        <p className="small muted">{t('overview.networkNote')}</p>
+        <Note>{t('overview.networkNote')}</Note>
         <a className="button button--small" href={hrefFor('network')}>
           {t('overview.toNetwork')}
         </a>
       </Panel>
 
-      <Panel title={t('overview.fleetTitle')} code="FLT">
+      <Panel title={t('overview.fleetTitle')}>
         <dl className="facts facts--compact">
           <dt>{t('overview.aircraft')}</dt>
           <dd className="mono">

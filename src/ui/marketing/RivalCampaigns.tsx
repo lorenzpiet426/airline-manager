@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useMoney } from '../management/ProposalCard';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 interface Props {
   game: GameState;
@@ -37,13 +38,13 @@ export function RivalCampaigns({ game, world, airline }: Props) {
   );
   return (
     <>
-      <Panel title={t('marketing.rivals.title')} code="VS">
+      <Panel title={t('marketing.rivals.title')}>
         <p className="muted">{t('marketing.rivals.intro')}</p>
-        {head && airline.mgmt?.delegation.revenue !== 'advise' && <p className="small muted">{t('marketing.rivals.head', { name: head.name })}</p>}
+        {head && airline.mgmt?.delegation.revenue !== 'advise' && <Note>{t('marketing.rivals.head', { name: head.name })}</Note>}
         {now.length ? list(now) : <p>{t('marketing.rivals.none')}</p>}
       </Panel>
       {past.length > 0 && (
-        <Panel title={t('marketing.rivals.past')} code="PAST">
+        <Panel title={t('marketing.rivals.past')}>
           {list(past.slice(0, 12))}
         </Panel>
       )}
@@ -70,9 +71,9 @@ function RivalCard({ ad, game, world, airline }: Props & { ad: RivalAd }) {
         · {t(`marketing.rivals.kind.${ad.kind}`)}
         {ad.off ? `, ${t('marketing.rivals.off', { off: Math.round(ad.off * 100) })}` : ''} · {t('marketing.rivals.until', { date: date(ad.until) })}
       </p>
-      <p className="small muted">
+      <Note>
         {t('marketing.rivals.on', { count: routes.length })}: <span className="mono">{few(routes)}</span>
-      </p>
+      </Note>
       {mine.length > 0 && <p className="small">{t('marketing.rivals.matched', { routes: few(mine) })}</p>}
       {live && ad.off && !open && (
         <button type="button" className="button button--small" onClick={() => setOpen(true)}>
@@ -154,7 +155,7 @@ function MatchForm({ ad, game, airline, code, until, onDone }: { ad: RivalAd; ga
           </tr>
         </tfoot>
       </table>
-      <p className="small muted">{t('marketing.rivals.note')}</p>
+      <Note>{t('marketing.rivals.note')}</Note>
       {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       <p className="toolbar-row">
         <button type="button" className="button button--primary" disabled={picked.length === 0} onClick={() => send(picked)}>

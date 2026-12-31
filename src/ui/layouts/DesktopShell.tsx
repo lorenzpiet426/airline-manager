@@ -45,10 +45,12 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
       </nav>
       <div className="desktop__main">
         <StatusBar />
-        <AreaStrip route={route} />
+        <div className="subbar">
+          <AreaStrip route={route} />
+          <DecidedBy route={route} />
+        </div>
         <main className="desktop__content">
           <CatchUpBanner />
-          <DecidedBy route={route} />
           {children}
         </main>
       </div>

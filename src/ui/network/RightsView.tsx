@@ -18,6 +18,7 @@ import { sendCommand } from '../../game/store';
 import { countryName, formatGameDate, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 const DAY = 1440;
 
@@ -144,8 +145,8 @@ export function RightsView({ game, world, airline }: { game: GameState; world: E
 
   return (
     <>
-      <Panel title={t('rights.title')} code="RGHT">
-        <p className="small muted">{t('rights.intro')}</p>
+      <Panel title={t('rights.title')}>
+        <Note>{t('rights.intro')}</Note>
         {views.length === 0 ? (
           <p className="muted">{t('rights.none')}</p>
         ) : (
@@ -186,7 +187,7 @@ export function RightsView({ game, world, airline }: { game: GameState; world: E
           </div>
         )}
       </Panel>
-      <Panel title={t('rights.networkTitle')} code="FRDM">
+      <Panel title={t('rights.networkTitle')}>
         {byAgreement.length === 0 ? (
           <p className="muted">{t('rights.noRoutes')}</p>
         ) : (

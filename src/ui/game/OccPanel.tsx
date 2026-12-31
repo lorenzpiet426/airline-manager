@@ -20,6 +20,7 @@ import { formatNumber } from "../../i18n/format";
 import { useSettings } from "../../settings/settings";
 import { Panel } from "../components/Panel";
 import { Segmented } from "../components/Segmented";
+import { Note } from '../components/Note';
 
 type WetLease = "off" | "planned" | "all";
 
@@ -36,7 +37,7 @@ export function SubfleetTable({
   const { t } = useTranslation();
   const { language } = useSettings();
   const rows = subfleetSummary(game, world, airline);
-  if (!rows.length) return <p className="muted small">{t("occ.noFleet")}</p>;
+  if (!rows.length) return <Note>{t("occ.noFleet")}</Note>;
   return (
     <div className="table-scroll">
       <table className="table">
@@ -120,8 +121,8 @@ export function OccPanel({
   );
   return (
     <>
-      <Panel title={t("occ.title")} code="OCC" className="panel--wide">
-        <p className="small muted">{t("occ.intro")}</p>
+      <Panel title={t("occ.title")} className="panel--wide">
+        <Note>{t("occ.intro")}</Note>
         <p className="small">
           {head
             ? t("occ.head", { name: head.name, skill: head.skill })
@@ -144,13 +145,13 @@ export function OccPanel({
             }).then((r) => setError(r.ok ? null : r.error))
           }
         />
-        <p className="small muted">{t(`occ.wetNote.${mode}`)}</p>
+        <Note>{t(`occ.wetNote.${mode}`)}</Note>
         {error && (
           <p className="notice notice--error">{t(`errors.${error}`)}</p>
         )}
       </Panel>
-      <Panel title={t("occ.todayTitle")} code="TAIL" className="panel--wide">
-        <p className="small muted">{t("occ.tailIntro")}</p>
+      <Panel title={t("occ.todayTitle")} className="panel--wide">
+        <Note>{t("occ.tailIntro")}</Note>
         {changed.length || swaps.length ? (
           <ul className="plain-list small">
             {changed.map(({ a, rec }) => (
@@ -221,7 +222,7 @@ export function OccPanel({
               </tbody>
             </table>
             {g.away.length > 0 && (
-              <p className="small muted">
+              <Note>
                 {t("occ.awayToday")}{" "}
                 {g.away
                   .map(
@@ -229,10 +230,10 @@ export function OccPanel({
                       `${reg(tail)} (${t("occ.lineShort", { number: lineNumber(line) || lineNumberOf(line) })})`,
                   )
                   .join(" · ")}
-              </p>
+              </Note>
             )}
             {g.free.length > 0 && (
-              <p className="small muted">
+              <Note>
                 {t("occ.freeToday")}{" "}
                 {g.free
                   .map((id) => {
@@ -241,14 +242,14 @@ export function OccPanel({
                     return `${a.registration}${a.spare ? ` (${t("occ.spareWord")})` : why ? ` (${t(`board.reason.${why}`)})` : ""}`;
                   })
                   .join(" · ")}
-              </p>
+              </Note>
             )}
           </div>
         ))}
       </Panel>
-      <Panel title={t("occ.subfleetsTitle")} code="FLT" className="panel--wide">
+      <Panel title={t("occ.subfleetsTitle")} className="panel--wide">
         <SubfleetTable game={game} world={world} airline={airline} />
-        <p className="small muted">{t("occ.subfleetsNote")}</p>
+        <Note>{t("occ.subfleetsNote")}</Note>
       </Panel>
     </>
   );

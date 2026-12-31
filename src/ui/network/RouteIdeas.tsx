@@ -7,6 +7,7 @@ import type { Aircraft, Airline, GameState } from '../../engine/state';
 import type { EngineWorld } from '../../engine/world';
 import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { Note } from '../components/Note';
 
 export function RouteIdeas({ game, world, airline, aircraft, originId, onPick }: { game: GameState; world: EngineWorld; airline: Airline; aircraft: Aircraft; originId: string; onPick: (idea: RouteIdea) => void }) {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export function RouteIdeas({ game, world, airline, aircraft, originId, onPick }:
     <div className="ideas">
       <span className="field__label">{t('ideas.title', { registration: aircraft.registration })}</span>
       {!ideas ? (
-        <p className="muted small">{t('ideas.working')}</p>
+        <Note>{t('ideas.working')}</Note>
       ) : (
         <div className="choices choices--list">
           {ideas.map((x) => (
@@ -47,7 +48,7 @@ export function RouteIdeas({ game, world, airline, aircraft, originId, onPick }:
           ))}
         </div>
       )}
-      {ideas && <p className="muted small">{t(ideas.some((x) => x.plan) ? 'ideas.note' : 'ideas.noHours')}</p>}
+      {ideas && <Note>{t(ideas.some((x) => x.plan) ? 'ideas.note' : 'ideas.noHours')}</Note>}
     </div>
   );
 }

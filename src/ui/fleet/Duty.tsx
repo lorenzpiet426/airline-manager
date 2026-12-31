@@ -18,6 +18,7 @@ import { Segmented } from '../components/Segmented';
 import { seasonalShare } from '../../engine/winter';
 import { seasonalSaving } from '../../engine/crews';
 import { RichText } from '../help/Term';
+import { Note } from '../components/Note';
 
 export function DutyPanel({ game, world, airline, familyName }: { game: GameState; world: EngineWorld; airline: Airline; familyName: (f: string) => string }) {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function DutyPanel({ game, world, airline, familyName }: { game: GameStat
     return a ? cabinCrewPerFlight(getAircraftType(a.typeId), a.seats, a.cabin) : 0;
   };
   const nights = hotelNightsPerWeek(game, world, airline, cabin);
-  const hotelYear = formatMoney(language, convert(money(nights * HOTEL_NIGHT_USD * 52, 'USD'), airline.currency, game.fx), false);
+  const hotelYear = formatMoney(language, convert(money(nights * HOTEL_NIGHT_USD * 52, 'USD'), airline.currency, game.fx));
   // Last 7 days on the day of operation.
   const hist = (game.ops?.history ?? []).filter((f) => f.airlineId === airline.id);
   const count = (fn: (f: (typeof hist)[number]) => boolean) => hist.filter(fn).length;
@@ -51,10 +52,10 @@ export function DutyPanel({ game, world, airline, familyName }: { game: GameStat
     setError(r.ok ? null : r.error);
   };
   return (
-    <Panel title={t('duty.title')} code="FTL">
-      <p className="muted small">
+    <Panel title={t('duty.title')}>
+      <Note>
         <RichText text={t('duty.intro')} />
-      </p>
+      </Note>
       <dl className="facts facts--compact">
         <dt>{t('duty.pairs')}</dt>
         <dd>{t('duty.patterns', { turn: n(patterns.turn), nightStop: n(patterns.nightStop), slip: n(patterns.slip), relief: n(relief) })}</dd>
@@ -71,9 +72,9 @@ export function DutyPanel({ game, world, airline, familyName }: { game: GameStat
         </dd>
       </dl>
       <h3 className="small">{t('duty.standbyTitle')}</h3>
-      <p className="muted small">{t('duty.standbyIntro')}</p>
+      <Note>{t('duty.standbyIntro')}</Note>
       {standby.length === 0 ? (
-        <p className="muted small">{t('duty.noStandby')}</p>
+        <Note>{t('duty.noStandby')}</Note>
       ) : (
         <div className="table-scroll">
           <table className="table table--compact">
@@ -140,8 +141,8 @@ export function SeasonalCrewPanel({ game, world, airline }: { game: GameState; w
   };
   const steps = [0, 0.1, 0.2, 0.3, 0.4, 0.5];
   return (
-    <Panel title={t('winter.crewTitle')} code="SEAS">
-      <p className="muted small">{t('winter.crewIntro')}</p>
+    <Panel title={t('winter.crewTitle')}>
+      <Note>{t('winter.crewIntro')}</Note>
       <Segmented
         label={t('winter.crewShare')}
         value={String(Math.round(share * 100))}

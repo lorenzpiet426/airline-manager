@@ -22,6 +22,7 @@ import { AircraftSide } from '../livery/AircraftSide';
 import { Panel } from '../components/Panel';
 import { hrefFor } from '../navigation';
 import { cabinText } from './cabinText';
+import { Note } from '../components/Note';
 
 const DAY = MINUTES_PER_DAY;
 /** Type name with its maker ("Airbus A320neo", but "ATR 72-600"). */
@@ -132,7 +133,7 @@ function Start({ game, airline, send }: { game: GameState; airline: Airline; sen
         <Stepper label={t('deals.firm')} value={firm} min={DEALS.minFirm} max={DEALS.maxEach} onChange={setFirm} />
         <Stepper label={t('deals.options')} value={options} min={0} max={DEALS.maxEach} onChange={setOptions} />
       </div>
-      <p className="muted small">{t('deals.optionsHint')}</p>
+      <Note>{t('deals.optionsHint')}</Note>
       {chosen.length ? (
         <>
           <h3 className="deal__sub">{t('deals.rivals')}</h3>
@@ -176,7 +177,7 @@ function Start({ game, airline, send }: { game: GameState; airline: Airline; sen
           {t('deals.invite', { count: request.items.length })}
         </button>
       </div>
-      <p className="muted small">{t('deals.free', { days: formatNumber(language, DEALS.firstDays), date: month(game.time + DEALS.firstDays * DAY) })}</p>
+      <Note>{t('deals.free', { days: formatNumber(language, DEALS.firstDays), date: month(game.time + DEALS.firstDays * DAY) })}</Note>
     </div>
   );
 }
@@ -205,9 +206,9 @@ function Campaign({ game, airline, c, send }: { game: GameState; airline: Airlin
             : t('deals.waitOffers', { date: date(c.dueAt!), types: c.items.map((i) => fullName(getAircraftType(i.typeId))).join(', ') })}
         </p>
       ) : (
-        <p className="small muted">
+        <Note>
           {t(over ? 'deals.nowSign' : 'deals.nowAsk', { date: date(c.expiresAt ?? game.time) })}
-        </p>
+        </Note>
       )}
       <div className="deal__offers">
         {c.offers.map((o) => (
@@ -271,7 +272,7 @@ function Campaign({ game, airline, c, send }: { game: GameState; airline: Airlin
           </button>
         )}
       </div>
-      {!waiting && !over && <p className="muted small">{t('deals.roundHint', { days: DEALS.answerDays })}</p>}
+      {!waiting && !over && <Note>{t('deals.roundHint', { days: DEALS.answerDays })}</Note>}
     </>
   );
 }
@@ -287,7 +288,7 @@ function dueNow(now: SimTime, c: OrderCampaign, o: DealOffer): number {
 function SignCost({ game, airline, c, o }: { game: GameState; airline: Airline; c: OrderCampaign; o: DealOffer }) {
   const { t, usd } = useDealText(game, airline);
   const { priceUsd, pdp } = termsOf(o);
-  return <p className="small muted">{t('deals.signCost', { now: usd(dueNow(game.time, c, o)), before: usd(priceUsd * pdp * c.firm), delivery: usd(priceUsd * (0.99 - pdp) * c.firm) })}</p>;
+  return <Note>{t('deals.signCost', { now: usd(dueNow(game.time, c, o)), before: usd(priceUsd * pdp * c.firm), delivery: usd(priceUsd * (0.99 - pdp) * c.firm) })}</Note>;
 }
 
 function Offer({ game, airline, c, o, best, low, ask, onAsk, action }: {
@@ -364,7 +365,7 @@ function Offer({ game, airline, c, o, best, low, ask, onAsk, action }: {
           {t(perSeat)} <strong className="mono">{usd(cost.perSeatUsd, false)}</strong>
         </p>
         {c.offers.length > 1 && cost.perSeatUsd > low && <p className="small text--caution">{t('deals.dearer', { pct: pct(cost.perSeatUsd / low - 1) })}</p>}
-        <p className="muted small">{t(cost.familyUsd ? 'deals.costOfNew' : 'deals.costOf', { fuel: usd(cost.fuelUsd), family: usd(cost.familyUsd * c.firm) })}</p>
+        <Note>{t(cost.familyUsd ? 'deals.costOfNew' : 'deals.costOf', { fuel: usd(cost.fuelUsd), family: usd(cost.familyUsd * c.firm) })}</Note>
       </div>
       <details className="deal__why">
         <summary className="small">{t('deals.why', { maker: o.maker })}</summary>
@@ -382,9 +383,9 @@ function Offer({ game, airline, c, o, best, low, ask, onAsk, action }: {
             {t(guess.high < 0.012 ? 'deals.guessLittle' : 'deals.guess', { name: head.name, low: formatNumber(language, guess.low * 100, 0), high: formatNumber(language, Math.max(1, guess.high * 100), 0) })}
           </p>
         ) : (
-          <p className="small muted">
+          <Note>
             {t('deals.noHead')} <a href={hrefFor('management', { dept: 'fleet' })}>{t('deals.hire')}</a>
-          </p>
+          </Note>
         ))}
       {ask && (
         <fieldset className="deal__ask">

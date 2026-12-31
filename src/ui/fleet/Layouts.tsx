@@ -15,6 +15,7 @@ import { unapprovedSeats } from '../../engine/cabinProgramme';
 import { programmeHref } from '../product/Programmes';
 import { CabinBar } from './CabinBar';
 import { CabinDesigner } from './CabinDesigner';
+import { Note } from '../components/Note';
 
 /** Standard cabin layouts per aircraft type (2026-12-08). */
 export function LayoutsTab({ game, airline }: { game: GameState; airline: Airline }) {
@@ -29,8 +30,8 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
   const rows = layoutSummary(game, airline);
   return (
     <>
-      <Panel title={t('layouts.title')} code="CABIN" className="panel--wide">
-        <p className="small muted">{t('layouts.intro', { max: MAX_LAYOUTS_PER_TYPE })}</p>
+      <Panel title={t('layouts.title')} className="panel--wide">
+        <Note>{t('layouts.intro', { max: MAX_LAYOUTS_PER_TYPE })}</Note>
         <p className="small">{head ? t('layouts.head', { name: head.name, skill: head.skill }) : t('layouts.noHead')}</p>
         {error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
       </Panel>
@@ -73,7 +74,7 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
                   {t('cabin.cancel')}
                 </button>
               </div>
-              {design.id && <p className="small muted">{t('layouts.editNote')}</p>}
+              {design.id && <Note>{t('layouts.editNote')}</Note>}
             </Panel>
           );
         }
@@ -101,7 +102,7 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
                 ))}
               </ul>
             ) : (
-              <p className="small muted">{t('layouts.none')}</p>
+              <Note>{t('layouts.none')}</Note>
             )}
             {row.none > 0 && <p className="small text--caution">{t('layouts.without', { count: row.none })}</p>}
             {row.layouts.length < MAX_LAYOUTS_PER_TYPE && presets.length > 0 && (
@@ -130,7 +131,7 @@ export function LayoutsTab({ game, airline }: { game: GameState; airline: Airlin
                 {t('layouts.design')}
               </button>
             )}
-            <p className="small muted">{formatNumber(language, fleet.length)} {t('layouts.aircraftOfType')}</p>
+            <Note>{formatNumber(language, fleet.length)} {t('layouts.aircraftOfType')}</Note>
           </Panel>
         );
       })}

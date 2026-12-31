@@ -12,6 +12,7 @@ import { sendCommand } from '../../game/store';
 import { formatMoney, formatMonthYear, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 function useSaves() {
   const { t } = useTranslation();
@@ -103,12 +104,12 @@ export function TypeUpgrades({ game, type }: { game: GameState | null | undefine
           ))}
         </ul>
       ) : (
-        <p className="small muted">{t('upgrade.none')}</p>
+        <Note>{t('upgrade.none')}</Note>
       )}
       {type.built[1] === null && (
-        <p className="small muted">
+        <Note>
           {t('upgrade.trend', { pct: formatNumber(language, BUILD_TREND.perYear * 100, 1), year: Math.max(BUILD_TREND.from, type.eis), max: formatNumber(language, BUILD_TREND.max * 100, 0) })}
-        </p>
+        </Note>
       )}
     </>
   );

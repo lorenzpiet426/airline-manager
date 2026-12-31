@@ -22,6 +22,7 @@ import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
 import { useProposalText } from '../management/ProposalCard';
 import { markWeekSeen, weekKey } from './weekSeen';
+import { Note } from '../components/Note';
 
 const routeCode = (world: EngineWorld | null, game: GameState, routeId: string) => {
   const r = game.routes[routeId];
@@ -46,11 +47,11 @@ export function WeekReviewScreen() {
   }, [key, review?.start, latest]); // eslint-disable-line react-hooks/exhaustive-deps
   const proposalText = useProposalText();
   if (!game || !airline) return <p className="muted">{t('week.noGame')}</p>;
-  if (!review) return <Panel title={t('week.title')} code="WEEK"><p className="muted">{t('week.none')}</p></Panel>;
+  if (!review) return <Panel title={t('week.title')}><p className="muted">{t('week.none')}</p></Panel>;
 
   const fmt = (amount: number) => formatMoney(language, { amount: Math.round(amount), currency: airline.currency });
   const signed = (amount: number) => (amount >= 0 ? '+' : '−') + '\u2060' + fmt(Math.abs(amount));
-  const usd = (v: number) => formatMoney(language, convert(money(v, 'USD'), airline.currency, game.fx), false);
+  const usd = (v: number) => formatMoney(language, convert(money(v, 'USD'), airline.currency, game.fx));
   const usdSigned = (v: number) => (v >= 0 ? '+' : '−') + '\u2060' + usd(Math.abs(v));
   const date = (v: number) => formatGameDate(language, toDate(v), false);
   const change = review.previous ? review.result - review.previous.result : null;
@@ -58,7 +59,7 @@ export function WeekReviewScreen() {
 
   return (
     <div className="screen week">
-      <Panel title={t('week.title')} code="WEEK" className="panel--wide">
+      <Panel title={t('week.title')} className="panel--wide">
         <p className="week__dateline mono small muted">{t('week.dateline', { from: date(review.start), to: date(review.start + 6 * 1440), airline: airline.name })}</p>
         <h2 className={`week__headline ${review.result >= 0 ? 'text--normal' : 'text--warning'}`}>{headline}</h2>
         <p className="week__facts">
@@ -69,7 +70,7 @@ export function WeekReviewScreen() {
             onTime: review.onTime === null ? '–' : `${Math.round(review.onTime * 100)} %`,
           })}
         </p>
-        {review.young > 0 && <p className="small muted">{t('week.young', { count: review.young, weeks: RAMP_WEEKS })}</p>}
+        {review.young > 0 && <Note>{t('week.young', { count: review.young, weeks: RAMP_WEEKS })}</Note>}
         {review.mix && (
           <div className="week__mix">
             <span className="field__label">
@@ -81,7 +82,7 @@ export function WeekReviewScreen() {
               const before = mixShares(review.prevMix);
               if (!now || !before) return null;
               const pc = (v: number) => formatNumber(language, Math.round(v * 100));
-              return <p className="small muted">{t('mix.weekChange', { business: pc(now.business), prevBusiness: pc(before.business), leisure: pc(now.leisure), transfer: pc(now.transfer) })}</p>;
+              return <Note>{t('mix.weekChange', { business: pc(now.business), prevBusiness: pc(before.business), leisure: pc(now.leisure), transfer: pc(now.transfer) })}</Note>;
             })()}
           </div>
         )}
@@ -104,7 +105,7 @@ export function WeekReviewScreen() {
         const week = game.finance[airline.id]?.history[review.index];
         if (!week) return null;
         return (
-          <Panel title={t('charts.whereMoneyWeek')} code="FLOW">
+          <Panel title={t('charts.whereMoneyWeek')}>
             <Waterfall
               label={t('charts.whereMoneyWeek')}
               totalLabel={t('finance.result')}
@@ -118,15 +119,15 @@ export function WeekReviewScreen() {
         );
       })()}
 
-      <Panel title={t('week.whyTitle')} code="WHY">
+      <Panel title={t('week.whyTitle')}>
         {review.causes.length === 0 ? <p className="muted">{t('week.whyNone')}</p> : <Causes causes={review.causes.filter((c, i) => i < 2 || Math.abs(c.amount) >= Math.max(1000, review.revenue * 0.003)).slice(0, 6)} signed={signed} fmt={fmt} />}
       </Panel>
 
-      <Panel title={t('week.lookTitle')} code="LOOK">
+      <Panel title={t('week.lookTitle')}>
         <LookAt game={game} world={world} airline={airline} routes={review.routes} latest={latest} fmt={signed} />
       </Panel>
 
-      <Panel title={t('week.decisionsTitle')} code="DEC">
+      <Panel title={t('week.decisionsTitle')}>
         {review.decided.length === 0 && review.revealed.length === 0 ? (
           <p className="muted">{t('week.decisionsNone')}</p>
         ) : (
@@ -147,7 +148,7 @@ export function WeekReviewScreen() {
         )}
       </Panel>
 
-      <Panel title={t('week.rivalsTitle')} code="NEWS" className="panel--wide">
+      <Panel title={t('week.rivalsTitle')} className="panel--wide">
         {review.rivals.length === 0 && review.world.length === 0 ? (
           <p className="muted">{t('week.rivalsNone')}</p>
         ) : (

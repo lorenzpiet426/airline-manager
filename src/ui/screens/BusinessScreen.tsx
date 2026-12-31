@@ -14,6 +14,7 @@ import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 /** Business model (Phase 11.2): the model, its nine levers, changes on the way, and what they bring. */
 export function BusinessScreen() {
@@ -63,8 +64,8 @@ function ModelPanel({ game, airline }: { game: GameState; airline: Airline }) {
   const adds = effectiveModel(setup.levers, setup.model);
   const cost = formatMoney(language, { amount: Math.round((rebrandUsd(game, airline) * (game.fx[airline.currency] ?? 1)) / (game.fx.USD ?? 1)), currency: airline.currency });
   return (
-    <Panel title={t('business.modelTitle')} code="MODEL" className="panel--wide">
-      <p className="small muted">{t('business.intro')}</p>
+    <Panel title={t('business.modelTitle')} className="panel--wide">
+      <Note>{t('business.intro')}</Note>
       <p>
         {t('business.chosen')} <strong>{t(`business.model.${setup.model}`)}</strong>
         {adds !== setup.model && <span className="text--caution"> · {t('business.addsUpTo', { model: t(`business.model.${adds}`) })}</span>}
@@ -105,8 +106,8 @@ function LeversPanel({ airline }: { airline: Airline }) {
   const setup = setupOf(airline);
   const date = (time: number) => formatGameDate(language, toDate(time), false);
   return (
-    <Panel title={t('business.leversTitle')} code="LEV" className="panel--wide">
-      <p className="small muted">{t('business.leversIntro')}</p>
+    <Panel title={t('business.leversTitle')} className="panel--wide">
+      <Note>{t('business.leversIntro')}</Note>
       {LEVERS.map((lever: Lever) => {
         const pending = setup.pending.find((p) => p.lever === lever);
         return (
@@ -121,14 +122,14 @@ function LeversPanel({ airline }: { airline: Airline }) {
                 void run({ type: 'SetLever', airlineId: airline.id, payload: { lever, value } });
               }}
             />
-            <p className="small muted">
+            <Note>
               {t(`business.leverHint.${lever}`)}{' '}
               {pending ? (
                 <span className="text--info">{t('business.pending', { value: t(`business.value.${lever}.${pending.value}`), date: date(pending.at) })}</span>
               ) : (
                 <span>{t('business.lead', { up: LEAD_DAYS[lever].up, down: LEAD_DAYS[lever].down })}</span>
               )}
-            </p>
+            </Note>
           </div>
         );
       })}
@@ -155,7 +156,7 @@ function EffectsPanel({ game, world, airline }: { game: GameState; world: Engine
         })).length
     : 0;
   return (
-    <Panel title={t('business.effectsTitle')} code="FX" className="panel--wide">
+    <Panel title={t('business.effectsTitle')} className="panel--wide">
       <dl className="facts facts--compact">
         <dt>{t('business.extrasPerPax')}</dt>
         <dd className="mono">{ctx ? `${book(ctx.ancillaryUsd.short * usdToBook)} · ${t('business.longHaul')} ${book(ctx.ancillaryUsd.long * usdToBook)}` : book(0)}</dd>
@@ -173,7 +174,7 @@ function EffectsPanel({ game, world, airline }: { game: GameState; world: Engine
         <dt>{t('business.deals')}</dt>
         <dd className="mono">{formatNumber(language, deals)}</dd>
       </dl>
-      <p className="small muted">{t('business.effectsNote')}</p>
+      <Note>{t('business.effectsNote')}</Note>
     </Panel>
   );
 }

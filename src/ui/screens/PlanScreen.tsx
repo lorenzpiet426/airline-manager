@@ -17,6 +17,7 @@ import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const TONE: Record<PlanStatus, string> = { reached: 'chip--normal', ahead: 'chip--normal', onTrack: 'chip--planned', behind: 'chip--caution' };
 
@@ -42,6 +43,7 @@ export function PlanScreen() {
   const now = airline.strategy?.now;
   return (
     <div className="screen">
+      <h1 className="screen__title">{t('nav.plan')}</h1>
       {now && !editing && <Running game={game} world={world} airline={airline} onChange={() => setEditing(true)} />}
       {(!now || editing) && <Form key={airline.id} game={game} world={world} airline={airline} {...(now ? { onClose: () => setEditing(false) } : {})} />}
       <Past airline={airline} />
@@ -66,7 +68,7 @@ function Running({ game, world, airline, onChange }: { game: GameState; world: E
   const gone = Math.min(1, (game.time - plan.startedAt) / (plan.until - plan.startedAt));
   const free = game.time - plan.startedAt <= BUSINESS_PLAN.freeChangeDays * MINUTES_PER_DAY || view.goals.every((g) => g.status === 'reached');
   return (
-    <Panel title={t('plan.title')} code="PLAN" className="plan">
+    <Panel className="plan">
       <p>
         {t('plan.until', { from: date(plan.startedAt), until: date(plan.until) })} <span className="muted">{t('plan.timeGone', { percent: formatNumber(language, gone * 100) })}</span>
       </p>
@@ -80,7 +82,7 @@ function Running({ game, world, airline, onChange }: { game: GameState; world: E
             <span className="bignum mono">{value(g.goal.kind, g.value)}</span> <span className="muted">{t('plan.ofTarget', { target: value(g.goal.kind, g.goal.target) })}</span>
           </p>
           <GoalTrack plan={plan} goal={g.goal} value={g.value} expected={g.expected} />
-          <p className="small muted">{t('plan.expected', { expected: value(g.goal.kind, Math.round(g.expected * 10) / 10), from: value(g.goal.kind, g.goal.from) })}</p>
+          <Note>{t('plan.expected', { expected: value(g.goal.kind, Math.round(g.expected * 10) / 10), from: value(g.goal.kind, g.goal.from) })}</Note>
           {g.blockers.length > 0 && (
             <ul className="plain-list plan__blockers">
               {g.blockers.map((b) => (
@@ -91,7 +93,7 @@ function Running({ game, world, airline, onChange }: { game: GameState; world: E
           {g.status !== 'reached' && !g.blockers.some((b) => !b.good) && <p className="small">{t('plan.nothingBlocks')}</p>}
         </section>
       ))}
-      <p className="small muted">{t('plan.managersNote')}</p>
+      <Note>{t('plan.managersNote')}</Note>
       <div className="plan__buttons">
         <button type="button" className="button button--small" onClick={onChange}>
           {t('plan.change')}
@@ -193,7 +195,7 @@ function Form({ game, world, airline, onClose }: { game: GameState; world: Engin
     if (r.ok) onClose?.();
   };
   return (
-    <Panel title={t(running ? 'plan.changeTitle' : 'plan.newTitle')} code="PLAN" className="plan">
+    <Panel title={t(running ? 'plan.changeTitle' : 'plan.newTitle')} className="plan">
       <p>{t('plan.intro')}</p>
       <div className="plan__buttons">
         {PRESETS.map((p) => (
@@ -203,7 +205,7 @@ function Form({ game, world, airline, onClose }: { game: GameState; world: Engin
         ))}
       </div>
       <Segmented label={t('plan.years')} value={String(years)} options={BUSINESS_PLAN.years.map((y) => ({ value: String(y), label: t('plan.yearsOption', { count: y }) }))} onChange={(v) => setYears(Number(v))} />
-      <p className="small muted">{t('plan.pick', { count: BUSINESS_PLAN.maxGoals })}</p>
+      <Note>{t('plan.pick', { count: BUSINESS_PLAN.maxGoals })}</Note>
       <ul className="plain-list plan__choices">
         {PLAN_GOALS.map((k) => {
           const on = targets[k] !== undefined;
@@ -257,7 +259,7 @@ function Form({ game, world, airline, onClose }: { game: GameState; world: Engin
           </button>
         )}
       </div>
-      <p className="small muted">{t('plan.boardNote')}</p>
+      <Note>{t('plan.boardNote')}</Note>
     </Panel>
   );
 }

@@ -29,6 +29,7 @@ import { Segmented } from '../components/Segmented';
 import { weekdayNames } from '../game/timetableText';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor } from '../navigation';
+import { Note } from '../components/Note';
 
 const DAY = 1440;
 const STEP = 5;
@@ -131,7 +132,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const count = (place: Stand['place']) => ground.filter((s) => s.place === place).length;
 
   const level = priceLevelAt(game.time);
-  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx), false);
+  const book = (usd: number) => formatMoney(language, convert(money(usd, 'USD'), airline.currency, game.fx));
   const days = weekdayNames(language);
   const rent = async (contact: number, remote: number) => {
     const r = await sendCommand({ type: 'RentGates', airlineId: airline.id, payload: { contact, remote, airportId } });
@@ -193,9 +194,9 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           </svg>
           <input type="range" min={0} max={DAY - STEP} step={STEP} value={minute} aria-label={t('station.time')} aria-valuetext={hhmm(minute)} onChange={(e) => { setPlaying(false); setMinute(Number(e.target.value)); }} />
         </div>
-        <p className="small muted">{t('station.chartNote')}</p>
+        <Note>{t('station.chartNote')}</Note>
         <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} siteLabels={[...sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) })), ...building.map((w) => t('works.site', { date: formatMonthYear(language, toDate(w.opensAt)) }))]} label={t('station.title', { city: airport?.city || airportId })} />
-        <p className="small muted">{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</p>
+        <Note>{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</Note>
         {picked && (
           <div className="station__picked" aria-live="polite">
             {pickedInfo()}
@@ -205,8 +206,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         <details className="station__more">
           <summary>{t('station.several')}</summary>
           <GateForm key={`${gates.contact}|${gates.remote}`} gates={gates} free={free} onRent={rent} />
-          <p className="small muted">{t('hub.rentValue', { contact: book(CONTACT_GATE_USD_YEAR * level), remote: book(REMOTE_STAND_USD_YEAR * level) })}</p>
-          <p className="small muted">{t('hub.gatesIntro')}</p>
+          <Note>{t('hub.rentValue', { contact: book(CONTACT_GATE_USD_YEAR * level), remote: book(REMOTE_STAND_USD_YEAR * level) })}</Note>
+          <Note>{t('hub.gatesIntro')}</Note>
           {!picked && error && <p className="notice notice--error">{t(`errors.${error}`)}</p>}
         </details>
       </Panel>
@@ -296,8 +297,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
         )}
         {place !== 'parked' && (
           <>
-            <p className="small muted">{uses.length ? t('station.used', { visits: uses.length, hours: formatNumber(language, hours, 1) }) : t('station.unused')}</p>
-            {inPier && <p className="small muted">{t('gates.inPier')}</p>}
+            <Note>{uses.length ? t('station.used', { visits: uses.length, hours: formatNumber(language, hours, 1) }) : t('station.unused')}</Note>
+            {inPier && <Note>{t('gates.inPier')}</Note>}
             {!inPier && <button type="button" className="button button--small" onClick={() => void rent(gates.contact - (place === 'contact' ? 1 : 0), gates.remote - (place === 'remote' ? 1 : 0))}>
               {t(place === 'contact' ? 'station.giveGate' : 'station.giveStand')}
             </button>}

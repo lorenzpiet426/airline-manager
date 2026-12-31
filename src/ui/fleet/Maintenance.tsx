@@ -16,6 +16,7 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 const DAY = MINUTES_PER_DAY;
 const isoDay = (time: number) => toDate(time).toISOString().slice(0, 10);
@@ -197,7 +198,7 @@ export function MaintenanceTab({ game, airline }: { game: GameState; airline: Ai
             {cut.button}
           </div>
         )}
-        <p className="muted small">{t('maint.costNote')}</p>
+        <Note>{t('maint.costNote')}</Note>
       </Panel>
       <Hangars game={game} airline={airline} />
     </>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Panel } from '../components/Panel';
 import { SourceTag } from '../components/SourceTag';
 import type { SourceTag as Tag } from '../../engine/realAirlines';
+import { Note } from '../components/Note';
 
 /** Every dataset the game uses, with its licence and a link. Details: docs/DATA_SOURCES.md in the repository. */
 const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
@@ -50,7 +51,7 @@ export function SourcesScreen() {
       <h1 className="screen__title">{t('sources.title')}</h1>
       <p className="muted">{t('sources.intro')}</p>
 
-      <Panel title={t('sources.tagsTitle')} code="SRC">
+      <Panel title={t('sources.tagsTitle')}>
         <dl className="facts">
           {TAGS.map((tag) => (
             <FactTag key={tag} tag={tag} text={t(`sources.tagHint.${tag}`)} />
@@ -70,7 +71,7 @@ export function SourcesScreen() {
             </li>
           ))}
         </ul>
-        <p className="muted small">{t('sources.notes')}</p>
+        <Note>{t('sources.notes')}</Note>
       </Panel>
     </div>
   );

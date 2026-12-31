@@ -11,6 +11,7 @@ import type { EngineWorld } from '../../engine/world';
 import { formatGameDate } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Note } from '../components/Note';
 
 export function TasksPanel({ game, world, airline, dept }: { game: GameState; world: EngineWorld; airline: Airline; dept: Department }) {
   const { t } = useTranslation();
@@ -29,8 +30,8 @@ export function TasksPanel({ game, world, airline, dept }: { game: GameState; wo
   };
   // The duty team, HR and the sales agents do the daily work without a head; the reviews need one.
   return (
-    <Panel title={t('tasks.title')} code="JOBS" className="panel--wide">
-      <p className="small muted">{t(head ? 'tasks.intro' : 'tasks.introNoHead')}</p>
+    <Panel title={t('tasks.title')} className="panel--wide">
+      <Note>{t(head ? 'tasks.intro' : 'tasks.introNoHead')}</Note>
       <div className="table-scroll">
         <table className="table dept-tasks">
           <thead>

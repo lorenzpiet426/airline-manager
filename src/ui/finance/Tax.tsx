@@ -5,6 +5,7 @@ import { formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
+import { Note } from '../components/Note';
 
 /** Corporate income tax in Hardcore games (Phase 12.4): rate, tax booked this year, losses carried forward. */
 export function TaxPanel({ game, airline }: { game: GameState; airline: Airline }) {
@@ -15,7 +16,7 @@ export function TaxPanel({ game, airline }: { game: GameState; airline: Airline 
   const v = taxView(game, world, airline);
   const m = (x: number) => formatMoney(language, { amount: Math.round(x), currency: airline.currency });
   return (
-    <Panel title={t('tax.title')} code="TAX">
+    <Panel title={t('tax.title')}>
       <dl className="facts">
         <dt>{t('tax.rate')}</dt>
         <dd className="mono">{`${formatNumber(language, v.rate * 100, 1)} %`}</dd>
@@ -30,7 +31,7 @@ export function TaxPanel({ game, airline }: { game: GameState; airline: Airline 
           </>
         )}
       </dl>
-      <p className="muted small">{t('tax.intro')}</p>
+      <Note>{t('tax.intro')}</Note>
     </Panel>
   );
 }

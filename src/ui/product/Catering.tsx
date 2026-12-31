@@ -13,6 +13,7 @@ import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { Verdict } from './JourneyView';
+import { Note } from '../components/Note';
 
 export function Catering({ game, airline }: { game: GameState; airline: Airline }) {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function Catering({ game, airline }: { game: GameState; airline: Airline 
   const kitchens = world ? caterersFor(game, world, airline) : [];
   return (
     <>
-      <Panel title={t('catering.title')} code="COOK" className="panel--wide">
+      <Panel title={t('catering.title')} className="panel--wide">
         <dl className="facts facts--compact">
           <dt>{t('catering.now')}</dt>
           <dd>{now ? catererById.get(now.id)?.name : t('dining.local')}</dd>
@@ -66,10 +67,10 @@ export function Catering({ game, airline }: { game: GameState; airline: Airline 
             </>
           )}
         </dl>
-        <p className="small muted">{t('catering.intro')}</p>
+        <Note>{t('catering.intro')}</Note>
       </Panel>
       {!next && (
-        <Panel title={t('catering.tender')} code="TNDR" className="panel--wide">
+        <Panel title={t('catering.tender')} className="panel--wide">
           <div className="toolbar-row toolbar-row--start">
             <Segmented label={t('catering.term')} value={years} options={CATERING.years.map((y) => ({ value: String(y), label: t('catering.years', { count: y }) }))} onChange={setYears} />
             {running && (
@@ -123,7 +124,7 @@ export function Catering({ game, airline }: { game: GameState; airline: Airline 
               );
             })}
           </div>
-          <p className="small muted">{t('catering.note')}</p>
+          <Note>{t('catering.note')}</Note>
         </Panel>
       )}
     </>
