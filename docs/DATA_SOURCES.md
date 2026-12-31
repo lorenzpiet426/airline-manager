@@ -3988,3 +3988,17 @@ Air New Zealand change by less than half a point.
 - Played (US$, start-ups; payments a year): Boston low-cost, 307,000 members: 4 % of revenue after two years ($ 5.71 a passenger, 31,000
   holders), about $ 21 m a year at the end; New York low-cost, 72,000 members: $ 3.7–4.5 m; Sydney network, 176,000 members: $ 8–9 m;
   Gatwick low-cost, 181,000 members: $ 1.2 m; Munich low-cost, 470,000 members: $ 0.7–0.8 m.
+
+## Training centre (2026-12-31)
+
+- Wizz Air: training centre in Budapest (2018) about € 30 m, 3,800 m², two A320 simulators; a third one € 7.7 m (January 2022), more than
+  1,700 pilots a year on it; Rome about € 38 m, up to 135 pilots a month on each simulator (company releases, trade press).
+- Prices: a new narrow-body simulator about US$ 10–12 m (trade blogs); Romania's ministry planned with at most € 12 m for an A320 one. Rent
+  without instructor: A320 and 737 € 390 an hour, 777 € 490 (GFL Aviation's price list), $ 400–500 (a guide for pilots).
+- CAE: simulators used 64–76 % of the time by quarter in its fiscal years 2025 and 2026. Lufthansa Aviation Training: € 21 m adjusted EBIT in 2024 (16 m in
+  2023), more than 250 airlines as customers, 53 full flight simulators in 2018, sites in Austria too (hence no own centre for Austrian).
+- Pilot courses: American's cadet academy $ 73,000–89,000 without housing, Skyborne £ 105,500; Airbus Flight Academy about two years.
+- Modelled: hours per pilot (8 a year, 20 per type rating), 6,000 usable hours a year, running costs, prices of used simulators, the share of
+  other airlines' hours a centre wins (8 %, nearly nothing from airlines with 60 aircraft of the family), cadets who drop out (8 %).
+- A year once known, US$ after write-off and interest (one narrow-body simulator / two): start-up in Boston with 12 aircraft −0.8 m / −2.0 m;
+  Munich with 22 aircraft −0.1 m for one, +0.9 m for a 737 and an A320 one; Austrian's size (85 aircraft, not allowed there) +0.5 / +1.3 m.

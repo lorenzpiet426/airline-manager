@@ -50,6 +50,8 @@ import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from 
 import type { CampaignSpec } from '../data/marketing';
 import { matchRival, type RivalAdError } from './rivalAds';
 import { bookCampaign, stopCampaign, type CampaignError } from './marketing';
+import { buildCentre, buySimulator, closeSchool, extendCentre, openSchool, sellCentre, sellSimulator, setHours, startClass, stopClass, type TrainingError } from './training';
+import type { Bays, CadetPay, ClassSize, HourPrice } from '../data/training';
 import { askBanks, askMore, dropTender, endCard, sellAhead, setCardPerks, signCard, type CardError } from './cards';
 import type { CardPerks } from '../data/cards';
 import { closeHolidays, foundHolidays, setHolidays, signBeds, type HolidayError, type HolidaySettings } from './holidays';
@@ -1010,7 +1012,20 @@ export interface SignBeds { type: 'SignBeds'; airlineId: string; payload: { airp
 export interface CloseHolidays { type: 'CloseHolidays'; airlineId: string; payload: Record<string, never> }
 export interface StopCampaign { type: 'StopCampaign'; airlineId: string; payload: { id: string } }
 
-export type Command = AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
+/** The own training centre (2026-12-31): building, simulators, hours for others, cadets, pilot school. */
+export type TrainingCommand = { airlineId: string } & (
+  | { type: 'BuildTraining'; payload: { airportId: string; bays: Bays; sims: { family: string; used?: boolean }[] } }
+  | { type: 'BuySimulator'; payload: { family: string; used?: boolean } }
+  | { type: 'SellSimulator'; payload: { id: string } }
+  | { type: 'ExtendTraining'; payload: Record<string, never> }
+  | { type: 'SellTraining'; payload: Record<string, never> }
+  | { type: 'SetSimHours'; payload: { others?: boolean; price?: HourPrice } }
+  | { type: 'StartClass'; payload: { station: string; family: string; size: ClassSize; pay: CadetPay } }
+  | { type: 'StopClass'; payload: { id: string } }
+  | { type: 'OpenSchool'; payload: Record<string, never> }
+  | { type: 'CloseSchool'; payload: Record<string, never> }
+);
+export type Command = TrainingCommand | AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
   | DropPlan
   | WatchLot
@@ -1140,6 +1155,7 @@ export type CommandError =
   | CampaignError
   | HolidayError
   | CardError
+  | TrainingError
   | RivalAdError
   | 'loungeInvalid'
   | 'loungeClosed'
@@ -2068,6 +2084,34 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
     case 'AirportStance': {
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       const error = setStance(state, command.airlineId, command.payload.workId, command.payload.stance, command.payload.share);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'BuildTraining':
+    case 'BuySimulator':
+    case 'SellSimulator':
+    case 'ExtendTraining':
+    case 'SellTraining':
+    case 'SetSimHours':
+    case 'StartClass':
+    case 'StopClass':
+    case 'OpenSchool':
+    case 'CloseSchool': {
+      const id = command.airlineId;
+      if (!state.airlines[id]) return fail('airlineUnknown');
+      const error = ((): TrainingError | null => {
+        switch (command.type) {
+          case 'BuildTraining': return buildCentre(state, world, id, command.payload);
+          case 'BuySimulator': return buySimulator(state, id, command.payload);
+          case 'SellSimulator': return sellSimulator(state, id, command.payload.id);
+          case 'ExtendTraining': return extendCentre(state, id);
+          case 'SellTraining': return sellCentre(state, id);
+          case 'SetSimHours': return setHours(state, id, command.payload);
+          case 'StartClass': return startClass(state, world, id, command.payload);
+          case 'StopClass': return stopClass(state, id, command.payload.id);
+          case 'OpenSchool': return openSchool(state, id);
+          default: return closeSchool(state, id);
+        }
+      })();
       return error ? fail(error) : { ok: true };
     }
     case 'BuildFacility':

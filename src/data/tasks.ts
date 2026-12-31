@@ -78,6 +78,7 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'crewPlan', every: 'week', on: 1 },
     { id: 'standby', every: 'week', on: 1 },
     { id: 'flying', ...quarter(17, 1) },
+    { id: 'simulators', ...quarter(18, 0) },
   ],
   safety: [
     { id: 'reports', every: 'day' },
@@ -88,6 +89,7 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
     { id: 'surplus', every: 'week', on: 1 },
     { id: 'pay', every: 'month', on: 14 },
     { id: 'seasonalCrew', every: 'months', on: 14, months: [8] },
+    { id: 'cadets', every: 'months', on: 18, months: [0, 2, 8] },
     { id: 'wages', every: 'day' },
   ],
   finance: [

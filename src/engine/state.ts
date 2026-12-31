@@ -225,6 +225,8 @@ export interface Airline {
   gateDeals?: GateDeal[];
   /** Own handling, transfer team or baggage system, cargo centre (2026-12-29, facilities.ts). */
   facilities?: Facility[];
+  /** Own simulators, cadets and pilot school (2026-12-31, engine/training.ts). */
+  training?: import('./training').TrainingBook;
   /** Money for airports' own projects (2026-12-29, airportWorks.ts). */
   workStakes?: WorkStake[];
   piers?: Pier[];
@@ -1095,7 +1097,7 @@ export interface CrewBatch {
   family: string | null;
   count: number;
   readyAt: SimTime;
-  source: 'hire' | 'rating' | 'upgrade' | 'agency';
+  source: 'hire' | 'rating' | 'upgrade' | 'agency' | 'cadet';
 }
 
 /** The crews of one station (hub or base). */
@@ -2239,6 +2241,7 @@ export interface GameMessage {
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
     | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale' | 'holidaysOpen' | 'cardOffers' | 'cardStarted' | 'cardEnded'
+    | 'trainingStarted' | 'trainingOpen' | 'simulatorReady' | 'schoolOpen' | 'cadetsStarted' | 'cadetsDone'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2278,6 +2281,7 @@ export type LedgerKind =
   | 'pier'
   | 'gateDeal'
   | 'facility'
+  | 'trainingCentre'
   | 'airportWork'
   // Setting up a base (Phase 7.4).
   | 'base'

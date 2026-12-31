@@ -99,6 +99,8 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
   }
   for (const p of state.airlines[airlineId]?.piers ?? []) p.price = scale(p.price);
   for (const f of state.airlines[airlineId]?.facilities ?? []) f.price = scale(f.price);
+  const training = state.airlines[airlineId]?.training;
+  for (const x of [training?.centre, training?.centre?.next, training?.school, ...(training?.sims ?? [])]) if (x) x.price = scale(x.price);
   for (const s of state.airlines[airlineId]?.workStakes ?? []) s.price = scale(s.price);
   for (const h of Object.values(state.hangars)) if (h.airlineId === airlineId) h.price = scale(h.price);
 }

@@ -27,6 +27,8 @@ import { CrewTab } from "../fleet/Crews";
 import { FleetList } from "../fleet/FleetList";
 import { ShortList, ShortRow } from "../components/ShortList";
 import { Note } from '../components/Note';
+import { Tabs } from '../components/Tabs';
+import { TrainingTab } from '../fleet/Training';
 
 /** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
 export type FleetPage = "fleet" | "acquire" | "maintenance" | "crews";
@@ -128,7 +130,10 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
           <MaintenanceTab game={game} airline={airline} />
         </>
       ) : (
-        <CrewTab game={game} airline={airline} />
+        <>
+          <Tabs route="crews" value={wanted === "training" ? "training" : "crews"} options={[{ value: "crews", label: t("nav.crews") }, { value: "training", label: t("training.title") }]} />
+          {wanted === "training" ? <TrainingTab key={airline.id} game={game} airline={airline} /> : <CrewTab game={game} airline={airline} />}
+        </>
       )}
     </div>
   );

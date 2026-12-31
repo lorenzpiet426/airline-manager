@@ -634,7 +634,15 @@
     "holidaysOpen": "{{name}} ist offen: Ab heute können deine Passagiere Hotel und Transfer zum Flug buchen.",
     "cardOffers": "{{count}} Banken haben Angebote für deine Kreditkarte geschickt. Sie gelten bis {{date}}.",
     "cardStarted": "{{bank}} gibt jetzt die Kreditkarte von {{name}} aus.",
-    "cardEnded": "Der Vertrag mit {{bank}} für deine Kreditkarte ist ohne Nachfolger ausgelaufen."
+    "cardEnded": "Der Vertrag mit {{bank}} für deine Kreditkarte ist ohne Nachfolger ausgelaufen.",
+    "trainingStarted": "Das Trainingszentrum in {{airport}} wird gebaut und öffnet am {{date}}.",
+    "trainingOpen": "Dein Trainingszentrum in {{airport}} ist offen.",
+    "simulatorReady": "Der {{name}}-Simulator ist bereit.",
+    "schoolOpen": "Deine Flugschule ist zugelassen und offen.",
+    "cadetsStarted_one": "{{count}} Nachwuchspilot hat die Ausbildung für {{airport}} begonnen und ist am {{date}} fertig.",
+    "cadetsStarted_other": "{{count}} Nachwuchspiloten haben die Ausbildung für {{airport}} begonnen und sind am {{date}} fertig.",
+    "cadetsDone_one": "{{count}} von {{started}} Nachwuchspiloten hat bestanden und fliegt nach der Musterberechtigung ab {{date}} von {{airport}}.",
+    "cadetsDone_other": "{{count}} von {{started}} Nachwuchspiloten haben bestanden und fliegen nach der Musterberechtigung ab {{date}} von {{airport}}."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1171,7 +1179,16 @@
     "cardGone": "Dieses Angebot gibt es nicht mehr.",
     "cardAdvance": "So viele Punkte kauft die Bank nicht im Voraus.",
     "cardCash": "Dir fehlt das Geld, um den Vertrag zu beenden.",
-    "cardFirst": "Beende zuerst den Kreditkartenvertrag."
+    "cardFirst": "Beende zuerst den Kreditkartenvertrag.",
+    "trainingGroup": "Dein Konzern hat eine eigene Trainingsfirma mit Simulatoren für alle seine Airlines, wie die Lufthansa Group. Du mietest dort Stunden.",
+    "trainingParent": "Deine Piloten trainieren im Zentrum der Muttergesellschaft, sobald sie eines hat.",
+    "trainingExists": "Du hast schon ein Trainingszentrum.",
+    "trainingNone": "Du hast kein Trainingszentrum.",
+    "trainingInvalid": "Das geht nicht.",
+    "trainingFull": "Es sind mehr Simulatoren als Plätze.",
+    "cadetsTooMany": "Das wären zu viele Nachwuchspiloten auf einmal für deine Airline.",
+    "cadetsNoFamily": "Dieses Muster fliegst du nicht.",
+    "schoolExists": "Du hast schon eine Flugschule."
   },
   "fleet": {
     "title": "Flotte",
@@ -1480,7 +1497,8 @@
       "airportWork": "Geld für Flughafenprojekte",
       "inspection": "Flugzeugprüfung",
       "holidays": "Reiseveranstalter",
-      "cards": "Bankkarte"
+      "cards": "Bankkarte",
+      "trainingCentre": "Trainingszentrum"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
@@ -1952,7 +1970,8 @@
       "hire": "neu eingestellt",
       "rating": "Musterberechtigung",
       "upgrade": "Kapitänsschulung",
-      "agency": "Leihcrews"
+      "agency": "Leihcrews",
+      "cadet": "frühere Nachwuchspiloten"
     },
     "readyOn": "fliegt ab {{date}}",
     "quoteAgency": "Leihcrews einer Agentur: schon mit Musterberechtigung, bereit in {{weeks}} Wochen, {{premium}} % teurer als eigenes Personal. Sie gehen zurück zur Agentur (ohne Abfindung), sobald deine eigenen Crews fliegen können.",
@@ -2301,7 +2320,19 @@
       },
       "cardTender": "Banken nach einer Kreditkarte mit unserem Namen fragen: {{name}} hat {{members}} Mitglieder, im dritten Jahr bringt uns das rund {{usd}}",
       "cardRenew": "Unser Kreditkartenvertrag endet bald: neue Angebote einholen, rund {{usd}} im Jahr wert",
-      "cardDeal": "Unsere Kreditkarte mit {{bank}}: {{cents}} US-Cent pro Punkt für {{years}} Jahre"
+      "cardDeal": "Unsere Kreditkarte mit {{bank}}: {{cents}} US-Cent pro Punkt für {{years}} Jahre",
+      "oneSim": "einem {{name}}-Simulator",
+      "twoSims": "zwei {{name}}-Simulatoren",
+      "mixedSims": "je einem {{a}}- und {{b}}-Simulator",
+      "trainingCentre": "Ein eigenes Trainingszentrum in {{airport}} mit {{sims}} bauen ({{cost}}, offen am {{date}}) und freie Stunden an andere Airlines verkaufen.",
+      "trainingCentreUsed": "Ein eigenes Trainingszentrum in {{airport}} mit {{sims}} bauen, gebraucht gekauft ({{cost}}, offen am {{date}}), und freie Stunden an andere Airlines verkaufen.",
+      "simulator": "Ein neuer {{name}}-Simulator für unser Trainingszentrum, ab {{date}} ({{cost}}).",
+      "simulatorUsed": "Ein gebrauchter {{name}}-Simulator für unser Trainingszentrum, ab {{date}} ({{cost}}).",
+      "cadetClass": {
+        "airline": "Eine Klasse mit {{count}} Nachwuchspiloten für die {{name}}, die wir bezahlen ({{cost}}), fertig am {{date}}. Bis dahin brauchen wir rund {{need}} neue Erste Offiziere, und Piloten sind schwer zu finden.",
+        "half": "Eine Klasse mit {{count}} Nachwuchspiloten für die {{name}}; wir zahlen die Hälfte ({{cost}}), fertig am {{date}}. Bis dahin brauchen wir rund {{need}} neue Erste Offiziere."
+      },
+      "pilotSchool": "Eine eigene Flugschule gründen ({{cost}}): günstigere Kurse für etwa {{cadets}} eigene Nachwuchspiloten im Jahr und etwa {{students}} zahlende Schüler."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2442,7 +2473,9 @@
       "signingUsd": "Bei Unterschrift",
       "guaranteeUsd": "Garantiert pro Jahr",
       "holders": "Karteninhaber im 3. Jahr",
-      "thirdYearUsd": "Zahlungen im 3. Jahr"
+      "thirdYearUsd": "Zahlungen im 3. Jahr",
+      "ownHours": "Stunden für eigene Piloten im Jahr",
+      "soldHours": "Verkaufte Stunden im Jahr"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -6331,6 +6364,16 @@
         "name": "Airline-Kreditkarte",
         "short": "Kreditkarte einer Bank mit dem Namen der Airline. Kunden sammeln beim Einkaufen Punkte, und die Bank kauft diese Punkte von der Airline.",
         "real": "American Express zahlte Delta 2025 8,2 Milliarden Dollar, rund 13 % von Deltas Umsatz. In der EU sind Kartengebühren gedeckelt, darum verdienen Airlines dort wenig mit Karten."
+      },
+      "fullFlightSim": {
+        "name": "Flugsimulator (Full Flight Simulator)",
+        "short": "Ein komplettes Cockpit auf beweglichen Beinen, das sich wie das echte Flugzeug verhält. Piloten üben darin Notfälle und lernen neue Muster, oft ganz ohne Trainingsflug.",
+        "real": "Einer kostet rund 10 Millionen Dollar. Der dritte A320-Simulator von Wizz Air in Budapest reicht für etwa 1.700 Piloten im Jahr."
+      },
+      "cadet": {
+        "name": "Nachwuchspilot (Kadett)",
+        "short": "Jemand, der in einem Kurs für eine Airline das Fliegen lernt, von der ersten Stunde bis zur Lizenz, und dann als Erster Offizier anfängt.",
+        "real": "So ein Kurs kostet etwa 75.000 bis 135.000 Dollar und dauert rund eineinhalb bis zwei Jahre. In den meisten Programmen zahlen die Schüler alles oder einen Teil."
       }
     },
     "screen": {
@@ -7662,7 +7705,8 @@
       "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan",
       "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite",
       "holidays": "Pauschalreisen Hotel Reiseveranstalter Betten Urlaub Reisen eigener Veranstalter",
-      "bankCard": "Kreditkarte Bank Vertrag Punkte Meilen American Express Co-Branding"
+      "bankCard": "Kreditkarte Bank Vertrag Punkte Meilen American Express Co-Branding",
+      "trainingCentre": "Simulator Trainingszentrum Nachwuchspiloten Kadetten Flugschule Musterberechtigung Ausbildung"
     }
   },
   "report": {
@@ -8604,7 +8648,9 @@
       "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit",
       "rivalSales": "Rabattaktionen der Konkurrenz: mitziehen, wo Sitze sonst leer blieben",
       "holidays": "Eigener Reiseveranstalter: lohnt er sich? Hotelbetten für die nächste Saison",
-      "cards": "Kreditkarte mit unserem Namen: Banken fragen, Angebote vergleichen"
+      "cards": "Kreditkarte mit unserem Namen: Banken fragen, Angebote vergleichen",
+      "simulators": "Simulatoren und ein eigenes Trainingszentrum",
+      "cadets": "Nachwuchspiloten (März, September) und eine Flugschule (Januar)"
     }
   },
   "agenda": {
@@ -8704,7 +8750,8 @@
       "rushed": "Sparen am Boden",
       "crewsShort": "Crews fehlen",
       "tiredCrews": "Crews an der Dienstzeitgrenze",
-      "newFamily": "Neuer Flugzeugtyp"
+      "newFamily": "Neuer Flugzeugtyp",
+      "ownSimulators": "Eigene Simulatoren"
     },
     "measure": {
       "ramp": {
@@ -10677,5 +10724,118 @@
     "end": "Vertrag beenden",
     "endAsk": "Vertrag mit {{bank}} beenden? Das kostet {{cost}}, und alle Karten werden gekündigt.",
     "keep": "Behalten"
+  },
+  "training": {
+    "title": "Trainingszentrum",
+    "intro": "Jeder Pilot muss zweimal im Jahr in den [[fullFlightSim|Simulator]], und dazu für jedes neue Muster. Heute mietest du die Stunden. Mit eigenen Simulatoren sparst du die Miete und verkaufst freie Stunden an andere Airlines.",
+    "introMore": "Du hast {{pilots}} eigene Piloten und zahlst rund {{rent}} im Jahr für gemietete Stunden, Reisen und Hotels (ein Teil der Crewkosten). Ein Simulator schafft etwa 6.000 Stunden im Jahr, genug für die Piloten von rund 60 Flugzeugen. Kleinere Airlines brauchen für den Großteil Kunden, und meist lohnt es sich ab 30 bis 40 Flugzeugen.",
+    "noFleet": "Zuerst brauchst du Flugzeuge.",
+    "where": "Wo",
+    "size": "Gebäude",
+    "bays_one": "{{count}} Platz",
+    "bays_other": "{{count}} Plätze",
+    "simulators": "Simulatoren",
+    "new": "Neu",
+    "pilotsPrice_one": "{{count}} Pilot · je {{price}}",
+    "pilotsPrice_other": "{{count}} Piloten · je {{price}}",
+    "less": "Ein {{name}}-Simulator weniger",
+    "more": "Ein {{name}}-Simulator mehr",
+    "newNote": "Neue Simulatoren halten etwa {{years}} Jahre.",
+    "usedNote": "Gebrauchte Simulatoren kosten weniger als die Hälfte und sind nach 5 Monaten da, halten aber nur noch etwa {{years}} Jahre und müssen öfter repariert werden.",
+    "yearTitle": "Ein Jahr, wenn dich andere Airlines kennen (etwa zwei Jahre nach der Eröffnung)",
+    "usedShare": "{{share}} % von {{hours}} Stunden genutzt",
+    "hours": {
+      "own": "{{hours}} h deine Piloten",
+      "group": "{{hours}} h deine anderen Airlines",
+      "others": "{{hours}} h verkauft"
+    },
+    "notAll": "Nur {{share}} % der Stunden deiner Piloten passen hinein; den Rest mietest du weiter.",
+    "saved": "Gesparte Miete, Reisen und Kurse",
+    "fromGroup": "Von deinen anderen Airlines",
+    "fromOthers": "Von fremden Airlines",
+    "run": "Gebäude, Technik, Strom",
+    "capital": "Abschreibung und Zinsen",
+    "net": "Ergebnis im Jahr",
+    "price": "Kostet insgesamt {{usd}}: {{now}} jetzt, den Rest zur Eröffnung am {{date}}.",
+    "build": "Bauen",
+    "at": "Trainingszentrum {{airport}}",
+    "building": "Im Bau, Eröffnung am {{date}}. Dann sind {{due}} fällig.",
+    "isNew": "In Betrieb",
+    "isUsed": "In Betrieb, gebraucht gekauft",
+    "coming": "Kommt am {{date}}, dann {{due}} fällig",
+    "freeBay": "Freier Platz",
+    "sell": "Verkaufen",
+    "sellFor": "Für {{value}} verkaufen",
+    "weekNow": "Bringt jetzt pro Woche",
+    "lastYear_one": "Letzte Woche",
+    "lastYear_other": "Letzte {{count}} Wochen",
+    "soldYear": "Verkaufte Stunden in dieser Zeit",
+    "weekLater": "Pro Woche, wenn man es gut kennt",
+    "weekNote": "Gesparte Miete plus verkaufte Stunden, abzüglich Betrieb; die Abschreibung kommt noch dazu. In der Abrechnung sinken dadurch die Crewkosten. Auch Musterberechtigungen und Kapitänskurse kosten weniger, und eine Musterberechtigung dauert eine Woche weniger.",
+    "chart": "Verkaufte Stunden pro Woche",
+    "othersTitle": "Stunden für andere Airlines",
+    "othersNote": "Airlines im Umkreis von etwa 2.500 km, die dieselben Muster fliegen, mieten deine freien Stunden. Die großen haben eigene Simulatoren und kommen selten. Es dauert etwa zwei Jahre, bis dich alle kennen.",
+    "sellHours": "Freie Stunden verkaufen",
+    "hourPrice": "Preis pro Stunde",
+    "hourPrices": {
+      "low": "Günstig (−15 %)",
+      "usual": "Üblich",
+      "high": "Teuer (+15 %)"
+    },
+    "growTitle": "Ausbauen oder verkaufen",
+    "full": "Alle Plätze sind belegt.",
+    "extending": "Am {{date}} hat das Gebäude {{count}} Plätze.",
+    "extend": "Auf {{count}} Plätze ausbauen für {{usd}}",
+    "sellCentre": "Trainingszentrum verkaufen",
+    "sellAll": "Alles verkaufen für {{value}}",
+    "keep": "Behalten",
+    "simPrice": "Kostet {{usd}}, davon 30 % jetzt, und kommt am {{date}}.",
+    "simNet": "Ergebnis im Jahr nach Abschreibung und Zinsen:",
+    "buy": "{{name}}-Simulator bestellen",
+    "cadets": "Nachwuchspiloten",
+    "cadetsIntro": "Nachwuchspiloten lernen das Fliegen von der ersten Stunde an. Nach {{months}} Monaten und einer Musterberechtigung fangen sie als Erste Offiziere an. Das ist der langsame Weg zu Piloten, aber er klappt auch, wenn der Arbeitsmarkt leer ist.",
+    "market": {
+      "scarce": "Piloten sind gerade schwer zu finden.",
+      "normal": "Der Arbeitsmarkt für Piloten ist gerade normal.",
+      "plenty": "Viele Piloten suchen gerade Arbeit: Einstellen geht schneller und kostet weniger."
+    },
+    "wanted_one": "In etwa zwei Jahren brauchst du rund {{count}} neuen Ersten Offizier für die {{name}}.",
+    "wanted_other": "In etwa zwei Jahren brauchst du rund {{count}} neue Erste Offiziere für die {{name}}.",
+    "wantedNone": "Deine Klassen und Piloten reichen für die nächsten zwei Jahre.",
+    "class_one": "{{count}} Nachwuchspilot für die {{name}} in {{airport}} · fertig am {{date}} · {{month}} im Monat",
+    "class_other": "{{count}} Nachwuchspiloten für die {{name}} in {{airport}} · fertig am {{date}} · {{month}} im Monat",
+    "stop": "Klasse abbrechen",
+    "stopFor": "Abbrechen, {{cost}} zahlen",
+    "bonded_one": "{{count}} früherer Nachwuchspilot hat zugesagt, einige Jahre zu bleiben.",
+    "bonded_other": "{{count}} frühere Nachwuchspiloten haben zugesagt, einige Jahre zu bleiben.",
+    "classSize": "Plätze",
+    "whoPays": "Wer zahlt den Kurs",
+    "pays": {
+      "airline": "Du",
+      "half": "Je die Hälfte",
+      "cadet": "Die Schüler"
+    },
+    "flies": "Sie fliegen später",
+    "base": "Basis",
+    "payNote": {
+      "airline": "Alle Plätze gehen an die besten Bewerber, und sie bleiben {{years}} Jahre bei dir.",
+      "half": "Fast alle Plätze werden besetzt, und sie bleiben {{years}} Jahre bei dir.",
+      "cadet": "Nur manche können sich das leisten, darum bleiben etwa 30 % der Plätze leer, und sie dürfen jederzeit gehen."
+    },
+    "classCost": "{{count}} fangen an, und etwa {{pilots}} schaffen es bis {{date}}. Dein Teil: {{month}} im Monat, insgesamt {{total}}, dazu die Musterberechtigung.",
+    "tooMany": "Höchstens {{count}} Nachwuchspiloten gleichzeitig bei einer Airline deiner Größe; du hast {{now}}.",
+    "startClass": "Klasse starten",
+    "school": "Eigene Flugschule",
+    "schoolIntro": "Eigene Schulflugzeuge und Fluglehrer für {{places}} neue Schüler im Jahr. Deine Nachwuchspiloten kosten weniger, und andere Schüler zahlen für die Plätze, die du frei lässt. Wenn Airlines einstellen, wollen mehr Leute Pilot werden.",
+    "schoolComing": "Die Behörde prüft deine Flugschule. Sie öffnet am {{date}}.",
+    "schoolCadets": "Deine Nachwuchspiloten im Jahr",
+    "schoolStudents": "Andere Schüler im Jahr",
+    "schoolSaved": "Bei deinen gespart",
+    "schoolEarned": "Von anderen Schülern",
+    "schoolRun": "Flugzeuge und Fluglehrer",
+    "schoolOpen": "Gründen für {{usd}} (offen in {{months}} Monaten)",
+    "schoolClose": "Flugschule schließen",
+    "schoolCloseFor": "Schließen, Flugzeuge für {{value}} verkaufen",
+    "usedOne": "Gebraucht"
   }
 }

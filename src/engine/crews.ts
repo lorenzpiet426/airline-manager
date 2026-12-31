@@ -47,7 +47,6 @@ import {
   SEVERANCE_MONTHS,
   TYPE_RATING_USD,
   TYPE_RATING_WEEKS,
-  UPGRADE_USD,
   UPGRADE_WEEKS,
 } from '../data/crews';
 import { CLAIM_SHARE, careEur, EU261_COUNTRIES, eu261Eur } from '../data/maintenance';
@@ -69,6 +68,7 @@ import { dayCount, hasDay } from './timetable';
 import { agreementKey, groupMood, groupPay } from './unions';
 import { rosterHours } from './payTalks';
 import { recruitingFactor } from './managers';
+import { bondedAt, courseTerms } from './training';
 import { crisisCrewSaving, crisisFreeze } from './crisis';
 import type { EngineWorld } from './world';
 import { careChange, careOf, usualCrew, type Care } from './crewService';
@@ -658,11 +658,11 @@ export function hireCrew(state: GameState, world: EngineWorld, airlineId: string
   }
   const rated = Math.min(count, quota.rated);
   if (rated) s.pipeline.push({ role, family, count: rated, readyAt: state.time + HIRE_WEEKS * WEEK, source: 'hire' });
-  if (count > rated) s.pipeline.push({ role, family, count: count - rated, readyAt: state.time + (HIRE_WEEKS + TYPE_RATING_WEEKS) * WEEK, source: 'rating' });
+  if (count > rated) s.pipeline.push({ role, family, count: count - rated, readyAt: state.time + (HIRE_WEEKS + courseTerms(airline, family!).ratingWeeks) * WEEK, source: 'rating' });
   done.pilots += count;
   done.rated += rated;
   if (role === 'captain') done.captains += count;
-  trainingCost(state, airline, (count - rated) * TYPE_RATING_USD);
+  trainingCost(state, airline, (count - rated) * courseTerms(airline, family!).ratingUsd);
   return null;
 }
 
@@ -684,7 +684,7 @@ export function trainCrew(
     if (!p || p.firstOfficers < count) return 'notEnoughCrew';
     p.firstOfficers -= count;
     s.pipeline.push({ role: 'captain', family, count, readyAt: state.time + UPGRADE_WEEKS * WEEK, source: 'upgrade' });
-    trainingCost(state, airline, count * UPGRADE_USD);
+    trainingCost(state, airline, count * courseTerms(airline, family).upgradeUsd);
     return null;
   }
   if (!from || from.family === family) return 'crewInvalid';
@@ -693,8 +693,8 @@ export function trainCrew(
   if (!p || have < count) return 'notEnoughCrew';
   if (from.role === 'captain') p.captains -= count;
   else p.firstOfficers -= count;
-  s.pipeline.push({ role: from.role, family, count, readyAt: state.time + TYPE_RATING_WEEKS * WEEK, source: 'rating' });
-  trainingCost(state, airline, count * TYPE_RATING_USD);
+  s.pipeline.push({ role: from.role, family, count, readyAt: state.time + courseTerms(airline, family).ratingWeeks * WEEK, source: 'rating' });
+  trainingCost(state, airline, count * courseTerms(airline, family).ratingUsd);
   return null;
 }
 
@@ -1008,9 +1008,13 @@ function attrition(state: GameState, world: EngineWorld, airline: Airline): void
     };
     s.cabin = leave(s.cabin);
     rate = rateOf('pilots');
+    // Former cadets whose course the airline paid stay for some years (2026-12-31).
+    let bonded = bondedAt(airline, station, state.time);
     for (const p of Object.values(s.pilots)) {
       p.captains = leave(p.captains);
-      p.firstOfficers = leave(p.firstOfficers);
+      const tied = Math.min(bonded, p.firstOfficers);
+      bonded -= tied;
+      p.firstOfficers = tied + leave(p.firstOfficers - tied);
     }
   }
   if (left) postMessage(state, { airlineId: airline.id, kind: 'crewLeft', level: 'caution', params: { count: left } });

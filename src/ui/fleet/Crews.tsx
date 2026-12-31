@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getAircraftType } from '../../data/aircraft';
 import {
   AGENCY_PREMIUM,
   AGENCY_WEEKS,
@@ -8,9 +7,6 @@ import {
   CABIN_TRAINING_WEEKS,
   HIRE_WEEKS,
   SEVERANCE_MONTHS,
-  TYPE_RATING_USD,
-  TYPE_RATING_WEEKS,
-  UPGRADE_USD,
   UPGRADE_WEEKS,
   ratingFamily,
 } from '../../data/crews';
@@ -29,23 +25,10 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { useEngineWorld } from '../game/useEngineWorld';
 import { UnionsPanel } from './Unions';
+import { familyName } from './families';
+import { courseTerms } from '../../engine/training';
 import { DutyPanel, SeasonalCrewPanel } from './Duty';
 import { Note } from '../components/Note';
-
-/** Readable names of the licence families (aircraft names, not translated). */
-const FAMILY_NAMES: Record<string, string> = {
-  A320: 'A320', B737NG: '737 NG/MAX', B737CL: '737 Classic', B737OLD: '737-100/200', A330: 'A330/A340/A350', B757: '757/767',
-  B787: '787', B777: '777', B747: '747', EJET: 'E-Jet', E2: 'E-Jet E2', ERJ: 'ERJ', CRJ: 'CRJ', ATR: 'ATR', DASH8: 'Dash 8',
-  DC9: 'DC-9/MD-80', F100: 'Fokker', A220: 'A220',
-};
-const familyName = (family: string): string => {
-  if (FAMILY_NAMES[family]) return FAMILY_NAMES[family];
-  try {
-    return getAircraftType(family).name;
-  } catch {
-    return family;
-  }
-};
 
 type Action = 'hire' | 'agency' | 'upgrade' | 'rating' | 'release';
 const PAY_STEPS = [1, 1.05, 1.1, 1.2, 1.3];
@@ -178,17 +161,19 @@ function StationPanel({
     if (!fromFamily) return Promise.resolve(false);
     return run({ type: 'TrainCrew', ...base, payload: { station, kind: 'rating', family, count, from: { family: fromFamily, role: pilotRole } } });
   };
+  // Cheaper and quicker with an own simulator (2026-12-31).
+  const terms = courseTerms(airline, family);
   const quote =
     action === 'hire'
       ? role === 'cabin'
         ? t('crew.quoteHireCabin', { weeks: HIRE_WEEKS + CABIN_TRAINING_WEEKS, cost: book(count * CABIN_TRAINING_USD * level) })
-        : t('crew.quoteHire', { weeks: HIRE_WEEKS, more: HIRE_WEEKS + TYPE_RATING_WEEKS, cost: book(TYPE_RATING_USD * level) })
+        : t('crew.quoteHire', { weeks: HIRE_WEEKS, more: HIRE_WEEKS + terms.ratingWeeks, cost: book(terms.ratingUsd * level) })
       : action === 'agency'
         ? t('crew.quoteAgency', { weeks: AGENCY_WEEKS, premium: Math.round(AGENCY_PREMIUM * 100) })
       : action === 'upgrade'
-        ? t('crew.quoteUpgrade', { weeks: UPGRADE_WEEKS, cost: book(count * UPGRADE_USD * level) })
+        ? t('crew.quoteUpgrade', { weeks: UPGRADE_WEEKS, cost: book(count * terms.upgradeUsd * level) })
         : action === 'rating'
-          ? t('crew.quoteRating', { weeks: TYPE_RATING_WEEKS, cost: book(count * TYPE_RATING_USD * level) })
+          ? t('crew.quoteRating', { weeks: terms.ratingWeeks, cost: book(count * terms.ratingUsd * level) })
           : t('crew.quoteRelease', { months: SEVERANCE_MONTHS });
 
   return (

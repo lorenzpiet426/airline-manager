@@ -1,3 +1,4 @@
+import { familyName } from '../fleet/families';
 import { useTermsText } from '../fleet/WageTalks';
 import { workLabel, workName } from '../airport/workName';
 import { Fragment } from 'react';
@@ -346,6 +347,15 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });
+      case 'trainingStarted':
+      case 'trainingOpen':
+      case 'schoolOpen':
+        return t(`msg.${m.kind}`, { airport: p.airport ?? '', date: p.at ? date(p.at) : '' });
+      case 'simulatorReady':
+        return t('msg.simulatorReady', { name: familyName(String(p.family)) });
+      case 'cadetsStarted':
+      case 'cadetsDone':
+        return t(`msg.${m.kind}`, { count: Number(p.count), started: Number(p.started ?? 0), airport: p.airport, date: date(p.at) });
       case 'cardOffers':
         return t('msg.cardOffers', { count: Number(p.count), date: date(p.until) });
       case 'cardStarted':

@@ -17,6 +17,7 @@ import { headAt } from './posts';
 import { ratingFamily } from '../data/crews';
 import type { Aircraft, Airline, GameState, Manager, SafetyState } from './state';
 import { MINUTES_PER_DAY, toDate, type SimTime } from './time';
+import { trainedAtHome } from './training';
 import type { EngineWorld } from './world';
 
 const DAY = MINUTES_PER_DAY;
@@ -34,6 +35,8 @@ export function safetyFactors(state: GameState, world: EngineWorld, airline: Air
   if (m) add('head', (m.skill - 3) * SAFETY.perStar - ((m.team ?? 1) - 1) * 6);
   else add('noHead', SAFETY.noHead - SAFETY.usual);
   if (airline.mgmt?.heads.flightops) add('flightOps', SAFETY.flightOps);
+  // Your own simulators: more practice, with your own procedures (2026-12-31).
+  if (trainedAtHome(airline) >= 0.5) add('ownSimulators', SAFETY.ownSimulators);
   for (const x of MEASURES) if (running(airline.safety, x, state.time)) add(`measure_${x}`, SAFETY.measures[x].points);
   add('vigilant', leaning(airline, 'safety', 'vigilant') * SAFETY.vigilant.points);
   add('minimum', leaning(airline, 'safety', 'minimum') * SAFETY.minimum.points);

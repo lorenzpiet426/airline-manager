@@ -82,6 +82,8 @@ export const TERMS: Record<string, TermGroup> = {
   dripPricing: 'sales',
   ffp: 'sales',
   bankCard: 'sales',
+  fullFlightSim: 'people',
+  cadet: 'people',
   codeshare: 'sales',
   courtProtection: 'company',
   alliance: 'sales',

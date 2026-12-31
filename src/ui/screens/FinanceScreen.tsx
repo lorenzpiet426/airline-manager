@@ -354,7 +354,7 @@ function FactLine({ label, value }: { label: string; value: string }) {
 
 /** Ledger kinds worth listing (daily salaries are left out: they are in the results). */
 const MOVEMENTS = new Set<string>([
-  'capital', 'group', 'purchase', 'orderPayment', 'sale', 'leaseDeposit', 'depositBack', 'leaseReturnFee', 'leaseRent', 'refit', 'repaint', 'hangar', 'lounge', 'pier', 'gateDeal', 'facility', 'airportWork', 'base',
+  'capital', 'group', 'purchase', 'orderPayment', 'sale', 'leaseDeposit', 'depositBack', 'leaseReturnFee', 'leaseRent', 'refit', 'repaint', 'hangar', 'lounge', 'pier', 'gateDeal', 'facility', 'trainingCentre', 'airportWork', 'base',
   'inspection', 'check', 'repair', 'loan', 'repayment', 'saleLeaseback', 'slotPurchase', 'shares', 'dividend', 'investment', 'charter', 'collateral', 'alliance', 'business', 'airportRebate', 'incentivePayback', 'staffBonus',
 ]);
 

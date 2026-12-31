@@ -27,7 +27,7 @@ export const SAFETY = {
   /** This many points fewer double the events people cause. */
   doubling: 25,
   /** What else moves it. */
-  flightOps: 2, crewsShort: -4, newFamily: -3, leanMaintenance: -3, tiredCrews: -4, rushed: -3,
+  flightOps: 2, ownSimulators: 2, crewsShort: -4, newFamily: -3, leanMaintenance: -3, tiredCrews: -4, rushed: -3,
   /** Share of a week's flights flown on the captain's discretion that counts as tired crews. */
   tiredFrom: 0.01,
   /** How far it moves to its target each week. */

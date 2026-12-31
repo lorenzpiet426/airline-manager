@@ -13,6 +13,7 @@ import { investmentsValue } from './investments';
 import { getAircraftType } from '../data/aircraft';
 import { POINT_VALUE_EUR } from '../data/loyalty';
 import { owedToBank } from './cards';
+import { trainingValue } from './training';
 import { policyRate } from '../data/rates';
 import { TAKEOVERS } from '../data/takeovers';
 import { book, postMessage } from './core';
@@ -99,6 +100,7 @@ export function balanceSheet(state: GameState, airline: Airline): BalanceSheet {
   let other = permitsValue(state, airline);
   for (const p of airline.piers ?? []) other += pierValue(p, state.time);
   for (const f of airline.facilities ?? []) other += facilityValue(f, state.time);
+  other += trainingValue(airline, state.time);
   for (const s of airline.workStakes ?? []) other += stakeValue(state, s);
   for (const h of Object.values(state.hangars ?? {})) {
     if (h.airlineId !== airline.id) continue;

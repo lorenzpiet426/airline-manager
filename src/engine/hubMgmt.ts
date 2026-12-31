@@ -11,6 +11,7 @@
 import { campaignReview } from './marketingReview';
 import { holidayReview } from './holidayReview';
 import { cardReview } from './cardReview';
+import { cadetReview, simulatorReview } from './trainingReview';
 import { charterSeller } from './charterSales';
 import { clonePlain } from './clone';
 import { MEMBER_SHARE, MEMBER_SPEND, POINT_VALUE_EUR, BREAKAGE, ADMIN_EUR_MEMBER_YEAR, PARTNER_SALES_EUR_MEMBER_YEAR, TRIPS_PER_MEMBER } from '../data/loyalty';
@@ -684,6 +685,8 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
   if (day === 26 && heads.revenue) job('campaigns', () => campaignReview(state, world, airline, heads.revenue!));
   if (day === 14 && heads.revenue) job('cards', () => cardReview(state, world, airline, heads.revenue!));
+  if (day === 18 && month % 3 === 0 && heads.flightops) job('simulators', () => simulatorReview(state, world, airline, heads.flightops!));
+  if (day === 18 && [0, 2, 8].includes(month) && heads.hr) job('cadets', () => cadetReview(state, world, airline, heads.hr!));
   if (day === 15 && charterSeller(state, airline)) job('holidays', () => holidayReview(state, world, airline));
   if (day === 13 && month % 3 === 0 && heads.revenue) job('loyalty', () => loyaltyReview(state, world, airline, heads.revenue!));
   if (day === 7 && month % 3 === 0 && heads.network) job('partners', () => partnersReview(state, world, airline, heads.network!));

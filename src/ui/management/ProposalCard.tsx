@@ -18,6 +18,7 @@ import type { UnionGroup } from '../../data/unions';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { unionName } from '../fleet/Unions';
+import { familyName } from '../fleet/families';
 import { clientLabel } from '../game/charterText';
 import type { Airport } from '../../data/types';
 import type { World } from '../../data/world';
@@ -188,6 +189,14 @@ function usePlainProposalText() {
     if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });
     if (p.kind === 'crewTraining') return t('mgmt.proposal.crewTraining', { from: t(`crewsvc.training.${q.from}`), to: t(`crewsvc.training.${q.to}`) });
+    if (p.kind === 'trainingCentre') {
+      const twin = q.b === q.a;
+      const sims = twin ? t('mgmt.proposal.twoSims', { name: familyName(String(q.a)) }) : q.b ? t('mgmt.proposal.mixedSims', { a: familyName(String(q.a)), b: familyName(String(q.b)) }) : t('mgmt.proposal.oneSim', { name: familyName(String(q.a)) });
+      return t(Number(q.used) ? 'mgmt.proposal.trainingCentreUsed' : 'mgmt.proposal.trainingCentre', { airport: q.airport, sims, cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
+    }
+    if (p.kind === 'simulator') return t(Number(q.used) ? 'mgmt.proposal.simulatorUsed' : 'mgmt.proposal.simulator', { name: familyName(String(q.family)), cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
+    if (p.kind === 'cadetClass') return t(`mgmt.proposal.cadetClass.${q.pay}`, { count: Number(q.count), need: Number(q.need), name: familyName(String(q.family)), cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
+    if (p.kind === 'pilotSchool') return t('mgmt.proposal.pilotSchool', { cost: fmt(Number(q.cost)), cadets: Number(q.cadets), students: Number(q.students) });
     if (p.kind === 'cardTender') return t(Number(q.renew) ? 'mgmt.proposal.cardRenew' : 'mgmt.proposal.cardTender', { ...q, members: formatNumber(language, Number(q.members)), usd: fmt(Number(q.usd)) });
     if (p.kind === 'cardDeal') return t('mgmt.proposal.cardDeal', { ...q, cents: formatNumber(language, Number(q.cents), 2) });
     if (p.kind === 'foundHolidays') return t('mgmt.proposal.foundHolidays', { ...q, count: Number(q.places), customers: formatNumber(language, Number(q.customers)), cost: fmt(Number(q.cost)) });
