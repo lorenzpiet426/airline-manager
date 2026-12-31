@@ -631,7 +631,10 @@
     "rivalsMore": "{{rivals}} and {{count}} more",
     "rivalSale_one": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}.",
     "rivalSale_other": "Fare sales on {{count}} of your routes: {{rivals}}, up to {{off}} % off until {{date}}.",
-    "holidaysOpen": "{{name}} is open: from today your passengers can book hotel and transfer with their flight."
+    "holidaysOpen": "{{name}} is open: from today your passengers can book hotel and transfer with their flight.",
+    "cardOffers": "{{count}} banks sent offers for your credit card. They hold until {{date}}.",
+    "cardStarted": "{{bank}} now issues the {{name}} credit card.",
+    "cardEnded": "The contract with {{bank}} for your credit card has ended without a new one."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1157,7 +1160,18 @@
     "holidaysPlace": "None of your flights goes to a holiday destination there.",
     "holidaysPrice": "The price must be between 85 and 125 % of the usual one.",
     "holidaysBeds": "Between 1 and 5,000 beds in one place.",
-    "holidaysSeason": "Beds can’t be signed for this season now."
+    "holidaysSeason": "Beds can’t be signed for this season now.",
+    "cardNoProgramme": "You need your own frequent-flyer programme first.",
+    "cardGroup": "Your airline is in its group’s programme, so the group issues the card.",
+    "cardEarly": "Banks don’t offer airline credit cards in your country yet.",
+    "cardSmall": "Your programme is still too small for a bank. More members, destinations and award seats help.",
+    "cardRunning": "Your contract still runs. New offers are possible in its last year.",
+    "cardAsked": "You have already asked the banks.",
+    "cardNone": "You have no credit card contract.",
+    "cardGone": "This offer is no longer there.",
+    "cardAdvance": "The bank doesn’t buy that many points ahead.",
+    "cardCash": "You don’t have the money to end the contract.",
+    "cardFirst": "End the credit card contract first."
   },
   "fleet": {
     "title": "Fleet",
@@ -1383,7 +1397,7 @@
     "period": "Period",
     "pnl": "Profit & loss",
     "line": {
-      "revenue": "Revenue (tickets, extras, charters, freight, holidays)",
+      "revenue": "Revenue (tickets, extras, charters, freight, holidays, bank card)",
       "fuel": "Fuel",
       "crew": "Crew salaries",
       "maintenance": "Maintenance",
@@ -1465,12 +1479,14 @@
       "facility": "Own work at airports",
       "airportWork": "Money for airport projects",
       "inspection": "Aircraft inspection",
-      "holidays": "Holiday company"
+      "holidays": "Holiday company",
+      "cards": "Bank card"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
     "ofWhichIncentives": "of which saved by airport incentives",
-    "ofWhichHolidays": "of which package holidays"
+    "ofWhichHolidays": "of which package holidays",
+    "ofWhichCards": "of which bank card"
   },
   "airlines": {
     "title": "Airlines",
@@ -2282,7 +2298,10 @@
       "holidayBeds": {
         "summer": "Guarantee {{beds}} hotel beds for summer {{year}}, {{off}} % cheaper than rooms on request ({{places}}): {{cost}} over the season, paid even when empty",
         "winter": "Guarantee {{beds}} hotel beds for winter {{year}}, {{off}} % cheaper than rooms on request ({{places}}): {{cost}} over the season, paid even when empty"
-      }
+      },
+      "cardTender": "Ask banks for a credit card with our name: {{name}} has {{members}} members, worth about {{usd}} a year to us in the third year",
+      "cardRenew": "Our credit card contract ends soon: ask the banks for new offers, worth about {{usd}} a year",
+      "cardDeal": "Our credit card with {{bank}}: {{cents}} US cents per point for {{years}} years"
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2419,7 +2438,11 @@
       "clothesUsd": "Clothes, on the first day",
       "campaignUsd": "Cost of the campaign",
       "morePax": "Extra passengers in all",
-      "moreUsd": "Extra result before its cost"
+      "moreUsd": "Extra result before its cost",
+      "signingUsd": "Paid on signing",
+      "guaranteeUsd": "Guaranteed a year",
+      "holders": "Card holders in year 3",
+      "thirdYearUsd": "Payments in year 3"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3249,7 +3272,11 @@
       "rivalSales_one": "A rival has a fare sale where many of your passengers fly: match it or leave it?",
       "rivalSales_other": "{{count}} rivals have fare sales where many of your passengers fly: match them or leave them?",
       "holidayBeds_one": "Holiday company: the best price for next season’s hotel beds ends in {{count}} day.",
-      "holidayBeds_other": "Holiday company: the best price for next season’s hotel beds ends in {{count}} days."
+      "holidayBeds_other": "Holiday company: the best price for next season’s hotel beds ends in {{count}} days.",
+      "cardOffers_one": "Banks’ offers for your credit card hold for {{count}} more day.",
+      "cardOffers_other": "Banks’ offers for your credit card hold for {{count}} more days.",
+      "cardEnds_one": "Your credit card contract ends in {{count}} day: ask banks for new offers.",
+      "cardEnds_other": "Your credit card contract ends in {{count}} days: ask banks for new offers."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6299,6 +6326,11 @@
         "name": "Guaranteed beds",
         "short": "Hotel beds a tour operator pays for the whole season, whether they are used or not, for a lower price.",
         "real": "The other way is an allotment: rooms held for the operator, given back unsold some weeks before arrival."
+      },
+      "bankCard": {
+        "name": "Airline credit card",
+        "short": "A bank’s credit card with the airline’s name. Customers collect points when they shop, and the bank buys those points from the airline.",
+        "real": "American Express paid Delta 8.2 billion dollars in 2025, about 13 % of Delta’s revenue. In the EU card fees are capped, so airlines there earn little with cards."
       }
     },
     "screen": {
@@ -6355,7 +6387,7 @@
       },
       "loyalty": {
         "what": "Your [[ffp|frequent-flyer programme]]: members, tiers, points and what it costs.",
-        "read": "Members choose you more often; points they collect are a debt until they fly on award seats.",
+        "read": "Members choose you more often; points they collect are a debt until they fly on award seats. The tab “Bank card” shows what a bank pays for points your members collect in shops.",
         "next": "Start a programme once you have a steady network; check the net cost now and then."
       },
       "alliances": {
@@ -6897,6 +6929,10 @@
       "holidays": {
         "up": "Holiday company earned more",
         "down": "Holiday company earned less"
+      },
+      "cards": {
+        "up": "Bank paid more for card points",
+        "down": "Bank paid less for card points"
       }
     },
     "lookTitle": "Worth a look",
@@ -7625,7 +7661,8 @@
       "hubFlows": "connecting transfer origin destination hub passengers where from",
       "marketing": "advertising campaign advert poster sale discount sponsor tourism board brand known slogan",
       "auctions": "auction bid used aircraft bankrupt hammer",
-      "holidays": "package holidays hotel tour operator beds vacation resort own holiday company"
+      "holidays": "package holidays hotel tour operator beds vacation resort own holiday company",
+      "bankCard": "credit card bank deal co-brand points miles american express chase"
     }
   },
   "report": {
@@ -8566,7 +8603,8 @@
       "hubBuild": "Gate contracts, own handling, cargo centre, own pier, airports’ projects",
       "campaigns": "Marketing campaigns: new routes, weak flights, being known",
       "rivalSales": "Rivals' fare sales: match them where seats would stay empty",
-      "holidays": "Own holiday company: worth founding? Hotel beds for the next season"
+      "holidays": "Own holiday company: worth founding? Hotel beds for the next season",
+      "cards": "Credit card with our name: banks to ask, offers to compare"
     }
   },
   "agenda": {
@@ -10565,5 +10603,79 @@
       "have": "{{value}} signed",
       "customers": "{{value}} customers"
     }
+  },
+  "card": {
+    "tab": {
+      "programme": "Programme",
+      "card": "Bank card"
+    },
+    "title": "Credit card with your name",
+    "intro": "A bank issues a [[bankCard|credit card]] with your airline’s name. Its customers collect your points in every shop, the bank pays you for each point, and you owe them award seats. The money keeps coming when people fly less.",
+    "capped": "The EU caps card fees at 0.3 % of a purchase, so banks here can pay far less than in the USA.",
+    "expect": "Banks should pay you about {{value}} a year by the third year.",
+    "ask": "Ask banks for offers (answer in {{weeks}} weeks)",
+    "waiting": "You asked the banks. Their offers arrive on {{date}}.",
+    "toProgramme": "Start a programme",
+    "offersTitle": "Offers from banks",
+    "offersNote": "The offers hold until {{date}}. You can ask each bank for more: as long as it has room it agrees, but asked too often it may walk away.",
+    "renewTitle": "New contract",
+    "nextTitle": "Next contract",
+    "next": "{{bank}} takes over on {{date}} for {{years}} years.",
+    "style": {
+      "price": "Pays most per point",
+      "signing": "Much of the money at once",
+      "growth": "Advertises strongly, long contract"
+    },
+    "perPoint": "Per point",
+    "cents": "{{value}} US¢",
+    "signing": "Paid on signing",
+    "guarantee": "Guaranteed a year",
+    "years": "Years",
+    "thirdYear": "Payments in year 3",
+    "holdersThird": "Card holders in year 3",
+    "net": "A year on average, after points and perks",
+    "answer": {
+      "yes": "The bank agreed.",
+      "no": "That’s as far as the bank goes. Another question could end the talks."
+    },
+    "gone": "The bank has ended the talks.",
+    "askFor": "Ask for more",
+    "more": {
+      "cents": "Per point",
+      "signing": "On signing",
+      "guarantee": "Guarantee"
+    },
+    "sign": "Sign with {{bank}}",
+    "declineAll": "Decline all",
+    "running": "Card issued by {{bank}}",
+    "holders": "Card holders",
+    "starting": "The first cards are being sent out.",
+    "lastWeek": "Last week, after perks",
+    "lastYear": "Last 12 months, after perks",
+    "until": "Contract until",
+    "ease": "Award seats",
+    "easeLow": "only {{share}} % of those wanted: offer more, or the card loses its appeal",
+    "chart": "Card holders by week",
+    "growing": "It takes two to four years until most who want the card have it.",
+    "perksTitle": "What card holders get from you",
+    "perks": {
+      "none": "Points only",
+      "bag": "Free bag",
+      "lounge": "Bag and lounge"
+    },
+    "perksNote": {
+      "none": "Costs nothing, but fewer people want the card.",
+      "bag": "About {{value}} a year per holder. The usual offer.",
+      "lounge": "About {{value}} a year per holder. More people want the card."
+    },
+    "advanceTitle": "Sell points in advance",
+    "advanceNote": "The bank can pay up to a year of points ahead. You get cash now, and its payments stop until the points are used up. It costs {{fee}} %. Airlines did this in 2008 and 2020.",
+    "advanceOpen": "Still to be delivered: {{value}}.",
+    "advanceHow": "Amount: {{value}}",
+    "advance": "Get {{value}} now",
+    "advanceNone": "Nothing can be sold ahead at the moment.",
+    "end": "End the contract",
+    "endAsk": "End the contract with {{bank}}? It costs {{cost}}, and all cards are cancelled.",
+    "keep": "Keep it"
   }
 }

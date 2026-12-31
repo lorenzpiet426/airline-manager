@@ -188,6 +188,8 @@ function usePlainProposalText() {
     if (p.kind === 'ownPier') return t('mgmt.proposal.ownPier', { airport: q.airport, count: Number(q.n), styleName: t(`gates.style.${q.style}`), how: t(q.joint ? 'mgmt.proposal.pierJoint' : 'mgmt.proposal.pierAlone', { cost: fmt(Number(q.cost)) }), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'crewCare') return t('mgmt.proposal.crewCare', { product: q.name ?? t(`products.std.${q.scope}`, { cls: t(`cabin.class.${q.cls}`) }), from: t(`crewsvc.care.${q.from}`), to: t(`crewsvc.care.${q.to}`) });
     if (p.kind === 'crewTraining') return t('mgmt.proposal.crewTraining', { from: t(`crewsvc.training.${q.from}`), to: t(`crewsvc.training.${q.to}`) });
+    if (p.kind === 'cardTender') return t(Number(q.renew) ? 'mgmt.proposal.cardRenew' : 'mgmt.proposal.cardTender', { ...q, members: formatNumber(language, Number(q.members)), usd: fmt(Number(q.usd)) });
+    if (p.kind === 'cardDeal') return t('mgmt.proposal.cardDeal', { ...q, cents: formatNumber(language, Number(q.cents), 2) });
     if (p.kind === 'foundHolidays') return t('mgmt.proposal.foundHolidays', { ...q, count: Number(q.places), customers: formatNumber(language, Number(q.customers)), cost: fmt(Number(q.cost)) });
     if (p.kind === 'holidayBeds') return t(`mgmt.proposal.holidayBeds.${q.season}`, { ...q, count: Number(q.beds), beds: formatNumber(language, Number(q.beds)), cost: fmt(Number(q.cost)), off: Math.round(Number(q.discount) * 100) });
     if (p.kind === 'matchSale') return t('mgmt.proposal.matchSale', { ...q, off: Math.round(Number(q.off) * 100), date: formatGameDate(language, toDate(Number(q.until)), false) });

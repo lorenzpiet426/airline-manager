@@ -12,7 +12,7 @@ import { sumPeriods, type PnlPeriod } from './finance';
 import { bookPnl } from './fleet';
 import { salaryUsdNow } from './managers';
 import { money } from './money';
-import { pnlCosts, type Airline, type Budget, type BudgetGoal, type GameState, type Manager, type PnlLines, type RouteStats } from './state';
+import { otherRevenue, pnlCosts, type Airline, type Budget, type BudgetGoal, type GameState, type Manager, type PnlLines, type RouteStats } from './state';
 import { unit } from './hash';
 import { MINUTES_PER_DAY, simTime, toDate, type SimTime } from './time';
 import type { EngineWorld } from './world';
@@ -44,7 +44,7 @@ export function goalFigure(state: GameState, airline: Airline, kind: GoalKind, m
     }
     // Per 100 seat-km, so the amounts can be read.
     case 'rask':
-      return per((l.revenue - (l.cargo ?? 0) - (l.charter ?? 0) - (l.holidays ?? 0)) * 100, ask());
+      return per((l.revenue - (l.cargo ?? 0) - (l.charter ?? 0) - otherRevenue(l)) * 100, ask());
     case 'aircraftCost':
       return per((l.lease + (l.depreciation ?? 0)) * 100, ask());
     case 'charter':

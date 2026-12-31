@@ -161,6 +161,11 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Rivals' sales where many of your passengers fly, as long as nobody has answered them (2026-12-30).
   const sales = onIt(game, airline, 'revenue') ? 0 : rivalAdsOn(game, airline.id).filter((ad) => ad.off && !ad.matched?.[airline.id] && adWeight(game, airline.id, ad) >= 0.05).length;
   if (sales) add('info', 'rivalSales', { count: sales }, 'marketing', { tab: 'rivals' });
+  // Banks' offers for the airline's credit card, when nobody brings them to you (2026-12-31).
+  const banks = airline.loyalty?.card?.tender;
+  if (banks?.offers && !onIt(game, airline, 'revenue')) add('info', 'cardOffers', { count: Math.max(1, Math.ceil((banks.until - game.time) / DAY)) }, 'loyalty', { tab: 'card' });
+  const cardDeal = airline.loyalty?.card?.deal;
+  if (cardDeal && !banks && !airline.loyalty?.card?.next && !onIt(game, airline, 'revenue') && cardDeal.until - game.time < 180 * DAY) add('caution', 'cardEnds', { count: Math.ceil((cardDeal.until - game.time) / DAY) }, 'loyalty', { tab: 'card' });
   // The holiday company's beds for the next season: the best price ends soon, and nobody else looks after it (2026-12-31).
   if (airline.holidays && !charterSeller(game, airline)) {
     const season = bedSeasons(game.time).find((s) => s.start > game.time && s.until > game.time && s.until - game.time <= 28 * DAY);

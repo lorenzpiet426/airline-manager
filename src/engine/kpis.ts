@@ -2,7 +2,7 @@
 // (every seat flown one km), RPK = revenue passenger-km. RASK/CASK = revenue/cost per ASK: an airline earns money
 // when RASK > CASK. Yield = revenue per RPK (what a passenger pays per km).
 import type { PnlPeriod } from './finance';
-import { pnlCosts, type Route } from './state';
+import { otherRevenue, pnlCosts, type Route } from './state';
 
 export interface Kpis {
   revenue: number;
@@ -52,8 +52,8 @@ export function periodKpis(period: PnlPeriod, routes: Readonly<Record<string, Ro
   }
   const revenue = period.lines.revenue;
   const costs = pnlCosts(period.lines);
-  // The own holiday company's hotels aren't flying (2026-12-31): they stay out of the figures per seat-km.
-  const flying = revenue - (period.lines.holidays ?? 0);
+  // The own holiday company's hotels and the bank card aren't flying (2026-12-31): they stay out of the figures per seat-km.
+  const flying = revenue - otherRevenue(period.lines);
   const flyingCosts = costs - (period.lines.holidayCosts ?? 0);
   const per = (x: number, base: number) => (base > 0 ? x / base : null);
   return {

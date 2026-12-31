@@ -631,7 +631,10 @@
     "rivalsMore": "{{rivals}} und {{count}} weiteren",
     "rivalSale_one": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}.",
     "rivalSale_other": "Rabattaktionen auf {{count}} deiner Strecken: {{rivals}}, bis zu {{off}} % bis {{date}}.",
-    "holidaysOpen": "{{name}} ist offen: Ab heute können deine Passagiere Hotel und Transfer zum Flug buchen."
+    "holidaysOpen": "{{name}} ist offen: Ab heute können deine Passagiere Hotel und Transfer zum Flug buchen.",
+    "cardOffers": "{{count}} Banken haben Angebote für deine Kreditkarte geschickt. Sie gelten bis {{date}}.",
+    "cardStarted": "{{bank}} gibt jetzt die Kreditkarte von {{name}} aus.",
+    "cardEnded": "Der Vertrag mit {{bank}} für deine Kreditkarte ist ohne Nachfolger ausgelaufen."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1157,7 +1160,18 @@
     "holidaysPlace": "Keiner deiner Flüge geht dort zu einem Urlaubsziel.",
     "holidaysPrice": "Der Preis muss zwischen 85 und 125 % des üblichen liegen.",
     "holidaysBeds": "Zwischen 1 und 5.000 Betten pro Ort.",
-    "holidaysSeason": "Für diese Saison kannst du jetzt keine Betten garantieren."
+    "holidaysSeason": "Für diese Saison kannst du jetzt keine Betten garantieren.",
+    "cardNoProgramme": "Du brauchst zuerst ein eigenes Vielfliegerprogramm.",
+    "cardGroup": "Deine Airline ist im Programm ihres Konzerns, darum gibt der Konzern die Karte heraus.",
+    "cardEarly": "In deinem Land gibt es noch keine Airline-Kreditkarten.",
+    "cardSmall": "Dein Programm ist für eine Bank noch zu klein. Mehr Mitglieder, Ziele und Prämienplätze helfen.",
+    "cardRunning": "Dein Vertrag läuft noch. Neue Angebote gibt es im letzten Jahr.",
+    "cardAsked": "Du hast die Banken schon gefragt.",
+    "cardNone": "Du hast keinen Kreditkartenvertrag.",
+    "cardGone": "Dieses Angebot gibt es nicht mehr.",
+    "cardAdvance": "So viele Punkte kauft die Bank nicht im Voraus.",
+    "cardCash": "Dir fehlt das Geld, um den Vertrag zu beenden.",
+    "cardFirst": "Beende zuerst den Kreditkartenvertrag."
   },
   "fleet": {
     "title": "Flotte",
@@ -1383,7 +1397,7 @@
     "period": "Zeitraum",
     "pnl": "Gewinn- und Verlustrechnung",
     "line": {
-      "revenue": "Erlöse (Tickets, Extras, Charter, Fracht, Reisen)",
+      "revenue": "Erlöse (Tickets, Extras, Charter, Fracht, Reisen, Bankkarte)",
       "fuel": "Treibstoff",
       "crew": "Crew-Gehälter",
       "maintenance": "Wartung",
@@ -1465,12 +1479,14 @@
       "facility": "Eigene Arbeit an Flughäfen",
       "airportWork": "Geld für Flughafenprojekte",
       "inspection": "Flugzeugprüfung",
-      "holidays": "Reiseveranstalter"
+      "holidays": "Reiseveranstalter",
+      "cards": "Bankkarte"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
     "ofWhichIncentives": "davon gespart durch Flughafen-Anreize",
-    "ofWhichHolidays": "davon Pauschalreisen"
+    "ofWhichHolidays": "davon Pauschalreisen",
+    "ofWhichCards": "davon Bankkarte"
   },
   "airlines": {
     "title": "Airlines",
@@ -2282,7 +2298,10 @@
       "holidayBeds": {
         "summer": "{{beds}} Hotelbetten für den Sommer {{year}} garantieren, {{off}} % billiger als Zimmer auf Anfrage ({{places}}): {{cost}} über die Saison, auch wenn sie leer bleiben",
         "winter": "{{beds}} Hotelbetten für den Winter {{year}} garantieren, {{off}} % billiger als Zimmer auf Anfrage ({{places}}): {{cost}} über die Saison, auch wenn sie leer bleiben"
-      }
+      },
+      "cardTender": "Banken nach einer Kreditkarte mit unserem Namen fragen: {{name}} hat {{members}} Mitglieder, im dritten Jahr bringt uns das rund {{usd}}",
+      "cardRenew": "Unser Kreditkartenvertrag endet bald: neue Angebote einholen, rund {{usd}} im Jahr wert",
+      "cardDeal": "Unsere Kreditkarte mit {{bank}}: {{cents}} US-Cent pro Punkt für {{years}} Jahre"
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2419,7 +2438,11 @@
       "clothesUsd": "Kleidung, am ersten Tag",
       "campaignUsd": "Kosten der Kampagne",
       "morePax": "Zusätzliche Fluggäste insgesamt",
-      "moreUsd": "Zusätzliches Ergebnis vor Kosten"
+      "moreUsd": "Zusätzliches Ergebnis vor Kosten",
+      "signingUsd": "Bei Unterschrift",
+      "guaranteeUsd": "Garantiert pro Jahr",
+      "holders": "Karteninhaber im 3. Jahr",
+      "thirdYearUsd": "Zahlungen im 3. Jahr"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3249,7 +3272,11 @@
       "rivalSales_one": "Eine andere Airline hat eine Rabattaktion, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?",
       "rivalSales_other": "{{count}} andere Airlines haben Rabattaktionen, wo viele deiner Fluggäste fliegen: mitziehen oder nicht?",
       "holidayBeds_one": "Reiseveranstalter: Der beste Preis für die Hotelbetten der nächsten Saison gilt noch {{count}} Tag.",
-      "holidayBeds_other": "Reiseveranstalter: Der beste Preis für die Hotelbetten der nächsten Saison gilt noch {{count}} Tage."
+      "holidayBeds_other": "Reiseveranstalter: Der beste Preis für die Hotelbetten der nächsten Saison gilt noch {{count}} Tage.",
+      "cardOffers_one": "Die Angebote der Banken für deine Kreditkarte gelten noch {{count}} Tag.",
+      "cardOffers_other": "Die Angebote der Banken für deine Kreditkarte gelten noch {{count}} Tage.",
+      "cardEnds_one": "Dein Kreditkartenvertrag endet in {{count}} Tag: Hol neue Angebote ein.",
+      "cardEnds_other": "Dein Kreditkartenvertrag endet in {{count}} Tagen: Hol neue Angebote ein."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6299,6 +6326,11 @@
         "name": "Garantierte Betten",
         "short": "Hotelbetten, die ein Reiseveranstalter die ganze Saison bezahlt, ob belegt oder nicht, dafür billiger.",
         "real": "Die andere Möglichkeit ist ein Kontingent (Allotment): Zimmer, die für den Veranstalter freigehalten und einige Wochen vor der Anreise zurückgegeben werden."
+      },
+      "bankCard": {
+        "name": "Airline-Kreditkarte",
+        "short": "Kreditkarte einer Bank mit dem Namen der Airline. Kunden sammeln beim Einkaufen Punkte, und die Bank kauft diese Punkte von der Airline.",
+        "real": "American Express zahlte Delta 2025 8,2 Milliarden Dollar, rund 13 % von Deltas Umsatz. In der EU sind Kartengebühren gedeckelt, darum verdienen Airlines dort wenig mit Karten."
       }
     },
     "screen": {
@@ -6355,7 +6387,7 @@
       },
       "loyalty": {
         "what": "Dein [[ffp|Vielfliegerprogramm]]: Mitglieder, Stufen, Punkte und Kosten.",
-        "read": "Mitglieder wählen dich öfter; ihre gesammelten Punkte sind eine Schuld, bis sie auf Prämiensitzen fliegen.",
+        "read": "Mitglieder wählen dich öfter; ihre gesammelten Punkte sind eine Schuld, bis sie auf Prämiensitzen fliegen. Der Reiter „Bankkarte“ zeigt, was eine Bank für Punkte zahlt, die deine Mitglieder beim Einkaufen sammeln.",
         "next": "Starte ein Programm, sobald dein Netz steht; prüfe ab und zu die Nettokosten."
       },
       "alliances": {
@@ -6897,6 +6929,10 @@
       "holidays": {
         "up": "Reiseveranstalter verdiente mehr",
         "down": "Reiseveranstalter verdiente weniger"
+      },
+      "cards": {
+        "up": "Bank zahlte mehr für Kartenpunkte",
+        "down": "Bank zahlte weniger für Kartenpunkte"
       }
     },
     "lookTitle": "Einen Blick wert",
@@ -7625,7 +7661,8 @@
       "hubFlows": "umsteiger herkunft ziel drehkreuz passagiere woher wohin",
       "marketing": "Werbung Kampagne Plakat Aktion Rabatt Sponsor Tourismusverband Marke bekannt Slogan",
       "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite",
-      "holidays": "Pauschalreisen Hotel Reiseveranstalter Betten Urlaub Reisen eigener Veranstalter"
+      "holidays": "Pauschalreisen Hotel Reiseveranstalter Betten Urlaub Reisen eigener Veranstalter",
+      "bankCard": "Kreditkarte Bank Vertrag Punkte Meilen American Express Co-Branding"
     }
   },
   "report": {
@@ -8566,7 +8603,8 @@
       "hubBuild": "Gate-Verträge, eigene Abfertigung, Frachtzentrum, eigener Pier, Projekte der Flughäfen",
       "campaigns": "Kampagnen: neue Strecken, schwache Flüge, Bekanntheit",
       "rivalSales": "Rabattaktionen der Konkurrenz: mitziehen, wo Sitze sonst leer blieben",
-      "holidays": "Eigener Reiseveranstalter: lohnt er sich? Hotelbetten für die nächste Saison"
+      "holidays": "Eigener Reiseveranstalter: lohnt er sich? Hotelbetten für die nächste Saison",
+      "cards": "Kreditkarte mit unserem Namen: Banken fragen, Angebote vergleichen"
     }
   },
   "agenda": {
@@ -10565,5 +10603,79 @@
       "have": "{{value}} garantiert",
       "customers": "{{value}} Kunden"
     }
+  },
+  "card": {
+    "tab": {
+      "programme": "Programm",
+      "card": "Bankkarte"
+    },
+    "title": "Kreditkarte mit deinem Namen",
+    "intro": "Eine Bank gibt eine [[bankCard|Kreditkarte]] mit dem Namen deiner Airline aus. Ihre Kunden sammeln in jedem Geschäft deine Punkte, die Bank bezahlt dir jeden Punkt, und du schuldest ihnen Prämienplätze. Das Geld kommt auch, wenn weniger geflogen wird.",
+    "capped": "Die EU deckelt Kartengebühren bei 0,3 % des Einkaufs. Banken können hier viel weniger zahlen als in den USA.",
+    "expect": "Bis zum dritten Jahr sollten dir Banken rund {{value}} im Jahr zahlen.",
+    "ask": "Banken um Angebote bitten (Antwort in {{weeks}} Wochen)",
+    "waiting": "Du hast die Banken gefragt. Ihre Angebote kommen am {{date}}.",
+    "toProgramme": "Programm starten",
+    "offersTitle": "Angebote der Banken",
+    "offersNote": "Die Angebote gelten bis {{date}}. Du kannst jede Bank um mehr bitten: Solange sie Spielraum hat, stimmt sie zu, bei zu vielen Nachfragen steigt sie vielleicht aus.",
+    "renewTitle": "Neuer Vertrag",
+    "nextTitle": "Nächster Vertrag",
+    "next": "{{bank}} übernimmt am {{date}} für {{years}} Jahre.",
+    "style": {
+      "price": "Zahlt am meisten pro Punkt",
+      "signing": "Viel Geld auf einmal",
+      "growth": "Wirbt kräftig, langer Vertrag"
+    },
+    "perPoint": "Pro Punkt",
+    "cents": "{{value}} US-¢",
+    "signing": "Bei Unterschrift",
+    "guarantee": "Garantiert pro Jahr",
+    "years": "Jahre",
+    "thirdYear": "Zahlungen im 3. Jahr",
+    "holdersThird": "Karteninhaber im 3. Jahr",
+    "net": "Im Schnitt pro Jahr, nach Punkten und Vorteilen",
+    "answer": {
+      "yes": "Die Bank hat zugestimmt.",
+      "no": "Weiter geht die Bank nicht. Noch eine Nachfrage könnte die Gespräche beenden."
+    },
+    "gone": "Die Bank hat die Gespräche beendet.",
+    "askFor": "Um mehr bitten",
+    "more": {
+      "cents": "Pro Punkt",
+      "signing": "Bei Unterschrift",
+      "guarantee": "Garantie"
+    },
+    "sign": "Mit {{bank}} unterschreiben",
+    "declineAll": "Alle ablehnen",
+    "running": "Karte von {{bank}}",
+    "holders": "Karteninhaber",
+    "starting": "Die ersten Karten werden verschickt.",
+    "lastWeek": "Letzte Woche, nach Vorteilen",
+    "lastYear": "Letzte 12 Monate, nach Vorteilen",
+    "until": "Vertrag bis",
+    "ease": "Prämienplätze",
+    "easeLow": "nur {{share}} % der gewünschten: Biete mehr an, sonst verliert die Karte ihren Reiz",
+    "chart": "Karteninhaber pro Woche",
+    "growing": "Es dauert zwei bis vier Jahre, bis die meisten Interessenten die Karte haben.",
+    "perksTitle": "Was Karteninhaber von dir bekommen",
+    "perks": {
+      "none": "Nur Punkte",
+      "bag": "Gratis-Koffer",
+      "lounge": "Koffer und Lounge"
+    },
+    "perksNote": {
+      "none": "Kostet nichts, aber weniger Leute wollen die Karte.",
+      "bag": "Rund {{value}} pro Inhaber und Jahr. Das übliche Angebot.",
+      "lounge": "Rund {{value}} pro Inhaber und Jahr. Mehr Leute wollen die Karte."
+    },
+    "advanceTitle": "Punkte im Voraus verkaufen",
+    "advanceNote": "Die Bank kann Punkte für bis zu ein Jahr im Voraus bezahlen. Du bekommst jetzt Geld, dafür ruhen ihre Zahlungen, bis die Punkte aufgebraucht sind. Das kostet {{fee}} %. 2008 und 2020 machten das mehrere Airlines.",
+    "advanceOpen": "Noch zu liefern: {{value}}.",
+    "advanceHow": "Betrag: {{value}}",
+    "advance": "{{value}} jetzt bekommen",
+    "advanceNone": "Im Moment lässt sich nichts im Voraus verkaufen.",
+    "end": "Vertrag beenden",
+    "endAsk": "Vertrag mit {{bank}} beenden? Das kostet {{cost}}, und alle Karten werden gekündigt.",
+    "keep": "Behalten"
   }
 }

@@ -12,6 +12,7 @@ import { subsidiariesValue } from './group';
 import { investmentsValue } from './investments';
 import { getAircraftType } from '../data/aircraft';
 import { POINT_VALUE_EUR } from '../data/loyalty';
+import { owedToBank } from './cards';
 import { policyRate } from '../data/rates';
 import { TAKEOVERS } from '../data/takeovers';
 import { book, postMessage } from './core';
@@ -106,7 +107,7 @@ export function balanceSheet(state: GameState, airline: Airline): BalanceSheet {
   }
   const cash = airline.cash.amount;
   const loans = (airline.loans ?? []).reduce((n, l) => n + l.outstanding, 0);
-  const loyalty = airline.loyalty?.kind === 'own' ? airline.loyalty.points * POINT_VALUE_EUR * eurToBook(state, airline.currency) : 0;
+  const loyalty = airline.loyalty?.kind === 'own' ? airline.loyalty.points * POINT_VALUE_EUR * eurToBook(state, airline.currency) + usdToBook(state, owedToBank(airline.loyalty.card, state.time), airline.currency) : 0;
   const collateral = airline.hedging?.collateral ?? 0;
   const hedges = airline.hedging?.value ?? 0;
   // Shares in listed airlines (Phase 10.5) and the own subsidiaries' equity (Phase 11.3).

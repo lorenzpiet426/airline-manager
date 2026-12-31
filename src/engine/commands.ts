@@ -50,6 +50,8 @@ import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from 
 import type { CampaignSpec } from '../data/marketing';
 import { matchRival, type RivalAdError } from './rivalAds';
 import { bookCampaign, stopCampaign, type CampaignError } from './marketing';
+import { askBanks, askMore, dropTender, endCard, sellAhead, setCardPerks, signCard, type CardError } from './cards';
+import type { CardPerks } from '../data/cards';
 import { closeHolidays, foundHolidays, setHolidays, signBeds, type HolidayError, type HolidaySettings } from './holidays';
 import { leaveProgramme, setProgramme, startProgramme, type LoyaltyError } from './loyalty';
 import { repayLoan, saleLeaseback, takeLoan, type DebtError } from './debt';
@@ -993,6 +995,14 @@ export interface EndCrisis { type: 'ReturnFromCrisis'; airlineId: string; payloa
 export interface BookCampaign { type: 'BookCampaign'; airlineId: string; payload: CampaignSpec }
 /** Fares down with a rival's sale on these routes until it ends; none = back to normal (2026-12-30). */
 export interface MatchRival { type: 'MatchRival'; airlineId: string; payload: { id: string; routeIds: string[] } }
+/** The credit card with the airline's name (2026-12-31). */
+export interface AskBanks { type: 'AskBanks'; airlineId: string; payload: Record<string, never> }
+export interface AskMore { type: 'AskMore'; airlineId: string; payload: { offerId: string; what: 'cents' | 'signing' | 'guarantee' } }
+export interface SignCard { type: 'SignCard'; airlineId: string; payload: { offerId: string } }
+export interface DropCardOffers { type: 'DropCardOffers'; airlineId: string; payload: Record<string, never> }
+export interface SetCardPerks { type: 'SetCardPerks'; airlineId: string; payload: { perks: CardPerks } }
+export interface SellPointsAhead { type: 'SellPointsAhead'; airlineId: string; payload: { usd: number } }
+export interface EndCard { type: 'EndCard'; airlineId: string; payload: Record<string, never> }
 /** The airline's own holiday company (2026-12-31). */
 export interface FoundHolidays { type: 'FoundHolidays'; airlineId: string; payload: { name: string } }
 export interface SetHolidays { type: 'SetHolidays'; airlineId: string; payload: HolidaySettings }
@@ -1012,6 +1022,13 @@ export type Command = AirportStance | BuildFacility | CloseFacility | ServeOther
   | StartCampaign
   | BookCampaign
   | StopCampaign
+  | AskBanks
+  | AskMore
+  | SignCard
+  | DropCardOffers
+  | SetCardPerks
+  | SellPointsAhead
+  | EndCard
   | FoundHolidays
   | SetHolidays
   | SignBeds
@@ -1122,6 +1139,7 @@ export type CommandError =
   | CrewServiceError
   | CampaignError
   | HolidayError
+  | CardError
   | RivalAdError
   | 'loungeInvalid'
   | 'loungeClosed'
@@ -2102,6 +2120,29 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');
       const r = bookCampaign(state, world, command.airlineId, command.payload);
       return 'error' in r ? fail(r.error) : { ok: true, id: r.id };
+    }
+    case 'AskBanks':
+    case 'AskMore':
+    case 'SignCard':
+    case 'DropCardOffers':
+    case 'SetCardPerks':
+    case 'SellPointsAhead':
+    case 'EndCard': {
+      const id = command.airlineId;
+      if (!state.airlines[id]) return fail('airlineUnknown');
+      const run = (): CardError | null => {
+        switch (command.type) {
+          case 'AskBanks': return askBanks(state, world, id);
+          case 'AskMore': return askMore(state, id, command.payload.offerId, command.payload.what);
+          case 'SignCard': return signCard(state, id, command.payload.offerId);
+          case 'DropCardOffers': return dropTender(state, id);
+          case 'SetCardPerks': return setCardPerks(state, id, command.payload.perks);
+          case 'SellPointsAhead': return sellAhead(state, id, command.payload.usd);
+          case 'EndCard': return endCard(state, id);
+        }
+      };
+      const error = run();
+      return error ? fail(error) : { ok: true };
     }
     case 'FoundHolidays':
     case 'SetHolidays':

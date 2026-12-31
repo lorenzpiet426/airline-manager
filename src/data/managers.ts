@@ -18,6 +18,7 @@ export type Delegation = 'advise' | 'approve' | 'limits' | 'auto';
  * Kinds not listed are decided alone up to a limit on their yearly effect.
  */
 export const OWN_KINDS: ReadonlySet<string> = new Set([
+  'cardTender',
   'fares', 'matchSale', 'flightFares', 'bucketLimits', 'bucketPrice', 'overbook', 'cargoRate', 'retime', 'tailSwap', 'chainShift', 'onAircraft',
   'moveAircraft', 'splitDays', 'specialDays', 'crewPlan', 'gatesMore', 'gatesReturn', 'requestSlots', 'refitAtCheck', 'financeHedge',
   'financePermits', 'financeRepay', 'spareSet', 'spareRelease', 'bufferTime', 'standby', 'payDown', 'closeFindings',
@@ -27,7 +28,7 @@ export const CEO_KINDS: ReadonlySet<string> = new Set([
   'sellAircraft', 'retireAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
   'switchModel', 'foundSubsidiary', 'crewReduce', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
   'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'financeIpo', 'winterPlan', 'seasonSchedule',
-  'sponsoring', 'foundHolidays', 'holidayBeds', 'cabinProgramme', 'wifiProgramme', 'catererTender', 'cabinLook', 'crewCare', 'newUniform', 'renewLounge', 'crisisPlan', 'crisisReturn', 'crisisEnd',
+  'sponsoring', 'cardDeal', 'foundHolidays', 'holidayBeds', 'cabinProgramme', 'wifiProgramme', 'catererTender', 'cabinLook', 'crewCare', 'newUniform', 'renewLounge', 'crisisPlan', 'crisisReturn', 'crisisEnd',
 ]);
 /** The limit per department: a share of the airline's yearly revenue (effect a year, either way), within bounds. A
  * department head at a mid-size European airline signs off roughly €0.5–3 m. */

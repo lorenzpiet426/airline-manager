@@ -73,6 +73,9 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
     } else if (c.type === 'BidCharter') {
       const at = state.charter?.tenders[c.payload.tenderId ?? '']?.closesAt;
       if (at !== undefined && at <= until) return { reason: 'closes', at };
+    } else if (c.type === 'SignCard') {
+      const at = airline.loyalty?.card?.tender?.until;
+      if (at !== undefined && at <= until) return { reason: 'closes', at };
     } else if (c.type === 'SignBeds') {
       // The better price ends on that day.
       const at = bedSeasons(state.time).find((s) => s.start === c.payload.season)?.until;

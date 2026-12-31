@@ -259,6 +259,7 @@ export function FinanceScreen() {
               <dd className="mono">{m(lines.revenue)}</dd>
               {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {lines.cargo ? <FactLine label={t('finance.ofWhichCargo')} value={m(lines.cargo)} /> : null}
+              {lines.cards ? <FactLine label={t('finance.ofWhichCards')} value={m(lines.cards)} /> : null}
               {lines.holidays ? <FactLine label={t('finance.ofWhichHolidays')} value={m(lines.holidays)} /> : null}
               {/* Only the lines there are (2026-12-25: a dozen "− €0"). */}
               {COST_LINES.filter((k) => Math.round(lines[k] ?? 0) !== 0).map((k) => (

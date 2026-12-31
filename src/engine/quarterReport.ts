@@ -11,7 +11,7 @@ import { groupIds, groupMonths } from './group';
 import { periodKpis, type Kpis } from './kpis';
 import { headsOf } from './managers';
 import { convert, money } from './money';
-import { pnlCosts, type Airline, type GameState, type Manager, type QuarterFacts, type QuarterNote, type QuarterReport, type ReportDecision, type RivalFigures, type RouteStats } from './state';
+import { otherRevenue, pnlCosts, type Airline, type GameState, type Manager, type QuarterFacts, type QuarterNote, type QuarterReport, type ReportDecision, type RivalFigures, type RouteStats } from './state';
 import { MINUTES_PER_DAY, simTime, toDate, type SimTime } from './time';
 import { mixShares, periodMix } from './travellerMix';
 import { outlookDailyStep, reportDay } from './outlook';
@@ -179,7 +179,7 @@ function comment(state: GameState, airline: Airline, dept: Department, v: Report
     }
     case 'revenue': {
       if (k.pax <= 0) return null;
-      const tickets = (p: PnlPeriod) => p.lines.revenue - (p.lines.cargo ?? 0) - (p.lines.charter ?? 0) - (p.lines.holidays ?? 0);
+      const tickets = (p: PnlPeriod) => p.lines.revenue - (p.lines.cargo ?? 0) - (p.lines.charter ?? 0) - otherRevenue(p.lines);
       const fare = tickets(now) / k.pax;
       const fareBefore = old && b && b.pax > 0 ? tickets(old) / b.pax : null;
       const pax = change(k.pax, b?.pax);

@@ -3974,3 +3974,17 @@ Air New Zealand change by less than half a point.
 - The two new companies were played with trust growing a little faster (1/110 a week; the game uses 1/140), so they grow slower now.
 
 - Not simulated: hotels' own quality problems, rivals' holiday companies, exchange-rate risk on hotel contracts.
+
+## Bank card (2026-12-31)
+
+- Delta, full year 2025 (company results): US$ 8.2 bn from American Express, revenue US$ 63.4 bn (13 %), more than a million new cards a
+  year. American: US$ 6.2 bn from its card and other partners in 2025 (press report; US$ 6.1 bn in 2024, investor presentation), revenue
+  US$ 54.6 bn (11 %), ten-year exclusive contract with Citi from January 2026. Alaska: loyalty 16 % of revenue (Reuters). IAG's Avios
+  partners about £1 bn (industry report). Qantas Loyalty: A$ 556 m result in the year to June 2025.
+- What banks pay per point: estimates of 1–2.5 US cents (View from the Wing, Bloomberg as cited there); not published in contracts.
+- EU: at most 0.3 % of a purchase paid with a consumer credit card goes to the bank (Regulation 2015/751, from December 2015); the EU court
+  has applied it to airlines' cards too.
+- Modelled: holders per member, spending, price per point by country, banks' offers, how far they give way, how fast cards spread.
+- Played (US$, start-ups; payments a year): Boston low-cost, 307,000 members: 4 % of revenue after two years ($ 5.71 a passenger, 31,000
+  holders), about $ 21 m a year at the end; New York low-cost, 72,000 members: $ 3.7–4.5 m; Sydney network, 176,000 members: $ 8–9 m;
+  Gatwick low-cost, 181,000 members: $ 1.2 m; Munich low-cost, 470,000 members: $ 0.7–0.8 m.

@@ -10,14 +10,19 @@ import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
+import { Tabs, useTab } from '../components/Tabs';
+import { BankCard } from '../loyalty/BankCard';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
 
-/** The frequent-flyer programme (Phase 9.4): start one, see members, tiers, points and costs, change its rules. */
+const TABS = ['programme', 'card'] as const;
+
+/** The frequent-flyer programme (Phase 9.4) and the bank card (2026-12-31): start one, see members, tiers, points and costs, change its rules. */
 export function LoyaltyScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
+  const tab = useTab(TABS);
   if (!game || !airline) {
     return (
       <div className="screen">
@@ -35,7 +40,10 @@ export function LoyaltyScreen() {
   return (
     <div className="screen">
       <h1 className="screen__title">{p ? p.name : t('loyalty.title')}</h1>
-      {p ? (
+      <Tabs route="loyalty" value={tab} options={TABS.map((x) => ({ value: x, label: t(`card.tab.${x}`) }))} />
+      {tab === 'card' ? (
+        <BankCard key={airline.id} game={game} airline={airline} />
+      ) : p ? (
         <>
           <Overview game={game} airline={airline} p={p} />
           {p.kind === 'own' ? <Rules airline={airline} p={p} /> : <PartnerRules airline={airline} p={p} />}

@@ -562,6 +562,10 @@ export interface Loyalty {
   awardRate: number;
   /** The last 26 weeks (newest last). */
   weeks: LoyaltyWeek[];
+  /** How easily members find an award seat lately (0–1; absent = easily). */
+  ease?: number;
+  /** The credit card with the airline's name (2026-12-31, engine/cards.ts). */
+  card?: import('./cards').CardBook;
 }
 
 export interface LoyaltyWeek {
@@ -1802,6 +1806,8 @@ export interface PnlLines {
   holidayCosts?: number;
   /** Part of the revenue: hotels and transfers sold by the own holiday company. Not a cost. */
   holidays?: number;
+  /** Part of the revenue: a bank's payments for the airline's credit card (2026-12-31). Not a cost. */
+  cards?: number;
   /** Interest paid on loans and bonds minus interest earned on cash (Phase 10.1). */
   interest?: number;
   /** Losses minus gains on fuel and currency hedges, including option premiums (Phase 10.2). */
@@ -2232,7 +2238,7 @@ export interface GameMessage {
     | 'programmeCancelled' | 'programmeShelved' | 'ordersDelayed' | 'ordersCancelledByMaker'
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
-    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale' | 'holidaysOpen'
+    | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale' | 'holidaysOpen' | 'cardOffers' | 'cardStarted' | 'cardEnded'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
     | 'onboardFitted' | 'cabinProgStart' | 'cabinProgDelay' | 'cabinProgFirst' | 'cabinProgApproved' | 'cabinProgAircraft' | 'cabinProgLate' | 'cabinProgShort' | 'cabinProgDone' | 'cabinProgStopped'
@@ -2283,6 +2289,7 @@ export type LedgerKind =
   | 'loyalty'
   | 'marketing'
   | 'holidays'
+  | 'cards'
   // Loans and bonds: money borrowed, interest, repayments; sale-and-leaseback (Phase 10.1).
   | 'loan'
   | 'interest'
@@ -2415,6 +2422,9 @@ export const emptyPnl = (): PnlLines => ({
   revenue: 0, fuel: 0, crew: 0, maintenance: 0, airport: 0, handling: 0, navigation: 0, distribution: 0, lease: 0, overhead: 0,
   service: 0, depreciation: 0, disposals: 0, disruption: 0, loyalty: 0, interest: 0, hedging: 0,
 });
+
+/** Revenue that has nothing to do with seats flown: holiday packages and the bank card. Figures per seat-km leave it out. */
+export const otherRevenue = (l: PnlLines): number => (l.holidays ?? 0) + (l.cards ?? 0);
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +

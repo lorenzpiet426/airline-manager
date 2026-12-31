@@ -346,6 +346,11 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'facilityStarted':
       case 'facilityOpened':
         return t(`msg.${m.kind}`, { airport: p.airport, what: t(`services.kind.${p.what}`), date: p.at ? date(p.at) : '' });
+      case 'cardOffers':
+        return t('msg.cardOffers', { count: Number(p.count), date: date(p.until) });
+      case 'cardStarted':
+      case 'cardEnded':
+        return t(`msg.${m.kind}`, { bank: String(p.bank), name: String(p.name ?? '') });
       case 'holidaysOpen':
         return t('msg.holidaysOpen', { name: String(p.name) });
       case 'campaignStarted':

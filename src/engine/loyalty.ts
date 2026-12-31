@@ -35,7 +35,8 @@ import {
 import { book, postMessage } from './core';
 import { bookPnl } from './fleet';
 import { money } from './money';
-import type { Airline, GameState, Loyalty } from './state';
+import { otherRevenue, type Airline, type GameState, type Loyalty } from './state';
+import { CARDS } from '../data/cards';
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 const eurToBook = (state: GameState, currency: string) => (state.fx[currency] ?? 1) / (state.fx.EUR ?? 1);
@@ -73,12 +74,15 @@ export function loyaltyPull(state: GameState, airline: Airline | undefined): { b
   const grown = Math.min(1, p.memberShare / Math.max(0.01, target));
   // Alliance partners sell the airline's flights and their frequent flyers earn and keep status here (Phase 11.1).
   const alliance = alliancePull(state, undefined, airline);
-  return { business: (1 + PULL.business * v * grown) * alliance.business, leisure: (1 + PULL.leisure * v * grown) * alliance.leisure };
+  // Holders of the airline's credit card collect its points every day (2026-12-31).
+  const members = p.weeks.at(-1)?.members ?? 0;
+  const card = p.card?.deal && members > 0 ? 1 + CARDS.pull * Math.min(1, p.card.holders / members / 0.27) : 1;
+  return { business: (1 + PULL.business * v * grown * card) * alliance.business, leisure: (1 + PULL.leisure * v * grown * card) * alliance.leisure };
 }
 
 // ─── Commands ───────────────────────────────────────────────────────────────────
 
-export type LoyaltyError = 'loyaltyExists' | 'loyaltyNone' | 'loyaltyPartner' | 'loyaltyInvalid';
+export type LoyaltyError = 'loyaltyExists' | 'loyaltyNone' | 'loyaltyPartner' | 'loyaltyInvalid' | 'cardFirst';
 
 export function startProgramme(state: GameState, airlineId: string, name: string): LoyaltyError | null {
   const airline = state.airlines[airlineId]!;
@@ -145,6 +149,7 @@ export function leaveProgramme(state: GameState, airlineId: string): LoyaltyErro
   const airline = state.airlines[airlineId]!;
   const p = airline.loyalty;
   if (!p) return 'loyaltyNone';
+  if (p.card?.deal) return 'cardFirst';
   if (p.kind === 'own' && p.points > 0) {
     // Members are given the value of their points (vouchers): the liability is settled.
     const eur = p.points * DEFAULT_POINT_PAYOFF;
@@ -174,7 +179,8 @@ export function loyaltyWeeklyStep(state: GameState): void {
       seatsY += s.classes?.Y?.seats ?? s.seats;
       km += (state.routes[id]?.distanceKm ?? 0) * s.pax;
     }
-    const revenueEur = week.lines.revenue * toEur;
+    // Points are earned on tickets, not on hotels or in shops (2026-12-31).
+    const revenueEur = (week.lines.revenue - otherRevenue(week.lines)) * toEur;
     const avgKm = pax > 0 ? km / pax : 1_000;
     const v = programmeValue(state, airline);
     const target = p.kind === 'partner' ? MEMBER_SHARE.partner : MEMBER_SHARE.base + MEMBER_SHARE.perValue * v;
@@ -199,6 +205,7 @@ export function loyaltyWeeklyStep(state: GameState): void {
       // Members redeem part of their points for award seats, as far as the airline gives seats for them.
       const wanted = (p.points * WEEKLY_REDEMPTION) / awardPoints(avgKm);
       awards = Math.min(wanted, p.awardShare * seatsY);
+      p.ease = (p.ease ?? 1) * 0.9 + 0.1 * (wanted > 0 ? awards / wanted : 1);
       redeemed = awards * awardPoints(avgKm);
       p.points -= redeemed;
       costEur = ((members * (ADMIN_EUR_MEMBER_YEAR - PARTNER_SALES_EUR_MEMBER_YEAR)) / 52) + lounges;

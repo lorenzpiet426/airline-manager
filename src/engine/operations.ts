@@ -40,6 +40,7 @@ import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
 import { marketingDailyStep } from './marketing';
 import { holidaysDailyStep } from './holidays';
+import { cardsDailyStep, cardsWeeklyStep } from './cards';
 import { rivalAdsDailyStep } from './rivalAds';
 import { debtDailyStep } from './debt';
 import { hedgingDailyStep } from './hedging';
@@ -229,6 +230,7 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   noiseDailyStep(state, world);
   // Marketing campaigns: who has heard of them, what they cost (2026-12-30).
   marketingDailyStep(state, world);
+  cardsDailyStep(state, world);
   // The own holiday company: yesterday's customers, hotels, guaranteed beds (2026-12-31).
   holidaysDailyStep(state, world);
   // Flights open for sale and today's bookings (Phase 9.3).
@@ -238,6 +240,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
     recordSlotUse(state, world);
     // Frequent-flyer programmes: members, points, award seats, costs (Phase 9.4).
     loyaltyWeeklyStep(state);
+    // The bank's payment for the airline's credit card (2026-12-31).
+    cardsWeeklyStep(state, world);
   }
   // A new IATA season: use it or lose it, and the slots asked for.
   if (startOfMonth(state.time) === state.time) {

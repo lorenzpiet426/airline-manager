@@ -5629,3 +5629,6 @@ details[open] > :not(summary) {
 .bed-months__have { position: absolute; left: -4px; right: -4px; border-top: 2px solid var(--green); }
 .holidays-name { max-width: 420px; }
 @media (min-width: 768px) and (max-width: 1365px) { .areastrip { gap: 0; padding: 6px 16px; } .areastrip__link { padding: 6px 8px; } }
+
+/* Bank card offers (2026-12-31) */
+.option > h3 { margin: 0; font-size: var(--fs-lg); }

@@ -16,7 +16,7 @@ import { unit } from './hash';
 import { headsOf } from './managers';
 import { headAt } from './posts';
 import { pairsOfAircraft } from './schedule';
-import { pnlCosts, type Airline, type DirectionAnswer, type DirectionState, type GameState, type PnlWeek } from './state';
+import { otherRevenue, pnlCosts, type Airline, type DirectionAnswer, type DirectionState, type GameState, type PnlWeek } from './state';
 import { MINUTES_PER_DAY, yearOf } from './time';
 import { cashMonths } from './treasury';
 import { flyingFactor } from './safety';
@@ -89,7 +89,7 @@ export function watched(state: GameState, airline: Airline, kind: WatchKind, wee
       s.transfer += r.transfer ?? 0; s.ops += r.opsFlights ?? 0; s.onTime += r.onTime ?? 0; s.block += r.blockHours ?? 0;
       s.cargoT += r.cargoT ?? 0; s.cargo += r.cargoRevenue ?? 0;
     }
-    l.revenue += w.lines.revenue - (w.lines.holidays ?? 0); l.charter += w.lines.charter ?? 0; l.cargo += w.lines.cargo ?? 0;
+    l.revenue += w.lines.revenue - otherRevenue(w.lines); l.charter += w.lines.charter ?? 0; l.cargo += w.lines.cargo ?? 0;
     l.aircraft += w.lines.lease + (w.lines.depreciation ?? 0); l.maintenance += w.lines.maintenance; l.crew += w.lines.crew;
     l.handling += w.lines.handling; l.disruption += w.lines.disruption ?? 0;
   }

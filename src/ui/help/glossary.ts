@@ -81,6 +81,7 @@ export const TERMS: Record<string, TermGroup> = {
   bookingCurve: 'sales',
   dripPricing: 'sales',
   ffp: 'sales',
+  bankCard: 'sales',
   codeshare: 'sales',
   courtProtection: 'company',
   alliance: 'sales',

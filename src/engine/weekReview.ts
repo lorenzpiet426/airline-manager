@@ -7,13 +7,13 @@
 // - decisions decided or turning out that week (managers' and yours);
 // - what rivals did on the airline's routes, and world events that touch it.
 import { groupIds } from './group';
-import { pnlCosts, type Decision, type GameMessage, type GameState, type PnlLines, type PnlWeek, type RouteStats, type TravellerMix } from './state';
+import { otherRevenue, pnlCosts, type Decision, type GameMessage, type GameState, type PnlLines, type PnlWeek, type RouteStats, type TravellerMix } from './state';
 import { mixShares, periodMix } from './travellerMix';
 import { MINUTES_PER_DAY, type SimTime } from './time';
 
 const WEEK = 7 * MINUTES_PER_DAY;
 
-export type CauseKind = 'passengers' | 'fares' | 'freight' | 'holidays' | 'fuelPrice' | 'flying' | 'disruption' | 'company' | 'oneOff';
+export type CauseKind = 'passengers' | 'fares' | 'freight' | 'holidays' | 'cards' | 'fuelPrice' | 'flying' | 'disruption' | 'company' | 'oneOff';
 
 export interface ReviewCause {
   kind: CauseKind;
@@ -97,8 +97,8 @@ export function causesBetween(w: PnlWeek, p: PnlWeek, priceW: number | null, pri
   const paxP = sum(p.routes, (r) => r.pax);
   const freightW = sum(w.routes, (r) => r.cargoRevenue);
   const freightP = sum(p.routes, (r) => r.cargoRevenue);
-  const ticketsW = a.revenue - freightW - line(a, 'holidays');
-  const ticketsP = b.revenue - freightP - line(b, 'holidays');
+  const ticketsW = a.revenue - freightW - otherRevenue(a);
+  const ticketsP = b.revenue - freightP - otherRevenue(b);
   // The own holiday company: what its customers paid less its costs (2026-12-31).
   const holidays = (l: PnlLines) => line(l, 'holidays') - line(l, 'holidayCosts');
   const yieldP = paxP > 0 ? ticketsP / paxP : 0;
@@ -117,6 +117,7 @@ export function causesBetween(w: PnlWeek, p: PnlWeek, priceW: number | null, pri
     { kind: 'fares', amount: fares, params: { fare: Math.round(yieldW), before: Math.round(yieldP) } },
     { kind: 'freight', amount: freightW - freightP, params: {} },
     { kind: 'holidays', amount: holidays(a) - holidays(b), params: {} },
+    { kind: 'cards', amount: line(a, 'cards') - line(b, 'cards'), params: {} },
     { kind: 'fuelPrice', amount: fuelPrice, params: priceW && priceP ? { price: Math.round(priceW * 100) / 100, change: Math.round((priceW / priceP - 1) * 1000) / 10 } : {} },
     { kind: 'flying', amount: flying, params: { flights: Math.round(sum(w.routes, (r) => r.flights)), change: Math.round(sum(w.routes, (r) => r.flights) - sum(p.routes, (r) => r.flights)) } },
     { kind: 'disruption', amount: disruption, params: { cost: Math.round(line(a, 'disruption')) } },
