@@ -10,6 +10,7 @@ import { formatGameDate, formatMoney, formatNumber } from '../../i18n/format';
 import { useSettings, type Language } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
+import { areaPath, smoothPath } from '../charts/line';
 
 const TREND_WEEKS = 12;
 
@@ -211,10 +212,8 @@ export function Sparkline({ values, hover, onHover }: { values: (number | null)[
   const span = max - min || 1;
   const x = (i: number) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50);
   const y = (v: number) => 26 - ((v - min) / span) * 22;
-  const path = values
-    .map((v, i) => (v === null ? null : `${x(i).toFixed(2)},${y(v).toFixed(2)}`))
-    .filter(Boolean)
-    .join(' ');
+  // Undefined values (weeks without flights) are left out; the line goes on at the next one.
+  const xy = values.flatMap((v, i) => (v === null ? [] : [[x(i), y(v)] as const]));
   const zero = min < 0 && max > 0 ? y(0) : null;
   const last = values.length - 1;
   const marker = (i: number) => values[i] != null && <span className={`spark__dot${i === last ? ' spark__dot--now' : ''}`} style={{ left: `${x(i)}%`, top: `${(y(values[i]!) / 28) * 100}%` }} />;
@@ -231,7 +230,8 @@ export function Sparkline({ values, hover, onHover }: { values: (number | null)[
       <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="spark__svg">
         {zero !== null && <line x1="0" x2="100" y1={zero} y2={zero} className="spark__zero" vectorEffect="non-scaling-stroke" />}
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1="0" y2="28" className="spark__guide" vectorEffect="non-scaling-stroke" />}
-        <polyline points={path} className="spark__line" vectorEffect="non-scaling-stroke" />
+        <path d={areaPath(xy, 28)} className="spark__area" />
+        <path d={smoothPath(xy)} className="spark__line" vectorEffect="non-scaling-stroke" />
       </svg>
       {marker(last)}
       {hover !== null && hover !== last && marker(hover)}

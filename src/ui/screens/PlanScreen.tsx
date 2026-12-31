@@ -18,6 +18,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
+import { LineChart } from '../charts/LineChart';
 
 const TONE: Record<PlanStatus, string> = { reached: 'chip--normal', ahead: 'chip--normal', onTrack: 'chip--planned', behind: 'chip--caution' };
 
@@ -135,23 +136,22 @@ function BlockerLine({ b, money: inBook }: { b: Blocker; money: (usd: number) =>
 function GoalTrack({ plan, goal, value, expected }: { plan: BusinessPlan; goal: PlanGoal; value: number | null; expected: number }) {
   const { t } = useTranslation();
   const fmt = useValue();
-  const W = 600;
-  const H = 90;
-  const last = plan.checks.at(-1)!.at;
-  const points = plan.checks.flatMap((c) => (c.values[goal.kind] === undefined ? [] : [{ at: c.at, v: c.values[goal.kind]! }]));
-  const all = [goal.from, goal.target, ...points.map((p) => p.v), ...(value !== null ? [value] : [])];
-  const [lo, hi] = [Math.min(...all), Math.max(...all)];
-  const pad = (hi - lo || 1) * 0.08;
-  const x = (at: number) => Math.min(1, (at - plan.startedAt) / (plan.until - plan.startedAt)) * W;
-  const y = (v: number) => H - ((v - lo + pad) / (hi - lo + 2 * pad)) * H;
-  const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.at).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
+  const { language } = useSettings();
+  const points = plan.checks.flatMap((c) => (c.values[goal.kind] === undefined ? [] : [{ at: Math.min(c.at, plan.until), value: c.values[goal.kind]!, label: formatGameDate(language, toDate(c.at), false) }]));
+  const all = [goal.from, goal.target, ...points.map((p) => p.value)];
+  const pad = (Math.max(...all) - Math.min(...all) || 1) * 0.08;
   return (
-    <svg className="plan__track" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('plan.trackLabel', { value: fmt(goal.kind, value), expected: fmt(goal.kind, Math.round(expected * 10) / 10) })}>
-      <line x1={0} x2={W} y1={y(goal.target)} y2={y(goal.target)} className="plan__target" />
-      <line x1={0} y1={y(goal.from)} x2={W} y2={y(goal.target)} className="plan__line" />
-      <path d={path} className="plan__value" />
-      {points.length > 0 && <circle cx={Math.max(4, x(last))} cy={y(points.at(-1)!.v)} r={4} className="plan__dot" />}
-    </svg>
+    <LineChart
+      points={points}
+      from={plan.startedAt}
+      to={plan.until}
+      min={Math.min(...all) - pad}
+      max={Math.max(...all) + pad}
+      planned={[goal.from, goal.target]}
+      guides={[{ value: goal.target, tone: 'normal' }]}
+      format={(v) => fmt(goal.kind, v)}
+      label={t('plan.trackLabel', { value: fmt(goal.kind, value), expected: fmt(goal.kind, Math.round(expected * 10) / 10) })}
+    />
   );
 }
 

@@ -32,6 +32,7 @@ import { RichText } from "../help/Term";
 import { TravellerMixBar } from "../components/TravellerMixBar";
 import { SeatMap } from "../fleet/SeatMap";
 import { Note } from '../components/Note';
+import { LineChart } from '../charts/LineChart';
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
@@ -539,40 +540,24 @@ function BookingsPanel({
       })}
       {marks.length > 1 && maxSeats > 0 && (
         <figure className="booking-curve">
-          <svg viewBox="0 0 300 90" role="img" aria-label={t("flight.curve")}>
-            <line
-              x1="0"
-              y1="80"
-              x2="300"
-              y2="80"
-              className="booking-curve__axis"
-            />
-            <polyline
-              className="booking-curve__line"
-              points={marks
-                .map(
-                  ([d, n]) =>
-                    `${300 - (Math.min(d, 120) / 120) * 300},${80 - (n / maxSeats) * 75}`,
-                )
-                .join(" ")}
-            />
-            {marks.map(([d, n]) => (
-              <circle
-                key={d}
-                cx={300 - (Math.min(d, 120) / 120) * 300}
-                cy={80 - (n / maxSeats) * 75}
-                r="2.5"
-                className="booking-curve__dot"
-              >
-                <title>
-                  {t("flight.curvePoint", {
-                    days: d,
-                    seats: formatNumber(language, n),
-                  })}
-                </title>
-              </circle>
-            ))}
-          </svg>
+          <LineChart
+            min={0}
+            max={maxSeats}
+            from={-120}
+            to={0}
+            points={[...marks]
+              .sort((a, b) => b[0] - a[0])
+              .map(([d, n]) => ({
+                at: -Math.min(d, 120),
+                value: n,
+                label: t("flight.curvePoint", {
+                  days: d,
+                  seats: formatNumber(language, n),
+                }),
+              }))}
+            label={t("flight.curve")}
+            format={() => ""}
+          />
           <figcaption className="small muted">
             {t("flight.curveNote")}
           </figcaption>

@@ -13,6 +13,7 @@ import { useEngineWorld } from '../game/useEngineWorld';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
+import { LineChart } from '../charts/LineChart';
 
 /** Board (Phase 10.4): the owners' targets, the board's confidence in the CEO, reviews, members and the career. */
 export function BoardScreen() {
@@ -284,24 +285,26 @@ function ConfidenceLine({ board, now }: { board: Board; now: number }) {
   for (let i = changes.length - 1; i >= 0; i--) v -= changes[i]!.delta;
   const start = Math.min(board.since, changes[0]!.at);
   const end = Math.max(now, changes.at(-1)!.at + 1);
-  const W = 300;
-  const H = 70;
-  const x = (at: number) => ((at - start) / (end - start)) * W;
-  const y = (c: number) => H - (Math.max(0, Math.min(100, c)) / 100) * H;
-  let d = `M0,${y(v)}`;
+  const points = [{ at: start, value: v, label: formatGameDate(language, toDate(start), false) }];
   for (const c of changes) {
-    d += ` H${x(c.at)}`;
     v += c.delta;
-    d += ` V${y(v)}`;
+    points.push({ at: c.at, value: v, label: formatGameDate(language, toDate(c.at), false) });
   }
-  d += ` H${W}`;
+  points.push({ at: end, value: v, label: formatGameDate(language, toDate(now), false) });
   return (
     <figure className="conf-line">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('charts.confidenceLine')}>
-        <line x1="0" x2={W} y1={y(WARNING_BELOW)} y2={y(WARNING_BELOW)} className="conf-line__warn" />
-        <line x1="0" x2={W} y1={y(DISMISS_BELOW)} y2={y(DISMISS_BELOW)} className="conf-line__dismiss" />
-        <path d={d} className="conf-line__path" vectorEffect="non-scaling-stroke" />
-      </svg>
+      <LineChart
+        step
+        min={0}
+        max={100}
+        points={points}
+        label={t('charts.confidenceLine')}
+        format={(c) => formatNumber(language, c, 0)}
+        guides={[
+          { value: WARNING_BELOW, tone: 'caution' },
+          { value: DISMISS_BELOW, tone: 'warning' },
+        ]}
+      />
       <figcaption className="small muted">
         {t('charts.confidenceLine')} · {formatGameDate(language, toDate(start), false)} – {formatGameDate(language, toDate(now), false)}
       </figcaption>

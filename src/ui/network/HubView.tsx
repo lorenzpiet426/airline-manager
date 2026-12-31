@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAircraftType } from '../../data/aircraft';
 import { HANGARS } from '../../data/maintenance';
@@ -30,6 +30,7 @@ import { weekdayNames } from '../game/timetableText';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
+import { useWidth } from '../charts/useWidth';
 
 const DAY = 1440;
 const STEP = 5;
@@ -37,8 +38,7 @@ const hhmm = (minute: number) => {
   const m = ((Math.round(minute) % DAY) + DAY) % DAY;
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
-const W = 720;
-const H = 70;
+const H = 84;
 
 /** One of your airports (2026-12-29): the terminal from above with your aircraft, over the day; gates to rent or give back. */
 export function HubView({ game, world, airline, airportId }: { game: GameState; world: EngineWorld; airline: Airline; airportId: string }) {
@@ -55,6 +55,8 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const [day, setDay] = useState(() => (load.peak ? Math.floor(load.peakAt / DAY) : weekdayOf(game.time)));
   const [minute, setMinute] = useState(() => (load.peak ? load.peakAt % DAY : 12 * 60));
   const [playing, setPlaying] = useState(false);
+  const id = useId();
+  const [dayBox, W] = useWidth<HTMLDivElement>(720);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [error, setError] = useState<CommandError | null>(null);
   useEffect(() => {
@@ -153,6 +155,9 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const cells = DAY / STEP;
   const today = load.load.slice(day * cells, (day + 1) * cells);
   const max = Math.max(1, gates.contact + inPiers, ...load.load);
+  const loadY = (n: number) => H - (n / max) * (H - 6);
+  const gateY = loadY(gates.contact + inPiers);
+  const shape = `M0,${H}${today.map((n, i) => `H${((i * W) / cells).toFixed(1)}V${loadY(n).toFixed(1)}`).join('')}H${W}V${H}Z`;
 
   return (
     <>
@@ -181,13 +186,22 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           <strong className="mono station__clock">{hhmm(minute)}</strong>
           <span className="small muted">{t('station.now', { gates: count('contact'), remote: count('remote'), parked: count('parked') + count('hangar') })}</span>
         </div>
-        <div className="station__slider">
-          <svg viewBox={`0 0 ${W} ${H + 14}`} className="waves__chart" role="img" aria-label={t('hub.chartLabel')}>
-            {today.map((n, i) => n > 0 && <rect key={i} x={(i * W) / cells} width={W / cells + 0.4} y={H - (n / max) * (H - 4)} height={(n / max) * (H - 4)} className={n > gates.contact + inPiers ? 'hub__over' : 'waves__dep'} />)}
-            <line x1={0} x2={W} y1={H - ((gates.contact + inPiers) / max) * (H - 4)} y2={H - ((gates.contact + inPiers) / max) * (H - 4)} className="hub__line" />
+        <div className="station__slider" ref={dayBox}>
+          <svg width={W} height={H + 18} className="waves__chart" role="img" aria-label={t('hub.chartLabel')}>
+            {/* The part above the dashed line (more aircraft than gates at the building) in amber. */}
+            <clipPath id={`${id}in`}>
+              <rect x={0} y={gateY} width={W} height={H - gateY} />
+            </clipPath>
+            <clipPath id={`${id}over`}>
+              <rect x={0} y={0} width={W} height={gateY} />
+            </clipPath>
+            <path d={shape} clipPath={`url(#${id}in)`} className="hub__load" />
+            <path d={shape} clipPath={`url(#${id}over)`} className="hub__load hub__load--over" />
+            <line x1={0} x2={W} y1={H} y2={H} className="chart__grid" />
+            <line x1={0} x2={W} y1={gateY} y2={gateY} className="hub__line" />
             <line x1={(minute / DAY) * W} x2={(minute / DAY) * W} y1={0} y2={H} className="station__hand" />
             {[0, 6, 12, 18].map((h) => (
-              <text key={h} x={(h / 24) * W + 2} y={H + 12} className="waves__tick">
+              <text key={h} x={(h / 24) * W + 2} y={H + 14} className="waves__tick">
                 {`${String(h).padStart(2, '0')}:00`}
               </text>
             ))}

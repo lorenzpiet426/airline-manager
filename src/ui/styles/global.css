@@ -2139,6 +2139,37 @@ a.button {
 }
 
 /* ---------- Result chart & KPIs ---------- */
+.chart {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.chart__scale {
+  display: block;
+}
+
+.chart__readout {
+  grid-column: 1 / -1;
+}
+
+.chart__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart__slot {
+  fill: transparent;
+  transition: fill var(--quick);
+}
+
+.chart__bar:hover .chart__slot {
+  fill: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.chart__bar .chart__slot--selected {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
 .chart__scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -2156,8 +2187,8 @@ a.button {
 .chart__tick,
 .chart__label {
   fill: var(--text-faint);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart__label--selected {
@@ -2172,10 +2203,6 @@ a.button {
 .chart__loss { fill: var(--red); }
 .chart__partial { opacity: 0.45; }
 
-.chart__selected {
-  stroke: var(--cyan);
-  stroke-width: 2;
-}
 
 .chart__readout {
   min-height: 1.4em;
@@ -2643,8 +2670,8 @@ a.button {
 /* Sparkline: one faint line, the latest week in the accent colour. */
 .spark {
   position: relative;
-  height: 28px;
-  margin: 2px 0;
+  height: 32px;
+  margin: 4px 0;
   cursor: crosshair;
   touch-action: pan-y;
 }
@@ -2658,10 +2685,14 @@ a.button {
 
 .spark__line {
   fill: none;
-  stroke: var(--text-faint);
-  stroke-width: 2;
+  stroke: color-mix(in srgb, var(--accent) 75%, var(--text-faint));
+  stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+.spark__area {
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .spark__zero {
@@ -3449,8 +3480,6 @@ a.button {
   margin: 12px 0 0;
 }
 .waves__chart {
-  width: 100%;
-  height: auto;
   display: block;
 }
 .waves__arr,
@@ -3469,7 +3498,8 @@ a.button {
 }
 .waves__tick {
   fill: var(--text-faint);
-  font: 11px var(--font-mono, monospace);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .waves__key {
   display: inline-block;
@@ -3481,7 +3511,10 @@ a.button {
 
 /* Hub gates (Phase 7.3): the contact gates rented, as a line over the gate need per hour; hours with aircraft on remote
    stands in amber. */
-.hub__over {
+.hub__load {
+  fill: color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+.hub__load--over {
   fill: var(--amber);
 }
 .hub__line {
@@ -3517,23 +3550,6 @@ a.button {
 .fares-limits {
   grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
 }
-.booking-curve svg {
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-}
-.booking-curve__axis {
-  stroke: var(--line-strong);
-  stroke-width: 1;
-}
-.booking-curve__line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-}
-.booking-curve__dot {
-  fill: var(--accent);
-}
 
 /* ---------- Loans (Phase 10.1) ---------- */
 .loan-offer {
@@ -3546,16 +3562,6 @@ a.button {
 }
 
 /* ---------- Shares (Phase 10.3) ---------- */
-.share-chart {
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-}
-.share-chart polyline {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-}
 .capital-row {
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
 }
@@ -4051,12 +4057,12 @@ span + .wx-possible { margin-left: 4px; }
 
 /* Small inline charts (2026-12-22): diverging bars, forecast vs actual, have vs need. */
 .dbars, .fbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.dbars__row, .fbars__row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr auto; align-items: center; gap: 10px; min-height: 22px; }
+.dbars__row, .fbars__row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr auto; align-items: center; gap: 12px; min-height: 26px; }
 .fbars__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dbars__track, .fbars__track { position: relative; height: 12px; }
 .fbars__track { height: 18px; }
 .dbars__zero { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--line-strong); }
-.dbars__bar, .fbars__bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
+.dbars__bar, .fbars__bar { position: absolute; top: 1px; bottom: 1px; border-radius: 4px; }
 .dbars__bar--good { background: var(--green); }
 .dbars__bar--bad { background: var(--red); }
 .dbars__value { min-width: 5.5rem; text-align: right; }
@@ -4069,13 +4075,13 @@ span + .wx-possible { margin-left: 4px; }
 .fbars__key--good { background: var(--green); margin-left: 10px; }
 .text--planned { color: var(--magenta); }
 .hn { display: inline-flex; align-items: center; gap: 8px; min-width: 10rem; width: 100%; }
-.hn__track { position: relative; flex: 1; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--text) 7%, transparent); }
-.hn__bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.hn__track { position: relative; flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.hn__bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
 .hn__bar--plain { background: var(--cyan); }
 .hn__bar--ok { background: var(--green); }
 .hn__bar--caution { background: var(--amber); }
 .hn__bar--short { background: var(--red); }
-.hn__need { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); }
+.hn__need { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; margin-left: -1px; background: var(--text); }
 .hn__text { white-space: nowrap; }
 @media (max-width: 560px) {
   .dbars__row, .fbars__row { grid-template-columns: minmax(4.5rem, 8rem) 1fr auto; gap: 6px; }
@@ -4148,11 +4154,6 @@ span + .wx-possible { margin-left: 4px; }
 .route-trend { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
 .route-trend__week { grid-column: 1 / -1; }
 .conf-line { margin: 10px 0 4px; }
-.conf-line svg { display: block; width: 100%; height: 70px; overflow: visible; }
-.conf-line__path { fill: none; stroke: var(--cyan); stroke-width: 2; }
-.conf-line__warn, .conf-line__dismiss { stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-.conf-line__warn { stroke: var(--amber); }
-.conf-line__dismiss { stroke: var(--red); }
 /* Map: what an airport means for you, route panel (2026-12-22). */
 .airport-actions { display: grid; gap: 6px; margin: 6px 0 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .airport-actions__from { display: grid; gap: 6px; }
@@ -4998,12 +4999,6 @@ h3.choice__title, h4.choice__title { margin: 8px 0; font-size: var(--fs-base); }
 .plan__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .plan__head h3 { margin: 0; }
 .plan__figures { margin: 4px 0; }
-.plan__track { display: block; width: 100%; height: 90px; }
-.plan__track * { vector-effect: non-scaling-stroke; }
-.plan__target { stroke: var(--green); stroke-width: 1; stroke-dasharray: 2 4; }
-.plan__line { stroke: var(--magenta); stroke-width: 1.5; stroke-dasharray: 6 5; }
-.plan__value { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
-.plan__dot { fill: var(--cyan); }
 .plan__blockers { margin: 8px 0 0; display: grid; gap: 4px; }
 .plan__choices { display: grid; gap: 8px; margin: 8px 0 12px; }
 .plan__choice { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-small); }
@@ -5412,13 +5407,11 @@ input[type='file']::file-selector-button { margin-right: 10px; padding: 5px 10px
 .flowpic { width: 100%; min-width: 0; }
 .segmented + .flowpic { margin-top: 14px; }
 .flowpic svg { display: block; overflow: visible; }
-.flowpic__band--thick { stroke: var(--panel); stroke-width: 1; }
-.flowpic__band { opacity: 0.5; transition: opacity 0.15s; }
-.flowpic__band:hover { opacity: 0.75; }
+.flowpic__band { opacity: 0.8; transition: opacity var(--quick); }
+.flowpic__band:hover { opacity: 1; }
 .flowpic__band--dim { opacity: 0.07; }
-.flowpic__bar { stroke: var(--line); stroke-width: 0.5; }
 .flowpic__label { fill: var(--text); font-size: 12px; }
-.flowpic__value { fill: var(--text-dim); font-size: 11px; font-family: var(--font-mono); }
+.flowpic__value { fill: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; }
 .flowpic__node--tap { cursor: pointer; }
 .flowpic__node--on .flowpic__label { fill: var(--accent); font-weight: 600; }
 .flowpic__node:focus-visible { outline: 2px solid var(--accent); }
@@ -5561,4 +5554,69 @@ input[type='checkbox'] { width: 16px; height: 16px; }
   .key-numbers__label,
   .key-numbers__note { letter-spacing: -0.02em; }
   .key-numbers__cell { padding-inline: 8px 4px; }
+}
+
+/* ---------- Lines over time (2026-12-31, charts/LineChart.tsx) ---------- */
+.line-chart { position: relative; width: 100%; max-width: 640px; touch-action: pan-y; }
+.line-chart svg { display: block; overflow: visible; }
+.line-chart__fade { stop-color: var(--accent); stop-opacity: 0.28; }
+.line-chart__fade--end { stop-opacity: 0.02; }
+.line-chart__line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.line-chart__dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.line-chart__pointer { stroke: var(--line-strong); }
+.line-chart__guide { stroke: var(--line-strong); stroke-dasharray: 3 4; }
+.line-chart__guide--normal { stroke: var(--green); }
+.line-chart__guide--caution { stroke: var(--amber); }
+.line-chart__guide--warning { stroke: var(--red); }
+.line-chart__planned { stroke: var(--magenta); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.line-chart__note { fill: var(--text-faint); font-size: 12px; }
+.line-chart__tip { position: absolute; top: 0; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-small); background: var(--panel); font-size: var(--fs-sm); white-space: nowrap; pointer-events: none; }
+.booking-curve { max-width: 640px; margin: 12px 0 4px; }
+.conf-line { max-width: 640px; }
+
+/* ---------- Flow (2026-12-31): short, soft movements, none for people who switched them off ---------- */
+.button,
+.filter-chip,
+.segmented__option,
+.rail__link,
+.areastrip__link,
+.map-button,
+.icon-button,
+.helpbutton,
+.area__card,
+.choice,
+.key-numbers__cell,
+button.short-row__line,
+.input {
+  transition: background-color var(--quick), border-color var(--quick), color var(--quick), opacity var(--quick);
+}
+.button:not(:disabled):hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.button--primary:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+.dbars__bar, .fbars__bar, .hn__bar, .hn__need { transition: left var(--soft), width var(--soft); }
+/* What a screen, a tab or a tap brings in. Not the map: it fills in by itself. */
+.screen:not(.screen--map) > *,
+.short-row__details,
+details[open] > :not(summary) {
+  animation: appear var(--soft) backwards;
+}
+.helpsheet { animation: fade var(--quick) backwards; }
+.helpsheet__panel { animation: slide-in var(--soft) backwards; }
+@keyframes appear { from { opacity: 0; transform: translateY(5px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Bars in a narrow box: the bar gets a line of its own below its name and value. */
+.dbars { container-type: inline-size; }
+@container (max-width: 460px) {
+  .dbars:not(.dbars--extra) .dbars__row { grid-template-columns: 1fr auto; gap: 2px 12px; padding: 4px 0; }
+  .dbars:not(.dbars--extra) .dbars__track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* The seven days of a week on one line of a phone. */
+@media (max-width: 767px) {
+  .segmented:has(> :nth-child(7)) { display: flex; flex-wrap: nowrap; width: 100%; }
+  .segmented:has(> :nth-child(7)) > * { flex: 1 1 0; min-width: 0; padding-inline: 2px; text-align: center; }
 }

@@ -1,5 +1,5 @@
 // A flow picture (2026-12-30): people on the left, where they go on the right, bands as wide as their number.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 export interface FlowNode {
   id: string;
@@ -26,6 +26,7 @@ const GAP = 8;
 const FLOW = 260;
 
 export function FlowPicture({ left, right, bands, label, chosen, onChoose }: { left: FlowNode[]; right: FlowNode[]; bands: FlowBand[]; label: string; chosen?: string | null; onChoose?: (id: string | null) => void; }) {
+  const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   useLayoutEffect(() => {
@@ -94,7 +95,7 @@ export function FlowPicture({ left, right, bands, label, chosen, onChoose }: { l
       >
         <title>{`${n.label}: ${n.value}`}</title>
         {tap && <rect x={where === 'l' ? 0 : x} y={Math.min(y, mid - SLOT / 2)} width={where === 'l' ? x + NODE : width - x} height={Math.max(p.h, SLOT)} fill="transparent" />}
-        <rect x={x} y={y} width={NODE} height={p.h} rx={2} fill={n.color} className="flowpic__bar" />
+        <rect x={x} y={y} width={NODE} height={p.h} rx={3} fill={n.color} className="flowpic__bar" />
         {!(where === 'l' && left.length === 1) && (
           <>
             <text x={tx} y={mid - 2} textAnchor={where === 'l' ? 'end' : 'start'} className="flowpic__label">
@@ -111,8 +112,16 @@ export function FlowPicture({ left, right, bands, label, chosen, onChoose }: { l
   return (
     <div ref={box} className="flowpic">
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="group" aria-label={label}>
+        <defs>
+          {[...new Set(paths.map((b) => b.color))].map((c, i) => (
+            <linearGradient key={c} id={`${id}${i}`} gradientUnits="userSpaceOnUse" x1={x0} x2={x1} y1={0} y2={0}>
+              <stop offset="0" stopColor={c} stopOpacity={0.22} />
+              <stop offset="1" stopColor={c} stopOpacity={0.7} />
+            </linearGradient>
+          ))}
+        </defs>
         {paths.map((b) => (
-          <path key={`${b.from}>${b.to}`} d={b.d} fill={b.color} className={`flowpic__band${b.thick ? ' flowpic__band--thick' : ''}${lit(b) ? '' : ' flowpic__band--dim'}`}>
+          <path key={`${b.from}>${b.to}`} d={b.d} fill={`url(#${id}${[...new Set(paths.map((x) => x.color))].indexOf(b.color)})`} className={`flowpic__band${b.thick ? ' flowpic__band--thick' : ''}${lit(b) ? '' : ' flowpic__band--dim'}`}>
             <title>{b.title}</title>
           </path>
         ))}

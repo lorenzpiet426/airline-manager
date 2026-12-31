@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { columnPath, niceTicks } from '../charts/line';
+import { useWidth } from '../charts/useWidth';
 
 export interface ChartPeriod {
   key: string;
@@ -10,12 +12,12 @@ export interface ChartPeriod {
   partial: boolean;
 }
 
-/** How many periods fit; older ones are reached by scrolling the chart sideways. */
-const BAR_W = 22;
-const GAP = 6;
-const H = 160;
-const AXIS_H = 18;
-const LEFT = 84;
+/** Columns share the width there is; with many periods older ones are reached by scrolling sideways. */
+const SLOT_MIN = 28;
+const SLOT_MAX = 72;
+const H = 190;
+const AXIS_H = 24;
+const LEFT = 72;
 
 /**
  * Result per period as bars around a zero line: green = profit, red = loss (sign also in the
@@ -37,11 +39,11 @@ export function ResultChart({
   soFar: string;
 }) {
   const [hover, setHover] = useState<string | null>(null);
-  const scroller = useRef<HTMLDivElement>(null);
+  const [scroller, room] = useWidth<HTMLDivElement>(640);
   // Start at the newest period; only jump again when a period is added, not on every clock tick.
   useEffect(() => {
     if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
-  }, [periods.length]);
+  }, [periods.length, scroller]);
   if (!periods.length) return null;
 
   const max = Math.max(0, ...periods.map((p) => p.value));
@@ -50,34 +52,32 @@ export function ResultChart({
   const plotH = H - AXIS_H - 8;
   const y = (v: number) => 4 + ((max - v) / span) * plotH;
   const zero = y(0);
-  const width = LEFT + periods.length * (BAR_W + GAP) + GAP;
+  const slot = Math.max(SLOT_MIN, Math.min(SLOT_MAX, room / periods.length));
+  const barW = Math.min(34, slot * 0.66);
+  const width = Math.max(room, periods.length * slot);
+  const ticks = niceTicks(min, max, 3);
   const hovered = periods.find((p) => p.key === hover);
   // Show every n-th axis label so they never collide.
-  const every = Math.ceil(periods.length / 12);
+  const every = Math.ceil(40 / slot);
 
   return (
     <div className="chart">
+      {/* The scale stays where it is while the columns scroll. */}
+      <svg width={LEFT} height={H} className="chart__scale" aria-hidden="true">
+        {ticks.map((v) => (
+          <text key={v} x={LEFT - 10} y={y(v) + 4} className="chart__tick" textAnchor="end">
+            {v === 0 ? '0' : format(v)}
+          </text>
+        ))}
+      </svg>
       <div className="chart__scroll" ref={scroller}>
         <svg width={width} height={H} role="img" aria-label={ariaLabel} className="chart__svg">
-          {/* Recessive axis: zero line and the two extreme values */}
-          <line x1={LEFT - 4} x2={width} y1={zero} y2={zero} className="chart__zero" />
-          {max > 0 && (
-            <text x={LEFT - 8} y={y(max) + 4} className="chart__tick" textAnchor="end">
-              {format(max)}
-            </text>
-          )}
-          {min < 0 && (
-            <text x={LEFT - 8} y={y(min)} className="chart__tick" textAnchor="end">
-              {format(min)}
-            </text>
-          )}
-          <text x={LEFT - 8} y={zero + 4} className="chart__tick" textAnchor="end">
-            0
-          </text>
+          {ticks.map((v) => (
+            <line key={v} x1={0} x2={width} y1={y(v)} y2={y(v)} className={v === 0 ? 'chart__zero' : 'chart__grid'} />
+          ))}
           {periods.map((p, i) => {
-            const x = LEFT + GAP + i * (BAR_W + GAP);
-            const top = Math.min(y(p.value), zero);
-            const h = Math.max(2, Math.abs(y(p.value) - zero));
+            const x = i * slot + (slot - barW) / 2;
+            const end = p.value >= 0 ? Math.min(y(p.value), zero - 2) : Math.max(y(p.value), zero + 2);
             const selected = p.key === selectedKey;
             return (
               <g
@@ -87,20 +87,16 @@ export function ResultChart({
                 onMouseEnter={() => setHover(p.key)}
                 onMouseLeave={() => setHover(null)}
               >
-                {/* Hit area larger than the bar */}
-                <rect x={x - GAP / 2} y={0} width={BAR_W + GAP} height={H} fill="transparent" />
-                <rect
-                  x={x}
-                  y={top}
-                  width={BAR_W}
-                  height={h}
-                  rx={3}
-                  className={`${p.value >= 0 ? 'chart__profit' : 'chart__loss'}${p.partial ? ' chart__partial' : ''}${selected ? ' chart__selected' : ''}`}
+                {/* The whole column can be tapped; the chosen one is shaded */}
+                <rect x={i * slot + 1} y={0} width={slot - 2} height={H} rx={6} className={`chart__slot${selected ? ' chart__slot--selected' : ''}`} />
+                <path
+                  d={columnPath(x, barW, zero, end)}
+                  className={`${p.value >= 0 ? 'chart__profit' : 'chart__loss'}${p.partial ? ' chart__partial' : ''}`}
                 >
                   <title>{`${p.label}: ${p.value >= 0 ? '+' : ''}${format(p.value)}`}</title>
-                </rect>
+                </path>
                 {i % every === 0 || selected ? (
-                  <text x={x + BAR_W / 2} y={H - 4} textAnchor="middle" className={`chart__label${selected ? ' chart__label--selected' : ''}`}>
+                  <text x={x + barW / 2} y={H - 8} textAnchor="middle" className={`chart__label${selected ? ' chart__label--selected' : ''}`}>
                     {p.short}
                   </text>
                 ) : null}

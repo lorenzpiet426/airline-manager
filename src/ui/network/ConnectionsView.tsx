@@ -8,8 +8,9 @@ import { useSettings } from '../../settings/settings';
 import { Panel } from '../components/Panel';
 import { durationText } from '../game/timetableText';
 import { Note } from '../components/Note';
+import { columnPath } from '../charts/line';
+import { useWidth } from '../charts/useWidth';
 
-const W = 720;
 const H = 200;
 const AXIS = H / 2;
 
@@ -46,7 +47,9 @@ export function ConnectionsView({ game, world, airline, code, airportId }: { gam
   const lastWeek = game.finance[airline.id]?.history.at(-1);
   const lastTransfer = lastWeek ? Object.values(lastWeek.routes).reduce((s, r) => s + (r.transfer ?? 0), 0) : null;
   const max = Math.max(1, ...data.arrivals, ...data.departures);
+  const [box, W] = useWidth<HTMLElement>(720);
   const bar = W / 24;
+  const pad = Math.max(bar * 0.18, (bar - 26) / 2);
   const flightName = (key: string) => {
     const [pairId, dir] = key.split(':');
     const pair = game.flights[pairId!];
@@ -74,21 +77,21 @@ export function ConnectionsView({ game, world, airline, code, airportId }: { gam
           <dt>{t('connections.wait')}</dt>
           <dd className="mono">{data.potential > 0 ? durationText(Math.round(data.waits)) : '—'}</dd>
         </dl>
-        <figure className="waves">
-          <svg viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={t('connections.chartLabel')} className="waves__chart">
+        <figure className="waves" ref={box}>
+          <svg width={W} height={H + 20} role="img" aria-label={t('connections.chartLabel')} className="waves__chart">
             {data.arrivals.map((n, h) => (
-              <rect key={`a${h}`} x={h * bar + 2} width={bar - 4} y={AXIS - (n / max) * (AXIS - 6)} height={(n / max) * (AXIS - 6)} rx={2} className="waves__arr">
+              <path key={`a${h}`} d={n > 0 ? columnPath(h * bar + pad, bar - 2 * pad, AXIS - 1, AXIS - 1 - (n / max) * (AXIS - 6)) : ''} className="waves__arr">
                 <title>{`${String(h).padStart(2, '0')}:00 · ${t('connections.arrivals')}: ${formatNumber(language, n, 1)}`}</title>
-              </rect>
+              </path>
             ))}
             {data.departures.map((n, h) => (
-              <rect key={`d${h}`} x={h * bar + 2} width={bar - 4} y={AXIS + 1} height={(n / max) * (AXIS - 6)} rx={2} className="waves__dep">
+              <path key={`d${h}`} d={n > 0 ? columnPath(h * bar + pad, bar - 2 * pad, AXIS + 1, AXIS + 1 + (n / max) * (AXIS - 6)) : ''} className="waves__dep">
                 <title>{`${String(h).padStart(2, '0')}:00 · ${t('connections.departures')}: ${formatNumber(language, n, 1)}`}</title>
-              </rect>
+              </path>
             ))}
             <line x1={0} x2={W} y1={AXIS} y2={AXIS} className="waves__axis" />
             {[0, 6, 12, 18].map((h) => (
-              <text key={h} x={h * bar + 2} y={H + 14} className="waves__tick">
+              <text key={h} x={h * bar + 2} y={H + 16} className="waves__tick">
                 {`${String(h).padStart(2, '0')}:00`}
               </text>
             ))}

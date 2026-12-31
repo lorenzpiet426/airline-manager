@@ -1,3 +1,4 @@
+import { niceTicks } from '../charts/line';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LEGACY_CURRENCIES } from '../../data/currencyHistory';
@@ -45,7 +46,7 @@ function HistoryChart({ series, perYear, format, label }: { series: Series[]; pe
   const x = (i: number) => (length > 1 ? (i / (length - 1)) * W : 0);
   const y = (v: number) => H - (v / max) * H;
   const yearAt = (i: number) => FIRST + i / perYear;
-  const ticks = [0.25, 0.5, 0.75, 1].map((f) => (max / 1.05) * f);
+  const ticks = niceTicks(0, max, 4).filter((v) => v > 0);
   const when = (i: number) =>
     perYear === 12
       ? new Intl.DateTimeFormat(localeFor(language), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(FIRST, i, 1)))

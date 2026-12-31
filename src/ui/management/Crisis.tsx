@@ -14,6 +14,7 @@ import { useSettings } from '../../settings/settings';
 import { hrefFor } from '../navigation';
 import { Panel } from '../components/Panel';
 import { Note } from '../components/Note';
+import { LineChart } from '../charts/LineChart';
 
 export function CrisisPanel({ game, world, airline }: { game: GameState; world: EngineWorld; airline: Airline }) {
   const { t } = useTranslation();
@@ -112,17 +113,17 @@ function IndexLine({ c }: { c: CrisisState }) {
   const levels = c.index.map(([, v]) => v);
   // A steady level needs no chart: the figure above says it.
   if (c.index.length < 3 || Math.max(...levels) - Math.min(...levels) < 0.01) return null;
-  const W = 300;
-  const H = 70;
   const low = Math.min(0.8, c.low - 0.05);
-  const x = (i: number) => (i / (c.index.length - 1)) * W;
-  const y = (v: number) => H - ((Math.min(1.05, v) - low) / (1.05 - low)) * H;
   return (
     <figure className="conf-line">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t('crisis.chart')}>
-        <line x1="0" x2={W} y1={y(1)} y2={y(1)} className="conf-line__warn" />
-        <path d={c.index.map(([, v], i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')} className="conf-line__path" vectorEffect="non-scaling-stroke" />
-      </svg>
+      <LineChart
+        min={low}
+        max={1.05}
+        points={c.index.map(([at, value]) => ({ at, value, label: formatGameDate(language, toDate(at), false) }))}
+        label={t('crisis.chart')}
+        format={(v) => `${Math.round(v * 100)} %`}
+        guides={[{ value: 1, tone: 'quiet' }]}
+      />
       <figcaption className="small muted">
         {t('crisis.chart')} · {formatGameDate(language, toDate(c.index[0]![0]), false)} – {formatGameDate(language, toDate(c.index.at(-1)![0]), false)}
       </figcaption>

@@ -12,6 +12,7 @@ import { Panel } from '../components/Panel';
 import { useParentAirline as usePlayer } from '../game/usePlayer';
 import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
+import { LineChart } from '../charts/LineChart';
 
 /** Shares (Phase 10.3): price, value, shareholders, the player's stake and wealth, and the airline's capital decisions. */
 export function SharesScreen() {
@@ -54,13 +55,11 @@ function useMoney(airline: Airline) {
 
 function PricePanel({ game, airline, e }: { game: GameState; airline: Airline; e: Equity }) {
   const { t } = useTranslation();
+  const { language } = useSettings();
   const { m, px, n } = useMoney(airline);
   const hist = e.history.slice(-52);
   const first = hist[0]?.[1] ?? e.price;
   const change = first > 0 ? e.price / first - 1 : 0;
-  const max = Math.max(...hist.map((h) => h[1]), e.price);
-  const min = Math.min(...hist.map((h) => h[1]), e.price);
-  const span = Math.max(1e-9, max - min);
   const mood = game.stocks?.mood ?? 1;
   return (
     <Panel title={t(e.listed ? 'shares.priceListed' : 'shares.priceUnlisted')}>
@@ -72,9 +71,7 @@ function PricePanel({ game, airline, e }: { game: GameState; airline: Airline; e
         <span className="small muted">{t('shares.overYear')}</span>
       </p>
       {hist.length > 1 && (
-        <svg className="share-chart" viewBox="0 0 300 80" role="img" aria-label={t('shares.chart')}>
-          <polyline points={hist.map(([, p], i) => `${(i / (hist.length - 1)) * 300},${75 - ((p - min) / span) * 70}`).join(' ')} />
-        </svg>
+        <LineChart label={t('shares.chart')} points={hist.map(([at, value]) => ({ at, value, label: formatGameDate(language, toDate(at), false) }))} format={px} />
       )}
       <dl className="facts facts--compact">
         <dt>{t('shares.marketValue')}</dt>
