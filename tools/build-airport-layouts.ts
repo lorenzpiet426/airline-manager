@@ -110,7 +110,7 @@ for (const id of LAYOUT_AIRPORTS) {
   // Every building with a gate in or at it is a terminal, whatever it is marked as.
   const gatePoints = all.filter((e) => e.type === 'node' && kind(e) === 'gate').map((e) => xy(e as Geo));
   const hasGate = (e: El) => !!e.tags?.building && e.tags.building !== 'hangar' && rings(e, xy).some((r) => gatePoints.some((g) => toRing(g, r) < 4));
-  const isTerminal = (e: El) => e.type !== 'node' && !e.tags?.['disused:aeroway'] && (kind(e) === 'terminal' || ['terminal', 'airport_terminal'].includes(e.tags?.building ?? '') || (e.tags?.building === 'transportation' && !kind(e)) || hasGate(e));
+  const isTerminal = (e: El) => e.type !== 'node' && e.tags?.building !== 'construction' && !e.tags?.['disused:aeroway'] && (kind(e) === 'terminal' || ['terminal', 'airport_terminal'].includes(e.tags?.building ?? '') || (e.tags?.building === 'transportation' && !kind(e)) || hasGate(e));
   let terminals = all.filter(isTerminal).flatMap((e) => rings(e, xy).map((ring) => ({ name: e.tags?.name ?? '', ring, area: area(ring), marked: kind(e) === 'terminal' }))).filter((t) => t.area > 400);
   // The same building twice (a relation around its parts): keep the parts only when the whole isn't there.
   terminals = terminals.sort((x, y) => y.area - x.area).filter((t, i) => !terminals.slice(0, i).some((u) => t.ring.every((p) => toRing(p, u.ring) < 1)));
@@ -119,8 +119,10 @@ for (const id of LAYOUT_AIRPORTS) {
   const taxi = [...lines('taxiway', 0.1), ...lines('taxilane', 0.1)];
   const gates = all.filter((e) => e.type === 'node' && kind(e) === 'gate' && e.tags?.ref).map((e) => ({ ref: e.tags!.ref!, p: xy(e as Geo) }));
   // (The catering hall and the business jets' terminal also stand next to aircraft: not meant.)
-  const forAirlines = terminals.filter((t) => !/general aviation|business|\bvip\b|\bgat\b|cargo/i.test(t.name) && (t.marked || gatePoints.some((g) => toRing(g, t.ring) < 4)));
+  const forAirlines = terminals.filter((t) => !/general aviation|business|\bvip\b|\bgat\b|cargo|freight|\bfret\b|carga|fedex|\bups\b|^fdx|teca|primeair|janet|hydro|presidential|emiri|الملكي|ビジネス|貴賓|american eagle/i.test(t.name) && (t.marked || gatePoints.some((g) => toRing(g, t.ring) < 4)));
   const near = (p: P) => forAirlines.reduce((d, t) => Math.min(d, toRing(p, t.ring)), Infinity);
+
+  const buildingOf = (p: P) => forAirlines.reduce<{ d: number; i: number }>((b, t) => { const d = toRing(p, t.ring); return d < b.d ? { d, i: terminals.indexOf(t) } : b; }, { d: Infinity, i: -1 }).i;
 
   interface Draft { ref: string; p: P; h: number; near: number }
   // Many stands have their nose-wheel mark (a point) besides the lead-in line, which may come in several pieces.
@@ -182,12 +184,19 @@ for (const id of LAYOUT_AIRPORTS) {
     .filter((d) => d.narrow);
   // (At the building: close to it, or a gate of the same name not far away.)
   const atBuilding = (d: Draft) => d.near < CONTACT_M || (d.near < 90 && gates.some((g) => g.ref === d.ref && dist(g.p, d.p) < 150));
+  // (A nameless line right behind another stand is a piece of that one's lead-in line.)
+  const behind = (d: Draft) => d.ref.startsWith('?') && fits.some((o) => {
+    if (o === d || Math.cos(o.h - d.h) < 0.94) return false;
+    const [x, y] = [o.p[0] - d.p[0], o.p[1] - d.p[1]];
+    return x * Math.cos(d.h) + y * Math.sin(d.h) > 5 && x * Math.cos(d.h) + y * Math.sin(d.h) < 130 && Math.abs(y * Math.cos(d.h) - x * Math.sin(d.h)) < 12;
+  });
   const stands: LayoutStand[] = fits
+    .filter((d) => !behind(d))
     .filter((d, i) => !fits.slice(0, i).some((o) => dist(o.p, d.p) < 5 && Math.abs(Math.sin(o.h - d.h)) < 0.2))
     .map((c): LayoutStand => {
       const contact = atBuilding(c);
       const gate = contact && !gates.some((g) => g.ref === c.ref) ? gates.map((g) => ({ ...g, d: dist(g.p, c.p) })).filter((g) => g.d < 60).sort((x, y) => x.d - y.d)[0]?.ref : undefined;
-      return { ref: c.ref, x: Math.round(c.p[0]), y: Math.round(c.p[1]), h: Math.round((c.h * 180) / Math.PI), ...(c.wide ? { wide: true } : {}), ...(contact ? { contact: true } : {}), ...(gate ? { gate } : {}) };
+      return { ref: c.ref, x: Math.round(c.p[0]), y: Math.round(c.p[1]), h: Math.round((c.h * 180) / Math.PI), ...(c.wide ? { wide: true } : {}), ...(contact ? { contact: true, b: buildingOf(c.p) } : {}), ...(gate ? { gate } : {}) };
     })
     .sort((x, y) => x.ref.localeCompare(y.ref, 'en', { numeric: true }));
   const layout: AirportLayout = {

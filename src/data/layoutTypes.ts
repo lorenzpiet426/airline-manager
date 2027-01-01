@@ -9,8 +9,9 @@ export interface LayoutStand {
   h: number;
   /** Room for a wide-body. */
   wide?: true;
-  /** At a terminal building. */
+  /** At a terminal building, and which one (index in `terminals`). */
   contact?: true;
+  b?: number;
   /** The gate next to it, when it is called differently. */
   gate?: string;
 }

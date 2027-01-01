@@ -9,11 +9,11 @@
  },
  "EGLL": {
   "contact": 143,
-  "remote": 117
+  "remote": 116
  },
  "LEBL": {
   "contact": 67,
-  "remote": 79
+  "remote": 78
  },
  "KJFK": {
   "contact": 104,
@@ -21,11 +21,11 @@
  },
  "EDDF": {
   "contact": 87,
-  "remote": 176
+  "remote": 172
  },
  "LFPG": {
   "contact": 147,
-  "remote": 198
+  "remote": 196
  },
  "EHAM": {
   "contact": 92,
@@ -33,7 +33,7 @@
  },
  "LEMD": {
   "contact": 102,
-  "remote": 227
+  "remote": 225
  },
  "LSZH": {
   "contact": 48,
@@ -45,7 +45,7 @@
  },
  "ESSA": {
   "contact": 56,
-  "remote": 63
+  "remote": 62
  },
  "ENGM": {
   "contact": 49,
@@ -88,8 +88,8 @@
   "remote": 66
  },
  "LPPT": {
-  "contact": 29,
-  "remote": 52
+  "contact": 23,
+  "remote": 58
  },
  "EDDB": {
   "contact": 35,
@@ -97,10 +97,258 @@
  },
  "LGAV": {
   "contact": 21,
-  "remote": 18
+  "remote": 17
  },
  "LIMC": {
   "contact": 30,
-  "remote": 50
+  "remote": 46
+ },
+ "LIRF": {
+  "contact": 55,
+  "remote": 70
+ },
+ "EDDL": {
+  "contact": 27,
+  "remote": 85
+ },
+ "EDDH": {
+  "contact": 28,
+  "remote": 25
+ },
+ "EDDK": {
+  "contact": 24,
+  "remote": 99
+ },
+ "LFPO": {
+  "contact": 50,
+  "remote": 72
+ },
+ "LFMN": {
+  "contact": 28,
+  "remote": 94
+ },
+ "LSGG": {
+  "contact": 20,
+  "remote": 72
+ },
+ "LPPR": {
+  "contact": 11,
+  "remote": 32
+ },
+ "LIPZ": {
+  "contact": 13,
+  "remote": 35
+ },
+ "LEPA": {
+  "contact": 33,
+  "remote": 86
+ },
+ "LEMG": {
+  "contact": 26,
+  "remote": 73
+ },
+ "LHBP": {
+  "contact": 24,
+  "remote": 53
+ },
+ "OMDB": {
+  "contact": 77,
+  "remote": 157
+ },
+ "OTHH": {
+  "contact": 60,
+  "remote": 126
+ },
+ "OMAA": {
+  "contact": 68,
+  "remote": 117
+ },
+ "WSSS": {
+  "contact": 119,
+  "remote": 101
+ },
+ "VHHH": {
+  "contact": 72,
+  "remote": 148
+ },
+ "RJTT": {
+  "contact": 77,
+  "remote": 159
+ },
+ "RJAA": {
+  "contact": 81,
+  "remote": 233
+ },
+ "RKSI": {
+  "contact": 99,
+  "remote": 95
+ },
+ "RCTP": {
+  "contact": 34,
+  "remote": 172
+ },
+ "VTBS": {
+  "contact": 82,
+  "remote": 75
+ },
+ "WMKK": {
+  "contact": 137,
+  "remote": 169
+ },
+ "WIII": {
+  "contact": 100,
+  "remote": 187
+ },
+ "ZBAA": {
+  "contact": 117,
+  "remote": 232
+ },
+ "ZSPD": {
+  "contact": 134,
+  "remote": 393
+ },
+ "ZGGG": {
+  "contact": 77,
+  "remote": 217
+ },
+ "YSSY": {
+  "contact": 50,
+  "remote": 70
+ },
+ "YMML": {
+  "contact": 62,
+  "remote": 24
+ },
+ "NZAA": {
+  "contact": 36,
+  "remote": 29
+ },
+ "FAOR": {
+  "contact": 27,
+  "remote": 112
+ },
+ "FACT": {
+  "contact": 12,
+  "remote": 36
+ },
+ "HKJK": {
+  "contact": 23,
+  "remote": 32
+ },
+ "HAAB": {
+  "contact": 17,
+  "remote": 66
+ },
+ "HECA": {
+  "contact": 32,
+  "remote": 136
+ },
+ "LLBG": {
+  "contact": 31,
+  "remote": 102
+ },
+ "SBGR": {
+  "contact": 71,
+  "remote": 10
+ },
+ "SCEL": {
+  "contact": 54,
+  "remote": 21
+ },
+ "SKBO": {
+  "contact": 57,
+  "remote": 45
+ },
+ "MMMX": {
+  "contact": 57,
+  "remote": 145
+ },
+ "CYYZ": {
+  "contact": 100,
+  "remote": 54
+ },
+ "CYUL": {
+  "contact": 53,
+  "remote": 44
+ },
+ "CYVR": {
+  "contact": 75,
+  "remote": 30
+ },
+ "KATL": {
+  "contact": 170,
+  "remote": 74
+ },
+ "KORD": {
+  "contact": 145,
+  "remote": 93
+ },
+ "KLAX": {
+  "contact": 113,
+  "remote": 144
+ },
+ "KDFW": {
+  "contact": 129,
+  "remote": 19
+ },
+ "KDEN": {
+  "contact": 155,
+  "remote": 64
+ },
+ "KSFO": {
+  "contact": 88,
+  "remote": 107
+ },
+ "KEWR": {
+  "contact": 95,
+  "remote": 79
+ },
+ "KIAD": {
+  "contact": 91,
+  "remote": 37
+ },
+ "KIAH": {
+  "contact": 100,
+  "remote": 40
+ },
+ "KBOS": {
+  "contact": 86,
+  "remote": 33
+ },
+ "KMIA": {
+  "contact": 127,
+  "remote": 115
+ },
+ "KSEA": {
+  "contact": 75,
+  "remote": 6
+ },
+ "KMCO": {
+  "contact": 97,
+  "remote": 13
+ },
+ "KLAS": {
+  "contact": 89,
+  "remote": 48
+ },
+ "KCLT": {
+  "contact": 85,
+  "remote": 29
+ },
+ "KPHL": {
+  "contact": 82,
+  "remote": 51
+ },
+ "KMSP": {
+  "contact": 93,
+  "remote": 35
+ },
+ "KDTW": {
+  "contact": 113,
+  "remote": 19
+ },
+ "KLGA": {
+  "contact": 70,
+  "remote": 17
  }
 }

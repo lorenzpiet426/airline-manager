@@ -39,16 +39,18 @@ export interface RealPlan {
   home: Rect;
 }
 
-export const terminalOf = (airportId: string, s: LayoutStand): number =>
-  LAYOUTS[airportId]!.terminals.findIndex((t) => t.stands.test(s.ref) && (!t.area || (s.x >= t.area[0] && s.y >= t.area[1] && s.x <= t.area[2] && s.y <= t.area[3])));
+export const terminalOf = (l: AirportLayout, s: LayoutStand): number =>
+  LAYOUTS[l.id]!.terminals.findIndex((t) => (t.stands?.test(s.ref) ?? true) && (!t.building || (s.b !== undefined && t.building.test(l.terminals[s.b]!.name))) && (!t.area || (s.x >= t.area[0] && s.y >= t.area[1] && s.x <= t.area[2] && s.y <= t.area[3])));
 
 /** The same for all stands; one without a number belongs to the terminal of its nearest neighbour. */
 export function terminalsOf(l: AirportLayout): Map<LayoutStand, number> {
-  const known = l.stands.map((s) => ({ s, t: terminalOf(l.id, s) })).filter((a) => a.t >= 0 && !a.s.ref.startsWith('?'));
+  const known = l.stands.map((s) => ({ s, t: terminalOf(l, s) })).filter((a) => a.t >= 0 && (!a.s.ref.startsWith('?') || a.s.b !== undefined));
   return new Map(
     l.stands.map((s) => {
-      if (!s.ref.startsWith('?')) return [s, terminalOf(l.id, s)];
-      const near = known.reduce<{ d: number; t: number }>((b, a) => { const d = Math.hypot(a.s.x - s.x, a.s.y - s.y); return d < b.d ? { d, t: a.t } : b; }, { d: 400, t: terminalOf(l.id, s) });
+      const own = terminalOf(l, s);
+      // (By its building it is known even without a number.)
+      if (!s.ref.startsWith('?') || (own >= 0 && LAYOUTS[l.id]!.terminals[own]!.building)) return [s, own];
+      const near = known.reduce<{ d: number; t: number }>((b, a) => { const d = Math.hypot(a.s.x - s.x, a.s.y - s.y); return d < b.d ? { d, t: a.t } : b; }, { d: 400, t: terminalOf(l, s) });
       return [s, near.t];
     }),
   );
@@ -176,6 +178,8 @@ export function realPlan(l: AirportLayout, p: PlanInput, who: Who, longHaul: (te
     if (no - firstFree >= Math.min(p.contact.free, FREE_SHOWN)) break;
     if (open(s, false)) add(s, 'contact', no++, 'free', false);
   }
+  // (Before the others: an airport with few remote stands parks aircraft at its gates.)
+  place('parked', p.parked.count, p.parked.wide, [remote, contact]);
   // The other airlines: wide-bodies on a share of the gates, then as many others as fit.
   const wides = contact.filter((s) => s.wide && open(s, true)).sort((a, b) => costs.get(a)! - costs.get(b)! || (a.ref < b.ref ? -1 : 1));
   for (const t of new Set(wides.map((s) => terminal.get(s)!))) {
@@ -189,7 +193,6 @@ export function realPlan(l: AirportLayout, p: PlanInput, who: Who, longHaul: (te
     }
   }
   for (const s of mostStands(contact.filter((x) => open(x, false)))) add(s, 'contact', no++, 'other', false);
-  place('parked', p.parked.count, p.parked.wide, [remote, contact]);
   const nextRemote = remote.filter((s) => open(s, false)).sort((a, b) => far(a) - far(b))[0];
   if (p.remote.free > 0 && nextRemote) add(nextRemote, 'remote', p.remote.mine, 'free', false);
 

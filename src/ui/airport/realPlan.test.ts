@@ -18,19 +18,21 @@ describe('real airport layouts (2027-01-01)', () => {
     const contact = l.stands.filter((s) => s.contact);
     const counts = (COUNTS as Record<string, { contact: number; remote: number }>)[id]!;
     expect(mostStands(contact).length).toBe(counts.contact);
-    expect(counts.contact).toBeGreaterThan(18);
+    expect(counts.contact).toBeGreaterThan(10);
     const at = terminalsOf(l);
     expect(contact.filter((s) => at.get(s)! < 0).length / contact.length).toBeLessThan(0.1);
     LAYOUTS[id]!.terminals.forEach((t, i) => expect([t.name, contact.some((s) => at.get(s) === i)]).toEqual([t.name, true]));
     expect(new Set(l.stands.map((s) => s.ref)).size).toBe(l.stands.length);
-    expect(l.runways.length).toBeGreaterThan(1);
+    expect(l.runways.length).toBeGreaterThan(0);
   });
 
   it.each([...LAYOUT_AIRPORTS])('%s: your aircraft get places without touching each other, own buildings free ground', (id) => {
     const l = layoutOf(id);
-    const p = realPlan(l, input({ own: [{ first: 12, count: 10, wide: 2 }], sites: [{ gates: 12 }], cargoKt: 150 }), {}, () => 0.3);
+    // (A small airport has fewer gates to give.)
+    const gates = Math.min(12, (COUNTS as Record<string, { contact: number }>)[id]!.contact - 4);
+    const p = realPlan(l, input({ contact: { mine: gates, wide: 3, free: 2, other: 20 }, own: [{ first: gates, count: 10, wide: 2 }], sites: [{ gates: 12 }], cargoKt: 150 }), {}, () => 0.3);
     const mine = p.spots.filter((s) => s.owner === 'mine');
-    expect(mine.filter((s) => s.place === 'contact')).toHaveLength(22);
+    expect(mine.filter((s) => s.place === 'contact')).toHaveLength(gates + 10);
     expect(mine.filter((s) => s.place === 'remote')).toHaveLength(5);
     expect(mine.filter((s) => s.place === 'parked')).toHaveLength(6);
     expect(new Set(p.spots.map((s) => `${s.place}${s.no}`)).size).toBe(p.spots.length);
@@ -50,6 +52,9 @@ describe('real airport layouts (2027-01-01)', () => {
     expect(name('LEBL', { realId: 'EZY', model: 'lowcost' })).toBe('Terminal 2');
     const mine = realPlan(layoutOf('EGLL'), input(), { realId: 'BAW', alliance: 'oneworld' }, () => 0.3).spots.filter((s) => s.owner === 'mine' && s.place === 'contact');
     expect(mine.every((s) => s.ref.startsWith('5'))).toBe(true);
+    expect(name('OMDB', { realId: 'UAE' })).toBe('Concourses A–C');
+    expect(name('KORD', { realId: 'UAL', alliance: 'star' })).toBe('Terminal 1');
+    expect(name('RJTT', { realId: 'DLH', alliance: 'star' })).toBe('Terminal 3');
   });
 
   it('a full station still finds a place for everybody', () => {
