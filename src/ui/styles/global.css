@@ -5667,3 +5667,247 @@ details[open] > :not(summary) {
 .lease__track span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .lease__track--back span { background: var(--amber); }
 .lease__sell { justify-self: start; }
+
+/* ---------- Passengers (2027-01-01) ---------- */
+.stars {
+  color: var(--amber);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.stars__off {
+  color: var(--line-strong);
+}
+
+.pax-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 12px;
+}
+
+.pax-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--quick);
+}
+
+.pax-card:hover {
+  border-color: var(--accent);
+}
+
+.pax-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pax-card__who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.pax-card__face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--panel-header);
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+.pax-card__say {
+  flex: 1;
+}
+
+.pax-quote {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.pax-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.pax-trip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pax-trip__stage {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 4px 20px;
+  padding-bottom: 16px;
+}
+
+.pax-trip__time {
+  color: var(--text-dim);
+  text-align: right;
+}
+
+.pax-trip__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pax-trip__body::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.pax-trip__stage--normal .pax-trip__body::before {
+  background: var(--green);
+}
+
+.pax-trip__stage--caution .pax-trip__body::before {
+  background: var(--amber);
+}
+
+.pax-trip__stage--warning .pax-trip__body::before {
+  background: var(--red);
+}
+
+.pax-trip__stage:not(:last-child) .pax-trip__body::after {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 20px;
+  bottom: -18px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.pax-trip__say {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.seatmap__seat--mark .seatmap__cushion {
+  fill: var(--accent);
+  stroke: var(--text);
+}
+
+.reviews {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  gap: 24px;
+}
+
+.reviews ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reviews__mean {
+  margin: 0 0 8px;
+}
+
+.reviews__stars li {
+  display: grid;
+  grid-template-columns: 32px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.reviews__stars li .mono {
+  text-align: right;
+}
+
+.reviews__topic {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  align-items: center;
+  gap: 8px;
+}
+
+.reviews__topic button {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.2fr) 1fr 1fr 96px;
+  align-items: center;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reviews__topic button:hover,
+.reviews__topic--on button {
+  background: var(--panel-header);
+}
+
+.reviews__bar {
+  display: flex;
+  height: 8px;
+}
+
+.reviews__bar--bad {
+  justify-content: flex-end;
+  border-right: 1px solid var(--line-strong);
+}
+
+.reviews__bar--bad span {
+  background: var(--red);
+  border-radius: 4px 0 0 4px;
+}
+
+.reviews__bar--good span {
+  background: var(--green);
+  border-radius: 0 4px 4px 0;
+}
+
+.reviews__n {
+  text-align: right;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 767px) {
+  .reviews {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .reviews__topic button {
+    grid-template-columns: minmax(96px, 1.3fr) 1fr 1fr 82px;
+    padding-inline: 0;
+  }
+
+  .reviews__topic {
+    grid-template-columns: 1fr 48px;
+  }
+
+  .pax-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pax-trip__stage {
+    grid-template-columns: 48px 1fr auto;
+  }
+}

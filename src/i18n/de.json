@@ -53,7 +53,8 @@
     "plan": "Unternehmensplan",
     "flows": "Passagierströme",
     "marketing": "Marketing",
-    "holidays": "Reisen"
+    "holidays": "Reisen",
+    "passenger": "Passagier"
   },
   "status": {
     "sim": "SIM",
@@ -6649,6 +6650,11 @@
         "read": "Ein Teil der Kunden wäre ohnehin mit dir geflogen, andere kommen wegen der Reise und füllen Plätze. Zimmer auf Anfrage sind teurer und im Juli und August knapp; garantierte Betten sind billiger, kosten aber auch, wenn niemand darin schläft.",
         "good": "easyJet holidays verdiente 2025 rund 80 £ pro Kunde, sechs Jahre nach dem Start. Ein neuer Veranstalter ist kaum bekannt und macht anfangs meist Verlust.",
         "next": "Garantiere die Betten vier Monate vor der Saison, etwas weniger, als du erwartest."
+      },
+      "passenger": {
+        "what": "Ein erfundener Passagier eines echten Flugs von dir: wer das ist, warum mit dir geflogen wird und wie sich jeder Schritt angefühlt hat.",
+        "read": "Lies von oben nach unten, wie die Reise verlief. Die Punkte neben jeder Bemerkung zeigen, was die Stimmung gehoben oder gesenkt hat, die Zahl rechts, wie zufrieden die Person bis dahin ist (60 = wie erwartet).",
+        "next": "Ein Passagier ist eine Meinung. Was viele sagen, steht unter Produkt → Marke."
       }
     }
   },
@@ -10961,5 +10967,403 @@
     "sell": "Mit dem Leasing verkaufen",
     "sellAsk": "Eine Leasingfirma zahlt etwa {{price}} und übernimmt den Vertrag und die Kaution.",
     "stuck": "Zurzeit kann keine Fluggesellschaft es nehmen."
+  },
+  "pax": {
+    "title": "Passagier",
+    "some": "Einige der Passagiere",
+    "intro": "Die Personen sind erfunden. Was sie bezahlt haben, wo sie saßen und was ihnen passiert ist, stammt von diesem Flug.",
+    "more": "Weitere kennenlernen",
+    "later": "Die Passagiere kannst du kennenlernen, sobald der Flug geflogen ist.",
+    "notFound": "Dieser Flug ist zu lange her: Passagiere kannst du sieben Tage lang kennenlernen.",
+    "ageYears": "{{name}}, {{age}}",
+    "stars": "{{count}} von 5 Sternen",
+    "kind": {
+      "business": "Geschäftsreise",
+      "leisure": "Privatreise",
+      "transfer": "Steigt um"
+    },
+    "out": {
+      "meeting": "zu einem Termin",
+      "fair": "zu einer Messe",
+      "site": "zu einem Kunden",
+      "training": "zu einer Schulung",
+      "beach": "in den Badeurlaub",
+      "tour": "auf eine Fernreise",
+      "city": "nach {{city}} zum Anschauen",
+      "family": "zu Besuch bei der Familie",
+      "event": "zu einem Konzert"
+    },
+    "home": {
+      "meeting": "auf dem Heimweg von einem Termin",
+      "fair": "auf dem Heimweg von einer Messe",
+      "site": "auf dem Heimweg von einem Kunden",
+      "training": "auf dem Heimweg von einer Schulung",
+      "beach": "auf dem Heimweg vom Badeurlaub",
+      "tour": "auf dem Heimweg von einer Fernreise",
+      "city": "auf dem Heimweg von einer Reise nach {{city}}",
+      "family": "auf dem Heimweg vom Besuch bei der Familie",
+      "event": "auf dem Heimweg von einem Konzert"
+    },
+    "with": {
+      "alone": "allein",
+      "couple": "zu zweit",
+      "family": "mit Kindern",
+      "friends": "mit Freunden",
+      "colleague": "mit Kollegen"
+    },
+    "lives": "Wohnt bei",
+    "trip": "Reise",
+    "cabin": "Kabine und Sitz",
+    "ticket": "Ticket",
+    "ticketValue": "{{name}}, {{price}}",
+    "thisFlight": "(Anteil dieses Flugs)",
+    "choseTitle": "Warum du",
+    "chose": {
+      "only": "Sonst fliegt niemand ohne Umsteigen dorthin.",
+      "connect": "Bei dir gab es die passende Verbindung.",
+      "cheapest": "Du warst am günstigsten. {{name}} wollte rund {{price}}.",
+      "time": "Dein Flug ging zur richtigen Zeit.",
+      "points": "Sammelt Punkte in deinem Programm.",
+      "liked": "Mag dich lieber als die anderen auf dieser Strecke.",
+      "frequent": "Du fliegst am häufigsten dorthin."
+    },
+    "place": {
+      "window": "Fenster",
+      "middle": "Mitte",
+      "aisle": "Gang"
+    },
+    "journey": "Die Reise, Schritt für Schritt",
+    "journeyNote": "Die Zahl rechts zeigt, wie zufrieden die Person bis dahin ist: 60 = wie erwartet. Gezählt wird dasselbe wie bei deinem Ruf.",
+    "stage": {
+      "booked": "Buchung",
+      "airport": "Am Flughafen",
+      "departed": "Abflug",
+      "cabin": "Am Platz",
+      "service": "An Bord",
+      "landed": "Ankunft",
+      "connection": "Umsteigen"
+    },
+    "fact": {
+      "booked_one": "Einen Tag vor dem Flug gebucht.",
+      "booked_other": "{{count}} Tage vor dem Flug gebucht.",
+      "booked_zero": "Am Tag des Flugs gebucht.",
+      "departedOn": "Pünktlich gestartet.",
+      "departedLate_one": "Mit einer Minute Verspätung gestartet.",
+      "departedLate_other": "Mit {{count}} Minuten Verspätung gestartet.",
+      "seat": "Platz {{seat}}, {{place}}, {{pitch}} Zoll Reihenabstand.",
+      "meal": {
+        "bob": "Essen und Getränke zu kaufen.",
+        "snack": "Es gab einen Snack.",
+        "meal": "Es gab eine Mahlzeit.",
+        "premium": "Es gab ein feines Menü."
+      },
+      "landedOn": "Pünktlich gelandet.",
+      "landedLate_one": "Mit einer Minute Verspätung gelandet.",
+      "landedLate_other": "Mit {{count}} Minuten Verspätung gelandet.",
+      "diverted": "Stattdessen in {{city}} gelandet.",
+      "to": "Weiter nach {{city}}, geplant waren {{minutes}} Minuten zum Umsteigen.",
+      "from": "Kam mit einem anderen deiner Flüge aus {{city}}.",
+      "partner": "Kommt von einer Partnerairline oder fliegt mit ihr weiter.",
+      "cancelled": "Der Flug wurde gestrichen ({{reason}}).",
+      "nothing": "Nichts Besonderes."
+    },
+    "review": "Bewertung",
+    "nothing": "Alles wie erwartet.",
+    "again": {
+      "yes": "Würde wieder mit dir fliegen",
+      "maybe": "Fliegt vielleicht wieder mit dir",
+      "no": "Fliegt nicht mehr mit dir"
+    },
+    "next": "Nächster Passagier",
+    "toFlight": "Zurück zum Flug",
+    "fix": "Ändern",
+    "say": {
+      "seat": {
+        "good": {
+          "economy": {
+            "0": "Viel Platz für die Beine.",
+            "1": "Bequemer Sitz."
+          },
+          "premium": {
+            "0": "Besser geschlafen und gearbeitet als zu Hause.",
+            "1": "Ein großartiger Sitz."
+          }
+        },
+        "bad": {
+          "economy": {
+            "0": "Die Knie am Vordersitz.",
+            "1": "Nur {{n}} Zoll: viel zu eng."
+          },
+          "premium": {
+            "0": "In dieser Klasse hätte ich einen besseren Sitz erwartet.",
+            "1": "Dieser Sitz ist die Klasse nicht wert."
+          }
+        }
+      },
+      "food": {
+        "good": {
+          "bob": {
+            "0": "Gute Auswahl im Bordverkauf."
+          },
+          "snack": {
+            "0": "Ein Snack gratis, schön."
+          },
+          "meal": {
+            "0": "Eine richtige Mahlzeit, und sie war gut."
+          },
+          "premium": {
+            "0": "Das Essen war wie im Restaurant."
+          }
+        },
+        "bad": {
+          "bob": {
+            "0": "Sogar das Wasser kostet Geld."
+          },
+          "snack": {
+            "0": "Nur ein Snack. Hungrig gelandet."
+          },
+          "meal": {
+            "0": "Das Essen war schwach."
+          },
+          "premium": {
+            "0": "Das Essen hielt nicht, was die Karte versprach."
+          }
+        }
+      },
+      "screen": {
+        "good": {
+          "wifiFree": {
+            "0": "Gratis-WLAN den ganzen Flug!",
+            "1": "Das kostenlose WLAN ist super."
+          },
+          "wifiPaid": {
+            "0": "Das WLAN lief gut."
+          },
+          "films": {
+            "0": "Gute Filme auf dem eigenen Bildschirm."
+          },
+          "stream": {
+            "0": "Filme aufs eigene Handy, gute Idee."
+          },
+          "none": {
+            "0": "Himmlische Ruhe."
+          }
+        },
+        "bad": {
+          "wifiFree": {
+            "0": "Das WLAN war langsam."
+          },
+          "wifiPaid": {
+            "0": "Für WLAN zahlen, im Ernst?"
+          },
+          "films": {
+            "0": "Alte Filme."
+          },
+          "stream": {
+            "0": "Kein Bildschirm, nur mein Handy."
+          },
+          "none": {
+            "0": "Kein WLAN, keine Filme, nichts."
+          }
+        }
+      },
+      "delay": {
+        "bad": {
+          "0": "{{n}} Minuten zu spät.",
+          "1": "{{n}} Minuten zu spät gelandet, {{cause}}."
+        }
+      },
+      "diverted": {
+        "bad": {
+          "0": "Wir sind in {{city}} gelandet!"
+        }
+      },
+      "missed": {
+        "bad": {
+          "0": "Den Flug nach {{connection}} verpasst."
+        }
+      },
+      "cancelled": {
+        "bad": {
+          "0": "Gestrichen! Da stand ich mit dem Gepäck.",
+          "1": "Flug gestrichen, Tag ruiniert."
+        }
+      },
+      "price": {
+        "good": {
+          "0": "Guter Preis: {{price}}.",
+          "1": "{{price}} sind ein Schnäppchen für diesen Flug."
+        },
+        "bad": {
+          "0": "{{price}} sind viel Geld dafür.",
+          "1": "Zu teuer: {{price}}."
+        }
+      },
+      "transfer": {
+        "good": {
+          "0": "Der Wagen zum Flughafen war eine schöne Idee."
+        },
+        "bad": {
+          "0": "Kein Wagen zum Flughafen, bei diesem Preis."
+        }
+      },
+      "security": {
+        "good": {
+          "0": "In kürzester Zeit durch die Kontrolle."
+        },
+        "bad": {
+          "0": "Ewig an der Sicherheitskontrolle."
+        }
+      },
+      "lounge": {
+        "good": {
+          "0": "In der Lounge hätte ich den ganzen Tag bleiben können.",
+          "1": "Tolle Lounge."
+        },
+        "bad": {
+          "0": "Die Lounge war abgenutzt und voll."
+        }
+      },
+      "boarding": {
+        "good": {
+          "0": "Zuerst an Bord, ohne Schlange."
+        },
+        "bad": {
+          "0": "Das Einsteigen war ein Gedränge."
+        }
+      },
+      "pier": {
+        "good": {
+          "0": "Der eigene Terminalbereich ist ein Vergnügen."
+        },
+        "bad": {
+          "0": "Das Terminal gehört renoviert."
+        }
+      },
+      "middle": {
+        "good": {
+          "0": "Guten Platz bekommen."
+        },
+        "bad": {
+          "0": "Auf dem Mittelplatz eingeklemmt.",
+          "1": "Mittelplatz, natürlich."
+        }
+      },
+      "age": {
+        "good": {
+          "0": "Die Kabine sieht aus wie neu.",
+          "1": "Schöne, moderne Kabine."
+        },
+        "bad": {
+          "0": "Die Kabine hat bessere Tage gesehen.",
+          "1": "Abgewetzte Sitze, müde Kabine."
+        }
+      },
+      "crew": {
+        "good": {
+          "0": "Die Crew war großartig.",
+          "1": "Sehr freundliche Crew."
+        },
+        "bad": {
+          "0": "Die Crew war kaum zu sehen."
+        }
+      },
+      "sleep": {
+        "good": {
+          "0": "Gut geschlafen, tolles Bettzeug."
+        },
+        "bad": {
+          "0": "Dünne Decke, kein Schlaf."
+        }
+      },
+      "shopping": {
+        "good": {
+          "0": "Schöne Sachen im Bordverkauf."
+        },
+        "bad": {
+          "0": "Zu viel Verkauf an Bord."
+        }
+      },
+      "ontime": {
+        "good": {
+          "0": "Auf die Minute pünktlich.",
+          "1": "Genau pünktlich gelandet."
+        }
+      },
+      "made": {
+        "good": {
+          "0": "Das Umsteigen war einfach."
+        }
+      },
+      "fees": {
+        "bad": {
+          "0": "Jede Kleinigkeit kostet extra.",
+          "1": "Koffer, Sitz, Wasser: zahlen, zahlen, zahlen.",
+          "2": "Günstiges Ticket, aber dann kommen die Gebühren."
+        }
+      },
+      "bus": {
+        "bad": {
+          "0": "Im vollen Bus zum Flugzeug.",
+          "1": "Kein Gate, nur ein Bus."
+        }
+      },
+      "crowd": {
+        "bad": {
+          "0": "Bis auf den letzten Platz voll.",
+          "1": "Voller Flug, kein Platz fürs Gepäck."
+        }
+      }
+    },
+    "cause": {
+      "airline": "selbst verschuldet",
+      "atc": "wegen der Flugsicherung",
+      "airport": "wegen des Flughafens",
+      "weather": "wegen des Wetters",
+      "reactionary": "das Flugzeug kam zu spät",
+      "curfew": "wegen des Nachtflugverbots"
+    },
+    "topic": {
+      "price": "Preis",
+      "fees": "Gebühren",
+      "transfer": "Fahrdienst",
+      "security": "Sicherheitskontrolle",
+      "lounge": "Lounge",
+      "boarding": "Einsteigen",
+      "bus": "Bus zum Flugzeug",
+      "pier": "Dein Terminalbereich",
+      "seat": "Sitz und Beinfreiheit",
+      "middle": "Platz in der Reihe",
+      "age": "Alter der Kabine",
+      "crowd": "Volle Flüge",
+      "crew": "Crew",
+      "food": "Essen und Trinken",
+      "screen": "WLAN und Filme",
+      "sleep": "Schlafen",
+      "shopping": "Einkaufen",
+      "ontime": "Pünktliche Flüge",
+      "delay": "Verspätungen",
+      "diverted": "Umleitungen",
+      "missed": "Verpasste Anschlüsse",
+      "made": "Umsteigen",
+      "cancelled": "Flugausfälle"
+    },
+    "quote": "„{{text}}“"
+  },
+  "reviews": {
+    "title": "Was Passagiere schreiben",
+    "intro": "{{count}} Passagiere der letzten sieben Tage, zufällig ausgewählt. Die Personen sind erfunden, ihre Reisen sind deine echten Flüge.",
+    "none": "In den letzten sieben Tagen ist niemand geflogen.",
+    "average": "{{stars}} Sterne im Schnitt",
+    "topics": "Was sie loben und was sie stört",
+    "topicsNote": "Anteil der Passagiere, die es erwähnen. Tippe auf eine Zeile, um zu lesen, was sie schreiben.",
+    "praise": "Lob",
+    "complaints": "Kritik",
+    "all": "Alle",
+    "happy": "4–5 Sterne",
+    "unhappy": "1–2 Sterne",
+    "more": "Mehr anzeigen",
+    "nobody": "Das hat niemand geschrieben.",
+    "only": "Zum Thema: {{topic}}"
   }
 }

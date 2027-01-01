@@ -53,7 +53,8 @@
     "plan": "Business plan",
     "flows": "Passenger flows",
     "marketing": "Marketing",
-    "holidays": "Holidays"
+    "holidays": "Holidays",
+    "passenger": "Passenger"
   },
   "status": {
     "sim": "SIM",
@@ -6649,6 +6650,11 @@
         "read": "Some customers would have flown with you anyway, others come because of the package and fill seats. Rooms on request cost more and run short in July and August; guaranteed beds are cheaper but paid even when nobody sleeps in them.",
         "good": "easyJet holidays earned about £80 per customer in 2025, six years after its start. A new company is hardly known and usually loses money at first.",
         "next": "Sign beds for the next season four months ahead, a little fewer than you expect to need."
+      },
+      "passenger": {
+        "what": "One invented passenger of a real flight of yours: who it is, why they fly with you, and how they felt at every step.",
+        "read": "Read it from top to bottom like the trip itself. The points beside each remark show what lifted or lowered the mood, the number on the right how happy they are so far (60 = as expected).",
+        "next": "One passenger is one opinion. What many of them say is on Product → Brand."
       }
     }
   },
@@ -10961,5 +10967,403 @@
     "sell": "Sell it with the lease",
     "sellAsk": "A leasing company pays about {{price}} and takes over the lease and the deposit.",
     "stuck": "No airline can take it at the moment."
+  },
+  "pax": {
+    "title": "Passenger",
+    "some": "Meet some of the passengers",
+    "intro": "The people are invented. What they paid, where they sat and what happened to them comes from this flight.",
+    "more": "Meet more",
+    "later": "You can meet the passengers once the flight has been flown.",
+    "notFound": "This flight was too long ago: passengers can be met for seven days.",
+    "ageYears": "{{name}}, {{age}}",
+    "stars": "{{count}} of 5 stars",
+    "kind": {
+      "business": "Business traveller",
+      "leisure": "Private trip",
+      "transfer": "Changing planes"
+    },
+    "out": {
+      "meeting": "to a meeting",
+      "fair": "to a trade fair",
+      "site": "to visit a customer",
+      "training": "to a training course",
+      "beach": "to a beach holiday",
+      "tour": "on a long-distance holiday",
+      "city": "to see {{city}}",
+      "family": "to visit family",
+      "event": "to a concert"
+    },
+    "home": {
+      "meeting": "on the way home from a meeting",
+      "fair": "on the way home from a trade fair",
+      "site": "on the way home from a customer",
+      "training": "on the way home from a training course",
+      "beach": "on the way home from a beach holiday",
+      "tour": "on the way home from a long-distance holiday",
+      "city": "on the way home from a trip to {{city}}",
+      "family": "on the way home from visiting family",
+      "event": "on the way home from a concert"
+    },
+    "with": {
+      "alone": "alone",
+      "couple": "as a couple",
+      "family": "with children",
+      "friends": "with friends",
+      "colleague": "with a colleague"
+    },
+    "lives": "Lives near",
+    "trip": "Trip",
+    "cabin": "Cabin and seat",
+    "ticket": "Ticket",
+    "ticketValue": "{{name}}, {{price}}",
+    "thisFlight": "(this flight’s share)",
+    "choseTitle": "Why you",
+    "chose": {
+      "only": "Nobody else flies there non-stop.",
+      "connect": "You had the connection that fitted.",
+      "cheapest": "You were the cheapest. {{name}} wanted about {{price}}.",
+      "time": "Your flight left at the right time.",
+      "points": "Collects points with your programme.",
+      "liked": "Likes you better than the others on this route.",
+      "frequent": "You fly there most often."
+    },
+    "place": {
+      "window": "window",
+      "middle": "middle",
+      "aisle": "aisle"
+    },
+    "journey": "The trip, step by step",
+    "journeyNote": "The number on the right is how happy this person is so far: 60 = as expected. It counts the same things as your reputation.",
+    "stage": {
+      "booked": "Booking",
+      "airport": "At the airport",
+      "departed": "Departure",
+      "cabin": "In the seat",
+      "service": "On board",
+      "landed": "Arrival",
+      "connection": "Changing planes"
+    },
+    "fact": {
+      "booked_one": "Booked one day before the flight.",
+      "booked_other": "Booked {{count}} days before the flight.",
+      "booked_zero": "Booked on the day of the flight.",
+      "departedOn": "Took off on time.",
+      "departedLate_one": "Took off one minute late.",
+      "departedLate_other": "Took off {{count}} minutes late.",
+      "seat": "Seat {{seat}}, {{place}}, {{pitch}} inches from row to row.",
+      "meal": {
+        "bob": "Food and drinks for sale.",
+        "snack": "A snack was served.",
+        "meal": "A meal was served.",
+        "premium": "A fine meal was served."
+      },
+      "landedOn": "Landed on time.",
+      "landedLate_one": "Landed one minute late.",
+      "landedLate_other": "Landed {{count}} minutes late.",
+      "diverted": "Landed in {{city}} instead.",
+      "to": "Flying on to {{city}}, {{minutes}} minutes planned for the change.",
+      "from": "Came from {{city}} on another of your flights.",
+      "partner": "Came from or goes on with a partner airline.",
+      "cancelled": "The flight was cancelled ({{reason}}).",
+      "nothing": "Nothing special."
+    },
+    "review": "Review",
+    "nothing": "Everything as expected.",
+    "again": {
+      "yes": "Would fly with you again",
+      "maybe": "Might fly with you again",
+      "no": "Won’t fly with you again"
+    },
+    "next": "Next passenger",
+    "toFlight": "Back to the flight",
+    "fix": "Change it",
+    "say": {
+      "seat": {
+        "good": {
+          "economy": {
+            "0": "Plenty of room for the legs.",
+            "1": "Comfortable seat."
+          },
+          "premium": {
+            "0": "Slept and worked better than at home.",
+            "1": "A great seat."
+          }
+        },
+        "bad": {
+          "economy": {
+            "0": "Knees against the seat in front.",
+            "1": "Only {{n}} inches: far too tight."
+          },
+          "premium": {
+            "0": "Expected a better seat in this class.",
+            "1": "This seat isn’t worth the class."
+          }
+        }
+      },
+      "food": {
+        "good": {
+          "bob": {
+            "0": "Good choice of food to buy."
+          },
+          "snack": {
+            "0": "A snack for free, nice."
+          },
+          "meal": {
+            "0": "A proper meal, and it was good."
+          },
+          "premium": {
+            "0": "The food was like in a restaurant."
+          }
+        },
+        "bad": {
+          "bob": {
+            "0": "Even the water costs money."
+          },
+          "snack": {
+            "0": "Just a snack. Landed hungry."
+          },
+          "meal": {
+            "0": "The food was poor."
+          },
+          "premium": {
+            "0": "The food didn’t live up to the menu."
+          }
+        }
+      },
+      "screen": {
+        "good": {
+          "wifiFree": {
+            "0": "Free Wi-Fi all the way!",
+            "1": "The free Wi-Fi is great."
+          },
+          "wifiPaid": {
+            "0": "Wi-Fi worked well."
+          },
+          "films": {
+            "0": "Good films on my own screen."
+          },
+          "stream": {
+            "0": "Films on my own phone, good idea."
+          },
+          "none": {
+            "0": "Peace and quiet."
+          }
+        },
+        "bad": {
+          "wifiFree": {
+            "0": "The Wi-Fi was slow."
+          },
+          "wifiPaid": {
+            "0": "Paying for Wi-Fi, really?"
+          },
+          "films": {
+            "0": "Old films."
+          },
+          "stream": {
+            "0": "No screen, only my phone."
+          },
+          "none": {
+            "0": "No Wi-Fi, no films, nothing."
+          }
+        }
+      },
+      "delay": {
+        "bad": {
+          "0": "{{n}} minutes late.",
+          "1": "Landed {{n}} minutes late, {{cause}}."
+        }
+      },
+      "diverted": {
+        "bad": {
+          "0": "We landed in {{city}}!"
+        }
+      },
+      "missed": {
+        "bad": {
+          "0": "Missed my flight to {{connection}}."
+        }
+      },
+      "cancelled": {
+        "bad": {
+          "0": "Cancelled! Stood there with my bags.",
+          "1": "Flight cancelled, day ruined."
+        }
+      },
+      "price": {
+        "good": {
+          "0": "Good price: {{price}}.",
+          "1": "{{price}} is a bargain for this flight."
+        },
+        "bad": {
+          "0": "{{price}} is a lot for this.",
+          "1": "Too expensive: {{price}}."
+        }
+      },
+      "transfer": {
+        "good": {
+          "0": "The car to the airport was a nice touch."
+        },
+        "bad": {
+          "0": "No car to the airport at this price."
+        }
+      },
+      "security": {
+        "good": {
+          "0": "Through security in no time."
+        },
+        "bad": {
+          "0": "Ages in the security queue."
+        }
+      },
+      "lounge": {
+        "good": {
+          "0": "Could have stayed in the lounge all day.",
+          "1": "Lovely lounge."
+        },
+        "bad": {
+          "0": "The lounge was worn and packed."
+        }
+      },
+      "boarding": {
+        "good": {
+          "0": "First on board, no queue."
+        },
+        "bad": {
+          "0": "Boarding was a scrum."
+        }
+      },
+      "pier": {
+        "good": {
+          "0": "Your own pier is a pleasure."
+        },
+        "bad": {
+          "0": "The terminal needs work."
+        }
+      },
+      "middle": {
+        "good": {
+          "0": "Got a good seat."
+        },
+        "bad": {
+          "0": "Stuck in a middle seat.",
+          "1": "Middle seat, of course."
+        }
+      },
+      "age": {
+        "good": {
+          "0": "The cabin looks brand new.",
+          "1": "Nice, modern cabin."
+        },
+        "bad": {
+          "0": "The cabin has seen better days.",
+          "1": "Worn seats, tired cabin."
+        }
+      },
+      "crew": {
+        "good": {
+          "0": "The crew was lovely.",
+          "1": "Really kind crew."
+        },
+        "bad": {
+          "0": "Hardly saw the crew."
+        }
+      },
+      "sleep": {
+        "good": {
+          "0": "Slept well, good bedding."
+        },
+        "bad": {
+          "0": "A thin blanket, no sleep."
+        }
+      },
+      "shopping": {
+        "good": {
+          "0": "Nice things to buy on board."
+        },
+        "bad": {
+          "0": "Too much selling on board."
+        }
+      },
+      "ontime": {
+        "good": {
+          "0": "On time to the minute.",
+          "1": "Landed right on time."
+        }
+      },
+      "made": {
+        "good": {
+          "0": "Changing planes was easy."
+        }
+      },
+      "fees": {
+        "bad": {
+          "0": "Every little thing costs extra.",
+          "1": "Bag, seat, water: pay, pay, pay.",
+          "2": "Cheap ticket, but then come the fees."
+        }
+      },
+      "bus": {
+        "bad": {
+          "0": "A crowded bus to the aircraft.",
+          "1": "No gate, just a bus."
+        }
+      },
+      "crowd": {
+        "bad": {
+          "0": "Packed to the last seat.",
+          "1": "Full flight, no room for bags."
+        }
+      }
+    },
+    "cause": {
+      "airline": "your own fault",
+      "atc": "because of air traffic control",
+      "airport": "because of the airport",
+      "weather": "because of the weather",
+      "reactionary": "the aircraft came in late",
+      "curfew": "because of the night ban"
+    },
+    "topic": {
+      "price": "Price",
+      "fees": "Fees",
+      "transfer": "Car service",
+      "security": "Security",
+      "lounge": "Lounge",
+      "boarding": "Boarding",
+      "bus": "Bus to the aircraft",
+      "pier": "Your pier",
+      "seat": "Seat and legroom",
+      "middle": "Place in the row",
+      "age": "Age of the cabin",
+      "crowd": "Full flights",
+      "crew": "Crew",
+      "food": "Food and drink",
+      "screen": "Wi-Fi and films",
+      "sleep": "Sleeping",
+      "shopping": "Shopping",
+      "ontime": "Punctual flights",
+      "delay": "Delays",
+      "diverted": "Diversions",
+      "missed": "Missed connections",
+      "made": "Changing planes",
+      "cancelled": "Cancellations"
+    },
+    "quote": "“{{text}}”"
+  },
+  "reviews": {
+    "title": "What passengers write",
+    "intro": "{{count}} passengers of the last seven days, picked at random. The people are invented, their trips are your real flights.",
+    "none": "Nobody has flown in the last seven days.",
+    "average": "{{stars}} stars on average",
+    "topics": "What they praise and complain about",
+    "topicsNote": "Share of the passengers who mention it. Tap a line to read what they wrote.",
+    "praise": "Praise",
+    "complaints": "Complaints",
+    "all": "All",
+    "happy": "4–5 stars",
+    "unhappy": "1–2 stars",
+    "more": "Show more",
+    "nobody": "Nobody wrote that.",
+    "only": "About: {{topic}}"
   }
 }

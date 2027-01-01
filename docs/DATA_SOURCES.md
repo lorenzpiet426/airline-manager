@@ -4043,3 +4043,22 @@ by chance, so a difference of two or three points between two columns says littl
 - **Fixed:** old types out of production had usual rents of up to a third of their value a year and earned over 10 % a year: rents
   are now at most 18 % of the value a year before the market's level, which leaves at most about 4 % of the value a year
   after write-off and interest.
+
+## Passengers you can meet (2027-01-01)
+
+No outside data. Names are common first and last names by region, put together at random; the people are invented. Seat,
+ticket, delay, meal, cabin and connection are those of the flight in the game. How strongly single people feel about
+something (`TASTE`, `TASTE_SPREAD`, `MOOD_SPREAD`) and the limits for the stars are modelled.
+
+Check: the mean rating of 300 made-up passengers against the rating the game's reputation got from the same week.
+
+| Airline | Passengers | Game |
+|---|---|---|
+| Austrian | 61.3 | 62.1 |
+| Munich, low-cost | 71.2 | 72.5 |
+| Boston, network | 55.7 | 58.4 |
+| Montreal, leisure | 65.5 | 68.2 |
+| Singapore, ultra-low-cost | 58.4 | 61.0 |
+| Seoul, low-cost | 60.6 | 63.4 |
+
+They come out up to three points lower, which is less than a middle seat.

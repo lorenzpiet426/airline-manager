@@ -79,7 +79,7 @@ import type { EngineWorld } from "./world";
 import { badness, deiceUsd, flightWeather, weatherOn } from "./weather";
 
 /** Rating points of a passenger who arrived on time (−6 an hour late, −20 diverted, −40 cancelled overnight). */
-const ON_TIME_EXPERIENCE = 1.5;
+export const ON_TIME_EXPERIENCE = 1.5;
 import { WX_CANCEL_CARE_EUR } from "../data/weather";
 
 const EU261_FROM_DAY = "2005-02-17";

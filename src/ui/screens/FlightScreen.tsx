@@ -33,9 +33,12 @@ import { TravellerMixBar } from "../components/TravellerMixBar";
 import { SeatMap } from "../fleet/SeatMap";
 import { Note } from '../components/Note';
 import { LineChart } from '../charts/LineChart';
+import { PassengerList } from '../passengers/PassengerList';
 
 /** Delays are known this long before departure (as on the departures board). */
 const KNOWN_BEFORE_MIN = 120;
+
+const keyOf = flightId;
 
 /** Formatting shared by the flight screens. */
 function useFlightText(world: EngineWorld, airline: Airline) {
@@ -384,6 +387,8 @@ function FlightView({
             </Note>
           )}
         </Panel>
+
+        <PassengerList key={keyOf(f)} game={game} world={world} airline={airline} f={f} />
 
         <BookingsPanel game={game} airline={airline} f={f} />
 

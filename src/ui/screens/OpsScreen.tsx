@@ -13,6 +13,7 @@ import { KeyNumbers, OverviewTiles } from '../game/OpsOverview';
 import { TodoPanel } from '../game/TodoPanel';
 import { Dashboard } from '../game/Dashboard';
 import { ReputationPanel } from '../game/ReputationPanel';
+import { ReviewsPanel } from '../passengers/Reviews';
 import { WorldPanel } from '../game/WorldPanel';
 import { DeparturesBoard } from '../game/DeparturesBoard';
 import { WeekAheadPanel, WeekOpsPanel } from '../game/WeekOps';
@@ -230,6 +231,7 @@ export function OpsScreen() {
             <ReputationPanel rep={game.reputation[airline.id]!} />
           </Panel>
         )}
+        {shown === 'world' && engineWorld && <ReviewsPanel game={game} world={engineWorld} airline={airline} />}
       </div>
     </div>
   );

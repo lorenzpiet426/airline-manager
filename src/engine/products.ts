@@ -129,8 +129,10 @@ export interface Journey {
 
 const kindOfModel = (model: string): ProductKind => (model === 'lowcost' ? 'lowcost' : model === 'charter' ? 'leisure' : model === 'regional' ? 'regional' : 'network');
 
-/** The onboard context a product stands for: the airline's standard, or with the own product on top. */
-function contextFor(base: OnboardContext, airline: Airline, v: ProductView): OnboardContext {
+/** The onboard context a product stands for: the airline's standard, or with the own product on top; or exactly what one
+ * route offers (2027-01-01). */
+function contextFor(base: OnboardContext, airline: Airline, v: ProductView, route?: Route): OnboardContext {
+  if (route) return base.forRoute?.(route.originId, route.destinationId) ?? base;
   return v.own ? withProducts(base, airline, { products: { [v.cls]: v.own.id } }) : base;
 }
 
@@ -156,10 +158,10 @@ function closestRival(state: GameState, world: EngineWorld, v: ProductView, weig
 }
 
 /** Walks a passenger through a product. */
-export function journey(state: GameState, world: EngineWorld, airline: Airline, v: ProductView, withRival = true): Journey | null {
+export function journey(state: GameState, world: EngineWorld, airline: Airline, v: ProductView, withRival = true, route?: Route): Journey | null {
   const base = onboardOf(state, airline).onboard;
   if (!base) return null;
-  const ctx = contextFor(base, airline, v);
+  const ctx = contextFor(base, airline, v, route);
   const { cls } = v;
   const premium = cls === 'J' || cls === 'F';
   const last = state.finance[airline.id]?.history.at(-1);

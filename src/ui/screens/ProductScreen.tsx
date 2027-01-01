@@ -13,6 +13,8 @@ import { Segmented } from '../components/Segmented';
 import { LayoutsTab } from '../fleet/Layouts';
 import { FleetScreens } from '../fleet/Onboard';
 import { ReputationPanel } from '../game/ReputationPanel';
+import { useEngineWorld } from '../game/useEngineWorld';
+import { ReviewsPanel } from '../passengers/Reviews';
 import { usePlayer } from '../game/usePlayer';
 import { hrefFor, useRouteParam } from '../navigation';
 import { Catering } from '../product/Catering';
@@ -31,6 +33,7 @@ const OLD: Record<string, Tab> = { overview: 'products', onboard: 'products', ro
 export function ProductScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
+  const world = useEngineWorld();
   const wanted = useRouteParam('tab');
   const [tab, setTab] = useState<Tab>('products');
   useEffect(() => {
@@ -76,7 +79,10 @@ export function ProductScreen() {
       ) : tab === 'lounges' ? (
         <Lounges game={game} airline={airline} />
       ) : (
-        <Brand game={game} airline={airline} />
+        <>
+          <Brand game={game} airline={airline} />
+          {world && <ReviewsPanel game={game} world={world} airline={airline} />}
+        </>
       )}
     </div>
   );

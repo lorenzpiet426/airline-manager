@@ -38,6 +38,7 @@ export function SeatMap({
   onBorder,
   sold,
   seed = '',
+  mark,
 }: {
   type: AircraftType;
   cabin: CabinLayout;
@@ -48,6 +49,8 @@ export function SeatMap({
   /** Seats sold per class (a flight's bookings): those seats are coloured, the rest left empty. */
   sold?: Partial<Record<CabinClass, number>>;
   seed?: string;
+  /** One seat shown in the accent colour (a passenger's), the others pale. */
+  mark?: { row: number; at: number };
 }) {
   const { t } = useTranslation();
   const geo = seatMap(type, cabin);
@@ -92,9 +95,10 @@ export function SeatMap({
         if (!blocked && left <= 0) continue;
         if (!blocked) left--;
         const idx = blocked ? -1 : (seatIndex.set(r.cls, (seatIndex.get(r.cls) ?? -1) + 1), seatIndex.get(r.cls)!);
-        const taken = !sold || (idx >= 0 && soldSet.get(r.cls)?.has(idx));
+        const marked = mark?.row === r.row && mark.at === pos;
+        const taken = mark ? marked : !sold || (idx >= 0 && soldSet.get(r.cls)?.has(idx));
         out.push(
-          <g key={`${r.row}-${pos}`} className={`seatmap__seat${blocked ? ' seatmap__seat--blocked' : ''}${taken ? '' : ' seatmap__seat--free'}`}>
+          <g key={`${r.row}-${pos}`} className={`seatmap__seat${blocked ? ' seatmap__seat--blocked' : ''}${taken ? '' : ' seatmap__seat--free'}${marked ? ' seatmap__seat--mark' : ''}`}>
             {r.product === 'door' && <rect x={x - 2} y={y0} width={depth + 4} height={w} rx={2} className="seatmap__shell" />}
             {r.product === 'couch' && <rect x={x - Math.min(5, (r.pitch * S - depth) / 2)} y={y0 + 2} width={Math.min(5, (r.pitch * S - depth) / 2)} height={w - 4} rx={1} className={`seatmap__legrest cls-fill--${r.cls}`} />}
             <rect x={x} y={y0 + 1} width={depth} height={w - 2} rx={Math.min(3, w / 4)} className={`seatmap__cushion cls-fill--${r.cls}`} />
