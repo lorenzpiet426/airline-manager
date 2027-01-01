@@ -1,6 +1,8 @@
 // The own holiday company, looked at once a month by the head of charter sales (without one by the head of revenue): is it
 // worth founding one, and how many hotel beds to guarantee for the coming season (2026-12-31).
+import { closeCost } from './holidays';
 import type { Command } from './commands';
+import { crisisFreeze } from './crisis';
 import { bedsOutlook, bedSeasons, bestBeds, holidayOutlook, holidayPlaces, officeUsdYear, setupUsd } from './holidays';
 import { charterSeller } from './charterSales';
 import { gauss, noiseOf, propose } from './managers';
@@ -15,10 +17,16 @@ const GROWN = 0.6;
 const PAYBACK_YEARS = 3;
 /** Guaranteed beds for about this part of what the sums say: a bad summer comes sooner or later. */
 const PRUDENCE = 0.85;
+/** Guaranteed beds worth less than this a week (or this share of the airline's revenue) aren't brought to the CEO (2027-01-01). */
+const BEDS_MIN_USD = 1_000;
+const BEDS_MIN_SHARE = 0.0001;
+/** Weeks of business before the head looks at closing a company that loses money. */
+const CLOSE_AFTER_WEEKS = 78;
 
 export function holidayReview(state: GameState, world: EngineWorld, airline: Airline): void {
   const seller = charterSeller(state, airline);
-  if (!seller || airline.crisis) return;
+  // A slump alone is no reason: only under a crisis plan nothing new is started (2027-01-01).
+  if (!seller || crisisFreeze(airline)) return;
   const { m } = seller;
   const code = (id: string) => world.airportById.get(id)?.iata ?? id;
   const rate = (state.fx[airline.currency] ?? 1) / (state.fx.USD ?? 1);
@@ -46,6 +54,24 @@ export function holidayReview(state: GameState, world: EngineWorld, airline: Air
     });
     return;
   }
+  // One that lost money all year and wouldn't earn any as a known name either: better closed (2027-01-01).
+  const lastYear = h.weeks.slice(-52);
+  const lost = lastYear.reduce((n, w) => n + w.costs - w.revenue, 0);
+  if (toDate(state.time).getUTCMonth() % 6 === 0 && state.time - h.openAt > CLOSE_AFTER_WEEKS * 7 * DAY && lastYear.length >= 26 && lost > 0) {
+    const year = holidayOutlook(state, world, airline, { trust: Math.max(GROWN, h.trust) }).filter((p) => p.on).reduce((n, p) => n + p.profitUsd + p.ticketsUsd * 0.6, 0) - officeUsdYear(state, world);
+    const est = year + gauss(`closeHolidays|${airline.id}|${state.time}`) * noiseOf(m) * Math.abs(year);
+    if (est < 0) {
+      propose(state, world, airline, 'charter', {
+        kind: 'closeHolidays',
+        target: 'holidays',
+        params: { name: h.name, lost: Math.round((lost * 52) / lastYear.length), cost: Math.round(closeCost(state, h)) },
+        command: { type: 'CloseHolidays', airlineId: airline.id, payload: {} },
+        forecastUsd: Math.round(-est / 52),
+        actualUsd: Math.round(-year / 52),
+      });
+      return;
+    }
+  }
   // The next season's beds, while the best price can still be had.
   const season = bedSeasons(state.time).find((s) => s.start > state.time && s.until - state.time > 0 && s.start - state.time <= 220 * DAY && s.start - state.time > 60 * DAY);
   if (!season || airline.mgmt!.reviewed[`beds|${season.start}`]) return;
@@ -65,6 +91,8 @@ export function holidayReview(state: GameState, world: EngineWorld, airline: Air
   const chosen = deals.sort((x, y) => y.thinks - x.thinks).slice(0, 4 * looks(m, 2));
   const cost = chosen.reduce((n, d) => n + d.cost, 0);
   if (!chosen.length || cost * 0.35 > cash) return;
+  const weekly = (state.finance[airline.id]?.history.at(-1)?.lines.revenue ?? 0) / rate;
+  if (chosen.reduce((n, d) => n + d.thinks, 0) / 52 < Math.max(BEDS_MIN_USD, weekly * BEDS_MIN_SHARE)) return;
   const commands: Command[] = chosen.map((d) => ({ type: 'SignBeds', airlineId: airline.id, payload: { airportId: d.p.airportId, season: season.start, beds: d.beds } }));
   propose(state, world, airline, 'charter', {
     kind: 'holidayBeds',

@@ -27,7 +27,7 @@ const TABLE_DAYS_WEEKLY = 14;
 
 const QUARTERLY: ReadonlySet<string> = new Set([
   'fleetOrder', 'growthOrder', 'basePlan', 'switchModel', 'foundSubsidiary', 'unbundle', 'applyAlliance', 'startLoyalty', 'buildHangar', 'buildLounge', 'gateContract', 'ownPier', 'facility', 'airportWork', 'trainingCentre', 'simulator', 'pilotSchool',
-  'sponsoring', 'foundHolidays', 'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
+  'sponsoring', 'foundHolidays', 'closeHolidays', 'cabinProgramme', 'catererTender', 'cabinLook', 'newUniform', 'renewLounge', 'financeIpo', 'financeDividend', 'leaseFreighter', 'convertFreighter',
 ]);
 
 /** Everything the airline has flown so far is less than three months old (or it doesn't fly yet). */

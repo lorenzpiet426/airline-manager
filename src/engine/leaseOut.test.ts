@@ -54,6 +54,15 @@ describe('leasing out own aircraft', () => {
     expect(offerChance(state, world, me, a, 'low')).toBeGreaterThan(offerChance(state, world, me, a, 'high'));
   });
 
+  it('asks for no more rent than an aircraft is worth, and sends freighters only to cargo fleets', () => {
+    const { state } = game();
+    for (const typeId of ['CRJ2', 'E145', 'B733', 'A320']) {
+      const a = { typeId, builtYear: 2005 };
+      expect(usualRentUsd(state, a) * 12).toBeLessThan(aircraftMarketValueUsd(a, state.time) * 0.25);
+    }
+    expect(lessees(state, world, { typeId: 'A320-F', builtYear: 2018 })).toEqual([]);
+  });
+
   it('brings a small profit a year, not a fortune', () => {
     const { state } = game();
     for (const builtYear of [2024, 2018, 2012]) {

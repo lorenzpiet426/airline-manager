@@ -7,6 +7,7 @@ import type { Airport, Country } from '../data/types';
 import { applyCommand } from './commands';
 import { createGame } from './game';
 import { bedSeasons, bedsOutlook, bestBeds, closeCost, customersOf, holidayOutlook, holidayPlaces, holidaysDailyStep, holidayWorth, noteFlown, packageShare, withPackages } from './holidays';
+import { holidayReview } from './holidayReview';
 import type { GameState } from './state';
 import { MINUTES_PER_DAY, simTime } from './time';
 import { buildEngineWorld } from './world';
@@ -117,5 +118,25 @@ describe('own holiday company', () => {
     expect(packageShare(state, world, airline, route, simTime(2027, 8, 10), 10)).toBeGreaterThan(0.15);
     expect(applyCommand(state, world, { type: 'CloseHolidays', airlineId: id, payload: {} }).ok).toBe(true);
     expect(airline.holidays).toBeUndefined();
+  });
+});
+
+describe('the head closes a holiday company that never pays (2027-01-01)', () => {
+  it('proposes closing it after a year and a half of losses, and closing works', () => {
+    const { state, id, airline, found } = game();
+    found();
+    days(state, HOLIDAYS.setupWeeks * 7);
+    airline.mgmt!.heads.charter = { id: 'M1', name: 'Head', dept: 'charter', skill: 5, salaryUsd: 1, experience: 10, specialty: 'operators' } as never;
+    const h = airline.holidays!;
+    h.trust = 0.7;
+    h.off = ['LEPA'];
+    state.time = simTime(2028, 1, 15);
+    h.weeks = Array.from({ length: 52 }, (_, i) => ({ at: state.time - i, customers: 5, revenue: 2_000, costs: 30_000, empty: 0 }));
+    holidayReview(state, world, airline);
+    const p = airline.mgmt!.proposals.find((x) => x.kind === 'closeHolidays')!;
+    expect(p).toBeTruthy();
+    expect(p.forecastUsd).toBeGreaterThan(0);
+    expect(applyCommand(state, world, p.command).ok).toBe(true);
+    expect(state.airlines[id]!.holidays).toBeUndefined();
   });
 });

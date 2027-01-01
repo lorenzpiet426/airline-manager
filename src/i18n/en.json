@@ -2279,7 +2279,7 @@
       "retireAircraft": "Sell {{registration}} ({{type}}, {{age}} years old) for about {{price}}: there are more aircraft of this size than work, and the others take over its flights.",
       "crisisReturn_one": "Bring {{count}} parked aircraft back ({{list}}) with {{flights}} round trips a week: travellers are at {{level}} % of normal and these flights would earn money again. {{left}} stay parked.",
       "crisisReturn_other": "Bring {{count}} parked aircraft back ({{list}}) with {{flights}} round trips a week: travellers are at {{level}} % of normal and these flights would earn money again. {{left}} stay parked.",
-      "crisisEnd_zero": "End the crisis plan: travellers are back at {{level}} % of normal. Hiring, new routes and new aircraft become possible again.",
+      "crisisEnd_zero": "End the crisis plan: travellers are at {{level}} % of normal and nothing is parked. Hiring, new routes and new aircraft become possible again.",
       "crisisEnd_one": "End the crisis plan: travellers are back at {{level}} % of normal. The last parked aircraft returns, and hiring, new routes and new aircraft become possible again.",
       "crisisEnd_other": "End the crisis plan: travellers are back at {{level}} % of normal. All {{count}} parked aircraft return, and hiring, new routes and new aircraft become possible again.",
       "cabinProgramme_one": "New cabin {{cabin}} for {{count}} {{type}}, in a cabin programme: the first aircraft flies it in about {{months}} months.",
@@ -2354,7 +2354,8 @@
       "lesseeCut": "Accept less rent from {{lessee}} for {{registration}}: {{rent}} a month instead of {{before}}. Finding another airline would cost more.",
       "lesseeCutNo": "Refuse the lower rent ({{rent}} a month instead of {{before}}) and take {{registration}} back from {{lessee}}. Others pay more.",
       "lesseeExtend": "Let {{lessee}} keep {{registration}} for three more years after {{date}}, at {{rent}} a month.",
-      "lesseeExtendNo": "Don’t extend the lease of {{registration}} with {{lessee}} ({{rent}} a month): take it back on {{date}}."
+      "lesseeExtendNo": "Don’t extend the lease of {{registration}} with {{lessee}} ({{rent}} a month): take it back on {{date}}.",
+      "closeHolidays": "Close our holiday company {{name}}: it lost {{lost}} in the last year, and there are too few holidaymakers on our routes for it to pay. Closing costs {{cost}} for hotel beds already guaranteed"
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -10958,6 +10959,7 @@
     },
     "takeBack": "Take the aircraft back",
     "sell": "Sell it with the lease",
-    "sellAsk": "A leasing company pays about {{price}} and takes over the lease and the deposit."
+    "sellAsk": "A leasing company pays about {{price}} and takes over the lease and the deposit.",
+    "stuck": "No airline can take it at the moment."
   }
 }

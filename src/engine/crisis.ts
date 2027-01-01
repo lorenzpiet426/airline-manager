@@ -619,6 +619,20 @@ export function crisisReview(state: GameState, world: EngineWorld, airline: Airl
   c.lookedAt = state.time;
   const before = c.index.at(-5)?.[1] ?? last;
   if (last >= before - 0.005 && wayBack(state, world, airline, h, dept, m)) return;
+  // Nothing parked and money earned for two months although travellers are still few: the plan only holds the airline
+  // back (2027-01-01; a Manchester start-up stood still for a year at a 14 % margin).
+  if (!c.plan.parked.length && !due && last >= before - 0.005 && (margin(state, airline, 8) ?? 0) > C.calmMargin) {
+    const target: Department = h.network ? 'network' : dept;
+    propose(state, world, airline, target, {
+      kind: 'crisisEnd',
+      target: 'crisis',
+      params: { count: 0, flights: 0, left: 0, level: Math.round(last * 100), list: '' },
+      command: { type: 'ReturnFromCrisis', airlineId: airline.id, payload: { aircraft: [], end: true } },
+      forecastUsd: null,
+      actualUsd: null,
+    });
+    return;
+  }
   const harder = CRISIS_LEVELS.slice(CRISIS_LEVELS.indexOf(c.plan.level) + 1);
   if (due && harder.length && (margin(state, airline, 8) ?? 0) < C.lossMargin && last <= before + 0.01) proposePlans(state, world, airline, h, dept, m, harder);
 }

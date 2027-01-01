@@ -15,6 +15,8 @@ export const NO_LEASES: Readonly<Record<string, number>> = { RU: 2022, BY: 2022,
 export const LEASE_OUT = {
   /** An airline gets this share of what the big leasing companies get: fewer customers, one aircraft at a time. */
   rentShare: 0.8,
+  /** A year's usual rent is at most this share of the aircraft's value. */
+  mostRentYear: 0.18,
   /** What you ask for: rent, and how many airlines answer. */
   level: { low: { rent: 0.9, answers: 1.6 }, usual: { rent: 1, answers: 1 }, high: { rent: 1.1, answers: 0.45 } },
   /** Chance a week that an airline makes an offer, in a normal market with plenty of airlines flying the type. */

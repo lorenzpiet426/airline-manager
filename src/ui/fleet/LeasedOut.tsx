@@ -147,6 +147,8 @@ function Ad({ game, world, airline, run, ad, a, tools }: Props & { ad: LeaseAd; 
   const { t, name } = tools;
   const weeks = useMemo(() => Math.max(1, Math.round(1 / Math.max(0.005, offerChance(game, world, airline, a, ad.rent)))), [game, world, airline, a, ad.rent]);
   const routes = new Set(pairsOfAircraft(game, a.id).map((p) => p.routeId)).size;
+  // Pledged, on a contract … since it was offered: no airline can take it now (2027-01-01).
+  const problem = leaseOutProblem(game, airline, a, ad.years) ?? (lessees(game, world, a).length ? null : 'leaseOutNobody');
   return (
     <Panel title={t('leaseOut.onOffer', { name: name(a) })}>
       {ad.offers.length ? (
@@ -159,8 +161,9 @@ function Ad({ game, world, airline, run, ad, a, tools }: Props & { ad: LeaseAd; 
           </div>
         </>
       ) : (
-        <p>{t('leaseOut.waiting', { count: weeks })}</p>
+        !problem && <p>{t('leaseOut.waiting', { count: weeks })}</p>
       )}
+      {problem && <p className="notice">{t('leaseOut.stuck')} {t(`errors.${problem}`)}</p>}
       <div className="toolbar-row toolbar-row--start">
         <button type="button" className="button button--small" onClick={() => void run({ type: 'StopLeaseOffer', airlineId: airline.id, payload: { aircraftId: a.id } })}>
           {t('leaseOut.stop')}

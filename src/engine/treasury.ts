@@ -92,7 +92,9 @@ function borrowIdeas(state: GameState, airline: Airline, gap: number): ChoiceIde
     add(kind, Math.min(o.max, Math.max(o.min, gap)), years, o.rate(years));
   }
   // Aircraft finance on the most valuable aircraft not pledged yet.
-  const fin = offers.filter((o) => o.kind === 'aircraft').sort((a, b) => b.max - a.max)[0];
+  // … and not on offer to other airlines, which a pledge would block (2027-01-01).
+  const onOffer = new Set((airline.leaseAds ?? []).map((x) => x.aircraftId));
+  const fin = offers.filter((o) => o.kind === 'aircraft' && !onOffer.has(o.aircraftId!)).sort((a, b) => b.max - a.max)[0];
   if (fin) {
     const years = fin.years.includes(8) ? 8 : fin.years[0]!;
     add('aircraft', Math.min(fin.max, Math.max(fin.min, gap)), years, fin.rate(years), fin.aircraftId, state.aircraft[fin.aircraftId!]?.registration);
@@ -100,7 +102,7 @@ function borrowIdeas(state: GameState, airline: Airline, gap: number): ChoiceIde
   // Selling the most valuable owned aircraft and leasing it back: cash at once, rent from now on.
   const pledged = new Set((airline.loans ?? []).map((l) => l.aircraftId));
   const own = Object.values(state.aircraft)
-    .filter((a) => a.airlineId === airline.id && a.owned && a.status === 'active' && !pledged.has(a.id))
+    .filter((a) => a.airlineId === airline.id && a.owned && a.status === 'active' && !pledged.has(a.id) && !onOffer.has(a.id))
     .map((a) => ({ a, value: aircraftMarketValueUsd(a, state.time) }))
     .sort((x, y) => y.value - x.value)[0];
   if (own) {

@@ -202,6 +202,7 @@ function usePlainProposalText() {
     if (p.kind === 'cardTender') return t(Number(q.renew) ? 'mgmt.proposal.cardRenew' : 'mgmt.proposal.cardTender', { ...q, members: formatNumber(language, Number(q.members)), usd: fmt(Number(q.usd)) });
     if (p.kind === 'cardDeal') return t('mgmt.proposal.cardDeal', { ...q, cents: formatNumber(language, Number(q.cents), 2) });
     if (p.kind === 'foundHolidays') return t('mgmt.proposal.foundHolidays', { ...q, count: Number(q.places), customers: formatNumber(language, Number(q.customers)), cost: fmt(Number(q.cost)) });
+    if (p.kind === 'closeHolidays') return t('mgmt.proposal.closeHolidays', { ...q, lost: fmt(Number(q.lost)), cost: fmt(Number(q.cost)) });
     if (p.kind === 'holidayBeds') return t(`mgmt.proposal.holidayBeds.${q.season}`, { ...q, count: Number(q.beds), beds: formatNumber(language, Number(q.beds)), cost: fmt(Number(q.cost)), off: Math.round(Number(q.discount) * 100) });
     if (p.kind === 'matchSale') return t('mgmt.proposal.matchSale', { ...q, off: Math.round(Number(q.off) * 100), date: formatGameDate(language, toDate(Number(q.until)), false) });
     if (p.kind === 'campaign' || p.kind === 'sponsoring') return t(`mgmt.proposal.campaign.${q.what}`, { ...q, cost: fmt(Number(q.cost)), theme: q.theme ? t(`marketing.theme.${q.theme}`) : '', size: t(`marketing.size.${q.size}`), count: Number(q.weeks) / (q.what === 'sponsor' ? 52 : 1), off: `${Math.round(Number(q.off ?? 0) * 100)} %` });

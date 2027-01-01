@@ -765,6 +765,8 @@ export function crewSurplus(state: GameState, world: EngineWorld, airlineId: str
       // Nobody lets people go while still hiring, training or renting crews of the same kind (2026-12-20: Berlin's
       // ultra-low-cost start-up let all 14 first officers go while 26 more were being hired and trained).
       if (coming(role, family) > 0) return;
+      // … nor pilots whose successors are already in class (2027-01-01).
+      if (family && airline.training?.classes?.some((c) => c.family === family)) return;
       if (family ? (s.contract?.pilots[family]?.captains ?? 0) + (s.contract?.pilots[family]?.firstOfficers ?? 0) > 0 : (s.contract?.cabin ?? 0) > 0) return;
       const count = Math.floor(have - Math.ceil(planned(need) * (1 + SURPLUS_MARGIN)));
       if (count < Math.max(2, 0.05 * have)) return;

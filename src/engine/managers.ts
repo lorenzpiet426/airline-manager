@@ -2128,10 +2128,12 @@ export function managerWageOffer(m: Manager, t: WageTalks, seed: string): number
 function dropStaleRouteIdeas(state: GameState, airline: Airline): void {
   const mg = airline.mgmt!;
   const flown = new Set(Object.values(state.routes).filter((r) => r.airlineId === airline.id && !r.charter && !r.freight).map((r) => `${r.originId}|${r.destinationId}`));
-  const stale = (c: Command): boolean => (c.type === 'ApplyPlan' ? c.payload.commands.some(stale) : c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`));
+  // Charter requests somebody else has won or that are closed by now (2027-01-01).
+  const gone = (id?: string) => !!id && !((state.charter?.tenders[id]?.closesAt ?? 0) > state.time);
+  const stale = (c: Command): boolean => (c.type === 'BidCharter' ? gone(c.payload.tenderId) : c.type === 'ApplyPlan' ? c.payload.commands.some(stale) : c.type === 'OpenRoute' && flown.has(`${c.payload.originId ?? airline.hubId}|${c.payload.destinationId}`));
   mg.proposals = mg.proposals.filter((p) => {
     if (!p.options?.length) return !stale(p.command);
-    for (const o of p.options) if (!o.unavailable && stale(o.command)) o.unavailable = 'routeExists';
+    for (const o of p.options) if (!o.unavailable && stale(o.command)) o.unavailable = o.command.type === 'BidCharter' ? 'tenderClosed' : 'routeExists';
     return !p.options.every((o) => o.unavailable);
   });
 }

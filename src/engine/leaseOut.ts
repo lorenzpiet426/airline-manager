@@ -1,7 +1,7 @@
 // Leasing out your own aircraft (2027-01-01): offer an aircraft, compare airlines' offers, sign for years. A leased-out
 // aircraft leaves the fleet completely (`Airline.leasedOut` holds it): no flights, crews or checks, only rent, its loss in value
 // and the risk. At the end, or when the airline fails, it comes back through the usual delivery.
-import { getAircraftType } from '../data/aircraft';
+import { getAircraftType, isFreighter } from '../data/aircraft';
 import { ratingFamily } from '../data/crews';
 import { LEASE_OUT as L, LEASE_YEARS, NO_LEASES, RENT_LEVELS, type LeaseYears, type RentLevel } from '../data/leaseOut';
 import { acmiContractOf } from './charter';
@@ -65,7 +65,7 @@ export interface LeasedOut {
 
 export type LeaseOutError =
   | 'aircraftUnknown' | 'notOwned' | 'notDelivered' | 'aircraftPledged' | 'inCheck' | 'inRefit' | 'aircraftOnAcmi' | 'leaseOutCharter' | 'leaseOutOld' | 'leaseOutNobody' | 'leaseOutListed'
-  | 'leaseOutGone' | 'leaseOutInvalid' | 'insufficientCash';
+  | 'aircraftAway' | 'leaseOutGone' | 'leaseOutInvalid' | 'insufficientCash';
 
 const usdToBook = (state: GameState, airline: Airline, usd: number) => convert(money(usd, 'USD'), airline.currency, state.fx).amount;
 const round = (usd: number) => Math.round(usd / 1000) * 1000;
@@ -74,7 +74,8 @@ const round = (usd: number) => Math.round(usd / 1000) * 1000;
 
 /** A usual rent a month for this aircraft today (USD). */
 export const usualRentUsd = (state: GameState, a: Pick<Aircraft, 'typeId' | 'builtYear'>): number =>
-  round(typicalRentUsd(getAircraftType(a.typeId), ageOf(a, state.time), yearOf(state.time)) * rentFactor(availability(state)) * L.rentShare);
+  // Nobody pays far more than an aircraft is worth: cheap types that are out of production had rents of a third of their price.
+  round(Math.min(typicalRentUsd(getAircraftType(a.typeId), ageOf(a, state.time), yearOf(state.time)), (aircraftMarketValueUsd(a, state.time) * L.mostRentYear) / 12) * rentFactor(availability(state)) * L.rentShare);
 
 export const handoverUsd = (state: GameState, a: Pick<Aircraft, 'typeId'>): number => round(L.handoverUsd[getAircraftType(a.typeId).category] * priceLevelAt(state.time));
 
@@ -96,6 +97,8 @@ export function lessees(state: GameState, world: EngineWorld, a: Pick<Aircraft, 
   const real = world.realAirlines;
   if (!real) return [];
   const family = ratingFamily(a.typeId);
+  // Freighters go to airlines that fly freighters of the family, passenger aircraft to the others (2027-01-01).
+  const freighter = isFreighter(getAircraftType(a.typeId));
   const old = ageOf(a, state.time) >= L.oldAge;
   const own = new Set(Object.values(state.airlines).flatMap((x) => [x.realId, ...(x.subsidiaryPartners ?? [])]));
   const out: { airline: RealAirline; country: string; weight: number }[] = [];
@@ -110,7 +113,7 @@ export function lessees(state: GameState, world: EngineWorld, a: Pick<Aircraft, 
     let same = 0;
     for (const f of withFleet(state.ai, r).fleet) {
       fleet += f.inService;
-      if (ratingFamily(f.type) === family) same += f.inService;
+      if (ratingFamily(f.type) === family && isFreighter(getAircraftType(f.type)) === freighter) same += f.inService;
     }
     if (!same || fleet < L.minFleet) continue;
     const risk = finances(state, r) ?? 'solid';
@@ -132,7 +135,8 @@ export const adOf = (airline: Airline, aircraftId: string): LeaseAd | undefined 
 export function leaseOutProblem(state: GameState, airline: Airline, a: Aircraft | undefined, years = 3): LeaseOutError | null {
   if (!a || a.airlineId !== airline.id) return 'aircraftUnknown';
   if (!a.owned) return 'notOwned';
-  if (a.status !== 'active' || a.conversion || a.winter) return 'notDelivered';
+  if (a.status !== 'active') return 'notDelivered';
+  if (a.conversion || a.winter) return 'aircraftAway';
   if (airline.loans?.some((l) => l.aircraftId === a.id)) return 'aircraftPledged';
   if (acmiContractOf(state, a.id)) return 'aircraftOnAcmi';
   if (Object.values(state.charter?.contracts ?? {}).some((c) => c.aircraftId === a.id && (c.status === 'upcoming' || c.status === 'live'))) return 'leaseOutCharter';

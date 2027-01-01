@@ -2279,7 +2279,7 @@
       "retireAircraft": "{{registration}} ({{type}}, {{age}} Jahre alt) für etwa {{price}} verkaufen: Es gibt mehr Flugzeuge dieser Größe als Arbeit, und die anderen übernehmen seine Flüge.",
       "crisisReturn_one": "{{count}} abgestelltes Flugzeug zurückholen ({{list}}), mit {{flights}} Umläufen pro Woche: Es reisen wieder {{level}} % der normalen Zahl, und diese Flüge würden wieder Geld verdienen. {{left}} bleiben abgestellt.",
       "crisisReturn_other": "{{count}} abgestellte Flugzeuge zurückholen ({{list}}), mit {{flights}} Umläufen pro Woche: Es reisen wieder {{level}} % der normalen Zahl, und diese Flüge würden wieder Geld verdienen. {{left}} bleiben abgestellt.",
-      "crisisEnd_zero": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
+      "crisisEnd_zero": "Den Krisenplan beenden: Es reisen {{level}} % so viele wie normal, und nichts ist mehr abgestellt. Einstellungen, neue Strecken und neue Flugzeuge sind dann wieder möglich.",
       "crisisEnd_one": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Das letzte abgestellte Flugzeug kommt zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
       "crisisEnd_other": "Den Krisenplan beenden: Es reisen wieder {{level}} % der normalen Zahl. Alle {{count}} abgestellten Flugzeuge kommen zurück, und Einstellungen, neue Strecken und neue Flugzeuge werden wieder möglich.",
       "cabinProgramme_one": "Neue Kabine {{cabin}} für {{count}} {{type}} in einem Kabinenprogramm: Das erste Flugzeug fliegt sie in etwa {{months}} Monaten.",
@@ -2354,7 +2354,8 @@
       "lesseeCut": "Von {{lessee}} weniger Miete für {{registration}} annehmen: {{rent}} im Monat statt {{before}}. Eine andere Airline zu finden würde mehr kosten.",
       "lesseeCutNo": "Die niedrigere Miete ablehnen ({{rent}} im Monat statt {{before}}) und {{registration}} von {{lessee}} zurücknehmen. Andere zahlen mehr.",
       "lesseeExtend": "{{lessee}} darf {{registration}} nach dem {{date}} drei Jahre länger behalten, für {{rent}} im Monat.",
-      "lesseeExtendNo": "Das Leasing von {{registration}} mit {{lessee}} nicht verlängern ({{rent}} im Monat), sondern das Flugzeug am {{date}} zurücknehmen."
+      "lesseeExtendNo": "Das Leasing von {{registration}} mit {{lessee}} nicht verlängern ({{rent}} im Monat), sondern das Flugzeug am {{date}} zurücknehmen.",
+      "closeHolidays": "Unseren Reiseveranstalter {{name}} schließen: Er hat im letzten Jahr {{lost}} verloren, und auf unseren Strecken reisen zu wenige Urlauber, als dass er sich lohnen würde. Das Schließen kostet {{cost}} für schon garantierte Hotelbetten"
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -10958,6 +10959,7 @@
     },
     "takeBack": "Flugzeug zurücknehmen",
     "sell": "Mit dem Leasing verkaufen",
-    "sellAsk": "Eine Leasingfirma zahlt etwa {{price}} und übernimmt den Vertrag und die Kaution."
+    "sellAsk": "Eine Leasingfirma zahlt etwa {{price}} und übernimmt den Vertrag und die Kaution.",
+    "stuck": "Zurzeit kann keine Fluggesellschaft es nehmen."
   }
 }

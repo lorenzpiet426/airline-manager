@@ -4014,3 +4014,32 @@ Air New Zealand change by less than half a point.
   (1–3 months), rent cuts asked for in court (15–35 %), how many airlines stay longer (about half), handover prices.
 - A year at the usual rent, US$ after costs, loss in value and 5 % interest: A319 of 2019 in Munich (October 2029) +0.54 m on 14.8 m; A320 of 2005
   in Vienna (January 2027) +0.41 m on 7.4 m before its flights' results; A319 of 2007 in Boston +0.28 m on 6.2 m.
+
+## Play-test of the four extra businesses (2027-01-01)
+
+Own holiday company, bank card, training centre and leasing out, used by a keen player as soon as possible (every proposal
+of the heads approved), compared with the same saved airline declining them. Modelled results, no outside data. Money in
+US$; "holidays" = revenue less costs of the holiday company.
+
+| Airline | Weeks | Margin with | Margin without | Holidays | Card (share of revenue) |
+|---|---|---|---|---|---|
+| Boston, network, 20 aircraft | 65 | 10.9 % | 10.6 % | −3.5 m | 27.1 m (2.7 %) |
+| Montreal, leisure, 27 | 65 | 18.4 % | 15.7 % (a second recession in that world) | +6.6 m | 8.7 m (0.6 %) |
+| Munich, low-cost, 22 | 65 | 11.2 % | 13.9 % | +5.6 m | 0.4 m |
+| Rome, low-cost, 15, in a pandemic | 65 | −68 % | −65 % | −3.0 m | none |
+| Seoul, low-cost, 16 | 65 | 15.0 % | not played | −3.2 m | 2.1 m (0.4 %) |
+| Singapore, ultra-low-cost, 8 | 65 | 14.6 % | not played | −3.1 m | 0.2 m |
+| Manchester, low-cost, 4 | 65 | 9.8 % | not played | −1.7 m | 0.2 m |
+| Austrian, 85 | 40 | 9.5 % (January to October, without most of a winter) | not played | −0.1 m | none (Miles & More) |
+
+The first year of a holiday company includes US$ 2.5 m for setting it up. Single runs differ by a few points of margin
+by chance, so a difference of two or three points between two columns says little.
+
+- **Played on:** Munich's holiday company 1.5 % of revenue in the following year, Montreal's 1.4 %, Manchester's 2.5 % over 3¼ years.
+  Boston's card 5 % of revenue in its second and third year. Training centres (Munich, Montreal) about 1–3 m a year before
+  interest; for fleets under about 12 aircraft the forecast was negative, as intended.
+- **Leasing out:** nine aircraft bought for US$ 4–14 m and leased out brought about 7 m of rent a year before their write-off. One
+  airline failed (the aircraft came back after seven weeks), four leases ended and their aircraft came home, two were extended.
+- **Fixed:** old types out of production had usual rents of up to a third of their value a year and earned over 10 % a year: rents
+  are now at most 18 % of the value a year before the market's level, which leaves at most about 4 % of the value a year
+  after write-off and interest.
