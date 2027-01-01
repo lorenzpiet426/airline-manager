@@ -24,7 +24,7 @@ export const OWN_KINDS: ReadonlySet<string> = new Set([
   'financePermits', 'financeRepay', 'spareSet', 'spareRelease', 'bufferTime', 'standby', 'payDown', 'closeFindings',
 ]);
 export const CEO_KINDS: ReadonlySet<string> = new Set([
-  'airportGrowth', 'trainingCentre', 'simulator', 'pilotSchool', 'cadetClass', 'gateContract', 'ownPier', 'facility', 'airportWork', 'arrivalCabin', 'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
+  'leaseOutAd', 'leaseOutDeal', 'lesseeCut', 'lesseeCutNo', 'lesseeExtend', 'lesseeExtendNo', 'airportGrowth', 'trainingCentre', 'simulator', 'pilotSchool', 'cadetClass', 'gateContract', 'ownPier', 'facility', 'airportWork', 'arrivalCabin', 'openRoute', 'closeRoute', 'basePlan', 'acquire', 'fleetOrder', 'growthOrder', 'startupPlan', 'returnLease',
   'sellAircraft', 'retireAircraft', 'extendLease', 'leaseFreighter', 'convertFreighter', 'openFreightRoute', 'closeFreightRoute',
   'switchModel', 'foundSubsidiary', 'crewReduce', 'unbundle', 'wageOffer', 'applyAlliance', 'signCodeshare', 'startLoyalty', 'buildHangar',
   'buildLounge', 'financeLoan', 'financeSaleLeaseback', 'financeDividend', 'financeIpo', 'winterPlan', 'seasonSchedule',

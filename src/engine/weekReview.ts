@@ -13,7 +13,7 @@ import { MINUTES_PER_DAY, type SimTime } from './time';
 
 const WEEK = 7 * MINUTES_PER_DAY;
 
-export type CauseKind = 'passengers' | 'fares' | 'freight' | 'holidays' | 'cards' | 'fuelPrice' | 'flying' | 'disruption' | 'company' | 'oneOff';
+export type CauseKind = 'passengers' | 'fares' | 'freight' | 'holidays' | 'cards' | 'rentals' | 'fuelPrice' | 'flying' | 'disruption' | 'company' | 'oneOff';
 
 export interface ReviewCause {
   kind: CauseKind;
@@ -118,6 +118,7 @@ export function causesBetween(w: PnlWeek, p: PnlWeek, priceW: number | null, pri
     { kind: 'freight', amount: freightW - freightP, params: {} },
     { kind: 'holidays', amount: holidays(a) - holidays(b), params: {} },
     { kind: 'cards', amount: line(a, 'cards') - line(b, 'cards'), params: {} },
+    { kind: 'rentals', amount: line(a, 'rentals') - line(b, 'rentals'), params: {} },
     { kind: 'fuelPrice', amount: fuelPrice, params: priceW && priceP ? { price: Math.round(priceW * 100) / 100, change: Math.round((priceW / priceP - 1) * 1000) / 10 } : {} },
     { kind: 'flying', amount: flying, params: { flights: Math.round(sum(w.routes, (r) => r.flights)), change: Math.round(sum(w.routes, (r) => r.flights) - sum(p.routes, (r) => r.flights)) } },
     { kind: 'disruption', amount: disruption, params: { cost: Math.round(line(a, 'disruption')) } },

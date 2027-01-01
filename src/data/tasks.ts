@@ -46,6 +46,7 @@ export const DEPT_TASKS: Readonly<Record<Department, readonly DeptTask[]>> = {
   ],
   fleet: [
     { id: 'fleet', every: 'month', on: 2 },
+    { id: 'leaseOut', every: 'week', on: 1 },
     { id: 'aircraftAsked', every: 'day' },
   ],
   product: [

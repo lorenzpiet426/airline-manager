@@ -225,6 +225,9 @@ export interface Airline {
   gateDeals?: GateDeal[];
   /** Own handling, transfer team or baggage system, cargo centre (2026-12-29, facilities.ts). */
   facilities?: Facility[];
+  /** Own aircraft on offer to other airlines, and those leased out (2027-01-01, engine/leaseOut.ts). */
+  leaseAds?: import('./leaseOut').LeaseAd[];
+  leasedOut?: import('./leaseOut').LeasedOut[];
   /** Own simulators, cadets and pilot school (2026-12-31, engine/training.ts). */
   training?: import('./training').TrainingBook;
   /** Money for airports' own projects (2026-12-29, airportWorks.ts). */
@@ -1810,6 +1813,8 @@ export interface PnlLines {
   holidays?: number;
   /** Part of the revenue: a bank's payments for the airline's credit card (2026-12-31). Not a cost. */
   cards?: number;
+  /** Part of the revenue: rent for aircraft leased out to other airlines (2027-01-01). Not a cost. */
+  rentals?: number;
   /** Interest paid on loans and bonds minus interest earned on cash (Phase 10.1). */
   interest?: number;
   /** Losses minus gains on fuel and currency hedges, including option premiums (Phase 10.2). */
@@ -2241,6 +2246,7 @@ export interface GameMessage {
     // Airport incentives (2026-12-13).
     | 'workPlanned' | 'workApproved' | 'workRefused' | 'workCourt' | 'workLate' | 'workOpened' | 'facilityStarted' | 'facilityOpened' | 'gateDealEnded' | 'gateDealCut' | 'gatesTaken' | 'pierStarted' | 'pierLate' | 'pierOpened' | 'pierSold' | 'pierStopped'
     | 'campaignStarted' | 'campaignDone' | 'rivalsMatch' | 'rivalsAdvertise' | 'rivalSale' | 'holidaysOpen' | 'cardOffers' | 'cardStarted' | 'cardEnded'
+    | 'leaseOutOffer' | 'leaseOutSigned' | 'leaseOutBack' | 'lesseeFailed' | 'lesseeGivesBack' | 'lesseeCut' | 'lesseeStays' | 'lesseeLeaves'
     | 'trainingStarted' | 'trainingOpen' | 'simulatorReady' | 'schoolOpen' | 'cadetsStarted' | 'cadetsDone'
     | 'uniformOrdered' | 'uniformLaunched' | 'uniformTrouble' | 'loungeRebuild'
     | 'catererSigned' | 'catererStarts' | 'catererEnding' | 'lookDone'
@@ -2282,6 +2288,8 @@ export type LedgerKind =
   | 'gateDeal'
   | 'facility'
   | 'trainingCentre'
+  // Aircraft leased out: deposits, handing over, fetching back.
+  | 'rentedOut'
   | 'airportWork'
   // Setting up a base (Phase 7.4).
   | 'base'
@@ -2427,8 +2435,8 @@ export const emptyPnl = (): PnlLines => ({
   service: 0, depreciation: 0, disposals: 0, disruption: 0, loyalty: 0, interest: 0, hedging: 0,
 });
 
-/** Revenue that has nothing to do with seats flown: holiday packages and the bank card. Figures per seat-km leave it out. */
-export const otherRevenue = (l: PnlLines): number => (l.holidays ?? 0) + (l.cards ?? 0);
+/** Revenue that has nothing to do with seats flown: holiday packages, the bank card, rent for aircraft leased out. Figures per seat-km leave it out. */
+export const otherRevenue = (l: PnlLines): number => (l.holidays ?? 0) + (l.cards ?? 0) + (l.rentals ?? 0);
 
 export const pnlCosts = (l: PnlLines): number =>
   l.fuel + l.crew + l.maintenance + l.airport + l.handling + l.navigation + l.distribution + l.lease + l.overhead +

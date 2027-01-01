@@ -642,7 +642,15 @@
     "cadetsStarted_one": "{{count}} cadet has started training for {{airport}} and finishes on {{date}}.",
     "cadetsStarted_other": "{{count}} cadets have started training for {{airport}} and finish on {{date}}.",
     "cadetsDone_one": "{{count}} of {{started}} cadets has passed and flies from {{airport}} from {{date}}, after the type rating.",
-    "cadetsDone_other": "{{count}} of {{started}} cadets have passed and fly from {{airport}} from {{date}}, after the type rating."
+    "cadetsDone_other": "{{count}} of {{started}} cadets have passed and fly from {{airport}} from {{date}}, after the type rating.",
+    "leaseOutOffer": "{{lessee}} would like to lease {{registration}}.",
+    "leaseOutSigned": "{{registration}} goes to {{lessee}} for {{years}} years. Rent starts on {{date}}.",
+    "leaseOutBack": "{{registration}} comes back from {{lessee}} and is ready for you on {{date}}.",
+    "lesseeFailed": "{{lessee}} has failed and pays no more rent for {{registration}}. You keep the deposit ({{amount}}) and expect the aircraft back by {{date}}.",
+    "lesseeGivesBack": "{{lessee}} gives {{registration}} back. You keep the deposit ({{amount}}); the aircraft is free by {{date}}.",
+    "lesseeCut": "{{lessee}} is in court protection and asks to pay {{percent}} % less rent for {{registration}}.",
+    "lesseeStays": "{{lessee}} would like to keep {{registration}} after {{date}}.",
+    "lesseeLeaves": "{{lessee}} gives {{registration}} back when the lease ends on {{date}}."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
@@ -1188,7 +1196,13 @@
     "trainingFull": "There are more simulators than bays.",
     "cadetsTooMany": "That would be too many cadets at once for your airline.",
     "cadetsNoFamily": "You don’t fly this type.",
-    "schoolExists": "You already have a pilot school."
+    "schoolExists": "You already have a pilot school.",
+    "leaseOutCharter": "A charter contract needs this aircraft.",
+    "leaseOutOld": "The aircraft would be older than 25 years at the end of the lease. Choose a shorter one.",
+    "leaseOutNobody": "No airline that could lease it flies this kind of aircraft.",
+    "leaseOutListed": "The aircraft is already up for auction.",
+    "leaseOutGone": "This offer is no longer there.",
+    "leaseOutInvalid": "That isn’t possible right now."
   },
   "fleet": {
     "title": "Fleet",
@@ -1498,13 +1512,15 @@
       "inspection": "Aircraft inspection",
       "holidays": "Holiday company",
       "cards": "Bank card",
-      "trainingCentre": "Training centre"
+      "trainingCentre": "Training centre",
+      "rentedOut": "Aircraft leased out"
     },
     "ofWhichCargo": "of which freight",
     "afterTax": "Result after tax",
     "ofWhichIncentives": "of which saved by airport incentives",
     "ofWhichHolidays": "of which package holidays",
-    "ofWhichCards": "of which bank card"
+    "ofWhichCards": "of which bank card",
+    "ofWhichRentals": "of which rent for aircraft leased out"
   },
   "airlines": {
     "title": "Airlines",
@@ -2332,7 +2348,13 @@
         "airline": "A class of {{count}} cadets for the {{name}}, paid by us ({{cost}}), finished on {{date}}. We will need about {{need}} new first officers by then, and pilots are hard to find.",
         "half": "A class of {{count}} cadets for the {{name}}; we pay half ({{cost}}), finished on {{date}}. We will need about {{need}} new first officers by then."
       },
-      "pilotSchool": "Found our own pilot school ({{cost}}): cheaper courses for about {{cadets}} cadets of ours a year and about {{students}} paying students."
+      "pilotSchool": "Found our own pilot school ({{cost}}): cheaper courses for about {{cadets}} cadets of ours a year and about {{students}} paying students.",
+      "leaseOutAd": "{{registration}} has had no flights for {{weeks}} weeks. Lease it out to another airline for {{years}} years.",
+      "leaseOutDeal": "Lease {{registration}} to {{lessee}} for {{years}} years.",
+      "lesseeCut": "Accept less rent from {{lessee}} for {{registration}}: {{rent}} a month instead of {{before}}. Finding another airline would cost more.",
+      "lesseeCutNo": "Refuse the lower rent ({{rent}} a month instead of {{before}}) and take {{registration}} back from {{lessee}}. Others pay more.",
+      "lesseeExtend": "Let {{lessee}} keep {{registration}} for three more years after {{date}}, at {{rent}} a month.",
+      "lesseeExtendNo": "Don’t extend the lease of {{registration}} with {{lessee}} ({{rent}} a month): take it back on {{date}}."
     },
     "effectiveAt": "Takes effect on {{date}}.",
     "changeFlight": "Flight",
@@ -2475,7 +2497,11 @@
       "holders": "Card holders in year 3",
       "thirdYearUsd": "Payments in year 3",
       "ownHours": "Hours for our own pilots a year",
-      "soldHours": "Hours sold a year"
+      "soldHours": "Hours sold a year",
+      "depositMonths": "Deposit (months of rent)",
+      "lesseeHealth": "Their finances",
+      "weeksToFind": "Weeks until the rent starts",
+      "saleUsd": "Sale price"
     },
     "fleetReport": {
       "noNeed": "Last review ({{date}}): no need found — aircraft not busy enough for more, none too old, none the wrong size.",
@@ -3309,7 +3335,13 @@
       "cardOffers_one": "Banks’ offers for your credit card hold for {{count}} more day.",
       "cardOffers_other": "Banks’ offers for your credit card hold for {{count}} more days.",
       "cardEnds_one": "Your credit card contract ends in {{count}} day: ask banks for new offers.",
-      "cardEnds_other": "Your credit card contract ends in {{count}} days: ask banks for new offers."
+      "cardEnds_other": "Your credit card contract ends in {{count}} days: ask banks for new offers.",
+      "leaseOutOffers_one": "{{count}} airline would like to lease {{registration}}.",
+      "leaseOutOffers_other": "{{count}} airlines would like to lease {{registration}}.",
+      "lesseeCut_one": "{{lessee}} wants to pay less rent for {{registration}}: answer within {{count}} day.",
+      "lesseeCut_other": "{{lessee}} wants to pay less rent for {{registration}}: answer within {{count}} days.",
+      "lesseeStays_one": "{{lessee}} would like to keep {{registration}} longer: answer within {{count}} day.",
+      "lesseeStays_other": "{{lessee}} would like to keep {{registration}} longer: answer within {{count}} days."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -6374,6 +6406,11 @@
         "name": "Cadet",
         "short": "Someone who learns to fly in a course run for an airline, from the first lesson to the pilot’s licence, and then starts as a first officer.",
         "real": "Such a course costs roughly 75,000 to 135,000 dollars and takes about one and a half to two years. In most programmes the cadets pay all or part of it."
+      },
+      "dryLease": {
+        "name": "Dry lease",
+        "short": "Renting an aircraft without anything else. The airline that flies it brings its own crews and pays for fuel, checks and insurance. With a wet lease (ACMI) all of that comes with the aircraft.",
+        "real": "Southwest leased all 88 Boeing 717s it got with AirTran on to Delta. It had to pay about 100 million dollars to get them ready."
       }
     },
     "screen": {
@@ -6976,6 +7013,10 @@
       "cards": {
         "up": "Bank paid more for card points",
         "down": "Bank paid less for card points"
+      },
+      "rentals": {
+        "up": "More rent for aircraft leased out",
+        "down": "Less rent for aircraft leased out"
       }
     },
     "lookTitle": "Worth a look",
@@ -7706,7 +7747,8 @@
       "auctions": "auction bid used aircraft bankrupt hammer",
       "holidays": "package holidays hotel tour operator beds vacation resort own holiday company",
       "bankCard": "credit card bank deal co-brand points miles american express chase",
-      "trainingCentre": "simulator training centre cadets pilot school academy flight school type rating"
+      "trainingCentre": "simulator training centre cadets pilot school academy flight school type rating",
+      "leaseOut": "lease out rent out aircraft lessor rental other airlines dry lease"
     }
   },
   "report": {
@@ -8650,7 +8692,8 @@
       "holidays": "Own holiday company: worth founding? Hotel beds for the next season",
       "cards": "Credit card with our name: banks to ask, offers to compare",
       "simulators": "Simulators and an own training centre",
-      "cadets": "Cadet classes (March, September) and a pilot school (January)"
+      "cadets": "Cadet classes (March, September) and a pilot school (January)",
+      "leaseOut": "Aircraft leased out: offers, airlines with questions"
     }
   },
   "agenda": {
@@ -10837,5 +10880,84 @@
     "schoolClose": "Close the school",
     "schoolCloseFor": "Close, sell the aircraft for {{value}}",
     "usedOne": "Used"
+  },
+  "leaseOut": {
+    "tab": "Leased out",
+    "tabOwn": "My fleet",
+    "tabCount": "Leased out ({{count}})",
+    "title": "Lease out an aircraft",
+    "action": "Lease out",
+    "onOfferLink": "On offer to other airlines",
+    "running": "Leased out now",
+    "intro": "Aircraft you own but don’t need can earn rent: another airline flies them for some years and pays for crews, fuel and checks (a [[dryLease|dry lease]]). You keep the aircraft, and the risk that the airline runs out of money.",
+    "total_one": "{{count}} aircraft brings {{rent}} a month.",
+    "total_other": "{{count}} aircraft bring {{rent}} a month.",
+    "none": "You have no aircraft to lease out. It must be yours (not leased or pledged for a loan), in service and young enough: at most 25 years old at the end of the lease.",
+    "aircraft": "Aircraft",
+    "idle": "no flights",
+    "askRent": "Rent you ask for",
+    "level": {
+      "low": "Low (−10 %)",
+      "usual": "Usual",
+      "high": "High (+10 %)"
+    },
+    "years": "Years",
+    "customers_one": "{{count}} airline flies this kind of aircraft and could take it.",
+    "customers_other": "{{count}} airlines fly this kind of aircraft and could take it.",
+    "waiting_one": "Expect an offer about every week.",
+    "waiting_other": "Expect an offer about every {{count}} weeks.",
+    "aYear": "A year, leased out",
+    "rentYear": "Rent ({{rent}} a month)",
+    "costs": "Handing over, insurance, inspections",
+    "valueLoss": "Loss in value",
+    "interest": "Interest on the money tied up",
+    "net": "Result a year",
+    "compareIdle": "Standing around, it costs you about {{standing}} a year in value and interest. You could also sell it for about {{price}}.",
+    "compareFlying": "It is flying for you now. When you sign, its flights end; compare with what they earn. You could also sell it for about {{price}}.",
+    "note": "You can look at offers without signing, and the aircraft keeps flying until you do. Getting it ready for the other airline costs you {{cost}} and takes {{days}} days; then the rent starts. At the end it comes back painted and freshly checked.",
+    "offer": "Offer it to airlines",
+    "look": "Look at the aircraft",
+    "onOffer": "{{name}} is on offer",
+    "stop": "Take it off the market",
+    "leaves": "The day you sign, the aircraft leaves your fleet.",
+    "leavesRoutes_one": "The day you sign, the aircraft leaves your fleet, and its flights on {{count}} route end.",
+    "leavesRoutes_other": "The day you sign, the aircraft leaves your fleet, and its flights on {{count}} routes end.",
+    "rent": "Rent a month",
+    "deposit": "Deposit",
+    "months_one": "{{count}} month of rent",
+    "months_other": "{{count}} months of rent",
+    "holds": "Holds until {{date}}",
+    "more": {
+      "rent": "3 % more rent",
+      "deposit": "A month more deposit"
+    },
+    "answer": {
+      "yes": "They agreed.",
+      "no": "That is their limit."
+    },
+    "gone": "Asked for too much: they took another aircraft.",
+    "sign": "Sign the lease",
+    "health": {
+      "solid": "Solid finances",
+      "strained": "Strained finances",
+      "danger": "In danger",
+      "court": "In court protection"
+    },
+    "perMonth": "{{rent}} a month",
+    "noRent": "No rent",
+    "fetching": "You are getting the aircraft back, expected by {{date}}.",
+    "starts": "Being prepared; rent from {{date}}, until {{end}}.",
+    "until": "Until {{date}}",
+    "ask": {
+      "cut": "{{name}} is in court protection and can only pay {{rent}} a month instead of {{before}}. If you refuse, you get the aircraft back within about six weeks and keep the deposit. Without an answer by {{date}} the lower rent applies.",
+      "extend": "{{name}} would like to keep the aircraft for {{years}} more years at {{rent}} a month (now {{before}}). Without an answer by {{date}} it comes back at the end of the lease."
+    },
+    "yes": {
+      "cut": "Accept less rent",
+      "extend": "Extend the lease"
+    },
+    "takeBack": "Take the aircraft back",
+    "sell": "Sell it with the lease",
+    "sellAsk": "A leasing company pays about {{price}} and takes over the lease and the deposit."
   }
 }

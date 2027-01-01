@@ -4002,3 +4002,15 @@ Air New Zealand change by less than half a point.
   other airlines' hours a centre wins (8 %, nearly nothing from airlines with 60 aircraft of the family), cadets who drop out (8 %).
 - A year once known, US$ after write-off and interest (one narrow-body simulator / two): start-up in Boston with 12 aircraft −0.8 m / −2.0 m;
   Munich with 22 aircraft −0.1 m for one, +0.9 m for a 737 and an A320 one; Austrian's size (85 aircraft, not allowed there) +0.5 / +1.3 m.
+
+## Leasing out aircraft (2027-01-01)
+
+- Airlines that did it: Southwest leased or subleased all 88 Boeing 717s of AirTran to Delta from August 2013, about three a month (company
+  releases, July 2012); preparing them cost about US$ 100 m net (Atlanta Journal-Constitution), ≈ 1.1 m each, here 0.8 m for a narrow-body.
+  Norwegian's leasing company Arctic Aviation Assets leased twelve A320neos to HK Express (company release, December 2015).
+- Getting aircraft back: finding a buyer or a new airline took 1 to 12 months over ten years of defaults, about 6 for a five-year-old A320 (IBA). Go First
+  in India: insolvent in May 2023, its 54 aircraft given free by the court on 26 April 2024 (press); hence 8–13 months in India before 2025.
+- Modelled: an airline gets 80 % of the usual rent in the game (leasing companies win the better customers), how often offers come, deposits
+  (1–3 months), rent cuts asked for in court (15–35 %), how many airlines stay longer (about half), handover prices.
+- A year at the usual rent, US$ after costs, loss in value and 5 % interest: A319 of 2019 in Munich (October 2029) +0.54 m on 14.8 m; A320 of 2005
+  in Vienna (January 2027) +0.41 m on 7.4 m before its flights' results; A319 of 2007 in Boston +0.28 m on 6.2 m.

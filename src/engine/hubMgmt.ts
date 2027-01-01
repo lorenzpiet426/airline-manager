@@ -11,6 +11,7 @@
 import { campaignReview } from './marketingReview';
 import { holidayReview } from './holidayReview';
 import { cardReview } from './cardReview';
+import { leaseOutReview } from './leaseOutReview';
 import { cadetReview, simulatorReview } from './trainingReview';
 import { charterSeller } from './charterSales';
 import { clonePlain } from './clone';
@@ -685,6 +686,7 @@ export function hubDailyStep(state: GameState, world: EngineWorld, airline: Airl
   if (day === 9 && heads.network) job('slots', () => slotsReview(state, world, airline, heads.network!));
   if (day === 26 && heads.revenue) job('campaigns', () => campaignReview(state, world, airline, heads.revenue!));
   if (day === 14 && heads.revenue) job('cards', () => cardReview(state, world, airline, heads.revenue!));
+  if (date.getUTCDay() === 1 && heads.fleet) job('leaseOut', () => leaseOutReview(state, world, airline, heads.fleet!));
   if (day === 18 && month % 3 === 0 && heads.flightops) job('simulators', () => simulatorReview(state, world, airline, heads.flightops!));
   if (day === 18 && [0, 2, 8].includes(month) && heads.hr) job('cadets', () => cadetReview(state, world, airline, heads.hr!));
   if (day === 15 && charterSeller(state, airline)) job('holidays', () => holidayReview(state, world, airline));

@@ -259,6 +259,7 @@ export function FinanceScreen() {
               <dd className="mono">{m(lines.revenue)}</dd>
               {lines.charter ? <FactLine label={t('finance.ofWhichCharter')} value={m(lines.charter)} /> : null}
               {lines.cargo ? <FactLine label={t('finance.ofWhichCargo')} value={m(lines.cargo)} /> : null}
+              {lines.rentals ? <FactLine label={t('finance.ofWhichRentals')} value={m(lines.rentals)} /> : null}
               {lines.cards ? <FactLine label={t('finance.ofWhichCards')} value={m(lines.cards)} /> : null}
               {lines.holidays ? <FactLine label={t('finance.ofWhichHolidays')} value={m(lines.holidays)} /> : null}
               {/* Only the lines there are (2026-12-25: a dozen "− €0"). */}
@@ -354,7 +355,7 @@ function FactLine({ label, value }: { label: string; value: string }) {
 
 /** Ledger kinds worth listing (daily salaries are left out: they are in the results). */
 const MOVEMENTS = new Set<string>([
-  'capital', 'group', 'purchase', 'orderPayment', 'sale', 'leaseDeposit', 'depositBack', 'leaseReturnFee', 'leaseRent', 'refit', 'repaint', 'hangar', 'lounge', 'pier', 'gateDeal', 'facility', 'trainingCentre', 'airportWork', 'base',
+  'capital', 'group', 'purchase', 'orderPayment', 'sale', 'leaseDeposit', 'depositBack', 'leaseReturnFee', 'leaseRent', 'refit', 'repaint', 'hangar', 'lounge', 'pier', 'gateDeal', 'facility', 'trainingCentre', 'rentedOut', 'airportWork', 'base',
   'inspection', 'check', 'repair', 'loan', 'repayment', 'saleLeaseback', 'slotPurchase', 'shares', 'dividend', 'investment', 'charter', 'collateral', 'alliance', 'business', 'airportRebate', 'incentivePayback', 'staffBonus',
 ]);
 

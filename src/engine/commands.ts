@@ -50,6 +50,8 @@ import { setBucketLimits, setFareBuckets, setOverbooking, type FareError } from 
 import type { CampaignSpec } from '../data/marketing';
 import { matchRival, type RivalAdError } from './rivalAds';
 import { bookCampaign, stopCampaign, type CampaignError } from './marketing';
+import { answerLessee, askLessee, offerLease, sellLeased, signLeaseOut, stopLeaseOffer, type LeaseOutError } from './leaseOut';
+import type { LeaseYears, RentLevel } from '../data/leaseOut';
 import { buildCentre, buySimulator, closeSchool, extendCentre, openSchool, sellCentre, sellSimulator, setHours, startClass, stopClass, type TrainingError } from './training';
 import type { Bays, CadetPay, ClassSize, HourPrice } from '../data/training';
 import { askBanks, askMore, dropTender, endCard, sellAhead, setCardPerks, signCard, type CardError } from './cards';
@@ -1025,7 +1027,16 @@ export type TrainingCommand = { airlineId: string } & (
   | { type: 'OpenSchool'; payload: Record<string, never> }
   | { type: 'CloseSchool'; payload: Record<string, never> }
 );
-export type Command = TrainingCommand | AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
+/** Leasing out own aircraft (2027-01-01). */
+export type LeaseOutCommand = { airlineId: string } & (
+  | { type: 'OfferLease'; payload: { aircraftId: string; rent: RentLevel; years: LeaseYears } }
+  | { type: 'StopLeaseOffer'; payload: { aircraftId: string } }
+  | { type: 'AskLessee'; payload: { aircraftId: string; offerId: string; what: 'rent' | 'deposit' } }
+  | { type: 'SignLeaseOut'; payload: { aircraftId: string; offerId: string } }
+  | { type: 'AnswerLessee'; payload: { id: string; yes: boolean } }
+  | { type: 'SellLeased'; payload: { id: string } }
+);
+export type Command = LeaseOutCommand | TrainingCommand | AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
   | DropPlan
   | WatchLot
@@ -1156,6 +1167,7 @@ export type CommandError =
   | HolidayError
   | CardError
   | TrainingError
+  | LeaseOutError
   | RivalAdError
   | 'loungeInvalid'
   | 'loungeClosed'
@@ -2086,6 +2098,26 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       const error = setStance(state, command.airlineId, command.payload.workId, command.payload.stance, command.payload.share);
       return error ? fail(error) : { ok: true };
     }
+    case 'OfferLease':
+    case 'StopLeaseOffer':
+    case 'AskLessee':
+    case 'SignLeaseOut':
+    case 'AnswerLessee':
+    case 'SellLeased': {
+      const airline = state.airlines[command.airlineId];
+      if (!airline) return fail('airlineUnknown');
+      const error = ((): LeaseOutError | null => {
+        switch (command.type) {
+          case 'OfferLease': return offerLease(state, world, airline, command.payload);
+          case 'StopLeaseOffer': return stopLeaseOffer(airline, command.payload.aircraftId);
+          case 'AskLessee': return askLessee(state, airline, command.payload);
+          case 'SignLeaseOut': return signLeaseOut(state, world, airline, command.payload.aircraftId, command.payload.offerId);
+          case 'AnswerLessee': return answerLessee(state, world, airline, command.payload.id, command.payload.yes);
+          default: return sellLeased(state, airline, command.payload.id);
+        }
+      })();
+      return error ? fail(error) : { ok: true };
+    }
     case 'BuildTraining':
     case 'BuySimulator':
     case 'SellSimulator':
@@ -2701,7 +2733,7 @@ function refitCabin(state: GameState, airlineId: string, aircraftId: string, cab
 /** A registration that follows the country's pattern and is not used yet in this game. */
 export function newRegistration(state: GameState, country: string): string {
   const pattern = registrationPattern(country);
-  const taken = new Set(Object.values(state.aircraft).map((a) => a.registration));
+  const taken = new Set([...Object.values(state.aircraft), ...Object.values(state.airlines).flatMap((x) => x.leasedOut?.map((l) => l.aircraft) ?? [])].map((a) => a.registration));
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for (let attempt = 0; attempt < 1000; attempt++) {
     const reg = pattern.replace(/[?#%]/g, (ch) =>

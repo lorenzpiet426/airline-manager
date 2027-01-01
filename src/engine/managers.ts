@@ -87,7 +87,7 @@ import { ratingFamily } from '../data/crews';
 import { priceLevelAt } from './era';
 import { aiRouteKey, competitorsOn, homeFare, market, marketFareUsd, nearbyAirports, overheadPerDayUsd, routeWeek, totalCosts, WEEKLY_AVAILABLE_HOURS, roundTripHours, wageFactor, type RouteContext, type RoutePlan } from './economics';
 import { behaviourOf, FARE_FLOOR, FARE_STEP_MIN } from './ai';
-import { bookPnl, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
+import { aircraftMarketValueUsd, bookPnl, earlyReturnFeeUsd, extensionRentUsd } from './fleet';
 import { distanceKm } from './geo';
 import { groundContext } from './hub';
 import { checkOffer } from './maintenance';
@@ -104,6 +104,8 @@ import { fleetPlanReview, moreOnOwnRoutes, retireReview, idleCostUsdWeek, unflow
 import { DENIED_TOO_MANY, EMPTY_FROM_NO_SHOWS, ENTRY_FARES, ENTRY_FARES_LEISURE, ENTRY_FARES_LOW, OVERBOOK_LEVELS, OVERBOOK_SHARE } from '../data/fares';
 import { overbookLevel } from './bookings';
 import { winterPlanReview } from './winter';
+import { leaseIdea } from './leaseOutReview';
+import { adOf, handoverUsd } from './leaseOut';
 import { crisisFreeze, crisisReview } from './crisis';
 import { BUSINESS_PLAN } from '../data/businessPlan';
 import { growing, pursued } from './planGoals';
@@ -1985,6 +1987,20 @@ function fleetReview(state: GameState, world: EngineWorld, airline: Airline, m: 
       // stood idle for over a year, as selling them seemed to save nothing).
       truth = idleCostUsdWeek(state, a, a.owned, usdPerBook(state, airline.currency));
       command = { type: 'SellAircraft', airlineId: airline.id, payload: { aircraftId: a.id } };
+      // On offer to other airlines: that gets half a year (2027-01-01).
+      const ad = adOf(airline, a.id);
+      if (ad && state.time - ad.since < 26 * WEEK) continue;
+      const lease = ad ? null : leaseIdea(state, world, airline, a, (wide ? 3500 : 1500) * priceLevelAt(state.time));
+      if (lease && lease.week > 0) {
+        const off = (x: number, what: string) => Math.round(x + gauss(`idle|${what}|${a.id}|${state.time}`) * sigma * 0.3 * Math.abs(x));
+        const weeks = Math.round((state.time - since) / WEEK);
+        const memo = (x: number, cash: number, startAt: SimTime, facts: Record<string, string | number>) => ({ low: Math.round(x * 0.8), high: Math.round(x * 1.15), cashNowUsd: cash, startAt, facts });
+        proposeChoice(state, world, airline, 'fleet', m, [
+          { kind: 'sellAircraft', target: `aircraft|${a.id}`, params: { registration: a.registration, weeks }, command, forecastUsd: off(truth, 'sell'), actualUsd: Math.round(truth), memo: memo(truth, 0, state.time, { saleUsd: Math.round(aircraftMarketValueUsd(a, state.time) * 0.97) }) },
+          { kind: 'leaseOutAd', target: `aircraft|${a.id}`, params: { registration: a.registration, weeks, years: lease.years }, command: { type: 'OfferLease', airlineId: airline.id, payload: { aircraftId: a.id, rent: 'usual', years: lease.years } }, forecastUsd: off(lease.week, 'lease'), actualUsd: Math.round(lease.week), memo: memo(lease.week, handoverUsd(state, a), state.time + lease.weeksToFind * WEEK, { rentUsd: lease.rentUsd, weeksToFind: lease.weeksToFind }) },
+        ], true);
+        continue;
+      }
     } else continue;
     const est = truth + gauss(`idle|${a.id}|${state.time}`) * sigma * 0.3 * Math.abs(truth);
     if (est <= 0) continue;

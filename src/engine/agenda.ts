@@ -73,6 +73,12 @@ export function urgency(state: GameState, airline: Airline, p: Matter, until: Si
     } else if (c.type === 'BidCharter') {
       const at = state.charter?.tenders[c.payload.tenderId ?? '']?.closesAt;
       if (at !== undefined && at <= until) return { reason: 'closes', at };
+    } else if (c.type === 'SignLeaseOut') {
+      const at = airline.leaseAds?.find((x) => x.aircraftId === c.payload.aircraftId)?.offers.find((o) => o.id === c.payload.offerId)?.until;
+      if (at !== undefined && at <= until + 7 * DAY) return { reason: 'closes', at };
+    } else if (c.type === 'AnswerLessee') {
+      const at = airline.leasedOut?.find((x) => x.id === c.payload.id)?.ask?.until;
+      if (at !== undefined && at <= until) return { reason: 'closes', at };
     } else if (c.type === 'SignCard') {
       const at = airline.loyalty?.card?.tender?.until;
       if (at !== undefined && at <= until) return { reason: 'closes', at };

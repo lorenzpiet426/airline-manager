@@ -87,7 +87,7 @@ export function restate(state: GameState, airlineId: string, to: string, factor:
   for (const p of airline.cabinProgrammes ?? []) p.sharedLeft = scale(p.sharedLeft);
   const fin = state.finance[airlineId];
   if (fin) for (const p of [fin.week, fin.month, ...fin.history, ...fin.months]) restatePeriod(p, factor);
-  for (const a of Object.values(state.aircraft)) {
+  for (const a of [...Object.values(state.aircraft), ...(state.airlines[airlineId]?.leasedOut?.map((l) => l.aircraft) ?? [])]) {
     if (a.airlineId !== airlineId) continue;
     if (a.owned) {
       a.owned.price = scale(a.owned.price);

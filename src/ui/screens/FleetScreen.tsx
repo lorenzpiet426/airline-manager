@@ -28,6 +28,7 @@ import { FleetList } from "../fleet/FleetList";
 import { ShortList, ShortRow } from "../components/ShortList";
 import { Note } from '../components/Note';
 import { Tabs } from '../components/Tabs';
+import { LeasedOutTab } from '../fleet/LeasedOut';
 import { TrainingTab } from '../fleet/Training';
 
 /** The Fleet & people area's aircraft screens (2026-12-12: they were seven tabs of one screen). */
@@ -92,7 +93,10 @@ export function FleetScreen({ page = "fleet" }: { page?: FleetPage }) {
         )}
       </div>
       {page === "fleet" ? (
-        <FleetList game={game} airline={airline} />
+        <>
+          <Tabs route="fleet" value={wanted === "leased" ? "leased" : "own"} options={[{ value: "own", label: t("leaseOut.tabOwn") }, { value: "leased", label: airline.leasedOut?.length ? t("leaseOut.tabCount", { count: airline.leasedOut.length }) : t("leaseOut.tab") }]} />
+          {wanted === "leased" ? <LeasedOutTab game={game} airline={airline} /> : <FleetList game={game} airline={airline} />}
+        </>
       ) : page === "acquire" ? (
         <>
           <Segmented<AcquireTab> look="tabs"

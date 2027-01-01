@@ -40,6 +40,7 @@ import { applyBookings, bookingsDailyStep } from './bookings';
 import { loyaltyPull, loyaltyWeeklyStep } from './loyalty';
 import { marketingDailyStep } from './marketing';
 import { holidaysDailyStep } from './holidays';
+import { leaseOutDailyStep, leaseOutPerDay } from './leaseOut';
 import { trainingDailyStep, trainingPerDay } from './training';
 import { cardsDailyStep, cardsWeeklyStep } from './cards';
 import { rivalAdsDailyStep } from './rivalAds';
@@ -218,6 +219,8 @@ export function dailyStep(state: GameState, world: EngineWorld): void {
   facilitiesDailyStep(state, world);
   // Own simulators, cadet classes, pilot school (2026-12-31).
   trainingDailyStep(state, world);
+  // Aircraft leased out to other airlines (2027-01-01).
+  leaseOutDailyStep(state, world);
   // Airports plan, build and open new terminals and runways (2026-12-29).
   airportWorksDailyStep(state, world, (id) => slotUse(world, id, state.time, state));
   plannedTimetablesDailyStep(state, world);
@@ -392,6 +395,17 @@ function bookDay(state: GameState, world: EngineWorld): void {
     const school = trainingPerDay(state, world, airline);
     const centre = school.usd * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.crew += centre;
+    // Rent for aircraft leased out, their insurance and inspections, and their loss in value (2027-01-01).
+    if (airline.leasedOut?.length) {
+      const away = leaseOutPerDay(airline, state.time - 1);
+      const k = usdTo(state.fx, airline.currency);
+      const l = dayOf(airline.id).lines;
+      l.rentals = (l.rentals ?? 0) + away.rentUsd * k;
+      l.revenue += away.rentUsd * k;
+      l.overhead += away.costUsd * k;
+      l.depreciation += away.writeOff;
+      cashChange[airline.id] = (cashChange[airline.id] ?? 0) + (away.rentUsd - away.costUsd) * k;
+    }
     dayOf(airline.id).lines.handling += work;
     dayOf(airline.id).lines.depreciation += own.writeOff + school.writeOff;
     dayOf(airline.id).lines.airport += gates;

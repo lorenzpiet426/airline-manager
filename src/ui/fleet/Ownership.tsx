@@ -14,6 +14,8 @@ import { addMonths, MINUTES_PER_DAY, startOfDay, toDate, yearOf } from '../../en
 import { sendCommand } from '../../game/store';
 import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
+import { adOf, leaseOutProblem } from '../../engine/leaseOut';
+import { hrefFor } from '../navigation';
 
 type Action = 'sell' | 'scrap' | 'return' | 'extend' | 'cancel' | 'convert' | 'auction';
 
@@ -60,6 +62,9 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
   let facts: [string, string][] = [];
   let actions: Action[] = [];
   let question = '';
+  // Leasing it out to another airline (2027-01-01) has a screen of its own.
+  const ad = adOf(airline, aircraft.id);
+  const canLease = !!aircraft.owned && (!!ad || !leaseOutProblem(game, airline, aircraft));
   if (aircraft.lease) {
     const l = aircraft.lease;
     facts = [
@@ -171,6 +176,7 @@ export function Ownership({ game, airline, aircraft }: { game: GameState; airlin
                 {t(a === 'auction' ? 'auction.sell.action' : `fleet.action.${a}`)}
               </button>
             ))}
+            {canLease && <a className="button button--small" href={hrefFor('fleet', { tab: 'leased', aircraft: aircraft.id })}>{t(ad ? 'leaseOut.onOfferLink' : 'leaseOut.action')}</a>}
           </div>
         )
       )}

@@ -161,6 +161,12 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
   // Rivals' sales where many of your passengers fly, as long as nobody has answered them (2026-12-30).
   const sales = onIt(game, airline, 'revenue') ? 0 : rivalAdsOn(game, airline.id).filter((ad) => ad.off && !ad.matched?.[airline.id] && adWeight(game, airline.id, ad) >= 0.05).length;
   if (sales) add('info', 'rivalSales', { count: sales }, 'marketing', { tab: 'rivals' });
+  // Airlines that want to lease an aircraft, or have a question about one (2027-01-01).
+  for (const ad of airline.leaseAds ?? []) {
+    const offers = ad.offers.filter((o) => o.answer !== 'gone');
+    if (offers.length && !onIt(game, airline, 'fleet')) add('info', 'leaseOutOffers', { registration: game.aircraft[ad.aircraftId]?.registration ?? '', count: offers.length }, 'fleet', { tab: 'leased' });
+  }
+  for (const l of airline.leasedOut ?? []) if (l.ask && !onIt(game, airline, 'fleet')) add('caution', l.ask.kind === 'cut' ? 'lesseeCut' : 'lesseeStays', { registration: l.aircraft.registration, lessee: l.name, count: Math.max(1, Math.ceil((l.ask.until - game.time) / DAY)) }, 'fleet', { tab: 'leased' });
   // Banks' offers for the airline's credit card, when nobody brings them to you (2026-12-31).
   const banks = airline.loyalty?.card?.tender;
   if (banks?.offers && !onIt(game, airline, 'revenue')) add('info', 'cardOffers', { count: Math.max(1, Math.ceil((banks.until - game.time) / DAY)) }, 'loyalty', { tab: 'card' });

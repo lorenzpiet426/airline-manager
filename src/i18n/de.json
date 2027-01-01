@@ -642,7 +642,15 @@
     "cadetsStarted_one": "{{count}} Nachwuchspilot hat die Ausbildung für {{airport}} begonnen und ist am {{date}} fertig.",
     "cadetsStarted_other": "{{count}} Nachwuchspiloten haben die Ausbildung für {{airport}} begonnen und sind am {{date}} fertig.",
     "cadetsDone_one": "{{count}} von {{started}} Nachwuchspiloten hat bestanden und fliegt nach der Musterberechtigung ab {{date}} von {{airport}}.",
-    "cadetsDone_other": "{{count}} von {{started}} Nachwuchspiloten haben bestanden und fliegen nach der Musterberechtigung ab {{date}} von {{airport}}."
+    "cadetsDone_other": "{{count}} von {{started}} Nachwuchspiloten haben bestanden und fliegen nach der Musterberechtigung ab {{date}} von {{airport}}.",
+    "leaseOutOffer": "{{lessee}} möchte {{registration}} leasen.",
+    "leaseOutSigned": "{{registration}} geht für {{years}} Jahre an {{lessee}}. Die Miete beginnt am {{date}}.",
+    "leaseOutBack": "{{registration}} kommt von {{lessee}} zurück und ist am {{date}} für dich bereit.",
+    "lesseeFailed": "{{lessee}} ist pleite und zahlt keine Miete mehr für {{registration}}. Du behältst die Kaution ({{amount}}) und bekommst das Flugzeug voraussichtlich bis {{date}} zurück.",
+    "lesseeGivesBack": "{{lessee}} gibt {{registration}} zurück. Du behältst die Kaution ({{amount}}); das Flugzeug ist bis {{date}} frei.",
+    "lesseeCut": "{{lessee}} ist im Gläubigerschutz und möchte {{percent}} % weniger Miete für {{registration}} zahlen.",
+    "lesseeStays": "{{lessee}} möchte {{registration}} nach dem {{date}} behalten.",
+    "lesseeLeaves": "{{lessee}} gibt {{registration}} zurück, wenn das Leasing am {{date}} endet."
   },
   "newGame": {
     "scenarioTitle": "Szenario",
@@ -1188,7 +1196,13 @@
     "trainingFull": "Es sind mehr Simulatoren als Plätze.",
     "cadetsTooMany": "Das wären zu viele Nachwuchspiloten auf einmal für deine Airline.",
     "cadetsNoFamily": "Dieses Muster fliegst du nicht.",
-    "schoolExists": "Du hast schon eine Flugschule."
+    "schoolExists": "Du hast schon eine Flugschule.",
+    "leaseOutCharter": "Ein Chartervertrag braucht dieses Flugzeug.",
+    "leaseOutOld": "Das Flugzeug wäre am Ende des Leasings älter als 25 Jahre. Wähle eine kürzere Zeit.",
+    "leaseOutNobody": "Keine Airline, die es leasen könnte, fliegt solche Flugzeuge.",
+    "leaseOutListed": "Das Flugzeug wird schon versteigert.",
+    "leaseOutGone": "Dieses Angebot gibt es nicht mehr.",
+    "leaseOutInvalid": "Das geht gerade nicht."
   },
   "fleet": {
     "title": "Flotte",
@@ -1498,13 +1512,15 @@
       "inspection": "Flugzeugprüfung",
       "holidays": "Reiseveranstalter",
       "cards": "Bankkarte",
-      "trainingCentre": "Trainingszentrum"
+      "trainingCentre": "Trainingszentrum",
+      "rentedOut": "Verleaste Flugzeuge"
     },
     "ofWhichCargo": "davon Fracht",
     "afterTax": "Ergebnis nach Steuern",
     "ofWhichIncentives": "davon gespart durch Flughafen-Anreize",
     "ofWhichHolidays": "davon Pauschalreisen",
-    "ofWhichCards": "davon Bankkarte"
+    "ofWhichCards": "davon Bankkarte",
+    "ofWhichRentals": "davon Miete für verleaste Flugzeuge"
   },
   "airlines": {
     "title": "Airlines",
@@ -2332,7 +2348,13 @@
         "airline": "Eine Klasse mit {{count}} Nachwuchspiloten für die {{name}}, die wir bezahlen ({{cost}}), fertig am {{date}}. Bis dahin brauchen wir rund {{need}} neue Erste Offiziere, und Piloten sind schwer zu finden.",
         "half": "Eine Klasse mit {{count}} Nachwuchspiloten für die {{name}}; wir zahlen die Hälfte ({{cost}}), fertig am {{date}}. Bis dahin brauchen wir rund {{need}} neue Erste Offiziere."
       },
-      "pilotSchool": "Eine eigene Flugschule gründen ({{cost}}): günstigere Kurse für etwa {{cadets}} eigene Nachwuchspiloten im Jahr und etwa {{students}} zahlende Schüler."
+      "pilotSchool": "Eine eigene Flugschule gründen ({{cost}}): günstigere Kurse für etwa {{cadets}} eigene Nachwuchspiloten im Jahr und etwa {{students}} zahlende Schüler.",
+      "leaseOutAd": "{{registration}} hat seit {{weeks}} Wochen keine Flüge. Für {{years}} Jahre an eine andere Airline verleasen.",
+      "leaseOutDeal": "{{registration}} für {{years}} Jahre an {{lessee}} verleasen.",
+      "lesseeCut": "Von {{lessee}} weniger Miete für {{registration}} annehmen: {{rent}} im Monat statt {{before}}. Eine andere Airline zu finden würde mehr kosten.",
+      "lesseeCutNo": "Die niedrigere Miete ablehnen ({{rent}} im Monat statt {{before}}) und {{registration}} von {{lessee}} zurücknehmen. Andere zahlen mehr.",
+      "lesseeExtend": "{{lessee}} darf {{registration}} nach dem {{date}} drei Jahre länger behalten, für {{rent}} im Monat.",
+      "lesseeExtendNo": "Das Leasing von {{registration}} mit {{lessee}} nicht verlängern ({{rent}} im Monat), sondern das Flugzeug am {{date}} zurücknehmen."
     },
     "effectiveAt": "Gilt ab {{date}}.",
     "changeFlight": "Flug",
@@ -2475,7 +2497,11 @@
       "holders": "Karteninhaber im 3. Jahr",
       "thirdYearUsd": "Zahlungen im 3. Jahr",
       "ownHours": "Stunden für eigene Piloten im Jahr",
-      "soldHours": "Verkaufte Stunden im Jahr"
+      "soldHours": "Verkaufte Stunden im Jahr",
+      "depositMonths": "Kaution (Monatsmieten)",
+      "lesseeHealth": "Ihre Finanzen",
+      "weeksToFind": "Wochen, bis die Miete beginnt",
+      "saleUsd": "Verkaufspreis"
     },
     "fleetReport": {
       "noNeed": "Letzte Prüfung ({{date}}): kein Bedarf — Flugzeuge nicht ausgelastet genug für mehr, keines zu alt, keines in falscher Größe.",
@@ -3309,7 +3335,13 @@
       "cardOffers_one": "Die Angebote der Banken für deine Kreditkarte gelten noch {{count}} Tag.",
       "cardOffers_other": "Die Angebote der Banken für deine Kreditkarte gelten noch {{count}} Tage.",
       "cardEnds_one": "Dein Kreditkartenvertrag endet in {{count}} Tag: Hol neue Angebote ein.",
-      "cardEnds_other": "Dein Kreditkartenvertrag endet in {{count}} Tagen: Hol neue Angebote ein."
+      "cardEnds_other": "Dein Kreditkartenvertrag endet in {{count}} Tagen: Hol neue Angebote ein.",
+      "leaseOutOffers_one": "{{count}} Airline möchte {{registration}} leasen.",
+      "leaseOutOffers_other": "{{count}} Airlines möchten {{registration}} leasen.",
+      "lesseeCut_one": "{{lessee}} möchte weniger Miete für {{registration}} zahlen: Antworte innerhalb von {{count}} Tag.",
+      "lesseeCut_other": "{{lessee}} möchte weniger Miete für {{registration}} zahlen: Antworte innerhalb von {{count}} Tagen.",
+      "lesseeStays_one": "{{lessee}} möchte {{registration}} länger behalten: Antworte innerhalb von {{count}} Tag.",
+      "lesseeStays_other": "{{lessee}} möchte {{registration}} länger behalten: Antworte innerhalb von {{count}} Tagen."
     },
     "cash": "Geld",
     "weekResult": "Letzte Woche",
@@ -6374,6 +6406,11 @@
         "name": "Nachwuchspilot (Kadett)",
         "short": "Jemand, der in einem Kurs für eine Airline das Fliegen lernt, von der ersten Stunde bis zur Lizenz, und dann als Erster Offizier anfängt.",
         "real": "So ein Kurs kostet etwa 75.000 bis 135.000 Dollar und dauert rund eineinhalb bis zwei Jahre. In den meisten Programmen zahlen die Schüler alles oder einen Teil."
+      },
+      "dryLease": {
+        "name": "Dry Lease",
+        "short": "Ein Flugzeug mieten, sonst nichts. Die Airline, die es fliegt, bringt eigene Crews mit und zahlt Treibstoff, Checks und Versicherung. Beim Wet Lease (ACMI) kommt das alles mit dem Flugzeug.",
+        "real": "Southwest gab alle 88 Boeing 717, die es mit AirTran bekommen hatte, an Delta weiter. Sie dafür herzurichten kostete rund 100 Millionen Dollar."
       }
     },
     "screen": {
@@ -6976,6 +7013,10 @@
       "cards": {
         "up": "Bank zahlte mehr für Kartenpunkte",
         "down": "Bank zahlte weniger für Kartenpunkte"
+      },
+      "rentals": {
+        "up": "Mehr Miete für verleaste Flugzeuge",
+        "down": "Weniger Miete für verleaste Flugzeuge"
       }
     },
     "lookTitle": "Einen Blick wert",
@@ -7706,7 +7747,8 @@
       "auctions": "Auktion Versteigerung bieten Gebot gebraucht Pleite",
       "holidays": "Pauschalreisen Hotel Reiseveranstalter Betten Urlaub Reisen eigener Veranstalter",
       "bankCard": "Kreditkarte Bank Vertrag Punkte Meilen American Express Co-Branding",
-      "trainingCentre": "Simulator Trainingszentrum Nachwuchspiloten Kadetten Flugschule Musterberechtigung Ausbildung"
+      "trainingCentre": "Simulator Trainingszentrum Nachwuchspiloten Kadetten Flugschule Musterberechtigung Ausbildung",
+      "leaseOut": "verleasen vermieten flugzeug leasing andere airlines miete dry lease"
     }
   },
   "report": {
@@ -8650,7 +8692,8 @@
       "holidays": "Eigener Reiseveranstalter: lohnt er sich? Hotelbetten für die nächste Saison",
       "cards": "Kreditkarte mit unserem Namen: Banken fragen, Angebote vergleichen",
       "simulators": "Simulatoren und ein eigenes Trainingszentrum",
-      "cadets": "Nachwuchspiloten (März, September) und eine Flugschule (Januar)"
+      "cadets": "Nachwuchspiloten (März, September) und eine Flugschule (Januar)",
+      "leaseOut": "Verleaste Flugzeuge: Angebote, Airlines mit Fragen"
     }
   },
   "agenda": {
@@ -10837,5 +10880,84 @@
     "schoolClose": "Flugschule schließen",
     "schoolCloseFor": "Schließen, Flugzeuge für {{value}} verkaufen",
     "usedOne": "Gebraucht"
+  },
+  "leaseOut": {
+    "tab": "Verleast",
+    "tabOwn": "Meine Flotte",
+    "tabCount": "Verleast ({{count}})",
+    "title": "Ein Flugzeug verleasen",
+    "action": "Verleasen",
+    "onOfferLink": "Anderen Airlines angeboten",
+    "running": "Zurzeit verleast",
+    "intro": "Flugzeuge, die dir gehören und die du nicht brauchst, können Miete bringen: Eine andere Airline fliegt sie einige Jahre und zahlt Crews, Treibstoff und Checks ([[dryLease|Dry Lease]]). Du behältst das Flugzeug und das Risiko, dass der Airline das Geld ausgeht.",
+    "total_one": "{{count}} Flugzeug bringt {{rent}} im Monat.",
+    "total_other": "{{count}} Flugzeuge bringen {{rent}} im Monat.",
+    "none": "Du hast kein Flugzeug zum Verleasen. Es muss dir gehören (nicht geleast oder für einen Kredit verpfändet), in Betrieb sein und jung genug: am Ende des Leasings höchstens 25 Jahre alt.",
+    "aircraft": "Flugzeug",
+    "idle": "keine Flüge",
+    "askRent": "Miete, die du verlangst",
+    "level": {
+      "low": "Niedrig (−10 %)",
+      "usual": "Üblich",
+      "high": "Hoch (+10 %)"
+    },
+    "years": "Jahre",
+    "customers_one": "{{count}} Airline fliegt solche Flugzeuge und könnte es nehmen.",
+    "customers_other": "{{count}} Airlines fliegen solche Flugzeuge und könnten es nehmen.",
+    "waiting_one": "Rechne etwa jede Woche mit einem Angebot.",
+    "waiting_other": "Rechne etwa alle {{count}} Wochen mit einem Angebot.",
+    "aYear": "Ein Jahr verleast",
+    "rentYear": "Miete ({{rent}} im Monat)",
+    "costs": "Übergabe, Versicherung, Kontrollen",
+    "valueLoss": "Wertverlust",
+    "interest": "Zinsen auf das gebundene Geld",
+    "net": "Ergebnis im Jahr",
+    "compareIdle": "Steht es herum, kostet es dich etwa {{standing}} im Jahr an Wert und Zinsen. Du könntest es auch für etwa {{price}} verkaufen.",
+    "compareFlying": "Es fliegt gerade für dich. Wenn du unterschreibst, enden seine Flüge; vergleiche mit dem, was sie verdienen. Du könntest es auch für etwa {{price}} verkaufen.",
+    "note": "Du kannst Angebote ansehen, ohne zu unterschreiben, und bis dahin fliegt das Flugzeug weiter. Es für die andere Airline vorzubereiten kostet dich {{cost}} und dauert {{days}} Tage, dann beginnt die Miete. Am Ende kommt es lackiert und frisch geprüft zurück.",
+    "offer": "Airlines anbieten",
+    "look": "Flugzeug ansehen",
+    "onOffer": "{{name}} wird angeboten",
+    "stop": "Nicht mehr anbieten",
+    "leaves": "Am Tag der Unterschrift verlässt das Flugzeug deine Flotte.",
+    "leavesRoutes_one": "Am Tag der Unterschrift verlässt das Flugzeug deine Flotte, und seine Flüge auf {{count}} Strecke enden.",
+    "leavesRoutes_other": "Am Tag der Unterschrift verlässt das Flugzeug deine Flotte, und seine Flüge auf {{count}} Strecken enden.",
+    "rent": "Miete im Monat",
+    "deposit": "Kaution",
+    "months_one": "{{count}} Monatsmiete",
+    "months_other": "{{count}} Monatsmieten",
+    "holds": "Gilt bis {{date}}",
+    "more": {
+      "rent": "3 % mehr Miete",
+      "deposit": "Eine Monatsmiete mehr Kaution"
+    },
+    "answer": {
+      "yes": "Sie sind einverstanden.",
+      "no": "Mehr geht nicht."
+    },
+    "gone": "Zu viel verlangt: Sie haben ein anderes Flugzeug genommen.",
+    "sign": "Vertrag unterschreiben",
+    "health": {
+      "solid": "Solide Finanzen",
+      "strained": "Angespannte Finanzen",
+      "danger": "In Gefahr",
+      "court": "Im Gläubigerschutz"
+    },
+    "perMonth": "{{rent}} im Monat",
+    "noRent": "Keine Miete",
+    "fetching": "Du holst das Flugzeug zurück, voraussichtlich bis {{date}}.",
+    "starts": "Wird vorbereitet; Miete ab {{date}}, bis {{end}}.",
+    "until": "Bis {{date}}",
+    "ask": {
+      "cut": "{{name}} ist im Gläubigerschutz und kann nur {{rent}} im Monat statt {{before}} zahlen. Lehnst du ab, bekommst du das Flugzeug in etwa sechs Wochen zurück und behältst die Kaution. Ohne Antwort bis {{date}} gilt die niedrigere Miete.",
+      "extend": "{{name}} möchte das Flugzeug {{years}} Jahre länger behalten, für {{rent}} im Monat (jetzt {{before}}). Ohne Antwort bis {{date}} kommt es am Ende des Leasings zurück."
+    },
+    "yes": {
+      "cut": "Weniger Miete annehmen",
+      "extend": "Leasing verlängern"
+    },
+    "takeBack": "Flugzeug zurücknehmen",
+    "sell": "Mit dem Leasing verkaufen",
+    "sellAsk": "Eine Leasingfirma zahlt etwa {{price}} und übernimmt den Vertrag und die Kaution."
   }
 }

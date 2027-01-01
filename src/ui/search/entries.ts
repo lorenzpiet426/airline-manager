@@ -56,6 +56,7 @@ export const PLACES: readonly Place[] = [
   { key: 'deals', route: 'acquire', query: { tab: 'order' }, labelKey: 'search.place.deals' },
   { key: 'maintenance', route: 'maintenance' },
   { key: 'crews', route: 'crews' },
+  { key: 'leaseOut', route: 'fleet', query: { tab: 'leased' }, labelKey: 'leaseOut.title' },
   { key: 'trainingCentre', route: 'crews', query: { tab: 'training' }, labelKey: 'training.title' },
   { key: 'management', route: 'management' },
   { key: 'departments', route: 'management', query: { tab: 'departments' }, labelKey: 'dept.gridTitle' },

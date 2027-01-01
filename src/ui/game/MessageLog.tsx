@@ -356,6 +356,15 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
       case 'cadetsStarted':
       case 'cadetsDone':
         return t(`msg.${m.kind}`, { count: Number(p.count), started: Number(p.started ?? 0), airport: p.airport, date: date(p.at) });
+      case 'leaseOutOffer':
+      case 'leaseOutSigned':
+      case 'leaseOutBack':
+      case 'lesseeFailed':
+      case 'lesseeGivesBack':
+      case 'lesseeCut':
+      case 'lesseeStays':
+      case 'lesseeLeaves':
+        return t(`msg.${m.kind}`, { registration: p.registration, lessee: p.lessee, years: p.years ?? '', percent: p.percent ?? '', date: p.at || p.start ? date(p.at ?? p.start) : '', end: p.end ? date(p.end) : '', amount: p.amount !== undefined ? formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }) : '' });
       case 'cardOffers':
         return t('msg.cardOffers', { count: Number(p.count), date: date(p.until) });
       case 'cardStarted':

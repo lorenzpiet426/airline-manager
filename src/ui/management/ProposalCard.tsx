@@ -197,6 +197,8 @@ function usePlainProposalText() {
     if (p.kind === 'simulator') return t(Number(q.used) ? 'mgmt.proposal.simulatorUsed' : 'mgmt.proposal.simulator', { name: familyName(String(q.family)), cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'cadetClass') return t(`mgmt.proposal.cadetClass.${q.pay}`, { count: Number(q.count), need: Number(q.need), name: familyName(String(q.family)), cost: fmt(Number(q.cost)), date: formatGameDate(language, toDate(Number(q.at)), false) });
     if (p.kind === 'pilotSchool') return t('mgmt.proposal.pilotSchool', { cost: fmt(Number(q.cost)), cadets: Number(q.cadets), students: Number(q.students) });
+    if (p.kind === 'leaseOutAd' || p.kind === 'leaseOutDeal') return t(`mgmt.proposal.${p.kind}`, { ...q, years: Number(q.years) });
+    if (p.kind.startsWith('lesseeCut') || p.kind.startsWith('lesseeExtend')) return t(`mgmt.proposal.${p.kind}`, { ...q, rent: fmt(Number(q.rent)), before: fmt(Number(q.before)), date: formatGameDate(language, toDate(Number(q.end)), false) });
     if (p.kind === 'cardTender') return t(Number(q.renew) ? 'mgmt.proposal.cardRenew' : 'mgmt.proposal.cardTender', { ...q, members: formatNumber(language, Number(q.members)), usd: fmt(Number(q.usd)) });
     if (p.kind === 'cardDeal') return t('mgmt.proposal.cardDeal', { ...q, cents: formatNumber(language, Number(q.cents), 2) });
     if (p.kind === 'foundHolidays') return t('mgmt.proposal.foundHolidays', { ...q, count: Number(q.places), customers: formatNumber(language, Number(q.customers)), cost: fmt(Number(q.cost)) });
@@ -304,6 +306,7 @@ function Choice({ p, airline, game, run, text }: { p: Proposal; airline: Airline
     if (key === 'revenueUsd' || key === 'routesUsd' || key === 'moreUsd' || key === 'brandUsd') return signed(Number(v));
     if (key.endsWith('Usd')) return fmt(Number(v));
     if (key === 'newFamily') return Number(v) ? t('mgmt.yes') : t('mgmt.no');
+    if (key === 'lesseeHealth') return t(`leaseOut.health.${v}`);
     if (key === 'how') return t(`mgmt.how.${v}`);
     if (key === 'strategy') return t(`mgmt.strategy.${v}`);
     if (key === 'season') return t(`season.only.${v}`);
