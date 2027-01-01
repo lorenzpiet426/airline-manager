@@ -10,7 +10,7 @@ import { aircraftFor } from './ai';
 import { postMessage } from './core';
 import { aiRouteKey, competitorsOn, market, MODEL_FARE } from './economics';
 import { LOW_COST_FROM } from './era';
-import type { BusinessModel, RealAirline, RealAirlines } from './realAirlines';
+import type { BusinessModel, FleetLine, RealAirline, RealAirlines } from './realAirlines';
 import { startupStrain } from './rivalFailures';
 import { conditionsOf } from './worldEvents';
 import { unit } from './hash';
@@ -29,6 +29,8 @@ export interface StartupAirline {
   model: BusinessModel;
   base: string;
   founded: SimTime;
+  /** The player's own airline until they took another job (2027-01-01, nextJob.ts). */
+  former?: { since: SimTime; bases: string[]; colors: [string, string]; fleet: FleetLine[] };
 }
 
 /**
@@ -53,7 +55,7 @@ const startupsOf = (state: GameState): Record<string, StartupAirline> => state.a
 
 /** The engine's view of a startup (no real routes: everything it flies is an AI-added route). */
 export function startupAirline(s: StartupAirline): RealAirline {
-  const [primary, secondary] = generatedColors(s.id);
+  const [primary, secondary] = s.former?.colors ?? generatedColors(s.id);
   return {
     id: s.id,
     name: s.name,
@@ -62,15 +64,15 @@ export function startupAirline(s: StartupAirline): RealAirline {
     country: s.country,
     model: s.model,
     hubs: [s.base],
-    bases: [],
+    bases: s.former?.bases ?? [],
     alliance: null,
     parent: null,
     brand: false,
     wikipedia: null,
-    fleet: [],
+    fleet: s.former?.fleet ?? [],
     registered: [],
     colors: { primary, secondary, source: 'generated' },
-    startup: { founded: toDate(s.founded).toISOString().slice(0, 10) },
+    startup: { founded: toDate(s.founded).toISOString().slice(0, 10), ...(s.former ? { former: toDate(s.former.since).toISOString().slice(0, 10) } : {}) },
   };
 }
 
@@ -172,7 +174,8 @@ function failStartups(state: GameState, world: EngineWorld): void {
     const routes = Object.entries(state.ai.routes).filter(([k, r]) => k.startsWith(`${s.id}|`) && !r.closed);
     const young = state.time - s.founded < YOUNG_YEARS * 365 * MINUTES_PER_DAY;
     const losing = routes.some(([, r]) => r.badReviews > 0);
-    const odds = !routes.length ? 1 : ((young ? YOUNG_FAILURE : 0) + (losing ? LOSING_FAILURE : 0)) * startupStrain(state, world, s.base);
+    // An airline the player built is past its first years: it goes on as long as it has routes.
+    const odds = !routes.length ? 1 : s.former ? 0 : ((young ? YOUNG_FAILURE : 0) + (losing ? LOSING_FAILURE : 0)) * startupStrain(state, world, s.base);
     if (odds > 0 && random(state) < odds) {
       status.status = 'bankrupt';
       status.since = state.time;

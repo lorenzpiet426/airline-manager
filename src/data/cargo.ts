@@ -347,7 +347,7 @@ export const GSA_NAMES = [
 export const GROUP_CARGO: Readonly<Record<string, string>> = {
   'Lufthansa Group': 'Lufthansa Cargo',
   'Air France-KLM': 'Air France KLM Martinair Cargo',
-  IAG: 'IAG Cargo',
+  'International Airlines Group': 'IAG Cargo',
 };
 
 /** Real all-cargo airlines and integrators (modelled networks from their hubs; names and colours only). */

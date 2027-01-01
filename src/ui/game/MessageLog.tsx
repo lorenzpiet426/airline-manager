@@ -174,6 +174,12 @@ export function MessageLog({ messages, world, limit = 30, tags, grouped }: { mes
         return t('msg.boardTargets', { year: p.year });
       case 'capitalInjection':
         return t('msg.capitalInjection', { amount: formatMoney(language, { amount: Number(p.amount), currency: String(p.currency) }), owner: p.owner });
+      case 'jobCall':
+      case 'jobOffer':
+      case 'jobNo':
+      case 'jobLapsed':
+      case 'jobLeak':
+        return t(`msg.${m.kind}`, { name: p.name });
       case 'ceoDismissed':
         return t(p.reason === 'bankrupt' ? 'msg.ceoBankrupt' : 'msg.ceoDismissed');
       case 'modelSwitch':

@@ -6,6 +6,7 @@
 // crises of the world. Listed airlines can raise money with new shares, pay dividends and buy back shares; private ones
 // can go public once big enough. The player is paid a CEO salary and shares, and can trade them outside the weeks before
 // results; their personal wealth is the measure of their career.
+import { jobAirline, payFactor } from '../data/jobs';
 import {
   BASE_MULTIPLE,
   BLACKOUT_DAYS,
@@ -106,6 +107,15 @@ function startingOwners(state: GameState, airline: Airline): { holders: Sharehol
     }
     return { shares, listed: false, holders: [{ kind: 'state', name: 'Republic of Austria', shares }] };
   }
+  const job = jobAirline(airline.realId);
+  if (job) {
+    const shares = 100_000_000;
+    const own = Math.round(shares * (job.owner === 'public' ? 0 : (job.stake ?? 1)));
+    return {
+      shares, listed: own < shares,
+      holders: [...(own ? [{ kind: job.owner as HolderKind, name: job.ownerName, shares: own }] : []), ...(own < shares ? [{ kind: 'public' as const, name: 'public', shares: shares - own }] : [])],
+    };
+  }
   const founder = Math.round(STARTUP_SHARES * FOUNDER_STAKE);
   return { shares: STARTUP_SHARES, listed: false, holders: [{ kind: 'player', name: 'player', shares: founder }, { kind: 'investors', name: 'investors', shares: STARTUP_SHARES - founder }] };
 }
@@ -165,7 +175,8 @@ export function issue(e: Equity, kind: HolderKind, name: string, shares: number)
 /** CEO pay: a salary every month; shares once a year (in a group-owned airline their worth in money). */
 function payCeo(state: GameState, airline: Airline, january: boolean): void {
   const e = airline.equity!;
-  const level = priceLevelAt(state.time) * eurToBook(state, airline.currency);
+  // Bigger airlines pay their CEOs more (career ladder).
+  const level = priceLevelAt(state.time) * eurToBook(state, airline.currency) * payFactor(airline.realId);
   e.playerCash += Math.round(CEO_SALARY_EUR_MONTH * level);
   if (!january) return;
   const grant = CEO_SHARES_EUR_YEAR * level;

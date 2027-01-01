@@ -325,7 +325,7 @@ export interface Board {
   warnedAt?: SimTime;
   reviews: BoardReview[];
   /** Events between reviews that changed the confidence (strikes, cash below zero). */
-  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'ownerHelp' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold' | 'planMet' | 'planPartly' | 'planMissed' | 'planDropped'; delta: number }[];
+  events: { at: SimTime; kind: 'strike' | 'cashNegative' | 'capitalInjection' | 'ownerHelp' | 'forecastMet' | 'forecastBeaten' | 'forecastMissed' | 'forecastLowered' | 'forecastCautious' | 'forecastBold' | 'planMet' | 'planPartly' | 'planMissed' | 'planDropped' | 'jobTalks'; delta: number }[];
   dismissedAt?: SimTime;
 }
 
@@ -335,9 +335,20 @@ export interface CareerJob {
   realId?: string;
   from: SimTime;
   to: SimTime;
-  reason: 'dismissed' | 'bankrupt';
+  reason: 'dismissed' | 'bankrupt' | 'left';
   /** Profit margin over the whole time in office. */
   margin: number | null;
+  /** Aircraft in service on the last day, subsidiaries included (2027-01-01). */
+  aircraft?: number;
+}
+
+/** A conversation about a job (engine/jobs.ts). */
+export interface JobOffer {
+  realId: string;
+  /** called = the headhunter rang; interview = the board decides on `until`; offer = the contract is ready to sign. */
+  status: 'called' | 'interview' | 'offer';
+  at: SimTime;
+  until: SimTime;
 }
 
 /** The player's career carried from game to game: earlier jobs and personal wealth (EUR, money of `to`). */
@@ -348,6 +359,10 @@ export interface Career {
   medals?: { scenario: string; medal: number; at: SimTime; airline: string }[];
   /** Achievements reached (Phase 13.3), by id: when and with which airline. No rewards. */
   achievements?: Record<string, { at: SimTime; airline: string }>;
+  /** Talks with other airlines (2027-01-01); airlines that don't call again until; headhunters told not to call. */
+  offers?: JobOffer[];
+  rest?: Record<string, SimTime>;
+  notLooking?: boolean;
 }
 
 export interface Shareholder {
@@ -2212,7 +2227,7 @@ export interface GameMessage {
   kind:
     | 'planGoalReached' | 'planEnded'
     | 'dealOffers' | 'dealAnswers' | 'dealFinal' | 'dealExpired'
-    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'staffBonus' | 'guaranteeBroken' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
+    | 'founded' | 'startupNoPlan' | 'noProfitableRoute' | 'subsidiaryFounded' | 'subsidiaryHandover' | 'certificateReady' | 'groupTransfer' | 'groupAircraft' | 'groupSupport' | 'takenOver' | 'takeoverRoutes' | 'subsidiaryJoined' | 'startupFounded' | 'slotsBought' | 'slotSeason' | 'gatesRented' | 'loungeOrdered' | 'loungeReady' | 'baseOpened' | 'crewReady' | 'crewLeft' | 'crewCancellations' | 'flightDiverted' | 'loyaltyMilestone' | 'loanTaken' | 'loanRepaid' | 'insolvencyWarning' | 'bankrupt' | 'saleLeaseback' | 'hedgeSettled' | 'marginCall' | 'ipoDone' | 'sharesIssued' | 'dividendPaid' | 'sharesBoughtBack' | 'ceoGrant' | 'ownTrade' | 'modelSwitch' | 'leverChanged' | 'timetableApplied' | 'timetableFailed' | 'extraCancelled' | 'scheduleChanged' | 'seasonSubmitted' | 'seasonAnswers' | 'seasonOnSale' | 'allianceApplied' | 'allianceInvited' | 'allianceRejected' | 'allianceJoining' | 'allianceJoined' | 'allianceLeft' | 'ownAllianceFounded' | 'ownAllianceJoined' | 'codeshareSigned' | 'codeshareEnded' | 'stakeDisclosed' | 'stakeNews' | 'takeoverOffered' | 'offerFailed' | 'reviewPhase2' | 'takeoverProhibited' | 'takeoverDone' | 'airlineMerged' | 'aiTakeover' | 'stakeTendered' | 'delisted' | 'bidReceived' | 'bidFailed' | 'airlineSold' | 'boardReview' | 'boardWarning' | 'boardTargets' | 'ceoDismissed' | 'jobCall' | 'jobOffer' | 'jobNo' | 'jobLapsed' | 'jobLeak' | 'capitalInjection' | 'talksOpened' | 'unionAnswer' | 'agreementSigned' | 'staffBonus' | 'guaranteeBroken' | 'hrOffer' | 'strikeAnnounced' | 'strikeCancellations' | 'mediationStarted' | 'mediationProposal' | 'mediationRejected' | 'directionReport' | 'headCareer' | 'safetyEvent' | 'safetyAudit' | 'auditLate' | 'postsOutgrown' | 'postsEnded' | 'headAsks' | 'budgetProposed' | 'budgetApproved' | 'yearReview' | 'managerHired' | 'managerLeft' | 'headhuntDone' | 'managerActions' | 'proposalsWaiting' | 'leaseSigned' | 'delivered' | 'rentPaid' | 'cashNegative' | 'routeOpened' | 'routeClosed' | 'weekReport'
     // AI airlines (2.1b): reactions on the player's routes and world news (airlineId null).
     | 'rivalOrder' | 'rivalNewType' | 'rivalLastOf'
     | 'rivalsCut' | 'rivalsBack' | 'aiFare' | 'aiFrequency' | 'aiEnter' | 'aiExit' | 'aiNewRoute' | 'aiBankrupt' | 'aiCourt' | 'aiCourtOut' | 'aiRescued' | 'stakeDiluted'

@@ -93,7 +93,7 @@ function AirlineList({ real }: { real: RealAirlines }) {
                 {a.hubs.slice(0, 2).map((h) => world?.airportById.get(h)?.iata ?? h).join(' ')}
               </span>
               <span className="airline-row__facts mono small">
-                  {a.startup ? t('airlines.fictional') : a.modelled ? t(`airlines.model.${a.model}`) : t('airlines.aircraftShort', { count: fleetNow(ai, a) })}
+                  {a.startup ? t(a.startup.former ? 'airlines.former' : 'airlines.fictional') : a.modelled ? t(`airlines.model.${a.model}`) : t('airlines.aircraftShort', { count: fleetNow(ai, a) })}
                 </span>
               <span className="airline-row__facts mono small">{t('airlines.routesShort', { count: real.routesOf(a.id).length })}</span>
             </a>
@@ -216,7 +216,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
               <>
                 <dt>{t('airlines.source')}</dt>
                 <dd className="small">
-                  <SourceTag tag="modelled" /> {t('airlines.fictionalNote', { date: dateOf(a.startup.founded) })}
+                  <SourceTag tag="modelled" /> {a.startup.former ? t('airlines.formerNote', { date: dateOf(a.startup.former) }) : t('airlines.fictionalNote', { date: dateOf(a.startup.founded) })}
                 </dd>
               </>
             )}
@@ -263,7 +263,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
                 <tr>
                   <th>{t('airlines.type')}</th>
                   <th className="num">
-                    {a.era ? t('airlines.inServiceYear', { year }) : t('airlines.inService')} <SourceTag tag={a.era ? 'modelled' : 'wikipedia'} />
+                    {a.era ? t('airlines.inServiceYear', { year }) : t('airlines.inService')} <SourceTag tag={a.era || a.startup ? 'modelled' : 'wikipedia'} />
                   </th>
                   {a.registered.length > 0 && (
                     <th className="num">
@@ -309,7 +309,7 @@ function AirlineDetail({ real, airline: a }: { real: RealAirlines; airline: Real
       </div>
 
       <Panel title={t('airlines.network')} code={t('airlines.routesShort', { count: routes.length })}>
-        <Note>{a.era ? t('airlines.eraNetworkNote', { year }) : t('airlines.networkNote', { season: real.season })}</Note>
+        {!a.startup && <Note>{a.era ? t('airlines.eraNetworkNote', { year }) : t('airlines.networkNote', { season: real.season })}</Note>}
         {closedCount > 0 && <p className="small text--caution">{t('airlines.closedRoutes', { count: closedCount })}</p>}
         <table className="table">
           <thead>

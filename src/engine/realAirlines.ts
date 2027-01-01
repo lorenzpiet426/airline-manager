@@ -40,7 +40,7 @@ export interface RealAirline {
    * that year comes from (Wikipedia's fleet tables, today's fleet, or typical types of the time). */
   era?: { founded: string | null; ceased: string | null; successor: string | null; fleet: 'wikipedia' | 'today' | 'typical' };
   /** A fictional airline founded during the game (Phase 6.4): its founding day. */
-  startup?: { founded: string };
+  startup?: { founded: string; /** Run by the player until this day. */ former?: string };
 }
 
 export interface Travellers {
@@ -145,7 +145,8 @@ export function buildRealAirlines(
     const [primary, secondary] = known ?? generatedColors(net.id);
     byId.set(net.id, {
       id: net.id,
-      name: a.name,
+      // Wikidata carries a few company names.
+      name: a.name.replace(/ (Co\., Ltd\.?|Ltd\.?)$/, ''),
       iata: a.iata,
       icao: a.icao,
       country: a.country,

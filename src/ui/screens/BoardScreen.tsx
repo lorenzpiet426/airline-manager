@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { DISMISS_BELOW, HONEYMOON_MONTHS, WARNING_BELOW } from '../../data/board';
-import { boardSeats, careerRecord, measure, playerControls } from '../../engine/board';
-import { playerWealth } from '../../engine/shares';
+import { boardSeats, measure, playerControls } from '../../engine/board';
 import { nextReportAt } from '../../engine/reportDates';
 import type { Airline, Board, BoardTarget, GameState, TargetKind } from '../../engine/state';
 import { MINUTES_PER_DAY, toDate } from '../../engine/time';
@@ -15,7 +14,7 @@ import { hrefFor } from '../navigation';
 import { Note } from '../components/Note';
 import { LineChart } from '../charts/LineChart';
 
-/** Board (Phase 10.4): the owners' targets, the board's confidence in the CEO, reviews, members and the career. */
+/** Board (Phase 10.4): the owners' targets, the board's confidence in the CEO, reviews and members. */
 export function BoardScreen() {
   const { t } = useTranslation();
   const { game, airline } = usePlayer();
@@ -35,14 +34,16 @@ export function BoardScreen() {
   const board = airline.board;
   return (
     <div className="screen">
-      <h1 className="screen__title">{t('directors.title')}</h1>
+      <div className="screen__head">
+        <h1 className="screen__title">{t('directors.title')}</h1>
+        <a className="button button--small" href={hrefFor('career')}>{t('directors.toCareer')}</a>
+      </div>
       <div className="grid">
         {board.dismissedAt !== undefined && <DismissedPanel game={game} airline={airline} board={board} />}
         <ConfidencePanel game={game} airline={airline} board={board} />
         <TargetsPanel game={game} airline={airline} board={board} />
         <ReviewsPanel board={board} />
         <MembersPanel airline={airline} />
-        <CareerPanel game={game} airline={airline} />
       </div>
     </div>
   );
@@ -69,7 +70,7 @@ function DismissedPanel({ game, airline, board }: { game: GameState; airline: Ai
         {t(job?.reason === 'bankrupt' ? 'directors.bankruptText' : 'directors.dismissedText', { name: airline.name, date: formatGameDate(language, toDate(board.dismissedAt!), false) })}
       </p>
       <p>{t('directors.leaveWith', { wealth })}</p>
-      <a href={hrefFor('new', { career: '1' })} className="button button--primary">
+      <a href={hrefFor('career')} className="button button--primary">
         {t('directors.nextJob')}
       </a>
       <Note>{t('directors.oldGameKept')}</Note>
@@ -215,58 +216,6 @@ function MembersPanel({ airline }: { airline: Airline }) {
         ))}
       </ul>
       <Note>{t(country === 'AT' || country === 'DE' ? 'directors.membersNote' : 'directors.membersNoteOther')}</Note>
-    </Panel>
-  );
-}
-
-function CareerPanel({ game, airline }: { game: GameState; airline: Airline }) {
-  const { t } = useTranslation();
-  const { language } = useSettings();
-  const jobs = game.career?.jobs ?? [];
-  const record = careerRecord(game.career);
-  const pct = (v: number | null) => (v === null ? '—' : `${formatNumber(language, v * 100, 1)} %`);
-  return (
-    <Panel title={t('directors.career')}>
-      <dl className="facts facts--compact">
-        <dt>{t('directors.wealth')}</dt>
-        <dd className="mono">
-          {game.dismissed !== undefined
-            ? formatMoney(language, { amount: Math.round(game.career?.wealthEur ?? 0), currency: 'EUR' })
-            : formatMoney(language, { amount: Math.round(playerWealth(airline.equity)), currency: airline.currency })}
-        </dd>
-        {jobs.length > 0 && (
-          <>
-            <dt>{t('directors.years')}</dt>
-            <dd className="mono">{formatNumber(language, record.years, 1)}</dd>
-            <dt>{t('directors.avgMargin')}</dt>
-            <dd className="mono">{pct(record.margin)}</dd>
-          </>
-        )}
-      </dl>
-      {jobs.length === 0 ? (
-        <Note>{t('directors.firstJob')}</Note>
-      ) : (
-        <ul className="plain-list small">
-          {jobs.map((j) => (
-            <li key={j.from}>
-              <strong>{j.airline}</strong> · {formatGameDate(language, toDate(j.from), false)} – {formatGameDate(language, toDate(j.to), false)} · {t('directors.marginShort', { value: pct(j.margin) })} · {t(`directors.reason.${j.reason}`)}
-            </li>
-          ))}
-        </ul>
-      )}
-      {(game.career?.medals?.length ?? 0) > 0 && (
-        <>
-          <h3 className="small">{t('goals.medals')}</h3>
-          <ul className="plain-list small">
-            {game.career!.medals!.map((m) => (
-              <li key={`${m.scenario}-${m.at}`}>
-                <strong>{t(`goals.name.${m.scenario}`)}</strong> · {m.airline} · {formatGameDate(language, toDate(m.at), false)} · {t(`goals.medal.${m.medal}`)}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <Note>{t('directors.careerNote')}</Note>
     </Panel>
   );
 }

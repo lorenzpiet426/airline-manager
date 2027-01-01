@@ -56,6 +56,8 @@ const LESSOR_LIST: { name: string; weight: number; from: number; to?: number }[]
 ];
 /** Before 1975 few leasing companies existed: other airlines sold or leased their used aircraft. */
 export const AIRLINE_LESSOR = 'Airline (sublease)';
+/** Today's big lessors. */
+export const LESSORS_TODAY: readonly string[] = LESSOR_LIST.filter((l) => !l.to).map((l) => l.name);
 function lessorsIn(year: number): { names: string[]; weights: number[] } {
   const list = LESSOR_LIST.filter((l) => year >= l.from && year < (l.to ?? 9999));
   const names = [...list.map((l) => l.name), ...(year < 1990 ? [AIRLINE_LESSOR] : [])];

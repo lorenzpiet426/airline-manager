@@ -13,9 +13,9 @@ import { advance } from './advance';
 import { economyCabin } from './cabins';
 import { applyCommand } from './commands';
 import { createGame } from './game';
-import { boardSeats, careerRecord, ensureBoard, jobOffers, ownerOf, review } from './board';
+import { boardSeats, careerRecord, ensureBoard, ownerOf, review } from './board';
 import { buildRealAirlines } from './realAirlines';
-import type { Airline, GameState } from './state';
+import type { Airline } from './state';
 import { simTime } from './time';
 import { DAYS_ALL } from './timetable';
 import { buildEngineWorld } from './world';
@@ -174,14 +174,10 @@ describe('the board (10.4)', () => {
     expect(ownerOf(base)).toBe('group');
   });
 
-  it('career: job offers need three years and a decent margin; a new game brings the wealth', () => {
+  it('career: years and margins add up; a new game brings the wealth', () => {
     const job = (years: number, margin: number) => ({ airline: 'X', from: 0, to: years * 365.25 * DAY, reason: 'dismissed' as const, margin });
     expect(careerRecord({ jobs: [job(2, 0.05), job(2, -0.03)] }).years).toBeCloseTo(4);
     expect(careerRecord({ jobs: [job(2, 0.05), job(2, -0.03)] }).margin).toBeCloseTo(0.01);
-    expect(jobOffers({ career: { jobs: [job(4, 0.02)], wealthEur: 0 } } as GameState)).toEqual(['AUA']);
-    expect(jobOffers({ career: { jobs: [job(1, 0.02)], wealthEur: 0 } } as GameState)).toEqual([]);
-    expect(jobOffers({ career: { jobs: [job(5, -0.05)], wealthEur: 0 } } as GameState)).toEqual([]);
-    expect(jobOffers({ career: { jobs: [{ ...job(5, 0.03), realId: 'AUA' }], wealthEur: 0 } } as GameState)).toEqual([]);
     const state = createGame({ seed: 1, startYear: 2026, timeMode: 'weekly', realism: 'realistic', scheduling: 'detailed', career: { jobs: [job(4, 0.02)], wealthEur: 3_000_000 } });
     const r = applyCommand(state, world, {
       type: 'FoundAirline',

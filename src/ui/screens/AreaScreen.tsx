@@ -62,6 +62,7 @@ const CARDS: Record<Exclude<AreaId, 'ops'>, Card[]> = {
     { key: 'finance', route: 'finance', icon: 'finance' },
     { key: 'report', route: 'report', icon: 'history' },
     { key: 'board', route: 'board', icon: 'board' },
+    { key: 'career', route: 'career', icon: 'group' },
     { key: 'shares', route: 'shares', icon: 'shares' },
     { key: 'group', route: 'group', icon: 'group' },
     { key: 'investments', route: 'investments', icon: 'stakes' },

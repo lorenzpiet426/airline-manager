@@ -14,13 +14,14 @@ import { priceLevel } from '../../data/eras';
 import { FIRST_START_YEAR, REAL_AIRLINES_FROM } from '../../engine/era';
 import { screenWorld, useEngineWorldAt } from '../game/useEngineWorld';
 import type { Airport } from '../../data/types';
-import { CAPITAL_OPTIONS_EUR, startingCapital, type CommandError } from '../../engine/commands';
+import { CAPITAL_OPTIONS_EUR, startingCapital, type Command, type CommandError } from '../../engine/commands';
 import type { Scheduling, TimeMode } from '../../engine/state';
-import { founderOutlook, startNewGame, useGame } from '../../game/store';
+import { founderOutlook, startNewGame, startNextJob, useGame } from '../../game/store';
 import { formatGameDate, formatMoney } from '../../i18n/format';
 import { useSettings } from '../../settings/settings';
 import { hrefFor, useRouteParam } from '../navigation';
-import { jobOffers } from '../../engine/board';
+import { LADDER } from '../../engine/jobs';
+import { isFreighter } from '../../data/aircraft';
 import { fromDate, MINUTES_PER_DAY, startOfDay, toDate, yearOf } from '../../engine/time';
 import { fleetLinesIn, partnersAt, takeoverCashEur, takeoverStart } from '../../engine/takeover';
 import { TAKEOVERS } from '../../data/takeovers';
@@ -57,14 +58,14 @@ export function NewGameScreen() {
   const { language } = useSettings();
   const base = useWorld();
   const existingGame = useGame();
-  // A dismissed CEO's next job (Phase 10.4): starts the day after, brings the career; real airlines only if they offer.
+  // A dismissed CEO founds another airline (Phase 10.4): the next day, in the same world, with their career and wealth.
+  // Real airlines hire on the Career screen.
   const careerGame = useRouteParam('career') === '1' && existingGame?.dismissed ? existingGame : null;
-  const offers = careerGame ? jobOffers(careerGame) : null;
   const careerStart = careerGame ? startOfDay(careerGame.time) + MINUTES_PER_DAY : null;
   // 'startup', or the real airline taken over (Phase 6.2).
   const [scenario, setScenario] = useState<'startup' | keyof typeof TAKEOVERS>('startup');
   const takeover = scenario === 'startup' ? null : TAKEOVERS[scenario]!;
-  const [startYear, setStartYear] = useState(careerGame ? yearOf(careerGame.time) : REAL_AIRLINES_FROM);
+  const [startYear, setStartYear] = useState(careerGame ? Math.min(REAL_AIRLINES_FROM, yearOf(careerGame.time)) : REAL_AIRLINES_FROM);
   const historical = startYear < REAL_AIRLINES_FROM;
   const startDate = careerStart !== null ? toDate(careerStart) : new Date(Date.UTC(startYear, 0, 1));
   // The world of the start year: its airports (Kai Tak, Riem …) and exchange rates.
@@ -96,7 +97,7 @@ export function NewGameScreen() {
   const [schedulingChoice, setScheduling] = useState<Scheduling>('simple');
   // A taken-over airline flies several aircraft per route: its timetable is Detailed from the start.
   const scheduling: Scheduling = takeover ? 'detailed' : schedulingChoice;
-  const [step, setStep] = useState<Step>('type');
+  const [step, setStep] = useState<Step>(careerGame ? 'hub' : 'type');
   const [error, setError] = useState<CommandError | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -112,7 +113,9 @@ export function NewGameScreen() {
   const real = takeover ? engine?.realAirlines?.byId.get(takeover.realId) : undefined;
   const fleetByType = new Map<string, number>();
   if (historical && takeover) for (const { line, count } of fleetLinesIn(takeover, startYear)) fleetByType.set(line.type, (fleetByType.get(line.type) ?? 0) + count);
-  else for (const [, type] of real?.registered ?? []) fleetByType.set(type, (fleetByType.get(type) ?? 0) + 1);
+  else if (takeover?.job) {
+    for (const f of real?.fleet ?? []) if (f.inService && !isFreighter(getAircraftType(f.type))) fleetByType.set(f.type, f.inService);
+  } else for (const [, type] of real?.registered ?? []) fleetByType.set(type, (fleetByType.get(type) ?? 0) + 1);
   const fleetCount = [...fleetByType.values()].reduce((x, y) => x + y, 0);
   const realHub = real ? world?.airportById.get(takeover?.hubId ?? real.hubs[0] ?? '') : undefined;
   const realRoutes = real && engine?.realAirlines
@@ -145,22 +148,20 @@ export function NewGameScreen() {
       // A real-clock game starts now; a takeover today; the others on 1 January.
       ...(mode === 'realclock'
         ? { startTime: fromDate(new Date()) }
-        : careerStart !== null
-          ? { startTime: careerStart }
-          : takeover && !historical
+        : takeover && !historical
             ? { startTime: takeoverStart(new Date()) }
-            : {}),
-      ...(careerGame?.career ? { career: careerGame.career } : {}),
+          : {}),
       timeMode: mode,
       realism,
       scheduling,
       ...(goalId ? { goal: goalId } : {}),
     };
-    const result = await startNewGame(
+    const own: Extract<Command, { type: 'FoundAirline' }> = { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur: goal?.kind === 'sandbox' ? SANDBOX.capitalEur : capitalEur, controller: 'human', model } };
+    const result = careerGame ? await startNextJob({ founding: own, options: { timeMode: mode, scheduling } }) : await startNewGame(
       options,
       takeover
         ? { type: 'TakeOverAirline', payload: { realId: takeover.realId } }
-        : { type: 'FoundAirline', payload: { name, iata, icao, primary: colors[0], secondary: colors[1], hubId, capitalEur: goal?.kind === 'sandbox' ? SANDBOX.capitalEur : capitalEur, controller: 'human', model } },
+        : own,
     );
     setBusy(false);
     if (result.ok) window.location.hash = hrefFor('ops');
@@ -170,8 +171,8 @@ export function NewGameScreen() {
   const sandbox = GOAL_SCENARIOS.find((g) => g.kind === 'sandbox');
   // Step 1 picks the kind of game; the steps after it follow from it (a takeover or rescue has its hub already).
   const steps: Step[] = [
-    'type',
-    ...(!careerGame && goal?.kind !== 'rescue' ? (['year'] as const) : []),
+    ...(careerGame ? [] : (['type'] as const)),
+    ...(!careerGame && goal?.kind !== 'rescue' && !takeover?.job ? (['year'] as const) : []),
     ...(!takeover ? (['hub'] as const) : []),
     'airline',
     'setup',
@@ -193,8 +194,9 @@ export function NewGameScreen() {
     } else if (TAKEOVERS[kind]) {
       setGoalId(null);
       setScenario(kind);
+      if (TAKEOVERS[kind]!.job) setStartYear(REAL_AIRLINES_FROM);
     } else chooseGoal(kind);
-    setStep(kind !== 'startup' && goalScenario(kind)?.kind === 'rescue' ? 'airline' : careerGame ? (TAKEOVERS[kind] ? 'airline' : 'hub') : 'year');
+    setStep((kind !== 'startup' && goalScenario(kind)?.kind === 'rescue') || TAKEOVERS[kind]?.job ? 'airline' : 'year');
     toTop();
   };
   const smallHubWrong = !!goal?.smallHub && hub?.size === 'large';
@@ -226,7 +228,7 @@ export function NewGameScreen() {
     <header className="newgame__steps">
       <span className="muted small mono">{t('newGame.stepOf', { n: at + 1, of: steps.length })}</span>
       <h1 className="screen__title">{t(`newGame.step.${step}`)}</h1>
-      {step !== 'type' && <Note>{typeTitle}</Note>}
+      {step !== 'type' && <Note>{careerGame ? t('newGame.careerIntroSame', { date: formatGameDate(language, toDate(careerStart!), false) }) : typeTitle}</Note>}
     </header>
   );
   const nav = (
@@ -280,11 +282,6 @@ export function NewGameScreen() {
   return (
     <div className="screen screen--narrow newgame">
       {header}
-      {careerGame && step === 'type' && (
-        <p className="notice">
-          {t('newGame.careerIntro', { date: formatGameDate(language, toDate(careerStart!), false) })} {offers?.length ? t('newGame.careerOffers') : t('newGame.careerNoOffers')}
-        </p>
-      )}
 
       {step === 'type' && (
         <>
@@ -295,7 +292,7 @@ export function NewGameScreen() {
                 <span className="choice__title">{t('newGame.scenarioStartupTitle')}</span>
                 <span className="muted small">{t('newGame.typeStartupHint')}</span>
               </button>
-              {sandbox && !careerGame && (
+              {sandbox && (
                 <button type="button" className="choice" onClick={() => pickType(sandbox.id)}>
                   <span className="choice__title">{t(`goals.name.${sandbox.id}`)}</span>
                   <span className="muted small">{t(`goals.hint.${sandbox.id}`)}</span>
@@ -303,21 +300,23 @@ export function NewGameScreen() {
               )}
             </div>
           </Panel>
-          {Object.values(TAKEOVERS).some((x) => !x.rescueOnly && (!offers || offers.includes(x.realId))) && (
-            <Panel title={t('newGame.typeTakeover')}>
-              <div className="choices">
-                {Object.values(TAKEOVERS)
-                  .filter((x) => !x.rescueOnly && (!offers || offers.includes(x.realId)))
-                  .map((x) => (
-                    <button key={x.realId} type="button" className="choice" onClick={() => pickType(x.realId)}>
-                      <span className="choice__title">{t('newGame.takeoverTitle', { name: engine?.realAirlines?.byId.get(x.realId)?.name ?? x.realId })}</span>
-                      <span className="muted small">{t('newGame.takeoverHint')}</span>
-                    </button>
-                  ))}
-              </div>
-            </Panel>
-          )}
-          {!careerGame && (
+          <Panel title={t('newGame.typeTakeover')}>
+            <p className="small muted">{t('newGame.typeTakeoverNote')}</p>
+            <div className="choices">
+              {LADDER.map(({ id }) => {
+                const a = engine?.realAirlines?.byId.get(id);
+                const home = world?.airportById.get(TAKEOVERS[id]!.hubId ?? a?.hubs[0] ?? '');
+                return (
+                  <button key={id} type="button" className="choice" onClick={() => pickType(id)}>
+                    <span className="choice__title newgame__airline">
+                      {a && <TailFin primary={a.colors.primary} secondary={a.colors.secondary} size={28} />} {a?.name ?? id}
+                    </span>
+                    <span className="muted small">{t('newGame.takeoverJobHint', { hub: home?.city ?? '', count: id === 'AUA' ? (a?.registered.length ?? 0) : (a?.fleet.reduce((n, f) => n + f.inService, 0) ?? 0) })}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Panel>
             <Panel title={t('newGame.typeGoals')}>
               <div className="choices">
                 {GOAL_SCENARIOS.filter((g) => g.kind !== 'sandbox').map((g) => (
@@ -334,7 +333,6 @@ export function NewGameScreen() {
                 ))}
               </div>
             </Panel>
-          )}
         </>
       )}
 
@@ -378,7 +376,7 @@ export function NewGameScreen() {
                 <dl className="facts identity__fields">
                   <dt>{t('newGame.takeoverHub')}</dt>
                   <dd>{realHub ? `${realHub.iata} · ${realHub.name}` : '—'}</dd>
-                  <dt>{historical ? t('newGame.takeoverFleetPast', { year: startYear }) : t('newGame.takeoverFleet')}</dt>
+                  <dt>{historical ? t('newGame.takeoverFleetPast', { year: startYear }) : t(takeover.job ? 'newGame.takeoverFleetNow' : 'newGame.takeoverFleet')}</dt>
                   <dd>
                     {t('newGame.takeoverFleetValue', { count: fleetCount })}{' '}
                     <span className="muted small">
@@ -387,8 +385,8 @@ export function NewGameScreen() {
                   </dd>
                   {!historical && (
                     <>
-                      <dt>{t('newGame.takeoverComing')}</dt>
-                      <dd>{takeover.incoming.map((x) => `${x.count} × ${typeName(x.typeId)}`).join(', ')}</dd>
+                      <dt>{t(takeover.job ? 'newGame.takeoverOrders' : 'newGame.takeoverComing')}</dt>
+                      <dd>{takeover.job ? t('newGame.takeoverOrdersValue', { count: real.fleet.reduce((n, f) => n + f.orders, 0) }) : takeover.incoming.map((x) => `${x.count} × ${typeName(x.typeId)}`).join(', ')}</dd>
                     </>
                   )}
                   <dt>{t('newGame.takeoverRoutes')}</dt>
@@ -400,7 +398,9 @@ export function NewGameScreen() {
                 </dl>
               </div>
               <Note>
-                {takeover.rescueOnly
+                {takeover.job
+                  ? t('newGame.takeoverNotesJob')
+                  : takeover.rescueOnly
                   ? t('goals.rescueNotes', { year: startYear })
                   : historical
                     ? t('newGame.takeoverNotesPast', { year: startYear })

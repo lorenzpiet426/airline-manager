@@ -91,6 +91,8 @@ export function actionItems(game: GameState, world: EngineWorld | null, airline:
     // Only when it is your turn: not while the union discusses an offer or a mediator works (2026-12-28).
     else if (a.talks && (a.talks.proposal !== undefined || (a.talks.mediationUntil === undefined && a.talks.nextRound <= game.time))) add('caution', 'talks', { group: a.group, country: a.country }, 'crews');
   }
+  // Headhunters (2027-01-01).
+  if (!airline.parentId) for (const o of game.career?.offers ?? []) if (o.status !== 'interview') add('info', o.status === 'called' ? 'jobCall' : 'jobOffer', { name: world?.realAirlines?.byId.get(o.realId)?.name ?? o.realId, days: Math.max(1, Math.ceil((o.until - game.time) / MINUTES_PER_DAY)) }, 'career');
   // Managers.
   for (const [dept, name] of Object.entries(airline.mgmt?.left ?? {})) add('caution', 'headLeft', { name, dept }, 'management', { dept });
   // Heads who want more pay or have another offer, and heads working their notice (2026-12-24).

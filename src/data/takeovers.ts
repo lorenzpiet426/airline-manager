@@ -2,6 +2,7 @@
 // say filled in as "modelled" facts (see docs/DATA_SOURCES.md). Today's fleet registrations come from the official
 // registers, the routes from Wikipedia + Eurostat (networks.json); the rest is here.
 import { QUALIFLYER, STAR_ALLIANCE, type Membership } from './alliances';
+import { JOB_AIRLINES, type JobAirline } from './jobs';
 
 /**
  * A fleet line of a past year: `count` aircraft of a type from `from` until `until` (the year it left; null = still
@@ -65,6 +66,9 @@ export interface TakeoverScenario {
   destinations?: readonly string[];
   /** Only playable as a rescue scenario (Phase 13.1), not as a free takeover. */
   rescueOnly?: boolean;
+  /** A job offered to CEOs with a good record (2027-01-01, data/jobs.ts): fleet, orders and partners from the game's data on
+   * airlines, as they stand in this game on the day. Only from 2026 on. */
+  job?: JobAirline;
 }
 
 export const TAKEOVERS: Record<string, TakeoverScenario> = {
@@ -261,3 +265,28 @@ export const TAKEOVERS: Record<string, TakeoverScenario> = {
     ],
   },
 };
+
+for (const j of JOB_AIRLINES) {
+  TAKEOVERS[j.id] = {
+    realId: j.id,
+    job: j,
+    // About 15 % of a year's revenue, as for Austrian.
+    cashEur: Math.round((j.revenueEur * 0.15) / 1e7) * 1e7,
+    builtYears: {},
+    leased: {},
+    incoming: [],
+    firstIncomingMonths: 3,
+    // Partners: every airline of the same parent company, and today's members of its alliance (partnersAt).
+    group: j.ownerName,
+    extraPartners: [],
+    livery: { tail: 'solid', titles: '' },
+    groupFrom: '2026-01-01',
+    ownGroup: [],
+    alliances: [],
+    hubLounge: { seats: j.lounge, quality: 'premium' },
+    parentRating: { before: j.rating, from: 2026, after: j.rating },
+    hubId: j.hubId,
+    fleetHistory: [],
+    ...(j.loyalty ? { loyalty: { name: j.loyalty, from: 2026 } } : {}),
+  };
+}

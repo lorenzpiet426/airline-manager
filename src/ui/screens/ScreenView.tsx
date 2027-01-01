@@ -6,6 +6,7 @@ import { MoreScreen } from './MoreScreen';
 // Only the start screen is part of the first download; the others follow while you look at it (preloadScreens), so the
 // game starts sooner on a phone (2026-12-29: before, every screen had to be read before anything showed).
 const RouteScreen = screen(() => import('./RouteScreen').then((m) => m.RouteScreen));
+const CareerScreen = screen(() => import('./CareerScreen').then((m) => m.CareerScreen));
 const PassengerScreen = screen(() => import('./PassengerScreen').then((m) => m.PassengerScreen));
 const PlaneScreen = screen(() => import('./PlaneScreen').then((m) => m.PlaneScreen));
 const PlanScreen = screen(() => import('./PlanScreen').then((m) => m.PlanScreen));
@@ -95,6 +96,8 @@ export function ScreenView({ route, isWide }: { route: Route; isWide: boolean })
       return <LoyaltyScreen />;
     case 'shares':
       return <SharesScreen />;
+    case 'career':
+      return <CareerScreen />;
     case 'board':
       return <BoardScreen />;
     case 'investments':

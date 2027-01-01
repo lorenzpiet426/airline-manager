@@ -54,7 +54,8 @@
     "flows": "Passenger flows",
     "marketing": "Marketing",
     "holidays": "Holidays",
-    "passenger": "Passenger"
+    "passenger": "Passenger",
+    "career": "Career"
   },
   "status": {
     "sim": "SIM",
@@ -651,14 +652,18 @@
     "lesseeGivesBack": "{{lessee}} gives {{registration}} back. You keep the deposit ({{amount}}); the aircraft is free by {{date}}.",
     "lesseeCut": "{{lessee}} is in court protection and asks to pay {{percent}} % less rent for {{registration}}.",
     "lesseeStays": "{{lessee}} would like to keep {{registration}} after {{date}}.",
-    "lesseeLeaves": "{{lessee}} gives {{registration}} back when the lease ends on {{date}}."
+    "lesseeLeaves": "{{lessee}} gives {{registration}} back when the lease ends on {{date}}.",
+    "jobCall": "A headhunter called: {{name}} is looking for a new CEO and would like to talk to you.",
+    "jobOffer": "{{name}} wants you as its new CEO. The contract is ready to sign.",
+    "jobNo": "{{name}} has chosen somebody else as CEO.",
+    "jobLapsed": "{{name}} isn’t waiting for you any longer: the post is filled.",
+    "jobLeak": "Your talks with {{name}} got out. Your board isn’t pleased."
   },
   "newGame": {
     "scenarioTitle": "Scenario",
     "scenarioStartupTitle": "Found a startup",
     "scenarioStartupHint": "Your own airline: name, colours, hub and money – today or in any year since 1970.",
     "takeoverTitle": "Take over {{name}}",
-    "takeoverHint": "Become CEO of the real airline – today or in any year since 1970: its aircraft, routes and timetable of that year, with its partners of the time.",
     "takeoverHub": "Hub",
     "takeoverFleet": "Fleet (official register)",
     "takeoverFleetValue_one": "{{count}} aircraft",
@@ -728,9 +733,6 @@
     "takeoverNotesPast": "Austrian in {{year}}: the fleet of that year from Wikipedia (types and years; numbers of aircraft partly modelled), registrations made up in Austrian's real OE-L series (old registers aren't open data), all aircraft owned. Routes are modelled like those of the other airlines of the year, the timetable is planned by the game, the cash is modelled from the size of the fleet. Partners follow history: its subsidiaries Tyrolean (from 1997) and Lauda Air (from 2001) – their aircraft and Vienna routes become yours –, Qualiflyer with Swissair (1998–2000), Star Alliance (from 2000) and the Lufthansa Group (from September 2009). Nothing is planned for you: new aircraft you order yourself.",
     "takeoverNoPartners": "none yet",
     "takeoverFleetPast": "Fleet in {{year}}",
-    "careerIntro": "Your next job starts on {{date}}. You bring your career and your personal wealth.",
-    "careerOffers": "A real airline has offered you the job of CEO.",
-    "careerNoOffers": "No real airline offers you a job yet (3 years as CEO with an average margin of −2 % or better needed): found your own airline.",
     "realismHardcore": "Hardcore",
     "realismHint": {
       "realistic": "Believable data and economics you learn by playing.",
@@ -750,7 +752,15 @@
     "typeStartupHint": "Start from nothing: pick your home airport on the map, then name, colours, money and business model – today or in any year since 1970.",
     "typeTakeover": "Run a real airline",
     "typeGoals": "Goal scenarios",
-    "modeLater": "You can switch between weekly turns and continuous time later in Settings."
+    "modeLater": "You can switch between weekly turns and continuous time later in Settings.",
+    "takeoverOrders": "Orders",
+    "takeoverOrdersValue_one": "{{count}} aircraft (those of the next three years come with the job)",
+    "takeoverOrdersValue_other": "{{count}} aircraft (those of the next three years come with the job)",
+    "takeoverJobHint": "{{hub}} · {{count}} aircraft",
+    "takeoverNotesJob": "Aircraft and orders as of October 2026 (Wikipedia), routes and flights from Wikipedia and Eurostat where measured; the game plans the timetable itself. Build years, which aircraft are leased, the cash and the lounges are modelled. Only routes from the hub are yours.",
+    "careerIntroSame": "You found your new airline on {{date}}, in the same world. You bring your career and your personal wealth.",
+    "typeTakeoverNote": "Austrian in any year since 1970, the others as they are today. In a career you can also be hired by them (Company → Career).",
+    "takeoverFleetNow": "Fleet"
   },
   "hubPick": {
     "ring": {
@@ -1203,7 +1213,9 @@
     "leaseOutNobody": "No airline that could lease it flies this kind of aircraft.",
     "leaseOutListed": "The aircraft is already up for auction.",
     "leaseOutGone": "This offer is no longer there.",
-    "leaseOutInvalid": "That isn’t possible right now."
+    "leaseOutInvalid": "That isn’t possible right now.",
+    "jobUnknown": "This airline isn’t looking for you any more.",
+    "jobNotNow": "There is no contract to sign at this airline."
   },
   "fleet": {
     "title": "Fleet",
@@ -1610,7 +1622,9 @@
       "strained": "strained",
       "danger": "in danger"
     },
-    "fleetGone": "Its aircraft went back to the lessors and banks."
+    "fleetGone": "Its aircraft went back to the lessors and banks.",
+    "formerNote": "Your airline until {{date}}. Somebody else runs it now.",
+    "former": "your former airline"
   },
   "sources": {
     "title": "Data sources",
@@ -3058,7 +3072,8 @@
       "planMet": "Business plan reached",
       "planPartly": "Business plan partly reached",
       "planMissed": "Business plan missed",
-      "planDropped": "Business plan dropped"
+      "planDropped": "Business plan dropped",
+      "jobTalks": "Talks with another airline got out"
     },
     "members": "Supervisory board",
     "seat": {
@@ -3072,17 +3087,16 @@
     "career": "Your career",
     "wealth": "Personal wealth",
     "years": "Years as CEO",
-    "avgMargin": "Average margin",
-    "firstJob": "This is your first job as CEO.",
     "marginShort": "margin {{value}}",
     "reason": {
       "dismissed": "dismissed",
-      "bankrupt": "bankrupt"
+      "bankrupt": "bankrupt",
+      "left": "moved on"
     },
-    "careerNote": "Your wealth is the score of your career. After a dismissal you can found a startup, or real airlines may offer you a job after at least 3 years as CEO with an average margin of −2 % or better.",
     "opsDismissed": "The board has dismissed you. See the Board screen for what happens next.",
     "open": "Open the board",
-    "membersNoteOther": "Six seats for the shareholders, shared by their stakes. They decide about the CEO."
+    "membersNoteOther": "Six seats for the shareholders, shared by their stakes. They decide about the CEO.",
+    "toCareer": "Your career"
   },
   "invest": {
     "title": "Other airlines",
@@ -3343,7 +3357,9 @@
       "lesseeCut_one": "{{lessee}} wants to pay less rent for {{registration}}: answer within {{count}} day.",
       "lesseeCut_other": "{{lessee}} wants to pay less rent for {{registration}}: answer within {{count}} days.",
       "lesseeStays_one": "{{lessee}} would like to keep {{registration}} longer: answer within {{count}} day.",
-      "lesseeStays_other": "{{lessee}} would like to keep {{registration}} longer: answer within {{count}} days."
+      "lesseeStays_other": "{{lessee}} would like to keep {{registration}} longer: answer within {{count}} days.",
+      "jobCall": "{{name}} would like to talk to you about the job of CEO ({{days}} days left to answer).",
+      "jobOffer": "{{name}} wants you as CEO ({{days}} days left to sign)."
     },
     "cash": "Cash",
     "weekResult": "Last week",
@@ -5811,6 +5827,11 @@
           "title": "Business plan",
           "what": "Your goals for the next one to three years, how far you are and what holds you back.",
           "check": "once a month: goals behind plan say what stands in the way."
+        },
+        "career": {
+          "name": "Career",
+          "what": "Your standing, offers from real airlines and your jobs so far.",
+          "when": "When a headhunter calls, or to see what the next step asks for."
         }
       }
     },
@@ -6655,6 +6676,12 @@
         "what": "One invented passenger of a real flight of yours: who it is, why they fly with you, and how they felt at every step.",
         "read": "Read it from top to bottom like the trip itself. The points beside each remark show what lifted or lowered the mood, the number on the right how happy they are so far (60 = as expected).",
         "next": "One passenger is one opinion. What many of them say is on Product → Brand."
+      },
+      "career": {
+        "what": "Your career as CEO: what other airlines think of you, which real airlines could hire you, and the jobs you have had.",
+        "read": "Your standing (0–100) is made of the parts beside it. On the ladder, ✓ means you already have what a step asks for.",
+        "good": "After about four good years with a growing airline the first two steps are usually open.",
+        "next": "When a headhunter calls, go to the interview: it costs nothing unless word gets out. Signing starts a new game in the same world."
       }
     }
   },
@@ -7755,7 +7782,8 @@
       "holidays": "package holidays hotel tour operator beds vacation resort own holiday company",
       "bankCard": "credit card bank deal co-brand points miles american express chase",
       "trainingCentre": "simulator training centre cadets pilot school academy flight school type rating",
-      "leaseOut": "lease out rent out aircraft lessor rental other airlines dry lease"
+      "leaseOut": "lease out rent out aircraft lessor rental other airlines dry lease",
+      "career": "job offers headhunter standing ladder ceo wealth medals swiss klm"
     }
   },
   "report": {
@@ -11365,5 +11393,88 @@
     "more": "Show more",
     "nobody": "Nobody wrote that.",
     "only": "About: {{topic}}"
+  },
+  "ladder": {
+    "bn": "€{{n}}bn",
+    "noJob": "You are looking for a job",
+    "noJobOffers": "These airlines would take you. Or found an airline of your own.",
+    "noJobNone": "No real airline would hire you right now. Found an airline of your own and build your record up again.",
+    "found": "Found your own airline",
+    "talk": {
+      "called": "A headhunter calls: {{name}}",
+      "interview": "Interview at {{name}}",
+      "offer": "{{name}} wants you as CEO"
+    },
+    "text": {
+      "called": "{{name}} in {{hub}} is looking for a new CEO and would like to talk to you. Going to the interview doesn’t commit you to anything; your chance is about {{chance}} %. If word gets out, your own board won’t be pleased. Answer by {{date}}.",
+      "interview": "You have met the supervisory board of {{name}}. They decide on {{date}}.",
+      "offer": "The supervisory board of {{name}} has chosen you. The contract is ready to sign until {{date}}.",
+      "noJob": "{{name}} in {{hub}} needs a new CEO and would take you."
+    },
+    "interview": "Go to the interview",
+    "notInterested": "Not interested",
+    "take": "Take the job",
+    "decline": "Turn it down",
+    "sign": "Start at {{name}}",
+    "starting": "Preparing your new office …",
+    "sure": "You start tomorrow. {{old}} flies on without you, as a rival with its routes and aircraft; your shares are sold and the money stays yours. The world goes on as it is now. Today’s game stays in your saves, so you can go back.",
+    "sureReal": "You start tomorrow. {{old}} gets a new CEO and flies on without you; your shares are sold and the money stays yours. The world goes on as it is now. Today’s game stays in your saves, so you can go back.",
+    "sureNoJob": "You start tomorrow. The world goes on as it is now. Your old game stays in your saves.",
+    "standing": "Your standing",
+    "standingNote": "What supervisory boards at other airlines think of you. It grows with years in charge, good results, a bigger airline and a board that trusts you.",
+    "part": {
+      "years": "Years as CEO",
+      "margin": "Profit",
+      "size": "Size of your airline",
+      "board": "Your board’s confidence",
+      "awards": "Industry awards",
+      "dismissed": "Dismissals"
+    },
+    "recentMargin": "Average margin, last 5 years",
+    "biggest": "Biggest airline you led",
+    "looking": "Headhunters may call me",
+    "quiet": "In the sandbox and in goal scenarios nobody calls.",
+    "title": "The ladder",
+    "note": "Real airlines you could run one day. Each step asks for more. Now and then a post falls vacant; if you are good enough, a headhunter calls.",
+    "rung": {
+      "1": "Smaller airlines",
+      "2": "National airlines",
+      "3": "Big networks",
+      "4": "The biggest"
+    },
+    "need": {
+      "standing_one": "standing of {{count}}",
+      "standing_other": "standing of {{count}}",
+      "years_one": "{{count}} year as CEO",
+      "years_other": "{{count}} years as CEO",
+      "aircraft_one": "have led {{count}} aircraft",
+      "aircraft_other": "have led {{count}} aircraft"
+    },
+    "chip": {
+      "you": "You",
+      "called": "Called you",
+      "interview": "Interview",
+      "offer": "Wants you",
+      "vacant": "Looking for a CEO",
+      "former": "You worked here"
+    },
+    "vacantMissing": "The post is vacant, but they want somebody with a better record.",
+    "vacantSoon": "The post is vacant. A headhunter may call at the start of next month.",
+    "vacantQuiet": "The post is vacant, but you asked headhunters not to call.",
+    "more": "More about this airline",
+    "vacancies": "An airline’s CEO changes about every five years. After an interview the board takes about {{weeks}} weeks to decide. In games in the past only Austrian hires.",
+    "size": "Size",
+    "figures": "In reality, {{year}}",
+    "figuresValue": "{{revenue}} revenue, {{margin}} operating margin",
+    "ownerStake": "{{name}} ({{share}} %), the rest on the stock exchange",
+    "pay": "Your pay",
+    "payValue": "about {{pay}} a year",
+    "earlierYears": "Years in earlier jobs",
+    "since": "since {{date}}",
+    "careerNote": "Your wealth and your record go with you from job to job.",
+    "col": {
+      "airline": "Airline",
+      "revenue": "Revenue"
+    }
   }
 }

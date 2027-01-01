@@ -5911,3 +5911,60 @@ details[open] > :not(summary) {
     grid-template-columns: 48px 1fr auto;
   }
 }
+
+/* ---------- Career ladder (2027-01-01) ---------- */
+.ladder__rung + .ladder__rung {
+  margin-top: 20px;
+}
+
+.ladder__rung h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.ladder__needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.ladder__name,
+.newgame__airline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+}
+
+.ladder__talk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ladder__talk p {
+  margin-top: 0;
+}
+
+.ladder__talk .toolbar-row {
+  margin-top: 12px;
+}
+
+.ladder__talk .facts {
+  margin-top: 8px;
+}
+
+.ladder__sure {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 767px) {
+  .ladder__talk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

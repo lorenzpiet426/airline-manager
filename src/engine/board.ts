@@ -4,6 +4,7 @@
 // cash below zero cost confidence between reviews. Below 40 the board gives a formal warning; still below 20 at a later
 // review it dismisses the CEO, unless the player holds the majority of the shares. Bankruptcy ends the job too. The
 // player keeps their wealth and can start a new job (a startup, or a real airline that offers one): their career.
+import { jobsDailyStep, jobToday } from './jobs';
 import { goalOnDismissal } from './scenarios';
 import { groupMonths } from './group';
 import {
@@ -21,8 +22,6 @@ import {
   INJECTION_POINTS,
   JOBS_GOAL,
   MARGIN_RULE,
-  OFFER_MIN_MARGIN,
-  OFFER_MIN_YEARS,
   ON_TIME_GOAL,
   OWNER_TARGETS,
   REVIEW_POINTS,
@@ -264,10 +263,9 @@ export function dismiss(state: GameState, airline: Airline, reason: CareerJob['r
   const board = airline.board!;
   board.dismissedAt = state.time;
   state.dismissed = state.time;
-  const months = groupMonths(state, airline).filter((m) => m.start >= startOfMonth(board.since));
-  const k = months.length ? periodKpis(sumPeriods(months[0]!.start, months), state.routes, 30, 1) : null;
   const career = (state.career ??= { jobs: [], wealthEur: 0 });
-  career.jobs.push({ airline: airline.name, ...(airline.realId ? { realId: airline.realId } : {}), from: board.since, to: state.time, reason, margin: k?.margin ?? null });
+  career.jobs.push(jobToday(state, airline, reason));
+  delete career.offers;
   career.wealthEur = Math.round(playerWealth(airline.equity) / eurToBook(state, airline.currency));
   postMessage(state, { airlineId: airline.id, kind: 'ceoDismissed', level: 'warning', params: { reason } });
   goalOnDismissal(state);
@@ -316,6 +314,7 @@ export function boardDailyStep(state: GameState, world: EngineWorld): void {
       postMessage(state, { airlineId: airline.id, kind: 'boardTargets', level: 'info', params: { year: board.year } });
     }
   }
+  jobsDailyStep(state, world);
 }
 
 // ─── The board's members and the career ─────────────────────────────────────────
@@ -363,12 +362,4 @@ export function careerRecord(career: { jobs: CareerJob[] } | undefined): { years
     }
   }
   return { years, margin: counted > 0 ? weighted / counted : null };
-}
-
-/** Real airlines offering the dismissed player a job (only those that can be taken over; not the one that fired them). */
-export function jobOffers(state: GameState): string[] {
-  const record = careerRecord(state.career);
-  const last = state.career?.jobs.at(-1);
-  if (record.years < OFFER_MIN_YEARS || (record.margin ?? -1) < OFFER_MIN_MARGIN) return [];
-  return ['AUA'].filter((id) => last?.realId !== id);
 }

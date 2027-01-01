@@ -68,7 +68,3 @@ export const INJECTION_POINTS = -8;
 
 /** Supervisory board: seats elected by the shareholders. */
 export const SHAREHOLDER_SEATS = 6;
-
-/** Job offers from real airlines after a dismissal: years as CEO and average margin needed. */
-export const OFFER_MIN_YEARS = 3;
-export const OFFER_MIN_MARGIN = -0.02;

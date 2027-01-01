@@ -339,6 +339,15 @@ export async function startNewGame(options: NewGameOptions, founding: FoundAirli
   return outcome.result;
 }
 
+/** The player's next job in the same world (2027-01-01); the game that was open stays as its save. */
+export async function startNextJob(to: { realId: string } | { founding: FoundAirline; options: Pick<NewGameOptions, 'timeMode' | 'scheduling'> }): Promise<CommandResult> {
+  await autosave(true);
+  const outcome = await getEngine().nextJob(to);
+  accept(outcome.snapshot);
+  if (outcome.result.ok) await adopt(newSlotId('game'));
+  return outcome.result;
+}
+
 /** The founders' first look at a hub with one business model (new-game screen); the open game isn't touched. */
 export async function founderOutlook(options: NewGameOptions, hubId: string, model: ModelId, capitalEur: number): Promise<FounderOutlook> {
   return getEngine().founderOutlook(options, hubId, model, capitalEur);

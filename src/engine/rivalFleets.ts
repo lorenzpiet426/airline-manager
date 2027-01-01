@@ -214,6 +214,9 @@ function start(airline: RealAirline, quarter: number): RivalFleet {
   };
 }
 
+/** The fleet and order book of October 2026 (for an airline the player takes over before its first review). */
+export const firstRecord = (airline: RealAirline): RivalFleet => start(airline, 0);
+
 /** May an airline of this country order the type now? */
 function mayOrder(at: { seed: number; time: SimTime }, type: AircraftType, country: string | null): boolean {
   const block = orderBlockIn(at, type);

@@ -4062,3 +4062,48 @@ Check: the mean rating of 300 made-up passengers against the rating the game's r
 | Seoul, low-cost | 60.6 | 63.4 |
 
 They come out up to three points lower, which is less than a middle seat.
+
+## Career ladder (2027-01-01)
+
+Facts entered by hand, one number per airline and year, in euro at the year's average rate (`src/data/jobs.ts`):
+
+| Airline | Revenue | Operating margin | Source |
+|---|---|---|---|
+| SWISS (with Edelweiss) | € 6,472 m | 12.4 % | Lufthansa Group annual report 2024 |
+| Brussels Airlines | € 1,544 m | 3.8 % | Lufthansa Group annual report 2024 |
+| Iberia | ≈ € 7.55 bn | 13.6 % | IAG results 2024 (28 Feb 2025) |
+| Aer Lingus | ≈ € 2.38 bn | 8.6 % | IAG results 2024 |
+| KLM | € 12.7 bn | 3.3 % | KLM annual report 2024 |
+| TAP | € 4.24 bn | 9.0 % (recurring) | TAP press release, results 2024 |
+| Virgin Atlantic | £ 3.3 bn | ≈ 7 % | Virgin Atlantic results 2024 |
+| Aegean | € 1,777 m | ≈ 12.8 % | Aegean results 2024 |
+| LOT | PLN 9.926 bn | 8.1 % | LOT press office, results 2024 |
+| Air Europa | > € 2.9 bn | ≈ 4 % (€ 116 m before tax) | press reports 2025 |
+| El Al | US$ 3.43 bn | 22.5 % (an exceptional year) | FlightGlobal, results 2024 |
+| SAS | SEK 49.1 bn (2024/25) | not confirmed, shown as – | SAS year-end report |
+| Icelandair | US$ 1.57 bn | −1 % | Icelandair results 2024 |
+| China Airlines | NT$ 203.9 bn | 9 % | company results 2024 |
+| Finnair | € 3.07 bn | 5 % | Finnair annual report 2024 |
+
+Owners as of late 2026, rounded (SAS: Air France-KLM taking a majority). How long CEOs stay: 6.7 years on average, median 3
+(FlightGlobal survey of the 100 biggest airlines, 2021). Modelled: what a board asks for, chances, credit ratings, lounges,
+cash (15 % of a year's revenue), which aircraft are leased (the younger 45 %), the CEO's pay (Austrian's × revenue^0.35).
+
+**Choosing the airlines:** 37 were run for six weeks from November 2026 and six from June 2027. Kept were those whose
+revenue and margins come near their reports and whose aircraft nearly all have work. Left out for losses far beyond reality:
+Luxair, Croatia, Air Serbia, Fiji, Mauritius, Royal Jordanian, airBaltic, Kenya, MEA, Copa, Thai, Gulf Air, Oman Air, Royal
+Air Maroc, Vietnam Airlines, EVA, Air Transat, Azul (109 aircraft without work); Air New Zealand and ITA because 30–57 aircraft stood idle.
+EgyptAir lost 19 % in winter; Aeroméxico would fit but its figures weren't checked yet.
+
+**First year as CEO** from November 2026 in one world with dear fuel (US$ 3.4–5.2 a gallon), every proposal approved:
+
+| Airline | Margin in the game | In reality 2024 | Revenue a year | Load factor, last quarter |
+|---|---|---|---|---|
+| Icelandair | −2.1 % | −1 % | € 1.16 bn | 67 % |
+| Brussels Airlines | −2.9 % | 3.8 % | € 1.92 bn | 76 % |
+| Aer Lingus | 12.2 % | 8.6 % | € 2.92 bn | 73 % |
+| SWISS | 10.2 % | 12.4 % | € 3.99 bn | 82 % |
+| KLM | 5.9 % | 3.3 % | € 10.86 bn | 81 % |
+
+SWISS's revenue is lower because only routes from Zurich are flown (no Geneva, Edelweiss or freight of the group). The worlds differ
+from airline to airline after the first weeks, so a few points say little.

@@ -16,7 +16,7 @@ export const DEFAULT_PLAY_WEEKS = 13;
 /** Message kinds (besides every warning) that belong to each stop. */
 const KINDS: Partial<Record<StopKind, string[]>> = {
   proposal: ['allianceInvited', 'headAsks'],
-  board: ['boardReview', 'boardWarning', 'boardTargets'],
+  board: ['boardReview', 'boardWarning', 'boardTargets', 'jobCall', 'jobOffer'],
   union: ['talksOpened', 'mediationProposal', 'unionAnswer'],
   fleet: ['delivered', 'deliveryHeld', 'replacementFailed', 'planRoutesFailed', 'planPartMissing', 'noProfitableRoute', 'acmiGrounded', 'ordersDelayed', 'ordersCancelledByMaker', 'dealOffers', 'dealAnswers', 'dealFinal', 'auctionToday', 'auctionWon', 'auctionDefault', 'inspectionReady', 'auctionUnsold', 'growthOffer', 'growthFinal', 'growthMissed', 'growthDropped'],
   meeting: ['managementMeeting'],

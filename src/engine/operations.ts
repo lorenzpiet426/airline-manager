@@ -51,6 +51,7 @@ import { investmentsDailyStep } from './investments';
 import { alliancesDailyStep } from './alliances';
 import { plannedTimetablesDailyStep } from './networkPlanning';
 import { boardDailyStep } from './board';
+import { legacyPerDayEur } from '../data/jobs';
 import { budgetDailyStep } from './budget';
 import { businessPlanDailyStep } from './businessPlan';
 import { dealsDailyStep } from './deals';
@@ -375,7 +376,7 @@ function bookDay(state: GameState, world: EngineWorld): void {
     // Running the bases (Phase 7.4) is part of the overheads.
     // A lean or minimal head office (business model, Phase 11.2) costs less.
     // Each aircraft family beyond the main one (spares, engineering, training; 2026-12-13).
-    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs * overheadFactor(airline) * crisisOverhead(airline) + baseRunPerDayUsd(airline, state.time - 1) + fleetComplexityPerDayUsd(state, airline)) * usdTo(state.fx, airline.currency);
+    const overhead = (overheadPerDayUsd(world, hub.country, active) * levels.costs * overheadFactor(airline) * crisisOverhead(airline) + legacyPerDayEur(airline.realId) * levels.costs * ((state.fx.USD ?? 1) / (state.fx.EUR ?? 1)) + baseRunPerDayUsd(airline, state.time - 1) + fleetComplexityPerDayUsd(state, airline)) * usdTo(state.fx, airline.currency);
     dayOf(airline.id).lines.overhead += overhead;
     // Pilots and cabin crew employed (Phase 8.1), incl. those still in training.
     if (airline.crew) {

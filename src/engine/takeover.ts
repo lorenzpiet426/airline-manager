@@ -5,6 +5,10 @@
 // partners of the time (its group, subsidiaries, alliance) leave its routes alone and feed it passengers.
 import { goalScenario } from '../data/scenarios';
 import { getAircraftType, isFreighter, TURNAROUND_MIN, type AircraftType } from '../data/aircraft';
+import { JOB_ORDERS_YEARS, LEASED_SHARE } from '../data/jobs';
+import { unit } from './hash';
+import { typeInService } from './programmes';
+import { firstRecord } from './rivalFleets';
 import { TAKEOVERS, type FleetEra, type TakeoverScenario } from '../data/takeovers';
 import { membersOn } from '../data/alliances';
 import { priceLevelAt, REAL_AIRLINES_FROM } from './era';
@@ -18,7 +22,7 @@ import { checkRoute, competitorsOn, market, MODEL_FARE, roundTripHours, seasonCa
 import { aircraftMarketValueUsd, newOwnership } from './fleet';
 import { defaultLivery } from './livery';
 import { ensureMaint } from './maintenance';
-import { typicalRentUsd } from './market';
+import { LESSORS_TODAY, typicalRentUsd } from './market';
 import { convert, money } from './money';
 import type { RealAirline } from './realAirlines';
 import { newReputation } from './reputation';
@@ -41,7 +45,7 @@ import { addMonths, MINUTES_PER_DAY, MINUTES_PER_WEEK, simTime, startOfDay, toDa
 import { LONG_FLIGHT_MIN, PLANNED_BUFFER_MIN } from '../data/flightTimes';
 import { businessMisfit, goodGround, tripMisfit } from './flightTimes';
 import { dayBit, DAYS_ALL, hasDay, spreadDays, weekdayFactor } from './timetable';
-import { bookCurrencyAt, startingCapital } from './commands';
+import { bookCurrencyAt, newRegistration, startingCapital } from './commands';
 import { distanceKm } from './geo';
 import { newFinance } from './operations';
 import type { EngineWorld } from './world';
@@ -55,7 +59,8 @@ export function groupPartners(world: EngineWorld, scenario: TakeoverScenario): s
   const real = world.realAirlines;
   if (!real) return [];
   const members = new Set<string>();
-  for (const a of real.byId.values()) if (a.parent === scenario.group) members.add(a.id);
+  const parent = scenario.job ? real.byId.get(scenario.realId)?.parent : scenario.group;
+  for (const a of real.byId.values()) if (parent && a.parent === parent) members.add(a.id);
   // Subsidiaries of members (Edelweiss belongs to SWISS).
   const names = new Set([...members].map((id) => real.byId.get(id)!.name));
   for (const a of real.byId.values()) if (a.parent && names.has(a.parent)) members.add(a.id);
@@ -75,6 +80,8 @@ export function partnersAt(world: EngineWorld, scenario: TakeoverScenario, date:
   const ids = new Set<string>(day >= scenario.groupFrom ? groupPartners(world, scenario) : []);
   for (const id of membersOn(scenario.ownGroup, day)) ids.add(id);
   for (const alliance of scenario.alliances) if (membersOn(alliance, day).includes(scenario.realId)) for (const id of membersOn(alliance, day)) ids.add(id);
+  const mates = scenario.job && real.byId.get(scenario.realId)?.alliance;
+  if (mates) for (const a of real.byId.values()) if (a.alliance === mates) ids.add(a.id);
   ids.delete(scenario.realId);
   return [...ids].filter((id) => real.byId.has(id)).sort();
 }
@@ -152,7 +159,7 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
     partners: partnersAt(world, scenario, toDate(state.time)),
   };
   const airline = state.airlines[id]!;
-  airline.liveries = [{ ...defaultLivery(airline.colors, scenario.livery.titles, airline.iata), tail: scenario.livery.tail, logo: { kind: 'none' } }];
+  airline.liveries = [{ ...defaultLivery(airline.colors, scenario.livery.titles || shortName(real.name), airline.iata), tail: scenario.livery.tail, logo: { kind: 'none' } }];
   state.finance[id] = newFinance(state.time);
   // A well-known brand: everybody knows it, with a network airline's usual standing.
   state.reputation[id] = { ...newReputation(1), score: MODEL_REPUTATION[real.model] };
@@ -163,7 +170,8 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   if (past) book(state, id, 'capital', startingCapital(state.fx, crisisCash ?? takeoverCashEur(scenario, yearOf(state.time)), currency, priceLevelAt(state.time)));
   else book(state, id, 'capital', convert(money(scenario.cashEur, 'EUR'), currency, state.fx));
 
-  if (past) addFleetOfYear(state, airline.id, real, scenario, hub);
+  if (scenario.job) addJobFleet(state, airline.id, real, hub);
+  else if (past) addFleetOfYear(state, airline.id, real, scenario, hub);
   else addFleet(state, airline.id, real, scenario, hub);
   const result = addNetwork(state, world, airline.id, real, hub, undefined, scenario.destinations);
   postMessage(state, { airlineId: id, kind: 'takenOver', level: 'info', params: { name: real.name, aircraft: Object.values(state.aircraft).filter((a) => a.airlineId === id && a.status === 'active').length, routes: result.routes } });
@@ -189,7 +197,7 @@ export function takeOver(state: GameState, world: EngineWorld, realId: string): 
   startHedging(state, world, id, GROUP_POLICY);
   if (scenario.parentRating) airline.parentRating = yearOf(state.time) >= scenario.parentRating.from ? scenario.parentRating.after : scenario.parentRating.before;
   // Its own lounges at the hub (today's size, smaller with a smaller fleet in past years; already open).
-  const scale = past ? Math.min(1, takeoverCashEur(scenario, yearOf(state.time)) / scenario.cashEur) : 1;
+  const scale = past && !scenario.job ? Math.min(1, takeoverCashEur(scenario, yearOf(state.time)) / scenario.cashEur) : 1;
   const seats = Math.max(LOUNGE_SEATS[0], Math.min(LOUNGE_SEATS[1], Math.round((scenario.hubLounge.seats * scale) / 10) * 10));
   const cook = scenario.caterer;
   const cookYear = yearOf(state.time);
@@ -399,6 +407,79 @@ function addFleetOfYear(state: GameState, airlineId: string, real: RealAirline, 
       state.aircraft[aircraftId] = a;
       ensureMaint(state, a);
     }
+  }
+}
+
+/** "SWISS", "Finnair", "Air New Zealand": the name as painted on the aircraft. */
+const shortName = (name: string) => name.replace(/ (Air ?lines|Airways|International Air ?Lines)$/i, '').slice(0, 20);
+
+/**
+ * The fleet of an airline that hired the player (2027-01-01): the aircraft it has in this game on that day, with its
+ * order book (rivalFleets.ts), else the fleet tables of October 2026. The older ones are its own, the younger ones
+ * leased, as at most airlines (LEASED_SHARE; modelled). Orders due within three years are leased on delivery
+ * and take the place of the oldest aircraft of their kind.
+ */
+function addJobFleet(state: GameState, airlineId: string, real: RealAirline, hub: Airport): void {
+  const airline = state.airlines[airlineId]!;
+  const year = yearOf(state.time);
+  const record = state.ai.fleets?.[real.id] ?? firstRecord(real);
+  const seatsOf = (typeId: string) => real.fleet.find((f) => f.type === typeId)?.seats ?? null;
+  const cohorts = record.fleet.filter(([typeId]) => !isFreighter(getAircraftType(typeId))).sort((x, y) => x[1] - y[1] || (x[0] < y[0] ? -1 : 1));
+  const total = cohorts.reduce((n, c) => n + c[2], 0);
+  const owned = Math.round(total * (1 - LEASED_SHARE));
+  const known = new Map<string, string[]>();
+  for (const [reg, typeId] of real.registered) known.set(typeId, [...(known.get(typeId) ?? []), reg]);
+  const register = () => newRegistration(state, hub.country);
+  let i = 0;
+  const add = (typeId: string, builtYear: number, at: SimTime, lease: boolean): Aircraft => {
+    const type = getAircraftType(typeId);
+    const longHaul = type.category === 'widebody';
+    const cabin = airlineCabin(type, real.model, longHaul ? 8000 : 1000, seatsOf(typeId) ?? type.seats.typical);
+    const coming = at > state.time;
+    const a: Aircraft = {
+      id: nextId(state, 'AC'), typeId, airlineId, registration: (coming ? undefined : known.get(typeId)?.shift()) ?? register(), builtYear,
+      seats: totalSeats(cabin), cabin, status: coming ? 'delivering' : 'active',
+      deliveryAt: coming ? at : state.time - ESTABLISHED_DAYS * MINUTES_PER_DAY, locationId: hub.id, ...(coming ? {} : { paint: 0 }),
+    };
+    if (lease) {
+      const rent = typicalRentUsd(type, Math.max(0, yearOf(at) - builtYear), yearOf(at));
+      const from = coming ? at : state.time;
+      // Leases of twelve years from new; older aircraft were extended. Spread over the year, never in the first months.
+      const left = coming ? 12 : Math.max(0.6 + unit(`${state.seed}|${a.id}|lease`) * 3, builtYear + 12 - year + unit(`${state.seed}|${a.id}|l2`));
+      a.lease = {
+        lessor: LESSORS_TODAY[Math.floor(unit(`${state.seed}|${a.id}|lessor`) * LESSORS_TODAY.length)]!,
+        monthlyRent: money(Math.round(rent), 'USD'), deposit: money(Math.round(rent * (longHaul ? 3 : 2)), 'USD'),
+        startAt: from, endAt: startOfDay(from) + Math.round(left * 365.25) * MINUTES_PER_DAY,
+      };
+    } else a.owned = newOwnership(state, a, convert(money(aircraftMarketValueUsd(a, state.time), 'USD'), airline.currency, state.fx).amount, airline.currency);
+    state.aircraft[a.id] = a;
+    return a;
+  };
+  for (const [typeId, built, n] of cohorts) for (let k = 0; k < n; k++) ensureMaint(state, add(typeId, Math.min(year, built), state.time, i++ >= owned));
+  // Deliveries of the next three years, spread over the time the maker needs.
+  const gone = new Set<string>();
+  const due: { typeId: string; at: SimTime }[] = [];
+  for (const o of record.book) {
+    const type = getAircraftType(o.type);
+    if (isFreighter(type) || !typeInService(state.seed, type, state.time)) continue;
+    const gap = (o.years * 365.25 * MINUTES_PER_DAY) / o.count;
+    for (let k = o.done; k < o.count; k++) {
+      const at = Math.max(state.time + 90 * MINUTES_PER_DAY, o.from) + Math.round((k - o.done + 1) * gap);
+      if (at < state.time + JOB_ORDERS_YEARS * 365 * MINUTES_PER_DAY) due.push({ typeId: o.type, at: startOfDay(at) + 9 * 60 });
+    }
+  }
+  due.sort((x, y) => x.at - y.at);
+  for (const d of due) {
+    const a = add(d.typeId, yearOf(d.at), d.at, true);
+    const type = getAircraftType(d.typeId);
+    const old = Object.values(state.aircraft)
+      .filter((x) => x.airlineId === airlineId && x.status === 'active' && !gone.has(x.id) && (getAircraftType(x.typeId).category === 'widebody') === (type.category === 'widebody') && year - x.builtYear >= 10)
+      .sort((p, q) => p.builtYear - q.builtYear)[0];
+    if (old) {
+      gone.add(old.id);
+      a.plan = { reason: 'renewal', station: hub.id, replaces: old.id };
+    }
+    schedule(state, { at: d.at, kind: 'delivery', aircraftId: a.id });
   }
 }
 

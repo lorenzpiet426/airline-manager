@@ -89,6 +89,7 @@ import { getAircraftType, isFreighter } from '../data/aircraft';
 import { ECB_RATES } from '../data/currencies';
 import { regulatedRange } from '../data/eras';
 import { currencyAt } from '../data/fxHistory';
+import { answerJob, setLooking } from './jobs';
 import { priceLevelAt } from './era';
 import { registrationPattern } from '../data/registrations';
 import { book, nextId, postMessage, schedule } from './core';
@@ -230,6 +231,17 @@ export interface RefitCabin {
  * time, the engine never reads the clock itself). A game behind today catches up to now; a game ahead of today keeps
  * its date and runs on at real speed.
  */
+export interface AnswerJob {
+  type: 'AnswerJob';
+  airlineId: string;
+  /** A headhunter's call: go to the interview, or end the talks (2027-01-01). */
+  payload: { realId: string; yes: boolean };
+}
+export interface SetLooking {
+  type: 'SetLooking';
+  airlineId: string;
+  payload: { looking: boolean };
+}
 export interface SetTimeMode {
   type: 'SetTimeMode';
   airlineId: string;
@@ -1038,6 +1050,8 @@ export type LeaseOutCommand = { airlineId: string } & (
 );
 export type Command = LeaseOutCommand | TrainingCommand | AirportStance | BuildFacility | CloseFacility | ServeOthers | SignGateDeal | EndGateDeal | BuildPier | GivePierUp | RebuildLounge | SetCrewTraining | OrderUniform | SignCaterer | SetCabinLook | StartCabinProgramme | ChangeCabinProgramme | SetProductPart | CreateProduct | RenameProduct | RemoveProduct | AssignProduct | StartCrisis | EndCrisis | PublishOutlook | ChangeOutlook | SharePost | StartSafetyMeasure | CloseFindings | StartEfficientFlying | CallMeeting | DropPlannedRoute | SetTeam | AnswerHead | CareerMove | MoveHead | GiveDirection | SettleObjection | SetAmbition | ApproveBudget | WarnManager | PlanSeason | PublishSeason | SetDates | SetOnboard | FitUpgrade | SetService | SetRouteService | SetGround | SetExtra | AskIncentive | AskManagers | WinterAircraft | SetSeasonalCrew | SetRealism | FitHushkit | ClimateCommand | ApplyDesignation | ConvertAircraft | SetCargoRate | ApplyPlan | LayoutCommand | OccCommand | CharterCommand | FoundSubsidiary | TransferCapital | TransferAircraft | StartupPlan | AcquireAircraft | OrderFleet | ExerciseOption | SetLever | SwitchModel | UpdateTimetable | AllianceCommand | TradeStake | OfferTakeover | MergeAirline | AnswerBid | GoPublic | IssueShares | PayDividend | BuyBack | TradeOwnShares | SetHedgePolicy | HedgeDeal | TakeLoan | RepayLoan | SaleLeaseback | StartLoyalty | SetLoyalty | LeaveLoyalty | SetFareBuckets | SetBucketLimits | SetOverbooking | HireManager | Headhunt | FireManager | SetDelegation | ApproveProposal | DeclineProposal | SetFares | RunCrewPlan | OfferWage | AcceptDemand | CallMediation | AnswerProposal | HireCrew | TrainCrew | ReleaseCrew | SetCrewPay | SetCrewAuto | SetStandby | OpenBase | CloseBase | StationAircraft | RentGates | BuildLounge | CloseLounge | BuySlots | RequestSlots | TakeOverAirline | SetLivery | Repaint | MoveCheck | BuildHangar | OrderAircraft | CancelOrder | BuyAircraft | SellAircraft | ReturnLease | ExtendLease | SetTimeMode | FoundAirline | LeaseAircraft | OpenRoute | UpdateRoute | CloseRoute | SetScheduling | RefitCabin
   | SetPlan
+  | AnswerJob
+  | SetLooking
   | DropPlan
   | WatchLot
   | InspectLot
@@ -1095,6 +1109,8 @@ export type CommandError =
   | 'seasonClash'
   | DateError
   | 'dismissed'
+  | 'jobUnknown'
+  | 'jobNotNow'
   | 'airportUnknown'
   | 'alreadyAsked'
   | 'notYetAvailable'
@@ -2346,6 +2362,13 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       return returnLeased(state, world, command.airlineId, command.payload.aircraftId, true);
     case 'ExtendLease':
       return extendLease(state, command.airlineId, command.payload.aircraftId, command.payload.years);
+    case 'AnswerJob': {
+      const error = answerJob(state, command.payload.realId, command.payload.yes);
+      return error ? fail(error) : { ok: true };
+    }
+    case 'SetLooking':
+      setLooking(state, command.payload.looking);
+      return { ok: true };
     case 'SetTimeMode':
       if (state.options.timeMode === 'realclock') return fail('alreadyRealClock');
       if (!state.airlines[command.airlineId]) return fail('airlineUnknown');

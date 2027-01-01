@@ -26,6 +26,8 @@ import type { Part } from '../engine/products';
 import type { ModelId } from '../data/businessModels';
 import { ensureEquity } from '../engine/shares';
 import { ensureBoard } from '../engine/board';
+import { jobOffers } from '../engine/jobs';
+import { nextJobProblem, nextWorld } from '../engine/nextJob';
 import * as Comlink from 'comlink';
 import type { Airport, Country } from '../data/types';
 import { advance, type WorldProvider } from '../engine/advance';
@@ -217,6 +219,26 @@ const api = {
     const world = await loadWorld();
     const next = createGame(options, world({ options: { startYear: options.startYear }, time: options.startTime ?? simTime(options.startYear, 1, 1) } as GameState));
     const result = applyCommand(next, world(next), founding);
+    if (result.ok) state = next;
+    return { result, snapshot: setSpeed(0) };
+  },
+
+  /**
+   * The player's next job (2027-01-01): the same world the next morning, at a real airline that hired them or with an
+   * airline they found. The old game stays as its save.
+   */
+  async nextJob(to: { realId: string } | { founding: Extract<Command, { type: 'FoundAirline' }>; options: Pick<NewGameOptions, 'timeMode' | 'scheduling'> }): Promise<Outcome> {
+    const world = await loadWorld();
+    if (!state) return { result: { ok: false, error: 'airlineUnknown' }, snapshot: snap() };
+    const prev = state;
+    if ('realId' in to) {
+      const error = nextJobProblem(prev, world(prev), to.realId, prev.dismissed ? jobOffers(prev, world(prev)) : []);
+      if (error) return { result: { ok: false, error }, snapshot: snap() };
+    }
+    const next = nextWorld(prev, world(prev));
+    if ('realId' in to) next.options.scheduling = 'detailed';
+    else Object.assign(next.options, to.options);
+    const result = applyCommand(next, world(next), 'realId' in to ? { type: 'TakeOverAirline', payload: { realId: to.realId } } : to.founding);
     if (result.ok) state = next;
     return { result, snapshot: setSpeed(0) };
   },
