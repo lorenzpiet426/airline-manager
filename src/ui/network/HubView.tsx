@@ -22,7 +22,12 @@ import { AirportPlans } from '../airport/AirportPlans';
 import { Services } from '../airport/Services';
 import { GateContract, OwnPier } from '../airport/Gates';
 import { pierForecast } from '../../engine/gates';
-import { terminalPlan } from '../airport/plan';
+import { terminalPlan, type PlanInput } from '../airport/plan';
+import { realPlan, terminalFor } from '../airport/realPlan';
+import { RealMap } from '../airport/RealMap';
+import { useLayout } from '../airport/useLayout';
+import { membershipOf, realAllianceOf } from '../../engine/alliances';
+import { distanceKm } from '../../engine/geo';
 import { samePick, TerminalMap, type Picked, type Standing, type Visitor } from '../airport/TerminalMap';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
@@ -39,6 +44,8 @@ const hhmm = (minute: number) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 const H = 84;
+/** Real layout or simple plan: kept while the app is open. */
+let drawing: 'real' | 'simple' = 'real';
 
 /** One of your airports (2026-12-29): the terminal from above with your aircraft, over the day; gates to rent or give back. */
 export function HubView({ game, world, airline, airportId }: { game: GameState; world: EngineWorld; airline: Airline; airportId: string }) {
@@ -72,7 +79,37 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const costs = gateCostUsdYear(airline, airportId, game.time);
   const own = Object.values(game.hangars).filter((h) => h.airlineId === airline.id && h.airportId === airportId);
   const lounge = airline.lounges?.find((l) => l.airportId === airportId);
-  const plan = terminalPlan({
+  const layout = useLayout(airportId, game.time);
+  const [look, setLook] = useState(drawing);
+  // The airlines that really fly here, at their own gates: who stands where and when is made up from their flights a week.
+  const residents = useMemo(() => {
+    const weekly = new Map<string, { all: number; far: number }>();
+    for (const r of world.realAirlines?.routesAt(airportId) ?? []) {
+      if (r.airline === airline.realId) continue;
+      const w = weekly.get(r.airline) ?? { all: 0, far: 0 };
+      const n = ((r.weeklyAB ?? 5) + (r.weeklyBA ?? 5)) / 2;
+      const [a, b] = [world.airportById.get(r.a), world.airportById.get(r.b)];
+      w.all += n;
+      if (a && b && distanceKm(a, b) > 4500) w.far += n;
+      weekly.set(r.airline, w);
+    }
+    return [...weekly]
+      .filter(([id]) => game.ai.airlines[id]?.status !== 'player' && game.ai.airlines[id]?.status !== 'bankrupt')
+      .sort((a, b) => b[1].all - a[1].all)
+      .slice(0, 40)
+      .map(([id, w]) => ({ id, ...w, terminal: layout ? terminalFor(airportId, { realId: id, alliance: realAllianceOf(game, world, id), model: world.realAirlines?.byId.get(id)?.model }) : 0 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world, airportId, airline.realId, game.ai, layout]);
+  const flightsHere = residents.reduce((n, r) => n + r.all, 0);
+  // Long flights stand about twice as long and need the big gates.
+  const longHaul = (terminal: number) => {
+    const here = residents.filter((r) => r.terminal === terminal);
+    const from = here.length ? here : residents;
+    const all = from.reduce((n, r) => n + r.all, 0);
+    return all ? Math.round(Math.min(0.9, (2 * from.reduce((n, r) => n + r.far, 0)) / all) * 20) / 20 : 0;
+  };
+  const longKey = layout ? [0, 1, 2, 3, 4, 5].map(longHaul).join() : '';
+  const input: PlanInput = {
     width: wideScreen ? 900 : 400,
     contact: { mine: gates.contact, wide: apron.contact.wide, free: free.contact, other: Math.max(0, total.contact - gates.contact - free.contact) },
     own: apron.piers,
@@ -82,7 +119,15 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     hangars: own.map((h) => ({ size: h.size, bays: HANGARS[h.size].bays })),
     loungeSeats: lounge?.seats ?? 0,
     cargoKt: airline.facilities?.find((f) => f.kind === 'cargo' && f.airportId === airportId && f.open)?.size ?? 0,
-  });
+  };
+  // (The simple plan also stands in while the real layout loads.)
+  const simple = terminalPlan(input);
+  const real = useMemo(
+    () => (layout && look === 'real' ? realPlan(layout, input, { realId: airline.realId, alliance: membershipOf(game, world, airline)?.alliance, model: airline.business?.model }, longHaul) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [layout, look, JSON.stringify(input), airline.id, longKey],
+  );
+  const plan: { spots: { place: Stand['place']; no: number; owner: string; wide: boolean; ref?: string; gate?: string; terminal?: number }[] } = real ?? simple;
 
   const at = day * DAY + minute;
   const ground = onGround(apron, at);
@@ -112,24 +157,22 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     if (standing.has(`${s.place}|${no}`)) no = plan.spots.find((x) => x.place === s.place && x.owner === 'mine' && !ground.some((g) => g.place === s.place && g.no === x.no) && !standing.has(`${s.place}|${x.no}`))?.no ?? no;
     standing.set(`${s.place}|${no}`, { stand: s, typeId: a.typeId, paint: topPaint(liveryOf(airline, a)), ...(s.place === 'contact' || s.place === 'remote' ? { next: around(a.id, true)?.dest ?? '' } : {}) });
   }
-  // The airlines that really fly here, at their own gates: who stands where and when is made up from their flights a week.
-  const residents = useMemo(() => {
-    const weekly = new Map<string, number>();
-    for (const r of world.realAirlines?.routesAt(airportId) ?? []) if (r.airline !== airline.realId) weekly.set(r.airline, (weekly.get(r.airline) ?? 0) + ((r.weeklyAB ?? 5) + (r.weeklyBA ?? 5)) / 2);
-    return [...weekly].filter(([id]) => game.ai.airlines[id]?.status !== 'player' && game.ai.airlines[id]?.status !== 'bankrupt').sort((a, b) => b[1] - a[1]).slice(0, 20);
-  }, [world, airportId, airline.realId, game.ai]);
   const others = new Map<number, Visitor>();
-  const flightsHere = residents.reduce((n, [, w]) => n + w, 0);
   for (const s of plan.spots) {
     if (s.owner !== 'other' || !flightsHere) continue;
-    // Each gate changes its aircraft about every 80 minutes.
-    const shift = unit(`gate|${airportId}|${s.no}`) * 80;
-    const turn = Math.floor((at + shift) / 80);
+    // Each gate changes its aircraft about every 80 minutes, the big ones every 150.
+    const stay = s.wide ? 150 : 80;
+    const shift = unit(`gate|${airportId}|${s.no}`) * stay;
+    const turn = Math.floor((at + shift) / stay);
     if (unit(`busy|${airportId}|${s.no}|${turn}`) > HOUR_PROFILE[Math.floor(minute / 60)]! * 0.8) continue;
-    let left = unit(`who|${airportId}|${s.no}|${turn}`) * flightsHere;
-    const id = (residents.find(([, w]) => (left -= w) < 0) ?? residents[0]!)[0];
-    const who = world.realAirlines!.byId.get(id);
-    if (who) others.set(s.no, { name: who.name, typeId: 'A320', paint: { body: '#e3e7ed', tail: who.colors.primary, engine: '#9aa5b5' } });
+    // Who uses this terminal (everybody, where the game doesn't know).
+    const weight = (r: (typeof residents)[number]) => (s.wide ? r.far : r.all - r.far * 0.9);
+    const users = residents.filter((r) => weight(r) > 0 && r.terminal === s.terminal);
+    const from = users.length ? users : residents.filter((r) => weight(r) > 0);
+    let left = unit(`who|${airportId}|${s.no}|${turn}`) * from.reduce((n, r) => n + weight(r), 0);
+    const id = (from.find((r) => (left -= weight(r)) < 0) ?? from[0])?.id;
+    const who = id && world.realAirlines!.byId.get(id);
+    if (who) others.set(s.no, { name: who.name, typeId: s.wide ? 'B789' : 'A320', paint: { body: '#e3e7ed', tail: who.colors.primary, engine: '#9aa5b5' } });
   }
   const count = (place: Stand['place']) => ground.filter((s) => s.place === place).length;
 
@@ -158,6 +201,15 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   const loadY = (n: number) => H - (n / max) * (H - 6);
   const gateY = loadY(gates.contact + inPiers);
   const shape = `M0,${H}${today.map((n, i) => `H${((i * W) / cells).toFixed(1)}V${loadY(n).toFixed(1)}`).join('')}H${W}V${H}Z`;
+
+  const map = {
+    standing,
+    others,
+    picked,
+    onPick: pick,
+    label: t('station.title', { city: airport?.city || airportId }),
+    siteLabels: [...sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) })), ...building.map((w) => t('works.site', { date: formatMonthYear(language, toDate(w.opensAt)) }))],
+  };
 
   return (
     <>
@@ -209,7 +261,22 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
           <input type="range" min={0} max={DAY - STEP} step={STEP} value={minute} aria-label={t('station.time')} aria-valuetext={hhmm(minute)} onChange={(e) => { setPlaying(false); setMinute(Number(e.target.value)); }} />
         </div>
         <Note>{t('station.chartNote')}</Note>
-        <TerminalMap plan={plan} standing={standing} others={others} picked={picked} onPick={pick} siteLabels={[...sites.map((p) => t('gates.site', { date: formatGameDate(language, toDate(pierForecast(p).opensAt), false) })), ...building.map((w) => t('works.site', { date: formatMonthYear(language, toDate(w.opensAt)) }))]} label={t('station.title', { city: airport?.city || airportId })} />
+        {layout && (
+          <Segmented
+            label={t('station.look')}
+            value={look}
+            options={[
+              { value: 'real', label: t('station.lookReal') },
+              { value: 'simple', label: t('station.lookSimple') },
+            ]}
+            onChange={(l) => {
+              setLook((drawing = l));
+              setPicked(null);
+            }}
+          />
+        )}
+        {real && layout ? <RealMap key={airportId} layout={layout} plan={real} {...map} /> : <TerminalMap plan={simple} {...map} />}
+        {real && <Note>{t('station.realNote')}</Note>}
         <Note>{t('station.tapNote', { free: free.contact, freeRemote: free.remote })}</Note>
         {picked && (
           <div className="station__picked" aria-live="polite">
@@ -231,6 +298,13 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
       <OwnPier game={game} world={world} airline={airline} airportId={airportId} />
     </>
   );
+
+  /** "Gate F12" at a real airport, "Gate 12" in the simple plan. */
+  function spotName(place: Stand['place'], no: number): string {
+    const s = plan.spots.find((x) => x.place === place && x.no === no);
+    const number = s?.ref ?? (place === 'parked' ? '' : `${place === 'remote' ? 'R' : ''}${no + 1}`);
+    return `${t(`station.place.${place}`)} ${number}${s?.gate ? ` (${t('station.gateOf', { gate: s.gate })})` : ''}`.trim();
+  }
 
   /** What was tapped in the drawing, and what you can do with it. */
   function pickedInfo() {
@@ -271,14 +345,14 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
     if (place === 'contact' && plan.spots.some((s) => s.place === place && s.no === no && s.owner === 'other'))
       return (
         <>
-          <strong>{`${t('station.place.contact')} ${no + 1}`}</strong>
+          <strong>{spotName(place, no)}</strong>
           <p className="small">{others.get(no) ? t('station.otherGate', { airline: others.get(no)!.name }) : t('station.otherEmpty')}</p>
         </>
       );
     const spot = plan.spots.find((s) => s.place === place && s.no === no);
     const mine = place !== 'parked' ? spot?.owner === 'mine' : true;
     const inPier = place === 'contact' && no >= gates.contact && mine;
-    const name = place === 'parked' ? t('station.place.parked') : `${t(`station.place.${place}`)} ${place === 'remote' ? 'R' : ''}${no + 1}`;
+    const name = spotName(place, no);
     if (!mine)
       return (
         <>

@@ -47,7 +47,7 @@ describe('gates for years', () => {
     const g = gatesOf(airline, VIE)!;
     expect(applyCommand(state, world, { type: 'RentGates', airlineId: id, payload: { contact: most - 1, remote: g.remote + g.contact, airportId: VIE } })).toMatchObject({ ok: false });
     // Fewer flights: gates fall out of the contract at the next season.
-    for (const f of Object.values(state.flights)) if (Number(f.id.slice(1)) % 2) delete state.flights[f.id];
+    for (const f of Object.values(state.flights)) if (Number(f.id.slice(1)) % 3) delete state.flights[f.id];
     gatesSeasonStep(state, world);
     expect(airline.gateDeals![0]!.contact).toBeLessThan(most);
     const cash = airline.cash.amount;

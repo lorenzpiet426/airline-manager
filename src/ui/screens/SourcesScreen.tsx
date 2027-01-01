@@ -10,6 +10,7 @@ const SOURCES: { key: string; name: string; licence: string; url: string }[] = [
   { key: 'geonames', name: 'GeoNames', licence: 'CC BY 4.0', url: 'https://www.geonames.org/' },
   { key: 'worldbank', name: 'World Bank Open Data', licence: 'CC BY 4.0', url: 'https://data.worldbank.org/' },
   { key: 'naturalearth', name: 'Natural Earth', licence: 'Public domain', url: 'https://www.naturalearthdata.com/' },
+  { key: 'osm', name: 'OpenStreetMap \u2014 airport layouts (runways, terminals, stands), \u00a9 OpenStreetMap contributors', licence: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
   { key: 'openfreemap', name: 'OpenFreeMap (map fonts)', licence: 'SIL OFL / free service', url: 'https://openfreemap.org/' },
   { key: 'wikipedia', name: 'Wikipedia (English) — Wikipedia contributors', licence: 'CC BY-SA 4.0', url: 'https://en.wikipedia.org/' },
   { key: 'wikidata', name: 'Wikidata', licence: 'CC0', url: 'https://www.wikidata.org/' },

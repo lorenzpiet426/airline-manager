@@ -13,6 +13,7 @@ import { outOfSeason } from './seasons';
 import { groupIds } from './group';
 import type { Airport } from '../data/types';
 import type { GroundContext } from './economics';
+import { layoutCounts } from '../data/layoutCounts';
 import { slotAirport } from '../data/slots';
 import { book, postMessage, schedule } from './core';
 import { priceLevelAt } from './era';
@@ -46,8 +47,11 @@ export const BUS_USD_PER_FLIGHT = 140;
 export const REMOTE_EXPERIENCE = -3;
 export const REMOTE_MCT_EXTRA = 10;
 
-/** Gates at an airport: contact gates and remote stands (slot-coordinated airports: from their capacity per hour). */
+/** Gates at an airport: contact gates and remote stands. Airports with a real layout (2027-01-01): counted there; else
+ * modelled (slot-coordinated airports from their capacity per hour). */
 export function gatesAt(airport: Airport, state?: GameState): { contact: number; remote: number } {
+  const real = state && layoutCounts(airport.id, state.time);
+  if (real) return { contact: real.contact + (roomAt(state, airport.id)?.gates ?? 0), remote: real.remote };
   const capacity = slotAirport(airport.id)?.capacity ?? (airport.size === 'large' ? 50 : airport.size === 'medium' ? 18 : 6);
   return { contact: (airport.size === 'small' ? 0 : Math.round(capacity * 0.5)) + (roomAt(state, airport.id)?.gates ?? 0), remote: Math.round(capacity * 0.9) };
 }
@@ -249,7 +253,7 @@ export function grantHistoricGates(state: GameState, world: EngineWorld, airline
   const hub = airline && world.airportById.get(airline.hubId);
   if (!airline || !hub) return;
   const need = hubGates(state, world, airlineId).peak;
-  const contact = Math.min(need, Math.round(gatesAt(hub).contact * 0.8));
+  const contact = Math.min(need, Math.round(gatesAt(hub, state).contact * 0.8));
   airline.gates = { contact, remote: Math.max(0, need - contact) };
 }
 

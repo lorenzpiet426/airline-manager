@@ -10038,7 +10038,16 @@
     "unused": "In einer normalen Woche nicht genutzt.",
     "terminal": "Terminal",
     "otherGate": "Dieses Gate nutzt eine andere Airline, gerade {{airline}} (wer hier steht, ist aus den echten Airlines an diesem Flughafen nachgebildet).",
-    "otherEmpty": "Dieses Gate nutzt eine andere Airline, gerade ist es leer."
+    "otherEmpty": "Dieses Gate nutzt eine andere Airline, gerade ist es leer.",
+    "look": "Zeichnung",
+    "lookReal": "Echter Flughafen",
+    "lookSimple": "Einfacher Plan",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "myGates": "Meine Gates",
+    "whole": "Ganzer Flughafen",
+    "gateOf": "Gate {{gate}}",
+    "realNote": "Die echten Pisten, Rollwege, Terminals und Positionsnummern aus OpenStreetMap. Zum Verschieben ziehen; zoomen mit den Knöpfen, zwei Fingern oder Strg/⌘ und dem Mausrad. Die Airlines stehen an dem Terminal, das sie wirklich nutzen; wer wann dort steht, ist erfunden, und auch der Ort von allem, was du selbst baust."
   },
   "gates": {
     "dealTitle": "Gates auf Jahre",

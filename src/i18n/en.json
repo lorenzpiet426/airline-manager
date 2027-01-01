@@ -10038,7 +10038,16 @@
     "unused": "Not used in a normal week.",
     "terminal": "Terminal",
     "otherGate": "Another airline uses this gate, now {{airline}} (who stands here is made up from the real airlines at this airport).",
-    "otherEmpty": "Another airline uses this gate, it is empty now."
+    "otherEmpty": "Another airline uses this gate, it is empty now.",
+    "look": "Drawing",
+    "lookReal": "Real airport",
+    "lookSimple": "Simple plan",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "myGates": "My gates",
+    "whole": "Whole airport",
+    "gateOf": "gate {{gate}}",
+    "realNote": "The real runways, taxiways, terminals and stand numbers from OpenStreetMap. Drag to move; zoom with the buttons, two fingers, or Ctrl/⌘ and the mouse wheel. Airlines stand at the terminal they really use; who stands there when is made up, and so is the place of things you build yourself."
   },
   "gates": {
     "dealTitle": "Gates for years",

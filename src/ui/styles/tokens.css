@@ -47,6 +47,11 @@
   --cls-w: #3cc4b0;
   --cls-y: #5d6e8c;
   /* An airport from above */
+  --field-outside: #0c121d;
+  --field-grass: #122420;
+  --field-runway: #05080e;
+  --field-line: #7d6a2c;
+  --field-hangar: #3b3a4c;
   --apron: #18233a;
   --apron-stand: #1f2d49;
   --apron-line: #3a4d72;
@@ -95,6 +100,11 @@
   --cls-j: #3c5bd6;
   --cls-w: #12866f;
   --cls-y: #8090a8;
+  --field-outside: #eef1f4;
+  --field-grass: #d3e3cf;
+  --field-runway: #59626f;
+  --field-line: #c19b2a;
+  --field-hangar: #cfc8c8;
   --apron: #dfe5ed;
   --apron-stand: #cfd8e4;
   --apron-line: #9fb0c6;

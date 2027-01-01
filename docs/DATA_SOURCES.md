@@ -4107,3 +4107,10 @@ EgyptAir lost 19 % in winter; Aeroméxico would fit but its figures weren't chec
 
 SWISS's revenue is lower because only routes from Zurich are flown (no Geneva, Edelweiss or freight of the group). The worlds differ
 from airline to airline after the first weeks, so a few points say little.
+
+## Real airport layouts (2027-01-01)
+- **OpenStreetMap** (© OpenStreetMap contributors, **ODbL 1.0**, https://www.openstreetmap.org/copyright), fetched on 2027-01-01 through the Overpass API for LOWW, EDDM, EGLL, LEBL, KJFK: `aeroway` runway, taxiway, taxilane, apron, terminal, hangar, gate, parking_position, jet_bridge and buildings with a gate. The files in `src/data/generated/layouts/` are derived from it and are themselves under the ODbL. Credited on the drawing and on the Data sources screen.
+- Processing (`tools/build-airport-layouts.ts`): metres around the airport's middle, lines simplified (1–2 m). A stand's nose = its nose-wheel mark + 5 m, else the end of the lead-in line away from the taxiway. At the building = within 48 m of a terminal, or within 90 m with a gate of the same name. Left out: de-icing and disused positions, stands where a building is in the way.
+- Gates counted (most small aircraft at once; before: estimated from slots): Vienna 34 at the building + 85 remote, Munich 71 + 78, Heathrow 130 + 92, Barcelona 60 + 71, JFK 94 + 75 (the new Terminal One's stands are not all in the map yet).
+- **Who uses which terminal:** Wikipedia's articles on the airports (January 2027), simplified in `src/data/layoutAirports.ts`; Munich from general knowledge (Terminal 2 and satellite: Lufthansa and Star Alliance).
+- Made up: which aircraft of another airline stands where and when, the free ground used for own piers, building sites and cargo centres, and which real hangar is yours.

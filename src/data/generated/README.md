@@ -25,3 +25,4 @@ reusing them.
 
 "CC BY-SA 4.0" (share-alike) means anyone may reuse and change these files, but must credit the source and publish
 their changed versions under the same licence. https://creativecommons.org/licenses/by-sa/4.0/
+- `layouts/*.json`, `layout-counts.json`: derived from OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0.

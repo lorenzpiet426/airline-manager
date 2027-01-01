@@ -1,0 +1,22 @@
+{
+ "LOWW": {
+  "contact": 34,
+  "remote": 85
+ },
+ "EDDM": {
+  "contact": 71,
+  "remote": 78
+ },
+ "EGLL": {
+  "contact": 130,
+  "remote": 92
+ },
+ "LEBL": {
+  "contact": 60,
+  "remote": 71
+ },
+ "KJFK": {
+  "contact": 94,
+  "remote": 75
+ }
+}
