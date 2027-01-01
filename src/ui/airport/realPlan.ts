@@ -42,6 +42,18 @@ export interface RealPlan {
 export const terminalOf = (airportId: string, s: LayoutStand): number =>
   LAYOUTS[airportId]!.terminals.findIndex((t) => t.stands.test(s.ref) && (!t.area || (s.x >= t.area[0] && s.y >= t.area[1] && s.x <= t.area[2] && s.y <= t.area[3])));
 
+/** The same for all stands; one without a number belongs to the terminal of its nearest neighbour. */
+export function terminalsOf(l: AirportLayout): Map<LayoutStand, number> {
+  const known = l.stands.map((s) => ({ s, t: terminalOf(l.id, s) })).filter((a) => a.t >= 0 && !a.s.ref.startsWith('?'));
+  return new Map(
+    l.stands.map((s) => {
+      if (!s.ref.startsWith('?')) return [s, terminalOf(l.id, s)];
+      const near = known.reduce<{ d: number; t: number }>((b, a) => { const d = Math.hypot(a.s.x - s.x, a.s.y - s.y); return d < b.d ? { d, t: a.t } : b; }, { d: 400, t: terminalOf(l.id, s) });
+      return [s, near.t];
+    }),
+  );
+}
+
 export interface Who {
   realId?: string;
   alliance?: string | null;
@@ -70,6 +82,7 @@ function groundFinder(l: AirportLayout) {
   const [cols, rows] = [Math.ceil(l.size[0] / CELL), Math.ceil(l.size[1] / CELL)];
   const [x0, y0] = [-l.size[0] / 2, -l.size[1] / 2];
   const used = new Uint8Array(cols * rows);
+  const outside = new Uint8Array(cols * rows);
   const mark = (x: number, y: number, r: number) => {
     for (let j = Math.max(0, Math.floor((y - r - y0) / CELL)); j <= Math.min(rows - 1, (y + r - y0) / CELL); j++) for (let i = Math.max(0, Math.floor((x - r - x0) / CELL)); i <= Math.min(cols - 1, (x + r - x0) / CELL); i++) used[j * cols + i] = 1;
   };
@@ -89,13 +102,13 @@ function groundFinder(l: AirportLayout) {
     for (let y = ay; y <= by; y += CELL) for (let x = ax; x <= bx; x += CELL) if (insideRing(x, y, a)) mark(x, y, 1);
   }
   for (const s of l.stands) mark(s.x, s.y, 45);
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (!l.field.some((r) => insideRing(x0 + (i + 0.5) * CELL, y0 + (j + 0.5) * CELL, r))) used[j * cols + i] = 1;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (!l.field.some((r) => insideRing(x0 + (i + 0.5) * CELL, y0 + (j + 0.5) * CELL, r))) outside[j * cols + i] = 1;
   /** The free rectangle nearest to a point (taken from now on). */
-  return (w: number, h: number, near: { x: number; y: number }): Rect => {
+  const find = (w: number, h: number, near: { x: number; y: number }, within: boolean): Rect | null => {
     const sum = new Int32Array((cols + 1) * (rows + 1));
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) sum[(j + 1) * (cols + 1) + i + 1] = used[j * cols + i]! + sum[j * (cols + 1) + i + 1]! + sum[(j + 1) * (cols + 1) + i]! - sum[j * (cols + 1) + i]!;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) sum[(j + 1) * (cols + 1) + i + 1] = (used[j * cols + i]! || (within ? outside[j * cols + i]! : 0)) + sum[j * (cols + 1) + i + 1]! + sum[(j + 1) * (cols + 1) + i]! - sum[j * (cols + 1) + i]!;
     const [cw, ch] = [Math.ceil(w / CELL), Math.ceil(h / CELL)];
-    let best: Rect = { x: near.x - w / 2, y: near.y - h / 2, w, h };
+    let best: Rect | null = null;
     let least = Infinity;
     for (let j = 0; j + ch <= rows; j++)
       for (let i = 0; i + cw <= cols; i++) {
@@ -104,8 +117,13 @@ function groundFinder(l: AirportLayout) {
         const d = Math.hypot(x + w / 2 - near.x, y + h / 2 - near.y);
         if (d < least) [least, best] = [d, { x, y, w, h }];
       }
-    line([best.x, best.y + h / 2, best.x + w, best.y + h / 2], h / 2);
     return best;
+  };
+  // (A full airport like Lisbon has no room left: then on new land beside it.)
+  return (w: number, h: number, near: { x: number; y: number }): Rect => {
+    const r = find(w, h, near, true) ?? find(w, h, near, false) ?? { x: near.x - w / 2, y: near.y - h / 2, w, h };
+    for (let y = r.y; y <= r.y + h; y += CELL) for (let x = r.x; x <= r.x + w; x += CELL) mark(Math.min(x, r.x + w), Math.min(y, r.y + h), 1);
+    return r;
   };
 }
 
@@ -114,13 +132,12 @@ const [GATE_W, GATE_WIDE, PIER] = [43, 74, 24];
 
 export function realPlan(l: AirportLayout, p: PlanInput, who: Who, longHaul: (terminal: number) => number): RealPlan {
   const home = terminalFor(l.id, who);
-  const at = l.stands.map((s) => ({ s, t: terminalOf(l.id, s) }));
+  const terminal = terminalsOf(l);
   const middle = (list: LayoutStand[]) => ({ x: list.reduce((n, s) => n + s.x, 0) / (list.length || 1), y: list.reduce((n, s) => n + s.y, 0) / (list.length || 1) });
-  const homeStands = at.filter((a) => a.t === home && a.s.contact).map((a) => a.s);
+  const homeStands = l.stands.filter((s) => s.contact && terminal.get(s) === home);
   const centre = middle(homeStands.length ? homeStands : l.stands);
   const taken: { s: LayoutStand; wide: boolean }[] = [];
   const far = (s: LayoutStand) => Math.hypot(s.x - centre.x, s.y - centre.y);
-  const terminal = new Map(at.map((a) => [a.s, a.t]));
   const open = (s: LayoutStand, wide: boolean) => !taken.some((o) => o.s === s || clash(o.s, o.wide, s, wide));
   const contact = l.stands.filter((s) => s.contact);
   const remote = l.stands.filter((s) => !s.contact);

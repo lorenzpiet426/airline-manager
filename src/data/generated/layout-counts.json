@@ -4,19 +4,103 @@
   "remote": 85
  },
  "EDDM": {
-  "contact": 71,
-  "remote": 78
+  "contact": 72,
+  "remote": 107
  },
  "EGLL": {
-  "contact": 130,
-  "remote": 92
+  "contact": 143,
+  "remote": 117
  },
  "LEBL": {
-  "contact": 60,
-  "remote": 71
+  "contact": 67,
+  "remote": 79
  },
  "KJFK": {
-  "contact": 94,
+  "contact": 104,
+  "remote": 96
+ },
+ "EDDF": {
+  "contact": 87,
+  "remote": 176
+ },
+ "LFPG": {
+  "contact": 147,
+  "remote": 198
+ },
+ "EHAM": {
+  "contact": 92,
+  "remote": 134
+ },
+ "LEMD": {
+  "contact": 102,
+  "remote": 227
+ },
+ "LSZH": {
+  "contact": 48,
+  "remote": 110
+ },
+ "EKCH": {
+  "contact": 61,
+  "remote": 54
+ },
+ "ESSA": {
+  "contact": 56,
+  "remote": 63
+ },
+ "ENGM": {
+  "contact": 49,
+  "remote": 46
+ },
+ "EFHK": {
+  "contact": 43,
+  "remote": 73
+ },
+ "EBBR": {
+  "contact": 59,
   "remote": 75
+ },
+ "EIDW": {
+  "contact": 58,
+  "remote": 49
+ },
+ "EGKK": {
+  "contact": 78,
+  "remote": 63
+ },
+ "EGCC": {
+  "contact": 61,
+  "remote": 47
+ },
+ "EGSS": {
+  "contact": 45,
+  "remote": 65
+ },
+ "LTFM": {
+  "contact": 112,
+  "remote": 230
+ },
+ "EPWA": {
+  "contact": 25,
+  "remote": 78
+ },
+ "LKPR": {
+  "contact": 32,
+  "remote": 66
+ },
+ "LPPT": {
+  "contact": 29,
+  "remote": 52
+ },
+ "EDDB": {
+  "contact": 35,
+  "remote": 74
+ },
+ "LGAV": {
+  "contact": 21,
+  "remote": 18
+ },
+ "LIMC": {
+  "contact": 30,
+  "remote": 50
  }
 }

@@ -302,6 +302,7 @@ export function HubView({ game, world, airline, airportId }: { game: GameState; 
   /** "Gate F12" at a real airport, "Gate 12" in the simple plan. */
   function spotName(place: Stand['place'], no: number): string {
     const s = plan.spots.find((x) => x.place === place && x.no === no);
+    if (s?.ref?.startsWith('?')) return `${t(`station.place.${place}`)} ${s.gate ?? ''}`.trim();
     const number = s?.ref ?? (place === 'parked' ? '' : `${place === 'remote' ? 'R' : ''}${no + 1}`);
     return `${t(`station.place.${place}`)} ${number}${s?.gate ? ` (${t('station.gateOf', { gate: s.gate })})` : ''}`.trim();
   }

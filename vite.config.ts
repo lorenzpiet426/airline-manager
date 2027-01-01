@@ -97,7 +97,14 @@ export default defineConfig({
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2,json}'],
         // The biggest data file (networks.json) is ~5.3 MB; allow precaching it so the game works offline.
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // The real airport layouts (2027-01-01) are fetched when an airport is first opened, then kept.
+        globIgnores: ['**/assets/[A-Z][A-Z][A-Z][A-Z]-*.json'],
         runtimeCaching: [
+          {
+            urlPattern: /\/assets\/[A-Z]{4}-[^/]+\.json$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'airport-layouts', expiration: { maxEntries: 120 } },
+          },
           {
             // Map label fonts from OpenFreeMap: keep them once downloaded.
             urlPattern: /^https:\/\/tiles\.openfreemap\.org\/fonts\//,

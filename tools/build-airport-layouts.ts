@@ -111,23 +111,28 @@ for (const id of LAYOUT_AIRPORTS) {
   const gatePoints = all.filter((e) => e.type === 'node' && kind(e) === 'gate').map((e) => xy(e as Geo));
   const hasGate = (e: El) => !!e.tags?.building && e.tags.building !== 'hangar' && rings(e, xy).some((r) => gatePoints.some((g) => toRing(g, r) < 4));
   const isTerminal = (e: El) => e.type !== 'node' && !e.tags?.['disused:aeroway'] && (kind(e) === 'terminal' || ['terminal', 'airport_terminal'].includes(e.tags?.building ?? '') || (e.tags?.building === 'transportation' && !kind(e)) || hasGate(e));
-  let terminals = all.filter(isTerminal).flatMap((e) => rings(e, xy).map((ring) => ({ name: e.tags?.name ?? '', ring, area: area(ring) }))).filter((t) => t.area > 400);
+  let terminals = all.filter(isTerminal).flatMap((e) => rings(e, xy).map((ring) => ({ name: e.tags?.name ?? '', ring, area: area(ring), marked: kind(e) === 'terminal' }))).filter((t) => t.area > 400);
   // The same building twice (a relation around its parts): keep the parts only when the whole isn't there.
   terminals = terminals.sort((x, y) => y.area - x.area).filter((t, i) => !terminals.slice(0, i).some((u) => t.ring.every((p) => toRing(p, u.ring) < 1)));
   const hangars = all.filter((e) => e.type !== 'node' && (kind(e) === 'hangar' || e.tags?.building === 'hangar')).flatMap((e) => rings(e, xy)).filter((r) => area(r) > 500);
   const buildings = [...terminals.map((t) => t.ring), ...hangars];
   const taxi = [...lines('taxiway', 0.1), ...lines('taxilane', 0.1)];
   const gates = all.filter((e) => e.type === 'node' && kind(e) === 'gate' && e.tags?.ref).map((e) => ({ ref: e.tags!.ref!, p: xy(e as Geo) }));
-  const near = (p: P) => terminals.reduce((d, t) => Math.min(d, toRing(p, t.ring)), Infinity);
+  // (The catering hall and the business jets' terminal also stand next to aircraft: not meant.)
+  const forAirlines = terminals.filter((t) => !/general aviation|business|\bvip\b|\bgat\b|cargo/i.test(t.name) && (t.marked || gatePoints.some((g) => toRing(g, t.ring) < 4)));
+  const near = (p: P) => forAirlines.reduce((d, t) => Math.min(d, toRing(p, t.ring)), Infinity);
 
   interface Draft { ref: string; p: P; h: number; near: number }
   // Many stands have their nose-wheel mark (a point) besides the lead-in line, which may come in several pieces.
   const marks = new Map(all.filter((e) => e.type === 'node' && kind(e) === 'parking_position' && e.tags?.ref).map((e) => [e.tags!.ref!, xy(e as Geo)]));
   const onTaxi = (p: P) => taxi.some((t) => t.some((_, i) => i > 0 && toSegment(p, t[i - 1]!, t[i]!) < 4));
   const byRef = new Map<string, Draft & { rank: number }>();
+  let nameless = 0;
   for (const e of all) {
-    const ref = e.tags?.ref;
-    if (e.type !== 'way' || kind(e) !== 'parking_position' || !ref || ref.includes(';') || e.tags!.de_icing === 'yes' || e.tags!['disused:aeroway']) continue;
+    if (e.type !== 'way' || kind(e) !== 'parking_position') continue;
+    // (Without a number: "?1" and so on; the game then shows none, or the gate's.)
+    const ref = e.tags?.ref ?? `?${++nameless}`;
+    if (ref.includes(';') || e.tags!.de_icing === 'yes' || e.tags!['disused:aeroway']) continue;
     let line = e.geometry!.map(xy);
     const [start, end] = [line[0]!, line[line.length - 1]!];
     const mark = marks.get(ref);
@@ -148,8 +153,32 @@ for (const id of LAYOUT_AIRPORTS) {
     const had = byRef.get(ref);
     if (!had || rank < had.rank) byRef.set(ref, { ref, p, h, near: near(p), rank });
   }
+  // Only a mark, no line (Berlin): the aircraft points straight at the building's nearest long wall.
+  for (const [ref, mark] of marks) {
+    if (byRef.has(ref) || ref.includes(';')) continue;
+    let best: { d: number; p: P } | undefined;
+    for (const t of forAirlines)
+      t.ring.forEach((a, i) => {
+        const b = t.ring[(i + 1) % t.ring.length]!;
+        const l = dist(a, b) ** 2;
+        if (l < 900) return;
+        const k = l ? Math.max(0, Math.min(1, ((mark[0] - a[0]) * (b[0] - a[0]) + (mark[1] - a[1]) * (b[1] - a[1])) / l)) : 0;
+        const p: P = [a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])];
+        if (!best || dist(p, mark) < best.d) best = { d: dist(p, mark), p };
+      });
+    if (!best || best.d > 75 || best.d < 2) continue;
+    const h = Math.atan2(best.p[1] - mark[1], best.p[0] - mark[0]);
+    const p: P = [mark[0] + Math.cos(h) * Math.min(5, best.d - 1), mark[1] + Math.sin(h) * Math.min(5, best.d - 1)];
+    byRef.set(ref, { ref, p, h, near: near(p), rank: 0 });
+  }
+  /** Is a building where the aircraft would be? Its front is narrow: bridges and corners may reach past the nose. */
+  const blocked = (d: Draft, size: { w: number; d: number }) => {
+    const wing = size.w * 0.4;
+    const at: P = [d.p[0] - Math.cos(d.h) * wing, d.p[1] - Math.sin(d.h) * wing];
+    return hits(box(d.p, d.h, 6, wing), buildings) || hits(box(at, d.h, size.w, size.d - wing), buildings);
+  };
   const fits = [...byRef.values()]
-    .map((d) => ({ ...d, narrow: !hits(box(d.p, d.h, NARROW.w, NARROW.d), buildings), wide: !hits(box(d.p, d.h, WIDE.w, WIDE.d), buildings) }))
+    .map((d) => ({ ...d, narrow: !blocked(d, NARROW), wide: !blocked(d, WIDE) }))
     .filter((d) => d.narrow);
   // (At the building: close to it, or a gate of the same name not far away.)
   const atBuilding = (d: Draft) => d.near < CONTACT_M || (d.near < 90 && gates.some((g) => g.ref === d.ref && dist(g.p, d.p) < 150));

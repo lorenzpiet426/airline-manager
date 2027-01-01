@@ -6,7 +6,7 @@ import { clash, mostStands } from '../../data/stands';
 import { layoutCounts } from '../../data/layoutCounts';
 import { simTime } from '../../engine/time';
 import type { PlanInput } from './plan';
-import { realPlan, terminalFor, terminalOf } from './realPlan';
+import { realPlan, terminalFor, terminalsOf } from './realPlan';
 
 const FILES = import.meta.glob<AirportLayout>('../../data/generated/layouts/*.json', { import: 'default', eager: true });
 const layoutOf = (id: string) => FILES[`../../data/generated/layouts/${id}.json`]!;
@@ -18,9 +18,10 @@ describe('real airport layouts (2027-01-01)', () => {
     const contact = l.stands.filter((s) => s.contact);
     const counts = (COUNTS as Record<string, { contact: number; remote: number }>)[id]!;
     expect(mostStands(contact).length).toBe(counts.contact);
-    expect(counts.contact).toBeGreaterThan(25);
-    expect(contact.filter((s) => terminalOf(id, s) < 0).length / contact.length).toBeLessThan(0.1);
-    LAYOUTS[id]!.terminals.forEach((t, i) => expect([t.name, contact.some((s) => terminalOf(id, s) === i)]).toEqual([t.name, true]));
+    expect(counts.contact).toBeGreaterThan(18);
+    const at = terminalsOf(l);
+    expect(contact.filter((s) => at.get(s)! < 0).length / contact.length).toBeLessThan(0.1);
+    LAYOUTS[id]!.terminals.forEach((t, i) => expect([t.name, contact.some((s) => at.get(s) === i)]).toEqual([t.name, true]));
     expect(new Set(l.stands.map((s) => s.ref)).size).toBe(l.stands.length);
     expect(l.runways.length).toBeGreaterThan(1);
   });

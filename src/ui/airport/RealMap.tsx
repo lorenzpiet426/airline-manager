@@ -195,7 +195,7 @@ export function RealMap({ layout, plan, standing, others, picked, onPick, label,
               )}
               {close && (s.owner !== 'other' || k < 0.6) && (
                 <text {...front} dominantBaseline="middle" textAnchor="middle" className="apron__no" style={size(9)}>
-                  {s.ref}
+                  {s.ref.startsWith('?') ? (s.gate ?? '') : s.ref}
                 </text>
               )}
               {s.owner === 'free' && k < 2 && (
