@@ -10,6 +10,7 @@ import { FlapBoard } from '../components/FlapBoard';
 import { Panel } from '../components/Panel';
 import { Segmented } from '../components/Segmented';
 import { KeyNumbers, OverviewTiles } from '../game/OpsOverview';
+import { PinnedStrip } from '../pins/Pins';
 import { TodoPanel } from '../game/TodoPanel';
 import { Dashboard } from '../game/Dashboard';
 import { ReputationPanel } from '../game/ReputationPanel';
@@ -171,6 +172,7 @@ export function OpsScreen() {
         )}
 
         {/* The start screen (2026-12-28): how it goes, where your aircraft are and what needs you, without scrolling. */}
+        <PinnedStrip />
         <KeyNumbers game={game} airline={airline} />
         <GuidePanel game={game} airline={airline} />
         <div className="home panel--wide">

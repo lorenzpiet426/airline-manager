@@ -44,6 +44,8 @@ export function nextWorld(prev: GameState, world: EngineWorld): GameState {
   // Aircraft on the market stay on it; auctions the old airline was bidding in don't concern the new one.
   next.market = structuredClone({ offers: prev.market.offers, sales: prev.market.sales, ...(prev.market.availability !== undefined ? { availability: prev.market.availability } : {}) });
   next.nextId = prev.nextId + 1;
+  // Pinned rivals and screens stay; the old airline's routes and aircraft are somebody else's now.
+  if (prev.pins) next.pins = prev.pins.filter((p) => p.startsWith('airline:') || p.startsWith('screen:'));
   for (const airline of Object.values(prev.airlines)) if (airline.controller === 'human') leaveBehind(next, prev, world, airline);
   return next;
 }

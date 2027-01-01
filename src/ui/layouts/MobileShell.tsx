@@ -6,6 +6,7 @@ import { Clocks, GameClock } from '../components/StatusBar';
 import { SimControls } from '../components/SimControls';
 import { AirlineSwitcher } from '../components/AirlineSwitcher';
 import { AreaStrip } from '../components/AreaStrip';
+import { PinButton } from '../pins/Pins';
 import { SearchButton } from '../search/SearchDialog';
 import { ScreenHelpButton } from '../help/ScreenHelp';
 import { useGame } from '../../game/store';
@@ -38,6 +39,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
         <span className="mobile__title">{title}</span>
         {game ? <GameClock compact /> : <Clocks compact />}
         <SearchButton compact />
+        <PinButton />
         <ScreenHelpButton />
       </header>
       <AirlineSwitcher compact />

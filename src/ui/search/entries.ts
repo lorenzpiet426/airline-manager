@@ -35,6 +35,7 @@ export const PLACES: readonly Place[] = [
   { key: 'routes', route: 'network' },
   { key: 'losing', route: 'network', query: { show: 'losing' }, labelKey: 'search.place.losing' },
   { key: 'markets', route: 'markets' },
+  { key: 'compare', route: 'compare' },
   { key: 'flows', route: 'flows' },
   { key: 'hubFlows', route: 'flows', query: { tab: 'hub' }, labelKey: 'flows.tab.hub' },
   { key: 'timetable', route: 'timetable' },

@@ -362,6 +362,8 @@ export const programmeEffect = (airlineId: string, draft: import('../engine/cabi
 
 export const catererEffects = (airlineId: string, years: number): Promise<Record<string, number>> => getEngine().catererEffects(airlineId, years);
 export const crewEffect = (airlineId: string, p: Parameters<typeof import('../engine/productEffects').crewEffect>[3]): Promise<number> => getEngine().crewEffect(airlineId, p);
+/** Several changes at once, tried first (2027-01-01). */
+export const bulkPreview = (airlineId: string, items: import('../engine/bulk').BulkItem[]): Promise<import('../engine/bulk').BulkPreview | null> => getEngine().bulkPreview(airlineId, items);
 export const campaignQuote = (airlineId: string, spec: import('../data/marketing').CampaignSpec): Promise<import('../engine/marketing').CampaignQuote | null> => getEngine().campaignQuote(airlineId, spec);
 export const holidayOutlook = (airlineId: string, terms?: Partial<import('../engine/holidays').Terms>): Promise<import('../engine/holidays').PlaceOutlook[]> => getEngine().holidayOutlook(airlineId, terms);
 export const matchQuote = (airlineId: string, id: string): Promise<import('../engine/rivalAds').MatchRoute[] | null> => getEngine().matchQuote(airlineId, id);

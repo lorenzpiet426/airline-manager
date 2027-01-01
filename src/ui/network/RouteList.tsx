@@ -24,6 +24,8 @@ import { passesRoute, ROUTE_FILTERS, routeLoad, routeResult, type RouteFilter } 
 import { RouteTrend } from './RouteTrend';
 import { SeatMarketBar, useSeatMarket } from './SeatMarketBar';
 import { seasonText } from './SeasonPicker';
+import { PickBar, PickButton, usePicked } from '../bulk/PickBar';
+import { RouteChanges } from '../bulk/RouteChanges';
 import { Note } from '../components/Note';
 
 type Sort = 'result' | 'load' | 'number' | 'business';
@@ -38,6 +40,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
   const { t } = useTranslation();
   const { language } = useSettings();
   const world = useGameWorld();
+  const engineWorld = useEngineWorld();
   const [filter, setFilter] = useKept<RouteFilter>('routes.filter', 'all');
   const [kind, setKind] = useKept<'all' | RouteCharacter>('routes.kind', 'all');
   const [sort, setSort] = useKept<Sort>('routes.sort', 'result');
@@ -76,6 +79,8 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
     .sort((a, b) => (a.k === b.k ? a.r.flightNumber - b.r.flightNumber : turn * (b.k - a.k)))
     .map((x) => x.r);
   rememberOrder('network', shown.map((r) => r.id));
+  const picked = usePicked('routes', routes.filter((r) => !r.charter && !r.freight).map((r) => r.id));
+  const pickable = (r: Route) => !r.charter && !r.freight;
   const max = Math.max(1, ...routes.map((r) => Math.abs(routeResult(stats(r)) ?? 0)));
 
   return (
@@ -111,6 +116,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
                 ))}
               </select>
             </label>
+            <PickButton picked={picked} />
           </div>
         </>
       )}
@@ -127,6 +133,7 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
           return (
             <ShortRow
               key={r.id}
+              pick={picked.on && pickable(r) ? { on: picked.picked.includes(r.id), toggle: () => picked.toggle(r.id) } : undefined}
               title={`${code(r.originId)}–${code(r.destinationId)}`}
               sub={`${city(r.destinationId)} · ${airline.iata} ${r.flightNumber}`}
               chips={
@@ -155,6 +162,17 @@ export function RouteList({ game, airline, routes, onEdit }: { game: GameState; 
         }}
       />
       <Note>{t('charts.routesNote')}</Note>
+      <PickBar kind="route" game={game} airline={airline} picked={picked} shown={shown.filter(pickable).map((r) => r.id)}>
+        {engineWorld && (
+          <RouteChanges
+            game={game}
+            world={engineWorld}
+            airline={airline}
+            routes={picked.picked.map((id) => game.routes[id]!)}
+            name={(id) => `${code(game.routes[id]!.originId)}–${code(game.routes[id]!.destinationId)}`}
+          />
+        )}
+      </PickBar>
     </>
   );
 }

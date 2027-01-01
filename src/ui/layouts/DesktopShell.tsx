@@ -3,6 +3,7 @@ import { DecidedBy } from '../management/DecidedBy';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../components/Icon';
 import { StatusBar } from '../components/StatusBar';
+import { PinnedRail } from '../pins/Pins';
 import { AreaStrip } from '../components/AreaStrip';
 import { AREAS, DESKTOP_NAV_BOTTOM, areaHref, areaOf, hrefFor, navItem, useRouteParam, type NavItem, type Route } from '../navigation';
 import { CatchUpBanner } from '../game/AwayReport';
@@ -39,6 +40,7 @@ export function DesktopShell({ route, children }: { route: Route; children: Reac
           </span>
         </div>
         <div className="rail__group">{areaLinks}</div>
+        <PinnedRail />
         <div className="rail__group rail__group--bottom">
           {DESKTOP_NAV_BOTTOM.map((item) => link(item.route, hrefFor(item.route), item.icon, t(item.labelKey), item.route === route))}
         </div>

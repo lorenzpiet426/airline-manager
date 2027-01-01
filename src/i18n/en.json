@@ -55,7 +55,8 @@
     "marketing": "Marketing",
     "holidays": "Holidays",
     "passenger": "Passenger",
-    "career": "Career"
+    "career": "Career",
+    "compare": "Compare"
   },
   "status": {
     "sim": "SIM",
@@ -6682,6 +6683,11 @@
         "read": "Your standing (0–100) is made of the parts beside it. On the ladder, ✓ means you already have what a step asks for.",
         "good": "After about four good years with a growing airline the first two steps are usually open.",
         "next": "When a headhunter calls, go to the interview: it costs nothing unless word gets out. Signing starts a new game in the same world."
+      },
+      "compare": {
+        "what": "Two to four of your routes or aircraft side by side.",
+        "read": "One line per figure, green marks the best. The thin bars show how far apart they are.",
+        "next": "Pin the comparison (the pin at the top) to come back to it every week. Choose more under \"Add\", or tick lines in your routes or fleet with \"Select several\"."
       }
     }
   },
@@ -7583,7 +7589,8 @@
       "full": "Over 85 % full",
       "empty": "Under 60 % full",
       "new": "No data yet",
-      "resting": "Resting"
+      "resting": "Resting",
+      "pinned": "Pinned"
     },
     "fleet": {
       "all": "All",
@@ -7591,7 +7598,8 @@
       "out": "Out of service",
       "coming": "On the way",
       "lease": "Lease ends within 3 months",
-      "charterFrom": "Charter from {{date}}"
+      "charterFrom": "Charter from {{date}}",
+      "pinned": "Pinned"
     },
     "sort": {
       "type": "Type",
@@ -7783,7 +7791,8 @@
       "bankCard": "credit card bank deal co-brand points miles american express chase",
       "trainingCentre": "simulator training centre cadets pilot school academy flight school type rating",
       "leaseOut": "lease out rent out aircraft lessor rental other airlines dry lease",
-      "career": "job offers headhunter standing ladder ceo wealth medals swiss klm"
+      "career": "job offers headhunter standing ladder ceo wealth medals swiss klm",
+      "compare": "side by side routes aircraft versus"
     }
   },
   "report": {
@@ -11476,5 +11485,90 @@
       "airline": "Airline",
       "revenue": "Revenue"
     }
+  },
+  "pins": {
+    "title": "Pinned",
+    "pin": "Pin",
+    "add": "Pin this: always one tap away",
+    "remove": "Unpin",
+    "removeNamed": "Unpin {{name}}",
+    "full": "You can pin {{count}} things at most"
+  },
+  "bulk": {
+    "select": "Select several",
+    "done": "Done",
+    "picked_one": "{{count}} selected",
+    "picked_other": "{{count}} selected",
+    "all_one": "Select the {{count}} shown",
+    "all_other": "Select all {{count}} shown",
+    "none": "Clear",
+    "change": "Change",
+    "fares": "Fares",
+    "product": "Own product",
+    "market": "Usual fares",
+    "asAirline": "As the airline does",
+    "when": "When",
+    "atCheck": "With the next heavy check",
+    "now": "Now",
+    "keepWifi": "Wi-Fi: leave as it is",
+    "keepIfe": "Screens: leave as they are",
+    "screens": "Screens",
+    "fleet": {
+      "lease": "Extend leases",
+      "layout": "Cabin layout",
+      "refurbish": "Renew cabins",
+      "onboard": "Wi-Fi and screens",
+      "paint": "Repaint",
+      "upgrade": "Upgrade kit"
+    },
+    "working": "Working out what it does …",
+    "works_one": "{{count}} can be changed.",
+    "works_other": "{{count}} can be changed.",
+    "cost": "It costs {{amount}}.",
+    "costLater": "It costs about {{amount}}, paid when the work is done.",
+    "rent": "Their rent goes from {{from}} to {{to}} a month.",
+    "same_one": "{{count}} is already so or can’t go further.",
+    "same_other": "{{count}} are already so or can’t go further.",
+    "faresNote": "In every cabin, after rivals have answered and before crews and leases. Your managers leave these fares alone for 8 weeks.",
+    "nowNote": "The aircraft are out of service while the work is done.",
+    "checkNote": "No extra days out of service; each aircraft waits for its next heavy check.",
+    "changed_one": "{{count}} changed. ✓",
+    "changed_other": "{{count}} changed. ✓",
+    "undo": "Undo",
+    "undone": "Put back. ✓",
+    "more": "About {{amount}} more a week.",
+    "less": "About {{amount}} less a week.",
+    "applyRoutes_one": "Change {{count}} route",
+    "applyRoutes_other": "Change {{count}} routes",
+    "applyPlanes_one": "Change {{count}} aircraft",
+    "applyPlanes_other": "Change {{count}} aircraft"
+  },
+  "compare": {
+    "button": "Compare",
+    "howMany": "Choose two to {{max}} to compare.",
+    "add": "Add",
+    "choose": "Choose …",
+    "remove": "Take out",
+    "result": "Result last week",
+    "margin": "Margin",
+    "perHour": "Result per block hour",
+    "mix": "{{business}} % business, {{leisure}} % leisure, {{transfer}} % connecting",
+    "distance": "Distance",
+    "travellers": "Travellers a week, each way",
+    "share": "Your share of the seats",
+    "room": "Market",
+    "rivals": "Rivals flying it",
+    "routesNote": "Before crews and aircraft. Green marks the best of a line. \"Result per block hour\" shows where an aircraft’s time earns most: a short route can earn less in total and still be the better use of an aircraft.",
+    "status": "Now",
+    "after": "Its flights last 7 days, after owning it",
+    "owning": "Owning or leasing it, a week",
+    "free": "Hours still free a week",
+    "cancelled": "Cancelled flights, 7 days",
+    "seats": "Seats",
+    "fuel": "Fuel per seat and hour",
+    "range": "Range",
+    "planesNote": "Before crews. Green marks the best of a line. The flights are those it really flew: operations control changes aircraft between routes every day.",
+    "fare": "Average fare",
+    "flying": "Flying"
   }
 }

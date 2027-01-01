@@ -24,6 +24,8 @@ import { cabinText } from "./cabinText";
 import { FLEET_FILTERS, isIdle, passesFleet, type FleetFilter } from "./fleetFilters";
 import { FleetCalendar } from "./FleetCalendar";
 import { FleetFamilies, FleetSummary } from "./FleetSummary";
+import { PickBar, PickButton, usePicked } from "../bulk/PickBar";
+import { FleetChanges } from "../bulk/FleetChanges";
 import { CheckFacts, MaintenanceChip } from "./Maintenance";
 
 type Sort = "type" | "hours" | "age";
@@ -69,6 +71,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
   const [typeId, setTypeId] = useKept("fleet.type", "all");
   const [sort, setSort] = useKept<Sort>("fleet.sort", "type");
   const [search, setSearch] = useKept("fleet.search", "");
+  const picked = usePicked("fleet", Object.values(game.aircraft).filter((a) => a.airlineId === airline.id).map((a) => a.id));
   // A link can set the filter (#/fleet?show=idle from the to-do list); the others are cleared so nothing is hidden.
   const wanted = useRouteParam("show");
   useEffect(() => {
@@ -166,6 +169,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
                     </select>
                   </label>
                 )}
+                <PickButton picked={picked} />
               </div>
             </>
           )}
@@ -182,6 +186,7 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
               return (
                 <ShortRow
                   key={a.id}
+                  pick={picked.on ? { on: picked.picked.includes(a.id), toggle: () => picked.toggle(a.id) } : undefined}
                   title={
                     <span className="short-row__tail">
                       <AircraftTail airline={airline} aircraft={a} size={22} />
@@ -205,6 +210,9 @@ export function FleetList({ game, airline }: { game: GameState; airline: Airline
               );
             }}
           />
+          <PickBar kind="plane" game={game} airline={airline} picked={picked} shown={shown.map((a) => a.id)}>
+            <FleetChanges game={game} airline={airline} fleet={picked.picked.map((id) => game.aircraft[id]!)} />
+          </PickBar>
         </>
       )}
     </>

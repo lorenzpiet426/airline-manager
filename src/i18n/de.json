@@ -55,7 +55,8 @@
     "marketing": "Marketing",
     "holidays": "Reisen",
     "passenger": "Passagier",
-    "career": "Karriere"
+    "career": "Karriere",
+    "compare": "Vergleichen"
   },
   "status": {
     "sim": "SIM",
@@ -6682,6 +6683,11 @@
         "read": "Dein Ansehen (0–100) besteht aus den Teilen daneben. Auf der Leiter heißt ✓, dass du schon hast, was eine Stufe verlangt.",
         "good": "Nach etwa vier guten Jahren mit einer wachsenden Airline sind die ersten beiden Stufen meist offen.",
         "next": "Ruft ein Headhunter an, geh zum Gespräch: Es kostet nichts, solange es sich nicht herumspricht. Mit der Unterschrift beginnt ein neues Spiel in derselben Welt."
+      },
+      "compare": {
+        "what": "Zwei bis vier deiner Strecken oder Flugzeuge nebeneinander.",
+        "read": "Eine Zeile pro Kennzahl, Grün ist das Beste. Die dünnen Balken zeigen, wie weit sie auseinanderliegen.",
+        "next": "Hefte den Vergleich an (die Nadel oben), dann bist du jede Woche schnell wieder hier. Mehr wählst du unter „Dazu“ oder mit „Mehrere auswählen“ in deinen Strecken oder deiner Flotte."
       }
     }
   },
@@ -7583,7 +7589,8 @@
       "full": "Über 85 % voll",
       "empty": "Unter 60 % voll",
       "new": "Noch keine Daten",
-      "resting": "Pausiert"
+      "resting": "Pausiert",
+      "pinned": "Angeheftet"
     },
     "fleet": {
       "all": "Alle",
@@ -7591,7 +7598,8 @@
       "out": "Außer Betrieb",
       "coming": "Unterwegs",
       "lease": "Leasing endet in 3 Monaten",
-      "charterFrom": "Charter ab {{date}}"
+      "charterFrom": "Charter ab {{date}}",
+      "pinned": "Angeheftet"
     },
     "sort": {
       "type": "Typ",
@@ -7783,7 +7791,8 @@
       "bankCard": "Kreditkarte Bank Vertrag Punkte Meilen American Express Co-Branding",
       "trainingCentre": "Simulator Trainingszentrum Nachwuchspiloten Kadetten Flugschule Musterberechtigung Ausbildung",
       "leaseOut": "verleasen vermieten flugzeug leasing andere airlines miete dry lease",
-      "career": "job angebote headhunter ansehen leiter ceo vermögen medaillen swiss klm"
+      "career": "job angebote headhunter ansehen leiter ceo vermögen medaillen swiss klm",
+      "compare": "nebeneinander strecken flugzeuge gegenüber"
     }
   },
   "report": {
@@ -11476,5 +11485,90 @@
       "airline": "Airline",
       "revenue": "Umsatz"
     }
+  },
+  "pins": {
+    "title": "Angeheftet",
+    "pin": "Anheften",
+    "add": "Anheften: immer einen Tipp entfernt",
+    "remove": "Lösen",
+    "removeNamed": "{{name}} lösen",
+    "full": "Du kannst höchstens {{count}} Dinge anheften"
+  },
+  "bulk": {
+    "select": "Mehrere auswählen",
+    "done": "Fertig",
+    "picked_one": "{{count}} ausgewählt",
+    "picked_other": "{{count}} ausgewählt",
+    "all_one": "Die {{count}} gezeigte auswählen",
+    "all_other": "Alle {{count}} gezeigten auswählen",
+    "none": "Auswahl leeren",
+    "change": "Ändern",
+    "fares": "Preise",
+    "product": "Eigenes Produkt",
+    "market": "Übliche Preise",
+    "asAirline": "Wie die ganze Airline",
+    "when": "Wann",
+    "atCheck": "Mit dem nächsten großen Check",
+    "now": "Jetzt",
+    "keepWifi": "WLAN: so lassen",
+    "keepIfe": "Bildschirme: so lassen",
+    "screens": "Bildschirme",
+    "fleet": {
+      "lease": "Leasing verlängern",
+      "layout": "Kabinen-Layout",
+      "refurbish": "Kabinen erneuern",
+      "onboard": "WLAN und Bildschirme",
+      "paint": "Neu lackieren",
+      "upgrade": "Umrüstsatz"
+    },
+    "working": "Wird durchgerechnet …",
+    "works_one": "{{count}} kann geändert werden.",
+    "works_other": "{{count}} können geändert werden.",
+    "cost": "Das kostet {{amount}}.",
+    "costLater": "Das kostet etwa {{amount}}, bezahlt wird, wenn die Arbeit gemacht ist.",
+    "rent": "Ihre Miete geht von {{from}} auf {{to}} im Monat.",
+    "same_one": "{{count}} ist schon so oder kann nicht weiter.",
+    "same_other": "{{count}} sind schon so oder können nicht weiter.",
+    "faresNote": "In jeder Kabine, nachdem die Konkurrenz reagiert hat, vor Crews und Leasing. Deine Manager lassen diese Preise 8 Wochen in Ruhe.",
+    "nowNote": "Die Flugzeuge fallen aus, solange die Arbeit dauert.",
+    "checkNote": "Keine zusätzlichen Ausfalltage; jedes Flugzeug wartet auf seinen nächsten großen Check.",
+    "changed_one": "{{count}} geändert. ✓",
+    "changed_other": "{{count}} geändert. ✓",
+    "undo": "Rückgängig",
+    "undone": "Wie vorher. ✓",
+    "more": "Etwa {{amount}} mehr pro Woche.",
+    "less": "Etwa {{amount}} weniger pro Woche.",
+    "applyRoutes_one": "{{count}} Strecke ändern",
+    "applyRoutes_other": "{{count}} Strecken ändern",
+    "applyPlanes_one": "{{count}} Flugzeug ändern",
+    "applyPlanes_other": "{{count}} Flugzeuge ändern"
+  },
+  "compare": {
+    "button": "Vergleichen",
+    "howMany": "Wähle zwei bis {{max}} zum Vergleichen.",
+    "add": "Dazu",
+    "choose": "Wählen …",
+    "remove": "Herausnehmen",
+    "result": "Ergebnis letzte Woche",
+    "margin": "Marge",
+    "perHour": "Ergebnis pro Blockstunde",
+    "mix": "{{business}} % geschäftlich, {{leisure}} % privat, {{transfer}} % Umsteiger",
+    "distance": "Entfernung",
+    "travellers": "Reisende pro Woche, je Richtung",
+    "share": "Dein Anteil an den Sitzen",
+    "room": "Markt",
+    "rivals": "Konkurrenten auf der Strecke",
+    "routesNote": "Vor Crews und Flugzeugen. Grün ist das Beste einer Zeile. „Ergebnis pro Blockstunde“ zeigt, wo die Zeit eines Flugzeugs am meisten bringt: Eine kurze Strecke kann insgesamt weniger verdienen und das Flugzeug trotzdem besser nutzen.",
+    "status": "Jetzt",
+    "after": "Seine Flüge der letzten 7 Tage, nach den Kosten des Flugzeugs",
+    "owning": "Besitz oder Leasing, pro Woche",
+    "free": "Noch freie Stunden pro Woche",
+    "cancelled": "Ausgefallene Flüge, 7 Tage",
+    "seats": "Sitze",
+    "fuel": "Treibstoff pro Sitz und Stunde",
+    "range": "Reichweite",
+    "planesNote": "Vor Crews. Grün ist das Beste einer Zeile. Gezählt werden die Flüge, die es wirklich geflogen ist: Die Betriebsleitung tauscht täglich Flugzeuge zwischen den Strecken.",
+    "fare": "Durchschnittspreis",
+    "flying": "Im Flugbetrieb"
   }
 }

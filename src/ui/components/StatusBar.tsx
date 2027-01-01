@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ScreenHelpButton } from '../help/ScreenHelp';
+import { PinButton } from '../pins/Pins';
 import { SearchButton } from '../search/SearchDialog';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../../game/store';
@@ -70,6 +71,7 @@ export function StatusBar({ compact = false }: { compact?: boolean }) {
       <div className="statusbar__right">
         <SearchButton />
         <Clocks compact={compact} />
+        <PinButton />
         <ScreenHelpButton />
       </div>
     </div>

@@ -2383,6 +2383,8 @@ export interface BookingRecord {
 }
 
 export interface GameState {
+  /** What the player pinned (2027-01-01, pins.ts). */
+  pins?: string[];
   /** The player's earlier jobs and wealth brought into this game (Phase 10.4). */
   career?: Career;
   /** The player was dismissed (or the airline went bankrupt): the game stands still from here. */

@@ -13,6 +13,7 @@ import { startupPlans } from '../engine/fleetPlanning';
 import { catererEffects, crewEffect, lookEffect, loungeEffect, productEffects, programmeEffect, type LookEffect, type LoungeEffect } from '../engine/productEffects';
 import type { PierPlan } from '../engine/gates';
 import type { CampaignSpec } from '../data/marketing';
+import { previewBulk, type BulkItem, type BulkPreview } from '../engine/bulk';
 import { campaignQuote, type CampaignQuote } from '../engine/marketing';
 import { holidayOutlook, type PlaceOutlook, type Terms } from '../engine/holidays';
 import { matchQuote, type MatchRoute } from '../engine/rivalAds';
@@ -295,6 +296,11 @@ const api = {
   async crewEffect(airlineId: string, p: Parameters<typeof crewEffect>[3]): Promise<number> {
     const provider = await loadWorld();
     return state ? crewEffect(state, provider(state), airlineId, p) : 0;
+  },
+  /** Several changes at once, tried on a copy first (2027-01-01). */
+  async bulkPreview(airlineId: string, items: BulkItem[]): Promise<BulkPreview | null> {
+    const provider = await loadWorld();
+    return state?.airlines[airlineId] ? previewBulk(state, provider(state), airlineId, items) : null;
   },
   /** What a marketing campaign costs and may bring (2026-12-30). */
   async campaignQuote(airlineId: string, spec: CampaignSpec): Promise<CampaignQuote | null> {

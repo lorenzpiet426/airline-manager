@@ -90,6 +90,7 @@ import { ECB_RATES } from '../data/currencies';
 import { regulatedRange } from '../data/eras';
 import { currencyAt } from '../data/fxHistory';
 import { answerJob, setLooking } from './jobs';
+import { setPins } from './pins';
 import { priceLevelAt } from './era';
 import { registrationPattern } from '../data/registrations';
 import { book, nextId, postMessage, schedule } from './core';
@@ -236,6 +237,12 @@ export interface AnswerJob {
   airlineId: string;
   /** A headhunter's call: go to the interview, or end the talks (2027-01-01). */
   payload: { realId: string; yes: boolean };
+}
+/** What the player wants one tap away (2027-01-01). */
+export interface SetPins {
+  type: 'SetPins';
+  airlineId: string;
+  payload: { pins: string[] };
 }
 export interface SetLooking {
   type: 'SetLooking';
@@ -1052,6 +1059,7 @@ export type Command = LeaseOutCommand | TrainingCommand | AirportStance | BuildF
   | SetPlan
   | AnswerJob
   | SetLooking
+  | SetPins
   | DropPlan
   | WatchLot
   | InspectLot
@@ -2366,6 +2374,9 @@ function carryOut(state: GameState, world: EngineWorld, command: Command): Comma
       const error = answerJob(state, command.payload.realId, command.payload.yes);
       return error ? fail(error) : { ok: true };
     }
+    case 'SetPins':
+      setPins(state, command.payload.pins);
+      return { ok: true };
     case 'SetLooking':
       setLooking(state, command.payload.looking);
       return { ok: true };

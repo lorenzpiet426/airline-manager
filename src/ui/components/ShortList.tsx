@@ -79,14 +79,18 @@ export function ShortList<T>({ id, items, row, head, empty }: { /** Keeps "show 
 }
 
 /** One line; `children` (the details) are only drawn while it is open. */
-export function ShortRow({ title, sub, chips, cells, value, tone = '', guide, children }: { title: ReactNode; sub?: ReactNode; chips?: ReactNode; cells: ReactNode[]; value: ReactNode; tone?: string; guide?: string; children: ReactNode }) {
+export function ShortRow({ title, sub, chips, cells, value, tone = '', guide, pick, children }: { /** Ticking lines (several at once): a tap ticks instead of opening. */ pick?: { on: boolean; toggle: () => void } | undefined; title: ReactNode; sub?: ReactNode; chips?: ReactNode; cells: ReactNode[]; value: ReactNode; tone?: string; guide?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className={`short-row${open ? ' short-row--open' : ''}`} data-guide={guide}>
-      <button type="button" className="short-row__line" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="short-row__caret" aria-hidden="true">
-          ›
-        </span>
+    <li className={`short-row${open && !pick ? ' short-row--open' : ''}${pick?.on ? ' short-row--picked' : ''}`} data-guide={guide}>
+      <button type="button" className="short-row__line" {...(pick ? { role: 'checkbox', 'aria-checked': pick.on } : { 'aria-expanded': open })} onClick={() => (pick ? pick.toggle() : setOpen(!open))}>
+        {pick ? (
+          <span className="short-row__tick" aria-hidden="true">{pick.on ? '✓' : ''}</span>
+        ) : (
+          <span className="short-row__caret" aria-hidden="true">
+            ›
+          </span>
+        )}
         <span className="short-row__main">
           <span className="short-row__title mono">{title}</span>
           {sub && <span className="short-row__sub">{sub}</span>}
@@ -99,7 +103,7 @@ export function ShortRow({ title, sub, chips, cells, value, tone = '', guide, ch
         ))}
         <span className={`short-row__value mono ${tone}`}>{value}</span>
       </button>
-      {open && <div className="short-row__details">{children}</div>}
+      {open && !pick && <div className="short-row__details">{children}</div>}
     </li>
   );
 }

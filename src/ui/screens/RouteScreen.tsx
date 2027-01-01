@@ -134,6 +134,11 @@ function RoutePage({ game, world, airline, route }: { game: GameState; world: En
               {t('network.edit')}
             </a>
           )}
+          {plain && (
+            <a className="button" href={hrefFor('compare', { routes: route.id })}>
+              {t('compare.button')}
+            </a>
+          )}
           {route.freight && (
             <a className="button" href={hrefFor('cargo', { tab: 'freighters' })}>
               {t('nav.cargo')}

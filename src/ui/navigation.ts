@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { IconName } from './components/Icon';
 
-export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'flows' | 'aircraft' | 'history' | 'management' | 'flight' | 'passenger' | 'flights' | 'marketing' | 'holidays' | 'loyalty' | 'shares' | 'board' | 'career' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan';
+export type Route = 'ops' | 'map' | 'network' | 'fleet' | 'finance' | 'airlines' | 'saves' | 'sources' | 'settings' | 'more' | 'new' | 'livery' | 'flows' | 'aircraft' | 'history' | 'management' | 'flight' | 'passenger' | 'flights' | 'marketing' | 'holidays' | 'loyalty' | 'shares' | 'board' | 'career' | 'investments' | 'alliances' | 'business' | 'group' | 'charter' | 'cargo' | 'rankings' | 'achievements' | 'area' | 'help' | 'timetable' | 'fares' | 'hub' | 'rules' | 'acquire' | 'maintenance' | 'crews' | 'week' | 'product' | 'route' | 'plane' | 'report' | 'markets' | 'plan' | 'compare';
 
 export interface NavItem {
   route: Route;
@@ -69,6 +69,8 @@ const NAV: Record<Route, NavItem> = {
   // The page of one route and of one aircraft (2026-12-23): reached from the lists and wherever they are named.
   route: { route: 'route', icon: 'network', labelKey: 'nav.route' },
   plane: { route: 'plane', icon: 'fleet', labelKey: 'nav.plane' },
+  // Routes or aircraft side by side (2027-01-01): reached from the lists and their pages.
+  compare: { route: 'compare', icon: 'stakes', labelKey: 'nav.compare' },
   // The week in review (2026-12-13): opens after each game week, reached from Ops.
   // Quarterly and annual reports (2026-12-23).
   report: { route: 'report', icon: 'history', labelKey: 'nav.report' },
@@ -103,7 +105,7 @@ export const AREAS: Area[] = [
 
 /** Pages of one item belong to their list's place in the menu. */
 const LIST_OF: Partial<Record<Route, Route>> = { route: 'network', plane: 'fleet', passenger: 'flight' };
-export const listOf = (route: Route): Route => LIST_OF[route] ?? route;
+export const listOf = (route: Route): Route => (route === 'compare' ? (readParam('planes') === null ? 'network' : 'fleet') : (LIST_OF[route] ?? route));
 
 export const areaById = (id: string | null): Area | undefined => AREAS.find((a) => a.id === id);
 
